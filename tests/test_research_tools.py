@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import sdk_snapshot as sdk
 import run_experiment as runner
 import fixture_codegen as fixture
+import verify_settings as settings
 
 
 class WorkspaceTest(unittest.TestCase):
@@ -227,6 +228,51 @@ class ReceiptTests(WorkspaceTest):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             self.run_subject("raise RuntimeError('must not run')")
         self.assertEqual(self.output.read_text(), "preserve")
+
+
+class SettingsEvidenceTests(WorkspaceTest):
+    def valid(self):
+        return {"schema_version": 1, "framework": "qt-quick", "complete": True, "stage": 24,
+                "checks": [{"id": name, "passed": True} for name in sorted(settings.CHECKS)]}
+
+    def test_failed_focus_cannot_pass_successful_process(self):
+        data = self.valid()
+        next(c for c in data["checks"] if c["id"] == "S.tab-to-save")["passed"] = False
+        with self.assertRaises(ValueError):
+            settings.validate_checks(data, "qt-quick")
+
+    def test_incomplete_and_duplicate_evidence_rejected(self):
+        data = self.valid()
+        settings.validate_checks(data, "qt-quick")
+        data["complete"] = False
+        with self.assertRaises(ValueError):
+            settings.validate_checks(data, "qt-quick")
+        data = self.valid()
+        data["checks"][-1] = data["checks"][0]
+        with self.assertRaises(ValueError):
+            settings.validate_checks(data, "qt-quick")
+
+    def test_lossless_capture_conversion_and_corruption(self):
+        rgb = bytes([10, 32, 255, 1, 2, 3])
+        png = self.root / "capture.png"
+        settings.write_png(png, 2, 1, rgb)
+        self.assertEqual(settings.read_rgb(png), (2, 1, rgb))
+        data = bytearray(png.read_bytes())
+        data[45] ^= 1
+        png.write_bytes(data)
+        with self.assertRaises(ValueError):
+            settings.read_rgb(png)
+
+    def test_wrong_theme_and_size_rejected(self):
+        prefix = self.root / "capture"
+        png = self.root / "capture-dark.png"
+        settings.write_png(png, 2, 1, bytes([255, 255, 255, 0, 0, 0]))
+        presentation = {"size": [2, 1], "pixel_probes": {"background": [0, 0]}}
+        with self.assertRaisesRegex(ValueError, "background"):
+            settings.inspect_images(prefix, presentation, {"dark": {"background": "#000000"}})
+        presentation["size"] = [1000, 700]
+        with self.assertRaisesRegex(ValueError, "size"):
+            settings.inspect_images(prefix, presentation, {})
 
 
 if __name__ == "__main__":

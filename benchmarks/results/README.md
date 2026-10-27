@@ -1,5 +1,10 @@
 # Initial exploratory observations — 2026-10-27
 
+후속 Settings 입력 검증은 [settings/2026-10-27/matrix-01/summary.json](settings/2026-10-27/matrix-01/summary.json)에 있다.
+네 대상 총 76개 검사와 8장 캡처, 16개 공통 색상 지점을 통과했다. CTest 4개(Python 회귀 검사 26개 포함)도 통과했다.
+[구현 기록](../../docs/research/09-COMPETITOR-IMPLEMENTATIONS.md)에 framework 입력 범위와 native skin 차이를 명시했다.
+아래는 그 이전 탐색 smoke 기록이며 동일한 검증 범위로 해석하지 않는다.
+
 후속 Phase 0 준비 gate 결과는 [phase0/2026-10-27](phase0/2026-10-27)에 있다.
 `contracts-03.json`은 CTest 4개(22개 도구 회귀 검사 포함)의 실제 성공 기록이다.
 `compatibility-mode-01.json`은 같은 고정 SHA를 명시적 호환성 모드로 export했을 때의 변경 거부 검사다.

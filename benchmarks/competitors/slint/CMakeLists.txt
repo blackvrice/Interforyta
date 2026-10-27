@@ -1,6 +1,7 @@
 find_package(Slint 1.13.1 EXACT CONFIG REQUIRED)
 add_executable(gui_competitor_slint main.cpp)
 target_link_libraries(gui_competitor_slint PRIVATE Slint::Slint GraphicsUI::Research)
+gui_settings_contract(gui_competitor_slint)
 slint_target_sources(gui_competitor_slint app.slint)
 if(WIN32)
   add_custom_command(TARGET gui_competitor_slint POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:slint_cpp-shared> $<TARGET_FILE_DIR:gui_competitor_slint>)

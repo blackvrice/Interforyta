@@ -13,6 +13,10 @@ dark/light, Save와 validation. 처음 Guest/50/English/dark. fixture의 8개 �
 75/false/한국어/홍길동/light/save_count=1. 빈 username Save는 모델을 저장하지 않고 오류 표시.
 UI의 실제 클릭/typing 시험과 model callback 시험을 따로 표시한다. OS IME 별도.
 
+후속 `settings-presentation.json` revision 1은 logical geometry와 공통 panel/theme token 기준이다.
+`settings_contract.hpp`의 framework 입력 단계는 S1~S7의 19개 assertion을 실행한다.
+[실제 결과와 native skin variant](09-COMPETITOR-IMPLEMENTATIONS.md)는 Phase 0의 domain fixture 검사와 구분한다.
+
 ## Dashboard 1440×900
 
 sidebar 220, header, 3 cards, 8-point chart, 100k list, loading/ready/error, theme.

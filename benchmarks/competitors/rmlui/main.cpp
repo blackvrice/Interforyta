@@ -4,8 +4,58 @@
 #include "../common/win32_gl.hpp"
 #include <chrono>
 #include <iostream>
+#include <fstream>
+#include <iterator>
+#include <RmlUi/Core/Elements/ElementFormControlInput.h>
+#include <RmlUi/Core/Elements/ElementFormControlSelect.h>
+#include "../common/settings_contract.hpp"
+struct Driver {
+    Rml::Context* context; Rml::ElementDocument* document; experiment::Model& state; bool& rejected; Rml::DataModelHandle handle;
+    Rml::Element* element(experiment::Control c) const {
+        auto* e=document->GetElementById(experiment::names[static_cast<int>(c)]);
+        if(!e) throw std::runtime_error("Missing RmlUi control"); return e;
+    }
+    experiment::Model model() const { return state; }
+    void set_model(experiment::Model m) {
+        state=std::move(m); rejected=false;
+        for(auto key:{"volume","notifications","language","username","dark","save_count","invalid"}) handle.DirtyVariable(key);
+    }
+    experiment::Model view() const {
+        using experiment::Control;
+        auto m=model();
+        m.volume=int(std::lround(std::stof(dynamic_cast<Rml::ElementFormControlInput*>(element(Control::volume))->GetValue())));
+        m.username=dynamic_cast<Rml::ElementFormControlInput*>(element(Control::username))->GetValue();
+        m.language=dynamic_cast<Rml::ElementFormControlSelect*>(element(Control::language))->GetValue();
+        m.notifications=document->GetElementById("notifications-value")->HasAttribute("checked");
+        m.dark=document->GetElementById("dark-value")->HasAttribute("checked"); return m;
+    }
+    experiment::style::Rect rect(experiment::Control c) const {
+        auto* e=element(c); auto p=e->GetAbsoluteOffset(Rml::BoxArea::Border); auto s=e->GetBox().GetSize(Rml::BoxArea::Border);
+        return {p.x,p.y,s.x,s.y};
+    }
+    void pointer(float x,float y) { context->ProcessMouseMove(int(std::lround(x)),int(std::lround(y)),0); context->ProcessMouseButtonDown(0,0); context->ProcessMouseButtonUp(0,0); }
+    void click(experiment::Control c) {
+        auto r=rect(c); bool toggle=c==experiment::Control::notifications||c==experiment::Control::dark;
+        pointer(r.x+(toggle?10:r.w/2),r.y+r.h/2);
+    }
+    void slider(int value) { auto r=rect(experiment::Control::volume); pointer(r.x+1+8+(r.w-2-16)*value/100.f,r.y+r.h/2); }
+    void key(experiment::Key k) {
+        using experiment::Key; auto id=k==Key::down?Rml::Input::KI_DOWN:k==Key::enter?Rml::Input::KI_RETURN:k==Key::tab?Rml::Input::KI_TAB:
+            k==Key::space?Rml::Input::KI_SPACE:k==Key::select_all?Rml::Input::KI_A:Rml::Input::KI_BACK;
+        int modifiers=k==Key::select_all?Rml::Input::KM_CTRL:0;
+        context->ProcessKeyDown(id,modifiers); context->ProcessKeyUp(id,modifiers);
+    }
+    void text(const std::string& t) { context->ProcessTextInput(t); }
+    bool focused(experiment::Control c) const {
+        auto* expected=c==experiment::Control::dark?document->GetElementById("dark-value"):element(c);
+        return context->GetFocusElement()==expected;
+    }
+    bool invalid() const { auto* e=document->GetElementById("error-label"); return rejected && e && e->IsVisible(); }
+    void capture(const std::string& path) { auto s=context->GetDimensions(); experiment::save_gl(path+".ppm",s.x,s.y); }
+};
 int main(int argc,char** argv) try {
     const bool smoke=argc>=3 && std::string_view(argv[1])=="--smoke";
+    const bool verify=argc>=3 && std::string_view(argv[1])=="--verify-settings";
     if(!Backend::Initialize("GraphicsUI / RmlUi",1000,700,true)) throw std::runtime_error("RmlUi backend failed");
     Rml::SetSystemInterface(Backend::GetSystemInterface()); Rml::SetRenderInterface(Backend::GetRenderInterface());
     if(!Rml::Initialise()) throw std::runtime_error("RmlUi init failed");
@@ -23,9 +73,16 @@ int main(int argc,char** argv) try {
         invalid=!settings.save(); h.DirtyVariable("invalid"); h.DirtyVariable("save_count");
     });
     auto handle=model.GetModelHandle();
-    auto* document=context->LoadDocument(GUI_RML_SOURCE);
+    std::ifstream source(GUI_RML_SOURCE); if(!source) throw std::runtime_error("Cannot read RML fixture");
+    std::string rml((std::istreambuf_iterator<char>(source)),std::istreambuf_iterator<char>());
+    auto marker=rml.find("@TOKENS@"); if(marker==std::string::npos) throw std::runtime_error("Missing RML style marker");
+    rml.replace(marker,8,GUI_RML_STYLE);
+    auto* document=context->LoadDocumentFromMemory(rml,GUI_RML_SOURCE);
     if(!document) throw std::runtime_error("RML load failed"); document->Show();
     std::vector<double> samples;
+    Driver driver{context,document,settings,invalid,handle};
+    std::unique_ptr<experiment::SettingsContract> contract;
+    if(verify) contract=std::make_unique<experiment::SettingsContract>(argv[2],"rmlui");
     for(int frame=0;Backend::ProcessEvents(context);++frame) {
         if(smoke && frame==8) { settings.username=""; handle.DirtyVariable("username"); }
         if(smoke && frame==10) document->GetElementById("save")->DispatchEvent("click",{});
@@ -38,6 +95,7 @@ int main(int argc,char** argv) try {
         auto start=std::chrono::steady_clock::now(); context->Update();
         if(frame>=30) samples.push_back(std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count());
         Backend::BeginFrame(); context->Render();
+        if(verify && frame>=12 && frame%4==0) { contract->advance(driver); if(contract->complete) break; }
         if(smoke && frame==329) {
             if(settings.save_count!=1 || invalid) throw std::runtime_error("RmlUi event callback failed");
             auto size=context->GetDimensions(); experiment::save_gl(argv[2],size.x,size.y);
@@ -47,5 +105,6 @@ int main(int argc,char** argv) try {
             break;
         } Backend::PresentFrame();
     }
-    Rml::Shutdown(); Backend::Shutdown(); return 0;
+    bool success=!verify||contract->complete;
+    Rml::Shutdown(); Backend::Shutdown(); return success?0:1;
 } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }

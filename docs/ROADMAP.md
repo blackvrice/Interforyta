@@ -35,7 +35,7 @@ Phase의 산출물 일부가 존재하는 것만으로 전체 Phase를 완료 �
 | 독립 작업 공간 | 확보 | GraphicsUI 별도 CMake 프로젝트 | 최종 UI 라이브러리 구현은 이후 |
 | Phase 0 조사 | G0 내부 준비 gate 통과 | 연구 문서, 기능별 근거·선정 이슈, JSON 기반 acceptance, SDK 내용 검증·회귀 검사 | Unknown 항목의 추가 조사와 Phase 1 제품 동작 검증 |
 | 공통 domain fixture | 제한 범위 검증 완료 | Settings validation, UTF-8, virtual-list 범위 C++ test | 실제 플랫폼 입력과 가상화 UI 동작 검증 |
-| 경쟁 Settings | 네 대상 실행 smoke 확보 | Qt/Slint/ImGui/RmlUi 실행 기록과 화면 | 전체 control 입력·focus·양방향 binding·동일 디자인 검토 |
+| 경쟁 Settings | 프레임워크 입력 계층 검증 완료 | 네 대상 76개 검사, dark/light 8장, 공통 색상 16개 지점 | OS 입력·IME·접근성·DPI; native skin 차이는 별도 variant |
 | Dashboard / Editor | 부분 코드 | Qt/Slint/ImGui 화면 코드 | RmlUi 구현, 기능 동등성·변경 과제·실행 검사 |
 | 생산성 비교 | 미측정 | 계측 규약 있음 | 통제된 최초 구현/수정/오류 수정 trial |
 | 런타임 비교 | 탐색 측정만 있음 | ImGui/RmlUi CPU samples | 구간 통일, 반복 run, startup/list/idle/GPU/메모리 |
@@ -128,7 +128,7 @@ Phase 8은 기능별로 앞당길 수 있지만 조사에서 확인한 개발 �
 
 ## 6. Phase 1 — 경쟁 프레임워크 실제 구현과 실험
 
-**선행**: G0. **목표**: 실제 작성·수정·실행 증거를 얻는다. **현재**: 네 Settings smoke 확보, 나머지 진행 중.
+**선행**: G0. **목표**: 실제 작성·수정·실행 증거를 얻는다. **현재**: P1-02 프레임워크 입력 계층 완료, P1-05 Settings 범위 완료, 나머지 진행 중.
 
 ### 1-A. 실행 환경과 기능 동등성
 
@@ -141,8 +141,10 @@ Phase 8은 기능별로 앞당길 수 있지만 조사에서 확인한 개발 �
 | P1-05 | 동일 tokens·폰트·크기와 시각 결과 검토 | screenshot·차이 보고서 | 불일치는 timing 비교 전 해소하거나 별도 variant 분리 |
 | P1-06 | 동일 M1 변경 과제 수행 | 변경 전/후 commit·diff·검사 결과 | 색/spacing/font/card/binding/배치/error/component 추출 검증 |
 
-현재 Settings smoke의 model/property 변경·callback·synthetic mouse는 실제 OS IME/전체 keyboard
-사용성 검증을 대신하지 않는다. Slint의 C++ generated API 실행과 별도 Viewer 실행도 같은 trial로 합치지 않는다.
+Settings는 실제 framework pointer/key/text API, 양방향 binding, validation, Tab/Space focus를 검증했다.
+[P1-02/P1-05 결과](research/09-COMPETITOR-IMPLEMENTATIONS.md)에 S1~S7 판정과 native skin 차이를 기록했다.
+OS IME/접근성/전체 keyboard 사용성은 별도다. P1-05의 Dashboard/Editor 검토는 남아 있다.
+Slint의 C++ generated API 실행과 별도 Viewer 실행도 같은 trial로 합치지 않는다.
 
 ### 1-B. 생산성·개발 경험 측정
 
@@ -371,7 +373,7 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 
 ### 다음 실행 순서
 
-1. **P1-02/05**: 네 Settings의 전체 control/keyboard/focus/binding·dark/light를 동일 체크리스트로 확인한다.
+1. **P1-02/05 Settings 완료**: 프레임워크 입력 검사 76개·캡처 8장·색상 16개 지점 통과. [결과·한계](research/09-COMPETITOR-IMPLEMENTATIONS.md).
 2. **P1-03/04**: RmlUi의 Dashboard/Editor를 구현하고 네 대상의 부분 기능·누락을 맞춘다.
 3. **P1-06~10**: 계측 시작점을 미리 정한 변경/디버깅 trial을 수행한다. 초기 작업 시간을 소급 추정하지 않는다.
 4. **P1-11~15**: 측정 구간과 workload를 통일해 반복 측정하고 설계 가설을 문서화한다.

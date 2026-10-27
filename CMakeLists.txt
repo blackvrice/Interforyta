@@ -8,6 +8,7 @@ option(GUI_BUILD_RMLUI "Build pinned RmlUi competitor experiment" OFF)
 option(GUI_BUILD_QT "Build Qt Quick competitor experiment" OFF)
 option(GUI_BUILD_SLINT "Build Slint competitor experiment" OFF)
 option(GUI_BUILD_SDK_PROBE "Build isolated GraphicsSDK adapter feasibility probe" OFF)
+include(cmake/SettingsExperiment.cmake)
 add_library(GraphicsUIResearch INTERFACE)
 add_library(GraphicsUI::Research ALIAS GraphicsUIResearch)
 set_target_properties(GraphicsUIResearch PROPERTIES EXPORT_NAME Research)
@@ -30,6 +31,9 @@ if(BUILD_TESTING)
   target_include_directories(gui_fixture_tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(gui_fixture_tests PRIVATE GraphicsUI::Research)
   add_test(NAME fixture_contracts COMMAND gui_fixture_tests)
+  add_executable(gui_settings_contract_tests tests/settings_contract_tests.cpp)
+  gui_settings_contract(gui_settings_contract_tests)
+  add_test(NAME settings_negative_contracts COMMAND gui_settings_contract_tests)
   add_test(NAME research_tools_contracts COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_research_tools.py")
   set_tests_properties(research_tools_contracts PROPERTIES TIMEOUT 90)
 endif()
@@ -40,6 +44,16 @@ foreach(pair IN ITEMS "IMGUI;dear-imgui" "RMLUI;rmlui" "QT;qt-quick" "SLINT;slin
     add_subdirectory(benchmarks/competitors/${dir})
   endif()
 endforeach()
+if(BUILD_TESTING AND GUI_BUILD_QT AND GUI_BUILD_SLINT AND GUI_BUILD_IMGUI AND GUI_BUILD_RMLUI)
+  # Explicitly opt in: requires an interactive Windows desktop and Qt runtime paths.
+  add_test(NAME settings_framework_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/verify_settings.py"
+      --build "${PROJECT_BINARY_DIR}" --configuration "$<CONFIG>"
+      --output "${PROJECT_BINARY_DIR}/settings-results/$<CONFIG>"
+      --unique-run
+      --qt-prefix "${Qt6_DIR}/../../..")
+  set_tests_properties(settings_framework_contracts PROPERTIES RUN_SERIAL TRUE TIMEOUT 150)
+endif()
 if(GUI_BUILD_SDK_PROBE)
   add_subdirectory(prototypes/renderer-adapter)
 endif()

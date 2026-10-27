@@ -1,0 +1,75 @@
+Start testing: Oct 27 21:44 대한민국 표준시
+----------------------------------------------------------
+1/4 Testing: fixture_contracts
+1/4 Test: fixture_contracts
+Command: "D:/source/GraphicsUI/out/settings-contract/Release/gui_fixture_tests.exe"
+Directory: D:/source/GraphicsUI/out/settings-contract
+"fixture_contracts" start time: Oct 27 21:44 대한민국 표준시
+Output:
+----------------------------------------------------------
+Settings, UTF-8 and virtual-list fixture contracts passed
+<end of output>
+Test time =   0.42 sec
+----------------------------------------------------------
+Test Passed.
+"fixture_contracts" end time: Oct 27 21:44 대한민국 표준시
+"fixture_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/4 Testing: settings_negative_contracts
+2/4 Test: settings_negative_contracts
+Command: "D:/source/GraphicsUI/out/settings-contract/Release/gui_settings_contract_tests.exe"
+Directory: D:/source/GraphicsUI/out/settings-contract
+"settings_negative_contracts" start time: Oct 27 21:44 대한민국 표준시
+Output:
+----------------------------------------------------------
+Broken binding/input/focus/validation/capture rejected
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"settings_negative_contracts" end time: Oct 27 21:44 대한민국 표준시
+"settings_negative_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/4 Testing: research_tools_contracts
+3/4 Test: research_tools_contracts
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tests/test_research_tools.py"
+Directory: D:/source/GraphicsUI/out/settings-contract
+"research_tools_contracts" start time: Oct 27 21:44 대한민국 표준시
+Output:
+----------------------------------------------------------
+..........................
+----------------------------------------------------------------------
+Ran 26 tests in 3.282s
+
+OK
+<end of output>
+Test time =   4.28 sec
+----------------------------------------------------------
+Test Passed.
+"research_tools_contracts" end time: Oct 27 21:45 대한민국 표준시
+"research_tools_contracts" time elapsed: 00:00:04
+----------------------------------------------------------
+
+4/4 Testing: settings_framework_contracts
+4/4 Test: settings_framework_contracts
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tools/verify_settings.py" "--build" "D:/source/GraphicsUI/out/settings-contract" "--configuration" "Release" "--output" "D:/source/GraphicsUI/out/settings-contract/settings-results/Release" "--unique-run" "--qt-prefix" "D:/source/GraphicsUI/.deps/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6/../../.."
+Directory: D:/source/GraphicsUI/out/settings-contract
+"settings_framework_contracts" start time: Oct 27 21:45 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"status": "passed", "process_wall_ms": 3650.5389000012656, "output": "D:\\source\\GraphicsUI\\out\\settings-contract\\settings-results\\Release\\20261027T124502Z-1f8e2c32\\qt-run.json"}
+{"status": "passed", "process_wall_ms": 1545.3820000002452, "output": "D:\\source\\GraphicsUI\\out\\settings-contract\\settings-results\\Release\\20261027T124502Z-1f8e2c32\\slint-run.json"}
+{"status": "passed", "process_wall_ms": 2346.665999999459, "output": "D:\\source\\GraphicsUI\\out\\settings-contract\\settings-results\\Release\\20261027T124502Z-1f8e2c32\\imgui-run.json"}
+{"status": "passed", "process_wall_ms": 1374.0106999994168, "output": "D:\\source\\GraphicsUI\\out\\settings-contract\\settings-results\\Release\\20261027T124502Z-1f8e2c32\\rmlui-run.json"}
+{"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\settings-contract\\settings-results\\Release\\20261027T124502Z-1f8e2c32\\summary.json"}
+<end of output>
+Test time =  14.84 sec
+----------------------------------------------------------
+Test Passed.
+"settings_framework_contracts" end time: Oct 27 21:45 대한민국 표준시
+"settings_framework_contracts" time elapsed: 00:00:14
+----------------------------------------------------------
+
+End testing: Oct 27 21:45 대한민국 표준시

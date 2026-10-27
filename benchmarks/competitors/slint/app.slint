@@ -1,10 +1,18 @@
-import { VerticalBox, HorizontalBox, Button, Slider, CheckBox, ComboBox, LineEdit, ListView } from "std-widgets.slint";
+import { VerticalBox, HorizontalBox, Button, Slider, CheckBox, ComboBox, LineEdit, ListView, Palette } from "std-widgets.slint";
+
+export struct ThemeTokens { background: color, surface: color, text: color, accent: color, error: color }
+export struct ControlRect { x: float, y: float, w: float, h: float }
 
 export component App inherits Window {
     title: "GraphicsUI / Slint experiment";
     width: root.screen == 0 ? 1000px : 1440px;
     height: root.screen == 0 ? 700px : 900px;
-    background: root.dark ? #151922 : #f3f6fb;
+    in property <ThemeTokens> dark-tokens;
+    in property <ThemeTokens> light-tokens;
+    private property <ThemeTokens> theme: root.dark ? root.dark-tokens : root.light-tokens;
+    background: root.theme.background;
+    init => { Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
+    changed dark => { Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
     default-font-family: "Malgun Gothic";
     default-font-size: 16px;
     in-out property <int> screen: 0;
@@ -19,22 +27,38 @@ export component App inherits Window {
     in-out property <[string]> items;
     in-out property <string> load-state: "ready";
     callback save-requested();
+    public function volume-rect() -> ControlRect { return { x: volume-input.x/1px, y: volume-input.y/1px, w: volume-input.width/1px, h: volume-input.height/1px }; }
+    public function notifications-rect() -> ControlRect { return { x: notifications-input.x/1px, y: notifications-input.y/1px, w: notifications-input.width/1px, h: notifications-input.height/1px }; }
+    public function language-rect() -> ControlRect { return { x: language-input.x/1px, y: language-input.y/1px, w: language-input.width/1px, h: language-input.height/1px }; }
+    public function username-rect() -> ControlRect { return { x: username-input.x/1px, y: username-input.y/1px, w: username-input.width/1px, h: username-input.height/1px }; }
+    public function dark-rect() -> ControlRect { return { x: dark-input.x/1px, y: dark-input.y/1px, w: dark-input.width/1px, h: dark-input.height/1px }; }
+    public function save-rect() -> ControlRect { return { x: save-input.x/1px, y: save-input.y/1px, w: save-input.width/1px, h: save-input.height/1px }; }
+    public function username-focused() -> bool { return username-input.has-focus; }
+    public function dark-focused() -> bool { return dark-input.has-focus; }
+    public function save-focused() -> bool { return save-input.has-focus; }
+    public function shown-volume() -> float { return volume-input.value; }
+    public function shown-username() -> string { return username-input.text; }
+    public function shown-language() -> string { return language-input.current-value; }
+    public function shown-notifications() -> bool { return notifications-input.checked; }
+    public function error-visible() -> bool { return error-label.visible; }
+    Rectangle { visible: root.screen == 0; x: 16px; y: 16px; width: 532px; height: 568px; background: root.theme.surface; }
+    Text { visible: root.screen == 0; x: 24px; y: 24px; width: 500px; height: 36px; text: "Settings"; font-size: 28px; color: root.theme.text; }
+    Text { visible: root.screen == 0; x: 24px; y: 84px; text: "Volume"; color: root.theme.text; }
+    volume-input := Slider { visible: root.screen == 0; x: 24px; y: 116px; width: 500px; height: 32px; minimum: 0; maximum: 100; step: 1; value <=> root.volume; }
+    Text { visible: root.screen == 0; x: 24px; y: 156px; text: "Bound volume: " + round(root.volume); color: root.theme.text; }
+    notifications-input := CheckBox { visible: root.screen == 0; x: 24px; y: 196px; width: 500px; height: 32px; text: "Notifications"; checked <=> root.notifications; }
+    Text { visible: root.screen == 0; x: 24px; y: 244px; text: "Language"; color: root.theme.text; }
+    language-input := ComboBox { visible: root.screen == 0; x: 24px; y: 276px; width: 500px; height: 32px; model: ["English", "한국어", "日本語"]; current-value <=> root.language; }
+    Text { visible: root.screen == 0; x: 24px; y: 324px; text: "Username"; color: root.theme.text; }
+    username-input := LineEdit { visible: root.screen == 0; x: 24px; y: 356px; width: 500px; height: 32px; text <=> root.username; }
+    dark-input := CheckBox { visible: root.screen == 0; x: 24px; y: 404px; width: 500px; height: 32px; text: "Dark theme"; checked <=> root.dark; }
+    save-input := Button { visible: root.screen == 0; x: 24px; y: 452px; width: 120px; height: 32px; text: "Save"; clicked => { root.save-requested(); } }
+    error-label := Text { visible: root.screen == 0 && root.invalid; x: 24px; y: 500px; text: "Username must contain 1..32 Unicode characters"; color: root.theme.error; }
+    Text { visible: root.screen == 0; x: 24px; y: 540px; text: "Saved: " + root.save-count; color: root.theme.text; }
     VerticalBox {
+        visible: root.screen != 0;
         padding: 24px; spacing: 16px;
         ComboBox { model: ["Settings", "Dashboard", "Editor"]; selected(value) => { root.screen = self.current-index; } }
-        if root.screen == 0: VerticalBox {
-            spacing: 16px;
-            Text { text: "Settings"; font-size: 28px; color: root.dark ? #eef2f9 : #182235; }
-            Slider { minimum: 0; maximum: 100; value <=> root.volume; }
-            Text { text: "Bound volume: " + round(root.volume); color: root.dark ? #eef2f9 : #182235; }
-            CheckBox { text: "Notifications"; checked <=> root.notifications; }
-            ComboBox { model: ["English", "한국어", "日本語"]; current-value <=> root.language; }
-            LineEdit { text <=> root.username; placeholder-text: "Username"; }
-            CheckBox { text: "Dark theme"; checked <=> root.dark; }
-            Button { text: "Save"; clicked => { root.save-requested(); } }
-            if root.invalid: Text { text: "Username must contain 1..32 Unicode characters"; color: #b42335; }
-            Text { text: "Saved: " + root.save-count; color: root.dark ? #eef2f9 : #182235; }
-        }
         if root.screen == 1: HorizontalBox {
             if root.width >= 900px: Rectangle { width: 220px; background: #222938; Text { text: "Overview"; color: #eef2f9; } }
             VerticalBox {

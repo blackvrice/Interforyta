@@ -9,70 +9,61 @@ ApplicationWindow {
     height: screen === 0 ? 700 : 900
     title: "GraphicsUI / Qt Quick experiment"
     property int screen: 0
-    property bool dark: true
+    property bool dark: settingsModel.dark
     property int saves: 0
     property bool invalid: false
     property int selected: -1
     property string loadState: "ready"
-    readonly property color ink: dark ? "#eef2f9" : "#182235"
-    readonly property color surface: dark ? "#222938" : "#ffffff"
-    color: dark ? "#151922" : "#f3f6fb"
+    readonly property var theme: dark ? fixtureStyle.dark : fixtureStyle.light
+    readonly property color ink: theme.text
+    readonly property color surface: theme.surface
+    color: theme.background
     palette.windowText: ink
     palette.text: ink
     palette.buttonText: ink
     palette.button: surface
     palette.base: surface
-    palette.highlight: dark ? "#74b8ff" : "#256bc4"
-    font.family: "Malgun Gothic"
-    font.pixelSize: 16
-    function codepoints(s) {
-        let n = 0
-        for (let i=0; i<s.length; ++i) {
-            const c = s.charCodeAt(i)
-            if (c>=0xD800 && c<=0xDBFF && i+1<s.length) ++i
-            ++n
-        }
-        return n
-    }
-    function save() {
-        const n = codepoints(username.text)
-        invalid = n < 1 || n > 32
-        if (!invalid) ++saves
-    }
+    palette.highlight: theme.accent
+    font.family: fixtureStyle.fontFamily
+    font.pixelSize: fixtureStyle.bodyPx
     function runFixture() {
         if (screen !== 0) return true // screen presence only; no Editor/List interaction claim
-        volume.value = 75
-        notifications.checked = false
-        language.currentIndex = 1
-        username.text = ""
+        settingsModel.volume = 75
+        settingsModel.notifications = false
+        settingsModel.language = "한국어"
+        settingsModel.username = ""
         saveButton.clicked()
-        if (!invalid || saves !== 0) return false
-        username.text = "홍길동"
-        dark = false
+        if (!settingsModel.invalid || settingsModel.saveCount !== 0) return false
+        settingsModel.username = "홍길동"
+        settingsModel.dark = false
         saveButton.clicked()
-        return saves === 1 && !invalid && volume.value === 75 && language.currentText === "한국어"
+        return settingsModel.saveCount === 1 && !settingsModel.invalid && volume.value === 75 && language.currentText === "한국어"
     }
     Shortcut { sequence: "Ctrl+S"; onActivated: ++root.saves }
+    Item {
+        anchors.fill: parent
+        visible: root.screen === 0
+        Rectangle { x: fixtureStyle.panel.x; y: fixtureStyle.panel.y; width: fixtureStyle.panel.w; height: fixtureStyle.panel.h; color: root.surface }
+        Label { x: 24; y: 24; width: 500; height: 36; text: "Settings"; font.pixelSize: fixtureStyle.headingPx }
+        Label { x: 24; y: fixtureStyle.volumeLabelY; text: "Volume" }
+        Slider { id: volume; objectName: "volume"; x: fixtureStyle.controls.volume.x; y: fixtureStyle.controls.volume.y; width: fixtureStyle.controls.volume.w; height: fixtureStyle.controls.volume.h; from: 0; to: 100; stepSize: 1; value: settingsModel.volume; onMoved: settingsModel.volume=Math.round(value); activeFocusOnTab: true }
+        Label { x: 24; y: fixtureStyle.boundLabelY; text: "Bound volume: " + settingsModel.volume }
+        CheckBox { id: notifications; objectName: "notifications"; x: 24; y: fixtureStyle.controls.notifications.y; width: 500; height: 32; text: "Notifications"; checked: settingsModel.notifications; onToggled: settingsModel.notifications=checked; activeFocusOnTab: true }
+        Label { x: 24; y: fixtureStyle.languageLabelY; text: "Language" }
+        ComboBox { id: language; objectName: "language"; x: 24; y: fixtureStyle.controls.language.y; width: 500; height: 32; model: ["English", "한국어", "日本語"]; currentIndex: model.indexOf(settingsModel.language); onActivated: settingsModel.language=currentText; activeFocusOnTab: true }
+        Label { x: 24; y: fixtureStyle.usernameLabelY; text: "Username" }
+        TextField { id: username; objectName: "username"; x: 24; y: fixtureStyle.controls.username.y; width: 500; height: 32; text: settingsModel.username; onTextEdited: settingsModel.username=text; activeFocusOnTab: true; KeyNavigation.tab: darkControl }
+        CheckBox { id: darkControl; objectName: "dark"; x: 24; y: fixtureStyle.controls.dark.y; width: 500; height: 32; text: "Dark theme"; checked: settingsModel.dark; onToggled: settingsModel.dark=checked; activeFocusOnTab: true; KeyNavigation.tab: saveButton }
+        Button { id: saveButton; objectName: "save"; x: 24; y: fixtureStyle.controls.save.y; width: 120; height: 32; text: "Save"; onClicked: settingsModel.save(); activeFocusOnTab: true }
+        Label { objectName: "validationError"; x: 24; y: fixtureStyle.errorLabelY; visible: settingsModel.invalid; text: "Username must contain 1..32 Unicode characters"; color: root.theme.error }
+        Label { x: 24; y: fixtureStyle.savedLabelY; text: "Saved: " + settingsModel.saveCount }
+    }
     ColumnLayout {
+        visible: root.screen !== 0
         anchors.fill: parent
         anchors.margins: 24
         spacing: 16
         ComboBox { model: ["Settings", "Dashboard", "Editor"]; currentIndex: root.screen; onActivated: root.screen=currentIndex }
-        ColumnLayout {
-            visible: root.screen === 0
-            Layout.fillWidth: true
-            spacing: 16
-            Label { text: "Settings"; font.pixelSize: 28 }
-            Slider { id: volume; from: 0; to: 100; value: 50; stepSize: 1; Layout.preferredWidth: 500 }
-            Label { text: "Bound volume: " + volume.value }
-            CheckBox { id: notifications; text: "Notifications"; checked: true }
-            ComboBox { id: language; model: ["English", "한국어", "日本語"] }
-            TextField { id: username; text: "Guest"; placeholderText: "Username"; Layout.preferredWidth: 500 }
-            CheckBox { text: "Dark theme"; checked: root.dark; onClicked: root.dark=checked }
-            Button { id: saveButton; text: "Save"; onClicked: root.save() }
-            Label { visible: root.invalid; text: "Username must contain 1..32 Unicode characters"; color: "#ff8181" }
-            Label { text: "Saved: " + root.saves }
-        }
         RowLayout {
             visible: root.screen === 1
             Layout.fillWidth: true

@@ -7,6 +7,9 @@
 #include <cstring>
 #include <filesystem>
 #include <iostream>
+#include <deque>
+#include <functional>
+#include "../common/settings_contract.hpp"
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND,UINT,WPARAM,LPARAM);
 using graphics_ui::research::SettingsModel;
 struct Screens {
@@ -15,20 +18,39 @@ struct Screens {
     int language = 0, screen = 0, selected = -1, state = 1;
     bool invalid = false;
     ImVec2 save_center{};
+    experiment::style::Rect bounds[6]{};
+    bool focus[6]{};
+    SettingsModel rendered;
+    static ImVec4 color(std::uint32_t c) { return {float((c>>16)&255)/255,float((c>>8)&255)/255,float(c&255)/255,1}; }
+    void observe(experiment::Control c) {
+        auto a=ImGui::GetItemRectMin(), b=ImGui::GetItemRectMax(); auto i=static_cast<int>(c);
+        bounds[i]={a.x,a.y,b.x-a.x,b.y-a.y}; focus[i]=ImGui::IsItemFocused();
+    }
     void settings() {
-        ImGui::TextUnformatted("Settings");
-        ImGui::SliderInt("Volume", &model.volume, 0, 100);
-        ImGui::Text("Bound volume: %d",model.volume);
-        ImGui::Checkbox("Notifications", &model.notifications);
+        using namespace experiment;
+        auto palette=model.dark?style::dark_palette:style::light_palette;
+        auto p=style::panel; ImGui::GetWindowDrawList()->AddRectFilled({p.x,p.y},{p.x+p.w,p.y+p.h},ImGui::ColorConvertFloat4ToU32(color(palette.surface)));
+        auto at=[](float y) { ImGui::SetCursorPos({24,y}); };
+        at(24); ImGui::PushFont(nullptr,float(style::heading_px)); ImGui::TextUnformatted("Settings"); ImGui::PopFont();
+        at(float(style::volume_y)); ImGui::TextUnformatted("Volume");
+        at(style::volume.y); ImGui::SetNextItemWidth(style::volume.w); ImGui::SliderInt("##volume", &model.volume, 0, 100); observe(Control::volume);
+        at(float(style::bound_y)); ImGui::Text("Bound volume: %d",model.volume);
+        at(style::notifications.y); ImGui::Checkbox("Notifications", &model.notifications); observe(Control::notifications);
         const char* languages[] = {"English", "한국어", "日本語"};
-        if (ImGui::Combo("Language", &language, languages, 3)) model.language = languages[language];
-        if (ImGui::InputText("Username", username, sizeof(username))) model.username = username;
-        ImGui::Checkbox("Dark theme", &model.dark);
-        if (ImGui::Button("Save")) invalid = !model.save();
+        at(float(style::language_y)); ImGui::TextUnformatted("Language");
+        at(style::language.y); ImGui::SetNextItemWidth(style::language.w);
+        if (ImGui::Combo("##language", &language, languages, 3)) model.language = languages[language]; observe(Control::language);
+        at(float(style::username_y)); ImGui::TextUnformatted("Username");
+        at(style::username.y); ImGui::SetNextItemWidth(style::username.w);
+        if(model.username!=username && model.username.size()<sizeof(username)) std::memcpy(username,model.username.c_str(),model.username.size()+1);
+        if (ImGui::InputText("##username", username, sizeof(username))) model.username = username; observe(Control::username);
+        at(style::dark.y); ImGui::Checkbox("Dark theme", &model.dark); observe(Control::dark);
+        at(style::save.y); if (ImGui::Button("Save",{style::save.w,style::save.h})) invalid = !model.save(); observe(Control::save);
         auto lo=ImGui::GetItemRectMin(), hi=ImGui::GetItemRectMax();
         save_center = {(lo.x+hi.x)*.5f,(lo.y+hi.y)*.5f};
-        if (invalid) ImGui::TextColored({1,.3f,.3f,1},"Username must contain 1..32 Unicode characters");
-        ImGui::Text("Saved: %d",model.save_count);
+        at(float(style::error_y)); if (invalid) ImGui::TextColored(color(palette.error),"Username must contain 1..32 Unicode characters");
+        at(float(style::saved_y)); ImGui::Text("Saved: %d",model.save_count);
+        rendered=model; rendered.username=username; rendered.language=languages[language];
     }
     void dashboard() {
         ImGui::BeginChild("Sidebar",{220,0},true);
@@ -80,28 +102,70 @@ struct Screens {
     }
     void draw() {
         if(model.dark) ImGui::StyleColorsDark(); else ImGui::StyleColorsLight();
+        auto p=model.dark?experiment::style::dark_palette:experiment::style::light_palette;
+        auto& theme=ImGui::GetStyle(); theme.FramePadding={8,8}; theme.WindowPadding={0,0}; theme.FrameRounding=0; theme.FrameBorderSize=1;
+        theme.Colors[ImGuiCol_WindowBg]=color(p.background); theme.Colors[ImGuiCol_Text]=color(p.text);
+        theme.Colors[ImGuiCol_FrameBg]=color(p.surface); theme.Colors[ImGuiCol_Button]=color(p.surface);
+        theme.Colors[ImGuiCol_Border]=color(p.accent);
+        theme.Colors[ImGuiCol_CheckMark]=color(p.accent); theme.Colors[ImGuiCol_SliderGrab]=color(p.accent);
         ImGui::SetNextWindowPos({0,0}); ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
         ImGui::Begin("Experiment",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoSavedSettings);
-        const char* screens[]={"Settings","Dashboard","Editor"}; ImGui::Combo("Screen",&screen,screens,3);
-        ImGui::Separator(); if(screen==0) settings(); else if(screen==1) dashboard(); else editor();
+        if(screen!=0) { const char* screens[]={"Settings","Dashboard","Editor"}; ImGui::Combo("Screen",&screen,screens,3); ImGui::Separator(); }
+        if(screen==0) settings(); else if(screen==1) dashboard(); else editor();
         ImGui::End();
     }
 };
+struct ImGuiDriver {
+    Screens& ui;
+    std::deque<std::function<void(ImGuiIO&)>> input;
+    experiment::Model model() const { return ui.model; }
+    experiment::Model view() const { return ui.rendered; }
+    void set_model(experiment::Model m) { ui.model=std::move(m); ui.invalid=false; ui.language=ui.model.language=="English"?0:ui.model.language=="한국어"?1:2; }
+    experiment::style::Rect rect(experiment::Control c) const { return ui.bounds[static_cast<int>(c)]; }
+    void pointer(float x,float y) {
+        input.push_back([=](ImGuiIO& io) { io.AddMousePosEvent(x,y); io.AddMouseButtonEvent(0,true); });
+        input.push_back([=](ImGuiIO& io) { io.AddMousePosEvent(x,y); io.AddMouseButtonEvent(0,false); });
+    }
+    void click(experiment::Control c) {
+        auto r=rect(c); bool toggle=c==experiment::Control::notifications||c==experiment::Control::dark;
+        pointer(r.x+(toggle?10:r.w/2),r.y+r.h/2);
+    }
+    void slider(int value) {
+        auto r=rect(experiment::Control::volume); float grab=ImGui::GetStyle().GrabMinSize;
+        pointer(r.x+2+grab/2+(r.w-4-grab)*value/100.f,r.y+r.h/2);
+    }
+    void key(experiment::Key k) {
+        using experiment::Key;
+        auto key=k==Key::down?ImGuiKey_DownArrow:k==Key::enter?ImGuiKey_Enter:k==Key::tab?ImGuiKey_Tab:k==Key::space?ImGuiKey_Space:k==Key::select_all?ImGuiKey_A:ImGuiKey_Backspace;
+        bool ctrl=k==Key::select_all;
+        input.push_back([=](ImGuiIO& io) { if(ctrl) io.AddKeyEvent(ImGuiMod_Ctrl,true); io.AddKeyEvent(key,true); });
+        input.push_back([=](ImGuiIO& io) { io.AddKeyEvent(key,false); if(ctrl) io.AddKeyEvent(ImGuiMod_Ctrl,false); });
+    }
+    void text(std::string t) { input.push_back([t=std::move(t)](ImGuiIO& io) { io.AddInputCharactersUTF8(t.c_str()); }); }
+    bool focused(experiment::Control c) const { return ui.focus[static_cast<int>(c)]; }
+    bool invalid() const { return ui.invalid; }
+    void capture(const std::string& path) { experiment::save_gl(path+".ppm",1000,700); }
+};
 int main(int argc,char** argv) try {
     bool smoke=argc>=3 && std::string_view(argv[1])=="--smoke";
+    bool verify=argc>=3 && std::string_view(argv[1])=="--verify-settings";
     std::string output=smoke?argv[2]:"";
     int screen=argc>3?std::stoi(argv[3]):0;
     experiment::GlWindow window(screen?1440:1000,screen?900:700);
     IMGUI_CHECKVERSION(); ImGui::CreateContext();
     auto& io=ImGui::GetIO(); io.IniFilename=nullptr; io.ConfigFlags|=ImGuiConfigFlags_NavEnableKeyboard;
-    if(smoke) io.ConfigInputTrickleEventQueue=false;
-    io.Fonts->AddFontFromFileTTF("C:/Windows/Fonts/malgun.ttf",16);
+    if(smoke||verify) io.ConfigInputTrickleEventQueue=false;
+    if(!io.Fonts->AddFontFromFileTTF(experiment::style::font_file,float(experiment::style::body_px))) throw std::runtime_error("Common font unavailable");
     experiment::GlWindow::input=ImGui_ImplWin32_WndProcHandler;
     if(!ImGui_ImplWin32_InitForOpenGL(window.native()) || !ImGui_ImplOpenGL2_Init()) throw std::runtime_error("ImGui backend init failed");
     Screens ui; ui.screen=screen;
+    ImGuiDriver driver{ui,{}};
+    std::unique_ptr<experiment::SettingsContract> contract;
+    if(verify) contract=std::make_unique<experiment::SettingsContract>(argv[2],"dear-imgui");
     std::vector<double> build_ms;
     for(int frame=0;window.poll();++frame) {
         ImGui_ImplOpenGL2_NewFrame(); ImGui_ImplWin32_NewFrame();
+        if(!driver.input.empty()) { driver.input.front()(io); driver.input.pop_front(); }
         if(smoke && screen==0) {
             if(frame==8) { ui.model.username=""; ui.username[0]=0; }
             if(frame==9||frame==19) { io.AddMousePosEvent(ui.save_center.x,ui.save_center.y); io.AddMouseButtonEvent(0,true); }
@@ -114,6 +178,7 @@ int main(int argc,char** argv) try {
         if(frame>=30) build_ms.push_back(std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count());
         int w,h; window.size(w,h); glViewport(0,0,w,h); glClearColor(.08f,.1f,.14f,1); glClear(GL_COLOR_BUFFER_BIT);
         ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
+        if(verify && frame>=12 && frame%4==0) { contract->advance(driver); if(contract->complete) break; }
         if(smoke && frame==329) {
             if(screen==0 && ui.model.save_count!=1) throw std::runtime_error("Save UI event failed");
             experiment::save_gl(output,w,h);
@@ -127,5 +192,5 @@ int main(int argc,char** argv) try {
     }
     experiment::GlWindow::input=nullptr;
     ImGui_ImplOpenGL2_Shutdown(); ImGui_ImplWin32_Shutdown(); ImGui::DestroyContext();
-    return 0;
+    return verify && !contract->complete?1:0;
 } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }
