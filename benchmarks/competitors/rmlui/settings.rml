@@ -1,0 +1,33 @@
+<rml>
+<head><title>GraphicsUI / RmlUi experiment</title>
+<style>
+body { font-family: "Malgun Gothic"; font-size: 16px; color: #eef2f9; background-color: #151922; padding: 24px; }
+body.light { background-color: #f3f6fb; color: #182235; }
+h1 { font-size: 28px; margin-bottom: 24px; }
+label, p { display: block; margin: 16px 0; }
+input, select, button { background-color: #222938; color: #eef2f9; padding: 8px; border-width: 1px; border-color: #74b8ff; }
+input.text { width: 440px; }
+input.range { width: 440px; height: 24px; }
+input.range slidertrack { height: 4px; background-color: #74b8ff; margin-top: 10px; }
+input.range sliderbar { width: 12px; height: 24px; background-color: #eef2f9; }
+input.checkbox { width: 20px; height: 20px; background-color: #222938; }
+input.checkbox:checked { background-color: #74b8ff; }
+select { width: 240px; }
+select selectbox { background-color: #222938; }
+option { padding: 8px; }
+.error { color: #ff8181; }
+button { display: block; width: 100px; margin-top: 16px; }
+</style></head>
+<body data-model="settings" data-class-light="!dark">
+<h1>Settings</h1>
+<label>Volume</label><input class="range" type="range" min="0" max="100" step="1" data-value="volume" />
+<p>Bound volume: {{ volume }}</p>
+<label><input class="checkbox" type="checkbox" data-checked="notifications" /> Notifications</label>
+<label>Language</label>
+<select data-value="language"><option value="English">English</option><option value="한국어">한국어</option><option value="日本語">日本語</option></select>
+<label>Username</label><input id="username" class="text" type="text" data-value="username" />
+<label><input class="checkbox" type="checkbox" data-checked="dark" /> Dark theme</label>
+<button id="save" data-event-click="save">Save</button>
+<p class="error" data-if="invalid">Username must contain 1..32 Unicode characters</p>
+<p>Saved: {{ save_count }}</p>
+</body></rml>

@@ -1,0 +1,16 @@
+# SDK 연동 시 추가 확인·요구
+
+현재 SDK를 수정하지 않는다. 아래는 UI 제품 기능을 위한 검토 목록이며 모두 SDK 결함을 뜻하지 않는다.
+
+| ID | 요구/확인 | 현재 상태 | GraphicsUI 대응/검증 |
+|---|---|---|---|
+| SDK-01 | Metal 및 macOS 실제 GPU 경로 | 현재 SDK Metal 미구현 | headless 유지, 지원 확보 전 macOS GPU 완료 금지 |
+| SDK-02 | 폰트 atlas upload/alpha blending | texture와 alphaBlend API 존재, UI 조합 미검증 | glyph RGBA upload·overlap·readback 실험 |
+| SDK-03 | rounded/path clipping | scissor 공개, stencil/path clip 없음 | geometry tessellation/offscreen 대안 비교 후 필요 API 정리 |
+| SDK-04 | partial atlas upload 효율 | 공개 buffer-to-texture 전체 copy 중심 | upload byte 측정 후 부분 갱신 요구 여부 결정 |
+| SDK-05 | video/3D texture 공유와 동기화 | 고수준 UI 외부 viewport 계약 미정 | 동일 SDK texture와 native 외부 interop 구분 |
+| SDK-06 | shader 다중 backend 배포 | DXBC bootstrap, SPIR-V 입력 존재 | validated shader 자산·컴파일 toolchain 선정; Core에 compiler 의존 금지 |
+| SDK-07 | loss/resize/in-flight 자원 | SDK API 존재, UI 경로 미검증 | viewport/atlas/cache generation 재구축 검사 |
+| SDK-08 | GPU timestamp/diagnostic 범위 | API와 caps 존재 | UI pass 구간 정의, 미지원은 null |
+
+요구는 별도 프로젝트에 자동 반영하지 않는다. 실제 bottleneck/기능 gap 근거와 재현 코드를 먼저 확보한다.

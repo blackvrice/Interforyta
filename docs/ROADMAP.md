@@ -1,0 +1,390 @@
+# GraphicsUI 개발 로드맵
+
+기준일: **2026-10-27 · Asia/Seoul**
+
+작업 저장소: `D:\source\GraphicsUI` · GitHub: `blackvrice/GraphicsUI`
+
+원본 요구사항: [PROJECT_BRIEF.ko.md](PROJECT_BRIEF.ko.md)
+
+## 1. 목표와 완료의 정의
+
+GraphicsUI의 목표는 GraphicsSDK 위에서 동작하는 독립 C++23 범용 UI 프레임워크다.
+일반 데스크톱 앱, 개발 도구, 미디어 편집기, 게임 편집기가 같은 기반을 사용할 수 있어야 한다.
+현대적인 UI 표현력, 빠른 개발, 안전한 수명 관리, 측정 가능한 CPU/GPU 비용을 함께 검증한다.
+
+**작성 문법과 내부 아키텍처는 연구 결과로 결정한다.** Builder, DSL, Hybrid의 선택과
+Retained/Immediate, State, Layout, Rendering의 선택은 서로 다른 결정이다.
+공통 렌더러를 쓴다는 이유로 같은 엔진에 문법만 바꾼 실험을 독립 후보 비교로 인정하지 않는다.
+
+작업의 완료 조건은 `구현 → 빌드 → 자동 검사 → 필요한 실제 환경 검증 → 증거 저장 → 문서 갱신`이다.
+설계 가능, API 존재, 컴파일 성공, 실제 제품 동작을 별도 상태로 기록한다.
+Phase의 산출물 일부가 존재하는 것만으로 전체 Phase를 완료 처리하지 않는다.
+
+### 상태 용어
+
+- **완료**: 해당 작업의 제한된 범위와 증거가 모두 있다.
+- **진행 중**: 구현 또는 검증 일부가 남아 있다.
+- **미착수**: 아직 구현/실험을 시작하지 않았다.
+- **차단**: 구체적인 외부 선행 조건 때문에 진행할 수 없다. 원인과 해제 조건을 남긴다.
+- **보류**: 근거가 부족해 의도적으로 선택하지 않았다. 대안과 재검토 조건을 남긴다.
+
+## 2. 현재 기준선
+
+| 영역 | 현재 상태 | 확보한 근거 | 남은 범위 |
+|---|---|---|---|
+| 독립 작업 공간 | 확보 | GraphicsUI 별도 CMake 프로젝트 | 최종 UI 라이브러리 구현은 이후 |
+| Phase 0 조사 | 산출물 확보, 게이트 검토 필요 | 연구 문서 00~08, 버전 lock, 공통 fixture | 기능 근거 세분화·이슈/변경 이력·검토 기록 보강 |
+| 공통 domain fixture | 제한 범위 검증 완료 | Settings validation, UTF-8, virtual-list 범위 C++ test | 실제 플랫폼 입력과 가상화 UI 동작 검증 |
+| 경쟁 Settings | 네 대상 실행 smoke 확보 | Qt/Slint/ImGui/RmlUi 실행 기록과 화면 | 전체 control 입력·focus·양방향 binding·동일 디자인 검토 |
+| Dashboard / Editor | 부분 코드 | Qt/Slint/ImGui 화면 코드 | RmlUi 구현, 기능 동등성·변경 과제·실행 검사 |
+| 생산성 비교 | 미측정 | 계측 규약 있음 | 통제된 최초 구현/수정/오류 수정 trial |
+| 런타임 비교 | 탐색 측정만 있음 | ImGui/RmlUi CPU samples | 구간 통일, 반복 run, startup/list/idle/GPU/메모리 |
+| SDK 선행 기술실험 | 제한 범위 검증 완료 | D3D12 hardware/WARP/validation quad + scissor + 4,096 pixels readback | UI renderer, text, texture atlas, presentation, recovery |
+| 후보 A/B/C | 미착수 | 요구사항만 정의 | 최소 두 독립 실행 시제품 |
+| 최종 아키텍처 | 보류 | 평가 모델만 사전 고정 | Phase 1~3 근거와 품질 gate |
+| 제품용 Core / GPU UI | 미착수 | fixture helper와 quad probe만 존재 | Phase 4 이후 전체 구현 |
+| 한글 IME / 접근성 | 미검증 | UTF-8 문자열 처리와 화면 표시 일부 | OS composition·caret·접근성 bridge 실제 시험 |
+| Linux / macOS | 런타임 미검증 | 플랫폼 목표 및 독립 headless 경계 | 플랫폼별 CI와 실제 장비 검증 |
+
+현재 `GraphicsUI::Research`는 실험 fixture target이다. 이를 완성된 UI Core나 안정된 공개 UI API로
+취급하지 않는다. SDK probe는 선행 위험 확인용으로, Phase 5의 GPU UI renderer 완료를 뜻하지 않는다.
+숫자 기반 전체 진행률과 완료 예정일은 아직 산정하지 않는다. 비교 실험과 SDK 지원 범위에 따라 공수가 달라진다.
+
+근거: [연구 계획](research/00-RESEARCH-PLAN.md), [의존성 lock](../dependencies.lock.json),
+[초기 실행 결과](../benchmarks/results/runtime/2026-10-27), [장비 정보](../benchmarks/results/environments).
+
+## 3. 공통 운영 원칙
+
+1. **원본 보호**: Sandbox와 `D:\source\GraphicsSDK`를 수정하지 않는다. SDK의 별도 개발과 기존 변경을 보존한다.
+2. **의존성 고정**: 안정 SDK는 `9ae01bb7cd7d5dae23f1064b20ee6641e0117848`을 기준으로 함께 빌드한다.
+   최신 개발 커밋은 별도 호환성 검사에만 사용한다. 일반 빌드에서 최신 main을 자동 추적하지 않는다.
+3. **실험 분리**: 경쟁 프레임워크 소스와 바이너리는 `.deps/`에 둔다. GraphicsUI Core에 편입하지 않는다.
+4. **근거 보존**: 실패·제외·결측까지 JSON/CSV에 남긴다. 실행 시간, UI frame time, GPU time, 생산성 시간을 구분한다.
+5. **제품 경계**: OS 입력/IME/접근성, UI Core, Layout, RenderCommand, SDK Adapter의 책임을 구분한다.
+6. **선행 조건**: 앞 단계의 필수 gate가 미완료면 그 선택에 의존하는 대규모 구현은 진행하지 않는다.
+   독립 위험 검증 실험은 가능하지만 phase 완료로 확대하지 않는다.
+7. **라이선스**: 자체 코드는 MIT를 기준으로 관리하고 외부 코드·폰트·아이콘·셰이더는 원본 조건을 별도 확인한다.
+8. **보안과 공개 범위**: GitHub 저장소는 현재 비공개다. 비밀정보·개인 인증·빌드 캐시·외부 설치물은 업로드하지 않는다.
+
+## 4. 전체 의존 순서
+
+```text
+Phase 0: 조사·요구·실험 규약
+    ↓ G0: 재현 가능한 비교 기준
+Phase 1: 경쟁 구현·기능 검증·생산성/성능 실험
+    ↓ G1: 측정된 결과와 명시된 결측/한계
+Phase 2: 독립 후보 A/B/C + State/Layout/Rendering 실험
+    ↓ G2: 최소 두 실행 후보, 기능 정확성·비용 근거
+Phase 3: 재측정·품질 gate·ADR·API 검증
+    ↓ G3: 근거 있는 기준 설계 (미결정 영역은 별도 보류)
+Phase 4: Core / lifecycle / state / event / basic layout
+    ↓ G4: headless Hello World·Settings와 수명 검증
+Phase 5: GraphicsSDK GPU renderer
+    ↓ G5: 실제 UI geometry·text·clip·resource lifetime
+Phase 6: Layout / Theme / Components
+    ↓ G6: Settings·Dashboard·Editor 구성 가능한 API
+Phase 7: Text / IME / Accessibility
+    ↓ G7: 플랫폼별 입력·접근성 제품 검증
+Phase 8: Developer Tools
+    ↓ G8: inspection·profiling·preview의 실사용 검증
+Phase 9: Media / Game Editor 독립 데모
+    ↓ G9: 실제 앱 workload와 통합 검증
+Phase 10: 최적화·패키징·호환성·배포
+    ↓ G10: 재현 가능한 release 후보
+```
+
+Phase 7의 경계 설계는 Phase 0~3부터, 패키징 smoke와 CI는 초기부터 준비한다.
+Phase 5와 6은 Core 계약 확정 후 독립 작업을 병행할 수 있다.
+Phase 8은 기능별로 앞당길 수 있지만 조사에서 확인한 개발 병목을 우선한다.
+일정 병행이 선행 gate 면제를 의미하지 않는다.
+
+## 5. Phase 0 — 경쟁 조사와 비교 기준 확정
+
+**목표**: 무엇을 어떤 조건에서 비교할지 먼저 고정한다. **현재**: 기초 산출물 확보, 검토 진행 중.
+
+| 작업 ID | 순서·작업 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|
+| P0-01 | 작업 공간·SDK·Sandbox 보호 경계 확인 | 의존 경로, 소스 수정 금지 정책 | SDK 원본에 쓰지 않고 별도 snapshot으로 빌드 |
+| P0-02 | Qt/Slint/ImGui/RmlUi 버전·commit·license 조사 | inventory와 lock | annotated tag와 실제 commit 구분, 원본 license 링크 |
+| P0-03 | Authoring/State/Lifecycle/Rendering/Tooling 비교 | architecture 조사표 | 공식 자료·고정 소스·예제·이슈·변경 이력 근거 연결 |
+| P0-04 | 기능을 6개 등급으로 분류 | feature matrix | Native/Optional/Third-party/Custom/Unsupported/Unknown 명시 |
+| P0-05 | desktop/media/game/tools 요구 수집 | P0~P3 요구표 | 필수/선택 기능, 실제 합격 기준, 작성 방식 중립성 |
+| P0-06 | Settings/Dashboard/Editor 및 변경 과제 고정 | fixtures·tokens·events | 데이터·크기·event 순서·기대 결과·snapshot 조건 동일 |
+| P0-07 | 장비·compiler·계측·AI/사람군 규약 고정 | measurement/fairness 문서 | 각 시간 지표와 warmup/반복/결측 정책 정의 |
+| P0-08 | SDK 공개 API와 미지원 범위 조사 | SDK 계약·호환성·추가 요구 목록 | mock/headless 경계, ABI rebuild 정책, 현재 backend 상태 명시 |
+| P0-09 | 공통 fixture 자동 검사와 G0 검토 | fixture tests, Phase report | validation/UTF-8/list 경계 테스트, 누락/위험 검토 기록 |
+
+**G0 통과 기준**
+
+- 핵심 네 대상의 작성·상태·렌더링 구조를 비교하고 기능별 출처를 확인했다.
+- 모든 과제가 같은 데이터·이벤트·완료 조건을 사용한다.
+- 실제 측정과 문서 평가, 사람군과 AI군, startup/build/frame/GPU 시간을 구분한다.
+- 다음 개발자가 고정 버전과 실행 절차로 비교를 재현할 수 있다.
+- UI 작성 방식과 최종 내부 구조를 아직 확정하지 않았다.
+
+예정 산출물은 `docs/research/00-*`~`08-*`, fixtures, `GRAPHICSSDK_*.md`다.
+기능 등급 중 Unknown은 추가 확인 대상으로 남기며 임의 점수를 부여하지 않는다.
+
+## 6. Phase 1 — 경쟁 프레임워크 실제 구현과 실험
+
+**선행**: G0. **목표**: 실제 작성·수정·실행 증거를 얻는다. **현재**: 네 Settings smoke 확보, 나머지 진행 중.
+
+### 1-A. 실행 환경과 기능 동등성
+
+| 작업 ID | 작업 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|
+| P1-01 | 네 프레임워크의 독립 실행 프로젝트 준비 | competitor 프로젝트·설치/실행 문서 | 고정 버전 빌드, 설치물/외부 소스 core와 격리 |
+| P1-02 | Settings의 모든 control과 C++ 연결 완성 | S1~S7 체크리스트, dark/light capture | volume/toggle/combo/input/save/validation/binding/focus 실제 확인 |
+| P1-03 | Dashboard의 cards/chart/반응형/list/state 구현 | D1~D4 체크리스트 | 100k 모델에서 bounded realized rows, 마지막 항목 선택/갱신 |
+| P1-04 | Editor Shell 공통 최소 Split 구현 | E1~E3 체크리스트 | tree→inspector, toolbar/console, Ctrl+S, drag/drop 결과 확인 |
+| P1-05 | 동일 tokens·폰트·크기와 시각 결과 검토 | screenshot·차이 보고서 | 불일치는 timing 비교 전 해소하거나 별도 variant 분리 |
+| P1-06 | 동일 M1 변경 과제 수행 | 변경 전/후 commit·diff·검사 결과 | 색/spacing/font/card/binding/배치/error/component 추출 검증 |
+
+현재 Settings smoke의 model/property 변경·callback·synthetic mouse는 실제 OS IME/전체 keyboard
+사용성 검증을 대신하지 않는다. Slint의 C++ generated API 실행과 별도 Viewer 실행도 같은 trial로 합치지 않는다.
+
+### 1-B. 생산성·개발 경험 측정
+
+| 작업 ID | 작업 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|
+| P1-07 | 환경 설치·학습·첫 구현 milestone 계측 | TTFA/TTFI/TFC 기록 | 시작·완료 관찰, 설치/학습 시간 분리; 과거 시간을 추정하지 않음 |
+| P1-08 | 변경/버그 수정/재사용 과제 계측 | TTM/TTD, 수정 파일 수, build/preview latency | 같은 요구·주입 오류·완료 판정, 실패 시도 보존 |
+| P1-09 | 코드 복잡도와 진단 품질 비교 | LOC/개념 수/boilerplate/오류 보고서 | generated/vendor 코드 제외, LOC 단독 우열 금지 |
+| P1-10 | AI군과 사람군·순서 편향 통제 | 모델/도구/프롬프트/시도/경험 metadata | 미실행군은 미실행, 반복 부족은 탐색 결과 표시 |
+
+### 1-C. 런타임 측정과 해석
+
+| 작업 ID | 작업 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|
+| P1-11 | startup·100/1k/10k 생성·layout/state 계측 | 단계별 raw samples | object creation/layout/render preparation 구간 분리 |
+| P1-12 | 10k/100k list·animation·idle 측정 | scroll/update/animation/idle 기록 | native 가상화와 custom 구분, background/minimized 별도 |
+| P1-13 | CPU/GPU/메모리/draw/upload/latency 측정 | 지원 지표와 결측 사유 | GPU query 구간 확인, input-to-display는 별도 관찰 장비/방법 |
+| P1-14 | 반복 run과 통계 자동 집계 | JSON/CSV, P50/P95/P99·분산 | warmup 제외, 환경·VSYNC·cap·driver 기록, 실패 sample 제외 근거 |
+| P1-15 | 비교 결과와 설계 가설 정리 | 연구 문서 09~14, Phase 1 report | 생산성과 성능 분리, backend/기능 차이에 의한 혼란 요인 설명 |
+
+**G1 통과 기준**: 핵심 네 대상 Settings 검증, 가능한 Dashboard/Editor 및 변경 과제 실행,
+생산성·runtime의 실제 값 또는 구체적 미실행 사유, 코드/화면/실패 기록을 확보한다.
+시각·기능 동등성이 없는 항목은 최종 순위에서 제외한다.
+현재 ImGui의 `NewFrame+author+Render`와 RmlUi의 `Context::Update` samples는 구간이 달라 직접 순위를 낼 수 없다.
+이 gate에서 아직 최종 아키텍처를 선택하지 않는다.
+
+## 7. Phase 2 — 독립 작성 방식 후보와 엔진 대안
+
+**선행**: G1 결과와 설계 가설. **현재**: 작성 방식 후보 미착수. SDK quad는 선행 기술실험만 존재.
+
+### 2-A. 공통 실험 경계
+
+| 작업 ID | 작업 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|
+| P2-01 | 공통 domain/events/layout 요구·recording 계약 정의 | shared-fixtures, test harness | 동일 Settings/Dashboard 부분 과제, GPU 없는 정확성 검사 |
+| P2-02 | 후보 A: 선언형 C++ Builder 독립 구현 | `prototypes/cpp-builder/` | layout/event/observable/조건/반복/component/theme, C++ 수명·복사/이동 검증 |
+| P2-03 | 후보 B: 별도 DSL 독립 구현 | `prototypes/declarative-dsl/` | lexer/parser/AST·속성/타입 검사·행/열 진단·C++ callback 연결 |
+| P2-04 | 후보 B의 AOT/runtime 방식 비교 | 실행 경로·대안 보고서 | 하나 실제 구현, 다른 방식의 구현/배포/debug 비용을 별도 평가 |
+| P2-05 | 후보 C: C++ + 외부 Style/Theme 독립 구현 | `prototypes/hybrid-cpp-style/` | token/style reload·component reuse·오류 진단, 구조와 style 경계 검증 |
+
+최소 두 후보가 같은 과제를 완료해야 한다. 가능하면 A/B/C 세 후보를 비교한다.
+공통으로 재사용할 수 있는 것은 domain fixture와 RenderCommand recording/test 도구다.
+각 후보의 component/lifecycle/state/layout 구현 비용은 가리지 않고 기록한다.
+
+### 2-B. 내부 구조를 작성 문법과 별도로 시험
+
+| 작업 ID | 독립 실험 | 산출물 | 완료 조건 |
+|---|---|---|---|
+| P2-06 | retained tree vs immediate generation | lifecycle 실험·mount/unmount 계측 | stable ID 재정렬, event 대상, callback 해제, 소유권 확인 |
+| P2-07 | observable/computed/signal/explicit update | State 실험 | dependency 수·중복 통지·subscription 해제·async dispatch 검사 |
+| P2-08 | flex/grid/intrinsic/incremental/cache | Layout 실험 | 제약 변경·일부/전체 invalidation·cache correctness |
+| P2-09 | scene graph/display list/immediate commands | Rendering 실험 | painter order·clip·batch·dirty region 정확성과 CPU 비용 |
+| P2-10 | input/focus/IME/semantics 경계 | Platform 실험·계약 | focus capture, composition 수명, role/name/value 구조 수용 가능성 |
+| P2-11 | Mock → SDK adapter → quad → geometry/text | renderer-adapter 실험 | 실제 public API만 사용, readback, fence와 resource ownership 검증 |
+| P2-12 | 후보 정확성·compile/runtime 비용·변경 비용 수집 | prototype raw results·문서 | 같은 기능 완료, partial 구현 제외, 성공률/진단/한계 기록 |
+
+**G2 통과 기준**: 최소 두 실행 후보, 같은 화면·이벤트·상태의 정확성, 실제 비용 자료,
+State/Layout/Rendering 비교, SDK 연동 범위와 미지원 요구가 확보되어야 한다.
+Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser만으로 DSL UI 후보 완료를 선언하지 않는다.
+
+산출물: `docs/prototypes/CANDIDATE-A/B/C.md`, `STATE-MODEL-EXPERIMENTS.md`,
+`LAYOUT-EXPERIMENTS.md`, `RENDERING-EXPERIMENTS.md`, `GRAPHICSSDK-ADAPTER.md`, `PROTOTYPE-RESULTS.md`.
+
+## 8. Phase 3 — 평가·품질 게이트·최종 설계 기준선
+
+**선행**: G2. **현재**: 미착수, 최종 선택 보류.
+
+| 작업 ID | 작업 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|
+| P3-01 | 후보별 동일 변경·오류 수정 과제 재실행 | before/after·성공률·원시 계측 | Settings/Dashboard 부분 과제의 기능 완성도 동등 |
+| P3-02 | 사전 가중치로 정량/정성 평가 | raw/normalized/confidence/source/missing 표 | 생산성 25%, API 20%, runtime 20%, 디자인 15%, 유지보수 10%, tooling 10% |
+| P3-03 | 민감도 분석과 불확실성 검토 | 가중치 ±5pp 결과·결측 coverage | 근소한 순위 변화를 압도적 승자로 해석하지 않음 |
+| P3-04 | Architecture/Product/Performance/DX gate 심사 | 품질 gate 보고서 | 설계 수용 가능과 구현 검증을 별도 표시, 필수 실패 시 채택 불가 |
+| P3-05 | 작성·lifecycle·state·layout·render·style 선택 | ADR 0001~0006 | 대안/측정 근거/선택/미채택 이유/비용/위험/재검토 조건 |
+| P3-06 | text/IME·SDK·개발 도구 방향 선택 | ADR 0007~0009 | OS/SDK의 실제 한계와 후속 검증 경로 명시 |
+| P3-07 | 선택 API로 Settings/Dashboard/Editor 최소 예제 검증 | 실행 예제·API usability review | binding/theme/component/viewport 확장·IDE 진단 확인 |
+| P3-08 | 최종 기준선과 후속 구현 계획 확정 | FINAL_ARCHITECTURE.md, Phase report | threading/error/memory/build/distribution/API stability 포함 |
+
+**G3 통과 기준**: 조사→실험→점수→품질 gate→ADR→실행 API 예제가 연결되어야 한다.
+필수 영역이 결측이면 해당 선택은 보류한다. 필요한 추가 실험을 작업 ID로 등록한다.
+보류된 선택에 의존하는 대규모 Core/DSL compiler 작업은 착수하지 않는다.
+채택하지 않은 후보도 소스와 결과를 보존한다.
+
+## 9. Phase 4 — GraphicsUI Core
+
+**선행**: G3 중 Core에 필요한 설계 확정. **현재**: 제품용 Core 미착수.
+
+| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|
+| P4-01 | 공개 namespace/target/version/error/memory 계약 | 독립 C++23 Core와 API 문서 | SDK/GPU 헤더 없는 Core, 기본 예외/오류 정책 일관성 |
+| P4-02 | 선택한 component/lifecycle/identity 모델 | mount/update/unmount 구현 | 부모/자식·reorder·삭제·callback 중 해제·수명 검사 |
+| P4-03 | State 및 subscription/computed/dispatch | 상태 엔진 | 변경 전파·해제·재진입·비동기 UI thread 전달 검사 |
+| P4-04 | event routing/focus/pointer capture/shortcut | 입력 dispatcher | 삭제된 대상 접근 금지, focus 이동·capture 해제 검사 |
+| P4-05 | 기본 Row/Column/제약·intrinsic layout | Layout 엔진 첫 구현 | resize/hidden/조건부/repeated component의 결정적 배치 |
+| P4-06 | RenderCommand와 Mock Renderer | headless render path | geometry/text/clip 순서·동일 입력 동일 recording |
+| P4-07 | Hello World·Settings와 Core 테스트 | 예제·unit/snapshot tests | 반복 생성/제거·수명·상태·layout·event 정확성 |
+
+**G4 통과 기준**: GPU 없는 환경에서 Hello World와 Settings가 실제 선택 API로 동작하고,
+Core tests가 통과하며 SDK 의존이 없어야 한다. 연구 fixture helper를 Core 완성으로 세지 않는다.
+
+## 10. Phase 5 — GraphicsSDK GPU Renderer
+
+**선행**: G4 및 고정 SDK 계약. **현재**: Quad feasibility만 검증, UI renderer 미착수.
+
+| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|
+| P5-01 | RenderCommand→SDK adapter와 capability 협상 | 별도 Adapter target | public API만 사용, 미지원 기능의 명시적 오류/대체 경로 |
+| P5-02 | UI vertex/index/buffer/texture upload | 실제 geometry renderer | stride/alignment/format·index bounds·readback 확인 |
+| P5-03 | pipeline/blend/scissor/clip 및 painter order | 기본 UI 합성 | 겹침·투명도·nested clip·DPI pixel 경계 이미지 검사 |
+| P5-04 | font atlas/text quad 및 resource cache | 초기 text renderer | glyph upload·atlas 확장·참조 보존·누락 glyph 처리 |
+| P5-05 | batching/scene graph·offscreen cache | 선택 설계의 render optimizer | 최적화 전/후 이미지 동일, call/upload/cache 지표 확보 |
+| P5-06 | fence·in-flight 자원·resize/device loss | 자원 및 generation 관리 | submit 후 UI 삭제·resize·복구·실패 중 정리 검사 |
+| P5-07 | CPU/GPU timing·외부 viewport·presentation | Settings GPU 출력 및 viewport 예제 | 실제 화면과 offscreen 검증, GPU query 범위/누락 상태 명시 |
+
+**G5 통과 기준**: 실제 UI geometry와 text, clip, upload, ownership, resize/loss 경로가 검증되어야 한다.
+지원 backend는 실제 성공한 환경만 표기한다. Metal이나 미검증 Vulkan 경로를 지원 완료로 표시하지 않는다.
+SDK 기능 부족이 발견되면 `GRAPHICSSDK_REQUIREMENTS.md`에 기록하고 SDK 원본은 변경하지 않는다.
+
+## 11. Phase 6 — Layout·Theme·기본/데이터 컴포넌트
+
+**선행**: G4의 Core/layout 계약. GPU 시각 검증은 G5 필요. **현재**: 미착수.
+
+| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|
+| P6-01 | flex/grid/intrinsic/min-max/overflow | 고급 Layout | nested 제약·부분 invalidation·resize reference 검사 |
+| P6-02 | responsive rules·spacing/font/color tokens | theme/style engine | light/dark/폭 변경·style reload에 맞는 invalidation |
+| P6-03 | Text/Button/Toggle/Slider/ComboBox/TextInput | 기본 입력 컴포넌트 | enabled/disabled/hover/focus/keyboard/validation 일관성 |
+| P6-04 | ScrollView/ListView와 stable selection | 가상화 UI | 10k/100k에서 realized rows 제한·스크롤/선택/모델 갱신 |
+| P6-05 | TableView/TreeView·sorting/filter/expand | 데이터 컴포넌트 | 큰 데이터·재정렬·삭제 후 identity와 selection 보존 |
+| P6-06 | gradient/shadow/transform/opacity/animation | 표현 및 animation API | clip/order·재생/취소·idle invalidation·frame cost 검사 |
+| P6-07 | 세 공통 화면을 GraphicsUI API로 완성 | Settings/Dashboard/Editor 예제 | 공통 fixture와 M1 변경 과제 통과, API boilerplate 검토 |
+
+**G6 통과 기준**: 세 화면을 재사용 가능한 API로 만들고 theme/반응형/가상화가 검증되어야 한다.
+Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않는다.
+
+## 12. Phase 7 — Text·한글 IME·접근성·플랫폼 품질
+
+**선행**: Phase 3의 경계 설계, G4/5/6의 입력·text 기반. **현재**: 제품 수준 검증 미착수.
+
+| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|
+| P7-01 | Unicode·grapheme·shaping·fallback 정책 | text pipeline·의존성/폰트 license 표 | byte/codepoint/grapheme 경계 분리, HarfBuzz/FreeType 등 실제 선택 근거 |
+| P7-02 | caret/selection/edit/clipboard/undo | TextInput 편집 엔진 | 조합 문자·emoji·복합 스크립트·선택 삭제·복사/붙여넣기 검사 |
+| P7-03 | Windows IME composition bridge | 한글/일본어/중국어 입력 예제 | 조합 시작/갱신/확정/취소, focus 이동, 후보창/caret 위치, DPI 검사 |
+| P7-04 | Linux/macOS text-input bridge | 플랫폼별 입력 Adapter | 실제 환경의 composition/selection/focus 결과 기록 |
+| P7-05 | semantics tree·keyboard navigation·OS bridge | 접근성 Adapter | role/name/value/state/focus와 screen reader 실제 확인 |
+| P7-06 | multi-DPI/multi-window·drag/drop·국제화 | 플랫폼 품질 예제 | monitor 이동·scale 변경·clipboard·입력 수명·문자 방향 검토 |
+
+**G7 통과 기준**: 한글 문자열이 보이는 수준을 넘어 실제 IME composition과 편집이 동작해야 한다.
+접근성은 API의 존재와 OS 보조 기술의 실제 인식 결과를 구분한다.
+플랫폼별 미지원/미검증은 release 문서에 남기며 다른 OS의 성공을 그대로 전용하지 않는다.
+
+## 13. Phase 8 — Developer Tools와 반복 개발 경험
+
+**선행**: Phase 1에서 확인한 병목, Core의 안정된 inspection 경계. **현재**: 미착수.
+
+| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|
+| P8-01 | UI tree/identity/선택 inspector | Widget/Component Inspector | 실제 노드 선택·생성/삭제 반영, 수명 접근 안전성 |
+| P8-02 | constraints/bounds/dirty/cache 시각화 | Layout Debugger | 잘못된 제약과 invalidation 원인을 실제 오류 과제에서 찾음 |
+| P8-03 | observable/dependency/subscription 시각화 | Binding Inspector | source→consumer 경로·끊어진 binding·잔존 구독 진단 |
+| P8-04 | update/layout/render/upload/GPU partition | Frame Profiler | CPU/GPU 분리, instrumentation overhead와 disabled 상태 기록 |
+| P8-05 | theme editor·live preview·reload | Preview 도구 | 마지막 정상 화면 유지·오류 위치·상태 보존 범위·reload 실패 복구 |
+| P8-06 | snapshot·component docs·API examples | UI 회귀 및 학습 도구 | deterministic snapshots, 예제 외부 빌드, 실제 수정 시간 재측정 |
+
+**G8 통과 기준**: 도구가 실제 binding/layout/performance 오류를 재현·진단하는 데 도움이 되어야 한다.
+preview/hot reload 범위를 문법·style·C++ 구조별로 명시한다. 모든 변경의 무빌드 반영을 약속하지 않는다.
+
+## 14. Phase 9 — 전문 앱 독립 데모
+
+**선행**: G5/G6 및 데모가 사용하는 입력/플랫폼 기능의 검증. **현재**: 미착수.
+
+| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|
+| P9-01 | Split에서 Dock/undock/persistence 확장 | docking API·독립 데모 | drag/resize/tab/focus/layout 저장·복원·multi-DPI 검사 |
+| P9-02 | Media Editor shell + timeline/data model | media demo | library/effects/inspector/audio-state·대량 timeline 조작 |
+| P9-03 | Media 실제 GPU/video 연결 | viewport integration 예제 | placeholder와 실제 video/texture 경로 구분, ownership/동기화 |
+| P9-04 | Game Editor shell + scene/asset/property | game demo | hierarchy/asset/console/inspector의 동시 모델 갱신 |
+| P9-05 | node graph·3D viewport integration | graph/viewport 예제 | selection/zoom/pan·대규모 graph·외부 렌더링 입력 분배 |
+| P9-06 | 통합 회귀·장시간·실사용 과제 | 데모 보고서·workload trace | 입력/상태/UI/GPU 수명·idle·memory trend·회귀 재현 |
+
+**G9 통과 기준**: 실제 앱 규모 workload에서 public API의 충분성과 성능을 검증한다.
+Sandbox 또는 Media Platform의 기존 프로젝트를 수정·통합하지 않고 별도 데모로 만든다.
+실제 미디어 decode·3D renderer를 쓰지 않는 구간은 placeholder/mock으로 표시한다.
+
+## 15. Phase 10 — 최적화·배포·안정화
+
+**선행**: 앞 단계의 기능/정확성 gate. 패키징·CI smoke는 초기부터 점진 도입. **현재**: 제품 release 미착수.
+
+| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|
+| P10-01 | 실제 병목과 회귀 workload 선정 | CPU/GPU/memory baseline | 화면 correctness 통과 후 frame P50/P95/P99·분산·환경 기록 |
+| P10-02 | batching/upload/layout/cache/list 최적화 | 전/후 비교 및 결정 기록 | 같은 workload와 이미지, 메모리/복잡도 비용, 개선 없는 후보도 보존 |
+| P10-03 | Windows/Linux/macOS CI와 실제 장비 matrix | 플랫폼 지원표 | build/headless/runtime/GPU/IME/a11y 수준을 따로 표시 |
+| P10-04 | CMake install/find_package·외부 소비자 | 설치 패키지·consumer 예제 | SDK 없는 Core 소비, 선택 Adapter, 깨끗한 외부 프로젝트 빌드 |
+| P10-05 | dependency/ABI/API/version/license 정책 | 배포·호환성·notice 문서 | SDK pin 업데이트와 재빌드, semantic version·deprecation 정책 |
+| P10-06 | docs/examples/migration·release packaging | API 문서·release candidate | 실제 실행 가능한 시작 예제, 지원/미지원·known issues 공개 |
+| P10-07 | 장시간·자원·실패 복구 회귀와 release 검토 | release evidence checklist | 남은 필수 결함과 품질 gate 판정, 재현 명령·raw 결과 보존 |
+
+**G10 통과 기준**: 독립 설치와 외부 사용, 재현 가능한 성능 자료, 플랫폼별 검증 상태,
+라이선스/notice, API/ABI 정책, 남은 문제와 release 범위가 일치해야 한다.
+Qt/Slint보다 빠르다는 일반적 주장은 동등한 검증 자료가 있을 때에만 해당 workload 범위로 제한한다.
+
+## 16. CI와 SDK 업데이트 계획
+
+| 검사 | 실행 시점 | 기준 | 실패 처리 |
+|---|---|---|---|
+| Headless Core/fixtures | PR/push | SDK 불필요 | 필수 실패 |
+| Stable Integration | Adapter 변경·PR/push | lock의 검증 SDK commit | 필수 실패 |
+| GPU Rendering | 지원 GPU runner 또는 기록된 로컬 실행 | stable SDK + 실제 backend | 실패와 장비 불가를 구분, 수동 증거 가능 범위 명시 |
+| Latest Compatibility | 수동/정기 실행 workflow | 그 run 시작 때 해석한 최신 SDK SHA | 별도 경고/issue, stable pin 자동 변경 금지 |
+| Consumer/Install | API/build 변경·release | 깨끗한 설치 패키지 | 필수 실패 |
+| Snapshot/Regression | component/style/render 변경 | 고정 fixture/fonts/scaling | 의도적 변경은 before/after 근거와 함께 승인 |
+
+SDK 업데이트 순서: 새 SHA 확보 → 별도 snapshot → public API diff → Adapter 조정 → Core/Adapter/
+GPU/consumer 재빌드 → 이미지·수명·성능 회귀 → 호환성 문서 → lock 업데이트.
+ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다.
+여기 표는 구축 목표이며 모든 workflow가 이미 존재한다는 뜻이 아니다.
+
+## 17. 측정·완료 증거·우선 실행 목록
+
+각 작업 기록에는 ID, 상태, 선행 작업, 구현 commit, 실행 날짜, 환경, 실제 명령, raw 결과,
+합격/실패/미실행 사유, 알려진 한계와 재검토 조건을 남긴다.
+결측 지표는 `null`로 둔다. CPU mock sample을 GPU time으로, process wall time을 TTFI로 대체하지 않는다.
+원시 결과를 덮어쓰기보다 새로운 run ID를 추가한다.
+
+### 다음 실행 순서
+
+1. **P0-03/04/08/09**: 공식 issue/changelog와 기능별 출처, SDK 계약 문서를 보강하고 G0를 검토한다.
+2. **P1-02/05**: 네 Settings의 전체 control/keyboard/focus/binding·dark/light를 동일 체크리스트로 확인한다.
+3. **P1-03/04**: RmlUi의 Dashboard/Editor를 구현하고 네 대상의 부분 기능·누락을 맞춘다.
+4. **P1-06~10**: 계측 시작점을 미리 정한 변경/디버깅 trial을 수행한다. 초기 작업 시간을 소급 추정하지 않는다.
+5. **P1-11~15**: 측정 구간과 workload를 통일해 반복 측정하고 설계 가설을 문서화한다.
+6. **G1 검토 후 P2-01~05**: 최소 두 작성 방식 후보를 독립적으로 구현한다.
+7. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
+
+### 단계 보고 형식
+
+`완료 작업 → 구현/분석 산출물 → 검증한 사실 → 비교 결과 → 미검증 → 새 위험 → 다음 단계 영향 → 보류 결정`.
+설계 선호와 실제 결과가 다르면 차이를 명시한다. 필수 근거가 부족한 영역을 완료로 바꾸지 않는다.
+
+### 일정 산정 방식
+
+Phase 1의 통제 trial과 Phase 2의 최소 두 후보를 마친 뒤 작업별 추정 공수를 산정한다.
+그 전에는 임의의 주차별 완성 일정을 약속하지 않는다. 각 milestone은 위 gate와 실제 증거로 관리한다.
+SDK Metal/플랫폼 bridge/실제 접근성 시험 장비처럼 외부 의존이 있는 항목은 별도 위험 경로로 관리한다.

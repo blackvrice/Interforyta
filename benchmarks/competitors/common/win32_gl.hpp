@@ -1,0 +1,76 @@
+#pragma once
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <GL/gl.h>
+#include <fstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+// Research host only. Both OpenGL competitors use their own upstream renderer.
+namespace experiment {
+inline void save_gl(const std::string& path, int width, int height) {
+    std::vector<unsigned char> pixels(static_cast<std::size_t>(width)*height*3);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
+    if (glGetError() != GL_NO_ERROR) throw std::runtime_error("GL readback failed");
+    std::ofstream f(path, std::ios::binary);
+    f << "P6\n" << width << ' ' << height << "\n255\n";
+    for (int y = height-1; y >= 0; --y)
+        f.write(reinterpret_cast<const char*>(pixels.data()+static_cast<std::size_t>(y)*width*3), width*3);
+    if (!f) throw std::runtime_error("Screenshot write failed");
+}
+class GlWindow {
+    HWND window_{};
+    HDC dc_{};
+    HGLRC context_{};
+    const wchar_t* class_name_ = L"GraphicsUIResearchGL";
+    static LRESULT CALLBACK procedure(HWND w, UINT m, WPARAM a, LPARAM b) {
+        if (input && input(w,m,a,b)) return 1;
+        if (m == WM_CLOSE) { PostQuitMessage(0); return 0; }
+        return DefWindowProcW(w,m,a,b);
+    }
+public:
+    inline static LRESULT (*input)(HWND,UINT,WPARAM,LPARAM) = nullptr;
+    GlWindow(int width, int height) {
+        WNDCLASSW wc{};
+        wc.style = CS_OWNDC; wc.lpfnWndProc = procedure; wc.hInstance = GetModuleHandleW(nullptr);
+        wc.lpszClassName = class_name_; wc.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
+        if (!RegisterClassW(&wc)) throw std::runtime_error("RegisterClass failed");
+        RECT rect{0,0,width,height}; AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
+        window_ = CreateWindowW(class_name_, L"GraphicsUI competitor experiments", WS_OVERLAPPEDWINDOW,
+            CW_USEDEFAULT,CW_USEDEFAULT,rect.right-rect.left,rect.bottom-rect.top,nullptr,nullptr,wc.hInstance,nullptr);
+        if (!window_) throw std::runtime_error("CreateWindow failed");
+        dc_ = GetDC(window_);
+        PIXELFORMATDESCRIPTOR pixel{};
+        pixel.nSize = sizeof(pixel); pixel.nVersion = 1;
+        pixel.dwFlags = PFD_DRAW_TO_WINDOW|PFD_SUPPORT_OPENGL|PFD_DOUBLEBUFFER;
+        pixel.iPixelType = PFD_TYPE_RGBA; pixel.cColorBits = 32; pixel.cAlphaBits = 8;
+        auto format = ChoosePixelFormat(dc_, &pixel);
+        if (!format || !SetPixelFormat(dc_,format,&pixel)) throw std::runtime_error("Pixel format failed");
+        context_ = wglCreateContext(dc_);
+        if (!context_ || !wglMakeCurrent(dc_,context_)) throw std::runtime_error("OpenGL context failed");
+        ShowWindow(window_, SW_SHOW);
+    }
+    ~GlWindow() {
+        wglMakeCurrent(nullptr,nullptr);
+        if (context_) wglDeleteContext(context_);
+        if (dc_) ReleaseDC(window_, dc_);
+        if (window_) DestroyWindow(window_);
+        UnregisterClassW(class_name_,GetModuleHandleW(nullptr));
+    }
+    HWND native() const { return window_; }
+    bool poll() {
+        MSG m{};
+        while (PeekMessageW(&m,nullptr,0,0,PM_REMOVE)) {
+            if (m.message == WM_QUIT) return false;
+            TranslateMessage(&m); DispatchMessageW(&m);
+        }
+        return true;
+    }
+    void size(int& w, int& h) const { RECT r{}; GetClientRect(window_,&r); w=r.right; h=r.bottom; }
+    void present() { SwapBuffers(dc_); }
+};
+}

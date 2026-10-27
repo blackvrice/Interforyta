@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "screen": "settings",
+  "size": [1000, 700],
+  "initial": {"volume": 50, "notifications": true, "language": "English", "username": "Guest", "dark": true, "save_count": 0},
+  "languages": ["English", "한국어", "日本語"],
+  "validation": {"username_min_codepoints": 1, "username_max_codepoints": 32, "volume_min": 0, "volume_max": 100},
+  "events": [
+    {"action": "set_volume", "value": 75},
+    {"action": "set_notifications", "value": false},
+    {"action": "set_language", "value": "한국어"},
+    {"action": "set_username", "value": ""},
+    {"action": "save", "expected_accepted": false},
+    {"action": "set_username", "value": "홍길동"},
+    {"action": "set_dark", "value": false},
+    {"action": "save", "expected_accepted": true}
+  ],
+  "expected": {"volume": 75, "notifications": false, "language": "한국어", "username": "홍길동", "dark": false, "save_count": 1}
+}

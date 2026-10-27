@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-10-27T06:21:12.008949+00:00",
+  "os": "Windows-11-10.0.26220-SP0",
+  "architecture": "AMD64",
+  "python": "3.14.5",
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "logical_cpus": 28,
+  "gpu": null,
+  "ram_bytes": null,
+  "limitations": [
+    "Windows hardware inventory unavailable"
+  ],
+  "cmake": {
+    "exit_code": 0,
+    "stdout": "cmake version 4.3.1\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
+    "stderr": ""
+  },
+  "git": {
+    "exit_code": 0,
+    "stdout": "git version 2.55.0.windows.5",
+    "stderr": ""
+  },
+  "hardware_inventory_error": {
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Get-CimInstance : Access to a CIM resource was not available to the client.\nAt line:1 char:40\n+ ... ionPreference='Stop'; @{ cpu=(Get-CimInstance Win32_Processor | Selec ...\n+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : NotSpecified: (:) [Get-CimInstance], CimException\n    + FullyQualifiedErrorId : Microsoft.Management.Infrastructure.CimException,Microsoft.Management.Infrastructure.Cim \n   Cmdlets.GetCimInstanceCommand"
+  }
+}

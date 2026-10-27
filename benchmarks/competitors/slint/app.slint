@@ -1,0 +1,83 @@
+import { VerticalBox, HorizontalBox, Button, Slider, CheckBox, ComboBox, LineEdit, ListView } from "std-widgets.slint";
+
+export component App inherits Window {
+    title: "GraphicsUI / Slint experiment";
+    width: root.screen == 0 ? 1000px : 1440px;
+    height: root.screen == 0 ? 700px : 900px;
+    background: root.dark ? #151922 : #f3f6fb;
+    default-font-family: "Malgun Gothic";
+    default-font-size: 16px;
+    in-out property <int> screen: 0;
+    in-out property <float> volume: 50;
+    in-out property <bool> notifications: true;
+    in-out property <string> language: "English";
+    in-out property <string> username: "Guest";
+    in-out property <bool> dark: true;
+    in-out property <bool> invalid: false;
+    in-out property <int> save-count: 0;
+    in-out property <int> selected: -1;
+    in-out property <[string]> items;
+    in-out property <string> load-state: "ready";
+    callback save-requested();
+    VerticalBox {
+        padding: 24px; spacing: 16px;
+        ComboBox { model: ["Settings", "Dashboard", "Editor"]; selected(value) => { root.screen = self.current-index; } }
+        if root.screen == 0: VerticalBox {
+            spacing: 16px;
+            Text { text: "Settings"; font-size: 28px; color: root.dark ? #eef2f9 : #182235; }
+            Slider { minimum: 0; maximum: 100; value <=> root.volume; }
+            Text { text: "Bound volume: " + round(root.volume); color: root.dark ? #eef2f9 : #182235; }
+            CheckBox { text: "Notifications"; checked <=> root.notifications; }
+            ComboBox { model: ["English", "한국어", "日本語"]; current-value <=> root.language; }
+            LineEdit { text <=> root.username; placeholder-text: "Username"; }
+            CheckBox { text: "Dark theme"; checked <=> root.dark; }
+            Button { text: "Save"; clicked => { root.save-requested(); } }
+            if root.invalid: Text { text: "Username must contain 1..32 Unicode characters"; color: #b42335; }
+            Text { text: "Saved: " + root.save-count; color: root.dark ? #eef2f9 : #182235; }
+        }
+        if root.screen == 1: HorizontalBox {
+            if root.width >= 900px: Rectangle { width: 220px; background: #222938; Text { text: "Overview"; color: #eef2f9; } }
+            VerticalBox {
+                Text { text: "Dashboard"; font-size: 28px; color: #74b8ff; }
+                ComboBox { model: ["ready", "loading", "error"]; current-value <=> root.load-state; }
+                if root.load-state == "loading": Text { text: "Loading..."; color: #74b8ff; }
+                if root.load-state == "error": Button { text: "Connection lost / Retry"; clicked => { root.load-state = "ready"; } }
+                HorizontalBox {
+                    for card in ["Projects: 12", "Active jobs: 3", "Completed: 48"]: Rectangle {
+                        height: 80px; background: #222938;
+                        Text { text: card; color: #eef2f9; horizontal-alignment: center; vertical-alignment: center; }
+                    }
+                }
+                HorizontalBox {
+                    height: 100px;
+                    for value in [12,18,15,28,21,35,31,43]: Rectangle { height: value * 2px; background: #74b8ff; }
+                }
+                ListView {
+                    height: 400px;
+                    for row[index] in root.items: Rectangle {
+                        height: 40px; background: root.selected == index ? #256bc4 : #222938;
+                        Text { text: row; color: #eef2f9; }
+                        TouchArea { clicked => { root.selected = index; } }
+                    }
+                }
+            }
+        }
+        if root.screen == 2: HorizontalBox {
+            VerticalBox {
+                width: 240px;
+                Text { text: "Scene"; color: #74b8ff; }
+                for name[index] in ["Camera", "Light", "Cube"]: Button { text: name; clicked => { root.selected = index; } }
+            }
+            VerticalBox {
+                Button { text: "Save"; clicked => { root.save-count += 1; } }
+                Rectangle { background: #222938; Text { text: "GPU Viewport (placeholder)"; color: #eef2f9; horizontal-alignment: center; vertical-alignment: center; } }
+                Text { text: "Console / Project loaded / Ready"; color: #74b8ff; }
+            }
+            VerticalBox {
+                width: 300px;
+                Text { text: "Inspector / selection: " + root.selected; color: #74b8ff; }
+                LineEdit { text: "X: 0"; } LineEdit { text: "Y: 1"; } LineEdit { text: "Z: 0"; }
+            }
+        }
+    }
+}

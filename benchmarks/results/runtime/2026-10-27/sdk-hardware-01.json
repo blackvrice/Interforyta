@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "experiment_id": "sdk-quad-hardware-01",
+  "started_at": "2026-10-27T06:32:35.422835+00:00",
+  "framework": "graphics-sdk",
+  "dependency": {
+    "repository": "https://github.com/blackvrice/GraphicsSDK.git",
+    "commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+    "version": "0.0.1",
+    "role": "adapter experiment only"
+  },
+  "workload": "quad-scissor-readback",
+  "source_commit": null,
+  "source_dirty": "?? .gitattributes\n?? .gitignore\n?? CMakeLists.txt\n?? CMakePresets.json\n?? aqtinstall.log\n?? benchmarks/\n?? cmake/\n?? dependencies.lock.json\n?? docs/\n?? fixtures/\n?? include/\n?? prototypes/\n?? tests/\n?? tools/",
+  "fixture_sha256": {
+    "dashboard.json": "9078b66d17eec6c8e5dbc5fc006899a4eb8c83b5a6d8a26f417b9a3d08fc37b2",
+    "editor.json": "e8609bfd1f8446c4360cc52e4c62d11f355cf2bf9405c17088e263736959dbe8",
+    "settings.json": "7bdb0aba21b78a153ff28776488a7cb535e5307b068a5512d979a8e938ead778",
+    "tokens.json": "e78b0fef6e2d842c633cbd9d6a7900f4bb085b2853b49e97200851d8aff44b36"
+  },
+  "os": "Windows-11-10.0.26220-SP0",
+  "command": [
+    "out/sdk-probe/prototypes/renderer-adapter/Release/gui_sdk_probe.exe",
+    "benchmarks/results/runtime/2026-10-27/sdk-quad.ppm"
+  ],
+  "status": "passed",
+  "exit_code": 0,
+  "process_wall_ms": 546.5179000000262,
+  "stdout": "{\"adapter\":\"NVIDIA GeForce GTX 1660 SUPER\",\"sdk_fingerprint\":\"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d\",\"pixels_verified\":4096,\"gpu_ms\":0.00336,\"resources_after_release\":0,\"validation_errors\":null}\n",
+  "stderr": "",
+  "failure": null,
+  "metrics": {
+    "gpu_ms": null,
+    "input_to_display_ms": null,
+    "ttfa_s": null,
+    "ttfi_s": null,
+    "tfc_s": null,
+    "ttm_s": null,
+    "memory_bytes": null
+  },
+  "limitations": [
+    "process_wall_ms includes process startup and exit; it is not UI frame time or first-interactive latency",
+    "GPU, display latency and productivity milestones require independent instrumentation"
+  ]
+}

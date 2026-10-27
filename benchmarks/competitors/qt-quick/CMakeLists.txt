@@ -1,0 +1,5 @@
+find_package(Qt6 6.8.3 EXACT REQUIRED COMPONENTS Quick QuickControls2)
+qt_standard_project_setup()
+qt_add_executable(gui_competitor_qt main.cpp)
+target_link_libraries(gui_competitor_qt PRIVATE Qt6::Quick Qt6::QuickControls2)
+target_compile_definitions(gui_competitor_qt PRIVATE GUI_QML_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/Main.qml")

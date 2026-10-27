@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "screen": "dashboard",
+  "size": [1440, 900],
+  "sidebar_width": 220,
+  "responsive_breakpoint": 900,
+  "cards": [{"title": "Projects", "value": 12}, {"title": "Active jobs", "value": 3}, {"title": "Completed", "value": 48}],
+  "chart": [12, 18, 15, 28, 21, 35, 31, 43],
+  "list": {"count": 100000, "row_height": 40, "viewport_height": 400, "overscan": 2, "label_format": "Item {index}", "selection": 99999},
+  "states": ["loading", "ready", "error"],
+  "error": "Connection lost",
+  "events": ["loading_to_ready", "scroll_to_last", "select_last", "update_selected", "resize_800", "switch_light", "connection_error", "retry"]
+}
