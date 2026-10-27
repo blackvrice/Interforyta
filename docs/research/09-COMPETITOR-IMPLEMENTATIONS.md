@@ -34,6 +34,7 @@ ImGui는 C++ state와 IO event queue, RmlUi는 data model/DirtyVariable과 Conte
 CTest의 고유 output 디렉터리에서 JSON/PNG를 `matrix-01`로 그대로 복사했다.
 receipt의 command 경로는 원래 실행 위치이며, PNG/검사 JSON의 SHA-256은 복사 후에도 같다.
 PPM 원본은 로컬에 보존하고 Git에는 손실 없는 PNG를 보관한다.
+Settings 결과 파일은 Git 줄바꿈 변환을 끄고 원래 바이트를 보존한다.
 
 ## S1~S7 판정 범위
 
