@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-10-27",
+  "scope": "Targeted official-source/release/issue review; not an exhaustive defect audit or runtime certification",
+  "releases": [
+    {
+      "framework": "dear-imgui",
+      "tag": "v1.92.1",
+      "url": "https://github.com/ocornut/imgui/releases/tag/v1.92.1",
+      "published_at": "2025-07-09T17:07:41Z"
+    },
+    {
+      "framework": "rmlui",
+      "tag": "6.1",
+      "url": "https://github.com/mikke89/RmlUi/releases/tag/6.1",
+      "published_at": "2025-04-20T21:10:17Z"
+    },
+    {
+      "framework": "slint",
+      "tag": "v1.13.1",
+      "url": "https://github.com/slint-ui/slint/releases/tag/v1.13.1",
+      "published_at": "2025-09-11T08:21:48Z"
+    }
+  ],
+  "issues": [
+    {
+      "url": "https://github.com/ocornut/imgui/pull/8772",
+      "title": "Vulkan: Fix texture synchronization",
+      "state": "closed",
+      "closed_at": "2025-07-07T15:02:32Z",
+      "updated_at": "2025-07-07T15:02:37Z"
+    },
+    {
+      "url": "https://github.com/mikke89/RmlUi/pull/630",
+      "title": "Pass the composition to TextInputContext via a parameter",
+      "state": "closed",
+      "closed_at": "2024-07-07T10:18:56Z",
+      "updated_at": "2024-07-08T09:12:01Z"
+    },
+    {
+      "url": "https://github.com/slint-ui/slint/issues/9335",
+      "title": "C++ Live preview, missing \"slint_live_preview.h\" header",
+      "state": "closed",
+      "closed_at": "2025-09-05T13:18:03Z",
+      "updated_at": "2025-09-05T13:20:36Z"
+    }
+  ],
+  "pinned_sources": [
+    {
+      "id": "qt-binding-source",
+      "url": "https://github.com/qt/qtdeclarative/blob/2ec235a2235a119887683e55787b93f99dc5f12f/src/qml/doc/src/qmllanguageref/syntax/propertybinding.qdoc",
+      "git_blob_sha": "b45ad83fb84e76740f40758596e209cea0f27baa"
+    },
+    {
+      "id": "slint-changelog",
+      "url": "https://github.com/slint-ui/slint/blob/70ad5e38344ed600c2fc763da9787f2e7ef3db7f/CHANGELOG.md",
+      "git_blob_sha": "615f41070e9a838f08c2e1e5f66ba6f94b2b26db"
+    },
+    {
+      "id": "slint-backend",
+      "url": "https://github.com/slint-ui/slint/blob/70ad5e38344ed600c2fc763da9787f2e7ef3db7f/internal/backends/winit/Cargo.toml",
+      "git_blob_sha": "33e1b8b9c6739179de7d7e41a3f4aa94fa273da7"
+    },
+    {
+      "id": "slint-listview-source",
+      "url": "https://github.com/slint-ui/slint/blob/70ad5e38344ed600c2fc763da9787f2e7ef3db7f/internal/compiler/widgets/common/listview.slint",
+      "git_blob_sha": "468c922d7743c3a0926a07045ba44e10674e26de"
+    }
+  ],
+  "qt_history": {
+    "pin": "2ec235a2235a119887683e55787b93f99dc5f12f",
+    "fix_commit": "e87e786111dfc8f5d880f34f0bdf32188852cb6f",
+    "url": "https://github.com/qt/qtdeclarative/commit/e87e786111dfc8f5d880f34f0bdf32188852cb6f",
+    "referenced_issue": "QTBUG-127440",
+    "issue_contents": "unavailable; commit message reviewed, tracker state not inferred"
+  }
+}

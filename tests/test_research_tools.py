@@ -1,0 +1,233 @@
+import contextlib
+import hashlib
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import sdk_snapshot as sdk
+import run_experiment as runner
+import fixture_codegen as fixture
+
+
+class WorkspaceTest(unittest.TestCase):
+    def setUp(self):
+        (ROOT / "out").mkdir(exist_ok=True)
+        self.temp = tempfile.TemporaryDirectory(prefix="research-test-", dir=ROOT / "out")
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+
+class SnapshotTests(WorkspaceTest):
+    def setUp(self):
+        super().setUp()
+        self.payload = {"CMakeLists.txt": b"project(FakeSDK)", "src/Device.cpp": b"// original\n"}
+        self.files = {k: hashlib.sha256(v).hexdigest() for k, v in self.payload.items()}
+        self.dependency = {"commit": "1" * 40, "snapshot_manifest_sha256": sdk.manifest_digest(self.files)}
+        self.destination = self.root / ".deps/sdk"
+
+    def archive(self, payload=None):
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w") as z:
+            for name, data in (self.payload if payload is None else payload).items():
+                z.writestr(name, data)
+        return stream.getvalue()
+
+    def export(self, *, archive=None, ref=None, commit=None):
+        source = self.root / "readonly-sdk"
+        source.mkdir(exist_ok=True)
+        marker = source / "keep.txt"
+        marker.write_text("preserve")
+        with patch.object(sdk, "git_output", side_effect=[((commit or "1" * 40) + "\n").encode(), self.archive() if archive is None else archive]):
+            result = sdk.export_snapshot(source, self.destination, self.root, self.dependency, ref=ref)
+        self.assertEqual(marker.read_text(), "preserve")
+        self.assertEqual(list(source.iterdir()), [marker])
+        return result
+
+    def test_stable_export_preserves_source_and_verifies(self):
+        result = self.export()
+        self.assertEqual(result, sdk.verify_snapshot(self.destination, self.dependency))
+        self.assertEqual(len(result["files"]), 2)
+
+    def test_modified_source_is_rejected(self):
+        self.export()
+        (self.destination / "src/Device.cpp").write_text("// changed")
+        with self.assertRaisesRegex(ValueError, "changed=.*Device.cpp"):
+            sdk.verify_snapshot(self.destination, self.dependency)
+
+    def test_deleted_source_is_rejected(self):
+        self.export()
+        (self.destination / "src/Device.cpp").unlink()
+        with self.assertRaisesRegex(ValueError, "missing=.*Device.cpp"):
+            sdk.verify_snapshot(self.destination, self.dependency)
+
+    def test_extra_source_is_rejected(self):
+        self.export()
+        (self.destination / "src/Unexpected.cpp").write_text("// extra")
+        with self.assertRaisesRegex(ValueError, "extra=.*Unexpected.cpp"):
+            sdk.verify_snapshot(self.destination, self.dependency)
+
+    def test_rewritten_receipt_cannot_override_stable_lock(self):
+        self.export()
+        (self.destination / "src/Device.cpp").write_text("// changed")
+        path = self.destination / sdk.RECEIPT
+        receipt = json.loads(path.read_text())
+        receipt["files"] = sdk.directory_manifest(self.destination)
+        receipt["manifest_sha256"] = sdk.manifest_digest(receipt["files"])
+        path.write_text(json.dumps(receipt))
+        with self.assertRaisesRegex(ValueError, "stable lock"):
+            sdk.verify_snapshot(self.destination, self.dependency)
+
+    def test_wrong_commit_and_mode_are_rejected(self):
+        self.export()
+        path = self.destination / sdk.RECEIPT
+        receipt = json.loads(path.read_text())
+        receipt["commit"] = "2" * 40
+        path.write_text(json.dumps(receipt))
+        with self.assertRaisesRegex(ValueError, "commit differs"):
+            sdk.verify_snapshot(self.destination, self.dependency)
+        with self.assertRaisesRegex(ValueError, "mode explicit-compatibility"):
+            sdk.verify_snapshot(self.destination, self.dependency, compatibility=True)
+
+    def test_compatibility_requires_explicit_mode(self):
+        result = self.export(ref="latest-test", commit="2" * 40)
+        self.assertEqual(sdk.verify_snapshot(self.destination, self.dependency, compatibility=True)["commit"], result["commit"])
+        with self.assertRaisesRegex(ValueError, "mode stable"):
+            sdk.verify_snapshot(self.destination, self.dependency)
+
+    def test_nonempty_destination_is_never_overwritten(self):
+        self.destination.mkdir(parents=True)
+        (self.destination / "keep.txt").write_text("keep")
+        with self.assertRaisesRegex(ValueError, "must be empty"):
+            self.export()
+        self.assertEqual((self.destination / "keep.txt").read_text(), "keep")
+
+    def test_bad_archive_preserves_empty_destination_and_cleans_staging(self):
+        self.destination.mkdir(parents=True)
+        with self.assertRaises(zipfile.BadZipFile):
+            self.export(archive=b"not a zip")
+        self.assertEqual(list(self.destination.iterdir()), [])
+        self.assertEqual(list(self.destination.parent.glob(".sdk-export-*")), [])
+
+    def test_unexpected_archive_content_never_reaches_destination(self):
+        with self.assertRaisesRegex(ValueError, "stable lock"):
+            self.export(archive=self.archive({"src/Other.cpp": b"bad"}))
+        self.assertFalse(self.destination.exists())
+
+    def test_archive_path_traversal_is_rejected(self):
+        for name in ("../escape.cpp", "/escape.cpp", "C:/escape.cpp"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "Invalid snapshot path"):
+                self.export(archive=self.archive({name: b"bad"}))
+        self.assertFalse((self.root / "escape.cpp").exists())
+        # Python's ZipInfo normalizes backslashes when constructing archives on Windows.
+        with self.assertRaisesRegex(ValueError, "Invalid snapshot path"):
+            sdk.safe_name("src\\escape.cpp")
+
+    def test_export_cannot_target_source_tree(self):
+        self.destination = self.root / "include/new"
+        with self.assertRaisesRegex(ValueError, "below GraphicsUI"):
+            self.export()
+
+    def test_export_cannot_create_files_inside_sdk_checkout(self):
+        source = self.root / ".deps/readonly-sdk"
+        source.mkdir(parents=True)
+        with self.assertRaisesRegex(ValueError, "must not overlap"):
+            sdk.export_snapshot(source, source / "new-export", self.root, self.dependency)
+        self.assertEqual(list(source.iterdir()), [])
+
+
+class FixtureSchemaTests(WorkspaceTest):
+    def setUp(self):
+        super().setUp()
+        self.directory = self.root / "fixtures"
+        self.directory.mkdir()
+        for path in (ROOT / "fixtures").glob("*.json"):
+            (self.directory / path.name).write_bytes(path.read_bytes())
+
+    def change(self, filename, mutate):
+        path = self.directory / filename
+        data = json.loads(path.read_text(encoding="utf-8"))
+        mutate(data)
+        path.write_text(json.dumps(data), encoding="utf-8")
+
+    def test_unknown_event_is_rejected_before_cpp_generation(self):
+        self.change("settings.json", lambda c: c["events"].append({"action": "unrecognized"}))
+        with self.assertRaisesRegex(ValueError, "invalid event"):
+            fixture.load_fixtures(self.directory)
+
+    def test_integer_does_not_silently_replace_toggle_boolean(self):
+        self.change("settings.json", lambda c: c["initial"].update(notifications=1))
+        with self.assertRaisesRegex(ValueError, "initial.notifications"):
+            fixture.load_fixtures(self.directory)
+
+    def test_out_of_model_selection_is_rejected(self):
+        self.change("dashboard.json", lambda c: c["list"].update(selection=c["list"]["count"]))
+        with self.assertRaisesRegex(ValueError, "selection outside"):
+            fixture.load_fixtures(self.directory)
+
+    def test_changed_validation_requires_versioned_domain_contract(self):
+        self.change("settings.json", lambda c: c["validation"].update(username_max_codepoints=128))
+        with self.assertRaisesRegex(ValueError, "versioned domain contract"):
+            fixture.load_fixtures(self.directory)
+
+
+class ReceiptTests(WorkspaceTest):
+    def setUp(self):
+        super().setUp()
+        (self.root / "dependencies.lock.json").write_text('{"schema_version":1}')
+        (self.root / "tools").mkdir()
+        self.script = self.root / "tools/subject.py"
+        self.output = self.root / "out/result.json"
+
+    def run_subject(self, code, *extra):
+        self.script.write_text(code, encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            result = runner.main(["--id", "test", "--framework", "graphics-ui", "--workload", "test",
+                                  "--output", str(self.output), *extra, "--", sys.executable, str(self.script)], workspace=self.root)
+        return result, json.loads(self.output.read_text(encoding="utf-8"))
+
+    def test_record_includes_pre_run_content_and_binary_identity(self):
+        result, record = self.run_subject("print('ok')")
+        self.assertEqual(result, 0)
+        self.assertEqual(record["stdout"], "ok\n")
+        self.assertEqual(record["source_sha256"]["tools/subject.py"], runner.sha256(self.script))
+        self.assertEqual(len(record["executable"]["sha256"]), 64)
+        self.assertFalse(record["source_changed_during_run"])
+        self.assertIsNone(record["metrics"]["gpu_ms"])
+
+    def test_failure_is_preserved(self):
+        result, record = self.run_subject("import sys; print('rejected',file=sys.stderr); sys.exit(7)")
+        self.assertEqual(result, 1)
+        self.assertEqual(record["exit_code"], 7)
+        self.assertIn("rejected", record["stderr"])
+
+    def test_source_mutation_invalidates_successful_process(self):
+        result, record = self.run_subject("from pathlib import Path; Path(__file__).write_text('# modified')")
+        self.assertEqual(record["exit_code"], 0)
+        self.assertEqual(record["status"], "invalid")
+        self.assertTrue(record["source_changed_during_run"])
+        self.assertEqual(result, 1)
+
+    def test_timeout_preserves_decoded_unicode_output(self):
+        result, record = self.run_subject("import sys,time; sys.stdout.buffer.write('한글'.encode()); sys.stdout.buffer.flush(); time.sleep(10)", "--timeout", "0.5")
+        self.assertEqual(result, 1)
+        self.assertEqual(record["failure"], "timeout")
+        self.assertIn("한글", record["stdout"])
+        self.assertNotIn("b'", record["stdout"])
+
+    def test_existing_receipt_is_not_replaced(self):
+        self.output.parent.mkdir()
+        self.output.write_text("preserve")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.run_subject("raise RuntimeError('must not run')")
+        self.assertEqual(self.output.read_text(), "preserve")
+
+
+if __name__ == "__main__":
+    unittest.main()

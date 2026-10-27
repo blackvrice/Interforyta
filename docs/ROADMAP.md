@@ -33,7 +33,7 @@ Phase의 산출물 일부가 존재하는 것만으로 전체 Phase를 완료 �
 | 영역 | 현재 상태 | 확보한 근거 | 남은 범위 |
 |---|---|---|---|
 | 독립 작업 공간 | 확보 | GraphicsUI 별도 CMake 프로젝트 | 최종 UI 라이브러리 구현은 이후 |
-| Phase 0 조사 | 산출물 확보, 게이트 검토 필요 | 연구 문서 00~08, 버전 lock, 공통 fixture | 기능 근거 세분화·이슈/변경 이력·검토 기록 보강 |
+| Phase 0 조사 | G0 내부 준비 gate 통과 | 연구 문서, 기능별 근거·선정 이슈, JSON 기반 acceptance, SDK 내용 검증·회귀 검사 | Unknown 항목의 추가 조사와 Phase 1 제품 동작 검증 |
 | 공통 domain fixture | 제한 범위 검증 완료 | Settings validation, UTF-8, virtual-list 범위 C++ test | 실제 플랫폼 입력과 가상화 UI 동작 검증 |
 | 경쟁 Settings | 네 대상 실행 smoke 확보 | Qt/Slint/ImGui/RmlUi 실행 기록과 화면 | 전체 control 입력·focus·양방향 binding·동일 디자인 검토 |
 | Dashboard / Editor | 부분 코드 | Qt/Slint/ImGui 화면 코드 | RmlUi 구현, 기능 동등성·변경 과제·실행 검사 |
@@ -50,7 +50,7 @@ Phase의 산출물 일부가 존재하는 것만으로 전체 Phase를 완료 �
 취급하지 않는다. SDK probe는 선행 위험 확인용으로, Phase 5의 GPU UI renderer 완료를 뜻하지 않는다.
 숫자 기반 전체 진행률과 완료 예정일은 아직 산정하지 않는다. 비교 실험과 SDK 지원 범위에 따라 공수가 달라진다.
 
-근거: [연구 계획](research/00-RESEARCH-PLAN.md), [의존성 lock](../dependencies.lock.json),
+근거: [Phase 0 완료 보고서](research/PHASE0_REPORT.md), [연구 계획](research/00-RESEARCH-PLAN.md), [의존성 lock](../dependencies.lock.json),
 [초기 실행 결과](../benchmarks/results/runtime/2026-10-27), [장비 정보](../benchmarks/results/environments).
 
 ## 3. 공통 운영 원칙
@@ -100,7 +100,8 @@ Phase 8은 기능별로 앞당길 수 있지만 조사에서 확인한 개발 �
 
 ## 5. Phase 0 — 경쟁 조사와 비교 기준 확정
 
-**목표**: 무엇을 어떤 조건에서 비교할지 먼저 고정한다. **현재**: 기초 산출물 확보, 검토 진행 중.
+**목표**: 무엇을 어떤 조건에서 비교할지 먼저 고정한다. **현재**: G0 내부 준비 gate 통과.
+[완료 범위·실행 근거·미검증 사항](research/PHASE0_REPORT.md)을 함께 확인한다.
 
 | 작업 ID | 순서·작업 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|
@@ -370,13 +371,14 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 
 ### 다음 실행 순서
 
-1. **P0-03/04/08/09**: 공식 issue/changelog와 기능별 출처, SDK 계약 문서를 보강하고 G0를 검토한다.
-2. **P1-02/05**: 네 Settings의 전체 control/keyboard/focus/binding·dark/light를 동일 체크리스트로 확인한다.
-3. **P1-03/04**: RmlUi의 Dashboard/Editor를 구현하고 네 대상의 부분 기능·누락을 맞춘다.
-4. **P1-06~10**: 계측 시작점을 미리 정한 변경/디버깅 trial을 수행한다. 초기 작업 시간을 소급 추정하지 않는다.
-5. **P1-11~15**: 측정 구간과 workload를 통일해 반복 측정하고 설계 가설을 문서화한다.
-6. **G1 검토 후 P2-01~05**: 최소 두 작성 방식 후보를 독립적으로 구현한다.
-7. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
+1. **P1-02/05**: 네 Settings의 전체 control/keyboard/focus/binding·dark/light를 동일 체크리스트로 확인한다.
+2. **P1-03/04**: RmlUi의 Dashboard/Editor를 구현하고 네 대상의 부분 기능·누락을 맞춘다.
+3. **P1-06~10**: 계측 시작점을 미리 정한 변경/디버깅 trial을 수행한다. 초기 작업 시간을 소급 추정하지 않는다.
+4. **P1-11~15**: 측정 구간과 workload를 통일해 반복 측정하고 설계 가설을 문서화한다.
+5. **G1 검토 후 P2-01~05**: 최소 두 작성 방식 후보를 독립적으로 구현한다.
+6. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
+
+P0-03/04/08/09 보강 및 G0 검토는 [Phase 0 보고서](research/PHASE0_REPORT.md) 범위에서 완료했다.
 
 ### 단계 보고 형식
 

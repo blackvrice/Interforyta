@@ -4,6 +4,11 @@
 namespace `gfx`, public include `graphics/Graphics.hpp`, target `GraphicsSDK::Core`, version `0.0.1`.
 원본 소스와 Git 상태를 수정하지 않는다. UI Core/Layout은 SDK API나 GPU 헤더를 직접 포함하지 않는다.
 
+안정 build 입력 30개의 정렬된 경로/SHA-256 manifest도 `dependencies.lock.json`에 고정한다.
+schema 2 snapshot은 commit/mode/manifest/실제 파일을 검증하며, 기존 파일 변경·누락·추가를 거부한다.
+receipt의 hash만 다시 써도 stable lock과 다르면 거부한다. CMake configure에 검증을 연결하고
+build 입력 변경 시 재검증하도록 구성한다. source-only export는 SDK 원본과 경로가 겹칠 수 없다.
+
 | 필요한 기능 | 실제 공개 API | 상태 |
 |---|---|---|
 | backend/capability | backendCompiled, enumerateAdapters, Device::caps | 있음, backend별 실제 support 별도 |

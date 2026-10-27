@@ -2,6 +2,9 @@
 
 기계 판독 원본: `fixtures/settings.json`, `dashboard.json`, `editor.json`, `tokens.json`.
 C++ fixture 모델은 실험의 domain helper이며 최종 GraphicsUI state/component API가 아니다.
+`tools/fixture_codegen.py`가 네 fixture의 핵심 규약을 검사하고 Settings initial/events/expected를
+C++ acceptance case로 생성한다. `fixture_tests.cpp`는 그 event 순서를 실제 domain 모델에 적용한다.
+수동으로 복제한 기대 결과를 JSON의 성공 근거로 사용하지 않는다. 각 UI host의 전체 입력 검증은 별도다.
 
 ## Settings 1000×700
 

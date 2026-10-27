@@ -8,12 +8,14 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - **[상세 단계별 개발 로드맵](docs/ROADMAP.md)** — Phase 0~10, 작업 ID, 선행 조건, 산출물, 품질 gate, 다음 실행 순서.
 - [원본 요구사항](docs/PROJECT_BRIEF.ko.md)
 - [Phase 0 연구 계획](docs/research/00-RESEARCH-PLAN.md), [공식 출처](docs/research/SOURCES.md)
+- [Phase 0 준비 gate 완료 보고서](docs/research/PHASE0_REPORT.md) — JSON 기반 acceptance, 22개 도구 회귀 검사, SDK 내용 고정.
 - [초기 실행 결과와 한계](benchmarks/results/README.md)
 - [GraphicsSDK 계약](docs/GRAPHICSSDK_CONTRACT.md), [호환성](docs/GRAPHICSSDK_COMPATIBILITY.md), [추가 요구](docs/GRAPHICSSDK_REQUIREMENTS.md)
 
 ## 빠른 검증
 
-Windows: Visual Studio 2022 C++ 및 CMake 3.25 이상.
+Windows: Visual Studio 2022 C++, CMake 3.25 이상, 테스트 데이터 생성용 Python 3.11 이상.
+설치된 Research header/consumer의 실행에는 Python과 GraphicsSDK가 필요하지 않습니다.
 
 ```powershell
 cmake --preset windows
@@ -29,17 +31,31 @@ Linux/macOS: C++23 compiler와 Ninja가 있으면 `portable` configure/build/tes
 
 ## GraphicsSDK 선행 기술실험
 
-SDK 원본은 수정하지 않습니다. 고정 commit의 build에 필요한 파일만 GraphicsUI 안으로 export합니다.
-Python 3.11 이상이 필요합니다. `.deps/sdk-stable`은 새 디렉터리여야 합니다.
+SDK 원본은 수정하지 않습니다. 고정 commit의 build에 필요한 파일 30개를 GraphicsUI 안으로 export하고,
+실제 파일 SHA-256을 lock의 manifest와 검증합니다. Python 3.11 이상이 필요합니다.
+이미 존재하는 snapshot을 덮어쓰지 않습니다. 예제의 destination은 새 경로여야 합니다.
 
 ```powershell
-python tools/prepare_sdk.py D:/source/GraphicsSDK --destination .deps/sdk-stable
-cmake -S . -B out/sdk-probe -DGUI_BUILD_SDK_PROBE=ON
-cmake --build out/sdk-probe --config Release --target gui_sdk_probe
-ctest --test-dir out/sdk-probe -C Release --output-on-failure
+python tools/prepare_sdk.py D:/source/GraphicsSDK --destination .deps/sdk-stable-v2
+python tools/verify_sdk_snapshot.py .deps/sdk-stable-v2
+cmake -S . -B out/sdk-probe-v2 -DGUI_BUILD_SDK_PROBE=ON -DGUI_SDK_SOURCE="$PWD/.deps/sdk-stable-v2"
+cmake --build out/sdk-probe-v2 --config Release
+ctest --test-dir out/sdk-probe-v2 -C Release --output-on-failure
 ```
 
 Quad/scissor/readback와 자원 해제 검증이며 완성된 UI renderer는 아닙니다.
+이전 schema 1 snapshot은 검증에서 거부합니다. 기존 snapshot을 보존하고 새 경로로 export하십시오.
+SDK 파일을 바꾼 복사본이 CMake configure에서 거부되는 negative control도 CTest에 포함합니다.
+
+## 실행 결과 기록
+
+```powershell
+python tools/run_experiment.py --id local-core-01 --framework graphics-ui --workload core-contracts --configuration Release --output benchmarks/results/local/core-01.json -- ctest --test-dir out/windows -C Release --output-on-failure
+```
+
+기존 결과 파일은 덮어쓰지 않습니다. schema 2는 실행 전 source/fixture/실행 파일 해시와 commit/dirty
+상태를 남기며, 실행 중 source/실행 파일이 바뀌면 invalid 처리합니다. compiler/configuration/backend
+옵션은 선언 정보이며 실제 backend 관찰과 다릅니다. process wall time은 UI/GPU 시간이나 TTFI가 아닙니다.
 
 ## 경쟁 프레임워크 프로젝트
 

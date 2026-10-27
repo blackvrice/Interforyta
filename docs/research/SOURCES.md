@@ -19,4 +19,6 @@
 - [wxWidgets](https://github.com/wxWidgets/wxWidgets) — native widget 접근 방식.
 - [GraphicsSDK pin](https://github.com/blackvrice/GraphicsSDK/tree/9ae01bb7cd7d5dae23f1064b20ee6641e0117848) — 공개 include/graphics, CMake target 및 backend 범위.
 
-공개 이슈 전체를 검증한 버그 비교 연구는 아직 수행하지 않았다. 알려진 이슈의 부재를 안정성 근거로 쓰지 않는다.
+고정 버전의 source/선정 이슈/변경 이력 검토는 [UPSTREAM-REVIEW.md](UPSTREAM-REVIEW.md),
+기능별 범위는 [FEATURE-EVIDENCE.md](FEATURE-EVIDENCE.md)에 추가했다.
+공개 이슈 전수 버그 비교 연구는 아니다. 알려진 이슈의 부재를 안정성 근거로 쓰지 않는다.

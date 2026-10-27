@@ -2,6 +2,13 @@
 
 안정 기준 SHA: `9ae01bb7cd7d5dae23f1064b20ee6641e0117848` (0.0.1).
 `dependencies.lock.json`을 원본으로 관리한다. source-only snapshot은 GraphicsUI `.deps/sdk-stable`에 둔다.
+실제 검증한 schema 2 snapshot 경로는 `.deps/sdk-stable-verified`다. 경로 이름은 API 계약이 아니며
+`GUI_SDK_SOURCE`로 명시한다. 이전 schema 1 snapshot은 보존하고 새 경로로 export한다.
+
+안정 source manifest SHA-256:
+`02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a` (build 입력 30개).
+내용 변경 거부, source 경로 보호 및 실제 CMake negative control은
+[Phase 0 완료 보고서](research/PHASE0_REPORT.md)의 최신 결과를 따른다.
 
 2026-10-27 제한 범위 검증:
 

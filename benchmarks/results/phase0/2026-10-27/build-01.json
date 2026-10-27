@@ -1,0 +1,132 @@
+{
+  "schema_version": 2,
+  "experiment_id": "g0-build-01",
+  "started_at": "2026-10-27T08:03:42.288935+00:00",
+  "finished_at": "2026-10-27T08:03:51.907826+00:00",
+  "framework": "graphics-ui",
+  "dependency": null,
+  "workload": "phase0-build",
+  "source_commit": "5c93028c0f8c3b9ef2107a506cb1fa5b00a88830",
+  "source_dirty": "M CMakeLists.txt\n M dependencies.lock.json\n M prototypes/renderer-adapter/CMakeLists.txt\n M tests/fixture_tests.cpp\n M tools/prepare_sdk.py\n M tools/run_experiment.py\n?? tests/test_research_tools.py\n?? tools/fixture_codegen.py\n?? tools/sdk_snapshot.py\n?? tools/verify_sdk_snapshot.py",
+  "source_sha256": {
+    "benchmarks/competitors/common/win32_gl.hpp": "685183f28bf3f0171c2dedb954a3593a6393091cdb28a44410fea2841685191e",
+    "benchmarks/competitors/dear-imgui/CMakeLists.txt": "d467621ac0e97f60a7f57ec92c6af933ba23cb1f5bef0a84517d638a7344c2d8",
+    "benchmarks/competitors/dear-imgui/main.cpp": "9cbe8a794ee85365ee64e52e1967b9ddc4ef922b737253f2b5654c9f6c27d7fd",
+    "benchmarks/competitors/qt-quick/CMakeLists.txt": "9fe9ffaccf03a92449dca1a64d8438f46642875c956d3da17defcb216054e301",
+    "benchmarks/competitors/qt-quick/main.cpp": "435ecce037ecce0ec734aeea0481db87da7b50e0394c84a503d4c4acfb01cb2c",
+    "benchmarks/competitors/qt-quick/Main.qml": "a7ea508bd2a935052f7c25a21e584c89e0112898f5fd29c336b592b50bb90405",
+    "benchmarks/competitors/rmlui/CMakeLists.txt": "9c86ba3836144b0b9ce2c8c53dc5bd0cff54ca3491ff75f07f0b8d8c21a61076",
+    "benchmarks/competitors/rmlui/main.cpp": "f2516443c34beeca843f139e710232b515fcecc989c5eb35f48823cb4fcd8971",
+    "benchmarks/competitors/rmlui/settings.rml": "1042a9e47e4293ddd74e3681972bee5d3ba8f2d5e0a3dd43e6828855fdadf01e",
+    "benchmarks/competitors/slint/app.slint": "1087d7dd1328f3ef2b050784377a503f8e755dbe578932d9f14a22824033f825",
+    "benchmarks/competitors/slint/CMakeLists.txt": "042e30ff15ccac41baa76ac16e976ab125b0111078baf9f7cca1d8415794af8c",
+    "benchmarks/competitors/slint/main.cpp": "3df7728246ee4fb8ec25cec2e047fd8aad1f87b5aef02b83fb6223c8f919cbc2",
+    "cmake/GraphicsUIResearchConfig.cmake.in": "be363a4fb21a87221dfcabc05750c538a4acfd751895e33c0e79e3f20744be0e",
+    "cmake/VerifyDependency.cmake": "6d8658405b67aadd9c03002bcd174b9b22d9f459701281612debe5c4f2fc932a",
+    "CMakeLists.txt": "4989463bba560386d2f7dc31ae088bf84e65b1ee8e45ff80efec5fb948e29568",
+    "CMakePresets.json": "a09925686532ccc5a937cc02a3cc0834de5d19754ea31ae5366577c4d1157b82",
+    "dependencies.lock.json": "040247fcd3d21015d4ded77333c338f09e93ac5bfa85687e3c13775bdd1e4ec1",
+    "fixtures/dashboard.json": "9078b66d17eec6c8e5dbc5fc006899a4eb8c83b5a6d8a26f417b9a3d08fc37b2",
+    "fixtures/editor.json": "e8609bfd1f8446c4360cc52e4c62d11f355cf2bf9405c17088e263736959dbe8",
+    "fixtures/settings.json": "7bdb0aba21b78a153ff28776488a7cb535e5307b068a5512d979a8e938ead778",
+    "fixtures/tokens.json": "e78b0fef6e2d842c633cbd9d6a7900f4bb085b2853b49e97200851d8aff44b36",
+    "include/graphics-ui/research/fixtures.hpp": "b7de1a39bc149071622ac700576d0651c147942f5044074bd83e0e22cc47c8b1",
+    "prototypes/renderer-adapter/CMakeLists.txt": "9773f40178a83c89417d443d68644e057868ebf62eafb5b8b96492a0f2353b73",
+    "prototypes/renderer-adapter/main.cpp": "fb86a2c558de0c44cf40090894377b54a1a116ef0292107f853b2204d5ace22e",
+    "tests/consumer/CMakeLists.txt": "d18f93f3cc61f81f552c6051ccde62e3a40c40a86deb91ccf702b46eaf340520",
+    "tests/consumer/main.cpp": "a0f5665d592afd7a2f356ff1c51637a80f8bb92f6af1e85abd3169d41c89a064",
+    "tests/fixture_tests.cpp": "be7669c37e579ed2fcac71fa4b5ab13bb103d229def6fa79fe8161d3cb4dda30",
+    "tests/test_research_tools.py": "1d48e1c3607d628050ccfa17465343db350840d0095259d3a5da9a8096ecedee",
+    "tools/collect_environment.py": "1c0ee01ca8753b20c1c8fec26969d940ca7c811b9382efee401490e1180dc0d4",
+    "tools/fixture_codegen.py": "eb582e2b8ae1023192c91f2af1f553ed5046cad70330af01592cc34452f17159",
+    "tools/prepare_sdk.py": "621f5ed553732ae84c75b37d4c16a67d794f92a5b9a0ea26122b83bca0b47638",
+    "tools/run_experiment.py": "32172a0f5d363309c8cd43c34b19085f650e8144bd4ddd1cc3962d20da8c7f83",
+    "tools/sdk_snapshot.py": "6dc89d9182fac3c10a548430d3eb6eaeab5381e4aeb07efde03d29cf506132b2",
+    "tools/verify_sdk_snapshot.py": "e7853dab5e37c7d508377d630f82135dad918fa1e13a63568e3a97ced15bbac2"
+  },
+  "source_changed_during_run": false,
+  "executable": {
+    "path": "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\cmake.exe",
+    "sha256": "7e3fecd05013dd8d3b7631224c1d10745b8e13a2c7ebc0fd0e485dc327f3c031"
+  },
+  "executable_changed_during_run": false,
+  "fixture_sha256": {
+    "fixtures/dashboard.json": "9078b66d17eec6c8e5dbc5fc006899a4eb8c83b5a6d8a26f417b9a3d08fc37b2",
+    "fixtures/editor.json": "e8609bfd1f8446c4360cc52e4c62d11f355cf2bf9405c17088e263736959dbe8",
+    "fixtures/settings.json": "7bdb0aba21b78a153ff28776488a7cb535e5307b068a5512d979a8e938ead778",
+    "fixtures/tokens.json": "e78b0fef6e2d842c633cbd9d6a7900f4bb085b2853b49e97200851d8aff44b36"
+  },
+  "configuration": "Release",
+  "compiler": "MSVC-19.44",
+  "environment": {
+    "path": "D:\\source\\GraphicsUI\\benchmarks\\results\\environments\\windows-2026-10-27-hardware.json",
+    "sha256": "eba32286f5907befcd1bb336031e4eb5dfa075a8e661a145b6b8b09e8480305f",
+    "data": {
+      "schema_version": 1,
+      "captured_at": "2026-10-27T06:27:12.986489+00:00",
+      "os": "Windows-11-10.0.26220-SP0",
+      "architecture": "AMD64",
+      "python": "3.14.5",
+      "cpu": {
+        "Name": "Intel(R) Core(TM) i7-14700K"
+      },
+      "logical_cpus": 28,
+      "gpu": [
+        {
+          "Name": "NVIDIA GeForce GTX 1660 SUPER",
+          "DriverVersion": "32.0.16.2101"
+        },
+        {
+          "Name": "Intel(R) UHD Graphics 770",
+          "DriverVersion": "32.0.101.6129"
+        }
+      ],
+      "ram_bytes": 68473667584,
+      "limitations": [],
+      "cmake": {
+        "exit_code": 0,
+        "stdout": "cmake version 4.3.1\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
+        "stderr": ""
+      },
+      "git": {
+        "exit_code": 0,
+        "stdout": "git version 2.55.0.windows.5",
+        "stderr": ""
+      }
+    }
+  },
+  "requested_backend": null,
+  "actual_backend": null,
+  "vsync": "unknown",
+  "frame_cap": null,
+  "os": "Windows-11-10.0.26220-SP0",
+  "command": [
+    "cmake",
+    "--build",
+    "out/research-gate",
+    "--config",
+    "Release",
+    "--parallel",
+    "2"
+  ],
+  "status": "passed",
+  "exit_code": 0,
+  "process_wall_ms": 9571.677200000522,
+  "stdout": "msbuild 버전 17.14.51+25f168cee(.NET Framework용)\n\n  Checking File Globs\n  1>Checking Build System\n  Generating generated/settings_fixture.hpp\n  Four fixture schemas validated; Settings acceptance case generated from JSON\n  Building Custom Rule D:/source/GraphicsUI/CMakeLists.txt\n  Building Custom Rule D:/source/GraphicsUI/.deps/sdk-stable-verified/CMakeLists.txt\n  fixture_tests.cpp\n  Backend.cpp\n  VertexInput.cpp\n  gui_fixture_tests.vcxproj -> D:\\source\\GraphicsUI\\out\\research-gate\\Release\\gui_fixture_tests.exe\n  Bindings.cpp\n  RenderPass.cpp\n  Shader.cpp\n  D3D12.cpp\n  코드를 생성하고 있습니다...\n  GraphicsSDKCore.vcxproj -> D:\\source\\GraphicsUI\\out\\research-gate\\prototypes\\renderer-adapter\\sdk\\Release\\GraphicsSDKCore.lib\n  Building Custom Rule D:/source/GraphicsUI/prototypes/renderer-adapter/CMakeLists.txt\n  main.cpp\n  gui_sdk_probe.vcxproj -> D:\\source\\GraphicsUI\\out\\research-gate\\prototypes\\renderer-adapter\\Release\\gui_sdk_probe.exe\n  Building Custom Rule D:/source/GraphicsUI/CMakeLists.txt\n",
+  "stderr": "",
+  "failure": null,
+  "metrics": {
+    "gpu_ms": null,
+    "input_to_display_ms": null,
+    "ttfa_s": null,
+    "ttfi_s": null,
+    "tfc_s": null,
+    "ttm_s": null,
+    "memory_bytes": null
+  },
+  "limitations": [
+    "process_wall_ms includes process startup and exit; it is not UI frame time or first-interactive latency",
+    "GPU, display latency and productivity milestones require independent instrumentation",
+    "Compiler/configuration/backend options are declared metadata, not runtime backend detection"
+  ]
+}

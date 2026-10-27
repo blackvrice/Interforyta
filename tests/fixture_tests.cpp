@@ -1,15 +1,29 @@
 #include <graphics-ui/research/fixtures.hpp>
+#include "settings_fixture.hpp"
 #include <iostream>
 #include <stdexcept>
 #define CHECK(x) do { if (!(x)) throw std::runtime_error(#x); } while(false)
 int main() try {
     using namespace graphics_ui::research;
-    SettingsModel s;
+    auto matches = [](const SettingsModel& a, const SettingsModel& b) {
+        return a.volume == b.volume && a.notifications == b.notifications && a.language == b.language &&
+            a.username == b.username && a.dark == b.dark && a.save_count == b.save_count;
+    };
+    CHECK(matches(SettingsModel{}, fixture_case::initial()));
+    auto s = fixture_case::initial();
     CHECK(s.valid());
-    s.volume = 75; s.notifications = false; s.language = "한국어";
-    s.username = ""; CHECK(!s.save()); CHECK(s.save_count == 0);
-    s.username = "홍길동"; s.dark = false;
-    CHECK(s.save()); CHECK(s.save_count == 1); CHECK(utf8_length(s.username) == 3);
+    using fixture_case::Action;
+    for (const auto& event : fixture_case::events) {
+        switch(event.action) {
+        case Action::set_volume: s.volume = event.number; break;
+        case Action::set_notifications: s.notifications = event.boolean; break;
+        case Action::set_language: s.language = event.text; break;
+        case Action::set_username: s.username = event.text; break;
+        case Action::set_dark: s.dark = event.boolean; break;
+        case Action::save: CHECK(s.save() == event.accepted); break;
+        }
+    }
+    CHECK(matches(s, fixture_case::expected()));
     s.username = std::string(33, 'x'); CHECK(!s.save());
     for (auto malformed : {"\xc0\x80", "\xed\xa0\x80", "\xf4\x90\x80\x80", "\xe2\x82"}) {
         s.username = malformed; CHECK(!s.valid());

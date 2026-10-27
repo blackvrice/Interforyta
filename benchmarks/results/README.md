@@ -1,5 +1,10 @@
 # Initial exploratory observations — 2026-10-27
 
+후속 Phase 0 준비 gate 결과는 [phase0/2026-10-27](phase0/2026-10-27)에 있다.
+`contracts-03.json`은 CTest 4개(22개 도구 회귀 검사 포함)의 실제 성공 기록이다.
+`compatibility-mode-01.json`은 같은 고정 SHA를 명시적 호환성 모드로 export했을 때의 변경 거부 검사다.
+새 schema 2 source/binary provenance와 기존 schema 1 초기 실험 기록은 구분한다.
+
 `runtime/2026-10-27/*.json` contains real process executions, outputs and missing-metric fields.
 `environments/*hardware.json` records the actual local machine. The earlier environment receipt preserves
 the restricted inventory failure; it is not silently replaced.

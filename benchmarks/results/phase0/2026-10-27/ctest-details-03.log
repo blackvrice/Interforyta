@@ -1,0 +1,71 @@
+Start testing: Oct 27 17:17 대한민국 표준시
+----------------------------------------------------------
+1/4 Testing: fixture_contracts
+1/4 Test: fixture_contracts
+Command: "D:/source/GraphicsUI/out/research-gate/Release/gui_fixture_tests.exe"
+Directory: D:/source/GraphicsUI/out/research-gate
+"fixture_contracts" start time: Oct 27 17:17 대한민국 표준시
+Output:
+----------------------------------------------------------
+Settings, UTF-8 and virtual-list fixture contracts passed
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"fixture_contracts" end time: Oct 27 17:17 대한민국 표준시
+"fixture_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/4 Testing: research_tools_contracts
+2/4 Test: research_tools_contracts
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tests/test_research_tools.py"
+Directory: D:/source/GraphicsUI/out/research-gate
+"research_tools_contracts" start time: Oct 27 17:17 대한민국 표준시
+Output:
+----------------------------------------------------------
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 1.470s
+
+OK
+<end of output>
+Test time =   1.69 sec
+----------------------------------------------------------
+Test Passed.
+"research_tools_contracts" end time: Oct 27 17:17 대한민국 표준시
+"research_tools_contracts" time elapsed: 00:00:01
+----------------------------------------------------------
+
+3/4 Testing: sdk_pin_rejection
+3/4 Test: sdk_pin_rejection
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tests/reject_modified_sdk.py" "--source" "D:/source/GraphicsUI" "--snapshot" "D:/source/GraphicsUI/.deps/sdk-stable-verified" "--scratch" "D:/source/GraphicsUI/out/sdk-guard-tests" "--cmake" "C:/Users/black/AppData/Local/Programs/CLion/bin/cmake/win/x64/bin/cmake.exe" "--python" "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "--generator" "Visual Studio 17 2022" "--platform" "x64"
+Directory: D:/source/GraphicsUI/out/research-gate/prototypes/renderer-adapter
+"sdk_pin_rejection" start time: Oct 27 17:17 대한민국 표준시
+Output:
+----------------------------------------------------------
+Expected rejection: changed SDK header blocked during CMake configuration; original snapshot preserved
+<end of output>
+Test time =   2.59 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_pin_rejection" end time: Oct 27 17:17 대한민국 표준시
+"sdk_pin_rejection" time elapsed: 00:00:02
+----------------------------------------------------------
+
+4/4 Testing: sdk_quad_warp
+4/4 Test: sdk_quad_warp
+Command: "D:/source/GraphicsUI/out/research-gate/prototypes/renderer-adapter/Release/gui_sdk_probe.exe" "--warp" "D:/source/GraphicsUI/out/research-gate/prototypes/renderer-adapter/warp.ppm"
+Directory: D:/source/GraphicsUI/out/research-gate/prototypes/renderer-adapter
+"sdk_quad_warp" start time: Oct 27 17:17 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","pixels_verified":4096,"gpu_ms":0.2148,"resources_after_release":0,"validation_errors":null}
+<end of output>
+Test time =   0.06 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_quad_warp" end time: Oct 27 17:17 대한민국 표준시
+"sdk_quad_warp" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Oct 27 17:17 대한민국 표준시
