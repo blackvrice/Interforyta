@@ -4,9 +4,12 @@ import QtQuick.Controls
 Item {
     id: dash
     readonly property bool wide: width >= dashboardFixture.breakpoint
-    readonly property real mainX: wide ? dashboardFixture.sidebarWidth + 40 : 24
+    readonly property real mainX: wide ? dashboardFixture.sidebarWidth + 2*dashboardFixture.medium + 8 : 24
     readonly property real mainWidth: width - mainX - 24
-    readonly property real chartY: wide ? 176 : 288
+    readonly property int cardColumns: wide ? (dashboardFixture.m1?4:3) : (dashboardFixture.m1?2:1)
+    readonly property var cardLabels: dashboardFixture.m1 ? [dashboardFixture.cards[0],dashboardFixture.cards[1],dashboardFixture.cards[2],"Latency: "+dashboardModel.latencyMs+" ms"] : dashboardFixture.cards
+    readonly property int cardRows: Math.ceil(cardLabels.length/cardColumns)
+    readonly property real chartY: 112+cardRows*48+(cardRows-1)*8+dashboardFixture.medium
     readonly property var theme: dashboardModel.dark ? fixtureStyle.dark : fixtureStyle.light
     Rectangle { anchors.fill: parent; color: dash.theme.background }
     Label { x: dash.mainX; y: 24; text: "Dashboard"; font.pixelSize: 28; color: dash.theme.text }
@@ -25,18 +28,18 @@ Item {
     Item {
         objectName: "dash-ready-content"; anchors.fill: parent; visible: dashboardModel.state==="ready"
         Grid {
-            id: cards; objectName: "dash-cards"; x: dash.mainX; y: 112; spacing: 8; columns: dash.wide?3:1
+            id: cards; objectName: "dash-cards"; x: dash.mainX; y: 112; spacing: 8; columns: dash.cardColumns
             Repeater {
-                model: dashboardFixture.cards
-                Rectangle {
+                model: dash.cardLabels
+                MetricCard {
                     required property string modelData; required property int index
-                    width: (dash.mainWidth-(cards.columns-1)*8)/cards.columns; height: 48; color: dash.theme.surface
-                    Label { objectName: "dash-card-"+parent.index; x: 12; anchors.verticalCenter: parent.verticalCenter; text: parent.modelData; color: dash.theme.text }
+                    objectName:"dash-component-"+index; width: (dash.mainWidth-(cards.columns-1)*8)/cards.columns; height: 48
+                    label:modelData;labelObjectName:"dash-card-"+index;surfaceColor:dash.theme.surface;inkColor:dash.theme.text;bodyPx:dashboardFixture.bodyPx
                 }
             }
         }
         Item {
-            x: dash.mainX; y: dash.chartY; width: dash.mainWidth; height: 80
+            objectName:"dash-chart"; x: dash.mainX; y: dash.chartY; width: dash.mainWidth; height: 80
             Repeater {
                 model: dashboardFixture.chart
                 Rectangle { required property int modelData; required property int index; objectName: "dash-point-"+index; property int sample: modelData; x: index*parent.width/8; y: 80-height; width: parent.width/8-8; height: modelData*1.5; color: dash.theme.accent }
@@ -47,6 +50,7 @@ Item {
             Button { objectName: "dash-top"; width: 80; height: 32; text: "Top"; onClicked: list.positionViewAtBeginning() }
             Button { objectName: "dash-end"; width: 80; height: 32; text: "End"; onClicked: list.positionViewAtEnd() }
             Button { objectName: "dash-update"; width: 160; height: 32; text: "Update selected"; onClicked: dashboardModel.updateSelected() }
+            Button { objectName:"dash-latency";visible:dashboardFixture.m1;width:160;height:32;text:"Update latency";onClicked:dashboardModel.updateLatency() }
         }
         ListView {
             id: list; objectName: "dash-list"; x: dash.mainX; y: dash.chartY+136; width: dash.mainWidth; height: dashboardFixture.viewportHeight

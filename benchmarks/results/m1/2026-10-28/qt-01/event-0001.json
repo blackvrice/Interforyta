@@ -1,0 +1,24 @@
+{
+  "sequence": 1,
+  "previous_sha256": "5af1f5a96ed8dc65c14b2f801feb91be86a0f59c1ab373b6a9a7fe127e633a9c",
+  "kind": "attempt-start",
+  "clock": {
+    "utc": "2026-10-28T02:39:02.681873+00:00",
+    "monotonic_ns": 4429020325000,
+    "wall_ns": 1793155142681906500,
+    "host": "sliveriver"
+  },
+  "attempt_kind": "build",
+  "command": [
+    "cmake",
+    "--build",
+    "out/settings-contract",
+    "--config",
+    "Release",
+    "--target",
+    "gui_competitor_qt",
+    "--parallel",
+    "2"
+  ],
+  "receipt": "attempt-001.json"
+}

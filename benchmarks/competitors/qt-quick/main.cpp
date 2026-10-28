@@ -12,6 +12,8 @@
 #include "settings_state.hpp"
 #include "dashboard_state.hpp"
 #include "editor_state.hpp"
+#include "../common/m1_contract.hpp"
+#include <QFont>
 #include <deque>
 #include <functional>
 #include <iostream>
@@ -79,6 +81,7 @@ struct Driver {
 };
 struct DashboardDriver {
     QQuickWindow* window; DashboardState& state;
+    bool m1=false;
     QList<QQuickItem*> visual_items() const {
         QList<QQuickItem*> result{window->contentItem()};
         for(qsizetype i=0;i<result.size();++i) result.append(result[i]->childItems());
@@ -90,10 +93,18 @@ struct DashboardDriver {
     }
     experiment::DashboardView dashboard_view() const {
         experiment::DashboardView v; v.width=window->width(); v.height=window->height(); v.count=state.count(); v.selected=state.selected(); v.dark=state.dark();
+        v.m1=m1;v.latency_ms=state.latencyMs();v.body_px=item("card-0")->property("font").value<QFont>().pixelSize();
+        v.error_text=item("error-label")->property("text").toString().toStdString();
         v.loading=item("loading")->isVisible(); v.ready=item("ready-content")->isVisible(); v.error=item("error-label")->isVisible();
         v.sidebar=item("sidebar")->isVisible(); v.columns=item("cards")->property("columns").toInt();
         if(v.ready) {
-            for(int i=0;i<3;++i) v.cards.push_back(item("card-"+std::to_string(i))->property("text").toString().toStdString());
+            float bottom=0;
+            for(int i=0;i<(m1?4:3);++i) {
+                v.cards.push_back(item("card-"+std::to_string(i))->property("text").toString().toStdString());
+                auto* c=item("component-"+std::to_string(i));auto p=c->mapToScene({0,0});v.card_bounds.push_back({float(p.x()),float(p.y()),float(c->width()),float(c->height())});bottom=std::max(bottom,float(p.y()+c->height()));
+                if(c->property("componentKind").toString()=="MetricCard")++v.component_instances;
+            }
+            auto* chart=item("chart");auto p=chart->mapToScene({0,0});v.chart_bounds={float(p.x()),float(p.y()),float(chart->width()),float(chart->height())};v.medium_px=qRound(v.chart_bounds.y-bottom);
             for(int i=0;i<8;++i) v.chart.push_back(item("point-"+std::to_string(i))->property("sample").toInt());
             for(auto* p:visual_items()) {
                 if(!p->objectName().startsWith("dash-row-")) continue;
@@ -147,12 +158,14 @@ struct EditorDriver {
 int main(int argc,char** argv) {
     QGuiApplication app(argc,argv);
     QQuickStyle::setStyle("Basic");
+    const bool m1_mode=argc>=2&&(std::string_view(argv[1])=="--verify-m1"||std::string_view(argv[1])=="--m1-dashboard");
     SettingsState state;
     DashboardState dashboard;
     EditorState editor;
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("settingsModel",&state);
-    engine.rootContext()->setContextProperty("fixtureStyle",styleMap());
+    auto styling=styleMap();if(m1_mode){for(auto key:{"dark","light"}){auto p=styling[key].toMap();p["accent"]=QColor::fromRgba(experiment::m1_fixture::accent);styling[key]=p;}styling["bodyPx"]=18;}
+    engine.rootContext()->setContextProperty("fixtureStyle",styling);
     engine.rootContext()->setContextProperty("dashboardModel",&dashboard);
     engine.rootContext()->setContextProperty("editorModel",&editor);
     QStringList nodes,console;
@@ -162,7 +175,7 @@ int main(int argc,char** argv) {
     QVariantList chart; QStringList cards;
     for(auto p:experiment::df::chart) chart.push_back(p);
     for(auto p:experiment::df::cards) cards.push_back(QString::fromUtf8(p.data(),qsizetype(p.size())));
-    engine.rootContext()->setContextProperty("dashboardFixture",QVariantMap{{"breakpoint",experiment::df::breakpoint},{"sidebarWidth",experiment::df::sidebar_width},{"cards",cards},{"chart",chart},{"viewportHeight",experiment::df::viewport_height},{"rowHeight",experiment::df::row_height},{"overscan",experiment::df::overscan},{"error",experiment::df::error}});
+    engine.rootContext()->setContextProperty("dashboardFixture",QVariantMap{{"m1",m1_mode},{"medium",m1_mode?20:16},{"bodyPx",m1_mode?18:16},{"breakpoint",experiment::df::breakpoint},{"sidebarWidth",experiment::df::sidebar_width},{"cards",cards},{"chart",chart},{"viewportHeight",experiment::df::viewport_height},{"rowHeight",experiment::df::row_height},{"overscan",experiment::df::overscan},{"error",experiment::df::error}});
     engine.load(QUrl::fromLocalFile(QString::fromUtf8(GUI_QML_SOURCE)));
     if(engine.rootObjects().isEmpty()) return 1;
     auto* root=engine.rootObjects().first();
@@ -170,23 +183,26 @@ int main(int argc,char** argv) {
     const bool verify=argc>=3 && std::string_view(argv[1])=="--verify-settings";
     const bool verify_dashboard=argc>=3 && std::string_view(argv[1])=="--verify-dashboard";
     const bool verify_editor=argc>=3 && std::string_view(argv[1])=="--verify-editor";
+    const bool verify_m1=argc>=3&&std::string_view(argv[1])=="--verify-m1";
+    if(m1_mode)root->setProperty("screen",1);
     if(verify_editor || (argc>=2 && std::string_view(argv[1])=="--editor")) root->setProperty("screen",2);
     if(verify_dashboard || (argc>=2 && std::string_view(argv[1])=="--dashboard")) root->setProperty("screen",1);
     std::unique_ptr<experiment::SettingsContract> contract;
     std::unique_ptr<Driver> driver;
     std::unique_ptr<experiment::DashboardContract> dashboard_contract;
     std::unique_ptr<DashboardDriver> dashboard_driver;
+    std::unique_ptr<experiment::M1Contract> m1_contract;
     std::unique_ptr<experiment::EditorContract> editor_contract;
     std::unique_ptr<EditorDriver> editor_driver;
     QTimer steps;
-    if(verify || verify_dashboard || verify_editor) {
+    if(verify || verify_dashboard || verify_editor || verify_m1) {
         auto* window=qobject_cast<QQuickWindow*>(root); if(!window) return 1;
         window->requestActivate();
         if(verify) { contract=std::make_unique<experiment::SettingsContract>(argv[2],"qt-quick"); driver=std::make_unique<Driver>(Driver{window,state}); }
-        else if(verify_dashboard) { dashboard_contract=std::make_unique<experiment::DashboardContract>(argv[2],"qt-quick","native Qt ListView; actual delegate objects including cache"); dashboard_driver=std::make_unique<DashboardDriver>(DashboardDriver{window,dashboard}); }
+        else if(verify_dashboard||verify_m1) { if(verify_m1)m1_contract=std::make_unique<experiment::M1Contract>(argv[2],"qt-quick");else dashboard_contract=std::make_unique<experiment::DashboardContract>(argv[2],"qt-quick","native Qt ListView; actual delegate objects including cache"); dashboard_driver=std::make_unique<DashboardDriver>(DashboardDriver{window,dashboard,m1_mode}); }
         else { editor_contract=std::make_unique<experiment::EditorContract>(argv[2],"qt-quick","native QML Drag/DropArea with pointer gestures"); editor_driver=std::make_unique<EditorDriver>(EditorDriver{window,editor,{}}); }
         QObject::connect(&steps,&QTimer::timeout,&app,[&] {
-            try { if(verify) contract->advance(*driver); else if(verify_dashboard) dashboard_contract->advance(*dashboard_driver); else { editor_driver->pump(); editor_contract->advance(*editor_driver); } if(verify?contract->complete:verify_dashboard?dashboard_contract->complete:editor_contract->complete) { steps.stop(); app.exit(0); } }
+            try { if(verify) contract->advance(*driver); else if(verify_m1)m1_contract->advance(*dashboard_driver);else if(verify_dashboard) dashboard_contract->advance(*dashboard_driver); else { editor_driver->pump(); editor_contract->advance(*editor_driver); } if(verify?contract->complete:verify_m1?m1_contract->complete:verify_dashboard?dashboard_contract->complete:editor_contract->complete) { steps.stop(); app.exit(0); } }
             catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; steps.stop(); app.exit(1); }
         });
         QTimer::singleShot(250,&app,[&] { steps.start(40); });
@@ -207,5 +223,5 @@ int main(int argc,char** argv) {
         QTimer::singleShot(10000,&app,[&] { app.exit(4); });
     }
     int result=app.exec();
-    return (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete) ? 1 : result;
+    return (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete) || (verify_m1&&!m1_contract->complete) ? 1 : result;
 }
