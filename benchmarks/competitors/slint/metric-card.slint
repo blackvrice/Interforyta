@@ -1,0 +1,9 @@
+// Reusable native Slint MetricCard; layout stays in its parent.
+export component MetricCard inherits Rectangle {
+    in property <string> label;
+    in property <color> surface;
+    in property <color> ink;
+    in property <int> body-px: 16;
+    background: root.surface;
+    Text { x:12px; height:root.height; vertical-alignment:center; text:root.label; color:root.ink; font-size:root.body-px * 1px; }
+}

@@ -1,4 +1,5 @@
 import { EditorPanel, EditorRect } from "editor.slint";
+import { MetricCard } from "metric-card.slint";
 import { VerticalBox, HorizontalBox, Button, Slider, CheckBox, ComboBox, LineEdit, ListView, Palette } from "std-widgets.slint";
 
 export struct ThemeTokens { background: color, surface: color, text: color, accent: color, error: color }
@@ -18,7 +19,9 @@ export component App inherits Window {
     init => { Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
     changed dark => { Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light; }
     default-font-family: "Malgun Gothic";
-    default-font-size: 16px;
+    in property <bool> m1: false;
+    in property <int> dashboard-medium: 16;
+    default-font-size: root.m1 ? 18px : 16px;
     in-out property <int> screen: 0;
     in-out property <float> volume: 50;
     in-out property <bool> notifications: true;
@@ -66,33 +69,45 @@ export component App inherits Window {
     callback dashboard-scrolled();
     changed dashboard-scroll => { root.dashboard-scrolled(); }
     public function dashboard-list-rect() -> ControlRect { return { x: dashboard.main-x/1px, y: dashboard.list-y/1px, w: dashboard.main-width/1px, h: root.dashboard-viewport-height }; }
-    public function dashboard-columns() -> int { return dashboard.wide ? 3 : 1; }
+    public function dashboard-columns() -> int { return dashboard.columns; }
+    public function dashboard-font-px() -> int { return round(root.default-font-size / 1px); }
+    public function dashboard-error-text() -> string { return dashboard-error-label.text; }
+    public pure function dashboard-card-rect(index:int) -> ControlRect {
+        let row = floor(index / dashboard.columns);
+        let col = index - row * dashboard.columns;
+        let cw = (dashboard.main-width - (dashboard.columns - 1) * 8px) / dashboard.columns;
+        return {x:(dashboard.main-x + col * (cw + 8px))/1px,y:112 + row * 56,w:cw/1px,h:48};
+    }
+    public function dashboard-chart-rect() -> ControlRect { return {x:dashboard.main-x/1px,y:dashboard.chart-y/1px,w:dashboard.main-width/1px,h:80}; }
     public function dashboard-sidebar-visible() -> bool { return dashboard.wide; }
     public function dashboard-window-width() -> int { return round(root.width/1px); }
     public function dashboard-window-height() -> int { return round(root.height/1px); }
     dashboard := Rectangle {
         visible: root.screen == 1; width: root.width; height: root.height; background: root.theme.background;
         property <bool> wide: root.width >= 900px;
-        property <length> main-x: self.wide ? 260px : 24px;
+        property <length> main-x: self.wide ? 220px + (2 * root.dashboard-medium + 8) * 1px : 24px;
+        property <int> columns: self.wide ? (root.m1 ? 4 : 3) : (root.m1 ? 2 : 1);
+        property <int> card-rows: self.wide ? 1 : (root.m1 ? 2 : 3);
         property <length> main-width: root.width - self.main-x - 24px;
-        property <length> chart-y: self.wide ? 176px : 288px;
+        property <length> chart-y: 112px + self.card-rows * 48px + (self.card-rows - 1) * 8px + root.dashboard-medium * 1px;
         property <length> list-y: self.chart-y + 136px;
         Text { x: dashboard.main-x; y: 24px; text: "Dashboard"; font-size: 28px; color: root.theme.text; }
         Button { x: root.width - 170px; y:24px; width:146px; height:32px; text:root.dark?"Light theme":"Dark theme"; clicked => { root.dashboard-action("theme"); } }
         for action[index] in ["loading","ready","error"]: Button { x:dashboard.main-x+index*108px; y:64px; width:100px; height:32px; text:action; clicked => { root.dashboard-action(action); } }
         if dashboard.wide: Rectangle { x:16px; y:112px; width:220px; height:700px; background:root.theme.surface; Text { x:16px; y:16px; text:"Overview"; color:root.theme.text; } }
         if root.load-state == "loading": Text { x:dashboard.main-x; y:112px; text:"Loading..."; color:root.theme.text; }
-        if root.load-state == "error": Text { x:dashboard.main-x; y:112px; text:"Connection lost"; color:root.theme.error; }
+        dashboard-error-label := Text { visible:root.load-state == "error"; x:dashboard.main-x; y:112px; text:"Connection lost"; color:root.theme.error; }
         if root.load-state == "error": Button { x:dashboard.main-x; y:160px; width:120px; height:32px; text:"Retry"; clicked => { root.dashboard-action("retry"); } }
         if root.load-state == "ready": Rectangle {
             width:root.width; height:root.height;
-            for label[index] in root.dashboard-cards: Rectangle {
-                x:dashboard.main-x+(dashboard.wide?index*(dashboard.main-width+8px)/3:0px); y:112px+(dashboard.wide?0px:index*56px);
-                width:dashboard.wide?(dashboard.main-width - 16px)/3:dashboard.main-width; height:48px; background:root.theme.surface;
-                Text { x:12px; text:label; color:root.theme.text; vertical-alignment:center; height:parent.height; }
+            for card-label[index] in root.dashboard-cards: MetricCard {
+                x:root.dashboard-card-rect(index).x * 1px; y:root.dashboard-card-rect(index).y * 1px;
+                width:root.dashboard-card-rect(index).w * 1px; height:48px;
+                label:card-label; surface:root.theme.surface; ink:root.theme.text; body-px:root.m1 ? 18 : 16;
             }
             for value[index] in root.dashboard-chart: Rectangle { x:dashboard.main-x+index*dashboard.main-width/8; y:dashboard.chart-y+80px - self.height; width:dashboard.main-width/8 - 8px; height:value*1.5px; background:root.theme.accent; }
             for action[index] in ["top","end","update"]: Button { x:dashboard.main-x+index*88px; y:dashboard.chart-y+96px; width:index==2?160px:80px; height:32px; text:index==2?"Update selected":action; clicked => { root.dashboard-action(action); } }
+            if root.m1: Button { x:dashboard.main-x+344px; y:dashboard.chart-y+96px; width:160px; height:32px; text:"Update latency"; clicked => {root.dashboard-action("latency");} }
             Rectangle {
                 x:dashboard.main-x; y:dashboard.list-y; width:dashboard.main-width; height:root.dashboard-viewport-height*1px; clip:true;
               Flickable {

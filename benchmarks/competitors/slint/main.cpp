@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include "../common/settings_contract.hpp"
 #include "../common/dashboard_contract.hpp"
+#include "../common/m1_contract.hpp"
 #include "../common/editor_contract.hpp"
 #include <deque>
 #include <functional>
@@ -68,7 +69,7 @@ struct Driver {
 struct DashboardDriver {
     Driver& input;
     experiment::DashboardData state;
-    int begin=-1,end=-1,updated=-2;
+    int begin=-1,end=-1,updated=-2,latency=24;
     void refresh() {
         auto& app=input.app;
         auto range=graphics_ui::research::visible_range(experiment::df::count,-app->get_dashboard_scroll(),experiment::df::viewport_height,experiment::df::row_height,experiment::df::overscan);
@@ -83,6 +84,7 @@ struct DashboardDriver {
         if(name=="end") app->set_dashboard_scroll(-float(experiment::df::count*experiment::df::row_height-experiment::df::viewport_height));
         else if(name=="top") app->set_dashboard_scroll(0);
         else if(name=="update") { state.update(); refresh(); }
+        else if(name=="latency") { latency=42; app->get_dashboard_cards()->set_row_data(3,slint::SharedString("Latency: 42 ms")); }
         else if(name=="theme") { state.dark=!state.dark; app->set_dark(state.dark); }
         else { state.state=name=="retry"?"ready":name; app->set_load_state(slint::SharedString(state.state)); }
         refresh();
@@ -93,8 +95,12 @@ struct DashboardDriver {
         v.count=app->get_dashboard_count(); v.columns=app->invoke_dashboard_columns(); v.sidebar=app->invoke_dashboard_sidebar_visible();
         v.ready=app->get_load_state()=="ready"; v.loading=app->get_load_state()=="loading"; v.error=app->get_load_state()=="error";
         v.selected=app->get_dashboard_selected(); v.dark=app->get_dark();
+        v.m1=app->get_m1();v.body_px=app->invoke_dashboard_font_px();v.medium_px=app->get_dashboard_medium();v.latency_ms=latency;v.error_text=app->invoke_dashboard_error_text().data();
         if(v.ready) {
             auto cards=app->get_dashboard_cards(); for(std::size_t i=0;i<cards->row_count();++i) v.cards.emplace_back(cards->row_data(i)->data());
+            v.component_instances=int(cards->row_count());
+            for(std::size_t i=0;i<cards->row_count();++i){auto r=app->invoke_dashboard_card_rect(int(i));v.card_bounds.push_back({r.x,r.y,r.w,r.h});}
+            auto cr=app->invoke_dashboard_chart_rect();v.chart_bounds={cr.x,cr.y,cr.w,cr.h};
             auto chart=app->get_dashboard_chart(); for(std::size_t i=0;i<chart->row_count();++i) v.chart.push_back(*chart->row_data(i));
             auto rows=app->get_dashboard_rows(); v.rows=int(rows->row_count());
             if(v.rows) { auto first=*rows->row_data(0),last=*rows->row_data(v.rows-1); v.first=first.id; v.last=last.id; v.last_label=last.label.data();
@@ -103,12 +109,12 @@ struct DashboardDriver {
         return v;
     }
     void dashboard_click(const std::string& name) {
-        auto v=dashboard_view(); float x=experiment::dashboard_x(float(v.width)),y=64,w=100;
+        auto v=dashboard_view(); float x=v.m1?(v.width>=900?268.f:24.f):experiment::dashboard_x(float(v.width)),y=64,w=100;
         if(name=="theme") { x=float(v.width-170); y=24; w=146; }
         else if(name=="ready") x+=108;
         else if(name=="error") x+=216;
         else if(name=="retry") { y=160; w=120; }
-        else if(name=="top"||name=="end"||name=="update") { y=experiment::dashboard_chart_y(float(v.width))+96; x+=name=="top"?0:name=="end"?88:176; w=name=="update"?160:80; }
+        else if(name=="top"||name=="end"||name=="update"||name=="latency") { y=(v.m1?(v.width>=900?180.f:236.f):experiment::dashboard_chart_y(float(v.width)))+96; x+=name=="top"?0:name=="end"?88:name=="update"?176:344; w=(name=="update"||name=="latency")?160:80; }
         input.pointer(x+w/2,y+16);
     }
     void dashboard_select_last() { auto r=dashboard_view().last_rect; input.pointer(r.x+50,r.y+r.h/2); }
@@ -156,8 +162,12 @@ struct EditorDriver {
 };
 }
 int main(int argc,char** argv) try {
+    const bool m1_mode=argc>=2 && (std::string_view(argv[1])=="--verify-m1" || std::string_view(argv[1])=="--m1-dashboard");
     auto app=App::create();
-    app->set_dark_tokens(theme(experiment::style::dark_palette)); app->set_light_tokens(theme(experiment::style::light_palette));
+    app->set_m1(m1_mode);app->set_dashboard_medium(m1_mode?20:16);
+    auto dark=experiment::style::dark_palette,light=experiment::style::light_palette;
+    if(m1_mode)dark.accent=light.accent=0xffa778ed;
+    app->set_dark_tokens(theme(dark)); app->set_light_tokens(theme(light));
     Driver driver{app};
     DashboardDriver dashboard_driver{driver};
     EditorDriver editor_driver{driver};
@@ -170,6 +180,7 @@ int main(int argc,char** argv) try {
     app->on_editor_drop([&](int id,float x,float y){auto r=editor_driver.rect("scene");if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h){editor_driver.state.drop(id,"Scene");app->set_editor_drops(editor_driver.state.drops);}});
     editor_driver.refresh();
     auto cards=std::make_shared<slint::VectorModel<slint::SharedString>>(); for(auto s:experiment::df::cards) cards->push_back(slint::SharedString(std::string(s)));
+    if(m1_mode)cards->push_back(slint::SharedString("Latency: 24 ms"));
     auto chart=std::make_shared<slint::VectorModel<int>>(); for(int p:experiment::df::chart) chart->push_back(p);
     app->set_dashboard_cards(cards); app->set_dashboard_chart(chart); app->set_dashboard_count(experiment::df::count);
     app->set_dashboard_row_height(experiment::df::row_height); app->set_dashboard_viewport_height(experiment::df::viewport_height);
@@ -183,23 +194,27 @@ int main(int argc,char** argv) try {
         auto model=driver.model(); app->set_invalid(!model.save()); app->set_save_count(model.save_count);
     });
     int exit_code=0;
+    const bool verify_m1=argc>=3 && std::string_view(argv[1])=="--verify-m1";
     const bool verify=argc>=3 && std::string_view(argv[1])=="--verify-settings";
     const bool verify_dashboard=argc>=3 && std::string_view(argv[1])=="--verify-dashboard";
     const bool verify_editor=argc>=3 && std::string_view(argv[1])=="--verify-editor";
     if(verify_editor || (argc>=2 && std::string_view(argv[1])=="--editor"))app->set_screen(2);
-    if(verify_dashboard || (argc>=2 && std::string_view(argv[1])=="--dashboard")) { app->set_screen(1); app->set_load_state("loading"); }
+    if(m1_mode || verify_dashboard || (argc>=2 && std::string_view(argv[1])=="--dashboard")) { app->set_screen(1); app->set_load_state("loading"); }
+    std::unique_ptr<experiment::M1Contract> m1_contract;
     std::unique_ptr<experiment::SettingsContract> contract;
     std::unique_ptr<experiment::DashboardContract> dashboard_contract;
     std::unique_ptr<experiment::EditorContract> editor_contract;
     slint::Timer steps;
-    if(verify || verify_dashboard || verify_editor) {
+    if(verify || verify_dashboard || verify_editor || verify_m1) {
+        if(verify_m1)m1_contract=std::make_unique<experiment::M1Contract>(argv[2],"slint");
+        else
         if(verify) contract=std::make_unique<experiment::SettingsContract>(argv[2],"slint");
         else if(verify_dashboard) dashboard_contract=std::make_unique<experiment::DashboardContract>(argv[2],"slint","custom bounded window model + Slint Flickable; delegate input count");
         else editor_contract=std::make_unique<experiment::EditorContract>(argv[2],"slint","custom TouchArea internal pointer drag/drop, payload and target validation");
         slint::Timer::single_shot(std::chrono::milliseconds(250),[&] {
             app->window().dispatch_window_active_changed_event(true);
             steps.start(slint::TimerMode::Repeated,std::chrono::milliseconds(40),[&] {
-                try { if(verify) contract->advance(driver); else if(verify_dashboard) { dashboard_driver.refresh(); dashboard_contract->advance(dashboard_driver); } else {editor_driver.pump();editor_contract->advance(editor_driver);} if(verify?contract->complete:verify_dashboard?dashboard_contract->complete:editor_contract->complete) { steps.stop(); slint::quit_event_loop(); } }
+                try { if(verify_m1){dashboard_driver.refresh();m1_contract->advance(dashboard_driver);} else if(verify) contract->advance(driver); else if(verify_dashboard) { dashboard_driver.refresh(); dashboard_contract->advance(dashboard_driver); } else {editor_driver.pump();editor_contract->advance(editor_driver);} if(verify_m1?m1_contract->complete:verify?contract->complete:verify_dashboard?dashboard_contract->complete:editor_contract->complete) { steps.stop(); slint::quit_event_loop(); } }
                 catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; exit_code=1; steps.stop(); slint::quit_event_loop(); }
             });
         });
@@ -227,5 +242,5 @@ int main(int argc,char** argv) try {
             slint::quit_event_loop();
         });
     }
-    app->run(); return (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete)?1:exit_code;
+    app->run(); return (verify_m1 && !m1_contract->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete)?1:exit_code;
 } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }
