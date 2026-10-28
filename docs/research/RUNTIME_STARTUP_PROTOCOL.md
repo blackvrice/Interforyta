@@ -23,6 +23,7 @@ Qt/RmlUi property/element, ImGui 제출 label과 Slint model의 관찰 차이를
 표시는 screenshot으로 별도 확인하지만 marker 시점의 display scanout을 입증하지 않는다.
 
 각 framework를 fresh process **10회**, process warmup 제외 없이 측정한다.
+본 실행 전 1회씩의 pilot으로 계측 기능을 점검한다. pilot은 별도 경로에 보존하고 통계에서 제외한다.
 round마다 [Qt,Slint,ImGui,RmlUi]를 round mod 4만큼 좌회전해 순서를 바꾼다.
 10회는 완전한 균형 배치가 아니며 cache flush/cold reboot/driver 초기화는 하지 않는다.
 fresh process를 cold start로 부르지 않는다. 모든 attempt/실패/timeout을 보존하고 자동 대체 표본을 추가하지 않는다.

@@ -13,6 +13,7 @@
 #include <functional>
 #include "../common/settings_contract.hpp"
 #include "../common/m1_contract.hpp"
+#include "../common/runtime_startup.hpp"
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND,UINT,WPARAM,LPARAM);
 using graphics_ui::research::SettingsModel;
 struct Screens {
@@ -132,12 +133,14 @@ struct ImGuiEditorDriver {
     void editor_capture(const std::string& path){int w,h;window.size(w,h);experiment::save_gl(path+".ppm",w,h);}
 };
 int main(int argc,char** argv) try {
+    const auto runtime_entry=experiment::RuntimeClock::now();
+    const bool runtime_startup=argc>=3&&std::string_view(argv[1])=="--runtime-startup";
     bool smoke=argc>=3 && std::string_view(argv[1])=="--smoke";
     bool verify=argc>=3 && std::string_view(argv[1])=="--verify-settings";
     bool verify_dashboard=argc>=3 && std::string_view(argv[1])=="--verify-dashboard";
     bool verify_editor=argc>=3 && std::string_view(argv[1])=="--verify-editor";
     bool verify_m1=argc>=3 && std::string_view(argv[1])=="--verify-m1";
-    bool m1_mode=verify_m1 || (argc>=2 && std::string_view(argv[1])=="--m1-dashboard");
+    bool m1_mode=runtime_startup || verify_m1 || (argc>=2 && std::string_view(argv[1])=="--m1-dashboard");
     std::string output=smoke?argv[2]:"";
     int screen=argc>3?std::stoi(argv[3]):0;
     if(m1_mode || verify_dashboard || (argc>=2 && std::string_view(argv[1])=="--dashboard")) screen=1;
@@ -145,7 +148,7 @@ int main(int argc,char** argv) try {
     experiment::GlWindow window(screen?1440:1000,screen?900:700);
     IMGUI_CHECKVERSION(); ImGui::CreateContext();
     auto& io=ImGui::GetIO(); io.IniFilename=nullptr; io.ConfigFlags|=ImGuiConfigFlags_NavEnableKeyboard;
-    if(smoke||verify||verify_dashboard||verify_editor||verify_m1) io.ConfigInputTrickleEventQueue=false;
+    if(smoke||verify||verify_dashboard||verify_editor||verify_m1||runtime_startup) io.ConfigInputTrickleEventQueue=false;
     if(!io.Fonts->AddFontFromFileTTF(experiment::style::font_file,float(experiment::style::body_px))) throw std::runtime_error("Common font unavailable");
     experiment::GlWindow::input=ImGui_ImplWin32_WndProcHandler;
     if(!ImGui_ImplWin32_InitForOpenGL(window.native()) || !ImGui_ImplOpenGL2_Init()) throw std::runtime_error("ImGui backend init failed");
@@ -162,6 +165,8 @@ int main(int argc,char** argv) try {
     if(verify) contract=std::make_unique<experiment::SettingsContract>(argv[2],"dear-imgui");
     if(verify_dashboard) dashboard_contract=std::make_unique<experiment::DashboardContract>(argv[2],"dear-imgui","native ImGuiListClipper; actual submitted selectable rows");
     if(verify_editor)editor_contract=std::make_unique<experiment::EditorContract>(argv[2],"dear-imgui","native ImGui drag/drop payload delivery from IO pointer gestures");
+    std::unique_ptr<experiment::RuntimeStartup> runtime_probe;
+    if(runtime_startup)runtime_probe=std::make_unique<experiment::RuntimeStartup>(runtime_entry,argv[2],"dear-imgui");
     std::vector<double> build_ms;
     for(int frame=0;window.poll();++frame) {
         ImGui_ImplOpenGL2_NewFrame(); ImGui_ImplWin32_NewFrame();
@@ -178,6 +183,7 @@ int main(int argc,char** argv) try {
         if(frame>=30) build_ms.push_back(std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count());
         int w,h; window.size(w,h); glViewport(0,0,w,h); glClearColor(.08f,.1f,.14f,1); glClear(GL_COLOR_BUFFER_BIT);
         ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
+        if(runtime_startup){runtime_probe->advance(dashboard_driver);if(runtime_probe->complete)break;}
         if(verify && frame>=12 && frame%4==0) { contract->advance(driver); if(contract->complete) break; }
         if(verify_dashboard && frame>=12 && frame%4==0) { dashboard_contract->advance(dashboard_driver); if(dashboard_contract->complete) break; }
         if(verify_m1 && frame>=12 && frame%4==0) { m1_contract->advance(dashboard_driver); if(m1_contract->complete) break; }
@@ -195,5 +201,5 @@ int main(int argc,char** argv) try {
     }
     experiment::GlWindow::input=nullptr;
     ImGui_ImplOpenGL2_Shutdown(); ImGui_ImplWin32_Shutdown(); ImGui::DestroyContext();
-    return (verify_m1 && !m1_contract->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete)?1:0;
+    return (runtime_startup&&!runtime_probe->complete) || (verify_m1 && !m1_contract->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete)?1:0;
 } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }

@@ -1,6 +1,7 @@
 #pragma once
 #include "../common/dashboard_contract.hpp"
 #include "../common/m1_contract.hpp"
+#include "../common/runtime_startup.hpp"
 #include "metric_card.hpp"
 #include <RmlUi/Core/ComputedValues.h>
 #include <sstream>
@@ -111,10 +112,11 @@ struct RmlDashboard : Rml::EventListener {
     void dashboard_resize(int w,int h) { experiment::resize_owned_window(window,w,h); }
     void dashboard_capture(const std::string& path) { auto s=context->GetDimensions(); experiment::save_gl(path+".ppm",s.x,s.y); }
 };
-inline int run_dashboard(int argc,char** argv) {
+inline int run_dashboard(int argc,char** argv,experiment::RuntimeClock::time_point runtime_entry=experiment::RuntimeClock::now()) {
+    const bool runtime_startup=argc>=3&&std::string_view(argv[1])=="--runtime-startup";
     bool verify=argc>=3 && std::string_view(argv[1])=="--verify-dashboard";
     bool verify_m1=argc>=3 && std::string_view(argv[1])=="--verify-m1";
-    bool m1_mode=verify_m1 || (argc>=2 && std::string_view(argv[1])=="--m1-dashboard");
+    bool m1_mode=runtime_startup || verify_m1 || (argc>=2 && std::string_view(argv[1])=="--m1-dashboard");
     if(!Backend::Initialize("GraphicsUI RmlUi Dashboard",experiment::df::width,experiment::df::height,true)) throw std::runtime_error("Dashboard backend failed");
     Rml::SetSystemInterface(Backend::GetSystemInterface()); Rml::SetRenderInterface(Backend::GetRenderInterface());
     if(!Rml::Initialise() || !Rml::LoadFontFace(experiment::style::font_file)) throw std::runtime_error("Dashboard initialization failed");
@@ -127,6 +129,8 @@ inline int run_dashboard(int argc,char** argv) {
     for(auto action:{"theme","loading","ready","error","retry","top","end","update"}) host.element(std::string("action-")+action)->AddEventListener("click",&host);
     if(m1_mode)host.element("action-latency")->AddEventListener("click",&host);
     host.document->Show(); host.sync();
+    std::unique_ptr<experiment::RuntimeStartup> runtime_probe;
+    if(runtime_startup)runtime_probe=std::make_unique<experiment::RuntimeStartup>(runtime_entry,argv[2],"rmlui");
     std::unique_ptr<experiment::DashboardContract> contract;
     std::unique_ptr<experiment::M1Contract> m1_contract;
     if(verify_m1)m1_contract=std::make_unique<experiment::M1Contract>(argv[2],"rmlui");
@@ -138,10 +142,11 @@ inline int run_dashboard(int argc,char** argv) {
         Rml::Vector2i size{client.right-client.left,client.bottom-client.top};
         if(host.context->GetDimensions()!=size) host.context->SetDimensions(size);
         host.context->Update(); host.sync(); host.context->Update(); Backend::BeginFrame(); host.context->Render();
+        if(runtime_startup){runtime_probe->advance(host);if(runtime_probe->complete)break;}
         if(verify && frame>=12 && frame%4==0) { contract->advance(host); if(contract->complete) break; }
         if(verify_m1 && frame>=12 && frame%4==0) {m1_contract->advance(host);if(m1_contract->complete)break;}
         Backend::PresentFrame();
     }
-    bool passed=(!verify||contract->complete)&&(!verify_m1||m1_contract->complete);
+    bool passed=(!runtime_startup||runtime_probe->complete)&&(!verify||contract->complete)&&(!verify_m1||m1_contract->complete);
     Rml::Shutdown(); Backend::Shutdown(); return passed?0:1;
 }

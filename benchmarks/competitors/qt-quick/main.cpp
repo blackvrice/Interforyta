@@ -13,6 +13,7 @@
 #include "dashboard_state.hpp"
 #include "editor_state.hpp"
 #include "../common/m1_contract.hpp"
+#include "../common/runtime_startup.hpp"
 #include <QFont>
 #include <deque>
 #include <functional>
@@ -156,9 +157,11 @@ struct EditorDriver {
 };
 }
 int main(int argc,char** argv) {
+    const auto runtime_entry=experiment::RuntimeClock::now();
+    const bool runtime_startup=argc>=3&&std::string_view(argv[1])=="--runtime-startup";
     QGuiApplication app(argc,argv);
     QQuickStyle::setStyle("Basic");
-    const bool m1_mode=argc>=2&&(std::string_view(argv[1])=="--verify-m1"||std::string_view(argv[1])=="--m1-dashboard");
+    const bool m1_mode=runtime_startup||(argc>=2&&(std::string_view(argv[1])=="--verify-m1"||std::string_view(argv[1])=="--m1-dashboard"));
     SettingsState state;
     DashboardState dashboard;
     EditorState editor;
@@ -195,6 +198,18 @@ int main(int argc,char** argv) {
     std::unique_ptr<experiment::EditorContract> editor_contract;
     std::unique_ptr<EditorDriver> editor_driver;
     QTimer steps;
+    std::unique_ptr<experiment::RuntimeStartup> runtime_probe;
+    if(runtime_startup){
+        auto* window=qobject_cast<QQuickWindow*>(root);if(!window)return 1;
+        window->requestActivate();
+        dashboard_driver=std::make_unique<DashboardDriver>(DashboardDriver{window,dashboard,true});
+        runtime_probe=std::make_unique<experiment::RuntimeStartup>(runtime_entry,argv[2],"qt-quick");
+        QObject::connect(&steps,&QTimer::timeout,&app,[&]{
+            try{runtime_probe->advance(*dashboard_driver);if(runtime_probe->complete){steps.stop();app.exit(0);}}
+            catch(const std::exception& e){std::cerr<<e.what()<<'\n';steps.stop();app.exit(1);}
+        });
+        steps.start(16);
+    }
     if(verify || verify_dashboard || verify_editor || verify_m1) {
         auto* window=qobject_cast<QQuickWindow*>(root); if(!window) return 1;
         window->requestActivate();
@@ -223,5 +238,5 @@ int main(int argc,char** argv) {
         QTimer::singleShot(10000,&app,[&] { app.exit(4); });
     }
     int result=app.exec();
-    return (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete) || (verify_m1&&!m1_contract->complete) ? 1 : result;
+    return (runtime_startup&&!runtime_probe->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete) || (verify_m1&&!m1_contract->complete) ? 1 : result;
 }

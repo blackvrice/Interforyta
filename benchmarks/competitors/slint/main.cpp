@@ -7,6 +7,7 @@
 #include "../common/settings_contract.hpp"
 #include "../common/dashboard_contract.hpp"
 #include "../common/m1_contract.hpp"
+#include "../common/runtime_startup.hpp"
 #include "../common/editor_contract.hpp"
 #include <deque>
 #include <functional>
@@ -162,7 +163,9 @@ struct EditorDriver {
 };
 }
 int main(int argc,char** argv) try {
-    const bool m1_mode=argc>=2 && (std::string_view(argv[1])=="--verify-m1" || std::string_view(argv[1])=="--m1-dashboard");
+    const auto runtime_entry=experiment::RuntimeClock::now();
+    const bool runtime_startup=argc>=3&&std::string_view(argv[1])=="--runtime-startup";
+    const bool m1_mode=runtime_startup || (argc>=2 && (std::string_view(argv[1])=="--verify-m1" || std::string_view(argv[1])=="--m1-dashboard"));
     auto app=App::create();
     app->set_m1(m1_mode);app->set_dashboard_medium(m1_mode?20:16);
     auto dark=experiment::style::dark_palette,light=experiment::style::light_palette;
@@ -205,6 +208,14 @@ int main(int argc,char** argv) try {
     std::unique_ptr<experiment::DashboardContract> dashboard_contract;
     std::unique_ptr<experiment::EditorContract> editor_contract;
     slint::Timer steps;
+    std::unique_ptr<experiment::RuntimeStartup> runtime_probe;
+    if(runtime_startup){
+        runtime_probe=std::make_unique<experiment::RuntimeStartup>(runtime_entry,argv[2],"slint");
+        steps.start(slint::TimerMode::Repeated,std::chrono::milliseconds(16),[&]{
+            try{dashboard_driver.refresh();runtime_probe->advance(dashboard_driver);if(runtime_probe->complete){steps.stop();slint::quit_event_loop();}}
+            catch(const std::exception& e){std::cerr<<e.what()<<'\n';exit_code=1;steps.stop();slint::quit_event_loop();}
+        });
+    }
     if(verify || verify_dashboard || verify_editor || verify_m1) {
         if(verify_m1)m1_contract=std::make_unique<experiment::M1Contract>(argv[2],"slint");
         else
@@ -242,5 +253,5 @@ int main(int argc,char** argv) try {
             slint::quit_event_loop();
         });
     }
-    app->run(); return (verify_m1 && !m1_contract->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete)?1:exit_code;
+    app->run(); return (runtime_startup&&!runtime_probe->complete) || (verify_m1 && !m1_contract->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete)?1:exit_code;
 } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }
