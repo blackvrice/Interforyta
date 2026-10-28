@@ -17,6 +17,11 @@ struct DashboardData {
     void update() { if(selected>=0) updated_index=selected; }
 };
 struct DashboardView {
+    bool m1=false;
+    int body_px=0,medium_px=0,latency_ms=0,component_instances=0;
+    std::vector<style::Rect> card_bounds;
+    style::Rect chart_bounds{};
+    std::string error_text;
     int width=0,height=0,count=0,columns=0,rows=0,first=-1,last=-1,selected=-1;
     bool sidebar=false,ready=false,loading=false,error=false,dark=true;
     std::vector<std::string> cards;

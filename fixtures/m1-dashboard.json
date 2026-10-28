@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "case_id": "m1-dashboard-v1",
+  "baseline_commit": "1ba02ee11c46956e2d93b4dcad290fb347419664",
+  "framework_order": ["qt-quick", "slint", "dear-imgui", "rmlui"],
+  "cohort": "single-agent AI-assisted exploratory integration; shared preparation excluded and unmeasured",
+  "accent": "#a778ed",
+  "medium_spacing": 20,
+  "body_px": 18,
+  "latency": {"title": "Latency", "unit": "ms", "initial": 24, "updated": 42},
+  "card_columns": {"wide": 4, "narrow": 2},
+  "card_component": "MetricCard",
+  "revalidated_preexisting": ["800px responsive layout", "Connection lost", "Retry"],
+  "completion": "First passing complete UI acceptance, image probes and reviewed captures; then explicit finish marker",
+  "timing_scope": "Prospective monotonic elapsed wall time includes reasoning, tool latency, edits, builds, failed attempts and checks; not active typing time",
+  "unmeasured": ["installation", "first implementation", "learning", "human cohort", "active edit time", "UI/GPU frame time"],
+  "ranking_allowed": false
+}

@@ -1,6 +1,7 @@
 #include "../benchmarks/competitors/common/settings_contract.hpp"
 #include "../benchmarks/competitors/common/dashboard_contract.hpp"
 #include "../benchmarks/competitors/common/editor_contract.hpp"
+#include "../benchmarks/competitors/common/m1_contract.hpp"
 #include <filesystem>
 #include <iostream>
 
@@ -79,6 +80,11 @@ int main() try {
     if(!editor.drop(2,"Scene")||!editor.drop(2,"Scene")||editor.drops!=2)throw std::runtime_error("Delivery receipt missing");
     editor.selected=2;editor.edit(0,"2.5");editor.edit(0,"nan");editor.selected=0;editor.edit(0,"7");
     if(editor.positions[2][0]!=2.5f||editor.positions[0][0]!=7)throw std::runtime_error("Inspector edit not isolated per node");
-    std::cout<<"Broken Settings/Dashboard/Editor hosts and capture rejected; stable data and drop receipts verified\n";
+    for(int stage=0;stage<10;++stage){
+        auto prefix="broken-m1-"+std::to_string(stage);experiment::M1Contract contract(prefix,"broken-host");contract.stage=stage;
+        bool failed=false;try{contract.advance(driver);}catch(const std::runtime_error&){failed=true;}
+        if(!failed||contract.complete)throw std::runtime_error("Broken M1 host accepted");std::filesystem::remove(prefix+"-checks.json");
+    }
+    std::cout<<"Broken Settings/Dashboard/Editor/M1 hosts rejected; stable data and drop receipts verified\n";
     return 0;
 } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }
