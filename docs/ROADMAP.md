@@ -38,7 +38,8 @@ Phase의 산출물 일부가 존재하는 것만으로 전체 Phase를 완료 �
 | 경쟁 Settings | 프레임워크 입력 계층 검증 완료 | 네 대상 76개 검사, dark/light 8장, 공통 색상 16개 지점 | OS 입력·IME·접근성·DPI; native skin 차이는 별도 variant |
 | 경쟁 Dashboard | 공통 실험 variant 기능 검증 완료 | 네 대상 76개 검사, bounded 행 관찰, 두 크기·테마·오류 캡처 24장 | native/custom 분리, wheel/fling·동적 목록·성능 측정 |
 | 경쟁 Editor | 고정 3-pane 실험 범위 검증 완료 | 네 대상 76개 검사, Inspector 편집·Ctrl+S·취소/거부/반복 drop, 캡처 16장 | 가변 splitter/docking·구조 변경·파일 저장·실제 GPU viewport |
-| 생산성 비교 | M1 탐색 변경 1회씩 기록 | 사전 시작/종료·실패·diff·경과 시간, 네 대상 76개 검사 | 사람군·반복/순서 교차·주입 오류 수정·최초 구현은 미측정 |
+| 생산성 비교 | M1 탐색 변경 1회씩 기록 | 사전 시작/종료·실패·diff·경과 시간, 네 대상 76개 검사 | 사람군·반복/순서 교차·blind 오류 진단·최초 구현은 미측정 |
+| 오류 검출/복구 | 알려진 binding 결함 탐색 검증 | 네 대상에서 C++ 42/card 24 검출·원본 복구·M1 재통과 | blind 진단/TTD·동일 내부 결함·반복군은 미실행 |
 | 런타임 비교 | 탐색 측정만 있음 | ImGui/RmlUi CPU samples | 구간 통일, 반복 run, startup/list/idle/GPU/메모리 |
 | SDK 선행 기술실험 | 제한 범위 검증 완료 | D3D12 hardware/WARP/validation quad + scissor + 4,096 pixels readback | UI renderer, text, texture atlas, presentation, recovery |
 | 후보 A/B/C | 미착수 | 요구사항만 정의 | 최소 두 독립 실행 시제품 |
@@ -168,6 +169,11 @@ Qt/ImGui native와 Slint/RmlUi custom bounded window는 별도 variant다.
 | P1-08 | 변경/버그 수정/재사용 과제 계측 | TTM/TTD, 수정 파일 수, build/preview latency | 같은 요구·주입 오류·완료 판정, 실패 시도 보존 |
 | P1-09 | 코드 복잡도와 진단 품질 비교 | LOC/개념 수/boilerplate/오류 보고서 | generated/vendor 코드 제외, LOC 단독 우열 금지 |
 | P1-10 | AI군과 사람군·순서 편향 통제 | 모델/도구/프롬프트/시도/경험 metadata | 미실행군은 미실행, 반복 부족은 탐색 결과 표시 |
+
+후속 [D1 binding 오류 보고서](research/DEBUG_BINDING_REPORT.md)에서 네 대상에 같은 관찰 실패를 주입하고,
+정상 build 후 M.render-update만 실패하는지 확인했다. 원본 source 바이트를 복구한 뒤 M1 19개씩을
+재통과했다. 주입 위치와 답을 알고 수행한 자동 검출/복구이며 TTD/사람의 진단 시간은 null이다.
+P1-08~10 전체나 생산성 우열을 완료로 보지 않는다.
 
 ### 1-C. 런타임 측정과 해석
 
@@ -391,8 +397,8 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 2. **P1-03 Dashboard 완료**: 공통 실험 variant의 76개 검사, bounded list·반응형·오류 복구 통과. [근거](research/DASHBOARD_REPORT.md).
 3. **P1-04/05 Editor 공통 기준선 완료**: tree→Inspector 편집·Ctrl+S·실제 내부 drag/drop 76개 검사. [근거](research/EDITOR_REPORT.md).
 4. **P1-06 M1 변경 완료**: 네 대상 변경 검사 76개·캡처 24장·prospective 경과/실패 기록. [결과·한계](research/M1_REPORT.md).
-5. **다음: P1-08~10 보강**: 동일한 주입 오류의 디버깅 trial을 먼저 사전 등록한다. 사람군·반복/순서 교차와 최초 구현 milestone은 미실행으로 유지한다.
-6. **P1-11~15**: 측정 구간과 workload를 통일해 반복 측정하고 설계 가설을 문서화한다.
+5. **P1-08~10 D1 제한 범위 완료**: stale Latency binding의 검출·원본 복구를 네 대상에서 확인했다. [근거·진단 한계](research/DEBUG_BINDING_REPORT.md). blind 진단/TTD·사람군·반복 비교는 미실행이다.
+6. **다음: P1-11~15**: startup/list/idle의 workload·관찰 지점·warmup/반복·구간을 먼저 통일하고 runtime 측정을 시작한다.
 7. **G1 검토 후 P2-01~05**: 최소 두 작성 방식 후보를 독립적으로 구현한다.
 8. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
 

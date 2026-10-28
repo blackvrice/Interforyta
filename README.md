@@ -14,6 +14,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [Dashboard 검증 결과](docs/research/DASHBOARD_REPORT.md) — 네 대상 76개 검사, 100k bounded list, 두 크기·테마·오류 복구, 캡처 24장.
 - [Editor 검증 결과](docs/research/EDITOR_REPORT.md) — 네 대상 76개 검사, 고정 3-pane·Inspector 편집·Ctrl+S·내부 drag/drop, 캡처 16장.
 - [M1 변경 실험 결과](docs/research/M1_REPORT.md) — 네 대상 76개 검사, MetricCard·Latency binding·4열/2열, 사전 등록 경과/실패 기록.
+- [D1 binding 오류 검출·복구](docs/research/DEBUG_BINDING_REPORT.md) — 네 대상의 stale card 검출과 원본 복구; blind 진단 시간은 미측정.
 - [GraphicsSDK 계약](docs/GRAPHICSSDK_CONTRACT.md), [호환성](docs/GRAPHICSSDK_COMPATIBILITY.md), [추가 요구](docs/GRAPHICSSDK_REQUIREMENTS.md)
 
 ## 빠른 검증
@@ -90,7 +91,7 @@ Dashboard 통합 검사도 함께 등록되며 `dashboard-results`에 결과를 
 Editor 검사도 `editor-results`에 보존하며 `python tools/verify_editor.py --help`로 독립 실행할 수 있습니다.
 M1은 `--m1-dashboard`로 열며 원래 Dashboard와 별도 모드입니다. M1 통합 검사는 `m1-results`에 보존합니다.
 `python tools/verify_m1_matrix.py --help`로 독립 실행할 수 있습니다.
-최종 통합 검증은 기존 UI 228개 + M1 76개 = **304개**, CTest **8개**(Python **46개** 포함)를 통과했습니다.
+최종 통합 검증은 기존 UI 228개 + M1 76개 = **304개**, CTest **9개**(Python **54개** 포함)를 통과했습니다.
 M1 경과 시간은 한 AI 에이전트의 고정 순서 탐색 기록이며 생산성/성능 순위를 뜻하지 않습니다.
 프레임워크 입력 검사이며 OS 한글 조합/접근성 시험은 별도입니다.
 

@@ -1,0 +1,11 @@
+--- a/benchmarks/competitors/dear-imgui/dashboard.hpp
++++ b/benchmarks/competitors/dear-imgui/dashboard.hpp
+@@ -38,7 +38,7 @@
+         }
+         for(int i=0;i<(m1?4:3);++i) {
+             float cw=(w-(view.columns-1)*8)/view.columns,cx=x+(i%view.columns)*(cw+8),cy=112.f+(i/view.columns)*56;
+-            auto label=i<3?std::string(df::cards[i]):"Latency: "+std::to_string(latency)+" ms";
++            auto label=i<3?std::string(df::cards[i]):"Latency: "+std::to_string(24)+" ms";
+             ImGui::PushID(i);
+             view.card_bounds.push_back(MetricCard::draw(label,cx,cy,cw,ImGui::ColorConvertFloat4ToU32(color(p.surface))));
+             ImGui::PopID();++view.component_instances;view.cards.push_back(label);

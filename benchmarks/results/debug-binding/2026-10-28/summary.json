@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "protocol_sha256": "fdd37c2ef55f1b7e64e590cb7bba3b46b0aa88b08fc5eb10b8bb80919d70eb07",
+  "results": [
+    {
+      "framework": "qt-quick",
+      "status": "passed",
+      "summary": "qt-01/summary.json",
+      "summary_sha256": "36131cab7d8d85241d58abe98249a369ffe32f997e7a7f7a8b1b28512e2882a8",
+      "cycle_wall_s": 97.5369936,
+      "process_wall_s": {
+        "baseline-build": 21.61484029999974,
+        "baseline-ui": 20.570585600000413,
+        "mutated-build": 15.246560799999315,
+        "broken-ui-process": 1.6233157999995456,
+        "repaired-build": 13.098089500000242,
+        "repaired-ui": 16.79965489999995
+      },
+      "expected_rejection": true,
+      "restored_exact_bytes": true,
+      "ttd_s": null,
+      "ranking_allowed": false,
+      "reviewed_captures": [
+        "qt-01/broken-ui/qt-failure.png",
+        "qt-01/repaired-ui/qt-bound-dark.png"
+      ]
+    },
+    {
+      "framework": "slint",
+      "status": "passed",
+      "summary": "slint-01/summary.json",
+      "summary_sha256": "d54ce8414bc0b094c995464307054839da0f84f185c0d47a9a5ff8a25a4ec2d0",
+      "cycle_wall_s": 49.2649543,
+      "process_wall_s": {
+        "baseline-build": 9.8619048999999,
+        "baseline-ui": 4.001044300000103,
+        "mutated-build": 11.585223099999894,
+        "broken-ui-process": 1.1883810999997877,
+        "repaired-build": 11.283037400000467,
+        "repaired-ui": 4.42153640000015
+      },
+      "expected_rejection": true,
+      "restored_exact_bytes": true,
+      "ttd_s": null,
+      "ranking_allowed": false,
+      "reviewed_captures": [
+        "slint-01/broken-ui/slint-failure.png",
+        "slint-01/repaired-ui/slint-bound-dark.png"
+      ]
+    },
+    {
+      "framework": "dear-imgui",
+      "status": "passed",
+      "summary": "imgui-01/summary.json",
+      "summary_sha256": "b39fe044ed2e1de339a5ea09cde43ab9c5ed1305b0a3a0ea065b54cbe849e178",
+      "cycle_wall_s": 42.7566475,
+      "process_wall_s": {
+        "baseline-build": 10.290743999999904,
+        "baseline-ui": 3.2839368999993894,
+        "mutated-build": 10.43479060000027,
+        "broken-ui-process": 1.0668649999997797,
+        "repaired-build": 9.577252600000065,
+        "repaired-ui": 3.462115599999379
+      },
+      "expected_rejection": true,
+      "restored_exact_bytes": true,
+      "ttd_s": null,
+      "ranking_allowed": false,
+      "reviewed_captures": [
+        "imgui-01/broken-ui/imgui-failure.png",
+        "imgui-01/repaired-ui/imgui-bound-dark.png"
+      ]
+    },
+    {
+      "framework": "rmlui",
+      "status": "passed",
+      "summary": "rmlui-01/summary.json",
+      "summary_sha256": "86819e168093aa4221fecda91bb8953d510cd6985ec2acb4751ebd1f319e10df",
+      "cycle_wall_s": 42.271033,
+      "process_wall_s": {
+        "baseline-build": 10.718945900000108,
+        "baseline-ui": 2.746731700000055,
+        "mutated-build": 9.6712234000006,
+        "broken-ui-process": 0.7470520999995642,
+        "repaired-build": 10.089336199999707,
+        "repaired-ui": 3.6645385000001625
+      },
+      "expected_rejection": true,
+      "restored_exact_bytes": true,
+      "ttd_s": null,
+      "ranking_allowed": false,
+      "reviewed_captures": [
+        "rmlui-01/broken-ui/rmlui-failure.png",
+        "rmlui-01/repaired-ui/rmlui-bound-dark.png"
+      ]
+    }
+  ],
+  "scope": "Known-mutation detection and exact-byte restoration; reviewed failure/repaired captures; no blind diagnosis or ranking"
+}

@@ -1,0 +1,11 @@
+--- a/benchmarks/competitors/qt-quick/dashboard_state.hpp
++++ b/benchmarks/competitors/qt-quick/dashboard_state.hpp
+@@ -12,7 +12,7 @@
+ public:
+     int count() const { return rowCount(); }
+     int latencyMs() const { return latency_; }
+-    Q_INVOKABLE void updateLatency() { latency_=42; emit changed(); }
++    Q_INVOKABLE void updateLatency() { latency_=42; /* D1: notification omitted */ }
+     int rowCount(const QModelIndex& parent={}) const override { return parent.isValid()?0:experiment::df::count; }
+     QVariant data(const QModelIndex& index,int role) const override {
+         if(!index.isValid() || index.row()<0 || index.row()>=rowCount()) return {};

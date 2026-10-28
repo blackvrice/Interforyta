@@ -1,3 +1,7 @@
+**2026-10-28 D1 후속 결과:** [보고서](../../docs/research/DEBUG_BINDING_REPORT.md), [사전 등록](../../docs/research/DEBUG_BINDING_PROTOCOL.md),
+[종합 결과](debug-binding/2026-10-28/summary.json). 네 대상의 C++ 42/card 24 실패를 정확히 검출하고 원본을 복구했다.
+최종 CTest 9개(Python 54개), UI 304개가 통과했다. 알려진 주입의 자동 복구이며 TTD/생산성 순위는 없다.
+
 **2026-10-28 M1 후속 결과:** [보고서](../../docs/research/M1_REPORT.md), [사전 등록](../../docs/research/M1_PROTOCOL.md),
 [원시 기록](m1/2026-10-28). 변경 전/후 source·binary hash, 사전 begin/finish와 실패 시도를 보존했다.
 M1 76개와 기존 UI 228개, CTest 8개(Python 46개 포함)가 통과했다. 단일 AI 순차 실험의 경과 시간이며 순위를 산출하지 않는다.
