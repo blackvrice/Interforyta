@@ -12,6 +12,7 @@
 #include <deque>
 #include <functional>
 #include "../common/settings_contract.hpp"
+#include "../common/m1_contract.hpp"
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND,UINT,WPARAM,LPARAM);
 using graphics_ui::research::SettingsModel;
 struct Screens {
@@ -60,6 +61,7 @@ struct Screens {
         bool dark=screen==1?dashboard.state.dark:screen==2?editor.state.dark:model.dark;
         if(dark) ImGui::StyleColorsDark(); else ImGui::StyleColorsLight();
         auto p=dark?experiment::style::dark_palette:experiment::style::light_palette;
+        if(screen==1 && dashboard.m1)p.accent=0xffa778ed;
         auto& theme=ImGui::GetStyle(); theme.FramePadding={8,8}; theme.WindowPadding={0,0}; theme.FrameRounding=0; theme.FrameBorderSize=1;
         theme.Colors[ImGuiCol_WindowBg]=color(p.background); theme.Colors[ImGuiCol_Text]=color(p.text);
         theme.Colors[ImGuiCol_FrameBg]=color(p.surface); theme.Colors[ImGuiCol_Button]=color(p.surface);
@@ -134,24 +136,29 @@ int main(int argc,char** argv) try {
     bool verify=argc>=3 && std::string_view(argv[1])=="--verify-settings";
     bool verify_dashboard=argc>=3 && std::string_view(argv[1])=="--verify-dashboard";
     bool verify_editor=argc>=3 && std::string_view(argv[1])=="--verify-editor";
+    bool verify_m1=argc>=3 && std::string_view(argv[1])=="--verify-m1";
+    bool m1_mode=verify_m1 || (argc>=2 && std::string_view(argv[1])=="--m1-dashboard");
     std::string output=smoke?argv[2]:"";
     int screen=argc>3?std::stoi(argv[3]):0;
-    if(verify_dashboard || (argc>=2 && std::string_view(argv[1])=="--dashboard")) screen=1;
+    if(m1_mode || verify_dashboard || (argc>=2 && std::string_view(argv[1])=="--dashboard")) screen=1;
     if(verify_editor || (argc>=2 && std::string_view(argv[1])=="--editor"))screen=2;
     experiment::GlWindow window(screen?1440:1000,screen?900:700);
     IMGUI_CHECKVERSION(); ImGui::CreateContext();
     auto& io=ImGui::GetIO(); io.IniFilename=nullptr; io.ConfigFlags|=ImGuiConfigFlags_NavEnableKeyboard;
-    if(smoke||verify||verify_dashboard||verify_editor) io.ConfigInputTrickleEventQueue=false;
+    if(smoke||verify||verify_dashboard||verify_editor||verify_m1) io.ConfigInputTrickleEventQueue=false;
     if(!io.Fonts->AddFontFromFileTTF(experiment::style::font_file,float(experiment::style::body_px))) throw std::runtime_error("Common font unavailable");
     experiment::GlWindow::input=ImGui_ImplWin32_WndProcHandler;
     if(!ImGui_ImplWin32_InitForOpenGL(window.native()) || !ImGui_ImplOpenGL2_Init()) throw std::runtime_error("ImGui backend init failed");
     Screens ui; ui.screen=screen;
+    ui.dashboard.m1=m1_mode;
     ImGuiDriver driver{ui,{}};
     ImGuiDashboardDriver dashboard_driver{driver,window};
     ImGuiEditorDriver editor_driver{driver,window};
     std::unique_ptr<experiment::SettingsContract> contract;
     std::unique_ptr<experiment::DashboardContract> dashboard_contract;
     std::unique_ptr<experiment::EditorContract> editor_contract;
+    std::unique_ptr<experiment::M1Contract> m1_contract;
+    if(verify_m1)m1_contract=std::make_unique<experiment::M1Contract>(argv[2],"dear-imgui");
     if(verify) contract=std::make_unique<experiment::SettingsContract>(argv[2],"dear-imgui");
     if(verify_dashboard) dashboard_contract=std::make_unique<experiment::DashboardContract>(argv[2],"dear-imgui","native ImGuiListClipper; actual submitted selectable rows");
     if(verify_editor)editor_contract=std::make_unique<experiment::EditorContract>(argv[2],"dear-imgui","native ImGui drag/drop payload delivery from IO pointer gestures");
@@ -173,6 +180,7 @@ int main(int argc,char** argv) try {
         ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
         if(verify && frame>=12 && frame%4==0) { contract->advance(driver); if(contract->complete) break; }
         if(verify_dashboard && frame>=12 && frame%4==0) { dashboard_contract->advance(dashboard_driver); if(dashboard_contract->complete) break; }
+        if(verify_m1 && frame>=12 && frame%4==0) { m1_contract->advance(dashboard_driver); if(m1_contract->complete) break; }
         if(verify_editor && frame>=12 && frame%4==0){editor_contract->advance(editor_driver);if(editor_contract->complete)break;}
         if(smoke && frame==329) {
             if(screen==0 && ui.model.save_count!=1) throw std::runtime_error("Save UI event failed");
@@ -187,5 +195,5 @@ int main(int argc,char** argv) try {
     }
     experiment::GlWindow::input=nullptr;
     ImGui_ImplOpenGL2_Shutdown(); ImGui_ImplWin32_Shutdown(); ImGui::DestroyContext();
-    return (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete)?1:0;
+    return (verify_m1 && !m1_contract->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete)?1:0;
 } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }
