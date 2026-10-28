@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "case_id": "d1-stale-latency-v1",
+  "baseline_commit": "4b594753b0cbc34431489cf55aac170098b5b81c",
+  "framework_order": [
+    "qt-quick",
+    "slint",
+    "dear-imgui",
+    "rmlui"
+  ],
+  "cases": [
+    {
+      "framework": "qt-quick",
+      "short": "qt",
+      "target": "gui_competitor_qt",
+      "path": "benchmarks/competitors/qt-quick/dashboard_state.hpp",
+      "before": "void updateLatency() { latency_=42; emit changed(); }",
+      "after": "void updateLatency() { latency_=42; /* D1: notification omitted */ }",
+      "mechanism": "Missing QObject notification"
+    },
+    {
+      "framework": "slint",
+      "short": "slint",
+      "target": "gui_competitor_slint",
+      "path": "benchmarks/competitors/slint/main.cpp",
+      "before": "else if(name==\"latency\") { latency=42; app->get_dashboard_cards()->set_row_data(3,slint::SharedString(\"Latency: 42 ms\")); }",
+      "after": "else if(name==\"latency\") { latency=42; /* D1: model row update omitted */ }",
+      "mechanism": "Missing Slint model row update"
+    },
+    {
+      "framework": "dear-imgui",
+      "short": "imgui",
+      "target": "gui_competitor_imgui",
+      "path": "benchmarks/competitors/dear-imgui/dashboard.hpp",
+      "before": "\"Latency: \"+std::to_string(latency)+\" ms\"",
+      "after": "\"Latency: \"+std::to_string(24)+\" ms\"",
+      "mechanism": "Presentation reads stale constant"
+    },
+    {
+      "framework": "rmlui",
+      "short": "rmlui",
+      "target": "gui_competitor_rmlui",
+      "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+      "before": "MetricCard::bind(element(\"card3\"),\"Latency: \"+std::to_string(latency)+\" ms\");",
+      "after": "MetricCard::bind(element(\"card3\"),\"Latency: \"+std::to_string(24)+\" ms\");",
+      "mechanism": "Presentation reads stale constant"
+    }
+  ],
+  "expected_failure": "M.render-update",
+  "expected_model": 42,
+  "expected_card": "Latency: 24 ms",
+  "cohort": "single-agent known-mutation automated recovery; not blind diagnosis",
+  "ranking_allowed": false,
+  "ttd_s": null,
+  "human_debug_s": null,
+  "active_edit_s": null
+}

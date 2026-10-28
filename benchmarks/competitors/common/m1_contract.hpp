@@ -8,6 +8,7 @@ struct M1Contract {
     DashboardView final_view;
     int stage=0;
     bool complete=false;
+    bool failure_capture_ok=false;
     std::chrono::steady_clock::time_point theme_changed{};
     M1Contract(std::string p,std::string f):prefix(std::move(p)),framework(std::move(f)){}
     void check(bool pass,const char* id,const char* detail){checks.push_back({id,detail,pass});if(!pass)throw std::runtime_error(std::string(id)+": "+detail);}
@@ -22,7 +23,10 @@ struct M1Contract {
     void write()const{
         std::ofstream f(prefix+"-checks.json");f<<"{\"schema_version\":1,\"framework\":"<<std::quoted(framework)<<",\"complete\":"<<(complete?"true":"false")<<",\"stage\":"<<stage<<",\"checks\":[";
         for(std::size_t i=0;i<checks.size();++i){auto& c=checks[i];f<<(i?",":"")<<"{\"id\":"<<std::quoted(c.id)<<",\"passed\":"<<(c.passed?"true":"false")<<",\"detail\":"<<std::quoted(c.detail)<<"}";}
-        f<<"],\"final\":{\"latency_ms\":"<<final_view.latency_ms<<",\"body_px\":"<<final_view.body_px<<",\"medium_px\":"<<final_view.medium_px<<",\"component_instances\":"<<final_view.component_instances<<",\"selected\":"<<final_view.selected<<"},\"scope\":\"M1 Dashboard variant; existing 800px/error/retry revalidated; native skins separate; no performance ranking\"}\n";if(!f)throw std::runtime_error("M1 evidence write failed");
+        f<<"],\"observed_cards\":[";
+        for(std::size_t i=0;i<final_view.cards.size();++i)f<<(i?",":"")<<std::quoted(final_view.cards[i]);
+        f<<"],\"failure_capture_ok\":"<<(failure_capture_ok?"true":"false");
+        f<<",\"final\":{\"latency_ms\":"<<final_view.latency_ms<<",\"body_px\":"<<final_view.body_px<<",\"medium_px\":"<<final_view.medium_px<<",\"component_instances\":"<<final_view.component_instances<<",\"selected\":"<<final_view.selected<<"},\"scope\":\"M1 Dashboard variant; existing 800px/error/retry revalidated; native skins separate; no performance ranking\"}\n";if(!f)throw std::runtime_error("M1 evidence write failed");
     }
     template<class D>void advance(D& d){try{auto v=d.dashboard_view();final_view=v;switch(stage){
         case 0:check(v.m1,"M.variant","Explicit M1 mode, baseline remains separate");check(v.loading&&!v.ready,"M.loading","Initial loading retained");check(v.body_px==18,"M.font","Observed body text font is 18px");d.dashboard_click("ready");break;
@@ -35,6 +39,6 @@ struct M1Contract {
         case 7:check(v.error&&!v.ready&&v.error_text=="Connection lost","M.error","Preexisting Connection lost state remains correct");d.dashboard_capture(prefix+"-error-light");d.dashboard_click("retry");break;
         case 8:check(v.ready&&!v.error&&v.latency_ms==42&&v.selected==df::selection,"M.retry","Preexisting Retry restores ready and retains data");d.dashboard_resize(1440,900);break;
         case 9:check(v.width==1440&&v.columns==4&&v.sidebar&&v.body_px==18,"M.restore","Wide variant restores four columns and 18px body");d.dashboard_capture(prefix+"-wide-light");complete=true;write();break;
-        }++stage;}catch(...){write();throw;}}
+        }++stage;}catch(...){try{d.dashboard_capture(prefix+"-failure");failure_capture_ok=true;}catch(...){}write();throw;}}
 };
 }
