@@ -11,6 +11,12 @@
 
 // Research host only. Both OpenGL competitors use their own upstream renderer.
 namespace experiment {
+inline void resize_owned_window(HWND window,int width,int height) {
+    DWORD pid=0; GetWindowThreadProcessId(window,&pid);
+    if(pid!=GetCurrentProcessId()) throw std::runtime_error("Resize requires this host's window");
+    RECT rect{0,0,width,height}; AdjustWindowRect(&rect,DWORD(GetWindowLongPtrW(window,GWL_STYLE)),FALSE);
+    if(!SetWindowPos(window,nullptr,0,0,rect.right-rect.left,rect.bottom-rect.top,SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE)) throw std::runtime_error("Owned window resize failed");
+}
 inline void save_gl(const std::string& path, int width, int height) {
     std::vector<unsigned char> pixels(static_cast<std::size_t>(width)*height*3);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
@@ -62,6 +68,7 @@ public:
         UnregisterClassW(class_name_,GetModuleHandleW(nullptr));
     }
     HWND native() const { return window_; }
+    void resize(int width,int height) { resize_owned_window(window_,width,height); }
     bool poll() {
         MSG m{};
         while (PeekMessageW(&m,nullptr,0,0,PM_REMOVE)) {

@@ -7,6 +7,7 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import time
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -83,6 +84,22 @@ def git_output(source, *args):
     return subprocess.check_output(["git", "-C", str(source), *args])
 
 
+def publish_snapshot(staging, destination):
+    """Allow short Windows directory-handle contention without replacing another export."""
+    delays = (0.05, 0.1, 0.2, 0.4)
+    for attempt in range(len(delays) + 1):
+        if destination.exists():
+            raise ValueError("Destination appeared during export; use a fresh directory")
+        try:
+            # Windows rename refuses an existing destination, including an empty directory.
+            staging.rename(destination)
+            return
+        except PermissionError as error:
+            if getattr(error, "winerror", None) not in (5, 32, 33) or attempt == len(delays):
+                raise
+            time.sleep(delays[attempt])
+
+
 def export_snapshot(source, destination, workspace, dependency, *, ref=None):
     workspace = Path(workspace).resolve()
     destination = Path(destination).resolve()
@@ -123,7 +140,7 @@ def export_snapshot(source, destination, workspace, dependency, *, ref=None):
         verify_snapshot(staging, dependency, compatibility=ref is not None)
         if destination.exists():
             destination.rmdir()
-        staging.replace(destination)
+        publish_snapshot(staging, destination)
         return receipt
     finally:
         if staging.exists():

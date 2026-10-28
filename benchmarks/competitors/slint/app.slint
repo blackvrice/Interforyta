@@ -1,12 +1,15 @@
 import { VerticalBox, HorizontalBox, Button, Slider, CheckBox, ComboBox, LineEdit, ListView, Palette } from "std-widgets.slint";
 
 export struct ThemeTokens { background: color, surface: color, text: color, accent: color, error: color }
+export struct DashboardRow { id: int, label: string }
 export struct ControlRect { x: float, y: float, w: float, h: float }
 
 export component App inherits Window {
     title: "GraphicsUI / Slint experiment";
-    width: root.screen == 0 ? 1000px : 1440px;
-    height: root.screen == 0 ? 700px : 900px;
+    preferred-width: root.screen == 0 ? 1000px : 1440px;
+    preferred-height: root.screen == 0 ? 700px : 900px;
+    min-width: 640px;
+    min-height: 600px;
     in property <ThemeTokens> dark-tokens;
     in property <ThemeTokens> light-tokens;
     private property <ThemeTokens> theme: root.dark ? root.dark-tokens : root.light-tokens;
@@ -27,6 +30,63 @@ export component App inherits Window {
     in-out property <[string]> items;
     in-out property <string> load-state: "ready";
     callback save-requested();
+    in property <[DashboardRow]> dashboard-rows;
+    in property <[string]> dashboard-cards;
+    in property <[int]> dashboard-chart;
+    in property <int> dashboard-count;
+    in property <int> dashboard-selected: -1;
+    in property <int> dashboard-row-height: 40;
+    in property <int> dashboard-viewport-height: 400;
+    in-out property <length> dashboard-scroll: 0px;
+    callback dashboard-action(string);
+    callback dashboard-select(int);
+    callback dashboard-scrolled();
+    changed dashboard-scroll => { root.dashboard-scrolled(); }
+    public function dashboard-list-rect() -> ControlRect { return { x: dashboard.main-x/1px, y: dashboard.list-y/1px, w: dashboard.main-width/1px, h: root.dashboard-viewport-height }; }
+    public function dashboard-columns() -> int { return dashboard.wide ? 3 : 1; }
+    public function dashboard-sidebar-visible() -> bool { return dashboard.wide; }
+    public function dashboard-window-width() -> int { return round(root.width/1px); }
+    public function dashboard-window-height() -> int { return round(root.height/1px); }
+    dashboard := Rectangle {
+        visible: root.screen == 1; width: root.width; height: root.height; background: root.theme.background;
+        property <bool> wide: root.width >= 900px;
+        property <length> main-x: self.wide ? 260px : 24px;
+        property <length> main-width: root.width - self.main-x - 24px;
+        property <length> chart-y: self.wide ? 176px : 288px;
+        property <length> list-y: self.chart-y + 136px;
+        Text { x: dashboard.main-x; y: 24px; text: "Dashboard"; font-size: 28px; color: root.theme.text; }
+        Button { x: root.width - 170px; y:24px; width:146px; height:32px; text:root.dark?"Light theme":"Dark theme"; clicked => { root.dashboard-action("theme"); } }
+        for action[index] in ["loading","ready","error"]: Button { x:dashboard.main-x+index*108px; y:64px; width:100px; height:32px; text:action; clicked => { root.dashboard-action(action); } }
+        if dashboard.wide: Rectangle { x:16px; y:112px; width:220px; height:700px; background:root.theme.surface; Text { x:16px; y:16px; text:"Overview"; color:root.theme.text; } }
+        if root.load-state == "loading": Text { x:dashboard.main-x; y:112px; text:"Loading..."; color:root.theme.text; }
+        if root.load-state == "error": Text { x:dashboard.main-x; y:112px; text:"Connection lost"; color:root.theme.error; }
+        if root.load-state == "error": Button { x:dashboard.main-x; y:160px; width:120px; height:32px; text:"Retry"; clicked => { root.dashboard-action("retry"); } }
+        if root.load-state == "ready": Rectangle {
+            width:root.width; height:root.height;
+            for label[index] in root.dashboard-cards: Rectangle {
+                x:dashboard.main-x+(dashboard.wide?index*(dashboard.main-width+8px)/3:0px); y:112px+(dashboard.wide?0px:index*56px);
+                width:dashboard.wide?(dashboard.main-width - 16px)/3:dashboard.main-width; height:48px; background:root.theme.surface;
+                Text { x:12px; text:label; color:root.theme.text; vertical-alignment:center; height:parent.height; }
+            }
+            for value[index] in root.dashboard-chart: Rectangle { x:dashboard.main-x+index*dashboard.main-width/8; y:dashboard.chart-y+80px - self.height; width:dashboard.main-width/8 - 8px; height:value*1.5px; background:root.theme.accent; }
+            for action[index] in ["top","end","update"]: Button { x:dashboard.main-x+index*88px; y:dashboard.chart-y+96px; width:index==2?160px:80px; height:32px; text:index==2?"Update selected":action; clicked => { root.dashboard-action(action); } }
+            Rectangle {
+                x:dashboard.main-x; y:dashboard.list-y; width:dashboard.main-width; height:root.dashboard-viewport-height*1px; clip:true;
+              Flickable {
+                width:parent.width; height:parent.height;
+                viewport-height:root.dashboard-count*root.dashboard-row-height*1px; viewport-width:self.width;
+                viewport-y <=> root.dashboard-scroll;
+                for row in root.dashboard-rows: Rectangle {
+                    y:row.id*root.dashboard-row-height*1px; width:dashboard.main-width; height:root.dashboard-row-height*1px;
+                    background:root.dashboard-selected==row.id?root.theme.accent:root.theme.surface;
+                    Text { x:12px; text:row.label; color:root.theme.text; height:parent.height; vertical-alignment:center; }
+                    TouchArea { clicked => { root.dashboard-select(row.id); } }
+                }
+              }
+            }
+            Text { x:dashboard.main-x; y:dashboard.list-y+416px; text:"Selected: "+root.dashboard-selected; color:root.theme.text; }
+        }
+    }
     public function volume-rect() -> ControlRect { return { x: volume-input.x/1px, y: volume-input.y/1px, w: volume-input.width/1px, h: volume-input.height/1px }; }
     public function notifications-rect() -> ControlRect { return { x: notifications-input.x/1px, y: notifications-input.y/1px, w: notifications-input.width/1px, h: notifications-input.height/1px }; }
     public function language-rect() -> ControlRect { return { x: language-input.x/1px, y: language-input.y/1px, w: language-input.width/1px, h: language-input.height/1px }; }
@@ -56,36 +116,9 @@ export component App inherits Window {
     error-label := Text { visible: root.screen == 0 && root.invalid; x: 24px; y: 500px; text: "Username must contain 1..32 Unicode characters"; color: root.theme.error; }
     Text { visible: root.screen == 0; x: 24px; y: 540px; text: "Saved: " + root.save-count; color: root.theme.text; }
     VerticalBox {
-        visible: root.screen != 0;
+        visible: root.screen == 2;
         padding: 24px; spacing: 16px;
         ComboBox { model: ["Settings", "Dashboard", "Editor"]; selected(value) => { root.screen = self.current-index; } }
-        if root.screen == 1: HorizontalBox {
-            if root.width >= 900px: Rectangle { width: 220px; background: #222938; Text { text: "Overview"; color: #eef2f9; } }
-            VerticalBox {
-                Text { text: "Dashboard"; font-size: 28px; color: #74b8ff; }
-                ComboBox { model: ["ready", "loading", "error"]; current-value <=> root.load-state; }
-                if root.load-state == "loading": Text { text: "Loading..."; color: #74b8ff; }
-                if root.load-state == "error": Button { text: "Connection lost / Retry"; clicked => { root.load-state = "ready"; } }
-                HorizontalBox {
-                    for card in ["Projects: 12", "Active jobs: 3", "Completed: 48"]: Rectangle {
-                        height: 80px; background: #222938;
-                        Text { text: card; color: #eef2f9; horizontal-alignment: center; vertical-alignment: center; }
-                    }
-                }
-                HorizontalBox {
-                    height: 100px;
-                    for value in [12,18,15,28,21,35,31,43]: Rectangle { height: value * 2px; background: #74b8ff; }
-                }
-                ListView {
-                    height: 400px;
-                    for row[index] in root.items: Rectangle {
-                        height: 40px; background: root.selected == index ? #256bc4 : #222938;
-                        Text { text: row; color: #eef2f9; }
-                        TouchArea { clicked => { root.selected = index; } }
-                    }
-                }
-            }
-        }
         if root.screen == 2: HorizontalBox {
             VerticalBox {
                 width: 240px;

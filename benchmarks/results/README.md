@@ -1,5 +1,9 @@
 # Initial exploratory observations — 2026-10-27
 
+**2026-10-28 후속 결과:** [Dashboard 종합 결과](dashboard/2026-10-28/matrix-02/summary.json)와
+[보고서](../../docs/research/DASHBOARD_REPORT.md). Dashboard 76개·Settings 회귀 76개 검사,
+CTest 5개(Python 34개 회귀 검사 포함)가 통과했다. 첫 실행의 Windows 파일 작업 실패도 보존했다.
+
 후속 Settings 입력 검증은 [settings/2026-10-27/matrix-01/summary.json](settings/2026-10-27/matrix-01/summary.json)에 있다.
 네 대상 총 76개 검사와 8장 캡처, 16개 공통 색상 지점을 통과했다. CTest 4개(Python 회귀 검사 26개 포함)도 통과했다.
 [구현 기록](../../docs/research/09-COMPETITOR-IMPLEMENTATIONS.md)에 framework 입력 범위와 native skin 차이를 명시했다.

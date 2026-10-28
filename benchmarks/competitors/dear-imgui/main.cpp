@@ -1,4 +1,5 @@
 #include <imgui.h>
+#include "dashboard.hpp"
 #include <imgui_impl_opengl2.h>
 #include <imgui_impl_win32.h>
 #include <graphics-ui/research/fixtures.hpp>
@@ -14,6 +15,7 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND,UINT,WPARAM,LP
 using graphics_ui::research::SettingsModel;
 struct Screens {
     SettingsModel model;
+    ImGuiDashboard dashboard;
     char username[256] = "Guest";
     int language = 0, screen = 0, selected = -1, state = 1;
     bool invalid = false;
@@ -52,33 +54,6 @@ struct Screens {
         at(float(style::saved_y)); ImGui::Text("Saved: %d",model.save_count);
         rendered=model; rendered.username=username; rendered.language=languages[language];
     }
-    void dashboard() {
-        ImGui::BeginChild("Sidebar",{220,0},true);
-        ImGui::TextUnformatted("GraphicsUI / Research"); ImGui::Button("Overview");
-        ImGui::Checkbox("Dark theme", &model.dark); ImGui::EndChild(); ImGui::SameLine();
-        ImGui::BeginChild("Dashboard");
-        ImGui::TextUnformatted("Dashboard");
-        const char* states[]={"loading","ready","error"}; ImGui::Combo("State",&state,states,3);
-        if (state == 0) ImGui::TextUnformatted("Loading...");
-        else if (state == 2) { ImGui::TextUnformatted("Connection lost"); if (ImGui::Button("Retry")) state=1; }
-        else {
-            if (ImGui::BeginTable("Cards",ImGui::GetContentRegionAvail().x<680 ? 1:3)) {
-                for (auto label:{"Projects: 12","Active jobs: 3","Completed: 48"}) {
-                    ImGui::TableNextColumn(); ImGui::TextUnformatted(label);
-                } ImGui::EndTable();
-            }
-            float chart[]={12,18,15,28,21,35,31,43};
-            ImGui::PlotLines("Activity",chart,8,0,nullptr,0,50,{0,100});
-            if (ImGui::BeginChild("VirtualList",{0,400},true)) {
-                ImGuiListClipper clipper; clipper.Begin(100000,40);
-                while (clipper.Step()) for(int i=clipper.DisplayStart;i<clipper.DisplayEnd;++i) {
-                    ImGui::PushID(i); std::string text="Item "+std::to_string(i);
-                    if (ImGui::Selectable(text.c_str(),selected==i,0,{0,40})) selected=i;
-                    ImGui::PopID();
-                }
-            } ImGui::EndChild();
-        } ImGui::EndChild();
-    }
     void editor() {
         ImGui::TextUnformatted("Editor Shell / Split baseline");
         if (ImGui::Button("Save") || ImGui::Shortcut(ImGuiMod_Ctrl|ImGuiKey_S)) ++model.save_count;
@@ -101,8 +76,9 @@ struct Screens {
         }
     }
     void draw() {
-        if(model.dark) ImGui::StyleColorsDark(); else ImGui::StyleColorsLight();
-        auto p=model.dark?experiment::style::dark_palette:experiment::style::light_palette;
+        bool dark=screen==1?dashboard.state.dark:model.dark;
+        if(dark) ImGui::StyleColorsDark(); else ImGui::StyleColorsLight();
+        auto p=dark?experiment::style::dark_palette:experiment::style::light_palette;
         auto& theme=ImGui::GetStyle(); theme.FramePadding={8,8}; theme.WindowPadding={0,0}; theme.FrameRounding=0; theme.FrameBorderSize=1;
         theme.Colors[ImGuiCol_WindowBg]=color(p.background); theme.Colors[ImGuiCol_Text]=color(p.text);
         theme.Colors[ImGuiCol_FrameBg]=color(p.surface); theme.Colors[ImGuiCol_Button]=color(p.surface);
@@ -110,8 +86,8 @@ struct Screens {
         theme.Colors[ImGuiCol_CheckMark]=color(p.accent); theme.Colors[ImGuiCol_SliderGrab]=color(p.accent);
         ImGui::SetNextWindowPos({0,0}); ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
         ImGui::Begin("Experiment",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoSavedSettings);
-        if(screen!=0) { const char* screens[]={"Settings","Dashboard","Editor"}; ImGui::Combo("Screen",&screen,screens,3); ImGui::Separator(); }
-        if(screen==0) settings(); else if(screen==1) dashboard(); else editor();
+        if(screen==2) { const char* screens[]={"Settings","Dashboard","Editor"}; ImGui::Combo("Screen",&screen,screens,3); ImGui::Separator(); }
+        if(screen==0) settings(); else if(screen==1) dashboard.draw(); else editor();
         ImGui::End();
     }
 };
@@ -146,22 +122,35 @@ struct ImGuiDriver {
     bool invalid() const { return ui.invalid; }
     void capture(const std::string& path) { experiment::save_gl(path+".ppm",1000,700); }
 };
+struct ImGuiDashboardDriver {
+    ImGuiDriver& input; experiment::GlWindow& window;
+    experiment::DashboardView dashboard_view() const { return input.ui.dashboard.view; }
+    void dashboard_click(const std::string& name) { auto r=input.ui.dashboard.buttons.at(name); input.pointer(r.x+r.w/2,r.y+r.h/2); }
+    void dashboard_select_last() { auto r=dashboard_view().last_rect; input.pointer(r.x+50,r.y+r.h/2); }
+    void dashboard_resize(int w,int h) { window.resize(w,h); }
+    void dashboard_capture(const std::string& path) { int w,h; window.size(w,h); experiment::save_gl(path+".ppm",w,h); }
+};
 int main(int argc,char** argv) try {
     bool smoke=argc>=3 && std::string_view(argv[1])=="--smoke";
     bool verify=argc>=3 && std::string_view(argv[1])=="--verify-settings";
+    bool verify_dashboard=argc>=3 && std::string_view(argv[1])=="--verify-dashboard";
     std::string output=smoke?argv[2]:"";
     int screen=argc>3?std::stoi(argv[3]):0;
+    if(verify_dashboard || (argc>=2 && std::string_view(argv[1])=="--dashboard")) screen=1;
     experiment::GlWindow window(screen?1440:1000,screen?900:700);
     IMGUI_CHECKVERSION(); ImGui::CreateContext();
     auto& io=ImGui::GetIO(); io.IniFilename=nullptr; io.ConfigFlags|=ImGuiConfigFlags_NavEnableKeyboard;
-    if(smoke||verify) io.ConfigInputTrickleEventQueue=false;
+    if(smoke||verify||verify_dashboard) io.ConfigInputTrickleEventQueue=false;
     if(!io.Fonts->AddFontFromFileTTF(experiment::style::font_file,float(experiment::style::body_px))) throw std::runtime_error("Common font unavailable");
     experiment::GlWindow::input=ImGui_ImplWin32_WndProcHandler;
     if(!ImGui_ImplWin32_InitForOpenGL(window.native()) || !ImGui_ImplOpenGL2_Init()) throw std::runtime_error("ImGui backend init failed");
     Screens ui; ui.screen=screen;
     ImGuiDriver driver{ui,{}};
+    ImGuiDashboardDriver dashboard_driver{driver,window};
     std::unique_ptr<experiment::SettingsContract> contract;
+    std::unique_ptr<experiment::DashboardContract> dashboard_contract;
     if(verify) contract=std::make_unique<experiment::SettingsContract>(argv[2],"dear-imgui");
+    if(verify_dashboard) dashboard_contract=std::make_unique<experiment::DashboardContract>(argv[2],"dear-imgui","native ImGuiListClipper; actual submitted selectable rows");
     std::vector<double> build_ms;
     for(int frame=0;window.poll();++frame) {
         ImGui_ImplOpenGL2_NewFrame(); ImGui_ImplWin32_NewFrame();
@@ -179,6 +168,7 @@ int main(int argc,char** argv) try {
         int w,h; window.size(w,h); glViewport(0,0,w,h); glClearColor(.08f,.1f,.14f,1); glClear(GL_COLOR_BUFFER_BIT);
         ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
         if(verify && frame>=12 && frame%4==0) { contract->advance(driver); if(contract->complete) break; }
+        if(verify_dashboard && frame>=12 && frame%4==0) { dashboard_contract->advance(dashboard_driver); if(dashboard_contract->complete) break; }
         if(smoke && frame==329) {
             if(screen==0 && ui.model.save_count!=1) throw std::runtime_error("Save UI event failed");
             experiment::save_gl(output,w,h);
@@ -192,5 +182,5 @@ int main(int argc,char** argv) try {
     }
     experiment::GlWindow::input=nullptr;
     ImGui_ImplOpenGL2_Shutdown(); ImGui_ImplWin32_Shutdown(); ImGui::DestroyContext();
-    return verify && !contract->complete?1:0;
+    return (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete)?1:0;
 } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }

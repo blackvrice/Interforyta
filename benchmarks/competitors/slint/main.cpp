@@ -5,6 +5,7 @@
 #include <iostream>
 #include <stdexcept>
 #include "../common/settings_contract.hpp"
+#include "../common/dashboard_contract.hpp"
 namespace {
 ThemeTokens theme(experiment::style::Palette p) {
     ThemeTokens t; t.background=slint::Color::from_argb_encoded(p.background); t.surface=slint::Color::from_argb_encoded(p.surface);
@@ -61,29 +62,89 @@ struct Driver {
         if(!f) throw std::runtime_error("Slint capture write failed");
     }
 };
+struct DashboardDriver {
+    Driver& input;
+    experiment::DashboardData state;
+    int begin=-1,end=-1,updated=-2;
+    void refresh() {
+        auto& app=input.app;
+        auto range=graphics_ui::research::visible_range(experiment::df::count,-app->get_dashboard_scroll(),experiment::df::viewport_height,experiment::df::row_height,experiment::df::overscan);
+        if(begin==int(range.begin) && end==int(range.end) && updated==state.updated_index) return;
+        begin=int(range.begin); end=int(range.end); updated=state.updated_index;
+        auto rows=std::make_shared<slint::VectorModel<DashboardRow>>();
+        for(int i=begin;i<end;++i) { DashboardRow row; row.id=i; row.label=slint::SharedString(state.label(i)); rows->push_back(row); }
+        app->set_dashboard_rows(rows);
+    }
+    void action(const std::string& name) {
+        auto& app=input.app;
+        if(name=="end") app->set_dashboard_scroll(-float(experiment::df::count*experiment::df::row_height-experiment::df::viewport_height));
+        else if(name=="top") app->set_dashboard_scroll(0);
+        else if(name=="update") { state.update(); refresh(); }
+        else if(name=="theme") { state.dark=!state.dark; app->set_dark(state.dark); }
+        else { state.state=name=="retry"?"ready":name; app->set_load_state(slint::SharedString(state.state)); }
+        refresh();
+    }
+    experiment::DashboardView dashboard_view() const {
+        auto& app=input.app; experiment::DashboardView v;
+        v.width=app->invoke_dashboard_window_width(); v.height=app->invoke_dashboard_window_height();
+        v.count=app->get_dashboard_count(); v.columns=app->invoke_dashboard_columns(); v.sidebar=app->invoke_dashboard_sidebar_visible();
+        v.ready=app->get_load_state()=="ready"; v.loading=app->get_load_state()=="loading"; v.error=app->get_load_state()=="error";
+        v.selected=app->get_dashboard_selected(); v.dark=app->get_dark();
+        if(v.ready) {
+            auto cards=app->get_dashboard_cards(); for(std::size_t i=0;i<cards->row_count();++i) v.cards.emplace_back(cards->row_data(i)->data());
+            auto chart=app->get_dashboard_chart(); for(std::size_t i=0;i<chart->row_count();++i) v.chart.push_back(*chart->row_data(i));
+            auto rows=app->get_dashboard_rows(); v.rows=int(rows->row_count());
+            if(v.rows) { auto first=*rows->row_data(0),last=*rows->row_data(v.rows-1); v.first=first.id; v.last=last.id; v.last_label=last.label.data();
+                auto r=app->invoke_dashboard_list_rect(); v.last_rect={r.x,r.y+last.id*experiment::df::row_height+app->get_dashboard_scroll(),r.w,float(experiment::df::row_height)}; }
+        }
+        return v;
+    }
+    void dashboard_click(const std::string& name) {
+        auto v=dashboard_view(); float x=experiment::dashboard_x(float(v.width)),y=64,w=100;
+        if(name=="theme") { x=float(v.width-170); y=24; w=146; }
+        else if(name=="ready") x+=108;
+        else if(name=="error") x+=216;
+        else if(name=="retry") { y=160; w=120; }
+        else if(name=="top"||name=="end"||name=="update") { y=experiment::dashboard_chart_y(float(v.width))+96; x+=name=="top"?0:name=="end"?88:176; w=name=="update"?160:80; }
+        input.pointer(x+w/2,y+16);
+    }
+    void dashboard_select_last() { auto r=dashboard_view().last_rect; input.pointer(r.x+50,r.y+r.h/2); }
+    void dashboard_resize(int w,int h) { input.app->window().set_size(slint::LogicalSize({float(w),float(h)})); }
+    void dashboard_capture(const std::string& path) { input.capture(path); }
+};
 }
 int main(int argc,char** argv) try {
     auto app=App::create();
     app->set_dark_tokens(theme(experiment::style::dark_palette)); app->set_light_tokens(theme(experiment::style::light_palette));
     Driver driver{app};
+    DashboardDriver dashboard_driver{driver};
+    auto cards=std::make_shared<slint::VectorModel<slint::SharedString>>(); for(auto s:experiment::df::cards) cards->push_back(slint::SharedString(std::string(s)));
+    auto chart=std::make_shared<slint::VectorModel<int>>(); for(int p:experiment::df::chart) chart->push_back(p);
+    app->set_dashboard_cards(cards); app->set_dashboard_chart(chart); app->set_dashboard_count(experiment::df::count);
+    app->set_dashboard_row_height(experiment::df::row_height); app->set_dashboard_viewport_height(experiment::df::viewport_height);
+    app->on_dashboard_scrolled([&] { dashboard_driver.refresh(); });
+    app->on_dashboard_action([&](slint::SharedString name) { dashboard_driver.action(name.data()); });
+    app->on_dashboard_select([&](int id) { dashboard_driver.state.selected=id; app->set_dashboard_selected(id); });
+    dashboard_driver.refresh();
     const bool smoke=argc>=3 && std::string_view(argv[1])=="--smoke";
     if(argc>3) app->set_screen(std::stoi(argv[3]));
-    auto items=std::make_shared<slint::VectorModel<slint::SharedString>>();
-    if(app->get_screen()==1) for(int i=0;i<100000;++i) items->push_back(slint::SharedString("Item "+std::to_string(i)));
-    app->set_items(items);
     app->on_save_requested([&] {
         auto model=driver.model(); app->set_invalid(!model.save()); app->set_save_count(model.save_count);
     });
     int exit_code=0;
     const bool verify=argc>=3 && std::string_view(argv[1])=="--verify-settings";
+    const bool verify_dashboard=argc>=3 && std::string_view(argv[1])=="--verify-dashboard";
+    if(verify_dashboard || (argc>=2 && std::string_view(argv[1])=="--dashboard")) { app->set_screen(1); app->set_load_state("loading"); }
     std::unique_ptr<experiment::SettingsContract> contract;
+    std::unique_ptr<experiment::DashboardContract> dashboard_contract;
     slint::Timer steps;
-    if(verify) {
-        contract=std::make_unique<experiment::SettingsContract>(argv[2],"slint");
+    if(verify || verify_dashboard) {
+        if(verify) contract=std::make_unique<experiment::SettingsContract>(argv[2],"slint");
+        else dashboard_contract=std::make_unique<experiment::DashboardContract>(argv[2],"slint","custom bounded window model + Slint Flickable; delegate input count");
         slint::Timer::single_shot(std::chrono::milliseconds(250),[&] {
             app->window().dispatch_window_active_changed_event(true);
             steps.start(slint::TimerMode::Repeated,std::chrono::milliseconds(40),[&] {
-                try { contract->advance(driver); if(contract->complete) { steps.stop(); slint::quit_event_loop(); } }
+                try { if(verify) contract->advance(driver); else { dashboard_driver.refresh(); dashboard_contract->advance(dashboard_driver); } if(verify?contract->complete:dashboard_contract->complete) { steps.stop(); slint::quit_event_loop(); } }
                 catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; exit_code=1; steps.stop(); slint::quit_event_loop(); }
             });
         });
@@ -111,5 +172,5 @@ int main(int argc,char** argv) try {
             slint::quit_event_loop();
         });
     }
-    app->run(); return verify && !contract->complete?1:exit_code;
+    app->run(); return (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete)?1:exit_code;
 } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }

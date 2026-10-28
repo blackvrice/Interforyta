@@ -11,6 +11,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [Phase 0 준비 gate 완료 보고서](docs/research/PHASE0_REPORT.md) — JSON 기반 acceptance, 22개 도구 회귀 검사, SDK 내용 고정.
 - [초기 실행 결과와 한계](benchmarks/results/README.md)
 - [Settings 입력·포커스 검증 결과](docs/research/09-COMPETITOR-IMPLEMENTATIONS.md) — 네 대상 76개 검사, dark/light 8장, native skin 차이.
+- [Dashboard 검증 결과](docs/research/DASHBOARD_REPORT.md) — 네 대상 76개 검사, 100k bounded list, 두 크기·테마·오류 복구, 캡처 24장.
 - [GraphicsSDK 계약](docs/GRAPHICSSDK_CONTRACT.md), [호환성](docs/GRAPHICSSDK_COMPATIBILITY.md), [추가 요구](docs/GRAPHICSSDK_REQUIREMENTS.md)
 
 ## 빠른 검증
@@ -76,11 +77,14 @@ cmake --build out/competitors --config Release --parallel 2
 Qt 실행 시 Qt `bin`을 PATH, `plugins`를 QT_PLUGIN_PATH, `qml`을 QML2_IMPORT_PATH에 설정합니다.
 Slint DLL은 target 옆으로 복사됩니다. 시스템 글꼴 `C:/Windows/Fonts/malgun.ttf`를 사용하며 재배포하지 않습니다.
 각 target은 일반 실행 시 상호작용 창, `--smoke <output-image> [screen-index]` 실행 시 제한된 자동 검사와
-캡처를 제공합니다. Qt는 PNG, 나머지는 PPM을 사용합니다. RmlUi는 현재 Settings만 구현했습니다.
+캡처를 제공합니다. Qt는 PNG, 나머지는 PPM을 사용합니다. 네 대상의 `--dashboard`는 조작 가능한 Dashboard를 엽니다.
+RmlUi는 Settings/Dashboard를 구현했으며 Editor는 다음 작업입니다.
 
 네 competitor와 BUILD_TESTING을 켜면 CTest에 실제 framework 입력·binding·validation·focus 통합 검사가
 등록됩니다. interactive Windows desktop이 필요하며, 반복 실행마다 `out/<build>/settings-results` 아래에
 고유 결과를 보존합니다. `python tools/verify_settings.py --help`로 별도 결과 디렉터리 지정도 가능합니다.
+Dashboard 통합 검사도 함께 등록되며 `dashboard-results`에 결과를 보존합니다.
+`python tools/verify_dashboard.py --help`로 독립 실행 옵션을 확인할 수 있습니다.
 프레임워크 입력 검사이며 OS 한글 조합/접근성 시험은 별도입니다.
 
 아직 동등한 전체 과제·생산성·성능 비교가 완료되지 않았으므로 프레임워크 순위를 제시하지 않습니다.

@@ -1,0 +1,128 @@
+Start testing: Oct 28 10:35 대한민국 표준시
+----------------------------------------------------------
+1/5 Testing: fixture_contracts
+1/5 Test: fixture_contracts
+Command: "D:/source/GraphicsUI/out/settings-contract/Release/gui_fixture_tests.exe"
+Directory: D:/source/GraphicsUI/out/settings-contract
+"fixture_contracts" start time: Oct 28 10:35 대한민국 표준시
+Output:
+----------------------------------------------------------
+Settings, UTF-8 and virtual-list fixture contracts passed
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"fixture_contracts" end time: Oct 28 10:35 대한민국 표준시
+"fixture_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/5 Testing: settings_negative_contracts
+2/5 Test: settings_negative_contracts
+Command: "D:/source/GraphicsUI/out/settings-contract/Release/gui_settings_contract_tests.exe"
+Directory: D:/source/GraphicsUI/out/settings-contract
+"settings_negative_contracts" start time: Oct 28 10:35 대한민국 표준시
+Output:
+----------------------------------------------------------
+Broken Settings/Dashboard hosts and capture rejected; stable row updates verified
+<end of output>
+Test time =   0.11 sec
+----------------------------------------------------------
+Test Passed.
+"settings_negative_contracts" end time: Oct 28 10:35 대한민국 표준시
+"settings_negative_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/5 Testing: research_tools_contracts
+3/5 Test: research_tools_contracts
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tests/test_research_tools.py"
+Directory: D:/source/GraphicsUI/out/settings-contract
+"research_tools_contracts" start time: Oct 28 10:35 대한민국 표준시
+Output:
+----------------------------------------------------------
+...................E.........E
+======================================================================
+ERROR: test_compatibility_requires_explicit_mode (__main__.SnapshotTests.test_compatibility_requires_explicit_mode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\source\GraphicsUI\tests\test_research_tools.py", line 101, in test_compatibility_requires_explicit_mode
+    result = self.export(ref="latest-test", commit="2" * 40)
+  File "D:\source\GraphicsUI\tests\test_research_tools.py", line 50, in export
+    result = sdk.export_snapshot(source, self.destination, self.root, self.dependency, ref=ref)
+  File "D:\source\GraphicsUI\tools\sdk_snapshot.py", line 126, in export_snapshot
+    staging.replace(destination)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\black\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 1091, in replace
+    os.replace(self, target)
+    ~~~~~~~~~~^^^^^^^^^^^^^^
+PermissionError: [WinError 5] 액세스가 거부되었습니다: 'D:\\source\\GraphicsUI\\out\\research-test-eil1tdx7\\.deps\\.sdk-export-3bhoc7se' -> 'D:\\source\\GraphicsUI\\out\\research-test-eil1tdx7\\.deps\\sdk'
+
+======================================================================
+ERROR: test_wrong_commit_and_mode_are_rejected (__main__.SnapshotTests.test_wrong_commit_and_mode_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\source\GraphicsUI\tests\test_research_tools.py", line 90, in test_wrong_commit_and_mode_are_rejected
+    self.export()
+    ~~~~~~~~~~~^^
+  File "D:\source\GraphicsUI\tests\test_research_tools.py", line 50, in export
+    result = sdk.export_snapshot(source, self.destination, self.root, self.dependency, ref=ref)
+  File "D:\source\GraphicsUI\tools\sdk_snapshot.py", line 126, in export_snapshot
+    staging.replace(destination)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\black\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 1091, in replace
+    os.replace(self, target)
+    ~~~~~~~~~~^^^^^^^^^^^^^^
+PermissionError: [WinError 5] 액세스가 거부되었습니다: 'D:\\source\\GraphicsUI\\out\\research-test-ytam4z7p\\.deps\\.sdk-export-on22t7fu' -> 'D:\\source\\GraphicsUI\\out\\research-test-ytam4z7p\\.deps\\sdk'
+
+----------------------------------------------------------------------
+Ran 30 tests in 3.686s
+
+FAILED (errors=2)
+<end of output>
+Test time =   4.49 sec
+----------------------------------------------------------
+Test Failed.
+"research_tools_contracts" end time: Oct 28 10:35 대한민국 표준시
+"research_tools_contracts" time elapsed: 00:00:04
+----------------------------------------------------------
+
+4/5 Testing: settings_framework_contracts
+4/5 Test: settings_framework_contracts
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tools/verify_settings.py" "--build" "D:/source/GraphicsUI/out/settings-contract" "--configuration" "Release" "--output" "D:/source/GraphicsUI/out/settings-contract/settings-results/Release" "--unique-run" "--qt-prefix" "D:/source/GraphicsUI/.deps/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6/../../.."
+Directory: D:/source/GraphicsUI/out/settings-contract
+"settings_framework_contracts" start time: Oct 28 10:35 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"status": "passed", "process_wall_ms": 3419.3596999999727, "output": "D:\\source\\GraphicsUI\\out\\settings-contract\\settings-results\\Release\\20261028T013508Z-e5274051\\qt-run.json"}
+{"status": "passed", "process_wall_ms": 1799.417900000094, "output": "D:\\source\\GraphicsUI\\out\\settings-contract\\settings-results\\Release\\20261028T013508Z-e5274051\\slint-run.json"}
+{"status": "passed", "process_wall_ms": 2401.08239999995, "output": "D:\\source\\GraphicsUI\\out\\settings-contract\\settings-results\\Release\\20261028T013508Z-e5274051\\imgui-run.json"}
+{"status": "passed", "process_wall_ms": 1585.8289999999897, "output": "D:\\source\\GraphicsUI\\out\\settings-contract\\settings-results\\Release\\20261028T013508Z-e5274051\\rmlui-run.json"}
+{"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\settings-contract\\settings-results\\Release\\20261028T013508Z-e5274051\\summary.json"}
+<end of output>
+Test time =  15.79 sec
+----------------------------------------------------------
+Test Passed.
+"settings_framework_contracts" end time: Oct 28 10:35 대한민국 표준시
+"settings_framework_contracts" time elapsed: 00:00:15
+----------------------------------------------------------
+
+5/5 Testing: dashboard_framework_contracts
+5/5 Test: dashboard_framework_contracts
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tools/verify_dashboard.py" "--build" "D:/source/GraphicsUI/out/settings-contract" "--configuration" "Release" "--output" "D:/source/GraphicsUI/out/settings-contract/dashboard-results/Release" "--unique-run" "--qt-prefix" "D:/source/GraphicsUI/.deps/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6/../../.."
+Directory: D:/source/GraphicsUI/out/settings-contract
+"dashboard_framework_contracts" start time: Oct 28 10:35 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"status": "passed", "process_wall_ms": 6574.84050000005, "output": "D:\\source\\GraphicsUI\\out\\settings-contract\\dashboard-results\\Release\\20261028T013523Z-7776a5fe\\qt-run.json"}
+{"status": "passed", "process_wall_ms": 2220.4167999999527, "output": "D:\\source\\GraphicsUI\\out\\settings-contract\\dashboard-results\\Release\\20261028T013523Z-7776a5fe\\slint-run.json"}
+{"status": "passed", "process_wall_ms": 1943.110899999965, "output": "D:\\source\\GraphicsUI\\out\\settings-contract\\dashboard-results\\Release\\20261028T013523Z-7776a5fe\\imgui-run.json"}
+{"status": "passed", "process_wall_ms": 1479.8640000000205, "output": "D:\\source\\GraphicsUI\\out\\settings-contract\\dashboard-results\\Release\\20261028T013523Z-7776a5fe\\rmlui-run.json"}
+{"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\settings-contract\\dashboard-results\\Release\\20261028T013523Z-7776a5fe\\summary.json"}
+<end of output>
+Test time =  30.16 sec
+----------------------------------------------------------
+Test Passed.
+"dashboard_framework_contracts" end time: Oct 28 10:35 대한민국 표준시
+"dashboard_framework_contracts" time elapsed: 00:00:30
+----------------------------------------------------------
+
+End testing: Oct 28 10:35 대한민국 표준시

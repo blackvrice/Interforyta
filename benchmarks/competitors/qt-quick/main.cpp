@@ -10,6 +10,7 @@
 #include <QTest>
 #include <QKeyEvent>
 #include "settings_state.hpp"
+#include "dashboard_state.hpp"
 #include <iostream>
 namespace {
 QVariantMap rectMap(experiment::style::Rect r) { return {{"x",r.x},{"y",r.y},{"w",r.w},{"h",r.h}}; }
@@ -73,29 +74,72 @@ struct Driver {
         if(!window->grabWindow().save(QString::fromStdString(path+".png"))) throw std::runtime_error("Qt capture failed");
     }
 };
+struct DashboardDriver {
+    QQuickWindow* window; DashboardState& state;
+    QList<QQuickItem*> visual_items() const {
+        QList<QQuickItem*> result{window->contentItem()};
+        for(qsizetype i=0;i<result.size();++i) result.append(result[i]->childItems());
+        return result;
+    }
+    QQuickItem* item(const std::string& name) const {
+        for(auto* p:visual_items()) if(p->objectName()==QString::fromStdString("dash-"+name)) return p;
+        throw std::runtime_error("Missing Qt Dashboard item: "+name);
+    }
+    experiment::DashboardView dashboard_view() const {
+        experiment::DashboardView v; v.width=window->width(); v.height=window->height(); v.count=state.count(); v.selected=state.selected(); v.dark=state.dark();
+        v.loading=item("loading")->isVisible(); v.ready=item("ready-content")->isVisible(); v.error=item("error-label")->isVisible();
+        v.sidebar=item("sidebar")->isVisible(); v.columns=item("cards")->property("columns").toInt();
+        if(v.ready) {
+            for(int i=0;i<3;++i) v.cards.push_back(item("card-"+std::to_string(i))->property("text").toString().toStdString());
+            for(int i=0;i<8;++i) v.chart.push_back(item("point-"+std::to_string(i))->property("sample").toInt());
+            for(auto* p:visual_items()) {
+                if(!p->objectName().startsWith("dash-row-")) continue;
+                bool ok=false; int id=p->objectName().mid(9).toInt(&ok); if(!ok) continue;
+                ++v.rows; v.first=v.first<0?id:std::min(v.first,id);
+                if(id>v.last) { v.last=id; v.last_label=p->property("rowText").toString().toStdString(); auto pos=p->mapToScene({0,0}); v.last_rect={float(pos.x()),float(pos.y()),float(p->width()),float(p->height())}; }
+            }
+        }
+        return v;
+    }
+    void pointer(experiment::style::Rect r) { QTest::mouseClick(window,Qt::LeftButton,Qt::NoModifier,{qRound(r.x+r.w/2),qRound(r.y+r.h/2)}); }
+    void dashboard_click(const std::string& name) { auto* p=item(name); auto pos=p->mapToScene({0,0}); pointer({float(pos.x()),float(pos.y()),float(p->width()),float(p->height())}); }
+    void dashboard_select_last() { pointer(dashboard_view().last_rect); }
+    void dashboard_resize(int w,int h) { window->resize(w,h); }
+    void dashboard_capture(const std::string& path) { if(!window->grabWindow().save(QString::fromStdString(path+".png"))) throw std::runtime_error("Dashboard Qt capture failed"); }
+};
 }
 int main(int argc,char** argv) {
     QGuiApplication app(argc,argv);
     QQuickStyle::setStyle("Basic");
     SettingsState state;
+    DashboardState dashboard;
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("settingsModel",&state);
     engine.rootContext()->setContextProperty("fixtureStyle",styleMap());
+    engine.rootContext()->setContextProperty("dashboardModel",&dashboard);
+    QVariantList chart; QStringList cards;
+    for(auto p:experiment::df::chart) chart.push_back(p);
+    for(auto p:experiment::df::cards) cards.push_back(QString::fromUtf8(p.data(),qsizetype(p.size())));
+    engine.rootContext()->setContextProperty("dashboardFixture",QVariantMap{{"breakpoint",experiment::df::breakpoint},{"sidebarWidth",experiment::df::sidebar_width},{"cards",cards},{"chart",chart},{"viewportHeight",experiment::df::viewport_height},{"rowHeight",experiment::df::row_height},{"overscan",experiment::df::overscan},{"error",experiment::df::error}});
     engine.load(QUrl::fromLocalFile(QString::fromUtf8(GUI_QML_SOURCE)));
     if(engine.rootObjects().isEmpty()) return 1;
     auto* root=engine.rootObjects().first();
     const bool smoke=argc>=3 && std::string_view(argv[1])=="--smoke";
     const bool verify=argc>=3 && std::string_view(argv[1])=="--verify-settings";
+    const bool verify_dashboard=argc>=3 && std::string_view(argv[1])=="--verify-dashboard";
+    if(verify_dashboard || (argc>=2 && std::string_view(argv[1])=="--dashboard")) root->setProperty("screen",1);
     std::unique_ptr<experiment::SettingsContract> contract;
     std::unique_ptr<Driver> driver;
+    std::unique_ptr<experiment::DashboardContract> dashboard_contract;
+    std::unique_ptr<DashboardDriver> dashboard_driver;
     QTimer steps;
-    if(verify) {
+    if(verify || verify_dashboard) {
         auto* window=qobject_cast<QQuickWindow*>(root); if(!window) return 1;
         window->requestActivate();
-        contract=std::make_unique<experiment::SettingsContract>(argv[2],"qt-quick");
-        driver=std::make_unique<Driver>(Driver{window,state});
+        if(verify) { contract=std::make_unique<experiment::SettingsContract>(argv[2],"qt-quick"); driver=std::make_unique<Driver>(Driver{window,state}); }
+        else { dashboard_contract=std::make_unique<experiment::DashboardContract>(argv[2],"qt-quick","native Qt ListView; actual delegate objects including cache"); dashboard_driver=std::make_unique<DashboardDriver>(DashboardDriver{window,dashboard}); }
         QObject::connect(&steps,&QTimer::timeout,&app,[&] {
-            try { contract->advance(*driver); if(contract->complete) { steps.stop(); app.exit(0); } }
+            try { if(verify) contract->advance(*driver); else dashboard_contract->advance(*dashboard_driver); if(verify?contract->complete:dashboard_contract->complete) { steps.stop(); app.exit(0); } }
             catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; steps.stop(); app.exit(1); }
         });
         QTimer::singleShot(250,&app,[&] { steps.start(40); });
@@ -116,5 +160,5 @@ int main(int argc,char** argv) {
         QTimer::singleShot(10000,&app,[&] { app.exit(4); });
     }
     int result=app.exec();
-    return verify && !contract->complete ? 1 : result;
+    return (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) ? 1 : result;
 }

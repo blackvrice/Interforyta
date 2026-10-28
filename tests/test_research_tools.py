@@ -15,6 +15,7 @@ import sdk_snapshot as sdk
 import run_experiment as runner
 import fixture_codegen as fixture
 import verify_settings as settings
+import verify_dashboard as dashboard
 
 
 class WorkspaceTest(unittest.TestCase):
@@ -55,6 +56,62 @@ class SnapshotTests(WorkspaceTest):
         result = self.export()
         self.assertEqual(result, sdk.verify_snapshot(self.destination, self.dependency))
         self.assertEqual(len(result["files"]), 2)
+
+    def pending_snapshot(self):
+        staging = self.root / "pending"
+        staging.mkdir()
+        (staging / "payload").write_text("preserve")
+        return staging, self.root / "published"
+
+    @staticmethod
+    def windows_denial():
+        error = PermissionError("temporary directory handle contention")
+        error.winerror = 5
+        return error
+
+    def test_windows_publish_contention_recovers(self):
+        staging, destination = self.pending_snapshot()
+        rename = Path.rename
+        attempts = []
+        def subject(path, target):
+            attempts.append(target)
+            if len(attempts) == 1:
+                raise self.windows_denial()
+            return rename(path, target)
+        with patch.object(Path, "rename", autospec=True, side_effect=subject), patch.object(sdk.time, "sleep") as wait:
+            sdk.publish_snapshot(staging, destination)
+        self.assertEqual((destination / "payload").read_text(), "preserve")
+        self.assertEqual(len(attempts), 2)
+        wait.assert_called_once_with(0.05)
+
+    def test_persistent_windows_denial_is_bounded(self):
+        staging, destination = self.pending_snapshot()
+        with patch.object(Path, "rename", side_effect=self.windows_denial()) as rename, patch.object(sdk.time, "sleep") as wait:
+            with self.assertRaises(PermissionError):
+                sdk.publish_snapshot(staging, destination)
+        self.assertEqual(rename.call_count, 5)
+        self.assertEqual(wait.call_count, 4)
+        self.assertEqual((staging / "payload").read_text(), "preserve")
+        self.assertFalse(destination.exists())
+
+    def test_publish_retry_never_overwrites_new_destination(self):
+        staging, destination = self.pending_snapshot()
+        def subject(*unused):
+            destination.mkdir()
+            (destination / "keep").write_text("keep")
+            raise self.windows_denial()
+        with patch.object(Path, "rename", side_effect=subject), patch.object(sdk.time, "sleep"):
+            with self.assertRaisesRegex(ValueError, "appeared"):
+                sdk.publish_snapshot(staging, destination)
+        self.assertEqual((destination / "keep").read_text(), "keep")
+        self.assertEqual((staging / "payload").read_text(), "preserve")
+
+    def test_other_permission_failure_is_not_retried(self):
+        staging, destination = self.pending_snapshot()
+        with patch.object(Path, "rename", side_effect=PermissionError("permanent")), patch.object(sdk.time, "sleep") as wait:
+            with self.assertRaises(PermissionError):
+                sdk.publish_snapshot(staging, destination)
+        wait.assert_not_called()
 
     def test_modified_source_is_rejected(self):
         self.export()
@@ -273,6 +330,42 @@ class SettingsEvidenceTests(WorkspaceTest):
         presentation["size"] = [1000, 700]
         with self.assertRaisesRegex(ValueError, "size"):
             settings.inspect_images(prefix, presentation, {})
+
+
+class DashboardEvidenceTests(WorkspaceTest):
+    def valid(self):
+        return {"schema_version": 1, "framework": "qt-quick", "complete": True, "stage": 11,
+                "checks": [{"id": name, "passed": True} for name in sorted(dashboard.CHECKS)],
+                "row_samples": [{"model_count": 100000, "submitted_or_realized_rows": 12} for _ in range(4)]}
+
+    def test_unbounded_rows_rejected_despite_passed_assertions(self):
+        data = self.valid()
+        dashboard.validate_checks(data, "qt-quick", {"list": {"count": 100000}})
+        data["row_samples"][1]["submitted_or_realized_rows"] = 100000
+        with self.assertRaisesRegex(ValueError, "Unbounded"):
+            dashboard.validate_checks(data, "qt-quick", {"list": {"count": 100000}})
+
+    def test_missing_samples_and_duplicate_checks_rejected(self):
+        data = self.valid()
+        data["row_samples"].pop()
+        with self.assertRaises(ValueError):
+            dashboard.validate_checks(data, "qt-quick", {"list": {"count": 100000}})
+        data = self.valid()
+        data["checks"][-1] = data["checks"][0]
+        with self.assertRaises(ValueError):
+            dashboard.validate_checks(data, "qt-quick", {"list": {"count": 100000}})
+
+    def test_incomplete_retry_cannot_pass(self):
+        data = self.valid()
+        next(c for c in data["checks"] if c["id"] == "D.retry")["passed"] = False
+        with self.assertRaises(ValueError):
+            dashboard.validate_checks(data, "qt-quick", {"list": {"count": 100000}})
+
+    def test_wrong_responsive_capture_size_rejected(self):
+        prefix = self.root / "dash"
+        settings.write_png(self.root / "dash-wide-dark.png", 2, 1, bytes(6))
+        with self.assertRaisesRegex(ValueError, "1440x900"):
+            dashboard.inspect_images(prefix, {})
 
 
 if __name__ == "__main__":

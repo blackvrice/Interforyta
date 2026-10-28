@@ -3,6 +3,9 @@
 검증일: **2026-10-27, Asia/Seoul**. 작업: **P1-02 완료(프레임워크 입력 계층), P1-05 Settings 범위 완료**.
 Dashboard/Editor와 Phase 1 전체는 진행 중이다. OS 입력/IME/접근성 완료를 뜻하지 않는다.
 
+후속 2026-10-28 [Dashboard 보고서](DASHBOARD_REPORT.md)에서 P1-03 공통 variant와 Settings 회귀를 검증했다.
+아래의 다음 작업 설명은 이 Settings 검증 당시의 기록이다.
+
 ## 구현과 실제 결과
 
 Qt Quick 6.8.3, Slint C++ 1.13.1, Dear ImGui 1.92.1, RmlUi 6.1의 독립 host에
