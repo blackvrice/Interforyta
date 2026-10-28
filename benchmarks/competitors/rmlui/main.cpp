@@ -57,7 +57,7 @@ struct Driver {
 };
 int main(int argc,char** argv) try {
     if(argc>=2 && (std::string_view(argv[1])=="--verify-editor" || std::string_view(argv[1])=="--editor"))return run_editor(argc,argv);
-    if(argc>=2 && (std::string_view(argv[1])=="--verify-dashboard" || std::string_view(argv[1])=="--dashboard")) return run_dashboard(argc,argv);
+    if(argc>=2 && (std::string_view(argv[1])=="--verify-dashboard" || std::string_view(argv[1])=="--dashboard" || std::string_view(argv[1])=="--verify-m1" || std::string_view(argv[1])=="--m1-dashboard")) return run_dashboard(argc,argv);
     const bool smoke=argc>=3 && std::string_view(argv[1])=="--smoke";
     const bool verify=argc>=3 && std::string_view(argv[1])=="--verify-settings";
     if(!Backend::Initialize("GraphicsUI / RmlUi",1000,700,true)) throw std::runtime_error("RmlUi backend failed");
