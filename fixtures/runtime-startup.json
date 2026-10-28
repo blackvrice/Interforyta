@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "case_id": "r1-launch-to-observed-update-v1",
+  "baseline_commit": "9770f3eb3bc43bdbc1e7824d2fa5f828ba261cc2",
+  "frameworks": ["qt-quick", "slint", "dear-imgui", "rmlui"],
+  "rounds": 10,
+  "order": "rotate-left-by-round-modulo-four",
+  "warmup_processes": 0,
+  "timeout_s": 30,
+  "marker": "GRAPHICSUI_RUNTIME_READY_V1",
+  "screen": "M1 Dashboard 1440x900, dark, body 18, 100k logical rows",
+  "action": "loading -> ready button -> initial Latency 24 -> Update latency button -> model and adapter-observed card 42",
+  "parent_metric": "Popen invocation to exact ready line received by stdout reader thread; includes loader, startup, input, event/frame scheduling, pipe latency",
+  "host_metric": "main entry to validated adapter-observed card 42; excludes executable loader and parent pipe latency",
+  "capture": "after ready marker; required for sample acceptance",
+  "ranking_allowed": false,
+  "ttfi_ms": null,
+  "gpu_ms": null,
+  "input_to_display_ms": null,
+  "cold_cache": false,
+  "limitations": ["fresh process is not cold OS/cache/driver state", "native backend and scheduling differ", "same observation contract, not identical internal work", "ten observations on one machine; no general ranking"]
+}
