@@ -155,6 +155,7 @@ def collect(binary, output, framework, round_index, pilot, protocol):
     readers = []
     try:
         anchor = win.anchor()
+        result["focus_setup"]=win.acquire_anchor(anchor)
         process = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             encoding="utf-8", errors="replace", creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
         def read_stdout():

@@ -2,6 +2,7 @@
 import ctypes as C
 from ctypes import wintypes as W
 import os
+import json
 import time
 
 
@@ -12,6 +13,7 @@ class MemoryCounters(C.Structure):
 
 
 class Win32:
+    focus_acquired=False
     def __init__(self):
         if os.name != "nt":
             raise RuntimeError("R3 native collector requires Windows")
@@ -71,18 +73,40 @@ class Win32:
         return found[0]
 
     def anchor(self):
-        hwnd = self.create(0, "STATIC", "GraphicsUI R3 focus anchor", 0x00CF0000,
+        self.anchor_clicked=False
+        hwnd = self.create(0, "STATIC", "GraphicsUI R3 focus anchor", 0x00CF0100,
             max(0, self.metrics(0)-350), max(0, self.metrics(1)-170), 330, 140, None, None, None, None)
         if not hwnd:
             raise C.WinError(C.get_last_error())
         self.show(hwnd, 4)
+        self.anchor_handle=hwnd
         return hwnd
 
     def pump(self):
         msg = W.MSG()
         while self.peek(C.byref(msg), None, 0, 0, 1):
+            if msg.hwnd==getattr(self,"anchor_handle",None) and msg.message==0x0202:
+                self.anchor_clicked=True
             self.translate(C.byref(msg))
             self.dispatch(C.byref(msg))
+
+    def acquire_anchor(self, hwnd):
+        self.require_owned(hwnd,os.getpid())
+        start=time.perf_counter()
+        if Win32.focus_acquired:
+            self.activate(hwnd)
+            self.pump()
+            if self.foreground()==hwnd:return dict(input_gate=False,elapsed_s=time.perf_counter()-start)
+        Win32.focus_acquired=False
+        print(json.dumps({"focus_input_required":True,"window":"GraphicsUI R3 focus anchor"}),flush=True)
+        deadline=start+90
+        while time.perf_counter()<deadline:
+            self.pump()
+            if self.anchor_clicked and self.foreground()==hwnd:
+                Win32.focus_acquired=True
+                return dict(input_gate=True,elapsed_s=time.perf_counter()-start)
+            time.sleep(0.05)
+        raise ValueError("R3 controller normal input focus was not established")
 
     def state(self, hwnd, pid, anchor):
         owner, thread = self.window_owner(hwnd)

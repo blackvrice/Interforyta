@@ -21,6 +21,11 @@ target은 spawned PID의 window만 사용하고 focus anchor도 controller가 �
 Win32 foreground 전환이 거부되거나 측정 중 상태가 바뀌면 실패/invalid로 남긴다.
 상태를 100ms마다 실제 조회하며, 샘플링 사이의 짧은 상태 변화까지 입증하지 않는다.
 focus/restore/minimize, capture, 인코딩과 종료 비용은 CPU 측정 window에서 제외한다.
+pilot-01은 counter/CPU 수집 후에도 Windows foreground 전환이 거부되어 12개 상태 window가 실패했다.
+본 실행 전 controller의 첫 anchor에 정상적인 mouse-up 입력을 받는 setup gate(최대 90초)를 추가했다.
+소유한 창에 대한 Computer Use activation/click으로 이 gate를 확인한다. window/state 판정은 바꾸지 않는다.
+후속 anchor는 실제 활성화가 가능한 경우에만 기존 controller 권한을 사용하고, 거부되면 입력을 다시 기다린다.
+foreground lock/security 설정이나 다른 앱의 input queue를 변경하지 않는다. gate와 focus 조작은 timing 밖이다.
 모든 조건을 유지하려면 다른 앱으로 포커스를 옮기는 사용자 입력이 없는 desktop 구간이 필요하다.
 
 CPU는 GetProcessTimes의 kernel+user 누적 100ns 값의 차이로 구한다.
