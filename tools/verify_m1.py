@@ -82,6 +82,7 @@ def main(argv=None):
     p.add_argument("--binary", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--qt-prefix", type=Path)
+    p.add_argument("--configuration", default="Release")
     a = p.parse_args(argv)
     output = a.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -93,7 +94,7 @@ def main(argv=None):
         os.environ["QML2_IMPORT_PATH"] = str(qt / "qml")
     receipt_path = output / "ui-run.json"
     code = runner.main(["--id", output.name + "-m1-" + a.framework, "--framework", a.framework,
-        "--workload", "m1-dashboard-v1", "--configuration", "Release", "--compiler", "MSVC-19.44", "--timeout", "30",
+        "--workload", "m1-dashboard-v1", "--configuration", a.configuration, "--compiler", "MSVC-19.44", "--timeout", "30",
         "--environment", str(root / "benchmarks/results/environments/windows-2026-10-27-hardware.json"),
         "--output", str(receipt_path), "--", str(a.binary.resolve()), "--verify-m1", str(prefix)])
     data = {"schema_version": 1, "status": "failed", "framework": a.framework}

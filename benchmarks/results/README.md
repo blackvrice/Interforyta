@@ -1,3 +1,7 @@
+**2026-10-28 M1 후속 결과:** [보고서](../../docs/research/M1_REPORT.md), [사전 등록](../../docs/research/M1_PROTOCOL.md),
+[원시 기록](m1/2026-10-28). 변경 전/후 source·binary hash, 사전 begin/finish와 실패 시도를 보존했다.
+M1 76개와 기존 UI 228개, CTest 8개(Python 46개 포함)가 통과했다. 단일 AI 순차 실험의 경과 시간이며 순위를 산출하지 않는다.
+
 # Initial exploratory observations — 2026-10-27
 
 **2026-10-28 Editor 후속 결과:** [Editor 종합 결과](editor/2026-10-28/matrix-01/summary.json)와
@@ -44,4 +48,5 @@ No general framework performance or productivity superiority claim is made.
 
 PPM screenshots stay local and have lossless PNG counterparts when converted for repository viewing.
 Source-controlled PNGs preserve actual rendered pixels; font files and external dependencies are excluded.
-Full feature checks, matched design, Dashboard/Editor parity and change trials remain open.
+Settings/Dashboard/Editor baseline and M1 limited-scope checks are now available above.
+Controlled repeated productivity/debugging trials, matched runtime intervals and product-level parity remain open.

@@ -38,7 +38,7 @@ Phase의 산출물 일부가 존재하는 것만으로 전체 Phase를 완료 �
 | 경쟁 Settings | 프레임워크 입력 계층 검증 완료 | 네 대상 76개 검사, dark/light 8장, 공통 색상 16개 지점 | OS 입력·IME·접근성·DPI; native skin 차이는 별도 variant |
 | 경쟁 Dashboard | 공통 실험 variant 기능 검증 완료 | 네 대상 76개 검사, bounded 행 관찰, 두 크기·테마·오류 캡처 24장 | native/custom 분리, wheel/fling·동적 목록·성능 측정 |
 | 경쟁 Editor | 고정 3-pane 실험 범위 검증 완료 | 네 대상 76개 검사, Inspector 편집·Ctrl+S·취소/거부/반복 drop, 캡처 16장 | 가변 splitter/docking·구조 변경·파일 저장·실제 GPU viewport |
-| 생산성 비교 | 미측정 | 계측 규약 있음 | 통제된 최초 구현/수정/오류 수정 trial |
+| 생산성 비교 | M1 탐색 변경 1회씩 기록 | 사전 시작/종료·실패·diff·경과 시간, 네 대상 76개 검사 | 사람군·반복/순서 교차·주입 오류 수정·최초 구현은 미측정 |
 | 런타임 비교 | 탐색 측정만 있음 | ImGui/RmlUi CPU samples | 구간 통일, 반복 run, startup/list/idle/GPU/메모리 |
 | SDK 선행 기술실험 | 제한 범위 검증 완료 | D3D12 hardware/WARP/validation quad + scissor + 4,096 pixels readback | UI renderer, text, texture atlas, presentation, recovery |
 | 후보 A/B/C | 미착수 | 요구사항만 정의 | 최소 두 독립 실행 시제품 |
@@ -129,7 +129,7 @@ Phase 8은 기능별로 앞당길 수 있지만 조사에서 확인한 개발 �
 
 ## 6. Phase 1 — 경쟁 프레임워크 실제 구현과 실험
 
-**선행**: G0. **목표**: 실제 작성·수정·실행 증거를 얻는다. **현재**: P1-02~04의 공통 실험 variant 검증과 P1-05 시각 검토 완료. 변경·생산성·런타임 계측은 남아 있다.
+**선행**: G0. **목표**: 실제 작성·수정·실행 증거를 얻는다. **현재**: P1-02~04의 공통 실험 variant 검증과 P1-05 시각 검토 완료. P1-06 M1 변경 과제도 제한 범위 검증을 완료했다. 생산성 통제·런타임 계측은 남아 있다.
 
 ### 1-A. 실행 환경과 기능 동등성
 
@@ -154,6 +154,11 @@ Qt/ImGui native와 Slint/RmlUi custom bounded window는 별도 variant다.
 후속 [Editor 보고서](research/EDITOR_REPORT.md)에서 고정 3-pane E1~E3, 76개 검사와 16장 캡처를 확인했다.
 같은 최종 소스로 UI 검사 총 228개, Python 38개, CTest 6개가 통과했다. Slint custom 내부 gesture와
 세 대상의 native 내부 drag/drop을 분리하며, OS drag/drop·다른 부모로의 구조 변경·docking을 완료로 보지 않는다.
+
+후속 [M1 보고서](research/M1_REPORT.md)에서 accent/spacing/font, MetricCard 추출, Latency 24→42ms binding,
+1440px 4열/800px 2열을 검증했다. 네 대상 76개 검사와 캡처 24장, 기존 UI 회귀 228개를 함께 통과했다.
+사전 등록 후 framework별 begin→finish 경과 시간과 실패 시도를 보존했으나 공통 준비·학습은 미계측이며
+단일 AI 에이전트의 고정 순서 실행이다. P1-07~10 전체 완료나 생산성 순위로 해석하지 않는다.
 
 ### 1-B. 생산성·개발 경험 측정
 
@@ -385,10 +390,11 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 1. **P1-02/05 Settings 완료**: 프레임워크 입력 검사 76개·캡처 8장·색상 16개 지점 통과. [결과·한계](research/09-COMPETITOR-IMPLEMENTATIONS.md).
 2. **P1-03 Dashboard 완료**: 공통 실험 variant의 76개 검사, bounded list·반응형·오류 복구 통과. [근거](research/DASHBOARD_REPORT.md).
 3. **P1-04/05 Editor 공통 기준선 완료**: tree→Inspector 편집·Ctrl+S·실제 내부 drag/drop 76개 검사. [근거](research/EDITOR_REPORT.md).
-4. **다음: P1-06~10**: M1 변경/디버깅 trial의 시작점과 관찰 milestone을 먼저 고정한 뒤 수행한다. 초기 작업 시간을 소급 추정하지 않는다.
-5. **P1-11~15**: 측정 구간과 workload를 통일해 반복 측정하고 설계 가설을 문서화한다.
-6. **G1 검토 후 P2-01~05**: 최소 두 작성 방식 후보를 독립적으로 구현한다.
-7. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
+4. **P1-06 M1 변경 완료**: 네 대상 변경 검사 76개·캡처 24장·prospective 경과/실패 기록. [결과·한계](research/M1_REPORT.md).
+5. **다음: P1-08~10 보강**: 동일한 주입 오류의 디버깅 trial을 먼저 사전 등록한다. 사람군·반복/순서 교차와 최초 구현 milestone은 미실행으로 유지한다.
+6. **P1-11~15**: 측정 구간과 workload를 통일해 반복 측정하고 설계 가설을 문서화한다.
+7. **G1 검토 후 P2-01~05**: 최소 두 작성 방식 후보를 독립적으로 구현한다.
+8. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
 
 P0-03/04/08/09 보강 및 G0 검토는 [Phase 0 보고서](research/PHASE0_REPORT.md) 범위에서 완료했다.
 
