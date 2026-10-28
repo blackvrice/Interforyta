@@ -14,6 +14,7 @@
 #include "editor_state.hpp"
 #include "../common/m1_contract.hpp"
 #include "../common/runtime_startup.hpp"
+#include "../common/runtime_list.hpp"
 #include <QFont>
 #include <deque>
 #include <functional>
@@ -94,6 +95,8 @@ struct DashboardDriver {
     }
     experiment::DashboardView dashboard_view() const {
         experiment::DashboardView v; v.width=window->width(); v.height=window->height(); v.count=state.count(); v.selected=state.selected(); v.dark=state.dark();
+        v.update_version=state.updateVersion();
+        auto* list=item("list");auto lp=list->mapToScene({0,0});v.list_rect={float(lp.x()),float(lp.y()),float(list->width()),float(list->height())};v.scroll_y=list->property("contentY").toFloat();
         v.m1=m1;v.latency_ms=state.latencyMs();v.body_px=item("card-0")->property("font").value<QFont>().pixelSize();
         v.error_text=item("error-label")->property("text").toString().toStdString();
         v.loading=item("loading")->isVisible(); v.ready=item("ready-content")->isVisible(); v.error=item("error-label")->isVisible();
@@ -119,6 +122,7 @@ struct DashboardDriver {
     void pointer(experiment::style::Rect r) { QTest::mouseClick(window,Qt::LeftButton,Qt::NoModifier,{qRound(r.x+r.w/2),qRound(r.y+r.h/2)}); }
     void dashboard_click(const std::string& name) { auto* p=item(name); auto pos=p->mapToScene({0,0}); pointer({float(pos.x()),float(pos.y()),float(p->width()),float(p->height())}); }
     void dashboard_select_last() { pointer(dashboard_view().last_rect); }
+    void dashboard_select_first(){auto r=dashboard_view().list_rect;pointer({r.x,r.y,100,40});}
     void dashboard_resize(int w,int h) { window->resize(w,h); }
     void dashboard_capture(const std::string& path) { if(!window->grabWindow().save(QString::fromStdString(path+".png"))) throw std::runtime_error("Dashboard Qt capture failed"); }
 };
@@ -158,12 +162,14 @@ struct EditorDriver {
 }
 int main(int argc,char** argv) {
     const auto runtime_entry=experiment::RuntimeClock::now();
+    const experiment::RuntimeListOptions list_options(argc,argv);
+    const bool runtime_list=list_options.enabled;
     const bool runtime_startup=argc>=3&&std::string_view(argv[1])=="--runtime-startup";
     QGuiApplication app(argc,argv);
     QQuickStyle::setStyle("Basic");
-    const bool m1_mode=runtime_startup||(argc>=2&&(std::string_view(argv[1])=="--verify-m1"||std::string_view(argv[1])=="--m1-dashboard"));
+    const bool m1_mode=runtime_list||runtime_startup||(argc>=2&&(std::string_view(argv[1])=="--verify-m1"||std::string_view(argv[1])=="--m1-dashboard"));
     SettingsState state;
-    DashboardState dashboard;
+    DashboardState dashboard(list_options.count,runtime_list);
     EditorState editor;
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("settingsModel",&state);
@@ -198,6 +204,14 @@ int main(int argc,char** argv) {
     std::unique_ptr<experiment::EditorContract> editor_contract;
     std::unique_ptr<EditorDriver> editor_driver;
     QTimer steps;
+    std::unique_ptr<experiment::RuntimeList> list_probe;
+    if(runtime_list){
+        auto* window=qobject_cast<QQuickWindow*>(root);if(!window)return 1;window->requestActivate();
+        dashboard_driver=std::make_unique<DashboardDriver>(DashboardDriver{window,dashboard,true});
+        list_probe=std::make_unique<experiment::RuntimeList>(argv[2],"qt-quick",list_options);
+        QObject::connect(&steps,&QTimer::timeout,&app,[&]{try{list_probe->advance(*dashboard_driver);if(list_probe->complete){steps.stop();app.exit(0);}}catch(const std::exception& e){std::cerr<<e.what()<<'\n';steps.stop();app.exit(1);}});
+        steps.start(16);
+    }
     std::unique_ptr<experiment::RuntimeStartup> runtime_probe;
     if(runtime_startup){
         auto* window=qobject_cast<QQuickWindow*>(root);if(!window)return 1;
@@ -223,7 +237,7 @@ int main(int argc,char** argv) {
         QTimer::singleShot(250,&app,[&] { steps.start(40); });
         QTimer::singleShot(10000,&app,[&] { app.exit(4); });
     }
-    if(argc>3) root->setProperty("screen",QString::fromUtf8(argv[3]).toInt());
+    if(argc>3&&!runtime_list) root->setProperty("screen",QString::fromUtf8(argv[3]).toInt());
     if(smoke) {
         QTimer::singleShot(200,&app,[&] {
             QVariant pass;
@@ -238,5 +252,5 @@ int main(int argc,char** argv) {
         QTimer::singleShot(10000,&app,[&] { app.exit(4); });
     }
     int result=app.exec();
-    return (runtime_startup&&!runtime_probe->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete) || (verify_m1&&!m1_contract->complete) ? 1 : result;
+    return (runtime_list&&!list_probe->complete) || (runtime_startup&&!runtime_probe->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete) || (verify_m1&&!m1_contract->complete) ? 1 : result;
 }

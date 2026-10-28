@@ -8,6 +8,7 @@
 #include "../common/dashboard_contract.hpp"
 #include "../common/m1_contract.hpp"
 #include "../common/runtime_startup.hpp"
+#include "../common/runtime_list.hpp"
 #include "../common/editor_contract.hpp"
 #include <deque>
 #include <functional>
@@ -70,19 +71,19 @@ struct Driver {
 struct DashboardDriver {
     Driver& input;
     experiment::DashboardData state;
-    int begin=-1,end=-1,updated=-2,latency=24;
+    int begin=-1,end=-1,updated=-2,latency=24,version=-1;
     void refresh() {
         auto& app=input.app;
-        auto range=graphics_ui::research::visible_range(experiment::df::count,-app->get_dashboard_scroll(),experiment::df::viewport_height,experiment::df::row_height,experiment::df::overscan);
-        if(begin==int(range.begin) && end==int(range.end) && updated==state.updated_index) return;
-        begin=int(range.begin); end=int(range.end); updated=state.updated_index;
+        auto range=graphics_ui::research::visible_range(state.logical_count,-app->get_dashboard_scroll(),experiment::df::viewport_height,experiment::df::row_height,experiment::df::overscan);
+        if(begin==int(range.begin) && end==int(range.end) && updated==state.updated_index && version==state.update_version) return;
+        begin=int(range.begin); end=int(range.end); updated=state.updated_index;version=state.update_version;
         auto rows=std::make_shared<slint::VectorModel<DashboardRow>>();
         for(int i=begin;i<end;++i) { DashboardRow row; row.id=i; row.label=slint::SharedString(state.label(i)); rows->push_back(row); }
         app->set_dashboard_rows(rows);
     }
     void action(const std::string& name) {
         auto& app=input.app;
-        if(name=="end") app->set_dashboard_scroll(-float(experiment::df::count*experiment::df::row_height-experiment::df::viewport_height));
+        if(name=="end") app->set_dashboard_scroll(-float(state.logical_count*experiment::df::row_height-experiment::df::viewport_height));
         else if(name=="top") app->set_dashboard_scroll(0);
         else if(name=="update") { state.update(); refresh(); }
         else if(name=="latency") { latency=42; app->get_dashboard_cards()->set_row_data(3,slint::SharedString("Latency: 42 ms")); }
@@ -95,6 +96,7 @@ struct DashboardDriver {
         v.width=app->invoke_dashboard_window_width(); v.height=app->invoke_dashboard_window_height();
         v.count=app->get_dashboard_count(); v.columns=app->invoke_dashboard_columns(); v.sidebar=app->invoke_dashboard_sidebar_visible();
         v.ready=app->get_load_state()=="ready"; v.loading=app->get_load_state()=="loading"; v.error=app->get_load_state()=="error";
+        auto lr=app->invoke_dashboard_list_rect();v.list_rect={lr.x,lr.y,lr.w,lr.h};v.scroll_y=-app->get_dashboard_scroll();v.update_version=state.update_version;
         v.selected=app->get_dashboard_selected(); v.dark=app->get_dark();
         v.m1=app->get_m1();v.body_px=app->invoke_dashboard_font_px();v.medium_px=app->get_dashboard_medium();v.latency_ms=latency;v.error_text=app->invoke_dashboard_error_text().data();
         if(v.ready) {
@@ -119,6 +121,7 @@ struct DashboardDriver {
         input.pointer(x+w/2,y+16);
     }
     void dashboard_select_last() { auto r=dashboard_view().last_rect; input.pointer(r.x+50,r.y+r.h/2); }
+    void dashboard_select_first(){auto r=dashboard_view().list_rect;input.pointer(r.x+50,r.y+20);}
     void dashboard_resize(int w,int h) { input.app->window().set_size(slint::LogicalSize({float(w),float(h)})); }
     void dashboard_capture(const std::string& path) { input.capture(path); }
 };
@@ -164,8 +167,10 @@ struct EditorDriver {
 }
 int main(int argc,char** argv) try {
     const auto runtime_entry=experiment::RuntimeClock::now();
+    const experiment::RuntimeListOptions list_options(argc,argv);
+    const bool runtime_list=list_options.enabled;
     const bool runtime_startup=argc>=3&&std::string_view(argv[1])=="--runtime-startup";
-    const bool m1_mode=runtime_startup || (argc>=2 && (std::string_view(argv[1])=="--verify-m1" || std::string_view(argv[1])=="--m1-dashboard"));
+    const bool m1_mode=runtime_list || runtime_startup || (argc>=2 && (std::string_view(argv[1])=="--verify-m1" || std::string_view(argv[1])=="--m1-dashboard"));
     auto app=App::create();
     app->set_m1(m1_mode);app->set_dashboard_medium(m1_mode?20:16);
     auto dark=experiment::style::dark_palette,light=experiment::style::light_palette;
@@ -173,6 +178,7 @@ int main(int argc,char** argv) try {
     app->set_dark_tokens(theme(dark)); app->set_light_tokens(theme(light));
     Driver driver{app};
     DashboardDriver dashboard_driver{driver};
+    dashboard_driver.state.logical_count=list_options.count;dashboard_driver.state.versioned_updates=runtime_list;
     EditorDriver editor_driver{driver};
     auto editor_nodes=std::make_shared<slint::VectorModel<slint::SharedString>>();for(auto n:experiment::ef::nodes)editor_nodes->push_back(slint::SharedString(std::string(n)));
     auto editor_console=std::make_shared<slint::VectorModel<slint::SharedString>>();for(auto n:experiment::ef::console)editor_console->push_back(slint::SharedString(std::string(n)));
@@ -185,14 +191,14 @@ int main(int argc,char** argv) try {
     auto cards=std::make_shared<slint::VectorModel<slint::SharedString>>(); for(auto s:experiment::df::cards) cards->push_back(slint::SharedString(std::string(s)));
     if(m1_mode)cards->push_back(slint::SharedString("Latency: 24 ms"));
     auto chart=std::make_shared<slint::VectorModel<int>>(); for(int p:experiment::df::chart) chart->push_back(p);
-    app->set_dashboard_cards(cards); app->set_dashboard_chart(chart); app->set_dashboard_count(experiment::df::count);
+    app->set_dashboard_cards(cards); app->set_dashboard_chart(chart); app->set_dashboard_count(dashboard_driver.state.logical_count);
     app->set_dashboard_row_height(experiment::df::row_height); app->set_dashboard_viewport_height(experiment::df::viewport_height);
     app->on_dashboard_scrolled([&] { dashboard_driver.refresh(); });
     app->on_dashboard_action([&](slint::SharedString name) { dashboard_driver.action(name.data()); });
     app->on_dashboard_select([&](int id) { dashboard_driver.state.selected=id; app->set_dashboard_selected(id); });
     dashboard_driver.refresh();
     const bool smoke=argc>=3 && std::string_view(argv[1])=="--smoke";
-    if(argc>3) app->set_screen(std::stoi(argv[3]));
+    if(argc>3&&!runtime_list) app->set_screen(std::stoi(argv[3]));
     app->on_save_requested([&] {
         auto model=driver.model(); app->set_invalid(!model.save()); app->set_save_count(model.save_count);
     });
@@ -208,6 +214,11 @@ int main(int argc,char** argv) try {
     std::unique_ptr<experiment::DashboardContract> dashboard_contract;
     std::unique_ptr<experiment::EditorContract> editor_contract;
     slint::Timer steps;
+    std::unique_ptr<experiment::RuntimeList> list_probe;
+    if(runtime_list){
+        list_probe=std::make_unique<experiment::RuntimeList>(argv[2],"slint",list_options);
+        steps.start(slint::TimerMode::Repeated,std::chrono::milliseconds(16),[&]{try{dashboard_driver.refresh();list_probe->advance(dashboard_driver);if(list_probe->complete){steps.stop();slint::quit_event_loop();}}catch(const std::exception& e){std::cerr<<e.what()<<'\n';exit_code=1;steps.stop();slint::quit_event_loop();}});
+    }
     std::unique_ptr<experiment::RuntimeStartup> runtime_probe;
     if(runtime_startup){
         runtime_probe=std::make_unique<experiment::RuntimeStartup>(runtime_entry,argv[2],"slint");
@@ -253,5 +264,5 @@ int main(int argc,char** argv) try {
             slint::quit_event_loop();
         });
     }
-    app->run(); return (runtime_startup&&!runtime_probe->complete) || (verify_m1 && !m1_contract->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete)?1:exit_code;
+    app->run(); return (runtime_list&&!list_probe->complete) || (runtime_startup&&!runtime_probe->complete) || (verify_m1 && !m1_contract->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete)?1:exit_code;
 } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }

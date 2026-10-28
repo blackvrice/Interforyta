@@ -10,10 +10,12 @@ class DashboardState : public QAbstractListModel {
     Q_PROPERTY(int count READ count CONSTANT)
     Q_PROPERTY(int latencyMs READ latencyMs NOTIFY changed)
 public:
+    explicit DashboardState(int count=experiment::df::count,bool versioned=false) {data_.logical_count=count;data_.versioned_updates=versioned;}
+    int updateVersion() const {return data_.update_version;}
     int count() const { return rowCount(); }
     int latencyMs() const { return latency_; }
     Q_INVOKABLE void updateLatency() { latency_=42; emit changed(); }
-    int rowCount(const QModelIndex& parent={}) const override { return parent.isValid()?0:experiment::df::count; }
+    int rowCount(const QModelIndex& parent={}) const override { return parent.isValid()?0:data_.logical_count; }
     QVariant data(const QModelIndex& index,int role) const override {
         if(!index.isValid() || index.row()<0 || index.row()>=rowCount()) return {};
         if(role==Qt::UserRole+1) return QString::fromStdString(data_.label(index.row()));

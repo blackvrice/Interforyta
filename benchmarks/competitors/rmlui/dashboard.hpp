@@ -2,6 +2,7 @@
 #include "../common/dashboard_contract.hpp"
 #include "../common/m1_contract.hpp"
 #include "../common/runtime_startup.hpp"
+#include "../common/runtime_list.hpp"
 #include "metric_card.hpp"
 #include <RmlUi/Core/ComputedValues.h>
 #include <sstream>
@@ -10,7 +11,7 @@ struct RmlDashboard : Rml::EventListener {
     Rml::Context* context=nullptr;
     Rml::ElementDocument* document=nullptr;
     experiment::DashboardData state;
-    int range_begin=-1,range_end=-1,updated=-2;
+    int range_begin=-1,range_end=-1,updated=-2,version=-1;
     bool m1=false;
     int latency=24;
     HWND window=nullptr;
@@ -48,7 +49,7 @@ struct RmlDashboard : Rml::EventListener {
         if(id.starts_with("row-")) { state.selected=target->GetAttribute<int>("row-id",-1); return; }
         auto action=id.substr(7);
         if(action=="top") element("list")->SetScrollTop(0);
-        else if(action=="end") element("list")->SetScrollTop(float(experiment::df::count*experiment::df::row_height));
+        else if(action=="end") element("list")->SetScrollTop(float(state.logical_count*experiment::df::row_height));
         else if(action=="update") state.update();
         else if(action=="latency")latency=42;
         else if(action=="theme") state.dark=!state.dark;
@@ -79,11 +80,11 @@ struct RmlDashboard : Rml::EventListener {
         if(m1){place("action-latency",x+344,chart_y+96,160,32);element("action-latency")->SetProperty("display",state.state=="ready"?"block":"none");}
         place("list",x,list_y,w,float(df::viewport_height)); place("selection",x,list_y+416,w,24); element("selection")->SetInnerRML("Selected: "+std::to_string(state.selected));
         // Give the virtual canvas a definite containing size for percentage-width rows.
-        place("spacer",0,0,w-16,float(df::count*df::row_height));
-        place("rows",0,0,w-16,float(df::count*df::row_height));
-        auto range=graphics_ui::research::visible_range(df::count,element("list")->GetScrollTop(),df::viewport_height,df::row_height,df::overscan);
-        if(range_begin!=int(range.begin)||range_end!=int(range.end)||updated!=state.updated_index) {
-            range_begin=int(range.begin); range_end=int(range.end); updated=state.updated_index;
+        place("spacer",0,0,w-16,float(state.logical_count*df::row_height));
+        place("rows",0,0,w-16,float(state.logical_count*df::row_height));
+        auto range=graphics_ui::research::visible_range(state.logical_count,element("list")->GetScrollTop(),df::viewport_height,df::row_height,df::overscan);
+        if(range_begin!=int(range.begin)||range_end!=int(range.end)||updated!=state.updated_index||version!=state.update_version) {
+            range_begin=int(range.begin); range_end=int(range.end); updated=state.updated_index;version=state.update_version;
             std::ostringstream rows;
             for(int i=range_begin;i<range_end;++i) rows<<"<div class='data-row' id='row-"<<i<<"' row-id='"<<i<<"' style='top:"<<i*df::row_height<<"px;'>"<<state.label(i)<<"</div>";
             element("rows")->SetInnerRML(rows.str());
@@ -94,6 +95,7 @@ struct RmlDashboard : Rml::EventListener {
     experiment::DashboardView dashboard_view() const {
         using namespace experiment;
         DashboardView v; auto size=context->GetDimensions(); v.width=size.x; v.height=size.y; v.count=int(std::lround(element("list")->GetScrollHeight()/df::row_height));
+        v.list_rect=MetricCard::bounds(element("list"));v.scroll_y=element("list")->GetScrollTop();v.update_version=state.update_version;
         v.sidebar=element("sidebar")->IsVisible(); v.columns=v.width>=df::breakpoint?(m1?4:3):(m1?2:1); v.ready=element("ready")->IsVisible(); v.loading=element("loading-label")->IsVisible(); v.error=element("error-label")->IsVisible(); v.selected=state.selected; v.dark=!document->IsClassSet("light");
         v.m1=m1;v.body_px=int(element("loading-label")->GetComputedValues().font_size());v.latency_ms=latency;v.error_text=element("error-label")->GetInnerRML();
         if(v.ready) {
@@ -109,19 +111,22 @@ struct RmlDashboard : Rml::EventListener {
     void pointer(float x,float y) { context->ProcessMouseMove(int(std::lround(x)),int(std::lround(y)),0); context->ProcessMouseButtonDown(0,0); context->ProcessMouseButtonUp(0,0); }
     void dashboard_click(const std::string& action) { auto* e=element("action-"+action); auto p=e->GetAbsoluteOffset(),s=e->GetBox().GetSize(); pointer(p.x+s.x/2,p.y+s.y/2); }
     void dashboard_select_last() { auto r=dashboard_view().last_rect; pointer(r.x+50,r.y+r.h/2); }
+    void dashboard_select_first(){auto r=dashboard_view().list_rect;pointer(r.x+50,r.y+20);}
     void dashboard_resize(int w,int h) { experiment::resize_owned_window(window,w,h); }
     void dashboard_capture(const std::string& path) { auto s=context->GetDimensions(); experiment::save_gl(path+".ppm",s.x,s.y); }
 };
 inline int run_dashboard(int argc,char** argv,experiment::RuntimeClock::time_point runtime_entry=experiment::RuntimeClock::now()) {
+    const experiment::RuntimeListOptions list_options(argc,argv);
+    const bool runtime_list=list_options.enabled;
     const bool runtime_startup=argc>=3&&std::string_view(argv[1])=="--runtime-startup";
     bool verify=argc>=3 && std::string_view(argv[1])=="--verify-dashboard";
     bool verify_m1=argc>=3 && std::string_view(argv[1])=="--verify-m1";
-    bool m1_mode=runtime_startup || verify_m1 || (argc>=2 && std::string_view(argv[1])=="--m1-dashboard");
+    bool m1_mode=runtime_list || runtime_startup || verify_m1 || (argc>=2 && std::string_view(argv[1])=="--m1-dashboard");
     if(!Backend::Initialize("GraphicsUI RmlUi Dashboard",experiment::df::width,experiment::df::height,true)) throw std::runtime_error("Dashboard backend failed");
     Rml::SetSystemInterface(Backend::GetSystemInterface()); Rml::SetRenderInterface(Backend::GetRenderInterface());
     if(!Rml::Initialise() || !Rml::LoadFontFace(experiment::style::font_file)) throw std::runtime_error("Dashboard initialization failed");
     RmlDashboard host; host.context=Rml::CreateContext("dashboard",{experiment::df::width,experiment::df::height});
-    host.m1=m1_mode;
+    host.m1=m1_mode;host.state.logical_count=list_options.count;host.state.versioned_updates=runtime_list;
     if(!host.context) throw std::runtime_error("Dashboard context failed");
     EnumThreadWindows(GetCurrentThreadId(),[](HWND w,LPARAM p)->BOOL { wchar_t title[128]{}; GetWindowTextW(w,title,128); if(std::wstring_view(title)==L"GraphicsUI RmlUi Dashboard") *reinterpret_cast<HWND*>(p)=w; return TRUE; },reinterpret_cast<LPARAM>(&host.window));
     if(!host.window) throw std::runtime_error("Owned Dashboard window missing");
@@ -129,6 +134,8 @@ inline int run_dashboard(int argc,char** argv,experiment::RuntimeClock::time_poi
     for(auto action:{"theme","loading","ready","error","retry","top","end","update"}) host.element(std::string("action-")+action)->AddEventListener("click",&host);
     if(m1_mode)host.element("action-latency")->AddEventListener("click",&host);
     host.document->Show(); host.sync();
+    std::unique_ptr<experiment::RuntimeList> list_probe;
+    if(runtime_list)list_probe=std::make_unique<experiment::RuntimeList>(argv[2],"rmlui",list_options);
     std::unique_ptr<experiment::RuntimeStartup> runtime_probe;
     if(runtime_startup)runtime_probe=std::make_unique<experiment::RuntimeStartup>(runtime_entry,argv[2],"rmlui");
     std::unique_ptr<experiment::DashboardContract> contract;
@@ -142,11 +149,12 @@ inline int run_dashboard(int argc,char** argv,experiment::RuntimeClock::time_poi
         Rml::Vector2i size{client.right-client.left,client.bottom-client.top};
         if(host.context->GetDimensions()!=size) host.context->SetDimensions(size);
         host.context->Update(); host.sync(); host.context->Update(); Backend::BeginFrame(); host.context->Render();
+        if(runtime_list){list_probe->advance(host);if(list_probe->complete)break;}
         if(runtime_startup){runtime_probe->advance(host);if(runtime_probe->complete)break;}
         if(verify && frame>=12 && frame%4==0) { contract->advance(host); if(contract->complete) break; }
         if(verify_m1 && frame>=12 && frame%4==0) {m1_contract->advance(host);if(m1_contract->complete)break;}
         Backend::PresentFrame();
     }
-    bool passed=(!runtime_startup||runtime_probe->complete)&&(!verify||contract->complete)&&(!verify_m1||m1_contract->complete);
+    bool passed=(!runtime_list||list_probe->complete)&&(!runtime_startup||runtime_probe->complete)&&(!verify||contract->complete)&&(!verify_m1||m1_contract->complete);
     Rml::Shutdown(); Backend::Shutdown(); return passed?0:1;
 }

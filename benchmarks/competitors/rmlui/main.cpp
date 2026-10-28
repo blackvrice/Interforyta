@@ -57,7 +57,7 @@ struct Driver {
 };
 int main(int argc,char** argv) try {
     const auto runtime_entry=experiment::RuntimeClock::now();
-    if(argc>=3&&std::string_view(argv[1])=="--runtime-startup")return run_dashboard(argc,argv,runtime_entry);
+    if(argc>=3&&(std::string_view(argv[1])=="--runtime-startup"||std::string_view(argv[1])=="--runtime-list"))return run_dashboard(argc,argv,runtime_entry);
     if(argc>=2 && (std::string_view(argv[1])=="--verify-editor" || std::string_view(argv[1])=="--editor"))return run_editor(argc,argv);
     if(argc>=2 && (std::string_view(argv[1])=="--verify-dashboard" || std::string_view(argv[1])=="--dashboard" || std::string_view(argv[1])=="--verify-m1" || std::string_view(argv[1])=="--m1-dashboard")) return run_dashboard(argc,argv);
     const bool smoke=argc>=3 && std::string_view(argv[1])=="--smoke";

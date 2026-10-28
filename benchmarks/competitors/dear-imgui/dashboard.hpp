@@ -23,7 +23,8 @@ struct ImGuiDashboard {
         float chart_y=m1?(size.x>=900?180.f:236.f):dashboard_chart_y(size.x),list_y=chart_y+136;
         auto p=state.dark?style::dark_palette:style::light_palette;
         if(m1)p.accent=0xffa778ed;
-        view={}; view.width=int(size.x); view.height=int(size.y); view.count=df::count; view.dark=state.dark; view.sidebar=size.x>=df::breakpoint; view.columns=view.sidebar?(m1?4:3):(m1?2:1);
+        view={}; view.width=int(size.x); view.height=int(size.y); view.count=state.logical_count; view.dark=state.dark; view.sidebar=size.x>=df::breakpoint; view.columns=view.sidebar?(m1?4:3):(m1?2:1);
+        view.update_version=state.update_version;
         view.m1=m1;view.body_px=int(ImGui::GetFontSize());view.medium_px=m1?20:16;view.latency_ms=latency;
         ImGui::SetCursorPos({x,24}); ImGui::PushFont(nullptr,28); ImGui::TextUnformatted("Dashboard"); ImGui::PopFont();
         if(button("theme",state.dark?"Light theme":"Dark theme",size.x-170,24,146)) state.dark=!state.dark;
@@ -46,7 +47,7 @@ struct ImGuiDashboard {
         view.chart_bounds={x,chart_y,w,80};
         for(int i=0;i<8;++i) { float bx=x+i*w/8,by=chart_y+80-df::chart[i]*1.5f; ImGui::GetWindowDrawList()->AddRectFilled({bx,by},{bx+w/8-8,chart_y+80},ImGui::ColorConvertFloat4ToU32(color(p.accent))); view.chart.push_back(df::chart[i]); }
         if(button("top","Top",x,chart_y+96,80)) requested_scroll=0;
-        if(button("end","End",x+88,chart_y+96,80)) requested_scroll=float(df::count*df::row_height);
+        if(button("end","End",x+88,chart_y+96,80)) requested_scroll=float(state.logical_count*df::row_height);
         if(button("update","Update selected",x+176,chart_y+96,160)) state.update();
         if(m1 && button("latency","Update latency",x+344,chart_y+96,160))latency=42;
         ImGui::SetCursorPos({x,list_y});
@@ -54,7 +55,8 @@ struct ImGuiDashboard {
         ImGui::PushStyleColor(ImGuiCol_ChildBg,color(p.surface));
         if(ImGui::BeginChild("DashboardVirtualList",{w,float(df::viewport_height)},ImGuiChildFlags_None)) {
             if(requested_scroll>=0) { ImGui::SetScrollY(requested_scroll); requested_scroll=-1; }
-            ImGuiListClipper clipper; clipper.Begin(df::count,float(df::row_height));
+            view.scroll_y=ImGui::GetScrollY();
+            ImGuiListClipper clipper; clipper.Begin(state.logical_count,float(df::row_height));
             while(clipper.Step()) for(int i=clipper.DisplayStart;i<clipper.DisplayEnd;++i) {
                 ImGui::PushID(i); auto label=state.label(i);
                 if(ImGui::Selectable(label.c_str(),state.selected==i,0,{0,float(df::row_height)})) state.selected=i;
@@ -63,8 +65,11 @@ struct ImGuiDashboard {
                 if(i>view.last) { view.last=i; view.last_label=label; view.last_rect={a.x,a.y,b.x-a.x,b.y-a.y}; }
                 ImGui::PopID();
             }
-        } ImGui::EndChild(); ImGui::PopStyleColor(); ImGui::PopStyleVar();
+        } ImGui::EndChild();
+        {auto a=ImGui::GetItemRectMin(),b=ImGui::GetItemRectMax();view.list_rect={a.x,a.y,b.x-a.x,b.y-a.y};}
+        ImGui::PopStyleColor(); ImGui::PopStyleVar();
         view.selected=state.selected; ImGui::SetCursorPos({x,list_y+416}); ImGui::Text("Selected: %d",state.selected);
+        view.update_version=state.update_version;
         ImGui::PopFont();
     }
 };

@@ -13,8 +13,14 @@ struct DashboardData {
     int selected=-1;
     bool dark=true;
     int updated_index=-1;
-    std::string label(int index) const { return (index==updated_index?"Updated Item ":"Item ")+std::to_string(index); }
-    void update() { if(selected>=0) updated_index=selected; }
+    int logical_count=df::count,update_version=0;
+    bool versioned_updates=false;
+    std::string label(int index) const {
+        auto text=(index==updated_index?"Updated Item ":"Item ")+std::to_string(index);
+        if(versioned_updates&&index==updated_index)text+=" #"+std::to_string(update_version);
+        return text;
+    }
+    void update() { if(selected>=0) {updated_index=selected;++update_version;} }
 };
 struct DashboardView {
     bool m1=false;
@@ -28,6 +34,9 @@ struct DashboardView {
     std::vector<int> chart;
     std::string last_label;
     style::Rect last_rect{};
+    style::Rect list_rect{};
+    float scroll_y=0;
+    int update_version=0;
 };
 inline float dashboard_x(float width) { return width>=df::breakpoint?float(df::sidebar_width+40):24.f; }
 inline float dashboard_chart_y(float width) { return width>=df::breakpoint?176.f:288.f; }

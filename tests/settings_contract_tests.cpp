@@ -66,6 +66,12 @@ int main() try {
     std::filesystem::remove("broken-dashboard-capture-checks.json");
     experiment::DashboardData rows; rows.selected=99999; rows.update(); rows.selected=0;
     if(rows.label(99999)!="Updated Item 99999" || rows.label(0)!="Item 0") throw std::runtime_error("Row updates follow selection instead of stable ID");
+    rows.selected=99999;rows.update();
+    if(rows.label(99999)!="Updated Item 99999")throw std::runtime_error("R2 changed baseline labels");
+    rows.versioned_updates=true;rows.update();
+    if(rows.update_version!=3||rows.label(99999)!="Updated Item 99999 #3")throw std::runtime_error("Repeated row updates are indistinguishable");
+    rows.selected=0;rows.update();
+    if(rows.label(0)!="Updated Item 0 #4"||rows.label(99999)!="Item 99999")throw std::runtime_error("Versioned update detached from stable ID");
     for(int stage:{0,1,4,5,6,7,8,9,10,12,13,14,15}){
         const auto prefix="broken-editor-"+std::to_string(stage);experiment::EditorContract contract(prefix,"broken-host","negative-control");contract.stage=stage;driver.bad_editor_drop=stage==9||stage==10;
         bool failed=false;try{contract.advance(driver);}catch(const std::runtime_error&){failed=true;}
