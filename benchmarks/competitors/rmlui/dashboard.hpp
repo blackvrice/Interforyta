@@ -3,6 +3,7 @@
 #include "../common/m1_contract.hpp"
 #include "../common/runtime_startup.hpp"
 #include "../common/runtime_list.hpp"
+#include "../common/runtime_idle.hpp"
 #include "metric_card.hpp"
 #include <RmlUi/Core/ComputedValues.h>
 #include <sstream>
@@ -116,12 +117,16 @@ struct RmlDashboard : Rml::EventListener {
     void dashboard_capture(const std::string& path) { auto s=context->GetDimensions(); experiment::save_gl(path+".ppm",s.x,s.y); }
 };
 inline int run_dashboard(int argc,char** argv,experiment::RuntimeClock::time_point runtime_entry=experiment::RuntimeClock::now()) {
+    const experiment::RuntimeIdleOptions idle_options(argc,argv);
+    const bool runtime_idle=idle_options.enabled;
+    std::shared_ptr<experiment::RuntimeIdleCounters> idle_counters;
+    if(runtime_idle)idle_counters=std::make_shared<experiment::RuntimeIdleCounters>(idle_options,argv[2],"rmlui");
     const experiment::RuntimeListOptions list_options(argc,argv);
     const bool runtime_list=list_options.enabled;
     const bool runtime_startup=argc>=3&&std::string_view(argv[1])=="--runtime-startup";
     bool verify=argc>=3 && std::string_view(argv[1])=="--verify-dashboard";
     bool verify_m1=argc>=3 && std::string_view(argv[1])=="--verify-m1";
-    bool m1_mode=runtime_list || runtime_startup || verify_m1 || (argc>=2 && std::string_view(argv[1])=="--m1-dashboard");
+    bool m1_mode=runtime_idle || runtime_list || runtime_startup || verify_m1 || (argc>=2 && std::string_view(argv[1])=="--m1-dashboard");
     if(!Backend::Initialize("GraphicsUI RmlUi Dashboard",experiment::df::width,experiment::df::height,true)) throw std::runtime_error("Dashboard backend failed");
     Rml::SetSystemInterface(Backend::GetSystemInterface()); Rml::SetRenderInterface(Backend::GetRenderInterface());
     if(!Rml::Initialise() || !Rml::LoadFontFace(experiment::style::font_file)) throw std::runtime_error("Dashboard initialization failed");
@@ -137,7 +142,7 @@ inline int run_dashboard(int argc,char** argv,experiment::RuntimeClock::time_poi
     std::unique_ptr<experiment::RuntimeList> list_probe;
     if(runtime_list)list_probe=std::make_unique<experiment::RuntimeList>(argv[2],"rmlui",list_options);
     std::unique_ptr<experiment::RuntimeStartup> runtime_probe;
-    if(runtime_startup)runtime_probe=std::make_unique<experiment::RuntimeStartup>(runtime_entry,argv[2],"rmlui");
+    if(runtime_startup||runtime_idle)runtime_probe=std::make_unique<experiment::RuntimeStartup>(runtime_entry,argv[2],"rmlui");
     std::unique_ptr<experiment::DashboardContract> contract;
     std::unique_ptr<experiment::M1Contract> m1_contract;
     if(verify_m1)m1_contract=std::make_unique<experiment::M1Contract>(argv[2],"rmlui");
@@ -149,12 +154,14 @@ inline int run_dashboard(int argc,char** argv,experiment::RuntimeClock::time_poi
         Rml::Vector2i size{client.right-client.left,client.bottom-client.top};
         if(host.context->GetDimensions()!=size) host.context->SetDimensions(size);
         host.context->Update(); host.sync(); host.context->Update(); Backend::BeginFrame(); host.context->Render();
+        if(runtime_idle)idle_counters->render();
         if(runtime_list){list_probe->advance(host);if(list_probe->complete)break;}
-        if(runtime_startup){runtime_probe->advance(host);if(runtime_probe->complete)break;}
+        if((runtime_startup||runtime_idle)&&!runtime_probe->complete){runtime_probe->advance(host);if(runtime_probe->complete){if(runtime_idle)idle_counters->ready();else break;}}
         if(verify && frame>=12 && frame%4==0) { contract->advance(host); if(contract->complete) break; }
         if(verify_m1 && frame>=12 && frame%4==0) {m1_contract->advance(host);if(m1_contract->complete)break;}
         Backend::PresentFrame();
     }
-    bool passed=(!runtime_list||list_probe->complete)&&(!runtime_startup||runtime_probe->complete)&&(!verify||contract->complete)&&(!verify_m1||m1_contract->complete);
+    bool passed=(!runtime_idle||(runtime_probe&&runtime_probe->complete))&&(!runtime_list||list_probe->complete)&&(!runtime_startup||runtime_probe->complete)&&(!verify||contract->complete)&&(!verify_m1||m1_contract->complete);
+    if(runtime_idle)idle_counters->finish(passed);
     Rml::Shutdown(); Backend::Shutdown(); return passed?0:1;
 }

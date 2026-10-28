@@ -9,6 +9,7 @@
 #include "../common/m1_contract.hpp"
 #include "../common/runtime_startup.hpp"
 #include "../common/runtime_list.hpp"
+#include "../common/runtime_idle.hpp"
 #include "../common/editor_contract.hpp"
 #include <deque>
 #include <functional>
@@ -167,15 +168,20 @@ struct EditorDriver {
 }
 int main(int argc,char** argv) try {
     const auto runtime_entry=experiment::RuntimeClock::now();
+    const experiment::RuntimeIdleOptions idle_options(argc,argv);
+    const bool runtime_idle=idle_options.enabled;
+    std::shared_ptr<experiment::RuntimeIdleCounters> idle_counters;
+    if(runtime_idle)idle_counters=std::make_shared<experiment::RuntimeIdleCounters>(idle_options,argv[2],"slint");
     const experiment::RuntimeListOptions list_options(argc,argv);
     const bool runtime_list=list_options.enabled;
     const bool runtime_startup=argc>=3&&std::string_view(argv[1])=="--runtime-startup";
-    const bool m1_mode=runtime_list || runtime_startup || (argc>=2 && (std::string_view(argv[1])=="--verify-m1" || std::string_view(argv[1])=="--m1-dashboard"));
+    const bool m1_mode=runtime_idle || runtime_list || runtime_startup || (argc>=2 && (std::string_view(argv[1])=="--verify-m1" || std::string_view(argv[1])=="--m1-dashboard"));
     auto app=App::create();
     app->set_m1(m1_mode);app->set_dashboard_medium(m1_mode?20:16);
     auto dark=experiment::style::dark_palette,light=experiment::style::light_palette;
     if(m1_mode)dark.accent=light.accent=0xffa778ed;
     app->set_dark_tokens(theme(dark)); app->set_light_tokens(theme(light));
+    if(runtime_idle){auto error=app->window().set_rendering_notifier([idle_counters](slint::RenderingState state,slint::GraphicsAPI){if(state==slint::RenderingState::BeforeRendering)idle_counters->render();});if(error){idle_counters->data->render_supported=0;idle_counters->render_notifier_error=int(*error);}}
     Driver driver{app};
     DashboardDriver dashboard_driver{driver};
     dashboard_driver.state.logical_count=list_options.count;dashboard_driver.state.versioned_updates=runtime_list;
@@ -198,7 +204,7 @@ int main(int argc,char** argv) try {
     app->on_dashboard_select([&](int id) { dashboard_driver.state.selected=id; app->set_dashboard_selected(id); });
     dashboard_driver.refresh();
     const bool smoke=argc>=3 && std::string_view(argv[1])=="--smoke";
-    if(argc>3&&!runtime_list) app->set_screen(std::stoi(argv[3]));
+    if(argc>3&&!runtime_list&&!runtime_idle) app->set_screen(std::stoi(argv[3]));
     app->on_save_requested([&] {
         auto model=driver.model(); app->set_invalid(!model.save()); app->set_save_count(model.save_count);
     });
@@ -220,10 +226,10 @@ int main(int argc,char** argv) try {
         steps.start(slint::TimerMode::Repeated,std::chrono::milliseconds(16),[&]{try{dashboard_driver.refresh();list_probe->advance(dashboard_driver);if(list_probe->complete){steps.stop();slint::quit_event_loop();}}catch(const std::exception& e){std::cerr<<e.what()<<'\n';exit_code=1;steps.stop();slint::quit_event_loop();}});
     }
     std::unique_ptr<experiment::RuntimeStartup> runtime_probe;
-    if(runtime_startup){
+    if(runtime_startup||runtime_idle){
         runtime_probe=std::make_unique<experiment::RuntimeStartup>(runtime_entry,argv[2],"slint");
         steps.start(slint::TimerMode::Repeated,std::chrono::milliseconds(16),[&]{
-            try{dashboard_driver.refresh();runtime_probe->advance(dashboard_driver);if(runtime_probe->complete){steps.stop();slint::quit_event_loop();}}
+            try{dashboard_driver.refresh();runtime_probe->advance(dashboard_driver);if(runtime_probe->complete){steps.stop();if(runtime_idle)idle_counters->ready();else slint::quit_event_loop();}}
             catch(const std::exception& e){std::cerr<<e.what()<<'\n';exit_code=1;steps.stop();slint::quit_event_loop();}
         });
     }
@@ -264,5 +270,5 @@ int main(int argc,char** argv) try {
             slint::quit_event_loop();
         });
     }
-    app->run(); return (runtime_list&&!list_probe->complete) || (runtime_startup&&!runtime_probe->complete) || (verify_m1 && !m1_contract->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete)?1:exit_code;
+    app->run(); if(runtime_idle)idle_counters->finish(runtime_probe&&runtime_probe->complete&&exit_code==0); return (runtime_idle&&(!runtime_probe||!runtime_probe->complete)) || (runtime_list&&!list_probe->complete) || (runtime_startup&&!runtime_probe->complete) || (verify_m1 && !m1_contract->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete)?1:exit_code;
 } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }

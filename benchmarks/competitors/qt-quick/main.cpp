@@ -15,6 +15,8 @@
 #include "../common/m1_contract.hpp"
 #include "../common/runtime_startup.hpp"
 #include "../common/runtime_list.hpp"
+#include "../common/runtime_idle.hpp"
+#include <QAbstractEventDispatcher>
 #include <QFont>
 #include <deque>
 #include <functional>
@@ -162,12 +164,16 @@ struct EditorDriver {
 }
 int main(int argc,char** argv) {
     const auto runtime_entry=experiment::RuntimeClock::now();
+    const experiment::RuntimeIdleOptions idle_options(argc,argv);
+    const bool runtime_idle=idle_options.enabled;
+    std::shared_ptr<experiment::RuntimeIdleCounters> idle_counters;
+    if(runtime_idle)idle_counters=std::make_shared<experiment::RuntimeIdleCounters>(idle_options,argv[2],"qt-quick");
     const experiment::RuntimeListOptions list_options(argc,argv);
     const bool runtime_list=list_options.enabled;
     const bool runtime_startup=argc>=3&&std::string_view(argv[1])=="--runtime-startup";
     QGuiApplication app(argc,argv);
     QQuickStyle::setStyle("Basic");
-    const bool m1_mode=runtime_list||runtime_startup||(argc>=2&&(std::string_view(argv[1])=="--verify-m1"||std::string_view(argv[1])=="--m1-dashboard"));
+    const bool m1_mode=runtime_idle||runtime_list||runtime_startup||(argc>=2&&(std::string_view(argv[1])=="--verify-m1"||std::string_view(argv[1])=="--m1-dashboard"));
     SettingsState state;
     DashboardState dashboard(list_options.count,runtime_list);
     EditorState editor;
@@ -213,13 +219,20 @@ int main(int argc,char** argv) {
         steps.start(16);
     }
     std::unique_ptr<experiment::RuntimeStartup> runtime_probe;
-    if(runtime_startup){
+    if(runtime_startup||runtime_idle){
         auto* window=qobject_cast<QQuickWindow*>(root);if(!window)return 1;
         window->requestActivate();
         dashboard_driver=std::make_unique<DashboardDriver>(DashboardDriver{window,dashboard,true});
         runtime_probe=std::make_unique<experiment::RuntimeStartup>(runtime_entry,argv[2],"qt-quick");
+        if(runtime_idle){
+            QObject::connect(window,&QQuickWindow::frameSwapped,window,[idle_counters]{idle_counters->render();},Qt::DirectConnection);
+            if(auto* dispatcher=QAbstractEventDispatcher::instance()){
+                idle_counters->data->awake_supported=1;
+                QObject::connect(dispatcher,&QAbstractEventDispatcher::awake,dispatcher,[idle_counters]{idle_counters->gui_awake();},Qt::DirectConnection);
+            }
+        }
         QObject::connect(&steps,&QTimer::timeout,&app,[&]{
-            try{runtime_probe->advance(*dashboard_driver);if(runtime_probe->complete){steps.stop();app.exit(0);}}
+            try{runtime_probe->advance(*dashboard_driver);if(runtime_probe->complete){steps.stop();if(runtime_idle)idle_counters->ready();else app.exit(0);}}
             catch(const std::exception& e){std::cerr<<e.what()<<'\n';steps.stop();app.exit(1);}
         });
         steps.start(16);
@@ -237,7 +250,7 @@ int main(int argc,char** argv) {
         QTimer::singleShot(250,&app,[&] { steps.start(40); });
         QTimer::singleShot(10000,&app,[&] { app.exit(4); });
     }
-    if(argc>3&&!runtime_list) root->setProperty("screen",QString::fromUtf8(argv[3]).toInt());
+    if(argc>3&&!runtime_list&&!runtime_idle) root->setProperty("screen",QString::fromUtf8(argv[3]).toInt());
     if(smoke) {
         QTimer::singleShot(200,&app,[&] {
             QVariant pass;
@@ -252,5 +265,6 @@ int main(int argc,char** argv) {
         QTimer::singleShot(10000,&app,[&] { app.exit(4); });
     }
     int result=app.exec();
-    return (runtime_list&&!list_probe->complete) || (runtime_startup&&!runtime_probe->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete) || (verify_m1&&!m1_contract->complete) ? 1 : result;
+    if(runtime_idle)idle_counters->finish(runtime_probe&&runtime_probe->complete&&result==0);
+    return (runtime_idle&&(!runtime_probe||!runtime_probe->complete)) || (runtime_list&&!list_probe->complete) || (runtime_startup&&!runtime_probe->complete) || (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete) || (verify_m1&&!m1_contract->complete) ? 1 : result;
 }
