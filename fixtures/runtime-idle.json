@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "case_id": "r3-idle-process-resource-v1",
+  "baseline_commit": "3cc74ca4602995e4c3b41ef7c73cef177c322df2",
+  "frameworks": ["qt-quick", "slint", "dear-imgui", "rmlui"],
+  "states": ["foreground", "background", "minimized"],
+  "process_rounds": 3,
+  "window_seconds": 30,
+  "settle_seconds": 2,
+  "state_poll_seconds": 0.1,
+  "pilot": {"process_rounds": 1, "window_seconds": 2, "settle_seconds": 0.5},
+  "order": "rotate framework and state orders left by process round modulo their lengths",
+  "screen": "unchanged M1 Dashboard 1440x900 dark, 100k logical rows; preflight Latency 42",
+  "cpu": "GetProcessTimes kernel+user delta / perf_counter elapsed, one logical CPU=100%; also divide by active logical processors",
+  "messages": "own GUI thread WH_GETMESSAGE, HC_ACTION/PM_REMOVE only; message dequeues, not OS wakeups",
+  "render_hooks": {"qt-quick": "QQuickWindow frameSwapped direct callback", "slint": "RenderingState BeforeRendering if supported", "dear-imgui": "OpenGL backend RenderDrawData calls", "rmlui": "Context Render calls"},
+  "qt_gui_awake": "QAbstractEventDispatcher awake; GUI dispatcher scope only",
+  "memory": "GetProcessMemoryInfo working set at boundaries; process lifetime peak separately",
+  "os_thread_wakeups": null,
+  "gpu_ms": null,
+  "input_to_display_ms": null,
+  "ranking_allowed": false
+}
