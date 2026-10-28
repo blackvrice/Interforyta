@@ -25,10 +25,12 @@ struct RuntimeList {
     std::string prefix,framework;
     RuntimeListOptions options;
     int warmup,total,stage=0,cycle=0,operation=0,ticks=0,request_tick=0;
+    int setup_retries=0;
     bool complete=false;
     double dispatch_ms=0;
     RuntimeClock::time_point entry=RuntimeClock::now(),requested=entry;
     std::vector<RuntimeListSample> samples;
+    DashboardView last_view;
     RuntimeList(std::string path,std::string name,RuntimeListOptions config):prefix(std::move(path)),framework(std::move(name)),options(config),warmup(config.pilot?2:30),total(warmup+(config.pilot?3:300)){
         for(auto suffix:{"-list.json","-top.png","-top.ppm","-end.png","-end.ppm"})if(std::filesystem::exists(prefix+suffix))throw std::runtime_error("R2 output already exists");
         samples.reserve(total*5);
@@ -52,7 +54,11 @@ struct RuntimeList {
         f<<"{\"schema_version\":1,\"case_id\":\"r2-list-request-observed-v1\",\"framework\":"<<std::quoted(framework)
          <<",\"complete\":"<<(passed?"true":"false")<<",\"count\":"<<options.count<<",\"pilot\":"<<(options.pilot?"true":"false")
          <<",\"warmup_cycles\":"<<warmup<<",\"sample_cycles\":"<<total-warmup<<",\"final_version\":"<<cycle
+         <<",\"setup_retries\":"<<setup_retries
          <<",\"width\":1440,\"height\":900,\"body_px\":18,\"columns\":4,\"medium_px\":20,\"viewport_height\":400,\"row_height\":40"
+         <<",\"diagnostic\":{\"stage\":"<<stage<<",\"selected\":"<<last_view.selected<<",\"first\":"<<last_view.first<<",\"last\":"<<last_view.last<<",\"scroll_y\":"<<last_view.scroll_y
+         <<",\"ready\":"<<(last_view.ready?"true":"false")<<",\"loading\":"<<(last_view.loading?"true":"false")<<",\"observed_count\":"<<last_view.count<<",\"observed_rows\":"<<last_view.rows
+         <<",\"list_y\":"<<last_view.list_rect.y<<",\"list_h\":"<<last_view.list_rect.h<<",\"last_y\":"<<last_view.last_rect.y<<",\"last_h\":"<<last_view.last_rect.h<<"}"
          <<",\"samples\":["<<std::setprecision(12);
         for(std::size_t i=0;i<samples.size();++i){auto s=samples[i];f<<(i?",":"")<<"{\"cycle\":"<<s.cycle<<",\"operation\":"<<std::quoted(operations[s.operation])
             <<",\"warmup\":"<<(s.cycle<warmup?"true":"false")<<",\"dispatch_ms\":"<<s.dispatch_ms<<",\"observed_ms\":"<<s.observed_ms
@@ -68,11 +74,17 @@ struct RuntimeList {
         if(stage<3&&RuntimeClock::now()-entry>std::chrono::seconds(15))throw std::runtime_error("R2 setup timeout");
         if(stage>=3&&RuntimeClock::now()-requested>std::chrono::seconds(5))throw std::runtime_error("R2 action timeout: stage="+std::to_string(stage)+", cycle="+std::to_string(cycle)+", operation="+operations[operation]);
         if(stage==0&&!runtime_visible_window())return;
-        auto v=d.dashboard_view();
-        if(stage==0){if(!v.loading||!v.m1)return;d.dashboard_click("ready");stage=1;return;}
+        auto v=d.dashboard_view();last_view=v;
+        if(stage==0){if(!v.loading||!v.m1)return;d.dashboard_click("ready");requested=RuntimeClock::now();stage=1;return;}
+        // Only untimed setup requests retry while native window/delegate activation is pending.
+        if(stage==1&&v.loading&&RuntimeClock::now()-requested>std::chrono::milliseconds(100)){d.dashboard_click("ready");requested=RuntimeClock::now();++setup_retries;return;}
         if(!ready(v))return;
-        if(stage==1){if(!top(v)||v.update_version!=0)return;d.dashboard_select_first();stage=2;return;}
-        if(stage==2){if(!top(v)||v.selected!=0)return;stage=3;issue(d);return;}
+        if(stage==1){if(!top(v)||v.update_version!=0)return;d.dashboard_select_first();requested=RuntimeClock::now();stage=2;return;}
+        if(stage==2){
+            if(!top(v))return;
+            if(v.selected!=0){if(RuntimeClock::now()-requested>std::chrono::milliseconds(100)){d.dashboard_select_first();requested=RuntimeClock::now();++setup_retries;}return;}
+            stage=3;issue(d);return;
+        }
         if(stage==3){
             bool matched=false;
             if(operation<2)matched=end(v)&&v.update_version==cycle&&v.last_label==(cycle?updated(cycle):"Item "+std::to_string(options.count-1))&&(operation==0?v.selected==0:v.selected==options.count-1);
@@ -88,6 +100,6 @@ struct RuntimeList {
         }
         if(stage==4){if(!end(v)||v.last_label!=updated(total)||v.update_version!=total)return;d.dashboard_select_last();requested=RuntimeClock::now();stage=5;return;}
         if(stage==5){if(!end(v)||v.selected!=options.count-1||v.last_label!=updated(total))return;d.dashboard_capture(prefix+"-end");write(true);complete=true;}
-    }catch(...){if(!std::filesystem::exists(prefix+"-list.json"))write(false);throw;}}
+    }catch(...){try{d.dashboard_capture(prefix+"-failure");}catch(...){}if(!std::filesystem::exists(prefix+"-list.json"))write(false);throw;}}
 };
 }

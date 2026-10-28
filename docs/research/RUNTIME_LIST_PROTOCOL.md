@@ -17,6 +17,10 @@ Qt/ImGui native virtualization과 Slint/RmlUi custom bounded window는 별도 va
 5. 첫 행 pointer 선택 → selected=0을 관찰. 이전 선택은 마지막 행이므로 no-op이 아니다.
 
 초기 ready/선택 0과 종료 후 최종 갱신 확인/capture는 timing에서 제외한다.
+pilot-01의 Qt 100k 준비 timeout 후, 본 측정 전에 setup 진단/실패 캡처와 재시도를 보강했다.
+독립 진단 실행은 통과하여 최초 실패의 직접 원인은 확정하지 못했다. 준비 중 실제 ready/첫 행 입력만
+100ms 간격으로 재시도하고 횟수를 기록한다. 준비 deadline 15초와 모든 timed predicate/5초 제한은 유지한다.
+측정 대상 다섯 요청은 재시도하지 않으며 실패 run/sample을 대체하지 않는다.
 warmup **30 cycle**의 원시 값도 남기고 통계에서 제외한다. 이후 **300 cycle**, operation당 300개 표본을 수집한다.
 대상/크기마다 fresh process **3회**, 합계 24 process다. pooled sample은 상관된 연속 관찰이며
 독립 process 900회로 간주하지 않는다. run별 통계와 pooled 설명 통계를 함께 제공한다.
