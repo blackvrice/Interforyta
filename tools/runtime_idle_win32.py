@@ -85,7 +85,7 @@ class Win32:
     def pump(self):
         msg = W.MSG()
         while self.peek(C.byref(msg), None, 0, 0, 1):
-            if msg.hwnd==getattr(self,"anchor_handle",None) and msg.message==0x0202:
+            if msg.hWnd==getattr(self,"anchor_handle",None) and msg.message==0x0202:
                 self.anchor_clicked=True
             self.translate(C.byref(msg))
             self.dispatch(C.byref(msg))

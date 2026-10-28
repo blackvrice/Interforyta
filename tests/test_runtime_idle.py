@@ -17,6 +17,19 @@ def snapshot():
 
 
 class IdleTests(unittest.TestCase):
+    def test_anchor_mouse_up_uses_native_msg_field_and_own_window(self):
+        from runtime_idle_win32 import Win32
+        class Fake:
+            anchor_handle=123
+            anchor_clicked=False
+            events=[(456,0x0202),(123,0x0202)]
+            def peek(self,pointer,*args):
+                if not self.events:return False
+                hwnd,message=self.events.pop(0);pointer._obj.hWnd=hwnd;pointer._obj.message=message;return True
+            def translate(self,*args):pass
+            def dispatch(self,*args):pass
+        value=Fake();Win32.pump(value);self.assertTrue(value.anchor_clicked)
+
     def test_shared_counter_schema_pid_and_readiness(self):
         raw=struct.pack("<11Q",0x47554949444C4531,1,12,1,0,1,0,1,3,42,1)
         self.assertEqual(idle.decode_counter(raw,12)["message_dequeues"],3)

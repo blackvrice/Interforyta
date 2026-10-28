@@ -206,8 +206,8 @@ def collect(binary, output, framework, round_index, pilot, protocol):
             raise ValueError("R3 successful exit, final metadata and unique marker required")
         result.update(integrity_passed=True, final_path=str(final_path), final_sha256=runner.sha256(final_path), counter_final=decode_counter(shared[:88],process.pid))
         if all(w["status"]=="passed" for w in result["windows"]): result["status"]="passed"
-    except (OSError,ValueError,KeyError,TypeError,subprocess.TimeoutExpired) as error:
-        result["failure"]=str(error)
+    except Exception as error:
+        result["failure"]=type(error).__name__+": "+str(error)
     finally:
         if process is not None and process.poll() is None:
             if hwnd and win.window_owner(hwnd)[0]==process.pid: win.post(hwnd,0x0010,0,0)
