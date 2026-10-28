@@ -9,7 +9,7 @@ ApplicationWindow {
     height: screen === 0 ? 700 : 900
     title: "GraphicsUI / Qt Quick experiment"
     property int screen: 0
-    property bool dark: screen === 1 ? dashboardModel.dark : settingsModel.dark
+    property bool dark: screen === 1 ? dashboardModel.dark : screen === 2 ? editorModel.dark : settingsModel.dark
     property int saves: 0
     property bool invalid: false
     property int selected: -1
@@ -39,7 +39,6 @@ ApplicationWindow {
         saveButton.clicked()
         return settingsModel.saveCount === 1 && !settingsModel.invalid && volume.value === 75 && language.currentText === "한국어"
     }
-    Shortcut { sequence: "Ctrl+S"; onActivated: ++root.saves }
     Item {
         anchors.fill: parent
         visible: root.screen === 0
@@ -59,33 +58,5 @@ ApplicationWindow {
         Label { x: 24; y: fixtureStyle.savedLabelY; text: "Saved: " + settingsModel.saveCount }
     }
     Dashboard { anchors.fill: parent; visible: root.screen === 1 }
-    ColumnLayout {
-        visible: root.screen === 2
-        anchors.fill: parent
-        anchors.margins: 24
-        spacing: 16
-        ComboBox { model: ["Settings", "Dashboard", "Editor"]; currentIndex: root.screen; onActivated: root.screen=currentIndex }
-        SplitView {
-            visible: root.screen === 2
-            Layout.fillWidth: true; Layout.fillHeight: true
-            ColumnLayout {
-                SplitView.preferredWidth: 240
-                Label { text: "Scene"; font.pixelSize: 24 }
-                Repeater { model: ["Camera","Light","Cube"]; Button { required property int index; required property string modelData; text: modelData; onClicked: root.selected=index } }
-            }
-            ColumnLayout {
-                SplitView.fillWidth: true
-                Button { text: "Save (Ctrl+S)"; onClicked: ++root.saves }
-                Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: root.surface; Label { anchors.centerIn: parent; text: "GPU Viewport (placeholder)" } }
-                Label { text: "Console\nProject loaded\nReady" }
-            }
-            ColumnLayout {
-                SplitView.preferredWidth: 300
-                Label { text: "Inspector / selection " + root.selected }
-                Repeater { model: ["X","Y","Z"]; RowLayout { required property string modelData; Label { text: modelData } SpinBox { from: -100; to: 100 } } }
-                Label { text: "Saved: " + root.saves }
-            }
-        }
-        Item { Layout.fillHeight: root.screen===0 }
-    }
+    Editor { anchors.fill: parent; visible: root.screen === 2 }
 }

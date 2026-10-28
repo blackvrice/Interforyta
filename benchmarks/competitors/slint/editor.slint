@@ -1,0 +1,85 @@
+import { Button, LineEdit } from "std-widgets.slint";
+export struct EditorRect { x: float, y: float, w: float, h: float }
+export component EditorPanel inherits FocusScope {
+    in property <color> bg;
+    in property <color> surface;
+    in property <color> ink;
+    in property <color> accent;
+    in property <int> left-size:240;
+    in property <int> right-size:300;
+    in property <[string]> nodes;
+    in property <[string]> messages;
+    in property <string> viewport-label;
+    in-out property <string> selection:"None";
+    in-out property <string> x-text;
+    in-out property <string> y-text;
+    in-out property <string> z-text;
+    in-out property <int> saves;
+    in-out property <int> drops;
+    in-out property <bool> dark:true;
+    callback action(string);
+    callback select-node(int);
+    callback edit-axis(int,string);
+    callback drop-node(int,float,float);
+    private property <bool> dragging:false;
+    private property <string> drag-name;
+    private property <length> drag-x;
+    private property <length> drag-y;
+    private property <length> right-x:root.width - root.right-size*1px;
+    private property <length> center-width:root.width - (root.left-size+root.right-size)*1px;
+    key-pressed(event) => { if (event.modifiers.control && event.text=="s") { root.action("save"); return accept; } return reject; }
+    public function shown-selection() -> string { return selection-label.text; }
+    public function shown-x() -> string { return x-input.text; }
+    public function shown-y() -> string { return y-input.text; }
+    public function shown-z() -> string { return z-input.text; }
+    public function rect(name:string) -> EditorRect {
+        if(name=="tree") { return {x:0,y:80,w:root.left-size,h:root.height/1px-96}; }
+        if(name=="center") { return {x:root.left-size,y:80,w:root.center-width/1px,h:root.height/1px-96}; }
+        if(name=="inspector") { return {x:root.right-x/1px,y:80,w:root.right-size,h:root.height/1px-96}; }
+        if(name=="scene") { return {x:16,y:96,w:root.left-size - 32,h:32}; }
+        if(name=="save") { return {x:16,y:16,w:120,h:32}; }
+        if(name=="theme") { return {x:root.width/1px-160,y:16,w:144,h:32}; }
+        if(name=="x") { return {x:root.right-x/1px+64,y:188,w:200,h:32}; }
+        if(name=="y") { return {x:root.right-x/1px+64,y:236,w:200,h:32}; }
+        if(name=="z") { return {x:root.right-x/1px+64,y:284,w:200,h:32}; }
+        if(name=="Camera") { return {x:32,y:152,w:root.left-size - 48,h:32}; }
+        if(name=="Light") { return {x:32,y:200,w:root.left-size - 48,h:32}; }
+        return {x:32,y:248,w:root.left-size - 48,h:32};
+    }
+    Rectangle { width:root.width; height:root.height; background:root.bg; }
+    Button { x:16px;y:16px;width:120px;height:32px;text:"Save (Ctrl+S)";clicked=>{root.action("save");} }
+    Text { x:152px;y:24px;text:"Saved: "+root.saves;color:root.ink; }
+    Button { x:root.width - 160px;y:16px;width:144px;height:32px;text:root.dark?"Light theme":"Dark theme";clicked=>{root.action("theme");} }
+    Rectangle { x:0px;y:80px;width:root.left-size*1px;height:root.height - 96px;background:root.surface; }
+    Rectangle { x:root.left-size*1px;y:80px;width:root.center-width;height:root.height - 96px;background:root.surface; }
+    Rectangle { x:root.right-x;y:80px;width:root.right-size*1px;height:root.height - 96px;background:root.surface; }
+    Rectangle { x:16px;y:96px;width:(root.left-size - 32)*1px;height:32px;background:root.surface;border-width:1px;border-color:root.accent;Text {text:"Scene";color:root.ink;horizontal-alignment:center;vertical-alignment:center;} }
+    for name[index] in root.nodes: Rectangle {
+        x:32px;y:152px+index*48px;width:(root.left-size - 48)*1px;height:32px;background:root.selection==name?root.accent:root.surface;
+        Text {x:8px;text:name;color:root.ink;height:parent.height;vertical-alignment:center;}
+        TouchArea {
+            private property <length> press-x;
+            private property <length> press-y;
+            pointer-event(event)=>{
+                if(event.button==PointerEventButton.left && event.kind==PointerEventKind.down) { self.press-x=self.mouse-x;self.press-y=self.mouse-y;root.dragging=false;root.drag-name=name;root.focus(); }
+                if(event.button==PointerEventButton.left && event.kind==PointerEventKind.up) {
+                    if(root.dragging) {root.drop-node(index,32+self.mouse-x/1px,152+index*48+self.mouse-y/1px);} else {root.select-node(index);}
+                    root.dragging=false;
+                }
+                if(event.kind==PointerEventKind.cancel) {root.dragging=false;}
+            }
+            moved=>{if(self.pressed) { if(self.mouse-x - self.press-x>8px || self.mouse-x - self.press-x< -8px || self.mouse-y - self.press-y>8px || self.mouse-y - self.press-y< -8px) {root.dragging=true;} root.drag-x=32px+self.mouse-x;root.drag-y=152px+index*48px+self.mouse-y;}}
+        }
+    }
+    Rectangle { x:(root.left-size+16)*1px;y:96px;width:root.center-width - 32px;height:root.height - 340px;background:root.bg;Text{text:root.viewport-label;color:root.ink;horizontal-alignment:center;vertical-alignment:center;} }
+    Text { x:(root.left-size+16)*1px;y:root.height - 220px;text:"Console";font-size:20px;color:root.ink; }
+    for message[index] in root.messages: Text { x:(root.left-size+16)*1px;y:root.height - 180px+index*32px;text:message;color:root.ink; }
+    Text { x:root.right-x+16px;y:96px;text:"Inspector";font-size:24px;color:root.ink; }
+    selection-label:=Text { x:root.right-x+16px;y:144px;text:root.selection;color:root.ink; }
+    for axis[index] in ["X","Y","Z"]:Text {x:root.right-x+16px;y:196px+index*48px;text:axis;color:root.ink;}
+    x-input:=LineEdit {x:root.right-x+64px;y:188px;width:200px;height:32px;text<=>root.x-text;edited(value)=>{root.edit-axis(0,value);} }
+    y-input:=LineEdit {x:root.right-x+64px;y:236px;width:200px;height:32px;text<=>root.y-text;edited(value)=>{root.edit-axis(1,value);} }
+    z-input:=LineEdit {x:root.right-x+64px;y:284px;width:200px;height:32px;text<=>root.z-text;edited(value)=>{root.edit-axis(2,value);} }
+    Text {x:root.right-x+16px;y:350px;text:"Accepted drops: "+root.drops;color:root.ink;}
+    if root.dragging: Rectangle {x:root.drag-x+8px;y:root.drag-y+8px;width:110px;height:32px;background:root.accent;Text {text:root.drag-name;color:root.ink;} }
+}

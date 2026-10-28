@@ -10,6 +10,7 @@
 #include <RmlUi/Core/Elements/ElementFormControlSelect.h>
 #include "../common/settings_contract.hpp"
 #include "dashboard.hpp"
+#include "editor.hpp"
 struct Driver {
     Rml::Context* context; Rml::ElementDocument* document; experiment::Model& state; bool& rejected; Rml::DataModelHandle handle;
     Rml::Element* element(experiment::Control c) const {
@@ -55,6 +56,7 @@ struct Driver {
     void capture(const std::string& path) { auto s=context->GetDimensions(); experiment::save_gl(path+".ppm",s.x,s.y); }
 };
 int main(int argc,char** argv) try {
+    if(argc>=2 && (std::string_view(argv[1])=="--verify-editor" || std::string_view(argv[1])=="--editor"))return run_editor(argc,argv);
     if(argc>=2 && (std::string_view(argv[1])=="--verify-dashboard" || std::string_view(argv[1])=="--dashboard")) return run_dashboard(argc,argv);
     const bool smoke=argc>=3 && std::string_view(argv[1])=="--smoke";
     const bool verify=argc>=3 && std::string_view(argv[1])=="--verify-settings";

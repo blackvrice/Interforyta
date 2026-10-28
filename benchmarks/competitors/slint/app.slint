@@ -1,3 +1,4 @@
+import { EditorPanel, EditorRect } from "editor.slint";
 import { VerticalBox, HorizontalBox, Button, Slider, CheckBox, ComboBox, LineEdit, ListView, Palette } from "std-widgets.slint";
 
 export struct ThemeTokens { background: color, surface: color, text: color, accent: color, error: color }
@@ -30,6 +31,28 @@ export component App inherits Window {
     in-out property <[string]> items;
     in-out property <string> load-state: "ready";
     callback save-requested();
+    in property <int> editor-left:240;
+    in property <int> editor-right:300;
+    in property <[string]> editor-nodes;
+    in property <[string]> editor-messages;
+    in property <string> editor-viewport;
+    in-out property <string> editor-selection:"None";
+    in-out property <string> editor-x;
+    in-out property <string> editor-y;
+    in-out property <string> editor-z;
+    in-out property <int> editor-saves;
+    in-out property <int> editor-drops;
+    callback editor-action(string);
+    callback editor-select(int);
+    callback editor-edit(int,string);
+    callback editor-drop(int,float,float);
+    public function editor-rect(name:string) -> EditorRect {return editor-view.rect(name);}
+    public function editor-shown-selection() -> string {return editor-view.shown-selection();}
+    public function editor-shown-x() -> string {return editor-view.shown-x();}
+    public function editor-shown-y() -> string {return editor-view.shown-y();}
+    public function editor-shown-z() -> string {return editor-view.shown-z();}
+    public function editor-width() -> int {return round(root.width/1px);}
+    public function editor-height() -> int {return round(root.height/1px);}
     in property <[DashboardRow]> dashboard-rows;
     in property <[string]> dashboard-cards;
     in property <[int]> dashboard-chart;
@@ -115,26 +138,13 @@ export component App inherits Window {
     save-input := Button { visible: root.screen == 0; x: 24px; y: 452px; width: 120px; height: 32px; text: "Save"; clicked => { root.save-requested(); } }
     error-label := Text { visible: root.screen == 0 && root.invalid; x: 24px; y: 500px; text: "Username must contain 1..32 Unicode characters"; color: root.theme.error; }
     Text { visible: root.screen == 0; x: 24px; y: 540px; text: "Saved: " + root.save-count; color: root.theme.text; }
-    VerticalBox {
-        visible: root.screen == 2;
-        padding: 24px; spacing: 16px;
-        ComboBox { model: ["Settings", "Dashboard", "Editor"]; selected(value) => { root.screen = self.current-index; } }
-        if root.screen == 2: HorizontalBox {
-            VerticalBox {
-                width: 240px;
-                Text { text: "Scene"; color: #74b8ff; }
-                for name[index] in ["Camera", "Light", "Cube"]: Button { text: name; clicked => { root.selected = index; } }
-            }
-            VerticalBox {
-                Button { text: "Save"; clicked => { root.save-count += 1; } }
-                Rectangle { background: #222938; Text { text: "GPU Viewport (placeholder)"; color: #eef2f9; horizontal-alignment: center; vertical-alignment: center; } }
-                Text { text: "Console / Project loaded / Ready"; color: #74b8ff; }
-            }
-            VerticalBox {
-                width: 300px;
-                Text { text: "Inspector / selection: " + root.selected; color: #74b8ff; }
-                LineEdit { text: "X: 0"; } LineEdit { text: "Y: 1"; } LineEdit { text: "Z: 0"; }
-            }
-        }
+    editor-view:=EditorPanel {
+        visible:root.screen==2;width:root.width;height:root.height;
+        bg:root.theme.background;surface:root.theme.surface;ink:root.theme.text;accent:root.theme.accent;
+        left-size:root.editor-left;right-size:root.editor-right;nodes:root.editor-nodes;messages:root.editor-messages;viewport-label:root.editor-viewport;
+        selection<=>root.editor-selection;x-text<=>root.editor-x;y-text<=>root.editor-y;z-text<=>root.editor-z;
+        saves<=>root.editor-saves;drops<=>root.editor-drops;dark<=>root.dark;
+        action(name)=>{root.editor-action(name);}select-node(id)=>{root.editor-select(id);}
+        edit-axis(axis,value)=>{root.editor-edit(axis,value);}drop-node(id,x,y)=>{root.editor-drop(id,x,y);}
     }
 }

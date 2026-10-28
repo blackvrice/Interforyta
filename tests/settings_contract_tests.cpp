@@ -1,5 +1,6 @@
 #include "../benchmarks/competitors/common/settings_contract.hpp"
 #include "../benchmarks/competitors/common/dashboard_contract.hpp"
+#include "../benchmarks/competitors/common/editor_contract.hpp"
 #include <filesystem>
 #include <iostream>
 
@@ -26,6 +27,15 @@ struct BrokenDriver {
     void dashboard_select_last() {}
     void dashboard_resize(int,int) {}
     void dashboard_capture(const std::string&) { throw std::runtime_error("Dashboard capture unavailable"); }
+    bool bad_editor_drop=false,final_editor=false,editor_capture_called=false;
+    bool editor_idle()const{return true;}
+    experiment::EditorView editor_view()const{experiment::EditorView v;v.parent="Scene";if(bad_editor_drop)v.drops=5;if(final_editor){v.saves=3;v.shown_saves=3;v.drops=2;v.selection="Cube";v.shown_selection="Cube";v.xyz={2.5f,1,0};v.model_x=2.5f;}return v;}
+    void editor_click(const std::string&){}
+    void editor_select_all(){}
+    void editor_text(const std::string&){}
+    void editor_shortcut(){}
+    void editor_drag(const std::string&,const std::string&){}
+    void editor_capture(const std::string&){editor_capture_called=true;throw std::runtime_error("Editor capture unavailable");}
 };
 int main() try {
     BrokenDriver driver;
@@ -55,6 +65,20 @@ int main() try {
     std::filesystem::remove("broken-dashboard-capture-checks.json");
     experiment::DashboardData rows; rows.selected=99999; rows.update(); rows.selected=0;
     if(rows.label(99999)!="Updated Item 99999" || rows.label(0)!="Item 0") throw std::runtime_error("Row updates follow selection instead of stable ID");
-    std::cout<<"Broken Settings/Dashboard hosts and capture rejected; stable row updates verified\n";
+    for(int stage:{0,1,4,5,6,7,8,9,10,12,13,14,15}){
+        const auto prefix="broken-editor-"+std::to_string(stage);experiment::EditorContract contract(prefix,"broken-host","negative-control");contract.stage=stage;driver.bad_editor_drop=stage==9||stage==10;
+        bool failed=false;try{contract.advance(driver);}catch(const std::runtime_error&){failed=true;}
+        if(!failed||contract.complete||!std::filesystem::is_regular_file(prefix+"-checks.json"))throw std::runtime_error("Broken Editor accepted");
+        std::filesystem::remove(prefix+"-checks.json");
+    }
+    driver.final_editor=true;experiment::EditorContract editor_capture("broken-editor-capture","broken-host","negative-control");editor_capture.stage=15;
+    rejected=false;try{editor_capture.advance(driver);}catch(const std::runtime_error&){rejected=true;}
+    if(!rejected||editor_capture.complete||!driver.editor_capture_called)throw std::runtime_error("Editor capture failure accepted");std::filesystem::remove("broken-editor-capture-checks.json");
+    experiment::EditorData editor;
+    if(editor.drop(0,"Scene")||editor.drop(2,"outside")||editor.drops!=0)throw std::runtime_error("Invalid editor payload accepted");
+    if(!editor.drop(2,"Scene")||!editor.drop(2,"Scene")||editor.drops!=2)throw std::runtime_error("Delivery receipt missing");
+    editor.selected=2;editor.edit(0,"2.5");editor.edit(0,"nan");editor.selected=0;editor.edit(0,"7");
+    if(editor.positions[2][0]!=2.5f||editor.positions[0][0]!=7)throw std::runtime_error("Inspector edit not isolated per node");
+    std::cout<<"Broken Settings/Dashboard/Editor hosts and capture rejected; stable data and drop receipts verified\n";
     return 0;
 } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }

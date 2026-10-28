@@ -59,6 +59,12 @@ if(BUILD_TESTING AND GUI_BUILD_QT AND GUI_BUILD_SLINT AND GUI_BUILD_IMGUI AND GU
       --output "${PROJECT_BINARY_DIR}/dashboard-results/$<CONFIG>" --unique-run
       --qt-prefix "${Qt6_DIR}/../../..")
   set_tests_properties(dashboard_framework_contracts PROPERTIES RUN_SERIAL TRUE TIMEOUT 150)
+  add_test(NAME editor_framework_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/verify_editor.py"
+      --build "${PROJECT_BINARY_DIR}" --configuration "$<CONFIG>"
+      --output "${PROJECT_BINARY_DIR}/editor-results/$<CONFIG>" --unique-run
+      --qt-prefix "${Qt6_DIR}/../../..")
+  set_tests_properties(editor_framework_contracts PROPERTIES RUN_SERIAL TRUE TIMEOUT 150)
 endif()
 if(GUI_BUILD_SDK_PROBE)
   add_subdirectory(prototypes/renderer-adapter)

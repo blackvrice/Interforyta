@@ -1,5 +1,9 @@
 # Initial exploratory observations — 2026-10-27
 
+**2026-10-28 Editor 후속 결과:** [Editor 종합 결과](editor/2026-10-28/matrix-01/summary.json)와
+[보고서](../../docs/research/EDITOR_REPORT.md). 세 화면의 UI 검사 총 228개, CTest 6개(Python 38개 포함)가 통과했다.
+Editor 내부 drag/drop의 실제 전달 횟수와 source/target, Inspector 최종 값도 원시 결과에 보존했다.
+
 **2026-10-28 후속 결과:** [Dashboard 종합 결과](dashboard/2026-10-28/matrix-02/summary.json)와
 [보고서](../../docs/research/DASHBOARD_REPORT.md). Dashboard 76개·Settings 회귀 76개 검사,
 CTest 5개(Python 34개 회귀 검사 포함)가 통과했다. 첫 실행의 Windows 파일 작업 실패도 보존했다.

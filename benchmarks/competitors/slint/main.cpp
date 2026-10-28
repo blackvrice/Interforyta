@@ -6,6 +6,9 @@
 #include <stdexcept>
 #include "../common/settings_contract.hpp"
 #include "../common/dashboard_contract.hpp"
+#include "../common/editor_contract.hpp"
+#include <deque>
+#include <functional>
 namespace {
 ThemeTokens theme(experiment::style::Palette p) {
     ThemeTokens t; t.background=slint::Color::from_argb_encoded(p.background); t.surface=slint::Color::from_argb_encoded(p.surface);
@@ -112,12 +115,60 @@ struct DashboardDriver {
     void dashboard_resize(int w,int h) { input.app->window().set_size(slint::LogicalSize({float(w),float(h)})); }
     void dashboard_capture(const std::string& path) { input.capture(path); }
 };
+struct EditorDriver {
+    Driver& input;
+    experiment::EditorData state;
+    std::deque<std::function<void()>> events;
+    auto& app() const {return input.app;}
+    void refresh() {
+        app()->set_editor_selection(slint::SharedString(state.selection()));
+        app()->set_editor_x(slint::SharedString(state.selected<0?"":experiment::number(state.positions[state.selected][0])));
+        app()->set_editor_y(slint::SharedString(state.selected<0?"":experiment::number(state.positions[state.selected][1])));
+        app()->set_editor_z(slint::SharedString(state.selected<0?"":experiment::number(state.positions[state.selected][2])));
+        app()->set_editor_saves(state.saves);app()->set_editor_drops(state.drops);
+    }
+    experiment::style::Rect rect(const std::string& name) const {auto r=app()->invoke_editor_rect(slint::SharedString(name));return {r.x,r.y,r.w,r.h};}
+    bool editor_idle() const {return events.empty();}
+    void pump() {if(!events.empty()){events.front()();events.pop_front();}}
+    experiment::EditorView editor_view() const {
+        experiment::EditorView v;v.width=app()->invoke_editor_width();v.height=app()->invoke_editor_height();v.saves=state.saves;v.shown_saves=app()->get_editor_saves();v.drops=state.drops;v.dark=app()->get_dark();
+        v.selection=state.selection();v.shown_selection=app()->invoke_editor_shown_selection().data();v.source=state.source;v.target=state.target;v.parent=state.parent;
+        for(int i=0;i<3;++i)v.panels[i]=rect(i==0?"tree":i==1?"center":"inspector");
+        v.tree={"Scene"};auto nodes=app()->get_editor_nodes();for(std::size_t i=0;i<nodes->row_count();++i)v.tree.emplace_back(nodes->row_data(i)->data());
+        auto console=app()->get_editor_messages();for(std::size_t i=0;i<console->row_count();++i)v.console.emplace_back(console->row_data(i)->data());
+        v.viewport=app()->get_editor_viewport().data();
+        experiment::parse_number(app()->invoke_editor_shown_x().data(),v.xyz[0]);experiment::parse_number(app()->invoke_editor_shown_y().data(),v.xyz[1]);experiment::parse_number(app()->invoke_editor_shown_z().data(),v.xyz[2]);
+        v.model_x=state.selected<0?0:state.positions[state.selected][0];return v;
+    }
+    void editor_click(const std::string& id) {auto r=rect(id);input.pointer(r.x+r.w/2,r.y+r.h/2);}
+    void editor_select_all(){input.key(experiment::Key::select_all);}
+    void editor_text(const std::string& s){input.text(s);}
+    void editor_shortcut(){namespace k=slint::platform::key_codes;app()->window().dispatch_key_press_event(k::Control);input.stroke("s");app()->window().dispatch_key_release_event(k::Control);}
+    void editor_drag(const std::string& source,const std::string& target) {
+        auto a=rect(source),b=target=="outside"?experiment::style::Rect{500,64,100,8}:rect(target);
+        float sx=a.x+a.w/2,sy=a.y+a.h/2,tx=b.x+b.w/2,ty=b.y+b.h/2;
+        auto move=[this](float x,float y){slint::LogicalPosition p;p.x=x;p.y=y;app()->window().dispatch_pointer_move_event(p);};
+        events.push_back([=,this]{move(sx,sy);slint::LogicalPosition p;p.x=sx;p.y=sy;app()->window().dispatch_pointer_press_event(p,slint::PointerEventButton::Left);});
+        for(auto p:{std::pair{sx+20,sy},std::pair{(sx+tx)/2,(sy+ty)/2},std::pair{tx,ty}})events.push_back([=]{move(p.first,p.second);});
+        events.push_back([=,this]{slint::LogicalPosition p;p.x=tx;p.y=ty;app()->window().dispatch_pointer_release_event(p,slint::PointerEventButton::Left);});
+    }
+    void editor_capture(const std::string& path){input.capture(path);}
+};
 }
 int main(int argc,char** argv) try {
     auto app=App::create();
     app->set_dark_tokens(theme(experiment::style::dark_palette)); app->set_light_tokens(theme(experiment::style::light_palette));
     Driver driver{app};
     DashboardDriver dashboard_driver{driver};
+    EditorDriver editor_driver{driver};
+    auto editor_nodes=std::make_shared<slint::VectorModel<slint::SharedString>>();for(auto n:experiment::ef::nodes)editor_nodes->push_back(slint::SharedString(std::string(n)));
+    auto editor_console=std::make_shared<slint::VectorModel<slint::SharedString>>();for(auto n:experiment::ef::console)editor_console->push_back(slint::SharedString(std::string(n)));
+    app->set_editor_nodes(editor_nodes);app->set_editor_messages(editor_console);app->set_editor_viewport(experiment::ef::viewport);app->set_editor_left(experiment::ef::left);app->set_editor_right(experiment::ef::right);
+    app->on_editor_select([&](int id){if(id>=0 && id<3){editor_driver.state.selected=id;editor_driver.refresh();}});
+    app->on_editor_edit([&](int axis,slint::SharedString value){editor_driver.state.edit(axis,value.data());});
+    app->on_editor_action([&](slint::SharedString action){if(action=="save")++editor_driver.state.saves;else if(action=="theme"){editor_driver.state.dark=!editor_driver.state.dark;app->set_dark(editor_driver.state.dark);}app->set_editor_saves(editor_driver.state.saves);});
+    app->on_editor_drop([&](int id,float x,float y){auto r=editor_driver.rect("scene");if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h){editor_driver.state.drop(id,"Scene");app->set_editor_drops(editor_driver.state.drops);}});
+    editor_driver.refresh();
     auto cards=std::make_shared<slint::VectorModel<slint::SharedString>>(); for(auto s:experiment::df::cards) cards->push_back(slint::SharedString(std::string(s)));
     auto chart=std::make_shared<slint::VectorModel<int>>(); for(int p:experiment::df::chart) chart->push_back(p);
     app->set_dashboard_cards(cards); app->set_dashboard_chart(chart); app->set_dashboard_count(experiment::df::count);
@@ -134,17 +185,21 @@ int main(int argc,char** argv) try {
     int exit_code=0;
     const bool verify=argc>=3 && std::string_view(argv[1])=="--verify-settings";
     const bool verify_dashboard=argc>=3 && std::string_view(argv[1])=="--verify-dashboard";
+    const bool verify_editor=argc>=3 && std::string_view(argv[1])=="--verify-editor";
+    if(verify_editor || (argc>=2 && std::string_view(argv[1])=="--editor"))app->set_screen(2);
     if(verify_dashboard || (argc>=2 && std::string_view(argv[1])=="--dashboard")) { app->set_screen(1); app->set_load_state("loading"); }
     std::unique_ptr<experiment::SettingsContract> contract;
     std::unique_ptr<experiment::DashboardContract> dashboard_contract;
+    std::unique_ptr<experiment::EditorContract> editor_contract;
     slint::Timer steps;
-    if(verify || verify_dashboard) {
+    if(verify || verify_dashboard || verify_editor) {
         if(verify) contract=std::make_unique<experiment::SettingsContract>(argv[2],"slint");
-        else dashboard_contract=std::make_unique<experiment::DashboardContract>(argv[2],"slint","custom bounded window model + Slint Flickable; delegate input count");
+        else if(verify_dashboard) dashboard_contract=std::make_unique<experiment::DashboardContract>(argv[2],"slint","custom bounded window model + Slint Flickable; delegate input count");
+        else editor_contract=std::make_unique<experiment::EditorContract>(argv[2],"slint","custom TouchArea internal pointer drag/drop, payload and target validation");
         slint::Timer::single_shot(std::chrono::milliseconds(250),[&] {
             app->window().dispatch_window_active_changed_event(true);
             steps.start(slint::TimerMode::Repeated,std::chrono::milliseconds(40),[&] {
-                try { if(verify) contract->advance(driver); else { dashboard_driver.refresh(); dashboard_contract->advance(dashboard_driver); } if(verify?contract->complete:dashboard_contract->complete) { steps.stop(); slint::quit_event_loop(); } }
+                try { if(verify) contract->advance(driver); else if(verify_dashboard) { dashboard_driver.refresh(); dashboard_contract->advance(dashboard_driver); } else {editor_driver.pump();editor_contract->advance(editor_driver);} if(verify?contract->complete:verify_dashboard?dashboard_contract->complete:editor_contract->complete) { steps.stop(); slint::quit_event_loop(); } }
                 catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; exit_code=1; steps.stop(); slint::quit_event_loop(); }
             });
         });
@@ -172,5 +227,5 @@ int main(int argc,char** argv) try {
             slint::quit_event_loop();
         });
     }
-    app->run(); return (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete)?1:exit_code;
+    app->run(); return (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete)?1:exit_code;
 } catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; return 1; }

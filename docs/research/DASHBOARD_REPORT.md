@@ -3,6 +3,9 @@
 검증일: **2026-10-28 · Asia/Seoul**. 대상 작업: **P1-03 공통 실험 variant의 기능 검증 완료**,
 P1-05 Dashboard 시각 검토. Editor(P1-04), 생산성·성능 비교와 G1 전체는 미완료다.
 
+후속 [Editor 보고서](EDITOR_REPORT.md)에서 P1-04의 공통 고정 pane와 세 화면 회귀를 검증했다.
+아래의 남은 범위는 Dashboard 검증 당시의 기록이다.
+
 ## 구현한 범위
 
 Qt Quick, Slint, Dear ImGui, RmlUi의 Dashboard를 공통 JSON에 맞춰 구현·보완했다.

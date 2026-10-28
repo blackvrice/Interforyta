@@ -1,0 +1,41 @@
+CMake is re-running because D:/source/GraphicsUI/out/settings-contract/CMakeFiles/generate.stamp is out-of-date.
+  the file 'D:/source/GraphicsUI/cmake/SettingsExperiment.cmake'
+  is newer than 'D:/source/GraphicsUI/out/settings-contract/CMakeFiles/generate.stamp.depend'
+  result='-1'
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26220.
+CMake Deprecation Warning at .deps/freetype/CMakeLists.txt:113 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE) 
+-- Could NOT find Freetype (missing: FREETYPE_LIBRARY FREETYPE_INCLUDE_DIRS) 
+-- Found Freetype::Freetype - Freetype font engine enabled
+-- Using RmlUi backend Win32_GL2 for samples
+-- Found OpenGL::GL
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
+-- Configuring done (9.0s)
+-- Generating done (1.7s)
+-- Build files have been written to: D:/source/GraphicsUI/out/settings-contract
+msbuild 버전 17.14.51+25f168cee(.NET Framework용)
+
+  1>Checking Build System
+  Generating settings-generated/settings_style.hpp, settings-generated/settings.tokens.rcss, settings-generated/settings_fixture.hpp, settings-generated/dashboard_fixture.hpp, settings-generated/editor_fixture.hpp
+  Building Custom Rule D:/source/GraphicsUI/benchmarks/competitors/qt-quick/CMakeLists.txt
+  Four fixture schemas validated; Settings acceptance case generated from JSON
+  Building Custom Rule D:/source/GraphicsUI/CMakeLists.txt
+  Automatic MOC and UIC for target gui_competitor_qt
+  Building Custom Rule D:/source/GraphicsUI/benchmarks/competitors/qt-quick/CMakeLists.txt
+  main.cpp
+D:\source\GraphicsUI\benchmarks\competitors\qt-quick\main.cpp(133,53): error C2039: 'keyClicks': 'QTest'의 멤버가 아닙니다. [D:\source\GraphicsUI\out\settings-contract\benchmarks\competitors\qt-quick\gui_competitor_qt.vcxproj]
+      D:\source\GraphicsUI\.deps\Qt\6.8.3\msvc2022_64\include\QtTest\qtest_gui.h(45,11):
+      'QTest' 선언을 참조하십시오.
+  
+D:\source\GraphicsUI\benchmarks\competitors\qt-quick\main.cpp(133,53): error C3861: 'keyClicks': 식별자를 찾을 수 없습니다. [D:\source\GraphicsUI\out\settings-contract\benchmarks\competitors\qt-quick\gui_competitor_qt.vcxproj]
+  mocs_compilation_Release.cpp
+  코드를 생성하고 있습니다...

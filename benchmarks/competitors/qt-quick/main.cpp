@@ -11,6 +11,9 @@
 #include <QKeyEvent>
 #include "settings_state.hpp"
 #include "dashboard_state.hpp"
+#include "editor_state.hpp"
+#include <deque>
+#include <functional>
 #include <iostream>
 namespace {
 QVariantMap rectMap(experiment::style::Rect r) { return {{"x",r.x},{"y",r.y},{"w",r.w},{"h",r.h}}; }
@@ -107,16 +110,55 @@ struct DashboardDriver {
     void dashboard_resize(int w,int h) { window->resize(w,h); }
     void dashboard_capture(const std::string& path) { if(!window->grabWindow().save(QString::fromStdString(path+".png"))) throw std::runtime_error("Dashboard Qt capture failed"); }
 };
+struct EditorDriver {
+    QQuickWindow* window; EditorState& state;
+    std::deque<std::function<void()>> events;
+    QList<QQuickItem*> items() const { QList<QQuickItem*> result{window->contentItem()}; for(qsizetype i=0;i<result.size();++i) result.append(result[i]->childItems()); return result; }
+    QQuickItem* item(const std::string& name) const { for(auto* p:items()) if(p->objectName()==QString::fromStdString("editor-"+name)) return p; throw std::runtime_error("Missing Qt Editor item: "+name); }
+    experiment::style::Rect rect(const std::string& name) const { auto* p=item(name); auto pos=p->mapToScene({0,0}); return {float(pos.x()),float(pos.y()),float(p->width()),float(p->height())}; }
+    bool editor_idle() const { return events.empty(); }
+    void pump() { if(!events.empty()) { events.front()(); events.pop_front(); } }
+    experiment::EditorView editor_view() const {
+        experiment::EditorView v; auto& m=state.state; v.width=window->width(); v.height=window->height(); v.saves=m.saves; v.shown_saves=item("saves")->property("text").toString().mid(7).toInt(); v.drops=m.drops; v.dark=m.dark;
+        v.selection=m.selection(); v.shown_selection=item("selection")->property("text").toString().toStdString(); v.source=m.source; v.target=m.target; v.parent=m.parent;
+        for(int i=0;i<3;++i) { v.panels[i]=rect(i==0?"tree":i==1?"center":"inspector"); v.xyz[i]=item(i==0?"x":i==1?"y":"z")->property("text").toFloat(); }
+        v.tree.push_back(item("scene-label")->property("text").toString().toStdString());
+        for(auto n:experiment::ef::nodes) v.tree.push_back(item("label-"+std::string(n))->property("text").toString().toStdString());
+        for(int i=0;i<2;++i) v.console.push_back(item("console-"+std::to_string(i))->property("text").toString().toStdString());
+        v.viewport=item("viewport-label")->property("text").toString().toStdString(); v.model_x=m.selected>=0?m.positions[m.selected][0]:0; return v;
+    }
+    static QPoint center(experiment::style::Rect r) { return {qRound(r.x+r.w/2),qRound(r.y+r.h/2)}; }
+    void editor_click(const std::string& name) { QTest::mouseClick(window,Qt::LeftButton,Qt::NoModifier,center(rect(name))); }
+    void editor_select_all() { QTest::keyClick(window,Qt::Key_A,Qt::ControlModifier); }
+    void editor_text(const std::string& s) {
+        QKeyEvent press(QEvent::KeyPress,Qt::Key_unknown,Qt::NoModifier,QString::fromUtf8(s)); QCoreApplication::sendEvent(window,&press);
+        QKeyEvent release(QEvent::KeyRelease,Qt::Key_unknown,Qt::NoModifier,QString::fromUtf8(s)); QCoreApplication::sendEvent(window,&release);
+    }
+    void editor_shortcut() { QTest::keyClick(window,Qt::Key_S,Qt::ControlModifier); }
+    void editor_drag(const std::string& source,const std::string& target) {
+        auto a=center(rect(source)),b=target=="outside"?QPoint(550,68):center(rect(target));
+        events.push_back([=,this] { QTest::mousePress(window,Qt::LeftButton,Qt::NoModifier,a); });
+        for(auto p:{a+QPoint(20,0),(a+b)/2,b}) events.push_back([=,this] { QTest::mouseMove(window,p); });
+        events.push_back([=,this] { QTest::mouseRelease(window,Qt::LeftButton,Qt::NoModifier,b); });
+    }
+    void editor_capture(const std::string& path) { if(!window->grabWindow().save(QString::fromStdString(path+".png"))) throw std::runtime_error("Qt Editor capture failed"); }
+};
 }
 int main(int argc,char** argv) {
     QGuiApplication app(argc,argv);
     QQuickStyle::setStyle("Basic");
     SettingsState state;
     DashboardState dashboard;
+    EditorState editor;
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("settingsModel",&state);
     engine.rootContext()->setContextProperty("fixtureStyle",styleMap());
     engine.rootContext()->setContextProperty("dashboardModel",&dashboard);
+    engine.rootContext()->setContextProperty("editorModel",&editor);
+    QStringList nodes,console;
+    for(auto n:experiment::ef::nodes) nodes.push_back(QString::fromUtf8(n.data(),qsizetype(n.size())));
+    for(auto n:experiment::ef::console) console.push_back(QString::fromUtf8(n.data(),qsizetype(n.size())));
+    engine.rootContext()->setContextProperty("editorFixture",QVariantMap{{"left",experiment::ef::left},{"right",experiment::ef::right},{"nodes",nodes},{"console",console},{"viewport",experiment::ef::viewport}});
     QVariantList chart; QStringList cards;
     for(auto p:experiment::df::chart) chart.push_back(p);
     for(auto p:experiment::df::cards) cards.push_back(QString::fromUtf8(p.data(),qsizetype(p.size())));
@@ -127,19 +169,24 @@ int main(int argc,char** argv) {
     const bool smoke=argc>=3 && std::string_view(argv[1])=="--smoke";
     const bool verify=argc>=3 && std::string_view(argv[1])=="--verify-settings";
     const bool verify_dashboard=argc>=3 && std::string_view(argv[1])=="--verify-dashboard";
+    const bool verify_editor=argc>=3 && std::string_view(argv[1])=="--verify-editor";
+    if(verify_editor || (argc>=2 && std::string_view(argv[1])=="--editor")) root->setProperty("screen",2);
     if(verify_dashboard || (argc>=2 && std::string_view(argv[1])=="--dashboard")) root->setProperty("screen",1);
     std::unique_ptr<experiment::SettingsContract> contract;
     std::unique_ptr<Driver> driver;
     std::unique_ptr<experiment::DashboardContract> dashboard_contract;
     std::unique_ptr<DashboardDriver> dashboard_driver;
+    std::unique_ptr<experiment::EditorContract> editor_contract;
+    std::unique_ptr<EditorDriver> editor_driver;
     QTimer steps;
-    if(verify || verify_dashboard) {
+    if(verify || verify_dashboard || verify_editor) {
         auto* window=qobject_cast<QQuickWindow*>(root); if(!window) return 1;
         window->requestActivate();
         if(verify) { contract=std::make_unique<experiment::SettingsContract>(argv[2],"qt-quick"); driver=std::make_unique<Driver>(Driver{window,state}); }
-        else { dashboard_contract=std::make_unique<experiment::DashboardContract>(argv[2],"qt-quick","native Qt ListView; actual delegate objects including cache"); dashboard_driver=std::make_unique<DashboardDriver>(DashboardDriver{window,dashboard}); }
+        else if(verify_dashboard) { dashboard_contract=std::make_unique<experiment::DashboardContract>(argv[2],"qt-quick","native Qt ListView; actual delegate objects including cache"); dashboard_driver=std::make_unique<DashboardDriver>(DashboardDriver{window,dashboard}); }
+        else { editor_contract=std::make_unique<experiment::EditorContract>(argv[2],"qt-quick","native QML Drag/DropArea with pointer gestures"); editor_driver=std::make_unique<EditorDriver>(EditorDriver{window,editor,{}}); }
         QObject::connect(&steps,&QTimer::timeout,&app,[&] {
-            try { if(verify) contract->advance(*driver); else dashboard_contract->advance(*dashboard_driver); if(verify?contract->complete:dashboard_contract->complete) { steps.stop(); app.exit(0); } }
+            try { if(verify) contract->advance(*driver); else if(verify_dashboard) dashboard_contract->advance(*dashboard_driver); else { editor_driver->pump(); editor_contract->advance(*editor_driver); } if(verify?contract->complete:verify_dashboard?dashboard_contract->complete:editor_contract->complete) { steps.stop(); app.exit(0); } }
             catch(const std::exception& e) { std::cerr<<e.what()<<'\n'; steps.stop(); app.exit(1); }
         });
         QTimer::singleShot(250,&app,[&] { steps.start(40); });
@@ -160,5 +207,5 @@ int main(int argc,char** argv) {
         QTimer::singleShot(10000,&app,[&] { app.exit(4); });
     }
     int result=app.exec();
-    return (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) ? 1 : result;
+    return (verify && !contract->complete) || (verify_dashboard && !dashboard_contract->complete) || (verify_editor && !editor_contract->complete) ? 1 : result;
 }

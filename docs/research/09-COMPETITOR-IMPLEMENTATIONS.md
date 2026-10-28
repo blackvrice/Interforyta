@@ -5,6 +5,7 @@ Dashboard/Editor와 Phase 1 전체는 진행 중이다. OS 입력/IME/접근성 
 
 후속 2026-10-28 [Dashboard 보고서](DASHBOARD_REPORT.md)에서 P1-03 공통 variant와 Settings 회귀를 검증했다.
 아래의 다음 작업 설명은 이 Settings 검증 당시의 기록이다.
+이후 [Editor 공통 기준선과 전체 회귀](EDITOR_REPORT.md)도 검증했다.
 
 ## 구현과 실제 결과
 

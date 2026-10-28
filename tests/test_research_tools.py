@@ -16,6 +16,8 @@ import run_experiment as runner
 import fixture_codegen as fixture
 import verify_settings as settings
 import verify_dashboard as dashboard
+import verify_editor as editor
+import editor_assets
 
 
 class WorkspaceTest(unittest.TestCase):
@@ -366,6 +368,55 @@ class DashboardEvidenceTests(WorkspaceTest):
         settings.write_png(self.root / "dash-wide-dark.png", 2, 1, bytes(6))
         with self.assertRaisesRegex(ValueError, "1440x900"):
             dashboard.inspect_images(prefix, {})
+
+
+class EditorEvidenceTests(WorkspaceTest):
+    def valid(self):
+        return {"schema_version": 1, "framework": "qt-quick", "complete": True, "stage": 15,
+                "checks": [{"id": name, "passed": True} for name in sorted(editor.CHECKS)],
+                "final": {"saves": 3, "shown_saves": 3, "drops": 2, "source": "Cube", "target": "Scene", "parent": "Scene",
+                          "selection": "Cube", "shown_selection": "Cube", "xyz": [2.5, 1, 0], "model_x": 2.5}}
+
+    def test_initial_parent_is_not_drop_evidence(self):
+        data = self.valid()
+        editor.validate_checks(data, "qt-quick")
+        data["final"]["drops"] = 0
+        with self.assertRaisesRegex(ValueError, "initial parent"):
+            editor.validate_checks(data, "qt-quick")
+
+    def test_wrong_delivery_identity_rejected(self):
+        data = self.valid()
+        data["final"]["source"] = "Camera"
+        with self.assertRaises(ValueError):
+            editor.validate_checks(data, "qt-quick")
+
+    def test_cancel_failure_and_incomplete_run_rejected(self):
+        data = self.valid()
+        next(c for c in data["checks"] if c["id"] == "E.cancel-drop")["passed"] = False
+        with self.assertRaises(ValueError):
+            editor.validate_checks(data, "qt-quick")
+        data = self.valid()
+        data["complete"] = False
+        with self.assertRaises(ValueError):
+            editor.validate_checks(data, "qt-quick")
+
+    def test_fixture_rejects_changed_drop_contract_and_nonfinite_coordinate(self):
+        cases = fixture.load_fixtures(ROOT / "fixtures")
+        directory = self.root / "fixtures"
+        directory.mkdir()
+        for name, case in cases.items():
+            (directory / (name + ".json")).write_text(json.dumps(case), encoding="utf-8")
+        changed = cases["editor"]
+        changed["drag_drop"]["source"] = "Camera"
+        path = directory / "editor.json"
+        path.write_text(json.dumps(changed), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            editor_assets.generate(directory, self.root / "generated.hpp")
+        changed["drag_drop"]["source"] = "Cube"
+        changed["inspector"]["x"] = float("inf")
+        path.write_text(json.dumps(changed), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "coordinates"):
+            editor_assets.generate(directory, self.root / "generated.hpp")
 
 
 if __name__ == "__main__":
