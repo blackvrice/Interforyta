@@ -40,7 +40,7 @@ Phase의 산출물 일부가 존재하는 것만으로 전체 Phase를 완료 �
 | 경쟁 Editor | 고정 3-pane 실험 범위 검증 완료 | 네 대상 76개 검사, Inspector 편집·Ctrl+S·취소/거부/반복 drop, 캡처 16장 | 가변 splitter/docking·구조 변경·파일 저장·실제 GPU viewport |
 | 생산성 비교 | M1 탐색 변경 1회씩 기록 | 사전 시작/종료·실패·diff·경과 시간, 네 대상 76개 검사 | 사람군·반복/순서 교차·blind 오류 진단·최초 구현은 미측정 |
 | 오류 검출/복구 | 알려진 binding 결함 탐색 검증 | 네 대상에서 C++ 42/card 24 검출·원본 복구·M1 재통과 | blind 진단/TTD·동일 내부 결함·반복군은 미실행 |
-| 런타임 비교 | R1 시작 관찰 구간 구현·10회씩 측정 | 새 process→버튼 갱신 상태 관찰 marker, raw/통계·source/binary 검증 | LIST/IDLE·생성/layout/CPU/GPU/메모리·display와 backend 통제 |
+| 런타임 비교 | R1 시작·R2 LIST 제한 구간 측정 | R1 40개, R2 24 process/측정 36,000개; 상태·기하·version·hash 검증 | IDLE·생성/layout/CPU/GPU/메모리·display와 backend/observer 통제 |
 | SDK 선행 기술실험 | 제한 범위 검증 완료 | D3D12 hardware/WARP/validation quad + scissor + 4,096 pixels readback | UI renderer, text, texture atlas, presentation, recovery |
 | 후보 A/B/C | 미착수 | 요구사항만 정의 | 최소 두 독립 실행 시제품 |
 | 최종 아키텍처 | 보류 | 평가 모델만 사전 고정 | Phase 1~3 근거와 품질 gate |
@@ -189,6 +189,11 @@ P1-08~10 전체나 생산성 우열을 완료로 보지 않는다.
 측정했다. launch→관찰 marker와 main entry→관찰 완료를 분리하며 source/binary/capture가 검증된
 표본만 집계한다. process 종료 시간을 ready로 대체하지 않는다. 표시/TTFI/GPU/CPU frame cost는
 미측정이며 P1-11의 제한된 시작 구간과 P1-14 통계 기반만 확보했다.
+
+후속 [R2 목록 결과](research/RUNTIME_LIST_REPORT.md)에서 10k/100k와 다섯 요청을 24개 process로
+측정했다. 준비 30회/측정 300회, version 330과 실제 scroll offset/row bounds를 확인했다.
+측정 36,000개와 warmup 3,600개는 분리하며 per-run/pooled 통계를 구분한다. 최초 pilot 실패와
+준비 절차 보강도 보존했다. observed 시간은 queue/timer/frame/adapter 오버헤드를 포함하며 순위가 아니다.
 
 **G1 통과 기준**: 핵심 네 대상 Settings 검증, 가능한 Dashboard/Editor 및 변경 과제 실행,
 생산성·runtime의 실제 값 또는 구체적 미실행 사유, 코드/화면/실패 기록을 확보한다.
@@ -404,9 +409,10 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 4. **P1-06 M1 변경 완료**: 네 대상 변경 검사 76개·캡처 24장·prospective 경과/실패 기록. [결과·한계](research/M1_REPORT.md).
 5. **P1-08~10 D1 제한 범위 완료**: stale Latency binding의 검출·원본 복구를 네 대상에서 확인했다. [근거·진단 한계](research/DEBUG_BINDING_REPORT.md). blind 진단/TTD·사람군·반복 비교는 미실행이다.
 6. **P1-11/14 R1 제한 범위 완료**: 시작→값 갱신 관찰의 40개 표본과 분리된 pilot을 보존했다. [범위·통계](research/RUNTIME_STARTUP_REPORT.md).
-7. **다음: P1-12~15 LIST/IDLE**: 10k/100k 목록의 동일 요청→state/layout 관찰 구간을 먼저 고정한다. foreground/background/minimized idle 30초×3회와 CPU/wakeup 계측은 별도로 구현한다.
-8. **G1 검토 후 P2-01~05**: 최소 두 작성 방식 후보를 독립적으로 구현한다.
-9. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
+7. **P1-12/14 R2 LIST 제한 범위 완료**: 두 크기×네 대상×세 process에서 36,000개 측정값과 48장 캡처. [근거·한계](research/RUNTIME_LIST_REPORT.md).
+8. **다음: P1-12~15 IDLE**: foreground/background/minimized 상태별 30초×3회 CPU/wakeup 계측과 resource 관찰을 먼저 고정한다.
+9. **G1 검토 후 P2-01~05**: 최소 두 작성 방식 후보를 독립적으로 구현한다.
+10. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
 
 P0-03/04/08/09 보강 및 G0 검토는 [Phase 0 보고서](research/PHASE0_REPORT.md) 범위에서 완료했다.
 

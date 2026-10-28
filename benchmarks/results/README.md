@@ -1,3 +1,8 @@
+**2026-10-28 R2 목록 계측:** [보고서](../../docs/research/RUNTIME_LIST_REPORT.md), [본 실행](runtime-list/2026-10-28/matrix-01/summary.json).
+10k/100k의 다섯 요청을 24 process에서 측정해 36,000개와 warmup 3,600개를 분리했다.
+최초 pilot 실패/진단/준비 보강을 보존했고 본 실행은 24/24 통과했다. CTest 11개(Python 74개), UI 304개도 통과했다.
+순수 CPU/GPU/표시 시간이나 framework 순위를 뜻하지 않는다.
+
 **2026-10-28 R1 시작 과정 측정:** [보고서](../../docs/research/RUNTIME_STARTUP_REPORT.md),
 [규약](../../docs/research/RUNTIME_STARTUP_PROTOCOL.md), [본 실행 40개](runtime-startup/2026-10-28/matrix-01/summary.json).
 새 process→버튼 갱신 상태 관찰 marker를 네 대상 10회씩 수집했다. pilot 4개는 통계에서 제외했다.

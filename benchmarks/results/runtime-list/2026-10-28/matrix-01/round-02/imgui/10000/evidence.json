@@ -1,0 +1,227 @@
+{
+  "framework": "dear-imgui",
+  "count": 10000,
+  "round": 2,
+  "pilot": false,
+  "status": "passed",
+  "protocol_sha256": "e0083f096ea97f12e6ae42ec22fbf16eb8cdac7274e3f9e4b4d11bc9fbccb069",
+  "receipt": "D:\\source\\GraphicsUI\\benchmarks\\results\\runtime-list\\2026-10-28\\matrix-01\\round-02\\imgui\\10000\\process.json",
+  "receipt_sha256": "b3b90bdf18f5000ef60851023f7b862e3437de1ce08ed74321873fa4da68ab3d",
+  "data_path": "D:\\source\\GraphicsUI\\benchmarks\\results\\runtime-list\\2026-10-28\\matrix-01\\round-02\\imgui\\10000\\imgui-list.json",
+  "data_sha256": "60f9cff01133ac6804ad3bc845570dcf6403bb95c786ac0cca2d3afadf41ef54",
+  "csv_sha256": "8329321e914630b13cdc0680b0d53944bc5cac29d0cf8daa4a48ac864f118027",
+  "images": [
+    {
+      "capture": "top",
+      "path": "D:\\source\\GraphicsUI\\benchmarks\\results\\runtime-list\\2026-10-28\\matrix-01\\round-02\\imgui\\10000\\imgui-top.png",
+      "sha256": "b980532c3c0e8673d590caf41eef4e9f63f0a059e320d034949bea36a68690dd"
+    },
+    {
+      "capture": "end",
+      "path": "D:\\source\\GraphicsUI\\benchmarks\\results\\runtime-list\\2026-10-28\\matrix-01\\round-02\\imgui\\10000\\imgui-end.png",
+      "sha256": "c6c81f538413b325c7f2e7c2307da47e1ec0d6911872f3d0eef79ac49276e59c"
+    }
+  ],
+  "statistics": [
+    {
+      "operation": "scroll_end",
+      "dispatch_ms": {
+        "n": 300,
+        "min": 0.0005,
+        "max": 0.0032,
+        "mean": 0.0009896666666666667,
+        "sample_stdev": 0.00039111352339548636,
+        "p50": 0.0009,
+        "p95": 0.0018,
+        "p99": 0.0025
+      },
+      "observed_ms": {
+        "n": 300,
+        "min": 45.9785,
+        "max": 176.0874,
+        "mean": 46.96552966666667,
+        "sample_stdev": 7.48222732338993,
+        "p50": 46.5134,
+        "p95": 47.0169,
+        "p99": 47.1535
+      }
+    },
+    {
+      "operation": "select_last",
+      "dispatch_ms": {
+        "n": 300,
+        "min": 0.0005,
+        "max": 0.1668,
+        "mean": 0.002191,
+        "sample_stdev": 0.012185569855736338,
+        "p50": 0.0011,
+        "p95": 0.002,
+        "p99": 0.0069
+      },
+      "observed_ms": {
+        "n": 300,
+        "min": 25.2429,
+        "max": 32.922,
+        "mean": 31.025263666666667,
+        "sample_stdev": 0.3888492051266759,
+        "p50": 31.01,
+        "p95": 31.4187,
+        "p99": 31.5746
+      }
+    },
+    {
+      "operation": "update_selected",
+      "dispatch_ms": {
+        "n": 300,
+        "min": 0.0005,
+        "max": 0.009,
+        "mean": 0.000982,
+        "sample_stdev": 0.0006088609904449609,
+        "p50": 0.0009,
+        "p95": 0.0017,
+        "p99": 0.0028
+      },
+      "observed_ms": {
+        "n": 300,
+        "min": 29.6301,
+        "max": 31.7191,
+        "mean": 31.023448666666667,
+        "sample_stdev": 0.19292594841058225,
+        "p50": 31.0099,
+        "p95": 31.4643,
+        "p99": 31.5948
+      }
+    },
+    {
+      "operation": "scroll_top",
+      "dispatch_ms": {
+        "n": 300,
+        "min": 0.0005,
+        "max": 0.0033,
+        "mean": 0.0009366666666666667,
+        "sample_stdev": 0.0003631737961954749,
+        "p50": 0.0008,
+        "p95": 0.0015,
+        "p99": 0.0022
+      },
+      "observed_ms": {
+        "n": 300,
+        "min": 45.9786,
+        "max": 47.4954,
+        "mean": 46.56968366666667,
+        "sample_stdev": 0.22844014774896163,
+        "p50": 46.5163,
+        "p95": 47.071,
+        "p99": 47.2483
+      }
+    },
+    {
+      "operation": "select_top",
+      "dispatch_ms": {
+        "n": 300,
+        "min": 0.0005,
+        "max": 0.0052,
+        "mean": 0.0010743333333333334,
+        "sample_stdev": 0.00047545917488131225,
+        "p50": 0.001,
+        "p95": 0.0017,
+        "p99": 0.003
+      },
+      "observed_ms": {
+        "n": 300,
+        "min": 30.4501,
+        "max": 32.0126,
+        "mean": 31.056446,
+        "sample_stdev": 0.2084873694689768,
+        "p50": 31.0122,
+        "p95": 31.5403,
+        "p99": 31.7088
+      }
+    }
+  ],
+  "executable": {
+    "path": "D:\\source\\GraphicsUI\\out\\settings-contract\\benchmarks\\competitors\\dear-imgui\\Release\\gui_competitor_imgui.exe",
+    "sha256": "bb43a69d1b1870b13efa30bd617067a2e3475e2e94d9c9c2b2ec041c7f7cdd70"
+  },
+  "source_sha256": {
+    "benchmarks/competitors/common/dashboard_contract.hpp": "565791a998d9c1291a45ba460829bf91329db71acd3eef27cdb2450d403edc65",
+    "benchmarks/competitors/common/editor_contract.hpp": "c41373c23f7f1ddb75f5d04d11262ef6d0e88603bc69cd3ff04005384ca80888",
+    "benchmarks/competitors/common/m1_contract.hpp": "dc56d2209b85fccaca2fab1aaad92a12414fd08baa985a19ebfa3d797ace8a66",
+    "benchmarks/competitors/common/runtime_list.hpp": "ff7968b76be05cb748d9bf313f1d3d92eedba74b8723e8fbcd484067b59e19f2",
+    "benchmarks/competitors/common/runtime_startup.hpp": "54fbddf086f06195a627f3f845079dd52dcd7b29beffff464f1135d344edf4b4",
+    "benchmarks/competitors/common/settings_contract.hpp": "7c6ecea8a760f7cf1154303d70ec41df550e6b70a2f57b9462ed3e4fc51a11b4",
+    "benchmarks/competitors/common/win32_gl.hpp": "9dc352d64ed45d17ebf598a16b04d9cf944fd17eda60cec0dbee001cc0de335d",
+    "benchmarks/competitors/dear-imgui/CMakeLists.txt": "0d3c843f31d39e8675b91462ef4882b7e0aa847833e7c7640783c426fb2e54bd",
+    "benchmarks/competitors/dear-imgui/dashboard.hpp": "f92a6e4c38410d965053ca9bcd7cf0626344af1ed675abd44f210a434591df87",
+    "benchmarks/competitors/dear-imgui/editor.hpp": "e66d4952425c79101089e6602b0208934f9fda13dbc22b936a31b604fb8579c9",
+    "benchmarks/competitors/dear-imgui/main.cpp": "a86250f574347db6ab6bcc8f9bcb2c328a66b9ac62965ccbc7161a27c21fcb35",
+    "benchmarks/competitors/dear-imgui/metric_card.hpp": "47479425b323d4bac3504b8740a3b03090665952bffef4d8f5fb90cf22958d87",
+    "benchmarks/competitors/qt-quick/CMakeLists.txt": "0fe18d54c6a614beca6d08dcb6618963f93495e20e2941c045dc9339aceefce6",
+    "benchmarks/competitors/qt-quick/Dashboard.qml": "4cec46d966755360fb5ae4a478c121eb997622dbedf1128e8902b0bec3945fba",
+    "benchmarks/competitors/qt-quick/dashboard_state.hpp": "a794be17ca2260b5a97c287ef7c4daf9923ec48c0add691e7c3ca5ea24e3376f",
+    "benchmarks/competitors/qt-quick/Editor.qml": "fa7892962cf1b0ed8060a3ec9a6340c332ba30ed2bed7ed23d0c2f156814771a",
+    "benchmarks/competitors/qt-quick/editor_state.hpp": "ab741d811dd00528d717322a2f99ad7771679c4e734aba7b82d37fe8d47d4ccc",
+    "benchmarks/competitors/qt-quick/main.cpp": "2c801c7f6dbac512357454f5083b32eb3bb825e75f63714fb4aa29be371f9f84",
+    "benchmarks/competitors/qt-quick/Main.qml": "31daf81a2c5468bf5c6e7dec70902bfe26e62ef98822aa6217e533b12fef5527",
+    "benchmarks/competitors/qt-quick/MetricCard.qml": "7e155bf3dc3bb04193f966fb405fccfaee4ae3369ea0d223e4166aeaea9dcf94",
+    "benchmarks/competitors/qt-quick/settings_state.hpp": "6b7deabfeedc1ba5214c15f5509f399b00a6e9f663850b515b91c5ad0f68e2ca",
+    "benchmarks/competitors/rmlui/CMakeLists.txt": "bf9988f732ef366931e16c484b58199b3ddfb5081a1e72dd945ed4de5627c0fd",
+    "benchmarks/competitors/rmlui/dashboard.hpp": "0e469cde57db6632592521c00186164d08034217fca1857f568aa5f70aea58ee",
+    "benchmarks/competitors/rmlui/editor.hpp": "e0c0a84f8f982c78a903019203ae0bd5fd5571443679663c388a90f099ab6b52",
+    "benchmarks/competitors/rmlui/main.cpp": "749e56c777091653167565c3d33924401f24ab8bb648b105943d7809d58513ba",
+    "benchmarks/competitors/rmlui/metric_card.hpp": "ad8be22c2a1dc76c62e5ca3c03484ab69ed6b3971b68c099f7c06514bfb9ffb3",
+    "benchmarks/competitors/rmlui/settings.rml": "5fdf48215d6dbc80ff9903ec106519c2ec3b7c97ae6e730a892bc8728923d833",
+    "benchmarks/competitors/slint/app.slint": "23277c2c4f58a0a1ce118ed6bbff653628a8fa3f21d3cd4008baafaf8e83f54b",
+    "benchmarks/competitors/slint/CMakeLists.txt": "98bd0c9939fb8dc9b6ec3ac460f6e7e1988502dc95d0de48652bb2e83cd8d7ea",
+    "benchmarks/competitors/slint/editor.slint": "3cdf04f90a2dd1edb322da30b6680469de00f20196f96c1aff0e1d8e5752d347",
+    "benchmarks/competitors/slint/main.cpp": "b140b38468e8a05c06c6b7f3c594f7c4a618e644d3843d29c3f6e91d30ae4c14",
+    "benchmarks/competitors/slint/metric-card.slint": "6c02d38c205a96728a0314b8c910cb56f6b37c8e5565821992573e78818aa64d",
+    "cmake/GraphicsUIResearchConfig.cmake.in": "be363a4fb21a87221dfcabc05750c538a4acfd751895e33c0e79e3f20744be0e",
+    "cmake/SettingsExperiment.cmake": "4b43a9b5ddc06c3e652a4a98b9661971b274cd1fba187cba11418f5500e9f919",
+    "cmake/VerifyDependency.cmake": "6d8658405b67aadd9c03002bcd174b9b22d9f459701281612debe5c4f2fc932a",
+    "CMakeLists.txt": "86c5276653ef16073ec1284c7d4adaf9d626955c06fbbde2f7d354d94daf36b4",
+    "CMakePresets.json": "a09925686532ccc5a937cc02a3cc0834de5d19754ea31ae5366577c4d1157b82",
+    "dependencies.lock.json": "040247fcd3d21015d4ded77333c338f09e93ac5bfa85687e3c13775bdd1e4ec1",
+    "fixtures/dashboard.json": "9078b66d17eec6c8e5dbc5fc006899a4eb8c83b5a6d8a26f417b9a3d08fc37b2",
+    "fixtures/debug-binding.json": "fdd37c2ef55f1b7e64e590cb7bba3b46b0aa88b08fc5eb10b8bb80919d70eb07",
+    "fixtures/editor.json": "e8609bfd1f8446c4360cc52e4c62d11f355cf2bf9405c17088e263736959dbe8",
+    "fixtures/m1-dashboard.json": "944334b5c93b4bd70394f0d2526f9c54a614bd146f7b35dd44a2aa7ddacb9104",
+    "fixtures/runtime-list.json": "e0083f096ea97f12e6ae42ec22fbf16eb8cdac7274e3f9e4b4d11bc9fbccb069",
+    "fixtures/runtime-startup.json": "0d69a3d4a73ff28792e91af735b2ea20e7cd30d759b27a271d128dc50a45adfa",
+    "fixtures/settings-presentation.json": "026bac2c80ccaa01cf05e413a036b4f5641b1d00445724c0787e1940a4ab5732",
+    "fixtures/settings.json": "7bdb0aba21b78a153ff28776488a7cb535e5307b068a5512d979a8e938ead778",
+    "fixtures/tokens.json": "e78b0fef6e2d842c633cbd9d6a7900f4bb085b2853b49e97200851d8aff44b36",
+    "include/graphics-ui/research/fixtures.hpp": "b7de1a39bc149071622ac700576d0651c147942f5044074bd83e0e22cc47c8b1",
+    "prototypes/renderer-adapter/CMakeLists.txt": "86f81d4d2f859fefc9e551d198eb5fdffabbbac6d23a535f905ce7b3c2663e2d",
+    "prototypes/renderer-adapter/main.cpp": "fb86a2c558de0c44cf40090894377b54a1a116ef0292107f853b2204d5ace22e",
+    "tests/consumer/CMakeLists.txt": "d18f93f3cc61f81f552c6051ccde62e3a40c40a86deb91ccf702b46eaf340520",
+    "tests/consumer/main.cpp": "a0f5665d592afd7a2f356ff1c51637a80f8bb92f6af1e85abd3169d41c89a064",
+    "tests/fixture_tests.cpp": "be7669c37e579ed2fcac71fa4b5ab13bb103d229def6fa79fe8161d3cb4dda30",
+    "tests/reject_modified_sdk.py": "ac69c7d3f30e578053d93802f216a278c48641e49da5289b06414211eb2e6d98",
+    "tests/settings_contract_tests.cpp": "32348f36ecb49f3ba1601a42553d24dfac82759f2c8a370f0e67df355e33e572",
+    "tests/test_change_trials.py": "5c3515bad5c2bdac02a14d9e2c366a6cd22faab710955bc47a88e16265cf2b2c",
+    "tests/test_debug_binding.py": "36fc062358d7a008c763dee4e1d913c2f347de663938ea8f4612f8b894976efd",
+    "tests/test_research_tools.py": "7b0dd6a8df74dbde475ea349257d5e507a3292383799c3c434b82470349d6b17",
+    "tests/test_runtime_list.py": "57f3f63d9a375115342a84fdfa0e5f97f8502ed1e758d857fd05fb0095f70fcc",
+    "tests/test_runtime_startup.py": "1bcc3974954f392b8748f5742e3be6e7df932e4808fd90fc78f67abbb99ac46f",
+    "tools/change_trial.py": "affa26fc651da7737e7a8a4b68c4e90854f85754f8fb1cd3f2a693eea1bad9cf",
+    "tools/collect_environment.py": "1c0ee01ca8753b20c1c8fec26969d940ca7c811b9382efee401490e1180dc0d4",
+    "tools/dashboard_assets.py": "56b19fe08dfb8db4f6094918e22b3f1e1409a72614013bed425e72baa1cf22ae",
+    "tools/debug_binding_trial.py": "6d339930a2153449aa76f767037d0c5048fe6a543b8800c5b8834de9ee89444f",
+    "tools/editor_assets.py": "3448aef424d86c323bc7f42e4ed76ce656cc3ca7908e595ac38893abee70465e",
+    "tools/fixture_codegen.py": "eb582e2b8ae1023192c91f2af1f553ed5046cad70330af01592cc34452f17159",
+    "tools/m1_assets.py": "72493b710bab9c67211f008ad31e1570bdbea4851d7101c51a71735c4638aedb",
+    "tools/prepare_sdk.py": "621f5ed553732ae84c75b37d4c16a67d794f92a5b9a0ea26122b83bca0b47638",
+    "tools/run_experiment.py": "32172a0f5d363309c8cd43c34b19085f650e8144bd4ddd1cc3962d20da8c7f83",
+    "tools/runtime_list.py": "ff315e7c80419652fe6d23cce8efb0d9f120ab4d3850dc30438e6225c7857ec2",
+    "tools/runtime_startup.py": "dd9024303caed5d4f294eb613da460a3fd7b3066dca67c9c2529fa8a0b4add42",
+    "tools/sdk_snapshot.py": "14b0efe5ecb2364026f7600aa674358938d9210b41584caa9aa4518185c0a926",
+    "tools/settings_assets.py": "ae7b00f68b4e4961a44820d1ce070a40e9d1b4370cad3659dd6fe98818e8d049",
+    "tools/verify_dashboard.py": "1704acaca868a121199d88cb7ad91a80bc08433ae5d7c8593e051644da39a56d",
+    "tools/verify_editor.py": "903bf4c5ae458e3242a9630b9dbce364d8f995e7a48750aeadf360379c064972",
+    "tools/verify_m1.py": "b31fff667fd5fd7b7e99b462e63bf1a5ef30f01b19ab566893a7b23261631bd1",
+    "tools/verify_m1_matrix.py": "7999e94f256a628fee729f821378a813b49245d949687c3b484ebbbdb8bef8d5",
+    "tools/verify_sdk_snapshot.py": "e7853dab5e37c7d508377d630f82135dad918fa1e13a63568e3a97ced15bbac2",
+    "tools/verify_settings.py": "6fb9dcd952b8b40a8d74a182fd85852e7e39191ef5198ad9b0d59d9d42b672bb"
+  }
+}
