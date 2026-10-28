@@ -3,6 +3,7 @@ from pathlib import Path
 import struct
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
@@ -17,6 +18,34 @@ def snapshot():
 
 
 class IdleTests(unittest.TestCase):
+    def test_transition_waits_for_stability_and_bounds_setup_requests(self):
+        from runtime_idle_win32 import Win32
+        class Fake:
+            attempts=0
+            polls=0
+            def require_owned(self,*args):pass
+            def pump(self):pass
+            def show(self,*args):pass
+            def allow(self,*args):pass
+            def activate(self,*args):self.attempts+=1
+            def state(self,*args):
+                self.polls+=1
+                return dict(owned=True,thread=2,visible=True,minimized=False,
+                    foreground="anchor" if self.polls in (1,7) or self.always_wrong else "target")
+        for always_wrong in (False,True):
+            value=Fake();value.always_wrong=always_wrong;clock=[0.0]
+            with patch("runtime_idle_win32.time.perf_counter",side_effect=lambda:clock[0]),patch("runtime_idle_win32.time.sleep",side_effect=lambda seconds:clock.__setitem__(0,clock[0]+seconds)):
+                history=Win32.transition(value,10,1,20,"foreground",idle.matches)
+            self.assertLessEqual(value.attempts,3)
+            self.assertGreaterEqual(history[-1]["elapsed_s"],1)
+            if always_wrong:
+                self.assertFalse(idle.matches("foreground",history[-1]))
+                self.assertEqual(value.attempts,3)
+            else:
+                last_bad=max(x["elapsed_s"] for x in history if not idle.matches("foreground",x))
+                self.assertGreater(history[-1]["elapsed_s"]-last_bad,1)
+                self.assertEqual(value.attempts,2)
+
     def test_anchor_mouse_up_uses_native_msg_field_and_own_window(self):
         from runtime_idle_win32 import Win32
         class Fake:

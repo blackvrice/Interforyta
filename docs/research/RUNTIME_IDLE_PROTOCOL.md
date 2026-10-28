@@ -27,6 +27,13 @@ pilot-01은 counter/CPU 수집 후에도 Windows foreground 전환이 거부되�
 후속 anchor는 실제 활성화가 가능한 경우에만 기존 controller 권한을 사용하고, 거부되면 입력을 다시 기다린다.
 foreground lock/security 설정이나 다른 앱의 input queue를 변경하지 않는다. gate와 focus 조작은 timing 밖이다.
 모든 조건을 유지하려면 다른 앱으로 포커스를 옮기는 사용자 입력이 없는 desktop 구간이 필요하다.
+pilot-05에서는 초기 target 관찰 후 anchor로 돌아오는 상태 이탈을 세 host에서 기록했다.
+본 실행 전 transition 준비를 보강한다: 5초 안에서 소유 창의 정상 활성화 요청을 최대 세 번 수행하고,
+100ms 본 관찰을 시작하기 전에 준비 poll에서 1초 연속 상태 일치를 요구한다(준비 poll 50ms).
+이후 기존 settle과 30초 window를 유지한다. 측정 window 안에서는 활성화를 재요청하지 않는다.
+실패 pilot은 유지하고 새로운 pilot 전체를 통과한 뒤 본 실행을 시작한다.
+Windows의 cross-thread 활성화는 비동기일 수 있다([공식 설명](https://devblogs.microsoft.com/oldnewthing/20161118-00/?p=94745)).
+이번 이탈의 직접 원인을 비동기 처리라고 확정한 것은 아니다.
 
 CPU는 GetProcessTimes의 kernel+user 누적 100ns 값의 차이로 구한다.
 CPU%는 한 logical CPU=100%인 값과 active logical processors로 나눈 system-capacity 값을 따로 기록한다.

@@ -117,21 +117,36 @@ class Win32:
     def transition(self, hwnd, pid, anchor, state, matches):
         self.require_owned(hwnd, pid)
         self.require_owned(anchor, os.getpid())
-        self.show(hwnd, 6 if state == "minimized" else 9)
-        if state == "foreground":
-            self.allow(pid)
-            self.activate(hwnd)
-        else:
-            self.show(anchor, 5)
-            self.activate(anchor)
         history = []
-        deadline = time.perf_counter() + 3
+        started = time.perf_counter()
+        deadline = started + 5
+        stable_since = None
+        attempts = 0
+        next_request = started
         while time.perf_counter() < deadline:
             self.pump()
             actual = self.state(hwnd, pid, anchor)
+            now = time.perf_counter()
+            actual.update(elapsed_s=now-started, activation_requested=False)
+            if not matches(state, actual) and attempts < 3 and now >= next_request:
+                self.show(hwnd, 6 if state == "minimized" else 9)
+                if state == "foreground":
+                    self.allow(pid)
+                    self.activate(hwnd)
+                else:
+                    self.show(anchor, 5)
+                    self.activate(anchor)
+                attempts += 1
+                next_request = now + 0.25
+                actual["activation_requested"] = True
             history.append(actual)
             if matches(state, actual):
-                return history
+                if stable_since is None:
+                    stable_since = now
+                if now-stable_since >= 1:
+                    return history
+            else:
+                stable_since = None
             time.sleep(0.05)
         return history
 
