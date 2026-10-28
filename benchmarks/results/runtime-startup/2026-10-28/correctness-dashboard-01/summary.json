@@ -1,0 +1,896 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "fixture_sha256": "9078b66d17eec6c8e5dbc5fc006899a4eb8c83b5a6d8a26f417b9a3d08fc37b2",
+  "results": [
+    {
+      "framework": "qt-quick",
+      "status": "passed",
+      "receipt": "qt-run.json",
+      "checks": 19,
+      "virtualization": "native Qt ListView; actual delegate objects including cache",
+      "checks_sha256": "1f147ebfc0566ef927689687f7a9669a94a94795f7c5179f2b6eb70be8bd4adc",
+      "row_samples": [
+        {
+          "width": 1440,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 13,
+          "first": 0,
+          "last": 12,
+          "selected": -1
+        },
+        {
+          "width": 1440,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 10,
+          "first": 99990,
+          "last": 99999,
+          "selected": -1
+        },
+        {
+          "width": 1440,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 11,
+          "first": 0,
+          "last": 10,
+          "selected": 99999
+        },
+        {
+          "width": 800,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 10,
+          "first": 99990,
+          "last": 99999,
+          "selected": 99999
+        }
+      ],
+      "images": [
+        {
+          "image": "qt-wide-dark.png",
+          "size": [
+            1440,
+            900
+          ],
+          "sha256": "db938fc585756ad40a12d69a8d0fa8cc7e807746f0ed7d554acba692ef2815bf",
+          "raw_sha256": "db938fc585756ad40a12d69a8d0fa8cc7e807746f0ed7d554acba692ef2815bf",
+          "probes": {
+            "background": {
+              "xy": [
+                1430,
+                890
+              ],
+              "rgb": "#151922"
+            },
+            "surface": {
+              "xy": [
+                1400,
+                120
+              ],
+              "rgb": "#222938"
+            },
+            "accent": {
+              "xy": [
+                265,
+                251
+              ],
+              "rgb": "#74b8ff"
+            }
+          }
+        },
+        {
+          "image": "qt-end-dark.png",
+          "size": [
+            1440,
+            900
+          ],
+          "sha256": "8d389fb5103b0f9e95a4bdc5c383803c2cd868a86911cba6863ddb2e51eb1899",
+          "raw_sha256": "8d389fb5103b0f9e95a4bdc5c383803c2cd868a86911cba6863ddb2e51eb1899",
+          "probes": {
+            "background": {
+              "xy": [
+                1430,
+                890
+              ],
+              "rgb": "#151922"
+            },
+            "surface": {
+              "xy": [
+                1400,
+                120
+              ],
+              "rgb": "#222938"
+            },
+            "accent": {
+              "xy": [
+                265,
+                251
+              ],
+              "rgb": "#74b8ff"
+            }
+          }
+        },
+        {
+          "image": "qt-narrow-dark.png",
+          "size": [
+            800,
+            900
+          ],
+          "sha256": "142e638b2ec91ef43dabc02ef017e50def4a0697ffb31da4d65e2f57a61433f5",
+          "raw_sha256": "142e638b2ec91ef43dabc02ef017e50def4a0697ffb31da4d65e2f57a61433f5",
+          "probes": {
+            "background": {
+              "xy": [
+                790,
+                890
+              ],
+              "rgb": "#151922"
+            },
+            "surface": {
+              "xy": [
+                760,
+                120
+              ],
+              "rgb": "#222938"
+            },
+            "accent": {
+              "xy": [
+                29,
+                363
+              ],
+              "rgb": "#74b8ff"
+            }
+          }
+        },
+        {
+          "image": "qt-narrow-light.png",
+          "size": [
+            800,
+            900
+          ],
+          "sha256": "d002f82e5bc2190f90767a7f1dc0cc7acc0e7f19a50252108d444e8dbe432836",
+          "raw_sha256": "d002f82e5bc2190f90767a7f1dc0cc7acc0e7f19a50252108d444e8dbe432836",
+          "probes": {
+            "background": {
+              "xy": [
+                790,
+                890
+              ],
+              "rgb": "#f3f6fb"
+            },
+            "surface": {
+              "xy": [
+                760,
+                120
+              ],
+              "rgb": "#ffffff"
+            },
+            "accent": {
+              "xy": [
+                29,
+                363
+              ],
+              "rgb": "#256bc4"
+            }
+          }
+        },
+        {
+          "image": "qt-error-light.png",
+          "size": [
+            800,
+            900
+          ],
+          "sha256": "c63ddb2bdf8a2385b2e8f59aaa6aac1a744a77bfe674333cab9895e7b4290ed9",
+          "raw_sha256": "c63ddb2bdf8a2385b2e8f59aaa6aac1a744a77bfe674333cab9895e7b4290ed9",
+          "probes": {
+            "background": {
+              "xy": [
+                790,
+                890
+              ],
+              "rgb": "#f3f6fb"
+            }
+          }
+        },
+        {
+          "image": "qt-wide-light.png",
+          "size": [
+            1440,
+            900
+          ],
+          "sha256": "a26fc3ae4b3a599e4e0a8ca434422be7a64c66e4e2b19c1007e9acc7eab2d95d",
+          "raw_sha256": "a26fc3ae4b3a599e4e0a8ca434422be7a64c66e4e2b19c1007e9acc7eab2d95d",
+          "probes": {
+            "background": {
+              "xy": [
+                1430,
+                890
+              ],
+              "rgb": "#f3f6fb"
+            },
+            "surface": {
+              "xy": [
+                1400,
+                120
+              ],
+              "rgb": "#ffffff"
+            },
+            "accent": {
+              "xy": [
+                265,
+                251
+              ],
+              "rgb": "#256bc4"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "framework": "slint",
+      "status": "passed",
+      "receipt": "slint-run.json",
+      "checks": 19,
+      "virtualization": "custom bounded window model + Slint Flickable; delegate input count",
+      "checks_sha256": "6de1467862fd9d2c14555e0536f91f6e4a4c089ea93c7c477ec5ac688792bbfe",
+      "row_samples": [
+        {
+          "width": 1440,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 12,
+          "first": 0,
+          "last": 11,
+          "selected": -1
+        },
+        {
+          "width": 1440,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 12,
+          "first": 99988,
+          "last": 99999,
+          "selected": -1
+        },
+        {
+          "width": 1440,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 12,
+          "first": 0,
+          "last": 11,
+          "selected": 99999
+        },
+        {
+          "width": 800,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 12,
+          "first": 99988,
+          "last": 99999,
+          "selected": 99999
+        }
+      ],
+      "images": [
+        {
+          "image": "slint-wide-dark.png",
+          "size": [
+            1440,
+            900
+          ],
+          "sha256": "ba7dd8219efd787824d56c6f9c6d51973fa3d8d7f91485ba2108845b8ab84e84",
+          "raw_sha256": "676ea789d52a07f681f6d65d4d23ec050657071287480b1138c81cc42d7c0a69",
+          "probes": {
+            "background": {
+              "xy": [
+                1430,
+                890
+              ],
+              "rgb": "#151922"
+            },
+            "surface": {
+              "xy": [
+                1400,
+                120
+              ],
+              "rgb": "#222938"
+            },
+            "accent": {
+              "xy": [
+                265,
+                251
+              ],
+              "rgb": "#74b8ff"
+            }
+          }
+        },
+        {
+          "image": "slint-end-dark.png",
+          "size": [
+            1440,
+            900
+          ],
+          "sha256": "4ef8e98c21752604d9777789d52d75ec8ae0c3e7ffb2af420ad148bb1e8d3b11",
+          "raw_sha256": "b26240a9819bc8f1ff3b3ab794b40e666ce571e79f89c2d3eed7a17870674d15",
+          "probes": {
+            "background": {
+              "xy": [
+                1430,
+                890
+              ],
+              "rgb": "#151922"
+            },
+            "surface": {
+              "xy": [
+                1400,
+                120
+              ],
+              "rgb": "#222938"
+            },
+            "accent": {
+              "xy": [
+                265,
+                251
+              ],
+              "rgb": "#74b8ff"
+            }
+          }
+        },
+        {
+          "image": "slint-narrow-dark.png",
+          "size": [
+            800,
+            900
+          ],
+          "sha256": "c01f193e0543e93455489e14d3d1e5a33f56aa87f22a951f4b7b5c85560d829f",
+          "raw_sha256": "14cae26334f76f1a73cfec123d6faea7de29212e460394caac160d902cb88761",
+          "probes": {
+            "background": {
+              "xy": [
+                790,
+                890
+              ],
+              "rgb": "#151922"
+            },
+            "surface": {
+              "xy": [
+                760,
+                120
+              ],
+              "rgb": "#222938"
+            },
+            "accent": {
+              "xy": [
+                29,
+                363
+              ],
+              "rgb": "#74b8ff"
+            }
+          }
+        },
+        {
+          "image": "slint-narrow-light.png",
+          "size": [
+            800,
+            900
+          ],
+          "sha256": "ea6c46d448187f6d3db05e08acb8f3f41afa9b7eb976b73b7568a434bb244e39",
+          "raw_sha256": "dab2c701ace9f3ebcaef0256d53871374c4238674ebc016a4ee6fc177087104d",
+          "probes": {
+            "background": {
+              "xy": [
+                790,
+                890
+              ],
+              "rgb": "#f3f6fb"
+            },
+            "surface": {
+              "xy": [
+                760,
+                120
+              ],
+              "rgb": "#ffffff"
+            },
+            "accent": {
+              "xy": [
+                29,
+                363
+              ],
+              "rgb": "#256bc4"
+            }
+          }
+        },
+        {
+          "image": "slint-error-light.png",
+          "size": [
+            800,
+            900
+          ],
+          "sha256": "78b12d3d30a936413310181e600dd5625a3ffc2b30e81e588bb249a2010d1599",
+          "raw_sha256": "6c2060180cf39ced7f0d64b38a30c003b24e53194627512134ede12f3fb82723",
+          "probes": {
+            "background": {
+              "xy": [
+                790,
+                890
+              ],
+              "rgb": "#f3f6fb"
+            }
+          }
+        },
+        {
+          "image": "slint-wide-light.png",
+          "size": [
+            1440,
+            900
+          ],
+          "sha256": "75b079cd4badfc6d8eabc603f13c40488cafbfa2e7cf82e726bc9cf89a25d323",
+          "raw_sha256": "df39e414fb9f5f3a420a49081c955252cbf08079513dfb5e4bb484ac668068b0",
+          "probes": {
+            "background": {
+              "xy": [
+                1430,
+                890
+              ],
+              "rgb": "#f3f6fb"
+            },
+            "surface": {
+              "xy": [
+                1400,
+                120
+              ],
+              "rgb": "#ffffff"
+            },
+            "accent": {
+              "xy": [
+                265,
+                251
+              ],
+              "rgb": "#256bc4"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "framework": "dear-imgui",
+      "status": "passed",
+      "receipt": "imgui-run.json",
+      "checks": 19,
+      "virtualization": "native ImGuiListClipper; actual submitted selectable rows",
+      "checks_sha256": "82a04958d9a3e9153bdc009142049636098428a2d467c3c1856728980c6ed425",
+      "row_samples": [
+        {
+          "width": 1440,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 10,
+          "first": 0,
+          "last": 9,
+          "selected": -1
+        },
+        {
+          "width": 1440,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 10,
+          "first": 99990,
+          "last": 99999,
+          "selected": -1
+        },
+        {
+          "width": 1440,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 10,
+          "first": 0,
+          "last": 9,
+          "selected": 99999
+        },
+        {
+          "width": 800,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 10,
+          "first": 99990,
+          "last": 99999,
+          "selected": 99999
+        }
+      ],
+      "images": [
+        {
+          "image": "imgui-wide-dark.png",
+          "size": [
+            1440,
+            900
+          ],
+          "sha256": "93cdd2aadac86a43ae4ff0b9d9755375444313e87f46bba59bdc555a5914f988",
+          "raw_sha256": "78658b96643ac38af06b567535f05510b5315d5dc0fdc89a81edfc74df75d8d0",
+          "probes": {
+            "background": {
+              "xy": [
+                1430,
+                890
+              ],
+              "rgb": "#151922"
+            },
+            "surface": {
+              "xy": [
+                1400,
+                120
+              ],
+              "rgb": "#222938"
+            },
+            "accent": {
+              "xy": [
+                265,
+                251
+              ],
+              "rgb": "#74b8ff"
+            }
+          }
+        },
+        {
+          "image": "imgui-end-dark.png",
+          "size": [
+            1440,
+            900
+          ],
+          "sha256": "66967553457490af0029743feab3a2ecf43c2f1b23a951b3580312a05eecb24d",
+          "raw_sha256": "66ff7fd90fe32557255b4ab025f47c56f644fb656a3f25f9b36d495677552637",
+          "probes": {
+            "background": {
+              "xy": [
+                1430,
+                890
+              ],
+              "rgb": "#151922"
+            },
+            "surface": {
+              "xy": [
+                1400,
+                120
+              ],
+              "rgb": "#222938"
+            },
+            "accent": {
+              "xy": [
+                265,
+                251
+              ],
+              "rgb": "#74b8ff"
+            }
+          }
+        },
+        {
+          "image": "imgui-narrow-dark.png",
+          "size": [
+            800,
+            900
+          ],
+          "sha256": "a31849bfbfccb60665255f4c680c26be8788e3d0aa63a51bb3aefe8507f0c926",
+          "raw_sha256": "6b3497b2fde7b7e9eb32cdebab8caebdf246bc7612df7f334574d35d26ba48ec",
+          "probes": {
+            "background": {
+              "xy": [
+                790,
+                890
+              ],
+              "rgb": "#151922"
+            },
+            "surface": {
+              "xy": [
+                760,
+                120
+              ],
+              "rgb": "#222938"
+            },
+            "accent": {
+              "xy": [
+                29,
+                363
+              ],
+              "rgb": "#74b8ff"
+            }
+          }
+        },
+        {
+          "image": "imgui-narrow-light.png",
+          "size": [
+            800,
+            900
+          ],
+          "sha256": "f3b9522eb6280ff58bcb285d357cabe104a7d89a2d815d22c0d1e3f91c05bfc6",
+          "raw_sha256": "c0165a79d25f59b3d7ca421c2efa0d1e3447b69cbf4440a03383860c3a7853f4",
+          "probes": {
+            "background": {
+              "xy": [
+                790,
+                890
+              ],
+              "rgb": "#f3f6fb"
+            },
+            "surface": {
+              "xy": [
+                760,
+                120
+              ],
+              "rgb": "#ffffff"
+            },
+            "accent": {
+              "xy": [
+                29,
+                363
+              ],
+              "rgb": "#256bc4"
+            }
+          }
+        },
+        {
+          "image": "imgui-error-light.png",
+          "size": [
+            800,
+            900
+          ],
+          "sha256": "2687c48ed5e90cde2fd8cb7978618e1de220c4adabe7ec436523e3f2d5d4555f",
+          "raw_sha256": "fca9cbf411795ad7a49cc256bf58b3cd72ef51b9686250332ec7621f14af485b",
+          "probes": {
+            "background": {
+              "xy": [
+                790,
+                890
+              ],
+              "rgb": "#f3f6fb"
+            }
+          }
+        },
+        {
+          "image": "imgui-wide-light.png",
+          "size": [
+            1440,
+            900
+          ],
+          "sha256": "1ef66358ffcfc360cf20e9eb08a5e8b7d797e7415896fb610b90e29fa9aab65a",
+          "raw_sha256": "5c26675aa37d8b9dfb11d7c9504bac65b046673def5a2bfbcf1036f47fc4f5c6",
+          "probes": {
+            "background": {
+              "xy": [
+                1430,
+                890
+              ],
+              "rgb": "#f3f6fb"
+            },
+            "surface": {
+              "xy": [
+                1400,
+                120
+              ],
+              "rgb": "#ffffff"
+            },
+            "accent": {
+              "xy": [
+                265,
+                251
+              ],
+              "rgb": "#256bc4"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "framework": "rmlui",
+      "status": "passed",
+      "receipt": "rmlui-run.json",
+      "checks": 19,
+      "virtualization": "custom bounded DOM window with native overflow scrolling; actual row elements",
+      "checks_sha256": "d1490c2bee1ba583785c8e04fc259cd67af63f3a123817086aa6c002a9fa0d0e",
+      "row_samples": [
+        {
+          "width": 1440,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 12,
+          "first": 0,
+          "last": 11,
+          "selected": -1
+        },
+        {
+          "width": 1440,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 12,
+          "first": 99988,
+          "last": 99999,
+          "selected": -1
+        },
+        {
+          "width": 1440,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 12,
+          "first": 0,
+          "last": 11,
+          "selected": 99999
+        },
+        {
+          "width": 800,
+          "model_count": 100000,
+          "submitted_or_realized_rows": 12,
+          "first": 99988,
+          "last": 99999,
+          "selected": 99999
+        }
+      ],
+      "images": [
+        {
+          "image": "rmlui-wide-dark.png",
+          "size": [
+            1440,
+            900
+          ],
+          "sha256": "1a981b32f8f266fd32fb0da46bdacea37725a4acd0a11782883fb120c44c3d16",
+          "raw_sha256": "b2685d5e961a004bfc21fd07b3450c9b478faf1bd93e05182dc414bb1c6bb1d0",
+          "probes": {
+            "background": {
+              "xy": [
+                1430,
+                890
+              ],
+              "rgb": "#151922"
+            },
+            "surface": {
+              "xy": [
+                1400,
+                120
+              ],
+              "rgb": "#222938"
+            },
+            "accent": {
+              "xy": [
+                265,
+                251
+              ],
+              "rgb": "#74b8ff"
+            }
+          }
+        },
+        {
+          "image": "rmlui-end-dark.png",
+          "size": [
+            1440,
+            900
+          ],
+          "sha256": "9df745b3eab0f5b8b031c15e41990f90e26f1219b2c091b12f5eedcb696284d8",
+          "raw_sha256": "f7b1aeacdcf2c4250f8724248a6cbe6073d7c6e4ec84f7cbc0c78c295efb9bd1",
+          "probes": {
+            "background": {
+              "xy": [
+                1430,
+                890
+              ],
+              "rgb": "#151922"
+            },
+            "surface": {
+              "xy": [
+                1400,
+                120
+              ],
+              "rgb": "#222938"
+            },
+            "accent": {
+              "xy": [
+                265,
+                251
+              ],
+              "rgb": "#74b8ff"
+            }
+          }
+        },
+        {
+          "image": "rmlui-narrow-dark.png",
+          "size": [
+            800,
+            900
+          ],
+          "sha256": "cca712d8c38df28e4c66b3c94651f201e9774d1b024726039bc44c23da2e9bcd",
+          "raw_sha256": "2dee2f606ac570148d268e2eb8d34c63ef95bed94b23894bb51714b21e56af93",
+          "probes": {
+            "background": {
+              "xy": [
+                790,
+                890
+              ],
+              "rgb": "#151922"
+            },
+            "surface": {
+              "xy": [
+                760,
+                120
+              ],
+              "rgb": "#222938"
+            },
+            "accent": {
+              "xy": [
+                29,
+                363
+              ],
+              "rgb": "#74b8ff"
+            }
+          }
+        },
+        {
+          "image": "rmlui-narrow-light.png",
+          "size": [
+            800,
+            900
+          ],
+          "sha256": "81b5154503d8ee140538372934d651da431af7cbb988a9b5e6389464da271947",
+          "raw_sha256": "38f55f698b65596da096a4b8bef35bee53ee05c228277e55c107a5e8bc753554",
+          "probes": {
+            "background": {
+              "xy": [
+                790,
+                890
+              ],
+              "rgb": "#f3f6fb"
+            },
+            "surface": {
+              "xy": [
+                760,
+                120
+              ],
+              "rgb": "#ffffff"
+            },
+            "accent": {
+              "xy": [
+                29,
+                363
+              ],
+              "rgb": "#256bc4"
+            }
+          }
+        },
+        {
+          "image": "rmlui-error-light.png",
+          "size": [
+            800,
+            900
+          ],
+          "sha256": "166826428d93e57700002b6a872b7ab2c4ee5b6de599c16cca7332ecba801321",
+          "raw_sha256": "d62ac70d4215cac2271d581f3d013b734db5fed1d5744c1bbba421eda0ecf130",
+          "probes": {
+            "background": {
+              "xy": [
+                790,
+                890
+              ],
+              "rgb": "#f3f6fb"
+            }
+          }
+        },
+        {
+          "image": "rmlui-wide-light.png",
+          "size": [
+            1440,
+            900
+          ],
+          "sha256": "62d8da7b777912caac28d028a8dc33e60d757ac45a6cdbb1a9bd42929fbffcde",
+          "raw_sha256": "087c7a7d593822224bd2ed75c9a09c9bac5313eebe0c2ac2c8f44a555a55bd43",
+          "probes": {
+            "background": {
+              "xy": [
+                1430,
+                890
+              ],
+              "rgb": "#f3f6fb"
+            },
+            "surface": {
+              "xy": [
+                1400,
+                120
+              ],
+              "rgb": "#ffffff"
+            },
+            "accent": {
+              "xy": [
+                265,
+                251
+              ],
+              "rgb": "#256bc4"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "scope": "Dashboard correctness; native Qt/ImGui and custom bounded Slint/RmlUi variants; no performance ranking, OS input or accessibility claim"
+}

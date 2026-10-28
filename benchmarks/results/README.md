@@ -1,3 +1,8 @@
+**2026-10-28 R1 시작 과정 측정:** [보고서](../../docs/research/RUNTIME_STARTUP_REPORT.md),
+[규약](../../docs/research/RUNTIME_STARTUP_PROTOCOL.md), [본 실행 40개](runtime-startup/2026-10-28/matrix-01/summary.json).
+새 process→버튼 갱신 상태 관찰 marker를 네 대상 10회씩 수집했다. pilot 4개는 통계에서 제외했다.
+TTFI/실제 표시/GPU/CPU frame 시간과 다르다. 전체 CTest 10개(Python 64개), UI 304개가 통과했다.
+
 **2026-10-28 D1 후속 결과:** [보고서](../../docs/research/DEBUG_BINDING_REPORT.md), [사전 등록](../../docs/research/DEBUG_BINDING_PROTOCOL.md),
 [종합 결과](debug-binding/2026-10-28/summary.json). 네 대상의 C++ 42/card 24 실패를 정확히 검출하고 원본을 복구했다.
 최종 CTest 9개(Python 54개), UI 304개가 통과했다. 알려진 주입의 자동 복구이며 TTD/생산성 순위는 없다.
