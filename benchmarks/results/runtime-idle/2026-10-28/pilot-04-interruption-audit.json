@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "audited_at": "2026-10-29T08:45:43.303596+00:00",
+  "correction_to": "pilot-04-interruption.json",
+  "correction": "The original note incorrectly said interruption was before focus acquisition. Retained files show Qt launched and all three observed windows failed. No qualified window was collected. The zero-byte controller receipt is incomplete and is preserved as interruption evidence, not a valid JSON receipt.",
+  "retained_framework": "qt-quick",
+  "retained_window_statuses": [
+    {
+      "state": "foreground",
+      "status": "failed"
+    },
+    {
+      "state": "background",
+      "status": "failed"
+    },
+    {
+      "state": "minimized",
+      "status": "failed"
+    }
+  ],
+  "controller_receipt_bytes": 0
+}

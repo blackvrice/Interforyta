@@ -18,6 +18,30 @@ def snapshot():
 
 
 class IdleTests(unittest.TestCase):
+    def test_early_exit_preserves_partial_observation_and_never_passes(self):
+        raw=struct.pack("<11Q",0x47554949444C4531,1,12,1,0,1,0,1,3,42,1)
+        for unreadable_end in (False,True):
+            clock=[0.0]
+            class Process:
+                pid=12
+                def poll(self):return 0 if clock[0]>=0.2 else None
+            class Win:
+                def transition(self,*args):return []
+                def pump(self):pass
+                def state(self,*args):return dict(owned=True,visible=True,minimized=False,foreground="target",thread=42)
+                def resources(self,*args):
+                    if unreadable_end and clock[0]>=0.2:raise OSError("Exited process memory unavailable")
+                    value=snapshot();return {k:v for k,v in value.items() if k not in ('perf_ns','counter')}
+            with patch("runtime_idle.time.perf_counter",side_effect=lambda:clock[0]),patch("runtime_idle.time.perf_counter_ns",side_effect=lambda:int(clock[0]*1e9)),patch("runtime_idle.time.sleep",side_effect=lambda seconds:clock.__setitem__(0,clock[0]+seconds)):
+                window=idle.observe(Win(),Process(),None,raw,1,2,'foreground',2,0,8)
+            self.assertEqual(window['status'],'failed')
+            self.assertFalse(window['observation_complete'])
+            self.assertEqual(window['process_exit_code_at_end'],0)
+            self.assertIn('start',window)
+            self.assertEqual(len(window['state_polls']),2)
+            if unreadable_end:self.assertIn('end_snapshot_error',window)
+            else:self.assertEqual(window['metrics']['elapsed_s'],0.2)
+
     def test_transition_waits_for_stability_and_bounds_setup_requests(self):
         from runtime_idle_win32 import Win32
         class Fake:

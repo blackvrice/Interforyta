@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-10-28T10:31:10.956957+00:00",
+  "status": "passed",
+  "scope": "Framework input APIs, binding, validation, focus and common logical presentation; native skins differ; OS/IME/accessibility untested",
+  "presentation_sha256": "026bac2c80ccaa01cf05e413a036b4f5641b1d00445724c0787e1940a4ab5732",
+  "results": [
+    {
+      "framework": "qt-quick",
+      "status": "passed",
+      "receipt": "qt-run.json",
+      "checks": 19,
+      "checks_sha256": "cd48bd4f0404586b5c8e6ba65fe013102b28c2ac753a9bf9cec39a8161622d2f",
+      "images": [
+        {
+          "theme": "dark",
+          "size": [
+            1000,
+            700
+          ],
+          "probes": {
+            "background": {
+              "xy": [
+                900,
+                650
+              ],
+              "observed": "#151922",
+              "expected": "#151922"
+            },
+            "surface": {
+              "xy": [
+                536,
+                200
+              ],
+              "observed": "#222938",
+              "expected": "#222938"
+            }
+          },
+          "png": "qt-dark.png",
+          "sha256": "ab219d1b8600ecccc0b591f9aa3ae6ffcbc6b536f9ee9d0b1dbd7aba8df6a29b",
+          "raw_sha256": "ab219d1b8600ecccc0b591f9aa3ae6ffcbc6b536f9ee9d0b1dbd7aba8df6a29b"
+        },
+        {
+          "theme": "light",
+          "size": [
+            1000,
+            700
+          ],
+          "probes": {
+            "background": {
+              "xy": [
+                900,
+                650
+              ],
+              "observed": "#f3f6fb",
+              "expected": "#f3f6fb"
+            },
+            "surface": {
+              "xy": [
+                536,
+                200
+              ],
+              "observed": "#ffffff",
+              "expected": "#ffffff"
+            }
+          },
+          "png": "qt-light.png",
+          "sha256": "4c31ee1c8dedbb330c312510c8884a4728af8ab5a862ba9bebeff3306c269d29",
+          "raw_sha256": "4c31ee1c8dedbb330c312510c8884a4728af8ab5a862ba9bebeff3306c269d29"
+        }
+      ]
+    },
+    {
+      "framework": "slint",
+      "status": "passed",
+      "receipt": "slint-run.json",
+      "checks": 19,
+      "checks_sha256": "8b99e17a886d899f11b89fef2fbafce043cc555fde27c8a94a55ea46ebbd2bc2",
+      "images": [
+        {
+          "theme": "dark",
+          "size": [
+            1000,
+            700
+          ],
+          "probes": {
+            "background": {
+              "xy": [
+                900,
+                650
+              ],
+              "observed": "#151922",
+              "expected": "#151922"
+            },
+            "surface": {
+              "xy": [
+                536,
+                200
+              ],
+              "observed": "#222938",
+              "expected": "#222938"
+            }
+          },
+          "png": "slint-dark.png",
+          "sha256": "31d30ee2a13c279dbf2a71206f68ce041eb856dc3981ca21313a54813ce4adb8",
+          "raw_sha256": "8ff4bce9581dfc6a98c552d8c8a6c4d13f876b5bf166b8b2e688d8da85981835"
+        },
+        {
+          "theme": "light",
+          "size": [
+            1000,
+            700
+          ],
+          "probes": {
+            "background": {
+              "xy": [
+                900,
+                650
+              ],
+              "observed": "#f3f6fb",
+              "expected": "#f3f6fb"
+            },
+            "surface": {
+              "xy": [
+                536,
+                200
+              ],
+              "observed": "#ffffff",
+              "expected": "#ffffff"
+            }
+          },
+          "png": "slint-light.png",
+          "sha256": "fe86e1dad97c93c4e858ab3c2f80a66237ef597857869efa281f140fe6fbdd3a",
+          "raw_sha256": "f5c6175557ab55a7372a9d057fc9b3a4cfb22813418c1cecd96cdf92aca62dcd"
+        }
+      ]
+    },
+    {
+      "framework": "dear-imgui",
+      "status": "passed",
+      "receipt": "imgui-run.json",
+      "checks": 19,
+      "checks_sha256": "e71b20c30e7b71a019d1973d578a7b0dd4328c85a1f739cd11abd6efc3e4dcfa",
+      "images": [
+        {
+          "theme": "dark",
+          "size": [
+            1000,
+            700
+          ],
+          "probes": {
+            "background": {
+              "xy": [
+                900,
+                650
+              ],
+              "observed": "#151922",
+              "expected": "#151922"
+            },
+            "surface": {
+              "xy": [
+                536,
+                200
+              ],
+              "observed": "#222938",
+              "expected": "#222938"
+            }
+          },
+          "png": "imgui-dark.png",
+          "sha256": "4e577649ec0ecc6f5424fd5a59d0c6bfe56fbad2fa71dd3d8f978b9b2df9af6c",
+          "raw_sha256": "201cc34ce8675666980145909808cb479af33fba6fdcd2c5470f0aec001288b4"
+        },
+        {
+          "theme": "light",
+          "size": [
+            1000,
+            700
+          ],
+          "probes": {
+            "background": {
+              "xy": [
+                900,
+                650
+              ],
+              "observed": "#f3f6fb",
+              "expected": "#f3f6fb"
+            },
+            "surface": {
+              "xy": [
+                536,
+                200
+              ],
+              "observed": "#ffffff",
+              "expected": "#ffffff"
+            }
+          },
+          "png": "imgui-light.png",
+          "sha256": "c25a1ef388c9cb03df6c3bd6c9b61358b1f5e69bd02f37363953f75e07808a8f",
+          "raw_sha256": "2d2924dde9aff265bb74a7f446095eb94f307c0cef987083080e4ee4b86b5858"
+        }
+      ]
+    },
+    {
+      "framework": "rmlui",
+      "status": "passed",
+      "receipt": "rmlui-run.json",
+      "checks": 19,
+      "checks_sha256": "a8c7e573a8ceb26aa288b257297d796777e714bb9256060cb3a13a1a62408251",
+      "images": [
+        {
+          "theme": "dark",
+          "size": [
+            1000,
+            700
+          ],
+          "probes": {
+            "background": {
+              "xy": [
+                900,
+                650
+              ],
+              "observed": "#151922",
+              "expected": "#151922"
+            },
+            "surface": {
+              "xy": [
+                536,
+                200
+              ],
+              "observed": "#222938",
+              "expected": "#222938"
+            }
+          },
+          "png": "rmlui-dark.png",
+          "sha256": "79b527e5983f63cab69dc05a9680605b34260c4d8f3e8e2b95700846e25798c6",
+          "raw_sha256": "44e3e8d0b8abe7bb8dbd982b5b2e99087080af340c8cf6adf342dac38488d260"
+        },
+        {
+          "theme": "light",
+          "size": [
+            1000,
+            700
+          ],
+          "probes": {
+            "background": {
+              "xy": [
+                900,
+                650
+              ],
+              "observed": "#f3f6fb",
+              "expected": "#f3f6fb"
+            },
+            "surface": {
+              "xy": [
+                536,
+                200
+              ],
+              "observed": "#ffffff",
+              "expected": "#ffffff"
+            }
+          },
+          "png": "rmlui-light.png",
+          "sha256": "f1a03232c09c9466141906e48df974edc449e4f07943b5a8b2ae250e9504794b",
+          "raw_sha256": "0015ae2205d2f39480017c28dd6c705fec44008f1b9c0ce4d4e7f020033173cf"
+        }
+      ]
+    }
+  ]
+}

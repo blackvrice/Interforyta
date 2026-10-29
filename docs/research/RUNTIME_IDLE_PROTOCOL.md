@@ -34,6 +34,11 @@ pilot-05에서는 초기 target 관찰 후 anchor로 돌아오는 상태 이탈�
 실패 pilot은 유지하고 새로운 pilot 전체를 통과한 뒤 본 실행을 시작한다.
 Windows의 cross-thread 활성화는 비동기일 수 있다([공식 설명](https://devblogs.microsoft.com/oldnewthing/20161118-00/?p=94745)).
 이번 이탈의 직접 원인을 비동기 처리라고 확정한 것은 아니다.
+pilot-06 전체 통과 후 matrix-01은 상태 이탈과 target 조기 종료/setup timeout으로 실패했다.
+2026-10-29 보강에서는 중간 종료/관찰 예외도 start와 이미 읽은 state poll을 보존하고,
+가능한 경우 end 자원도 남긴다. 불완전 window는 실패이며 뒤의 상태를 시도하지 않는다.
+exit code 0만으로 관찰 성공을 판정하지 않는다. native preflight/30초·상태·정상 종료 조건은 유지한다.
+보강 후 새 pilot과 새 matrix를 사용하며 matrix-01 표본을 채워 넣거나 대체하지 않는다.
 
 CPU는 GetProcessTimes의 kernel+user 누적 100ns 값의 차이로 구한다.
 CPU%는 한 logical CPU=100%인 값과 active logical processors로 나눈 system-capacity 값을 따로 기록한다.

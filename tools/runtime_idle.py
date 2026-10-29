@@ -94,40 +94,47 @@ def validate_window(window, seconds, thread):
 
 
 def observe(win, process, handle, shared, hwnd, anchor, state, seconds, settle, cpus):
-    window = dict(state=state, status="failed")
-    window["transition"] = win.transition(hwnd, process.pid, anchor, state, matches)
-    deadline = time.perf_counter() + settle
-    while time.perf_counter() < deadline:
-        win.pump()
-        time.sleep(0.05)
+    window = dict(state=state, status="failed", observation_complete=False, state_polls=[])
     def snapshot():
         value = win.resources(handle)
         value["counter"] = decode_counter(shared[:88], process.pid)
         value["perf_ns"] = time.perf_counter_ns()
         return value
-    start = snapshot()
-    polls = []
-    next_poll = time.perf_counter()
-    deadline = next_poll + seconds
-    while True:
-        if process.poll() is not None:
-            raise ValueError("R3 target exited during idle window")
-        win.pump()
-        actual = win.state(hwnd, process.pid, anchor)
-        actual["perf_ns"] = time.perf_counter_ns()
-        polls.append(actual)
-        if time.perf_counter() >= deadline:
-            break
-        next_poll += 0.1
-        time.sleep(max(0,min(next_poll,deadline)-time.perf_counter()))
-    end = snapshot()
-    window.update(start=start, end=end, metrics=resource_delta(start, end, cpus), state_polls=polls)
     try:
-        validate_window(window, seconds, start["counter"]["gui_thread"])
+        window["transition"] = win.transition(hwnd, process.pid, anchor, state, matches)
+        deadline = time.perf_counter() + settle
+        while time.perf_counter() < deadline:
+            win.pump()
+            time.sleep(0.05)
+        window["start"] = snapshot()
+        next_poll = time.perf_counter()
+        deadline = next_poll + seconds
+        while True:
+            if process.poll() is not None:
+                raise ValueError("R3 target exited during idle window")
+            win.pump()
+            actual = win.state(hwnd, process.pid, anchor)
+            actual["perf_ns"] = time.perf_counter_ns()
+            window["state_polls"].append(actual)
+            if time.perf_counter() >= deadline:
+                break
+            next_poll += 0.1
+            time.sleep(max(0,min(next_poll,deadline)-time.perf_counter()))
+        window["end"] = snapshot()
+        window["metrics"] = resource_delta(window["start"], window["end"], cpus)
+        window["observation_complete"] = True
+        validate_window(window, seconds, window["start"]["counter"]["gui_thread"])
         window["status"] = "passed"
-    except ValueError as error:
-        window["failure"] = str(error)
-    print(json.dumps({"state": state, "status": window["status"], "cpu_one_core_percent": window["metrics"]["cpu_one_core_percent"], "failure": window.get("failure")}), flush=True)
+    except Exception as error:
+        window["failure"] = type(error).__name__+": "+str(error)
+        if "start" in window and "end" not in window:
+            try:
+                window["end"] = snapshot()
+                window["metrics"] = resource_delta(window["start"], window["end"], cpus)
+            except Exception as snapshot_error:
+                window["end_snapshot_error"] = type(snapshot_error).__name__+": "+str(snapshot_error)
+    window["process_exit_code_at_end"] = process.poll()
+    print(json.dumps({"state": state, "status": window["status"], "cpu_one_core_percent": window.get("metrics",{}).get("cpu_one_core_percent"), "failure": window.get("failure")}), flush=True)
     return window
 
 
@@ -192,7 +199,10 @@ def collect(binary, output, framework, round_index, pilot, protocol):
         states = protocol["states"][round_index-1:] + protocol["states"][:round_index-1]
         seconds,settle=(2,0.5) if pilot else (30,2)
         for state in states:
-            result["windows"].append(observe(win,process,handle,shared,hwnd,anchor,state,seconds,settle,cpus))
+            window=observe(win,process,handle,shared,hwnd,anchor,state,seconds,settle,cpus)
+            result["windows"].append(window)
+            if not window["observation_complete"]:
+                raise ValueError("R3 observation interrupted: "+window.get("failure","unknown"))
         win.require_owned(hwnd,process.pid)
         win.show(hwnd,9)
         win.post(hwnd,0x0010,0,0)
@@ -219,9 +229,13 @@ def collect(binary, output, framework, round_index, pilot, protocol):
         if process is not None:
             result.update(exit_code=process.returncode,stdout="".join(lines),stderr="".join(errors),ready_marker_count=len(markers))
             process.stdout.close();process.stderr.close()
+        final_path=Path(str(prefix)+"-idle.json")
+        if final_path.is_file():
+            result.update(observed_final_path=str(final_path), observed_final_sha256=runner.sha256(final_path))
         if anchor and win.window_owner(anchor)[0]==os.getpid(): win.destroy(anchor)
         if handle: win.close_handle(handle)
         shared.close()
+    result["finished_at"]=datetime.datetime.now(datetime.timezone.utc).isoformat()
     result.update(source_changed_during_run=before!=runner.source_manifest(ROOT), executable_changed_during_run=executable!=runner.executable_info(str(binary),ROOT))
     if result["source_changed_during_run"] or result["executable_changed_during_run"]: result["status"]="invalid";result["integrity_passed"]=False
     with (output/"evidence.json").open("x",encoding="utf-8") as stream: json.dump(result,stream,ensure_ascii=False,indent=2);stream.write("\n")
