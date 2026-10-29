@@ -1,0 +1,124 @@
+import copy
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'tools'))
+import runtime_components as r4
+
+
+def trace(framework='qt-quick',count=100):
+    p=r4.load_protocol();task=p['pilot'];samples=[]
+    for cycle in range(task['warmup_cycles']+task['sample_cycles']):
+        for operation in r4.OPERATIONS:
+            samples.append(dict(cycle=cycle,operation=operation,warmup=cycle<task['warmup_cycles'],dispatch_ms=10 if cycle==0 else 0.1,
+                observed_ms=99 if cycle==0 else 0.4,observation=r4.expected_observation(count,cycle,operation,p)))
+    return dict(schema_version=1,case_id=r4.CASE,framework=framework,count=count,pilot=True,complete=True,
+        warmup_cycles=1,sample_cycles=2,virtualized=False,observed_unit_scope=r4.SCOPES[framework],samples=samples,
+        layout_cpu_ms=None,gpu_ms=None,input_to_display_ms=None)
+
+
+class ComponentRuntimeTests(unittest.TestCase):
+    def test_plan_rotates_unique_jobs_without_measurements(self):
+        p=r4.plan(r4.load_protocol());self.assertEqual(p['status'],'not_run')
+        self.assertEqual(len(p['jobs']),36);self.assertEqual(p['planned_measured_requests'],14400)
+        self.assertEqual(p['planned_warmup_requests'],2880);self.assertFalse(p['native_execution_verified'])
+        self.assertEqual(len({(x['round'],x['framework'],x['count']) for x in p['jobs']}),36)
+        self.assertEqual(p['jobs'][12]['framework'],'slint');self.assertEqual(p['jobs'][12]['count'],10000)
+        pilot=r4.plan(r4.load_protocol(),True);self.assertEqual(len(pilot['jobs']),12)
+        self.assertEqual(pilot['planned_measured_requests'],96)
+
+    def test_registered_protocol_rejects_changed_or_wrong_nested_types(self):
+        for key,value in [('padding',True),('gap',20.0),('cell_height',0)]:
+            p=r4.load_protocol();p['grid'][key]=value
+            with tempfile.TemporaryDirectory() as directory:
+                path=Path(directory)/'p.json';path.write_text(json.dumps(p),encoding='utf-8')
+                with self.assertRaises(ValueError):r4.load_protocol(path)
+
+    def test_known_large_grid_geometry_and_height(self):
+        p=r4.load_protocol();bounds,columns,height=r4.geometry(10000,1440,9999,p)
+        self.assertEqual(bounds,dict(x=1085,y=209936,width=335,height=64));self.assertEqual(columns,4);self.assertEqual(height,210020)
+        bounds,columns,height=r4.geometry(10000,800,9999,p)
+        self.assertEqual(bounds,dict(x=410,y=419936,width=370,height=64));self.assertEqual(columns,2);self.assertEqual(height,420020)
+        for args in [(0,800,0),(100,40,0),(100,800,100),(True,800,0)]:
+            with self.assertRaises(ValueError):r4.geometry(*args,p)
+
+    def test_contract_accepts_registered_framework_count_pairs(self):
+        for framework in r4.FRAMEWORKS:
+            for count in (100,1000,10000):self.assertEqual(len(r4.validate_trace(trace(framework,count),framework,count,True)),12)
+
+    def test_stale_text_or_reused_version_is_rejected(self):
+        for change in [dict(label='Item 0'),dict(version=0),dict(id=1)]:
+            data=trace();data['samples'][2]['observation']['probes'][0].update(change)
+            with self.assertRaises(ValueError):r4.validate_trace(data,'qt-quick',100,True)
+
+    def test_layout_and_realized_count_must_change(self):
+        for change in [dict(observed_unit_count=12),dict(observed_unit_count=None),dict(columns=4),dict(content_height=2120)]:
+            data=trace();data['samples'][1]['observation'].update(change)
+            with self.assertRaises(ValueError):r4.validate_trace(data,'qt-quick',100,True)
+        data=trace();data['samples'][1]['observation']['probes'][0]['width']=335
+        with self.assertRaises(ValueError):r4.validate_trace(data,'qt-quick',100,True)
+
+    def test_geometry_tolerance_rejects_nan_and_outside_bounds(self):
+        for value in [float('nan'),float('inf'),20.501,True]:
+            data=trace();data['samples'][0]['observation']['probes'][0]['x']=value
+            with self.assertRaises(ValueError):r4.validate_trace(data,'qt-quick',100,True)
+        data=trace();data['samples'][0]['observation']['probes'][0]['x']=20.5
+        r4.validate_trace(data,'qt-quick',100,True)
+
+    def test_missing_duplicate_probes_and_destroy_residue_are_rejected(self):
+        for action in ('missing','duplicate','residue'):
+            data=trace()
+            if action=='missing':data['samples'][2]['observation']['probes'].pop()
+            elif action=='duplicate':data['samples'][0]['observation']['probes'][1]=copy.deepcopy(data['samples'][0]['observation']['probes'][0])
+            else:data['samples'][3]['observation']['observed_unit_count']=1
+            with self.assertRaises(ValueError):r4.validate_trace(data,'qt-quick',100,True)
+
+    def test_operation_order_warmup_and_sample_completeness(self):
+        for change in [dict(cycle=1),dict(operation='destroy'),dict(warmup=0),dict(warmup=False)]:
+            data=trace();data['samples'][0].update(change)
+            with self.assertRaises(ValueError):r4.validate_trace(data,'qt-quick',100,True)
+        data=trace();data['samples'].pop()
+        with self.assertRaises(ValueError):r4.validate_trace(data,'qt-quick',100,True)
+
+    def test_finite_ordered_intervals_and_timeout(self):
+        for change in [dict(dispatch_ms=-1),dict(observed_ms=float('nan')),dict(dispatch_ms=100),dict(observed_ms=5001),dict(observed_ms=0),dict(dispatch_ms=True)]:
+            data=trace();data['samples'][0].update(change)
+            with self.assertRaises(ValueError):r4.validate_trace(data,'qt-quick',100,True)
+
+    def test_scope_unsupported_metrics_and_boolean_identity(self):
+        for change in [dict(complete=False),dict(count=True),dict(virtualized=True),dict(gpu_ms=0),dict(layout_cpu_ms=0),dict(observed_unit_scope='model-only')]:
+            with self.assertRaises(ValueError):r4.validate_trace({**trace(),**change},'qt-quick',100,True)
+
+    def test_warmup_is_preserved_but_excluded_from_statistics(self):
+        samples=r4.validate_trace(trace(),'qt-quick',100,True);stats=r4.statistics_for(samples)
+        self.assertEqual(len(samples),12)
+        for op in r4.OPERATIONS:
+            self.assertEqual(stats[op]['observed_ms']['n'],2);self.assertEqual(stats[op]['observed_ms']['max'],0.4)
+
+    def test_cli_plans_are_immutable_and_never_native_results(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output=Path(directory)/'plan.json'
+            self.assertEqual(r4.main(['--plan','--output',str(output)]),0)
+            self.assertEqual(json.loads(output.read_text())['artifact_kind'],'execution-plan')
+            with self.assertRaises(FileExistsError):r4.main(['--plan','--output',str(output)])
+
+    def test_generated_build_header_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output=Path(directory)/'r4.hpp'
+            for _ in range(2):r4.main(['--emit-header','--output',str(output)])
+            self.assertIn('ComponentGridSpec grid{1000,4,2,20,20,64,10000}',output.read_text())
+
+    def test_cli_trace_validation_does_not_certify_native_execution(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source=Path(directory)/'synthetic-unit-test.json';source.write_text(json.dumps(trace()),encoding='utf-8')
+            output=Path(directory)/'check.json'
+            r4.main(['--validate',str(source),'--framework','qt-quick','--count','100','--pilot','--output',str(output)])
+            result=json.loads(output.read_text());self.assertEqual(result['status'],'contract_passed')
+            self.assertFalse(result['native_execution_verified']);self.assertFalse(result['ranking_allowed'])
+
+
+if __name__=='__main__':unittest.main()

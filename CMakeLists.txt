@@ -46,6 +46,18 @@ if(BUILD_TESTING)
   set_tests_properties(runtime_list_tool_contracts PROPERTIES TIMEOUT 30)
   add_test(NAME runtime_idle_tool_contracts COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_runtime_idle.py")
   set_tests_properties(runtime_idle_tool_contracts PROPERTIES TIMEOUT 30)
+  set(component_header "${CMAKE_CURRENT_BINARY_DIR}/generated/runtime_components_fixture.hpp")
+  add_custom_command(OUTPUT "${component_header}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/runtime_components.py"
+      --protocol "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/runtime-components.json" --emit-header --output "${component_header}"
+    DEPENDS tools/runtime_components.py fixtures/runtime-components.json
+    VERBATIM)
+  add_executable(gui_runtime_components_tests tests/runtime_components_tests.cpp "${component_header}")
+  target_include_directories(gui_runtime_components_tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  target_link_libraries(gui_runtime_components_tests PRIVATE GraphicsUI::Research)
+  add_test(NAME runtime_components_model_contracts COMMAND gui_runtime_components_tests)
+  add_test(NAME runtime_components_tool_contracts COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_runtime_components.py")
+  set_tests_properties(runtime_components_tool_contracts PROPERTIES TIMEOUT 30)
 endif()
 foreach(pair IN ITEMS "IMGUI;dear-imgui" "RMLUI;rmlui" "QT;qt-quick" "SLINT;slint")
   list(GET pair 0 opt)
