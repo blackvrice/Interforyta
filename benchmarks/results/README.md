@@ -1,3 +1,12 @@
+**2026-10-29 R4 headless 준비:** [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md), [headless CTest](runtime-components/2026-10-29/contracts-01.json).
+C++ domain 모델·관찰 trace 계약·본/예비 계획을 구현했다. CTest 10개/Python 104개 통과.
+계획의 36 jobs/14,400개 요청은 미실행 계획이며 native 성능 표본이 아니다.
+
+**2026-10-29 R3 계측 구현·본 비교 보류:** [보고서](../../docs/research/RUNTIME_IDLE_REPORT.md), [실패 본 실행](runtime-idle/2026-10-28/matrix-01/summary.json).
+pilot-06은 4 process/12 window 통과했으나 30초×세 회차 본 실행은 실패했다. 이전 실패/중단을 보존했다.
+최신 전체 UI 회귀는 source 5a1cc73의 CTest 12개/Python 89개/UI 304개이며 후속 R4는 headless 검사와 구분한다.
+PC 사용 중 전경 계측은 보류한다. OS wakeups/GPU/일반 framework 순위를 측정한 것으로 주장하지 않는다.
+
 **2026-10-28 R2 목록 계측:** [보고서](../../docs/research/RUNTIME_LIST_REPORT.md), [본 실행](runtime-list/2026-10-28/matrix-01/summary.json).
 10k/100k의 다섯 요청을 24 process에서 측정해 36,000개와 warmup 3,600개를 분리했다.
 최초 pilot 실패/진단/준비 보강을 보존했고 본 실행은 24/24 통과했다. CTest 11개(Python 74개), UI 304개도 통과했다.
