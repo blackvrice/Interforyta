@@ -18,7 +18,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [R1 시작 과정 측정](docs/research/RUNTIME_STARTUP_REPORT.md) — 새 프로세스 10회씩, 버튼 갱신 관찰까지의 구간; 표시/TTFI/GPU 시간과 구분.
 - [R2 목록 계측](docs/research/RUNTIME_LIST_REPORT.md) — 10k/100k, 다섯 요청, 24개 process·측정 36,000개; queue/timer 관찰 비용과 구분.
 - [R3 유휴 계측과 보류 상태](docs/research/RUNTIME_IDLE_REPORT.md) — 계측 구현·pilot 통과, 본 실행 실패 보존; PC 사용 중 전경 재측정 보류.
-- [R4 생성·배치·상태 검증과 미리보기](docs/research/RUNTIME_COMPONENTS_REPORT.md) — 네 프레임워크의 공통 Windows 미리보기와 숨긴 창 검증.
+- [R4 구성 요소 검증과 성능 예비 측정](docs/research/RUNTIME_COMPONENTS_REPORT.md) — 네 프레임워크의 Windows 미리보기, 화면 밖 RGB 측정 및 시간 초과 기록.
 - [GraphicsSDK 계약](docs/GRAPHICSSDK_CONTRACT.md), [호환성](docs/GRAPHICSSDK_COMPATIBILITY.md), [추가 요구](docs/GRAPHICSSDK_REQUIREMENTS.md)
 
 ## 빠른 검증
@@ -116,8 +116,9 @@ M1 경과 시간은 한 AI 에이전트의 고정 순서 탐색 기록이며 생
 유휴 계측은 `python tools/runtime_idle.py --help`를 참고합니다. 실제 전경·배경·최소화 상태를 확인하며
 약 20분 동안 전경을 유지해야 합니다. 본 비교는 아직 미완료이고 OS thread wakeups/GPU는 null입니다.
 
-다음 구성 요소 실험의 미실행 계획은 `python tools/runtime_components.py --plan --output <새 JSON>`으로
+구성 요소 본 실험의 계획은 `python tools/runtime_components.py --plan --output <새 JSON>`으로
 생성합니다. 네 프레임워크를 활성화한 빌드에서 `ctest -R runtime_components_native_contracts`로
 창 없는 구성 요소 검증을 실행합니다. `ctest -R runtime_components_frame_contracts`는 화면 밖 픽셀
 검증을 실행합니다. `ctest -R runtime_components_preview_contracts`는 숨긴 Windows 창의 그리기를
 검증합니다. 실제 미리보기를 여는 명령은 [R4 보고서](docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-10-windows-단계별-미리보기)에 있습니다.
+창을 띄우지 않는 `--offscreen-pilot` 실행 방법과 원시 자료는 [R4 예비 측정](docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-10-화면-밖-rgb-성능-예비-측정)에서 확인할 수 있습니다.

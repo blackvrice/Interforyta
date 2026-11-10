@@ -1,4 +1,4 @@
-# R4 구성 요소와 Windows 미리보기 검증
+# R4 구성 요소 검증과 성능 예비 측정
 
 실행일 **2026-10-29 · Asia/Seoul**. 구현 source는 `04a8140`이다.
 [사전 규약](RUNTIME_COMPONENTS_PROTOCOL.md)과 [JSON 과제](../../fixtures/runtime-components.json)를 고정했다.
@@ -163,6 +163,51 @@ ctest --test-dir out/settings-contract -C Release -R '^runtime_components_previe
 ```
 
 화면 밖 렌더링 검사에서 Dear ImGui와 RmlUi는 OpenGL 프레임버퍼를 지원하는 Windows 드라이버가 필요하다.
-다음은 실제 창에서 단계 전환을 확인하고 프레임워크별 표시 경계를 고정한 뒤 성능 pilot을 수행하는 단계다.
+표시 환경의 pilot은 실제 창에서 단계 전환을 확인하고 프레임워크별 표시 경계를 고정한 뒤 진행한다.
 R3의 긴 전경 재측정은 사용자가 PC를 비울 수 있는 구간에 별도로 재개한다.
 P1-11/13/14 및 G1, 제품 Core/최종 아키텍처는 계속 미완료다.
+
+## 2026-11-10 화면 밖 RGB 성능 예비 측정
+
+네 프레임워크에서 100, 1,000, 10,000개 구성 요소를 조합별 새 프로세스로 실행했다.
+각 프로세스는 준비 1 cycle과 측정 2 cycle을 사용했다. 생성, 폭 변경, 상태 갱신, 제거의
+각 요청에서 UI 상태 관찰까지와 RGB 버퍼 반환까지의 시간을 별도로 기록했다. 측정 중 모든
+요청의 RGB 출력을 검사하고, 준비 cycle의 캡처는 측정 후에 저장했다.
+[예비 측정 규약](RUNTIME_COMPONENTS_PROTOCOL.md#화면-밖-rgb-성능-예비-측정)
+
+첫 실행(`e95e120`)과 시간 초과 진단을 추가한 재실행(`05c4ae6`)에서 각각 12개 중 11개
+조합이 통과했다. 실행당 측정 88개, 준비 44개, 캡처 44개를 보존했다. Slint 10,000개는
+두 번 모두 준비 cycle의 `create`에서 중단됐다. 두 번째 실행에서 UI 상태 관찰은 73.088 ms,
+렌더러 호출부터 RGB 반환까지는 15,562.921 ms였다. 후자가 5,000 ms 구간 한도를 넘었으며,
+이 조합의 측정 cycle은 시작되지 않았다.
+[첫 실행](../../benchmarks/results/runtime-components/2026-11-10/offscreen-pilot-01/summary.json) ·
+[재실행](../../benchmarks/results/runtime-components/2026-11-10/offscreen-pilot-02/summary.json) ·
+[원시 CSV](../../benchmarks/results/runtime-components/2026-11-10/offscreen-pilot-02/requests.csv) ·
+[Slint 시간 초과 로그](../../benchmarks/results/runtime-components/2026-11-10/offscreen-pilot-02/slint/10000/process.json)
+
+아래는 재실행에서 구성 요소 10,000개의 요청부터 RGB 반환까지 걸린 시간의 중앙값이다.
+
+| 프레임워크 | 생성 (ms) | 폭 변경 (ms) | 상태 갱신 (ms) | 제거 (ms) |
+|---|---:|---:|---:|---:|
+| Qt Quick | 913.06 | 314.72 | 23.03 | 938.91 |
+| Slint | 준비 단계 시간 초과 | — | — | — |
+| Dear ImGui | 3.98 | 2.13 | 1.92 | 1.79 |
+| RmlUi | 78.70 | 61.17 | 57.13 | 10.89 |
+
+두 소스에서 전경이 필요 없는 CTest 13개가 모두 통과했다.
+[첫 CTest](../../benchmarks/results/runtime-components/2026-11-10/rgb-pilot-contracts-01.json) ·
+[재실행 CTest](../../benchmarks/results/runtime-components/2026-11-10/rgb-pilot-contracts-02.json)
+
+Qt Quick과 Slint는 소프트웨어 RGB 출력을 사용했다. Dear ImGui와 RmlUi는 숨긴 OpenGL2
+프레임버퍼에서 RGB를 읽었다. 표시·입력 경로와 GPU 시간은 별도 측정 범위다. 각 조합과
+요청당 표본 두 개의 중앙값은 이 머신의 진단에만 사용한다. 본 R4 실행과 순위 산정은 보류 상태다.
+
+네 Release 대상과 소스가 일치하는 빌드에서 다음 명령으로 새 예비 실행을 만들 수 있다.
+
+```powershell
+cmake --build out/settings-contract --config Release --target gui_components_qt gui_components_slint gui_components_imgui gui_components_rmlui --parallel 2
+python tools/verify_runtime_components.py --build out/settings-contract --qt-prefix .deps/Qt/6.8.3/msvc2022_64 --offscreen-pilot --output out/my-new-r4-rgb-pilot
+```
+
+시간 한도를 넘긴 요청은 프로세스별 `process.json`에 보존한다. `requests.csv`에는 완료 및 검증된
+프로세스의 측정과 준비 표본을 각각 표시한다. 집계는 준비 표본을 제외한다.

@@ -1,0 +1,154 @@
+{
+  "framework": "qt-quick",
+  "count": 10000,
+  "variant": "qml-grid-repeater-no-window",
+  "status": "passed",
+  "verified_observations": 12,
+  "receipt": "qt/10000/process.json",
+  "receipt_sha256": "87acbe59c491974e665677c438dc393aa67575f05c1c1af96412c0e7a6805511",
+  "executable_sha256": "256d833a3aa03d26f05887efe0a1dc0e4835c9929d76b677e192d9d3b1250ffc",
+  "images": {
+    "create": {
+      "path": "frames/create.png",
+      "sha256": "e8e547d6c7f44173c71b0396856a71962a415376055145d940b5f8eeb8530093",
+      "ppm_sha256": "282c4c6c67a89de38ee1df1f490debff256b428814276a6a0a30379740af3547",
+      "width": 1440,
+      "height": 900,
+      "cards_with_visible_text": 40
+    },
+    "narrow_layout": {
+      "path": "frames/narrow_layout.png",
+      "sha256": "dbe645d70e8afecfb949bc1b19c5c0ee5e691c7aba045252ceedd0a7d2133a6b",
+      "ppm_sha256": "32a60581408cedf3da71911f74d53f317058f9c39fb24a29829380ceeb82c785",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "state_update": {
+      "path": "frames/state_update.png",
+      "sha256": "53a5bfc4038d789381a39886a0e6014e2276f8e7358b61325d84465c106e6490",
+      "ppm_sha256": "d8145fe6be5deec4a37021f1a3fbb9132bad7d8183c377a637e49dcda27c72f2",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "destroy": {
+      "path": "frames/destroy.png",
+      "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+      "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 0
+    }
+  },
+  "updated_card_changed_pixels": 236,
+  "render_backend": "qt-quick-software-paint-device",
+  "statistics": {
+    "create": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 571.8134,
+        "median": 585.2627,
+        "max": 598.712
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 590.5413,
+        "median": 602.8041499999999,
+        "max": 615.067
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 296.2007,
+        "median": 308.87514999999996,
+        "max": 321.5496
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 911.2678,
+        "median": 911.67945,
+        "max": 912.0911
+      }
+    },
+    "narrow_layout": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 130.7833,
+        "median": 137.3558,
+        "max": 143.9283
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 193.1821,
+        "median": 198.093,
+        "max": 203.0039
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 120.7561,
+        "median": 123.13965,
+        "max": 125.5232
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 313.9386,
+        "median": 321.23305,
+        "max": 328.5275
+      }
+    },
+    "state_update": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 2.072,
+        "median": 2.6008,
+        "max": 3.1296
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 9.7661,
+        "median": 11.1196,
+        "max": 12.4731
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 10.7346,
+        "median": 12.42,
+        "max": 14.1054
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 20.5009,
+        "median": 23.5398,
+        "max": 26.5787
+      }
+    },
+    "destroy": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 122.5059,
+        "median": 136.31715,
+        "max": 150.1284
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 215.2187,
+        "median": 227.74740000000003,
+        "max": 240.2761
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 674.5484,
+        "median": 680.04585,
+        "max": 685.5433
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 889.7673,
+        "median": 907.79345,
+        "max": 925.8196
+      }
+    }
+  },
+  "measured_requests": 8,
+  "warmup_requests": 4
+}

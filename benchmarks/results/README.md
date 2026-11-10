@@ -1,3 +1,6 @@
+**2026-11-10 R4 화면 밖 RGB 예비 측정** — 각 실행에서 12개 중 11개 조합이 통과해 측정 표본 88개와 캡처 44개를 남겼다. Slint 10,000개는 두 번 모두 첫 생성의 RGB 반환이 시간 한도를 넘었다.
+[첫 실행](runtime-components/2026-11-10/offscreen-pilot-01/summary.json) · [재실행](runtime-components/2026-11-10/offscreen-pilot-02/summary.json) · [원시 CSV](runtime-components/2026-11-10/offscreen-pilot-02/requests.csv) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-10-화면-밖-rgb-성능-예비-측정)
+
 **2026-11-10 R4 Windows 미리보기** — 숨긴 창에서 원본과 일치하는 메모리 출력 16개를 검증했다.
 [숨긴 창 검증 결과](runtime-components/2026-11-10/native-preview-01/summary.json) · [사용 방법](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-10-windows-단계별-미리보기)
 

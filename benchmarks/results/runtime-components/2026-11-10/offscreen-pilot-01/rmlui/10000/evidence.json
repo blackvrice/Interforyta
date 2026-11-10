@@ -1,0 +1,154 @@
+{
+  "framework": "rmlui",
+  "count": 10000,
+  "variant": "rcss-flex-wrap-layout-only",
+  "status": "passed",
+  "verified_observations": 12,
+  "receipt": "rmlui/10000/process.json",
+  "receipt_sha256": "0d52d9602adbd3f53e764ce3b9272d20758492451e2ddd3c19df07efc51e2ae1",
+  "executable_sha256": "680d76671d7d18f1f28eef9f971f760f7d605f03383b3f8ef7703afcff5d9d8d",
+  "images": {
+    "create": {
+      "path": "frames/create.png",
+      "sha256": "cac96e6607d5b6c39277e437322262045c176dbd3e731034e6b0ebfe83427a27",
+      "ppm_sha256": "9fb82b627741e0b382823b86767511c65e79877d0a646536d668da8a0276dc5c",
+      "width": 1440,
+      "height": 900,
+      "cards_with_visible_text": 40
+    },
+    "narrow_layout": {
+      "path": "frames/narrow_layout.png",
+      "sha256": "827772c9ccbba3d0b56d1f83b487211942c4449e93ad338f9fb2399f05abf144",
+      "ppm_sha256": "e0205afd5284e0264c2d4168e4e599c5d54c6ad57e2f258c0d72ecd813abc0a6",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "state_update": {
+      "path": "frames/state_update.png",
+      "sha256": "8d5d61e3ea42728d841b7272df9837c84e520bda8e1beaa9b06b4a066d76f154",
+      "ppm_sha256": "3ad8e15d57f32f8261cc3337d1f85655e397792cc11b51475f67cac775daeff4",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "destroy": {
+      "path": "frames/destroy.png",
+      "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+      "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 0
+    }
+  },
+  "updated_card_changed_pixels": 406,
+  "render_backend": "rmlui-opengl2-framebuffer",
+  "statistics": {
+    "create": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 15.4117,
+        "median": 18.736449999999998,
+        "max": 22.0612
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 55.6574,
+        "median": 66.8022,
+        "max": 77.947
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 23.5035,
+        "median": 26.964199999999998,
+        "max": 30.4249
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 79.161,
+        "median": 93.76655,
+        "max": 108.3721
+      }
+    },
+    "narrow_layout": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 2.0762,
+        "median": 4.14955,
+        "max": 6.2229
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 43.3788,
+        "median": 53.61805,
+        "max": 63.8573
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 17.7896,
+        "median": 20.4994,
+        "max": 23.2092
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 61.1685,
+        "median": 74.1175,
+        "max": 87.0665
+      }
+    },
+    "state_update": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 0.0313,
+        "median": 0.0405,
+        "max": 0.0497
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 40.7321,
+        "median": 43.668800000000005,
+        "max": 46.6055
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 14.5879,
+        "median": 15.01575,
+        "max": 15.4436
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 55.32,
+        "median": 58.6846,
+        "max": 62.0492
+      }
+    },
+    "destroy": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 8.5461,
+        "median": 11.14815,
+        "max": 13.7502
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 8.5707,
+        "median": 11.174050000000001,
+        "max": 13.7774
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 1.3612,
+        "median": 1.4437,
+        "max": 1.5262
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 10.0969,
+        "median": 12.617750000000001,
+        "max": 15.1386
+      }
+    }
+  },
+  "measured_requests": 8,
+  "warmup_requests": 4
+}
