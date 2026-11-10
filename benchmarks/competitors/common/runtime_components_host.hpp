@@ -5,6 +5,7 @@
 #ifdef _WIN32
 #include "runtime_components_preview.hpp"
 #endif
+#include <array>
 #include <charconv>
 #include <chrono>
 #include <iomanip>
@@ -124,13 +125,15 @@ inline Unit input_unit(const ComponentWorkload& domain, int index) {
     return {index, static_cast<int>(probe.version), std::move(probe.label)};
 }
 
-enum class Mode { headless, capture, preview_check, preview, invalid };
+enum class Mode { headless, capture, offscreen_pilot, preview_check, preview, invalid };
 
 inline Mode mode_for(int argc, char** argv) {
     if (argc == 2)
         return Mode::headless;
     if (argc == 4 && std::string_view(argv[2]) == "--capture")
         return Mode::capture;
+    if (argc == 4 && std::string_view(argv[2]) == "--offscreen-pilot")
+        return Mode::offscreen_pilot;
 #ifdef _WIN32
     if (argc == 4 && std::string_view(argv[2]) == "--preview-check")
         return Mode::preview_check;
@@ -138,6 +141,42 @@ inline Mode mode_for(int argc, char** argv) {
         return Mode::preview;
 #endif
     return Mode::invalid;
+}
+
+struct RgbProof {
+    std::array<int, 3> canvas;
+    std::array<int, 3> first_card;
+    int first_card_ink = 0;
+};
+
+inline RgbProof prove_rgb(const RgbFrame& frame, int width, bool destroyed) {
+    if (frame.width != width || frame.pixels.size() != static_cast<std::size_t>(width) * frame_height * 3)
+        throw std::runtime_error("R4 pilot RGB size differs");
+    const auto pixel = [&](int x, int y) -> std::array<int, 3> {
+        const auto i = (static_cast<std::size_t>(y) * width + x) * 3;
+        return {frame.pixels[i], frame.pixels[i + 1], frame.pixels[i + 2]};
+    };
+    constexpr std::array<int, 3> canvas{17, 24, 39};
+    constexpr std::array<int, 3> card{32, 39, 55};
+    RgbProof proof{pixel(0, 0), pixel(grid.padding + 2, grid.padding + 2)};
+    if (proof.canvas != canvas || proof.first_card != (destroyed ? canvas : card))
+        throw std::runtime_error("R4 pilot RGB background or first card differs");
+    if (destroyed) {
+        for (std::size_t i = 0; i < frame.pixels.size(); i += 3)
+            if (frame.pixels[i] != canvas[0] || frame.pixels[i + 1] != canvas[1] || frame.pixels[i + 2] != canvas[2])
+                throw std::runtime_error("R4 pilot destroy retained rendered content");
+    } else {
+        const int columns = width >= grid.breakpoint ? grid.wide_columns : grid.narrow_columns;
+        const int cell_width = (width - 2 * grid.padding - (columns - 1) * grid.gap) / columns;
+        const int center = grid.padding + cell_width / 2;
+        for (int y = grid.padding + 12; y < grid.padding + grid.cell_height - 12; ++y)
+            for (int x = center - 110; x < center + 110; ++x)
+                if (std::ranges::min(pixel(x, y)) >= 180)
+                    ++proof.first_card_ink;
+        if (proof.first_card_ink < 20)
+            throw std::runtime_error("R4 pilot first card has no rendered text");
+    }
+    return proof;
 }
 
 template<class Adapter>
@@ -153,15 +192,17 @@ int check(int argc, char** argv) {
     bool window_presented = false;
     const auto mode = mode_for(argc, argv);
     const bool interactive = mode == Mode::preview;
+    const bool rgb_pilot = mode == Mode::offscreen_pilot;
     const int warmups = interactive ? 0 : warmup_cycles;
     const int measured = interactive ? 1 : sample_cycles;
     std::optional<std::filesystem::path> frames;
     try {
-        if (mode == Mode::capture || mode == Mode::preview_check)
+        if (mode == Mode::capture || mode == Mode::preview_check || rgb_pilot)
             frames = argv[3];
         else if (mode == Mode::invalid)
             throw std::runtime_error("Usage: gui_components_<framework> <100|1000|10000> "
-                                     "[--capture new-directory | --preview-check new-directory | --preview]");
+                                     "[--capture new-directory | --offscreen-pilot new-directory | "
+                                     "--preview-check new-directory | --preview]");
         count = read_integer(argv[1]);
         if (std::ranges::find(counts, count) == counts.end())
             throw std::runtime_error("R4 unregistered unit count");
@@ -173,6 +214,9 @@ int check(int argc, char** argv) {
         if (interactive || mode == Mode::preview_check)
             preview.emplace();
 #endif
+        std::vector<std::pair<std::string_view, RgbFrame>> warmup_frames;
+        if (rgb_pilot)
+            warmup_frames.reserve(4);
         bool first = true;
         for (; cycle < warmups + measured; ++cycle) {
             ComponentWorkload domain(count, wide_width, grid);
@@ -190,10 +234,25 @@ int check(int argc, char** argv) {
                 const auto dispatched = Clock::now();
                 adapter.observe(observation);
                 observation.verify(width, domain);
-                const double observed = Milliseconds(Clock::now() - start).count();
+                const auto observed_at = Clock::now();
+                const double observed = Milliseconds(observed_at - start).count();
                 if (observed <= 0 || observed > timeout_ms)
                     throw std::runtime_error("R4 observation outside timing contract: " +
                                              std::to_string(observed) + " ms");
+                double render_ms = 0;
+                double request_to_rgb_ms = 0;
+                std::optional<RgbFrame> rgb;
+                std::optional<RgbProof> proof;
+                if (rgb_pilot) {
+                    const auto render_start = Clock::now();
+                    rgb.emplace(adapter.render_frame(width));
+                    const auto rgb_ready = Clock::now();
+                    render_ms = Milliseconds(rgb_ready - render_start).count();
+                    request_to_rgb_ms = Milliseconds(rgb_ready - start).count();
+                    if (render_ms <= 0 || render_ms > timeout_ms || request_to_rgb_ms > 2 * timeout_ms)
+                        throw std::runtime_error("R4 RGB capture outside timing contract");
+                    proof = prove_rgb(*rgb, width, name == "destroy");
+                }
                 if (!first)
                     samples << ',';
                 first = false;
@@ -202,7 +261,25 @@ int check(int argc, char** argv) {
                         << ",\"dispatch_ms\":" << Milliseconds(dispatched - start).count()
                         << ",\"observed_ms\":" << observed << ",\"observation\":";
                 observation.write(samples);
+                if (proof) {
+                    const auto color = [&](const std::array<int, 3>& value) {
+                        samples << '[' << value[0] << ',' << value[1] << ',' << value[2] << ']';
+                    };
+                    samples << ",\"render_readback_ms\":" << render_ms
+                            << ",\"request_to_rgb_ms\":" << request_to_rgb_ms
+                            << ",\"rgb_proof\":{\"width\":" << rgb->width << ",\"height\":" << frame_height
+                            << ",\"bytes\":" << rgb->pixels.size() << ",\"canvas\":";
+                    color(proof->canvas);
+                    samples << ",\"first_card\":";
+                    color(proof->first_card);
+                    samples << ",\"first_card_ink\":" << proof->first_card_ink << '}';
+                }
                 samples << '}';
+                if (rgb_pilot) {
+                    if (cycle == 0)
+                        warmup_frames.emplace_back(name, std::move(*rgb));
+                    return;
+                }
                 if (cycle != 0 || (!frames && !interactive))
                     return;
                 auto frame = adapter.render_frame(width);
@@ -238,6 +315,8 @@ int check(int argc, char** argv) {
             domain.destroy();
             sample("destroy", narrow_width, {}, [&] { adapter.destroy(); });
         }
+        for (const auto& [name, frame] : warmup_frames)
+            write_rgb_frame(*frames / (std::string(name) + ".ppm"), frame);
         complete = true;
     } catch (const std::exception& error) {
         std::cerr << "R4 " << Adapter::framework << " cycle " << cycle << ' ' << operation
@@ -245,6 +324,7 @@ int check(int argc, char** argv) {
     }
     const auto execution = mode == Mode::preview ? "window-preview" :
         mode == Mode::preview_check ? "win32-preview-correctness" :
+        rgb_pilot ? "offscreen-pilot" :
         mode == Mode::capture ? "offscreen-correctness" : "headless-correctness";
     std::cout << "{\"schema_version\":1,\"case_id\":\"r4-component-create-layout-state-v1\","
               << "\"framework\":" << std::quoted(Adapter::framework) << ",\"count\":" << count
@@ -265,6 +345,8 @@ int check(int argc, char** argv) {
         std::cout << "\"win32-stretch-dibits\"";
     else
         std::cout << "null";
+    if (rgb_pilot)
+        std::cout << ",\"offscreen_protocol_id\":\"r4-offscreen-rgb-pilot-v1\"";
     std::cout << ",\"layout_cpu_ms\":null,\"gpu_ms\":null,\"input_to_display_ms\":null,\"samples\":["
               << samples.str() << "]}\n";
     return complete ? 0 : 1;

@@ -144,4 +144,31 @@ class ComponentRuntimeTests(unittest.TestCase):
             frames.state_pixel_change(before, after, width, spec)
 
 
+    def test_rgb_pilot_rejects_missing_proof_and_inconsistent_intervals(self):
+        protocol = r4.load_protocol()
+        pilot = frames.load_rgb_protocol()
+        sample = dict(operation="destroy", observed_ms=2, observation={"width": 800},
+                      render_readback_ms=3, request_to_rgb_ms=5,
+                      rgb_proof=dict(width=800, height=900, bytes=2160000, canvas=[17, 24, 39],
+                                     first_card=[17, 24, 39], first_card_ink=0))
+        frames.validate_rgb_sample(sample, protocol, pilot)
+        with self.assertRaisesRegex(ValueError, "invalid RGB timing"):
+            frames.validate_rgb_sample({**sample, "request_to_rgb_ms": 4}, protocol, pilot)
+        with self.assertRaisesRegex(ValueError, "missing RGB proof"):
+            frames.validate_rgb_sample({**sample, "rgb_proof": None}, protocol, pilot)
+        stale = {**sample["rgb_proof"], "first_card": [32, 39, 55]}
+        with self.assertRaisesRegex(ValueError, "invalid RGB proof"):
+            frames.validate_rgb_sample({**sample, "rgb_proof": stale}, protocol, pilot)
+
+    def test_rgb_pilot_statistics_exclude_warmup(self):
+        samples = [
+            dict(operation=operation, warmup=warmup, **dict.fromkeys(frames.TIMING_FIELDS, value))
+            for operation in r4.OPERATIONS
+            for warmup, value in ((True, 100), (False, 2), (False, 4))
+        ]
+        stats = frames.pilot_statistics(samples)
+        for operation in r4.OPERATIONS:
+            self.assertEqual(stats[operation]["request_to_rgb_ms"], dict(n=2, min=2, median=3, max=4))
+
+
 if __name__=='__main__':unittest.main()

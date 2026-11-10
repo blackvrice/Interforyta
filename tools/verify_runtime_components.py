@@ -1,9 +1,11 @@
 """Verify R4 component observations and optionally validate offscreen frames."""
 import argparse
+import csv
 import datetime
 import json
 import os
 from pathlib import Path
+import statistics
 import subprocess
 import uuid
 
@@ -30,6 +32,9 @@ TEXT_INSET_Y = 12
 TEXT_HALF_WIDTH = 110
 CANVAS = bytes.fromhex("111827")
 CARD = bytes.fromhex("202737")
+RGB_PILOT = "offscreen-pilot"
+RGB_PROTOCOL = ROOT / "fixtures/runtime-components-offscreen-pilot.json"
+TIMING_FIELDS = ("dispatch_ms", "observed_ms", "render_readback_ms", "request_to_rgb_ms")
 
 
 def write_json(path, data):
@@ -41,6 +46,57 @@ def write_json(path, data):
 def host_binary(build, configuration, framework):
     name = HOSTS[framework][0]
     return build / "benchmarks" / "competitors" / framework / configuration / f"gui_components_{name}.exe"
+
+
+def load_rgb_protocol():
+    pilot = json.loads(RGB_PROTOCOL.read_text(encoding="utf-8"))
+    expected = dict(schema_version=1, case_id="r4-offscreen-rgb-pilot-v1", base_case_id=contract.CASE,
+                    baseline_commit="8a0b4aa88a4b25d61f8b60f34ad90e53f3813d6b",
+                    execution_mode=RGB_PILOT, frame_height=FRAME_HEIGHT, rgb_timeout_ms=5000,
+                    process_timeout_s=150, capture_cycle=0, statistics=["min", "median", "max"],
+                    ranking_allowed=False, window_presented=False)
+    if not contract.same_typed(pilot, expected):
+        raise ValueError("R4 offscreen pilot protocol differs")
+    return pilot
+
+
+def validate_rgb_sample(row, protocol, pilot):
+    render = row.get("render_readback_ms")
+    total = row.get("request_to_rgb_ms")
+    observed = row["observed_ms"]
+    if (not contract.finite(render) or not contract.finite(total)
+            or not 0 < render <= pilot["rgb_timeout_ms"]
+            or observed + render > total + 1e-7
+            or total > protocol["request_timeout_ms"] + pilot["rgb_timeout_ms"]):
+        raise ValueError("R4 invalid RGB timing interval")
+    proof = row.get("rgb_proof")
+    width = row["observation"]["width"]
+    destroyed = row["operation"] == "destroy"
+    if not isinstance(proof, dict):
+        raise ValueError("R4 missing RGB proof")
+    expected = dict(width=width, height=pilot["frame_height"], bytes=width * pilot["frame_height"] * 3,
+                    canvas=list(CANVAS), first_card=list(CANVAS if destroyed else CARD))
+    if any(not contract.same_typed(proof.get(key), value) for key, value in expected.items()):
+        raise ValueError("R4 invalid RGB proof")
+    ink = proof.get("first_card_ink")
+    max_ink = (protocol["grid"]["cell_height"] - 2 * TEXT_INSET_Y) * 2 * TEXT_HALF_WIDTH
+    minimum, maximum = (0, 0) if destroyed else (20, max_ink)
+    if not contract.integer(ink, minimum) or ink > maximum:
+        raise ValueError("R4 invalid rendered text proof")
+
+
+def pilot_statistics(samples):
+    stats = {}
+    for operation in contract.OPERATIONS:
+        measured = [row for row in samples if row["operation"] == operation and not row["warmup"]]
+        if not measured:
+            raise ValueError("R4 missing measured requests")
+        stats[operation] = {}
+        for field in TIMING_FIELDS:
+            values = [row[field] for row in measured]
+            stats[operation][field] = dict(n=len(values), min=min(values),
+                                           median=statistics.median(values), max=max(values))
+    return stats
 
 
 def inspect_frame(pixels, width, spec, columns):
@@ -132,7 +188,7 @@ def check_frames(directory, protocol):
     return images, changed
 
 
-def check_job(build, configuration, output, framework, count, protocol, source, mode):
+def check_job(build, configuration, output, framework, count, protocol, source, mode, pilot=None):
     name, variant = HOSTS[framework]
     binary = host_binary(build, configuration, framework)
     directory = output / name / str(count)
@@ -141,11 +197,13 @@ def check_job(build, configuration, output, framework, count, protocol, source, 
     preview_check = mode == "win32-preview-correctness"
     arguments = [str(binary), str(count)]
     if frames:
-        arguments.extend(["--preview-check" if preview_check else "--capture", str(directory / "frames")])
+        flag = "--preview-check" if preview_check else "--offscreen-pilot" if pilot else "--capture"
+        arguments.extend([flag, str(directory / "frames")])
     status = runner.main([
         "--id", f"r4-{mode}-{name}-{count}", "--framework", framework,
         "--workload", f"r4-{mode}", "--configuration", configuration,
-        "--timeout", "45", "--output", str(receipt_path), "--", *arguments,
+        "--timeout", str(pilot["process_timeout_s"] if pilot else 45),
+        "--output", str(receipt_path), "--", *arguments,
     ])
     receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
     result = dict(framework=framework, count=count, variant=variant, status="failed",
@@ -165,12 +223,21 @@ def check_job(build, configuration, output, framework, count, protocol, source, 
                 or data.get("presentation_path") != ("win32-stretch-dibits" if preview_check else None)):
             raise ValueError("R4 execution mode or adapter identity differs")
         samples = contract.validate_trace(data, framework, count, pilot=True, protocol=protocol)
+        if pilot:
+            if data.get("offscreen_protocol_id") != pilot["case_id"]:
+                raise ValueError("R4 offscreen pilot identity differs")
+            for row in samples:
+                validate_rgb_sample(row, protocol, pilot)
         if frames:
             images, changed = check_frames(directory / "frames", protocol)
             result.update(images=images, updated_card_changed_pixels=changed,
                           render_backend=BACKENDS[framework])
         if preview_check:
             result["presentation_path"] = data["presentation_path"]
+        if pilot:
+            result.update(statistics=pilot_statistics(samples),
+                          measured_requests=sum(not row["warmup"] for row in samples),
+                          warmup_requests=sum(row["warmup"] for row in samples))
         result.update(status="passed", verified_observations=len(samples))
     except (ValueError, KeyError, TypeError, OSError) as error:
         result["failure"] = str(error)
@@ -190,6 +257,7 @@ def main(argv=None):
     checks.add_argument("--frames", action="store_true", help="validate four rendered states at count 100")
     checks.add_argument("--preview-check", action="store_true", help="validate the Windows preview paint path in memory")
     checks.add_argument("--preview", choices=HOSTS, help="open the selected Windows preview and wait for the user")
+    checks.add_argument("--offscreen-pilot", action="store_true", help="run the registered RGB timing pilot without presenting a window")
     args = parser.parse_args(argv)
     protocol = contract.load_protocol()
     if args.preview:
@@ -200,6 +268,11 @@ def main(argv=None):
             parser.error("--count must be 100, 1000, or 10000")
     elif args.output is None or args.count is not None:
         parser.error("verification needs --output and accepts --count only with --preview")
+    pilot = load_rgb_protocol() if args.offscreen_pilot else None
+    if pilot:
+        dirty = runner.git(ROOT, "status", "--porcelain", "--", *runner.SOURCE_DIRS, *runner.SOURCE_FILES)
+        if dirty is None or dirty:
+            parser.error("commit source and fixtures before running the R4 offscreen pilot")
 
     qt = args.qt_prefix.resolve()
     os.environ["PATH"] = str(qt / "bin") + os.pathsep + os.environ.get("PATH", "")
@@ -219,14 +292,14 @@ def main(argv=None):
     output.mkdir(parents=True, exist_ok=False)
     source = runner.source_manifest(ROOT)
     jobs = []
-    mode = ("win32-preview-correctness" if args.preview_check else
+    mode = (RGB_PILOT if pilot else "win32-preview-correctness" if args.preview_check else
             "offscreen-correctness" if args.frames else "headless-correctness")
     planned_jobs = contract.plan(protocol, pilot=True)["jobs"]
     if args.frames or args.preview_check:
         planned_jobs = [job for job in planned_jobs if job["count"] == FRAME_COUNT]
     for job in planned_jobs:
         jobs.append(check_job(args.build.resolve(), args.configuration, output,
-                              job["framework"], job["count"], protocol, source, mode))
+                              job["framework"], job["count"], protocol, source, mode, pilot))
         if runner.source_manifest(ROOT) != source:
             break
 
@@ -245,8 +318,24 @@ def main(argv=None):
                    native_observations_verified=passed, foreground_matrix_verified=False,
                    ranking_allowed=False, processes=len(jobs),
                    verified_observations=sum(job["verified_observations"] for job in jobs), jobs=jobs)
-    if args.frames or args.preview_check:
+    if args.frames or args.preview_check or pilot:
         summary["verified_frames"] = sum(len(job.get("images", {})) for job in jobs)
+    if pilot:
+        summary.update(offscreen_protocol_sha256=runner.sha256(RGB_PROTOCOL),
+                       measured_requests=sum(job.get("measured_requests", 0) for job in jobs),
+                       warmup_requests=sum(job.get("warmup_requests", 0) for job in jobs))
+        rows = ("framework", "count", "cycle", "operation", "warmup", *TIMING_FIELDS)
+        with (output / "requests.csv").open("x", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=rows)
+            writer.writeheader()
+            for job in jobs:
+                if job["status"] != "passed":
+                    continue
+                receipt = json.loads((output / job["receipt"]).read_text(encoding="utf-8"))
+                for row in json.loads(receipt["stdout"])["samples"]:
+                    writer.writerow({**{key: job[key] for key in ("framework", "count")},
+                                     **{key: row[key] for key in rows[2:]}})
+        summary["requests_sha256"] = runner.sha256(output / "requests.csv")
     write_json(output / "summary.json", summary)
     print(json.dumps({"status": summary["status"], "summary": str(output / "summary.json")}))
     return 0 if passed else 1

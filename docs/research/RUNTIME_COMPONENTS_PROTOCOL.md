@@ -74,3 +74,31 @@ viewport는 기존 폭과 900px 높이를 사용한다. 각 캡처는 관찰 시
 거치며 단계 사이에 사용자 입력을 기다린다. `win32-preview-correctness`는 숨긴 창으로 같은
 그리기 코드를 실행하고 원본 RGB와 메모리 비트맵을 비교한다. 두 모드는 정확성 범위로 기록한다.
 [미리보기 구현과 검증](RUNTIME_COMPONENTS_REPORT.md#2026-11-10-windows-단계별-미리보기)
+
+## 화면 밖 RGB 성능 예비 측정
+
+추가 규약 `r4-offscreen-rgb-pilot-v1`은 기존 R4의 네 프레임워크, 세 크기, 요청 순서와
+pilot cycle 수를 사용한다. 순서는 Qt Quick, Slint, Dear ImGui, RmlUi이며 각 대상에서
+100 → 1,000 → 10,000개를 새 프로세스로 실행한다. 각 프로세스는 준비 1 cycle과 측정 2 cycle이다.
+[추가 규약](../../fixtures/runtime-components-offscreen-pilot.json)
+
+| 기록 | 구간 |
+|---|---|
+| `dispatch_ms` | 요청 직전부터 어댑터 요청 API의 반환까지 |
+| `observed_ms` | 같은 시작점부터 항목 수·배치·상태 검증까지 |
+| `render_readback_ms` | 관찰 검증 뒤 렌더러를 호출하기 직전부터 RGB 버퍼가 반환될 때까지 |
+| `request_to_rgb_ms` | 요청 직전부터 같은 RGB 반환점까지의 전체 시간 |
+
+간격은 `std::chrono::steady_clock`으로 잰다. 관찰과 RGB 반환의 각 구간 제한은 5초, 요청 전체
+제한은 10초, 프로세스 제한은 150초다. `request_to_rgb_ms`에는 앞선 단계가 포함되므로 다른
+열과 합산하지 않는다. Dear ImGui의 CPU draw list 구성은 관찰 단계에 포함된다. Qt와 Slint는
+소프트웨어 렌더링과 버퍼 복사를, 두 OpenGL2 경로는 출력과 `glReadPixels`를 사용한다.
+[C++ 단조 시계](https://eel.is/c++draft/time.clock.steady) · [OpenGL 픽셀 읽기](https://learn.microsoft.com/en-us/windows/win32/opengl/glreadpixels)
+
+모든 요청에서 실제 RGB 크기와 배경·첫 카드·글자 표식을 검사한다. 제거 단계는 버퍼 전체가 배경인지
+확인한다. 첫 준비 cycle의 네 프레임은 메모리에 두었다가 측정 후 저장하고 기존 이미지 계약으로
+확인한다. 원시 시간과 별도로 준비를 제외한 각 프로세스의 최소·중앙값·최대를 제공한다. 요청당
+측정 표본은 두 개다. 실패는 보존하고 다른 실행으로 표본을 채우지 않는다.
+
+이 결과는 화면 밖 버퍼까지의 예비 진단으로 분류한다. 표시 환경의 성능 pilot, GPU 시간,
+입력 후 실제 표시까지의 시간과 프레임워크 순위는 별도 범위다.
