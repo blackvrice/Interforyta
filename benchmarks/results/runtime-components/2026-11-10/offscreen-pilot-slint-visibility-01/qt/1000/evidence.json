@@ -1,0 +1,154 @@
+{
+  "framework": "qt-quick",
+  "count": 1000,
+  "variant": "qml-grid-repeater-no-window",
+  "status": "passed",
+  "verified_observations": 12,
+  "receipt": "qt/1000/process.json",
+  "receipt_sha256": "6556c7436df2bb15edf3511608c189a2680aec6d66e5dcfa365e22cc2210ba8e",
+  "executable_sha256": "34133b1cbbff23e8a7d8e3a207f5a964e6bb50b89fadfb1c1c16c7477f749f6a",
+  "images": {
+    "create": {
+      "path": "frames/create.png",
+      "sha256": "e8e547d6c7f44173c71b0396856a71962a415376055145d940b5f8eeb8530093",
+      "ppm_sha256": "282c4c6c67a89de38ee1df1f490debff256b428814276a6a0a30379740af3547",
+      "width": 1440,
+      "height": 900,
+      "cards_with_visible_text": 40
+    },
+    "narrow_layout": {
+      "path": "frames/narrow_layout.png",
+      "sha256": "dbe645d70e8afecfb949bc1b19c5c0ee5e691c7aba045252ceedd0a7d2133a6b",
+      "ppm_sha256": "32a60581408cedf3da71911f74d53f317058f9c39fb24a29829380ceeb82c785",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "state_update": {
+      "path": "frames/state_update.png",
+      "sha256": "53a5bfc4038d789381a39886a0e6014e2276f8e7358b61325d84465c106e6490",
+      "ppm_sha256": "d8145fe6be5deec4a37021f1a3fbb9132bad7d8183c377a637e49dcda27c72f2",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "destroy": {
+      "path": "frames/destroy.png",
+      "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+      "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 0
+    }
+  },
+  "updated_card_changed_pixels": 236,
+  "render_backend": "qt-quick-software-paint-device",
+  "statistics": {
+    "create": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 67.8926,
+        "median": 69.04025,
+        "max": 70.1879
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 70.0989,
+        "median": 72.7844,
+        "max": 75.4699
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 42.6716,
+        "median": 45.63615,
+        "max": 48.6007
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 112.7706,
+        "median": 118.4211,
+        "max": 124.0716
+      }
+    },
+    "narrow_layout": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 17.287,
+        "median": 17.4546,
+        "max": 17.6222
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 18.8987,
+        "median": 18.939700000000002,
+        "max": 18.9807
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 14.6253,
+        "median": 14.708749999999998,
+        "max": 14.7922
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 33.5241,
+        "median": 33.64855,
+        "max": 33.773
+      }
+    },
+    "state_update": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 0.6546,
+        "median": 0.6593,
+        "max": 0.664
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 2.2997,
+        "median": 2.35395,
+        "max": 2.4082
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 3.185,
+        "median": 4.84185,
+        "max": 6.4987
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 5.5933,
+        "median": 7.19585,
+        "max": 8.7984
+      }
+    },
+    "destroy": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 6.7697,
+        "median": 8.9815,
+        "max": 11.1933
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 20.5446,
+        "median": 24.6321,
+        "max": 28.7196
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 15.5169,
+        "median": 17.43565,
+        "max": 19.3544
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 36.0617,
+        "median": 42.067949999999996,
+        "max": 48.0742
+      }
+    }
+  },
+  "measured_requests": 8,
+  "warmup_requests": 4
+}

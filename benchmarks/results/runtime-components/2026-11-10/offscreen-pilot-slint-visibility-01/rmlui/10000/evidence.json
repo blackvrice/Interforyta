@@ -1,0 +1,154 @@
+{
+  "framework": "rmlui",
+  "count": 10000,
+  "variant": "rcss-flex-wrap-layout-only",
+  "status": "passed",
+  "verified_observations": 12,
+  "receipt": "rmlui/10000/process.json",
+  "receipt_sha256": "b0dae2a1fd74a77c6aca5bfac55870a7cf305a27e5c289d2b0b97e24f9426696",
+  "executable_sha256": "9538a0dd06c585ccf1fab3abea1be98882aa322c14cb64af754ae1c7093ef7f2",
+  "images": {
+    "create": {
+      "path": "frames/create.png",
+      "sha256": "cac96e6607d5b6c39277e437322262045c176dbd3e731034e6b0ebfe83427a27",
+      "ppm_sha256": "9fb82b627741e0b382823b86767511c65e79877d0a646536d668da8a0276dc5c",
+      "width": 1440,
+      "height": 900,
+      "cards_with_visible_text": 40
+    },
+    "narrow_layout": {
+      "path": "frames/narrow_layout.png",
+      "sha256": "827772c9ccbba3d0b56d1f83b487211942c4449e93ad338f9fb2399f05abf144",
+      "ppm_sha256": "e0205afd5284e0264c2d4168e4e599c5d54c6ad57e2f258c0d72ecd813abc0a6",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "state_update": {
+      "path": "frames/state_update.png",
+      "sha256": "8d5d61e3ea42728d841b7272df9837c84e520bda8e1beaa9b06b4a066d76f154",
+      "ppm_sha256": "3ad8e15d57f32f8261cc3337d1f85655e397792cc11b51475f67cac775daeff4",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "destroy": {
+      "path": "frames/destroy.png",
+      "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+      "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 0
+    }
+  },
+  "updated_card_changed_pixels": 406,
+  "render_backend": "rmlui-opengl2-framebuffer",
+  "statistics": {
+    "create": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 17.9121,
+        "median": 18.40905,
+        "max": 18.906
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 60.3696,
+        "median": 60.89085,
+        "max": 61.4121
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 26.6783,
+        "median": 27.86025,
+        "max": 29.0422
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 88.0907,
+        "median": 88.7513,
+        "max": 89.4119
+      }
+    },
+    "narrow_layout": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 3.3647,
+        "median": 4.38555,
+        "max": 5.4064
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 52.1519,
+        "median": 64.68350000000001,
+        "max": 77.2151
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 18.1042,
+        "median": 24.69295,
+        "max": 31.2817
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 70.2561,
+        "median": 89.3766,
+        "max": 108.4971
+      }
+    },
+    "state_update": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 0.0268,
+        "median": 0.030900000000000004,
+        "max": 0.035
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 42.0391,
+        "median": 62.261700000000005,
+        "max": 82.4843
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 17.5671,
+        "median": 24.3373,
+        "max": 31.1075
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 59.6063,
+        "median": 86.59905,
+        "max": 113.5918
+      }
+    },
+    "destroy": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 12.2826,
+        "median": 15.1403,
+        "max": 17.998
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 12.3016,
+        "median": 15.15795,
+        "max": 18.0143
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 1.7197,
+        "median": 1.8441,
+        "max": 1.9685
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 14.2701,
+        "median": 17.0021,
+        "max": 19.7341
+      }
+    }
+  },
+  "measured_requests": 8,
+  "warmup_requests": 4
+}

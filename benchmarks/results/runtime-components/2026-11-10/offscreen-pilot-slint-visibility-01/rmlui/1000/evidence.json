@@ -1,0 +1,154 @@
+{
+  "framework": "rmlui",
+  "count": 1000,
+  "variant": "rcss-flex-wrap-layout-only",
+  "status": "passed",
+  "verified_observations": 12,
+  "receipt": "rmlui/1000/process.json",
+  "receipt_sha256": "50cbac31c278a62a6f123a747802ab3de785721ae0906cec2c74e926823404f1",
+  "executable_sha256": "9538a0dd06c585ccf1fab3abea1be98882aa322c14cb64af754ae1c7093ef7f2",
+  "images": {
+    "create": {
+      "path": "frames/create.png",
+      "sha256": "cac96e6607d5b6c39277e437322262045c176dbd3e731034e6b0ebfe83427a27",
+      "ppm_sha256": "9fb82b627741e0b382823b86767511c65e79877d0a646536d668da8a0276dc5c",
+      "width": 1440,
+      "height": 900,
+      "cards_with_visible_text": 40
+    },
+    "narrow_layout": {
+      "path": "frames/narrow_layout.png",
+      "sha256": "827772c9ccbba3d0b56d1f83b487211942c4449e93ad338f9fb2399f05abf144",
+      "ppm_sha256": "e0205afd5284e0264c2d4168e4e599c5d54c6ad57e2f258c0d72ecd813abc0a6",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "state_update": {
+      "path": "frames/state_update.png",
+      "sha256": "8d5d61e3ea42728d841b7272df9837c84e520bda8e1beaa9b06b4a066d76f154",
+      "ppm_sha256": "3ad8e15d57f32f8261cc3337d1f85655e397792cc11b51475f67cac775daeff4",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "destroy": {
+      "path": "frames/destroy.png",
+      "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+      "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 0
+    }
+  },
+  "updated_card_changed_pixels": 406,
+  "render_backend": "rmlui-opengl2-framebuffer",
+  "statistics": {
+    "create": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 2.4843,
+        "median": 2.7442,
+        "max": 3.0041
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 5.8762,
+        "median": 6.153449999999999,
+        "max": 6.4307
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 5.5345,
+        "median": 5.8248,
+        "max": 6.1151
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 11.9653,
+        "median": 11.978349999999999,
+        "max": 11.9914
+      }
+    },
+    "narrow_layout": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 0.6334,
+        "median": 1.06915,
+        "max": 1.5049
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 6.5736,
+        "median": 8.17075,
+        "max": 9.7679
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 4.592,
+        "median": 4.750349999999999,
+        "max": 4.9087
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 11.4825,
+        "median": 12.921199999999999,
+        "max": 14.3599
+      }
+    },
+    "state_update": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 0.0407,
+        "median": 0.044950000000000004,
+        "max": 0.0492
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 7.1245,
+        "median": 8.0835,
+        "max": 9.0425
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 5.5532,
+        "median": 6.152200000000001,
+        "max": 6.7512
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 13.8757,
+        "median": 14.2361,
+        "max": 14.5965
+      }
+    },
+    "destroy": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 0.9641,
+        "median": 2.23755,
+        "max": 3.511
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 0.9793,
+        "median": 2.26215,
+        "max": 3.545
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 2.3566,
+        "median": 3.0302499999999997,
+        "max": 3.7039
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 4.6833,
+        "median": 5.2925,
+        "max": 5.9017
+      }
+    }
+  },
+  "measured_requests": 8,
+  "warmup_requests": 4
+}

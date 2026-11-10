@@ -1,3 +1,6 @@
+**2026-11-10 R4 Slint 화면 밖 캡션 최적화** — 기존 5초 한도에서 12개 조합이 모두 통과했다. Slint 10,000개의 준비 단계 첫 생성에서 RGB 구간은 15.563초에서 0.433초로 줄었다. 세 크기의 변경 전후 캡처 12개가 일치했다.
+[채택한 구현](runtime-components/2026-11-10/offscreen-pilot-slint-viewport-captions-01/summary.json) · [첫 시도](runtime-components/2026-11-10/offscreen-pilot-slint-visibility-01/summary.json) · [픽셀 대조](runtime-components/2026-11-10/slint-viewport-captions-pixel-parity-01.json) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-10-slint-화면-밖-캡션-최적화)
+
 **2026-11-10 R4 화면 밖 RGB 예비 측정** — 각 실행에서 12개 중 11개 조합이 통과해 측정 표본 88개와 캡처 44개를 남겼다. Slint 10,000개는 두 번 모두 첫 생성의 RGB 반환이 시간 한도를 넘었다.
 [첫 실행](runtime-components/2026-11-10/offscreen-pilot-01/summary.json) · [재실행](runtime-components/2026-11-10/offscreen-pilot-02/summary.json) · [원시 CSV](runtime-components/2026-11-10/offscreen-pilot-02/requests.csv) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-10-화면-밖-rgb-성능-예비-측정)
 

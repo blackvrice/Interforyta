@@ -211,3 +211,39 @@ python tools/verify_runtime_components.py --build out/settings-contract --qt-pre
 
 시간 한도를 넘긴 요청은 프로세스별 `process.json`에 보존한다. `requests.csv`에는 완료 및 검증된
 프로세스의 측정과 준비 표본을 각각 표시한다. 집계는 준비 표본을 제외한다.
+
+## 2026-11-10 Slint 화면 밖 캡션 최적화
+
+Slint 10,000개 생성의 지연을 크기 변경, 버퍼 할당, `SoftwareRenderer::render`, RGB 복사로
+나눠 확인했다. 지연은 렌더러 호출에 집중됐다. Slint 1.13.1은 변경 영역을 계산하면서 화면
+교차 검사 전에 텍스트의 경계를 측정한다. [변경 영역 계산](https://github.com/slint-ui/slint/blob/v1.13.1/internal/core/item_rendering.rs#L782-L931) · [텍스트 경계 계산](https://github.com/slint-ui/slint/blob/v1.13.1/internal/core/item_rendering.rs#L326-L349)
+
+첫 시도 `4029e09`에서는 모든 `Text` 항목을 생성하고 뷰포트 아래의 캡션을 숨긴 뒤 표시 문자열을
+비웠다. 10,000개 준비 cycle의 첫 생성에서 렌더러 호출부터 RGB 반환까지 15.563초에서 3.546초로
+줄었지만, 1,000개 상태 갱신의 중앙값은 42.2 ms에서 396.3 ms로 늘었다. 첫 시도의 12개 조합은
+기존 시간 한도에서 통과했고 Slint 캡처 12개도 기준과 일치했다.
+[첫 시도](../../benchmarks/results/runtime-components/2026-11-10/offscreen-pilot-slint-visibility-01/summary.json) ·
+[픽셀 대조](../../benchmarks/results/runtime-components/2026-11-10/slint-visibility-pixel-parity-01.json)
+
+채택한 `28a60af`에서는 뷰포트에 걸친 카드의 `Text`만 생성한다. 세 크기에서 전체 네이티브 카드
+개수와 표본 카드의 배치·라벨·버전을 검증한다. 캡션 인스턴스의 수명은 달라지므로
+`manual-grid-slint-live-repeaters-viewport-captions` 변형으로 기록했다. RGB 구간 한도는 5초다.
+
+| 구현 | 10,000개 준비 단계 첫 생성 RGB 구간 (ms) | 1,000개 상태 갱신 RGB 구간 중앙값 (ms) |
+|---|---:|---:|
+| 변경 전 `05c4ae6` | 15,562.9 | 42.2 |
+| 화면 밖 캡션 숨김 및 문자열 생략 `4029e09` | 3,545.9 | 396.3 |
+| 뷰포트에 걸친 캡션 생성 `28a60af` | 433.5 | 52.1 |
+
+채택한 구현에서 네 프레임워크의 **12개 조합이 모두 통과**했다. 측정 96개, 준비 48개,
+캡처 48장을 보존했다. Slint의 세 크기에서 변경 전후 12개 캡처가 일치했다. 10,000개 기준
+프레임은 이전 시간 초과 실행과 SHA-256이 같은 실행 파일에서 별도로 캡처했고, RGB 바이트와
+네이티브 상태 관찰 12개를 변경 후 결과와 대조했다. 전경이 필요 없는 CTest 13개도 통과했다.
+[예비 실행](../../benchmarks/results/runtime-components/2026-11-10/offscreen-pilot-slint-viewport-captions-01/summary.json) ·
+[원시 CSV](../../benchmarks/results/runtime-components/2026-11-10/offscreen-pilot-slint-viewport-captions-01/requests.csv) ·
+[픽셀 대조](../../benchmarks/results/runtime-components/2026-11-10/slint-viewport-captions-pixel-parity-01.json) ·
+[10,000개 기준 캡처 실행](../../benchmarks/results/runtime-components/2026-11-10/slint-visibility-baseline-10k.json) ·
+[CTest 기록](../../benchmarks/results/runtime-components/2026-11-10/slint-viewport-captions-contracts-01.json)
+
+수치는 이 머신에서 화면 밖 RGB 버퍼까지 측정한 예비 결과다. 실제 창의 입력과 표시 경로는
+별도 pilot에서 확인한다.
