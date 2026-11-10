@@ -69,3 +69,8 @@ Slint와 ImGui는 수동 배치 변형을 사용한다. 검증 수집기는 pilo
 viewport는 기존 폭과 900px 높이를 사용한다. 각 캡처는 관찰 시간 기록 뒤에 수행한다.
 픽셀 검사 범위는 카드 경계, 글자 픽셀, 첫 카드의 상태 갱신, 제거 후 배경이다.
 출력은 화면 밖 렌더링 검증으로 분류한다. [프레임 결과](RUNTIME_COMPONENTS_REPORT.md#2026-11-10-화면-밖-렌더링)
+
+`window-preview`는 사람이 진행하는 한 cycle의 Windows 미리보기다. 실제 렌더러의 출력이 공통 창을
+거치며 단계 사이에 사용자 입력을 기다린다. `win32-preview-correctness`는 숨긴 창으로 같은
+그리기 코드를 실행하고 원본 RGB와 메모리 비트맵을 비교한다. 두 모드는 정확성 범위로 기록한다.
+[미리보기 구현과 검증](RUNTIME_COMPONENTS_REPORT.md#2026-11-10-windows-단계별-미리보기)

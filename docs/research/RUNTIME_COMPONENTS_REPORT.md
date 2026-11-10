@@ -1,4 +1,4 @@
-# R4 구성 요소와 화면 밖 렌더링 검증
+# R4 구성 요소와 Windows 미리보기 검증
 
 실행일 **2026-10-29 · Asia/Seoul**. 구현 source는 `04a8140`이다.
 [사전 규약](RUNTIME_COMPONENTS_PROTOCOL.md)과 [JSON 과제](../../fixtures/runtime-components.json)를 고정했다.
@@ -112,6 +112,35 @@ Windows 플랫폼의 글꼴을 사용하되 장면을 계속 이미지에 출력
 
 이 검증의 범위는 화면 밖 렌더링이다. 실제 창 표시와 공통 성능 pilot은 후속 단계로 남는다.
 
+## 2026-11-10 Windows 단계별 미리보기
+
+소스 `4814506`에서 네 R4 실행 파일에 선택 실행 방식인 `--preview`를 연결했다. 생성, 폭 변경,
+문구 갱신, 제거를 한 cycle 동안 차례로 실행한다. 각 단계에서 네이티브 관찰을 검증한 뒤 그
+프레임워크의 렌더러가 그린 현재 화면을 공통 Windows 창에 표시한다. 사용자가 창을 선택하고 Space를
+누르면 다음 단계로 진행한다. Esc나 창 닫기로 종료할 수 있다.
+
+공통 창은 RGB 프레임을 Windows 비트맵 형식으로 바꿔 `StretchDIBits`로 출력한다. 창 크기가 바뀌면
+종횡비를 유지한다. 이 경로에는 CPU 픽셀 복사와 공통 창의 그리기 비용이 들어가므로, 프레임워크별
+표시 성능을 비교하는 pilot과 구분한다.
+[Windows 비트맵 출력 API](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-stretchdibits)
+
+자동 검증은 동일한 Win32 창 클래스로 숨긴 창을 생성하고 `WM_PRINTCLIENT`에서 같은 그리기 함수를
+호출한다. 실제 클라이언트 영역을 1440×900 또는 800×900으로 맞춘 뒤 메모리 비트맵에서 픽셀을 읽어
+렌더러의 원본과 정확히 일치하는지 검사한다.
+[Windows 메모리 비트맵 API](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createdibsection)
+
+Windows Release에서 네 프레임워크의 **16개 메모리 출력과 48개 구조 관찰**이 통과했다. 전경 없이
+실행한 CTest **13개**가 통과했다. 실제로 보이는 창에서의 키 입력과 표시 확인은 수동 검증 단계로 남았다.
+[숨긴 창 검증](../../benchmarks/results/runtime-components/2026-11-10/native-preview-01/summary.json) ·
+[CTest 기록](../../benchmarks/results/runtime-components/2026-11-10/preview-contracts-01.json)
+
+빌드 후 원하는 프레임워크와 카드 수를 지정해 미리보기를 연다. 아래의 `qt-quick` 대신
+`slint`, `dear-imgui`, `rmlui`를 사용할 수 있다.
+
+```powershell
+python tools/verify_runtime_components.py --build out/settings-contract --qt-prefix .deps/Qt/6.8.3/msvc2022_64 --preview qt-quick --count 100
+```
+
 ## 재현과 다음 단계
 
 ```powershell
@@ -130,9 +159,10 @@ Slint 패키지의 소프트웨어 렌더러와 접근성 기능이 창 없는 �
 ```powershell
 ctest --test-dir out/settings-contract -C Release -R '^runtime_components_native_contracts$' --output-on-failure
 ctest --test-dir out/settings-contract -C Release -R '^runtime_components_frame_contracts$' --output-on-failure
+ctest --test-dir out/settings-contract -C Release -R '^runtime_components_preview_contracts$' --output-on-failure
 ```
 
 화면 밖 렌더링 검사에서 Dear ImGui와 RmlUi는 OpenGL 프레임버퍼를 지원하는 Windows 드라이버가 필요하다.
-다음은 실제 창에서 화면을 확인하고 배치 변형과 관찰 범위를 고정한 뒤 성능 pilot을 수행하는 단계다.
+다음은 실제 창에서 단계 전환을 확인하고 프레임워크별 표시 경계를 고정한 뒤 성능 pilot을 수행하는 단계다.
 R3의 긴 전경 재측정은 사용자가 PC를 비울 수 있는 구간에 별도로 재개한다.
 P1-11/13/14 및 G1, 제품 Core/최종 아키텍처는 계속 미완료다.

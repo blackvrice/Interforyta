@@ -1,3 +1,6 @@
+**2026-11-10 R4 Windows 미리보기** — 숨긴 창에서 원본과 일치하는 메모리 출력 16개를 검증했다.
+[숨긴 창 검증 결과](runtime-components/2026-11-10/native-preview-01/summary.json) · [사용 방법](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-10-windows-단계별-미리보기)
+
 **2026-11-10 R4 화면 밖 렌더링** — 4개 프로세스와 16개 캡처가 픽셀 검증을 통과했다.
 [캡처와 검증 결과](runtime-components/2026-11-10/native-frames-01/summary.json) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md)
 
