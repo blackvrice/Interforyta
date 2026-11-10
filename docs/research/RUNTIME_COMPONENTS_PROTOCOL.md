@@ -90,8 +90,9 @@ pilot cycle 수를 사용한다. 순서는 Qt Quick, Slint, Dear ImGui, RmlUi이
 | `request_to_rgb_ms` | 요청 직전부터 같은 RGB 반환점까지의 전체 시간 |
 
 간격은 `std::chrono::steady_clock`으로 잰다. 관찰과 RGB 반환의 각 구간 제한은 5초, 요청 전체
-제한은 10초, 프로세스 제한은 150초다. `request_to_rgb_ms`에는 앞선 단계가 포함되므로 다른
-열과 합산하지 않는다. Dear ImGui의 CPU draw list 구성은 관찰 단계에 포함된다. Qt와 Slint는
+제한은 10초, 프로세스 제한은 150초다. 요청 구간은 반환 후 판정한다. 기준을 벗어난 RGB 요청은
+관찰·렌더링·전체 시간을 실패 로그에 남긴다. `request_to_rgb_ms`에는 앞선 단계가 포함되므로
+다른 열과 합산하지 않는다. Dear ImGui의 CPU draw list 구성은 관찰 단계에 포함된다. Qt와 Slint는
 소프트웨어 렌더링과 버퍼 복사를, 두 OpenGL2 경로는 출력과 `glReadPixels`를 사용한다.
 [C++ 단조 시계](https://eel.is/c++draft/time.clock.steady) · [OpenGL 픽셀 읽기](https://learn.microsoft.com/en-us/windows/win32/opengl/glreadpixels)
 

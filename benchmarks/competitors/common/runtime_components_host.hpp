@@ -249,8 +249,12 @@ int check(int argc, char** argv) {
                     const auto rgb_ready = Clock::now();
                     render_ms = Milliseconds(rgb_ready - render_start).count();
                     request_to_rgb_ms = Milliseconds(rgb_ready - start).count();
-                    if (render_ms <= 0 || render_ms > timeout_ms || request_to_rgb_ms > 2 * timeout_ms)
-                        throw std::runtime_error("R4 RGB capture outside timing contract");
+                    if (render_ms <= 0 || render_ms > timeout_ms || request_to_rgb_ms > 2 * timeout_ms) {
+                        throw std::runtime_error("R4 RGB capture outside timing contract (observed_ms=" +
+                                                 std::to_string(observed) + ", render_readback_ms=" +
+                                                 std::to_string(render_ms) + ", request_to_rgb_ms=" +
+                                                 std::to_string(request_to_rgb_ms) + ")");
+                    }
                     proof = prove_rgb(*rgb, width, name == "destroy");
                 }
                 if (!first)
