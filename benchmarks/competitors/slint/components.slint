@@ -1,0 +1,42 @@
+export struct R4Unit {
+    id: int,
+    version: int,
+    label: string,
+}
+
+export component R4Grid inherits Window {
+    in property <[R4Unit]> units;
+    in property <length> canvas-width;
+    in property <length> breakpoint;
+    in property <int> wide-columns;
+    in property <int> narrow-columns;
+    in property <length> inset;
+    in property <length> gap;
+    in property <length> cell-height;
+
+    private property <int> columns: root.canvas-width >= root.breakpoint ? root.wide-columns : root.narrow-columns;
+    private property <length> cell-width: (root.width - 2 * root.inset - (root.columns - 1) * root.gap) / max(1, root.columns);
+    out property <length> measured-width: root.width;
+    width: root.canvas-width;
+    height: 900px;
+
+    for unit[index] in root.units: Rectangle {
+        x: root.inset + mod(index, root.columns) * (root.cell-width + root.gap);
+        y: root.inset + floor(index / root.columns) * (root.cell-height + root.gap);
+        width: root.cell-width;
+        height: root.cell-height;
+        background: #202737;
+        accessible-role: button;
+        accessible-description: "r4-unit:\{unit.id}";
+        accessible-value: "\{unit.version}";
+        accessible-label: caption.text;
+        caption := Text {
+            width: parent.width;
+            height: parent.height;
+            color: white;
+            text: unit.label;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}

@@ -1,0 +1,81 @@
+#include "../common/runtime_components_host.hpp"
+
+#include <imgui.h>
+
+namespace {
+class ImGuiGrid {
+    ImGuiContext* context_ = ImGui::CreateContext();
+    std::vector<r4::Unit> units_;
+    int width_ = r4::wide_width;
+
+public:
+    static constexpr std::string_view framework = "dear-imgui", scope = "frame-submissions",
+                                      variant = "manual-grid-imgui-item-submission";
+
+    ImGuiGrid() {
+        auto& io = ImGui::GetIO();
+        io.IniFilename = nullptr;
+        io.LogFilename = nullptr;
+        io.DisplaySize = {static_cast<float>(r4::wide_width), 900};
+        unsigned char* pixels = nullptr;
+        int width = 0, height = 0;
+        io.Fonts->GetTexDataAsRGBA32(&pixels, &width, &height);
+    }
+
+    ~ImGuiGrid() { ImGui::DestroyContext(context_); }
+
+    void create(const std::vector<r4::Unit>& units) {
+        units_ = units;
+        width_ = r4::wide_width;
+    }
+    void narrow() { width_ = r4::narrow_width; }
+    void update(const r4::Unit& unit) { units_.at(unit.id) = unit; }
+    void destroy() { units_.clear(); }
+
+    void observe(r4::Observation& observation) {
+        const auto& spec = r4::grid;
+        const int columns = width_ >= spec.breakpoint ? spec.wide_columns : spec.narrow_columns;
+        const float cell_width = static_cast<float>(width_ - 2 * spec.padding - (columns - 1) * spec.gap) / columns;
+        ImGui::GetIO().DisplaySize.x = static_cast<float>(width_);
+        ImGui::NewFrame();
+        ImGui::SetNextWindowPos({0, 0});
+        ImGui::SetNextWindowSize({static_cast<float>(width_), 900});
+        const bool active = ImGui::Begin("R4 component grid", nullptr,
+            ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoInputs);
+        try {
+            if (!active)
+                throw std::runtime_error("ImGui frame grid is inactive");
+            const auto origin = ImGui::GetWindowPos();
+            observation.width = ImGui::GetWindowWidth();
+            for (const auto& unit : units_) {
+                ImGui::SetCursorPos({
+                    spec.padding + (unit.id % columns) * (cell_width + spec.gap),
+                    static_cast<float>(spec.padding + (unit.id / columns) * (spec.cell_height + spec.gap)),
+                });
+                ImGui::PushID(unit.id);
+                const auto id = ImGui::GetID(unit.label.c_str());
+                ImGui::Button(unit.label.c_str(), {cell_width, static_cast<float>(spec.cell_height)});
+                ImGui::PopID();
+                if (id == 0 || ImGui::GetItemID() != id)
+                    throw std::runtime_error("ImGui button was not submitted");
+                const auto min = ImGui::GetItemRectMin();
+                const auto max = ImGui::GetItemRectMax();
+                observation.content_height = std::max(observation.content_height,
+                    static_cast<double>(max.y - origin.y + spec.padding));
+                observation.item(unit.id, {min.x - origin.x, min.y - origin.y, max.x - min.x, max.y - min.y},
+                                 [&] { return unit; });
+            }
+        } catch (...) {
+            ImGui::End();
+            ImGui::EndFrame();
+            throw;
+        }
+        ImGui::End();
+        ImGui::Render();
+    }
+};
+}
+
+int main(int argc, char** argv) {
+    return r4::check<ImGuiGrid>(argc, argv);
+}

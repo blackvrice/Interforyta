@@ -6,3 +6,12 @@ slint_target_sources(gui_competitor_slint app.slint)
 if(WIN32)
   add_custom_command(TARGET gui_competitor_slint POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:slint_cpp-shared> $<TARGET_FILE_DIR:gui_competitor_slint>)
 endif()
+
+add_executable(gui_components_slint components.cpp)
+target_link_libraries(gui_components_slint PRIVATE Slint::Slint)
+gui_component_fixture(gui_components_slint)
+slint_target_sources(gui_components_slint components.slint)
+if(WIN32)
+  add_custom_command(TARGET gui_components_slint POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:slint_cpp-shared> $<TARGET_FILE_DIR:gui_components_slint>)
+endif()

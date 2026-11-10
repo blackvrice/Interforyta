@@ -1,0 +1,123 @@
+#include "../common/runtime_components_host.hpp"
+
+#include <RmlUi/Core.h>
+
+namespace {
+class LayoutRenderer final : public Rml::RenderInterface {
+    Rml::CompiledGeometryHandle CompileGeometry(Rml::Span<const Rml::Vertex>, Rml::Span<const int>) override { return 0; }
+    void RenderGeometry(Rml::CompiledGeometryHandle, Rml::Vector2f, Rml::TextureHandle) override {}
+    void ReleaseGeometry(Rml::CompiledGeometryHandle) override {}
+    Rml::TextureHandle LoadTexture(Rml::Vector2i&, const Rml::String&) override { return 0; }
+    Rml::TextureHandle GenerateTexture(Rml::Span<const Rml::byte>, Rml::Vector2i) override { return 0; }
+    void ReleaseTexture(Rml::TextureHandle) override {}
+    void EnableScissorRegion(bool) override {}
+    void SetScissorRegion(Rml::Rectanglei) override {}
+};
+
+class Runtime {
+public:
+    explicit Runtime(LayoutRenderer& renderer) {
+        Rml::SetRenderInterface(&renderer);
+        if (!Rml::Initialise())
+            throw std::runtime_error("RmlUi initialization failed");
+    }
+    ~Runtime() { Rml::Shutdown(); }
+};
+
+class RmlGrid {
+    LayoutRenderer renderer_;
+    Runtime runtime_{renderer_};
+    Rml::Context* context_ = nullptr;
+    Rml::Element* mount_ = nullptr;
+
+    static std::string document() {
+        const auto& spec = r4::grid;
+        const auto cell = [&](int width, int columns) {
+            return (width - 2 * spec.padding - (columns - 1) * spec.gap) / columns;
+        };
+        std::ostringstream html;
+        html << "<rml><head><style>body{margin:0;font-family:Lato;}"
+             << "#mount{display:block;width:100%;}"
+             << "#grid{display:flex;flex-wrap:wrap;align-content:flex-start;box-sizing:border-box;"
+             << "width:100%;gap:" << spec.gap << "px;padding:" << spec.padding << "px;}"
+             << ".unit{flex-shrink:0;height:" << spec.cell_height << "px;width:"
+             << cell(r4::wide_width, spec.wide_columns) << "px;}"
+             << "#grid.narrow .unit{width:" << cell(r4::narrow_width, spec.narrow_columns)
+             << "px;}</style></head><body><div id='mount'></div></body></rml>";
+        return html.str();
+    }
+
+public:
+    static constexpr std::string_view framework = "rmlui", scope = "live-elements",
+                                      variant = "rcss-flex-wrap-layout-only";
+
+    RmlGrid() {
+        if (!Rml::LoadFontFace(GUI_R4_RML_FONT))
+            throw std::runtime_error("RmlUi pinned sample font unavailable");
+        context_ = Rml::CreateContext("r4", {r4::wide_width, 900});
+        if (!context_)
+            throw std::runtime_error("RmlUi context initialization failed");
+        auto* doc = context_->LoadDocumentFromMemory(document());
+        if (!doc)
+            throw std::runtime_error("RmlUi grid document failed");
+        mount_ = doc->GetElementById("mount");
+        if (!mount_)
+            throw std::runtime_error("RmlUi grid mount missing");
+        doc->Show();
+    }
+
+    void create(const std::vector<r4::Unit>& units) {
+        context_->SetDimensions({r4::wide_width, 900});
+        std::ostringstream html;
+        html << "<div id='grid'>";
+        for (const auto& unit : units)
+            html << "<div class='unit' unit-id='" << unit.id << "' revision='" << unit.version
+                 << "'>" << unit.label << "</div>";
+        html << "</div>";
+        mount_->SetInnerRML(html.str());
+    }
+
+    void narrow() {
+        context_->SetDimensions({r4::narrow_width, 900});
+        mount_->GetChild(0)->SetClass("narrow", true);
+    }
+
+    void update(const r4::Unit& unit) {
+        auto* element = mount_->GetChild(0)->GetChild(unit.id);
+        if (!element || element->GetAttribute<int>("unit-id", -1) != unit.id)
+            throw std::runtime_error("RmlUi target unit missing");
+        element->SetAttribute("revision", unit.version);
+        element->SetInnerRML(unit.label);
+    }
+
+    void destroy() { mount_->SetInnerRML(""); }
+
+    void observe(r4::Observation& observation) {
+        if (!context_->Update())
+            throw std::runtime_error("RmlUi context update failed");
+        observation.width = context_->GetDimensions().x;
+        if (mount_->GetNumChildren() == 0)
+            return;
+        auto* layout = mount_->GetChild(0);
+        if (mount_->GetNumChildren() != 1 || layout->GetId() != "grid")
+            throw std::runtime_error("RmlUi unexpected live grid root");
+        const auto container = layout->GetBox().GetSize(Rml::BoxArea::Border);
+        observation.width = container.x;
+        observation.content_height = container.y;
+        const auto origin = layout->GetAbsoluteOffset(Rml::BoxArea::Border);
+        for (int i = 0; i < layout->GetNumChildren(); ++i) {
+            auto* element = layout->GetChild(i);
+            const int id = element->GetAttribute<int>("unit-id", -1);
+            const auto pos = element->GetAbsoluteOffset(Rml::BoxArea::Border) - origin;
+            const auto size = element->GetBox().GetSize(Rml::BoxArea::Border);
+            observation.item(id, {pos.x, pos.y, size.x, size.y}, [&] {
+                return r4::Unit{id, element->GetAttribute<int>("revision", -1), element->GetInnerRML()};
+            });
+        }
+    }
+};
+}
+
+int main(int argc, char** argv) {
+    return r4::check<RmlGrid>(argc, argv);
+}

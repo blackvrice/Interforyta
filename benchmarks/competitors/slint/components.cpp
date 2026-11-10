@@ -1,0 +1,125 @@
+#include "../common/runtime_components_host.hpp"
+
+#include <slint-platform.h>
+#include <exception>
+#include "components.h"
+
+namespace {
+class MemoryWindow final : public slint::platform::WindowAdapter {
+    slint::PhysicalSize size_{{r4::wide_width, 900}};
+    slint::platform::SoftwareRenderer renderer_{
+        slint::platform::SoftwareRenderer::RepaintBufferType::NewBuffer};
+
+    slint::PhysicalSize size() override { return size_; }
+    void set_size(slint::PhysicalSize size) override { size_ = size; }
+    slint::platform::AbstractRenderer& renderer() override { return renderer_; }
+};
+
+class MemoryPlatform final : public slint::platform::Platform {
+    std::unique_ptr<slint::platform::WindowAdapter> create_window_adapter() override {
+        return std::make_unique<MemoryWindow>();
+    }
+};
+
+// The pinned Slint package disables the experimental C++ ElementHandle API.
+// Read the generated live tree and its accessible properties through its pinned vtable.
+class TreeObservation {
+    using Tree = vtable::VRc<slint::private_api::ItemTreeVTable>;
+    using Property = slint::cbindgen_private::AccessibleStringProperty;
+    using Visitor = slint::private_api::ItemVisitorRefMut;
+    using Result = slint::cbindgen_private::VisitChildrenResult;
+    static constexpr Result next = slint::cbindgen_private::VisitChildrenResult_CONTINUE;
+    r4::Observation& observation_;
+    double inset_;
+    std::exception_ptr failure_;
+
+    static std::string property(const Tree& tree, unsigned index, Property name) {
+        slint::SharedString value;
+        if (!tree.vtable()->accessible_string_property(tree.borrow(), index, name, &value))
+            return {};
+        return std::string(std::string_view(value));
+    }
+
+    static Result visit(Visitor visitor, const Tree* tree, unsigned index, slint::private_api::ItemRef) {
+        auto& self = *static_cast<TreeObservation*>(visitor.instance);
+        try {
+            const auto description = property(*tree, index, Property::Description);
+            constexpr std::string_view prefix = "r4-unit:";
+            if (description.starts_with(prefix)) {
+                const auto rect = tree->vtable()->item_geometry(tree->borrow(), index);
+                const int id = r4::read_integer(std::string_view(description).substr(prefix.size()));
+                self.observation_.content_height = std::max(self.observation_.content_height,
+                    static_cast<double>(rect.y) + rect.height + self.inset_);
+                self.observation_.item(id, {rect.x, rect.y, rect.width, rect.height}, [&] {
+                    return r4::Unit{id, r4::read_integer(property(*tree, index, Property::Value)),
+                                    property(*tree, index, Property::Label)};
+                });
+            }
+            return next;
+        } catch (...) {
+            self.failure_ = std::current_exception();
+            return index;
+        }
+    }
+
+public:
+    TreeObservation(const slint::ComponentHandle<R4Grid>& grid, r4::Observation& observation)
+        : observation_(observation), inset_(grid->get_inset()) {
+        static const slint::cbindgen_private::ItemVisitorVTable vtable{visit, [](Visitor) {}};
+        const auto tree = grid.into_dyn();
+        tree.vtable()->visit_children_item(tree.borrow(), 0,
+            slint::cbindgen_private::TraversalOrder::BackToFront, {&vtable, this});
+        if (failure_)
+            std::rethrow_exception(failure_);
+    }
+};
+
+class SlintGrid {
+    slint::ComponentHandle<R4Grid> grid_ = R4Grid::create();
+    std::shared_ptr<slint::VectorModel<R4Unit>> units_;
+
+    static R4Unit native_unit(const r4::Unit& unit) {
+        return {unit.id, unit.version, slint::SharedString(unit.label)};
+    }
+
+public:
+    static constexpr std::string_view framework = "slint", scope = "live-components",
+                                      variant = "manual-grid-slint-live-repeaters-memory-platform";
+
+    SlintGrid() {
+        const auto& spec = r4::grid;
+        grid_->set_breakpoint(static_cast<float>(spec.breakpoint));
+        grid_->set_wide_columns(spec.wide_columns);
+        grid_->set_narrow_columns(spec.narrow_columns);
+        grid_->set_inset(static_cast<float>(spec.padding));
+        grid_->set_gap(static_cast<float>(spec.gap));
+        grid_->set_cell_height(static_cast<float>(spec.cell_height));
+    }
+
+    void create(const std::vector<r4::Unit>& units) {
+        std::vector<R4Unit> native;
+        native.reserve(units.size());
+        for (const auto& unit : units)
+            native.push_back(native_unit(unit));
+        units_ = std::make_shared<slint::VectorModel<R4Unit>>(std::move(native));
+        grid_->set_canvas_width(r4::wide_width);
+        grid_->set_units(units_);
+    }
+    void narrow() { grid_->set_canvas_width(r4::narrow_width); }
+    void update(const r4::Unit& unit) { units_->set_row_data(unit.id, native_unit(unit)); }
+    void destroy() {
+        grid_->set_units({});
+        units_.reset();
+    }
+
+    void observe(r4::Observation& observation) {
+        observation.width = grid_->get_measured_width();
+        TreeObservation live_tree(grid_, observation);
+    }
+};
+}
+
+int main(int argc, char** argv) {
+    slint::platform::set_platform(std::make_unique<MemoryPlatform>());
+    return r4::check<SlintGrid>(argc, argv);
+}

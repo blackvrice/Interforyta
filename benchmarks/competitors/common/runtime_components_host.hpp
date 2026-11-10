@@ -1,0 +1,202 @@
+#pragma once
+
+#include "runtime_components_fixture.hpp"
+#include <charconv>
+#include <chrono>
+#include <iomanip>
+#include <iostream>
+#include <optional>
+#include <sstream>
+#include <string_view>
+#include <utility>
+
+namespace r4 {
+using namespace component_fixture;
+using graphics_ui::research::ComponentWorkload;
+
+struct Unit {
+    int id, version;
+    std::string label;
+};
+struct Bounds {
+    double x, y, width, height;
+};
+
+inline int read_integer(std::string_view text) {
+    int value = 0;
+    const auto end = text.data() + text.size();
+    const auto [ptr, error] = std::from_chars(text.data(), end, value);
+    if (error != std::errc{} || ptr != end)
+        throw std::runtime_error("R4 invalid integer: " + std::string(text));
+    return value;
+}
+
+class Observation {
+    std::vector<int> probe_ids_;
+    std::vector<bool> seen_;
+    struct Probe {
+        Unit unit;
+        Bounds bounds;
+    };
+    std::vector<Probe> probes_;
+    std::optional<double> top_;
+    int count_ = 0;
+    int columns_ = 0;
+
+public:
+    double width = 0;
+    double content_height = 0;
+
+    Observation(std::size_t count, std::vector<int> probe_ids)
+        : probe_ids_(std::move(probe_ids)), seen_(count) {}
+
+    template<class ReadUnit>
+    void item(int id, Bounds bounds, ReadUnit read_unit) {
+        if (id < 0 || static_cast<std::size_t>(id) >= seen_.size() || seen_[id])
+            throw std::runtime_error("R4 unexpected or duplicate native unit ID: " + std::to_string(id));
+        if (!std::isfinite(bounds.y))
+            throw std::runtime_error("R4 nonfinite native row coordinate");
+        seen_[id] = true;
+        ++count_;
+        if (!top_ || bounds.y < *top_ - geometry_tolerance) {
+            top_ = bounds.y;
+            columns_ = 0;
+        }
+        if (std::abs(bounds.y - *top_) <= geometry_tolerance)
+            ++columns_;
+        if (std::ranges::binary_search(probe_ids_, id))
+            probes_.push_back({read_unit(), bounds});
+    }
+
+    void verify(int expected_width, const ComponentWorkload& domain) {
+        const auto close = [](double actual, double expected) {
+            return std::isfinite(actual) && std::abs(actual - expected) <= geometry_tolerance;
+        };
+        if (width != expected_width || count_ != static_cast<int>(domain.size()) ||
+            columns_ != domain.columns() || !close(content_height, domain.content_height())) {
+            std::ostringstream details;
+            details << "R4 grid width/count/columns/height observed " << width << '/' << count_
+                    << '/' << columns_ << '/' << content_height << ", expected " << expected_width
+                    << '/' << domain.size() << '/' << domain.columns() << '/' << domain.content_height();
+            throw std::runtime_error(details.str());
+        }
+        std::ranges::sort(probes_, {}, [](const Probe& probe) { return probe.unit.id; });
+        if (probes_.size() != probe_ids_.size())
+            throw std::runtime_error("R4 missing native probes");
+        for (std::size_t i = 0; i < probes_.size(); ++i) {
+            const auto& [unit, box] = probes_[i];
+            const auto expected = domain.probe(probe_ids_[i]);
+            if (unit.id != probe_ids_[i] || unit.version != static_cast<int>(expected.version) ||
+                unit.label != expected.label || !close(box.x, expected.x) || !close(box.y, expected.y) ||
+                !close(box.width, expected.width) || !close(box.height, expected.height)) {
+                std::ostringstream details;
+                details << "R4 probe " << probe_ids_[i] << " observed id/version/label/bounds "
+                        << unit.id << '/' << unit.version << '/' << unit.label << '/'
+                        << box.x << ',' << box.y << ',' << box.width << ',' << box.height;
+                throw std::runtime_error(details.str());
+            }
+        }
+    }
+
+    void write(std::ostream& out) const {
+        out << "{\"width\":" << width << ",\"columns\":" << columns_
+            << ",\"content_height\":" << content_height << ",\"observed_unit_count\":" << count_
+            << ",\"probes\":[";
+        bool first = true;
+        for (const auto& [unit, box] : probes_) {
+            if (!first)
+                out << ',';
+            first = false;
+            out << "{\"id\":" << unit.id << ",\"version\":" << unit.version
+                << ",\"label\":" << std::quoted(unit.label) << ",\"x\":" << box.x << ",\"y\":"
+                << box.y << ",\"width\":" << box.width << ",\"height\":" << box.height << '}';
+        }
+        out << "]}";
+    }
+};
+
+inline Unit input_unit(const ComponentWorkload& domain, int index) {
+    auto probe = domain.probe(index);
+    return {index, static_cast<int>(probe.version), std::move(probe.label)};
+}
+
+template<class Adapter>
+int check(int argc, char** argv) {
+    using Clock = std::chrono::steady_clock;
+    using Milliseconds = std::chrono::duration<double, std::milli>;
+    int count = 0;
+    int cycle = 0;
+    std::string_view operation = "setup";
+    std::ostringstream samples;
+    samples << std::setprecision(17);
+    bool complete = false;
+    try {
+        if (argc != 2)
+            throw std::runtime_error("Usage: gui_components_<framework> <100|1000|10000>");
+        count = read_integer(argv[1]);
+        if (std::ranges::find(counts, count) == counts.end())
+            throw std::runtime_error("R4 unregistered unit count");
+        Adapter adapter;
+        bool first = true;
+        for (; cycle < warmup_cycles + sample_cycles; ++cycle) {
+            ComponentWorkload domain(count, wide_width, grid);
+            std::vector<Unit> initial;
+            initial.reserve(count);
+            for (int i = 0; i < count; ++i)
+                initial.push_back(input_unit(domain, i));
+            const std::vector<int> base_ids{0, count / 2, count - 1};
+
+            auto sample = [&](std::string_view name, int width, std::vector<int> ids, auto request) {
+                operation = name;
+                Observation observation(domain.size(), std::move(ids));
+                const auto start = Clock::now();
+                request();
+                const auto dispatched = Clock::now();
+                adapter.observe(observation);
+                observation.verify(width, domain);
+                const double observed = Milliseconds(Clock::now() - start).count();
+                if (observed <= 0 || observed > timeout_ms)
+                    throw std::runtime_error("R4 observation outside timing contract: " +
+                                             std::to_string(observed) + " ms");
+                if (!first)
+                    samples << ',';
+                first = false;
+                samples << "{\"cycle\":" << cycle << ",\"operation\":" << std::quoted(name)
+                        << ",\"warmup\":" << (cycle < warmup_cycles ? "true" : "false")
+                        << ",\"dispatch_ms\":" << Milliseconds(dispatched - start).count()
+                        << ",\"observed_ms\":" << observed << ",\"observation\":";
+                observation.write(samples);
+                samples << '}';
+            };
+
+            sample("create", wide_width, base_ids, [&] { adapter.create(initial); });
+            domain.resize(narrow_width);
+            sample("narrow_layout", narrow_width, base_ids, [&] { adapter.narrow(); });
+            const int target = cycle * 997 % count;
+            domain.update(target, cycle + 1);
+            const auto changed = input_unit(domain, target);
+            auto update_ids = base_ids;
+            const auto position = std::ranges::lower_bound(update_ids, target);
+            if (position == update_ids.end() || *position != target)
+                update_ids.insert(position, target);
+            sample("state_update", narrow_width, update_ids, [&] { adapter.update(changed); });
+            domain.destroy();
+            sample("destroy", narrow_width, {}, [&] { adapter.destroy(); });
+        }
+        complete = true;
+    } catch (const std::exception& error) {
+        std::cerr << "R4 " << Adapter::framework << " cycle " << cycle << ' ' << operation
+                  << ": " << error.what() << '\n';
+    }
+    std::cout << "{\"schema_version\":1,\"case_id\":\"r4-component-create-layout-state-v1\","
+              << "\"framework\":" << std::quoted(Adapter::framework) << ",\"count\":" << count
+              << ",\"pilot\":true,\"complete\":" << (complete ? "true" : "false")
+              << ",\"warmup_cycles\":" << warmup_cycles << ",\"sample_cycles\":" << sample_cycles
+              << ",\"virtualized\":false,\"observed_unit_scope\":" << std::quoted(Adapter::scope)
+              << ",\"execution_mode\":\"headless-correctness\",\"window_presented\":false,\"variant\":"
+              << std::quoted(Adapter::variant)
+              << ",\"layout_cpu_ms\":null,\"gpu_ms\":null,\"input_to_display_ms\":null,\"samples\":["
+              << samples.str() << "]}\n";
+    return complete ? 0 : 1;
+}
+}

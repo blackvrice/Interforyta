@@ -147,7 +147,10 @@ def header(protocol):
         '#include <graphics-ui/research/runtime_components.hpp>\nnamespace component_fixture {\n'
         'inline constexpr graphics_ui::research::ComponentGridSpec grid{'+','.join(map(str,values))+'};\n'
         'inline constexpr std::array<int,3> counts{'+','.join(map(str,protocol['counts']))+'};\n'
-        f"inline constexpr int wide_width={g['wide_width']}, narrow_width={g['narrow_width']};\n"+'}\n')
+        f"inline constexpr int wide_width={g['wide_width']}, narrow_width={g['narrow_width']};\n"
+        f"inline constexpr int warmup_cycles={protocol['pilot']['warmup_cycles']}, sample_cycles={protocol['pilot']['sample_cycles']};\n"
+        f"inline constexpr double geometry_tolerance={protocol['geometry_tolerance_px']}, timeout_ms={protocol['request_timeout_ms']};\n"
+        '}\n')
 
 
 def main(argv=None):

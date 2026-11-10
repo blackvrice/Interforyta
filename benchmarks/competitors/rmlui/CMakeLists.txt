@@ -22,3 +22,8 @@ add_executable(gui_competitor_rmlui main.cpp)
 target_link_libraries(gui_competitor_rmlui PRIVATE RmlUi::RmlUi rmlui_backend_Win32_GL2 GraphicsUI::Research imm32)
 gui_settings_contract(gui_competitor_rmlui)
 target_compile_definitions(gui_competitor_rmlui PRIVATE GUI_RML_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/settings.rml")
+
+add_executable(gui_components_rmlui components.cpp)
+target_link_libraries(gui_components_rmlui PRIVATE RmlUi::RmlUi)
+gui_component_fixture(gui_components_rmlui)
+target_compile_definitions(gui_components_rmlui PRIVATE GUI_R4_RML_FONT="${RMLUI_SOURCE}/Samples/assets/LatoLatin-Regular.ttf")

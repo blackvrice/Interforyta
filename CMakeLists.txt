@@ -9,6 +9,7 @@ option(GUI_BUILD_QT "Build Qt Quick competitor experiment" OFF)
 option(GUI_BUILD_SLINT "Build Slint competitor experiment" OFF)
 option(GUI_BUILD_SDK_PROBE "Build isolated GraphicsSDK adapter feasibility probe" OFF)
 include(cmake/SettingsExperiment.cmake)
+include(cmake/RuntimeComponents.cmake)
 add_library(GraphicsUIResearch INTERFACE)
 add_library(GraphicsUI::Research ALIAS GraphicsUIResearch)
 set_target_properties(GraphicsUIResearch PROPERTIES EXPORT_NAME Research)
@@ -46,15 +47,8 @@ if(BUILD_TESTING)
   set_tests_properties(runtime_list_tool_contracts PROPERTIES TIMEOUT 30)
   add_test(NAME runtime_idle_tool_contracts COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_runtime_idle.py")
   set_tests_properties(runtime_idle_tool_contracts PROPERTIES TIMEOUT 30)
-  set(component_header "${CMAKE_CURRENT_BINARY_DIR}/generated/runtime_components_fixture.hpp")
-  add_custom_command(OUTPUT "${component_header}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/runtime_components.py"
-      --protocol "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/runtime-components.json" --emit-header --output "${component_header}"
-    DEPENDS tools/runtime_components.py fixtures/runtime-components.json
-    VERBATIM)
-  add_executable(gui_runtime_components_tests tests/runtime_components_tests.cpp "${component_header}")
-  target_include_directories(gui_runtime_components_tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
-  target_link_libraries(gui_runtime_components_tests PRIVATE GraphicsUI::Research)
+  add_executable(gui_runtime_components_tests tests/runtime_components_tests.cpp)
+  gui_component_fixture(gui_runtime_components_tests)
   add_test(NAME runtime_components_model_contracts COMMAND gui_runtime_components_tests)
   add_test(NAME runtime_components_tool_contracts COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_runtime_components.py")
   set_tests_properties(runtime_components_tool_contracts PROPERTIES TIMEOUT 30)
@@ -67,6 +61,11 @@ foreach(pair IN ITEMS "IMGUI;dear-imgui" "RMLUI;rmlui" "QT;qt-quick" "SLINT;slin
   endif()
 endforeach()
 if(BUILD_TESTING AND GUI_BUILD_QT AND GUI_BUILD_SLINT AND GUI_BUILD_IMGUI AND GUI_BUILD_RMLUI)
+  add_test(NAME runtime_components_native_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/verify_runtime_components.py"
+      --build "${PROJECT_BINARY_DIR}" --configuration "$<CONFIG>" --qt-prefix "${Qt6_DIR}/../../.."
+      --output "${PROJECT_BINARY_DIR}/component-results/$<CONFIG>" --unique-run)
+  set_tests_properties(runtime_components_native_contracts PROPERTIES TIMEOUT 240)
   # Explicitly opt in: requires an interactive Windows desktop and Qt runtime paths.
   add_test(NAME settings_framework_contracts
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/verify_settings.py"

@@ -10,3 +10,7 @@ target_link_libraries(gui_imgui PUBLIC opengl32 dwmapi imm32)
 add_executable(gui_competitor_imgui main.cpp)
 target_link_libraries(gui_competitor_imgui PRIVATE gui_imgui GraphicsUI::Research)
 gui_settings_contract(gui_competitor_imgui)
+
+add_executable(gui_components_imgui components.cpp)
+target_link_libraries(gui_components_imgui PRIVATE gui_imgui)
+gui_component_fixture(gui_components_imgui)
