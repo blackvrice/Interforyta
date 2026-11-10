@@ -92,7 +92,7 @@ public:
     void update(const r4::Unit& unit) { model_.update(unit); }
     void destroy() { model_.replace({}); }
 
-    void capture(const std::filesystem::path& path, int width) {
+    r4::RgbFrame render_frame(int width) {
         if (window_->isVisible() || window_->rendererInterface()->graphicsApi() != QSGRendererInterface::Software)
             throw std::runtime_error("R4 Qt capture requires the hidden software scene graph");
         if (frame_.width() != width) {
@@ -105,7 +105,7 @@ public:
         render_->sync();
         render_->render();
         const auto rgb = frame_.convertToFormat(QImage::Format_RGB888);
-        r4::write_rgb_frame(path, width, r4::frame_height, rgb.constBits(), rgb.bytesPerLine());
+        return r4::copy_rgb_frame(width, rgb.constBits(), rgb.bytesPerLine());
     }
 
     void observe(r4::Observation& observation) {
@@ -137,7 +137,8 @@ public:
 int main(int argc, char** argv) {
 #ifdef _WIN32
     // Use the Windows font database for the hidden render-control scene.
-    qputenv("QT_QPA_PLATFORM", r4::capture_requested(argc, argv) ? "windows" : "offscreen");
+    const auto mode = r4::mode_for(argc, argv);
+    qputenv("QT_QPA_PLATFORM", mode == r4::Mode::headless || mode == r4::Mode::invalid ? "offscreen" : "windows");
 #else
     qputenv("QT_QPA_PLATFORM", "offscreen");
 #endif

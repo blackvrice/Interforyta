@@ -7,5 +7,8 @@ target_compile_definitions(gui_competitor_qt PRIVATE GUI_QML_SOURCE="${CMAKE_CUR
 
 qt_add_executable(gui_components_qt components.cpp)
 target_link_libraries(gui_components_qt PRIVATE Qt6::Quick)
+if(WIN32)
+  target_link_libraries(gui_components_qt PRIVATE user32 gdi32)
+endif()
 gui_component_fixture(gui_components_qt)
 qt_add_resources(gui_components_qt r4_components PREFIX "/r4" FILES components.qml)

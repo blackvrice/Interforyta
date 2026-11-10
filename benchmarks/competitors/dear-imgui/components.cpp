@@ -101,10 +101,10 @@ public:
         ImGui::Render();
     }
 
-    void capture(const std::filesystem::path& path, int width) {
+    r4::RgbFrame render_frame(int width) {
         capture_->begin(width);
         ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
-        capture_->save(path, width);
+        return capture_->readback(width);
     }
 };
 }

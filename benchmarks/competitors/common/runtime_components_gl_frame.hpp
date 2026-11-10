@@ -65,9 +65,10 @@ public:
         glClear(GL_COLOR_BUFFER_BIT);
     }
 
-    void save(const std::filesystem::path& path, int width) {
-        experiment::save_gl(path.string(), width, frame_height);
+    RgbFrame readback(int width) {
+        auto pixels = experiment::read_gl_rgb(width, frame_height);
         bind_(framebuffer, 0);
+        return {width, std::move(pixels)};
     }
 };
 }

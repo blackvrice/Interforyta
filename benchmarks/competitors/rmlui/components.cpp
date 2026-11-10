@@ -100,7 +100,7 @@ public:
 
     void destroy() { mount_->SetInnerRML(""); }
 
-    void capture(const std::filesystem::path& path, int width) {
+    r4::RgbFrame render_frame(int width) {
         capture_->begin(width);
         render_.SetViewport(width, r4::frame_height);
         render_.BeginFrame();
@@ -108,7 +108,7 @@ public:
         render_.EndFrame();
         if (!rendered)
             throw std::runtime_error("R4 RmlUi render failed");
-        capture_->save(path, width);
+        return capture_->readback(width);
     }
 
     void observe(r4::Observation& observation) {

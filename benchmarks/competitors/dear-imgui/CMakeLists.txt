@@ -12,5 +12,5 @@ target_link_libraries(gui_competitor_imgui PRIVATE gui_imgui GraphicsUI::Researc
 gui_settings_contract(gui_competitor_imgui)
 
 add_executable(gui_components_imgui components.cpp)
-target_link_libraries(gui_components_imgui PRIVATE gui_imgui)
+target_link_libraries(gui_components_imgui PRIVATE gui_imgui user32 gdi32)
 gui_component_fixture(gui_components_imgui)

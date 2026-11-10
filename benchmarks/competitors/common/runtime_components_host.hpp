@@ -2,6 +2,9 @@
 
 #include "runtime_components_fixture.hpp"
 #include "runtime_components_frame.hpp"
+#ifdef _WIN32
+#include "runtime_components_preview.hpp"
+#endif
 #include <charconv>
 #include <chrono>
 #include <iomanip>
@@ -121,8 +124,20 @@ inline Unit input_unit(const ComponentWorkload& domain, int index) {
     return {index, static_cast<int>(probe.version), std::move(probe.label)};
 }
 
-inline bool capture_requested(int argc, char** argv) {
-    return argc == 4 && std::string_view(argv[2]) == "--capture";
+enum class Mode { headless, capture, preview_check, preview, invalid };
+
+inline Mode mode_for(int argc, char** argv) {
+    if (argc == 2)
+        return Mode::headless;
+    if (argc == 4 && std::string_view(argv[2]) == "--capture")
+        return Mode::capture;
+#ifdef _WIN32
+    if (argc == 4 && std::string_view(argv[2]) == "--preview-check")
+        return Mode::preview_check;
+    if (argc == 3 && std::string_view(argv[2]) == "--preview")
+        return Mode::preview;
+#endif
+    return Mode::invalid;
 }
 
 template<class Adapter>
@@ -135,20 +150,31 @@ int check(int argc, char** argv) {
     std::ostringstream samples;
     samples << std::setprecision(17);
     bool complete = false;
+    bool window_presented = false;
+    const auto mode = mode_for(argc, argv);
+    const bool interactive = mode == Mode::preview;
+    const int warmups = interactive ? 0 : warmup_cycles;
+    const int measured = interactive ? 1 : sample_cycles;
     std::optional<std::filesystem::path> frames;
     try {
-        if (capture_requested(argc, argv))
+        if (mode == Mode::capture || mode == Mode::preview_check)
             frames = argv[3];
-        else if (argc != 2)
-            throw std::runtime_error("Usage: gui_components_<framework> <100|1000|10000> [--capture new-directory]");
+        else if (mode == Mode::invalid)
+            throw std::runtime_error("Usage: gui_components_<framework> <100|1000|10000> "
+                                     "[--capture new-directory | --preview-check new-directory | --preview]");
         count = read_integer(argv[1]);
         if (std::ranges::find(counts, count) == counts.end())
             throw std::runtime_error("R4 unregistered unit count");
         if (frames && !std::filesystem::create_directory(*frames))
             throw std::runtime_error("R4 capture directory must be new");
-        Adapter adapter(frames.has_value());
+        Adapter adapter(mode != Mode::headless);
+#ifdef _WIN32
+        std::optional<PreviewWindow> preview;
+        if (interactive || mode == Mode::preview_check)
+            preview.emplace();
+#endif
         bool first = true;
-        for (; cycle < warmup_cycles + sample_cycles; ++cycle) {
+        for (; cycle < warmups + measured; ++cycle) {
             ComponentWorkload domain(count, wide_width, grid);
             std::vector<Unit> initial;
             initial.reserve(count);
@@ -172,13 +198,30 @@ int check(int argc, char** argv) {
                     samples << ',';
                 first = false;
                 samples << "{\"cycle\":" << cycle << ",\"operation\":" << std::quoted(name)
-                        << ",\"warmup\":" << (cycle < warmup_cycles ? "true" : "false")
+                        << ",\"warmup\":" << (cycle < warmups ? "true" : "false")
                         << ",\"dispatch_ms\":" << Milliseconds(dispatched - start).count()
                         << ",\"observed_ms\":" << observed << ",\"observation\":";
                 observation.write(samples);
                 samples << '}';
-                if (frames && cycle == 0)
-                    adapter.capture(*frames / (std::string(name) + ".ppm"), width);
+                if (cycle != 0 || (!frames && !interactive))
+                    return;
+                auto frame = adapter.render_frame(width);
+#ifdef _WIN32
+                if (mode == Mode::preview_check) {
+                    auto painted = preview->hidden_readback(frame);
+                    if (painted.pixels != frame.pixels)
+                        throw std::runtime_error("R4 preview paint differs from renderer pixels");
+                    frame = std::move(painted);
+                }
+                if (interactive) {
+                    preview->show(frame, Adapter::framework, name, count);
+                    window_presented = true;
+                    if (!preview->wait_for_next() && name != "destroy")
+                        throw std::runtime_error("R4 preview closed before the final stage");
+                }
+#endif
+                if (frames)
+                    write_rgb_frame(*frames / (std::string(name) + ".ppm"), frame);
             };
 
             sample("create", wide_width, base_ids, [&] { adapter.create(initial); });
@@ -200,17 +243,26 @@ int check(int argc, char** argv) {
         std::cerr << "R4 " << Adapter::framework << " cycle " << cycle << ' ' << operation
                   << ": " << error.what() << '\n';
     }
+    const auto execution = mode == Mode::preview ? "window-preview" :
+        mode == Mode::preview_check ? "win32-preview-correctness" :
+        mode == Mode::capture ? "offscreen-correctness" : "headless-correctness";
     std::cout << "{\"schema_version\":1,\"case_id\":\"r4-component-create-layout-state-v1\","
               << "\"framework\":" << std::quoted(Adapter::framework) << ",\"count\":" << count
-              << ",\"pilot\":true,\"complete\":" << (complete ? "true" : "false")
-              << ",\"warmup_cycles\":" << warmup_cycles << ",\"sample_cycles\":" << sample_cycles
+              << ",\"pilot\":" << (interactive ? "false" : "true")
+              << ",\"complete\":" << (complete ? "true" : "false")
+              << ",\"warmup_cycles\":" << warmups << ",\"sample_cycles\":" << measured
               << ",\"virtualized\":false,\"observed_unit_scope\":" << std::quoted(Adapter::scope)
-              << ",\"execution_mode\":" << std::quoted(frames ? "offscreen-correctness" : "headless-correctness")
-              << ",\"window_presented\":false,\"variant\":"
+              << ",\"execution_mode\":" << std::quoted(execution)
+              << ",\"window_presented\":" << (window_presented ? "true" : "false") << ",\"variant\":"
               << std::quoted(Adapter::variant)
               << ",\"render_backend\":";
-    if (frames)
+    if (frames || interactive)
         std::cout << std::quoted(Adapter::capture_backend);
+    else
+        std::cout << "null";
+    std::cout << ",\"presentation_path\":";
+    if (mode == Mode::preview_check || interactive)
+        std::cout << "\"win32-stretch-dibits\"";
     else
         std::cout << "null";
     std::cout << ",\"layout_cpu_ms\":null,\"gpu_ms\":null,\"input_to_display_ms\":null,\"samples\":["

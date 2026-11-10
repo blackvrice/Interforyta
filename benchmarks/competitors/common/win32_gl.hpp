@@ -4,6 +4,7 @@
 #endif
 #include <windows.h>
 #include <GL/gl.h>
+#include <algorithm>
 #include <fstream>
 #include <stdexcept>
 #include <string>
@@ -17,15 +18,23 @@ inline void resize_owned_window(HWND window,int width,int height) {
     RECT rect{0,0,width,height}; AdjustWindowRect(&rect,DWORD(GetWindowLongPtrW(window,GWL_STYLE)),FALSE);
     if(!SetWindowPos(window,nullptr,0,0,rect.right-rect.left,rect.bottom-rect.top,SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE)) throw std::runtime_error("Owned window resize failed");
 }
-inline void save_gl(const std::string& path, int width, int height) {
-    std::vector<unsigned char> pixels(static_cast<std::size_t>(width)*height*3);
+inline std::vector<unsigned char> read_gl_rgb(int width, int height) {
+    const auto stride = static_cast<std::size_t>(width) * 3;
+    std::vector<unsigned char> pixels(stride * height);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, pixels.data());
     if (glGetError() != GL_NO_ERROR) throw std::runtime_error("GL readback failed");
+    for (int y = 0; y < height / 2; ++y) {
+        auto top = pixels.begin() + y * stride;
+        std::swap_ranges(top, top + stride, pixels.begin() + (height - 1 - y) * stride);
+    }
+    return pixels;
+}
+inline void save_gl(const std::string& path, int width, int height) {
+    const auto pixels = read_gl_rgb(width, height);
     std::ofstream f(path, std::ios::binary);
     f << "P6\n" << width << ' ' << height << "\n255\n";
-    for (int y = height-1; y >= 0; --y)
-        f.write(reinterpret_cast<const char*>(pixels.data()+static_cast<std::size_t>(y)*width*3), width*3);
+    f.write(reinterpret_cast<const char*>(pixels.data()), static_cast<std::streamsize>(pixels.size()));
     if (!f) throw std::runtime_error("Screenshot write failed");
 }
 class GlWindow {

@@ -20,15 +20,14 @@ public:
     MemoryWindow() { active = this; }
     ~MemoryWindow() override { active = nullptr; }
 
-    void capture(const std::filesystem::path& path, int width) {
+    r4::RgbFrame render_frame(int width) {
         size_ = slint::PhysicalSize({static_cast<std::uint32_t>(width), r4::frame_height});
         window().dispatch_resize_event(slint::LogicalSize({static_cast<float>(width), r4::frame_height}));
         std::vector<slint::Rgb8Pixel> pixels(static_cast<std::size_t>(width) * r4::frame_height,
                                             {255, 0, 255});
         renderer_.render(pixels, width);
         static_assert(sizeof(slint::Rgb8Pixel) == 3);
-        r4::write_rgb_frame(path, width, r4::frame_height,
-                            reinterpret_cast<const unsigned char*>(pixels.data()), width * 3);
+        return r4::copy_rgb_frame(width, reinterpret_cast<const unsigned char*>(pixels.data()), width * 3);
     }
 };
 
@@ -137,10 +136,10 @@ public:
         TreeObservation live_tree(grid_, observation);
     }
 
-    void capture(const std::filesystem::path& path, int width) {
+    r4::RgbFrame render_frame(int width) {
         if (!MemoryWindow::active)
             throw std::runtime_error("R4 Slint memory window unavailable");
-        MemoryWindow::active->capture(path, width);
+        return MemoryWindow::active->render_frame(width);
     }
 };
 }

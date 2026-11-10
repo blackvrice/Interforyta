@@ -14,6 +14,7 @@ if("RENDERER_SOFTWARE" IN_LIST slint_features AND "ACCESSIBILITY" IN_LIST slint_
   gui_component_fixture(gui_components_slint)
   slint_target_sources(gui_components_slint components.slint)
   if(WIN32)
+    target_link_libraries(gui_components_slint PRIVATE user32 gdi32)
     add_custom_command(TARGET gui_components_slint POST_BUILD
       COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:slint_cpp-shared> $<TARGET_FILE_DIR:gui_components_slint>)
   endif()

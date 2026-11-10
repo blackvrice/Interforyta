@@ -4,6 +4,7 @@ import datetime
 import json
 import os
 from pathlib import Path
+import subprocess
 import uuid
 
 import run_experiment as runner
@@ -35,6 +36,11 @@ def write_json(path, data):
     with path.open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(data, stream, ensure_ascii=False, indent=2)
         stream.write("\n")
+
+
+def host_binary(build, configuration, framework):
+    name = HOSTS[framework][0]
+    return build / "benchmarks" / "competitors" / framework / configuration / f"gui_components_{name}.exe"
 
 
 def inspect_frame(pixels, width, spec, columns):
@@ -126,15 +132,16 @@ def check_frames(directory, protocol):
     return images, changed
 
 
-def check_job(build, configuration, output, framework, count, protocol, source, frames):
+def check_job(build, configuration, output, framework, count, protocol, source, mode):
     name, variant = HOSTS[framework]
-    binary = build / "benchmarks" / "competitors" / framework / configuration / f"gui_components_{name}.exe"
+    binary = host_binary(build, configuration, framework)
     directory = output / name / str(count)
     receipt_path = directory / "process.json"
-    mode = "offscreen-correctness" if frames else "headless-correctness"
+    frames = mode != "headless-correctness"
+    preview_check = mode == "win32-preview-correctness"
     arguments = [str(binary), str(count)]
     if frames:
-        arguments.extend(["--capture", str(directory / "frames")])
+        arguments.extend(["--preview-check" if preview_check else "--capture", str(directory / "frames")])
     status = runner.main([
         "--id", f"r4-{mode}-{name}-{count}", "--framework", framework,
         "--workload", f"r4-{mode}", "--configuration", configuration,
@@ -154,13 +161,16 @@ def check_job(build, configuration, output, framework, count, protocol, source, 
         if (not isinstance(data, dict) or data.get("execution_mode") != mode
                 or data.get("window_presented") is not False
                 or data.get("variant") != variant
-                or data.get("render_backend") != (BACKENDS[framework] if frames else None)):
+                or data.get("render_backend") != (BACKENDS[framework] if frames else None)
+                or data.get("presentation_path") != ("win32-stretch-dibits" if preview_check else None)):
             raise ValueError("R4 execution mode or adapter identity differs")
         samples = contract.validate_trace(data, framework, count, pilot=True, protocol=protocol)
         if frames:
             images, changed = check_frames(directory / "frames", protocol)
             result.update(images=images, updated_card_changed_pixels=changed,
                           render_backend=BACKENDS[framework])
+        if preview_check:
+            result["presentation_path"] = data["presentation_path"]
         result.update(status="passed", verified_observations=len(samples))
     except (ValueError, KeyError, TypeError, OSError) as error:
         result["failure"] = str(error)
@@ -173,30 +183,50 @@ def main(argv=None):
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--configuration", default="Release")
     parser.add_argument("--qt-prefix", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--unique-run", action="store_true")
-    parser.add_argument("--frames", action="store_true", help="validate four rendered states at count 100")
+    parser.add_argument("--count", type=int, help="component count for --preview")
+    checks = parser.add_mutually_exclusive_group()
+    checks.add_argument("--frames", action="store_true", help="validate four rendered states at count 100")
+    checks.add_argument("--preview-check", action="store_true", help="validate the Windows preview paint path in memory")
+    checks.add_argument("--preview", choices=HOSTS, help="open the selected Windows preview and wait for the user")
     args = parser.parse_args(argv)
     protocol = contract.load_protocol()
-    output = args.output.resolve()
-    if args.unique_run:
-        now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        output = output / f"{now}-{uuid.uuid4().hex[:8]}"
-    output.mkdir(parents=True, exist_ok=False)
+    if args.preview:
+        if os.name != "nt" or args.output is not None or args.unique_run:
+            parser.error("--preview is a Windows interactive mode and does not take --output or --unique-run")
+        count = FRAME_COUNT if args.count is None else args.count
+        if count not in protocol["counts"]:
+            parser.error("--count must be 100, 1000, or 10000")
+    elif args.output is None or args.count is not None:
+        parser.error("verification needs --output and accepts --count only with --preview")
 
     qt = args.qt_prefix.resolve()
     os.environ["PATH"] = str(qt / "bin") + os.pathsep + os.environ.get("PATH", "")
     os.environ["QT_PLUGIN_PATH"] = str(qt / "plugins")
     os.environ["QML2_IMPORT_PATH"] = str(qt / "qml")
     os.environ["QML_DISABLE_DISK_CACHE"] = "1"
+    if args.preview:
+        binary = host_binary(args.build.resolve(), args.configuration, args.preview)
+        if not binary.is_file():
+            parser.error(f"preview executable not found: {binary}")
+        return subprocess.run([str(binary), str(count), "--preview"], cwd=ROOT).returncode
+
+    output = args.output.resolve()
+    if args.unique_run:
+        now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        output = output / f"{now}-{uuid.uuid4().hex[:8]}"
+    output.mkdir(parents=True, exist_ok=False)
     source = runner.source_manifest(ROOT)
     jobs = []
+    mode = ("win32-preview-correctness" if args.preview_check else
+            "offscreen-correctness" if args.frames else "headless-correctness")
     planned_jobs = contract.plan(protocol, pilot=True)["jobs"]
-    if args.frames:
+    if args.frames or args.preview_check:
         planned_jobs = [job for job in planned_jobs if job["count"] == FRAME_COUNT]
     for job in planned_jobs:
         jobs.append(check_job(args.build.resolve(), args.configuration, output,
-                              job["framework"], job["count"], protocol, source, args.frames))
+                              job["framework"], job["count"], protocol, source, mode))
         if runner.source_manifest(ROOT) != source:
             break
 
@@ -208,14 +238,14 @@ def main(argv=None):
     )
     passed = (not source_changed and uniform_binaries and len(jobs) == len(planned_jobs)
               and all(job["status"] == "passed" for job in jobs))
-    summary = dict(schema_version=1, artifact_kind="native-offscreen-correctness" if args.frames else "native-headless-correctness",
+    summary = dict(schema_version=1, artifact_kind=f"native-{mode}",
                    status="passed" if passed else "failed", source_changed_during_run=source_changed,
                    uniform_executables=uniform_binaries,
                    protocol_sha256=runner.sha256(ROOT / "fixtures/runtime-components.json"),
                    native_observations_verified=passed, foreground_matrix_verified=False,
                    ranking_allowed=False, processes=len(jobs),
                    verified_observations=sum(job["verified_observations"] for job in jobs), jobs=jobs)
-    if args.frames:
+    if args.frames or args.preview_check:
         summary["verified_frames"] = sum(len(job.get("images", {})) for job in jobs)
     write_json(output / "summary.json", summary)
     print(json.dumps({"status": summary["status"], "summary": str(output / "summary.json")}))

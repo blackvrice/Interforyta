@@ -72,6 +72,13 @@ if(BUILD_TESTING AND TARGET gui_components_qt AND TARGET gui_components_slint
       --build "${PROJECT_BINARY_DIR}" --configuration "$<CONFIG>" --qt-prefix "${Qt6_DIR}/../../.."
       --output "${PROJECT_BINARY_DIR}/component-frame-results/$<CONFIG>" --unique-run --frames)
   set_tests_properties(runtime_components_frame_contracts PROPERTIES TIMEOUT 240)
+  if(WIN32)
+    add_test(NAME runtime_components_preview_contracts
+      COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/verify_runtime_components.py"
+        --build "${PROJECT_BINARY_DIR}" --configuration "$<CONFIG>" --qt-prefix "${Qt6_DIR}/../../.."
+        --output "${PROJECT_BINARY_DIR}/component-preview-results/$<CONFIG>" --unique-run --preview-check)
+    set_tests_properties(runtime_components_preview_contracts PROPERTIES TIMEOUT 240)
+  endif()
 endif()
 if(BUILD_TESTING AND GUI_BUILD_QT AND GUI_BUILD_SLINT AND GUI_BUILD_IMGUI AND GUI_BUILD_RMLUI)
   # Explicitly opt in: requires an interactive Windows desktop and Qt runtime paths.
