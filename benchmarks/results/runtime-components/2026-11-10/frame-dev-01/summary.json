@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "native-offscreen-correctness",
+  "status": "failed",
+  "source_changed_during_run": false,
+  "uniform_executables": false,
+  "protocol_sha256": "4de20105aa28dc07125698ad839b2fb0869623fb13cba47cc5836d96404d23a5",
+  "native_observations_verified": false,
+  "foreground_matrix_verified": false,
+  "ranking_allowed": false,
+  "processes": 4,
+  "verified_observations": 36,
+  "jobs": [
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "variant": "qml-grid-repeater-no-window",
+      "status": "passed",
+      "verified_observations": 12,
+      "receipt": "qt/100/process.json",
+      "receipt_sha256": "c9c2d80a6f1a64625ab9e82656e30c603457dc70244ca2ef3539df011ada41e4",
+      "executable_sha256": "3396ec760d7a3909709530b8f81b88f2fb7728e840afb15a0ef00d9306549c8c",
+      "images": {
+        "create": {
+          "path": "frames/create.png",
+          "sha256": "6717adc55fe7192adcc905d841cc385c836615c9510f4b9ad15abad0ca4e8ee7",
+          "ppm_sha256": "ec07d86ec3f549d4a684636196c525bef23a8f27e41587c2a7e55a501a844262",
+          "width": 1440,
+          "height": 900,
+          "cards_with_visible_text": 40
+        },
+        "narrow_layout": {
+          "path": "frames/narrow_layout.png",
+          "sha256": "1282df221a48236674601c92cf451db2b719d00192e3673f493c8b1713e57fbf",
+          "ppm_sha256": "37b6457018fec4d8ebbb74954d3ac2363b2b8e07299baecdeb5d5e8b771b4ce0",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20
+        },
+        "state_update": {
+          "path": "frames/state_update.png",
+          "sha256": "a2f29fd533ec5f967eda656e894981d6dfb53dacec5917fd70f07fb5b2a28266",
+          "ppm_sha256": "653e52a909082144298a5eda8a943b701b61dc7f44afb0127ca61bd105b3e43c",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20
+        },
+        "destroy": {
+          "path": "frames/destroy.png",
+          "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+          "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 0
+        }
+      },
+      "updated_card_changed_pixels": 820,
+      "render_backend": "qt-quick-software-paint-device"
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "variant": "manual-grid-slint-live-repeaters-memory-platform",
+      "status": "passed",
+      "verified_observations": 12,
+      "receipt": "slint/100/process.json",
+      "receipt_sha256": "1f2bcf50d109ff93946b47c5fd672b973b4e4e8e05327b94f4ce2bbc5f89ff04",
+      "executable_sha256": "dc8c9913ad90d721ee54a6597894505c8714202e4cdf462f8379f8545877e104",
+      "images": {
+        "create": {
+          "path": "frames/create.png",
+          "sha256": "f52f854849a77e8ab23a3788b5d508db991473698cb2315a8e9ed9974942ef5a",
+          "ppm_sha256": "91d99b21589f737b9ecad5d90e24375f5147b8db10f0b7058e97a32f47dec79c",
+          "width": 1440,
+          "height": 900,
+          "cards_with_visible_text": 40
+        },
+        "narrow_layout": {
+          "path": "frames/narrow_layout.png",
+          "sha256": "5e5091d1e9969caa4aec7c001f1b0e6c968043e7df2e47ece1b4d290b9706dde",
+          "ppm_sha256": "27c3d69be2768dff500b091772aef8414af15434030851f52b2103a9679736d3",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20
+        },
+        "state_update": {
+          "path": "frames/state_update.png",
+          "sha256": "42caa608e42f98b02eb8bb8382b62a5240cabf466177d9dd6f826dabce31e49a",
+          "ppm_sha256": "8633b155a7bb2bbedb3aecde1db908213704047d4907881c03f50ec9bd86fa19",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20
+        },
+        "destroy": {
+          "path": "frames/destroy.png",
+          "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+          "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 0
+        }
+      },
+      "updated_card_changed_pixels": 921,
+      "render_backend": "slint-software-rgb8"
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "variant": "manual-grid-imgui-item-submission",
+      "status": "passed",
+      "verified_observations": 12,
+      "receipt": "imgui/100/process.json",
+      "receipt_sha256": "3382653086cc0eaa35da20a267134849d39ff51e621ef968d298b3af84dcab00",
+      "executable_sha256": "522becd9e114e7bf1b13a2c4cf3c88c52e8f0fe6187789ea775cd2ecb1bc67ed",
+      "images": {
+        "create": {
+          "path": "frames/create.png",
+          "sha256": "2553d812ad00c87c0b29b5be51ad44a0f0e56fd973aa15089598d26af3e27a86",
+          "ppm_sha256": "cc70deba867dd67014851e602254a1faedea00288ce43b7774fded4a2a733673",
+          "width": 1440,
+          "height": 900,
+          "cards_with_visible_text": 40
+        },
+        "narrow_layout": {
+          "path": "frames/narrow_layout.png",
+          "sha256": "b0491a60d2f6f1eaf5a6d5c0ce434753b53078560ed14712ff609693e7795530",
+          "ppm_sha256": "61ded8dcbdbed564e08e3823d4f01a886ff07ad0a6754b3048556f3da64d4658",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20
+        },
+        "state_update": {
+          "path": "frames/state_update.png",
+          "sha256": "304d08e0746162373d836247055519030a02d491f94bab785d36920f05cf7072",
+          "ppm_sha256": "88522e13eb82851192a92d42901842b2efe3bde9af1995bbd3d37e6f447bbd02",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20
+        },
+        "destroy": {
+          "path": "frames/destroy.png",
+          "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+          "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 0
+        }
+      },
+      "updated_card_changed_pixels": 872,
+      "render_backend": "imgui-opengl2-framebuffer"
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "variant": "rcss-flex-wrap-layout-only",
+      "status": "failed",
+      "verified_observations": 0,
+      "receipt": "rmlui/100/process.json",
+      "receipt_sha256": "5bbaac7a1e87ae6956d16ddcae5b064c4d0486fd4c14db5f914244fbbb4352c9",
+      "executable_sha256": "9a984d3db2e840e23627456ebd6bf7c5371bb1f9ce5e1221a81d8c4843ea0315",
+      "failure": "R4 missing rendered text in card at (20, 20)"
+    }
+  ],
+  "verified_frames": 12
+}

@@ -1,4 +1,4 @@
-# R4 준비와 창 없는 네이티브 검증
+# R4 구성 요소와 화면 밖 렌더링 검증
 
 실행일 **2026-10-29 · Asia/Seoul**. 구현 source는 `04a8140`이다.
 [사전 규약](RUNTIME_COMPONENTS_PROTOCOL.md)과 [JSON 과제](../../fixtures/runtime-components.json)를 고정했다.
@@ -79,6 +79,39 @@ Windows Release에서 **12/12 프로세스와 144개 관찰**이 통과했다. �
 이 결과의 범위는 창 없는 정확성 검증이다. Slint와 ImGui는 수동 배치 변형으로 분류한다.
 표시 환경에서의 정확성과 본 성능 비교는 후속 단계다.
 
+## 2026-11-10 화면 밖 렌더링
+
+소스 `b7c9aca`에서 같은 R4 장면을 실제 렌더러로 그렸다. 프레임워크마다 구성 요소 100개의
+첫 cycle에서 생성, 폭 변경, 문구 갱신, 제거 직후를 저장했다. 생성은 1440×900, 나머지는
+800×900이다. 각 캡처는 관찰과 시간 기록이 끝난 뒤 수행한다.
+
+| 프레임워크 | 렌더링 경로 | 문구 갱신 캡처 |
+|---|---|---|
+| Qt Quick | Windows 글꼴을 사용하는 Qt Quick 소프트웨어 장면을 QImage로 출력 | [Qt](../../benchmarks/results/runtime-components/2026-11-10/native-frames-01/qt/100/frames/state_update.png) |
+| Slint | 메모리 플랫폼의 소프트웨어 렌더러를 RGB8 버퍼로 출력 | [Slint](../../benchmarks/results/runtime-components/2026-11-10/native-frames-01/slint/100/frames/state_update.png) |
+| Dear ImGui | OpenGL2 제출 결과를 숨겨진 컨텍스트의 텍스처 프레임버퍼로 출력 | [ImGui](../../benchmarks/results/runtime-components/2026-11-10/native-frames-01/imgui/100/frames/state_update.png) |
+| RmlUi | OpenGL2 렌더러가 그린 DOM을 같은 방식의 프레임버퍼에서 읽음 | [RmlUi](../../benchmarks/results/runtime-components/2026-11-10/native-frames-01/rmlui/100/frames/state_update.png) |
+
+소프트웨어 장면과 메모리 버퍼 연결은 각 프레임워크의 렌더링 경로를 사용한다.
+[Qt RenderControl](https://doc.qt.io/qt-6/qquickrendercontrol.html) · [Slint 렌더러](https://docs.slint.dev/latest/docs/slint/guide/backends-and-renderers/backends_and_renderers/)
+
+검사는 카드 경계와 간격의 픽셀, 화면에 완전히 들어오는 카드의 글자 픽셀, 제거 후 배경을 확인한다.
+갱신 전후를 비교해 첫 카드의 문구 영역에만 픽셀 변화가 있는지 검사한다. 네 갱신 캡처에서
+`Updated Item 0 #1` 문구를 눈으로도 확인했다. 네 출력의 글꼴 모양은 서로 다르다.
+
+개발 중 RmlUi의 글꼴 이름이 로드된 파일과 달라 카드에 글자가 나타나지 않았다. Qt의 offscreen
+플랫폼에서는 글자가 대체 사각형으로 렌더링됐다. RmlUi는 `LatoLatin`을 지정했고, Qt는 캡처 모드에서
+Windows 플랫폼의 글꼴을 사용하되 장면을 계속 이미지에 출력하도록 수정했다.
+[RmlUi 글꼴 실패](../../benchmarks/results/runtime-components/2026-11-10/frame-dev-01/summary.json) ·
+[Qt 대체 글자 실패](../../benchmarks/results/runtime-components/2026-11-10/frame-dev-02/summary.json)
+
+최종 결과는 **4개 프로세스, 48개 관찰, 16개 캡처 통과**다. 기존 12개 프로세스의 144개 구조
+관찰을 포함해 창 없는 CTest 12개가 통과했다. 프로세스 기록과 PNG 해시를 보존했다.
+[캡처 결과](../../benchmarks/results/runtime-components/2026-11-10/native-frames-01/summary.json) ·
+[CTest 기록](../../benchmarks/results/runtime-components/2026-11-10/frame-contracts-01.json)
+
+이 검증의 범위는 화면 밖 렌더링이다. 실제 창 표시와 공통 성능 pilot은 후속 단계로 남는다.
+
 ## 재현과 다음 단계
 
 ```powershell
@@ -96,8 +129,10 @@ Slint 패키지의 소프트웨어 렌더러와 접근성 기능이 창 없는 �
 
 ```powershell
 ctest --test-dir out/settings-contract -C Release -R '^runtime_components_native_contracts$' --output-on-failure
+ctest --test-dir out/settings-contract -C Release -R '^runtime_components_frame_contracts$' --output-on-failure
 ```
 
-다음은 표시 환경에서 공통 화면을 검증하고, 배치 변형과 관찰 범위를 고정한 뒤 성능 pilot을 수행하는 단계다.
+화면 밖 렌더링 검사에서 Dear ImGui와 RmlUi는 OpenGL 프레임버퍼를 지원하는 Windows 드라이버가 필요하다.
+다음은 실제 창에서 화면을 확인하고 배치 변형과 관찰 범위를 고정한 뒤 성능 pilot을 수행하는 단계다.
 R3의 긴 전경 재측정은 사용자가 PC를 비울 수 있는 구간에 별도로 재개한다.
 P1-11/13/14 및 G1, 제품 Core/최종 아키텍처는 계속 미완료다.

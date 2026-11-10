@@ -1,3 +1,6 @@
+**2026-11-10 R4 화면 밖 렌더링** — 4개 프로세스와 16개 캡처가 픽셀 검증을 통과했다.
+[캡처와 검증 결과](runtime-components/2026-11-10/native-frames-01/summary.json) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md)
+
 **2026-11-10 R4 프레임워크 연결** — 창 없는 실행 12개와 관찰 144개가 통과했다.
 Slint·ImGui 수동 배치 변형과 초기 실패 기록을 함께 보존했다.
 [검증 결과](runtime-components/2026-11-10/native-headless-01/summary.json) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md)

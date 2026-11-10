@@ -64,3 +64,8 @@ run별 nearest-rank P50/P95/P99, min/max/mean/표본 표준편차를 계산하�
 Slint와 ImGui는 수동 배치 변형을 사용한다. 검증 수집기는 pilot cycle 수를 재사용하고
 `execution_mode=headless-correctness`로 기록한다. 표시 환경에서의 공통 화면 확인과 공식 성능 수집은
 이 검증과 별도 단계로 유지한다. [프레임워크 연결 결과](RUNTIME_COMPONENTS_REPORT.md)
+
+별도 `offscreen-correctness` 모드는 구성 요소 100개의 첫 cycle에서 네 상태의 렌더링을 저장한다.
+viewport는 기존 폭과 900px 높이를 사용한다. 각 캡처는 관찰 시간 기록 뒤에 수행한다.
+픽셀 검사 범위는 카드 경계, 글자 픽셀, 첫 카드의 상태 갱신, 제거 후 배경이다.
+출력은 화면 밖 렌더링 검증으로 분류한다. [프레임 결과](RUNTIME_COMPONENTS_REPORT.md#2026-11-10-화면-밖-렌더링)
