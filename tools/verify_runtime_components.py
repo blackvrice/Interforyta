@@ -16,7 +16,7 @@ from verify_settings import read_rgb, write_png
 ROOT = Path(__file__).resolve().parents[1]
 HOSTS = {
     "qt-quick": ("qt", "qml-grid-repeater-no-window"),
-    "slint": ("slint", "manual-grid-slint-live-repeaters-memory-platform"),
+    "slint": ("slint", "manual-grid-slint-live-repeaters-viewport-captions"),
     "dear-imgui": ("imgui", "manual-grid-imgui-item-submission"),
     "rmlui": ("rmlui", "rcss-flex-wrap-layout-only"),
 }

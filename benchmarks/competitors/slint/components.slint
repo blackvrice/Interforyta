@@ -22,7 +22,6 @@ export component R4Grid inherits Window {
     background: #111827;
 
     for unit[index] in root.units: Rectangle {
-        private property <bool> in-viewport: self.y < root.height;
         x: root.inset + mod(index, root.columns) * (root.cell-width + root.gap);
         y: root.inset + floor(index / root.columns) * (root.cell-height + root.gap);
         width: root.cell-width;
@@ -32,14 +31,13 @@ export component R4Grid inherits Window {
         accessible-description: "r4-unit:\{unit.id}";
         accessible-value: "\{unit.version}";
         accessible-label: unit.label;
-        Text {
+        // Keep the card live while avoiding text measurement below the viewport.
+        if self.y < root.height: Text {
             width: parent.width;
             height: parent.height;
             color: white;
             font-size: 16px;
-            visible: parent.in-viewport;
-            // The software renderer measures text bounds even outside the viewport.
-            text: parent.in-viewport ? unit.label : "";
+            text: unit.label;
             horizontal-alignment: center;
             vertical-alignment: center;
         }

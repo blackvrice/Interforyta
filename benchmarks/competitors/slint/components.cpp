@@ -100,7 +100,7 @@ class SlintGrid {
 
 public:
     static constexpr std::string_view framework = "slint", scope = "live-components",
-                                      variant = "manual-grid-slint-live-repeaters-memory-platform",
+                                      variant = "manual-grid-slint-live-repeaters-viewport-captions",
                                       capture_backend = "slint-software-rgb8";
 
     explicit SlintGrid(bool capture) {
