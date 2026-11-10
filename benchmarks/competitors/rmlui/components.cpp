@@ -1,6 +1,8 @@
 #include "../common/runtime_components_host.hpp"
+#include "../common/runtime_components_gl_frame.hpp"
 
 #include <RmlUi/Core.h>
+#include <RmlUi_Renderer_GL2.h>
 
 namespace {
 class LayoutRenderer final : public Rml::RenderInterface {
@@ -16,7 +18,7 @@ class LayoutRenderer final : public Rml::RenderInterface {
 
 class Runtime {
 public:
-    explicit Runtime(LayoutRenderer& renderer) {
+    explicit Runtime(Rml::RenderInterface& renderer) {
         Rml::SetRenderInterface(&renderer);
         if (!Rml::Initialise())
             throw std::runtime_error("RmlUi initialization failed");
@@ -25,8 +27,10 @@ public:
 };
 
 class RmlGrid {
-    LayoutRenderer renderer_;
-    Runtime runtime_{renderer_};
+    std::unique_ptr<r4::GlCapture> capture_;
+    RenderInterface_GL2 render_;
+    LayoutRenderer layout_;
+    Runtime runtime_;
     Rml::Context* context_ = nullptr;
     Rml::Element* mount_ = nullptr;
 
@@ -36,11 +40,12 @@ class RmlGrid {
             return (width - 2 * spec.padding - (columns - 1) * spec.gap) / columns;
         };
         std::ostringstream html;
-        html << "<rml><head><style>body{margin:0;font-family:Lato;}"
+        html << "<rml><head><style>body{margin:0;font-family:LatoLatin;color:#fff;font-size:16px;}"
              << "#mount{display:block;width:100%;}"
              << "#grid{display:flex;flex-wrap:wrap;align-content:flex-start;box-sizing:border-box;"
              << "width:100%;gap:" << spec.gap << "px;padding:" << spec.padding << "px;}"
-             << ".unit{flex-shrink:0;height:" << spec.cell_height << "px;width:"
+             << ".unit{flex-shrink:0;text-align:center;background-color:" << r4::card_color
+             << ";line-height:" << spec.cell_height << "px;height:" << spec.cell_height << "px;width:"
              << cell(r4::wide_width, spec.wide_columns) << "px;}"
              << "#grid.narrow .unit{width:" << cell(r4::narrow_width, spec.narrow_columns)
              << "px;}</style></head><body><div id='mount'></div></body></rml>";
@@ -49,9 +54,12 @@ class RmlGrid {
 
 public:
     static constexpr std::string_view framework = "rmlui", scope = "live-elements",
-                                      variant = "rcss-flex-wrap-layout-only";
+                                      variant = "rcss-flex-wrap-layout-only",
+                                      capture_backend = "rmlui-opengl2-framebuffer";
 
-    RmlGrid() {
+    explicit RmlGrid(bool capture)
+        : capture_(capture ? std::make_unique<r4::GlCapture>() : nullptr),
+          runtime_(capture ? static_cast<Rml::RenderInterface&>(render_) : layout_) {
         if (!Rml::LoadFontFace(GUI_R4_RML_FONT))
             throw std::runtime_error("RmlUi pinned sample font unavailable");
         context_ = Rml::CreateContext("r4", {r4::wide_width, 900});
@@ -91,6 +99,17 @@ public:
     }
 
     void destroy() { mount_->SetInnerRML(""); }
+
+    void capture(const std::filesystem::path& path, int width) {
+        capture_->begin(width);
+        render_.SetViewport(width, r4::frame_height);
+        render_.BeginFrame();
+        const bool rendered = context_->Render();
+        render_.EndFrame();
+        if (!rendered)
+            throw std::runtime_error("R4 RmlUi render failed");
+        capture_->save(path, width);
+    }
 
     void observe(r4::Observation& observation) {
         if (!context_->Update())

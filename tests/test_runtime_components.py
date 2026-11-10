@@ -8,6 +8,7 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import runtime_components as r4
+import verify_runtime_components as frames
 
 
 def trace(framework='qt-quick',count=100):
@@ -119,6 +120,28 @@ class ComponentRuntimeTests(unittest.TestCase):
             r4.main(['--validate',str(source),'--framework','qt-quick','--count','100','--pilot','--output',str(output)])
             result=json.loads(output.read_text());self.assertEqual(result['status'],'contract_passed')
             self.assertFalse(result['native_execution_verified']);self.assertFalse(result['ranking_allowed'])
+
+
+    def test_blank_render_fails_even_with_expected_dimensions(self):
+        spec = r4.load_protocol()["grid"]
+        width = spec["narrow_width"]
+        pixels = frames.CANVAS * (width * frames.FRAME_HEIGHT)
+        with self.assertRaisesRegex(ValueError, "rendered grid"):
+            frames.inspect_frame(pixels, width, spec, spec["narrow_columns"])
+
+    def test_state_pixels_must_change_in_the_first_card_text_region(self):
+        spec = r4.load_protocol()["grid"]
+        width = spec["narrow_width"]
+        before = frames.CANVAS * (width * frames.FRAME_HEIGHT)
+        with self.assertRaisesRegex(ValueError, "no rendered text change"):
+            frames.state_pixel_change(before, before, width, spec)
+        after = bytearray(before)
+        offset = (48 * width + 180) * 3
+        after[offset:offset + 60] = b"\xff" * 60
+        self.assertEqual(frames.state_pixel_change(before, after, width, spec), 20)
+        after[0] = 0
+        with self.assertRaisesRegex(ValueError, "outside the card 0 text region"):
+            frames.state_pixel_change(before, after, width, spec)
 
 
 if __name__=='__main__':unittest.main()

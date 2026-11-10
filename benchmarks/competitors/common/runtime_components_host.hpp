@@ -1,6 +1,7 @@
 #pragma once
 
 #include "runtime_components_fixture.hpp"
+#include "runtime_components_frame.hpp"
 #include <charconv>
 #include <chrono>
 #include <iomanip>
@@ -120,6 +121,10 @@ inline Unit input_unit(const ComponentWorkload& domain, int index) {
     return {index, static_cast<int>(probe.version), std::move(probe.label)};
 }
 
+inline bool capture_requested(int argc, char** argv) {
+    return argc == 4 && std::string_view(argv[2]) == "--capture";
+}
+
 template<class Adapter>
 int check(int argc, char** argv) {
     using Clock = std::chrono::steady_clock;
@@ -130,13 +135,18 @@ int check(int argc, char** argv) {
     std::ostringstream samples;
     samples << std::setprecision(17);
     bool complete = false;
+    std::optional<std::filesystem::path> frames;
     try {
-        if (argc != 2)
-            throw std::runtime_error("Usage: gui_components_<framework> <100|1000|10000>");
+        if (capture_requested(argc, argv))
+            frames = argv[3];
+        else if (argc != 2)
+            throw std::runtime_error("Usage: gui_components_<framework> <100|1000|10000> [--capture new-directory]");
         count = read_integer(argv[1]);
         if (std::ranges::find(counts, count) == counts.end())
             throw std::runtime_error("R4 unregistered unit count");
-        Adapter adapter;
+        if (frames && !std::filesystem::create_directory(*frames))
+            throw std::runtime_error("R4 capture directory must be new");
+        Adapter adapter(frames.has_value());
         bool first = true;
         for (; cycle < warmup_cycles + sample_cycles; ++cycle) {
             ComponentWorkload domain(count, wide_width, grid);
@@ -167,6 +177,8 @@ int check(int argc, char** argv) {
                         << ",\"observed_ms\":" << observed << ",\"observation\":";
                 observation.write(samples);
                 samples << '}';
+                if (frames && cycle == 0)
+                    adapter.capture(*frames / (std::string(name) + ".ppm"), width);
             };
 
             sample("create", wide_width, base_ids, [&] { adapter.create(initial); });
@@ -193,9 +205,15 @@ int check(int argc, char** argv) {
               << ",\"pilot\":true,\"complete\":" << (complete ? "true" : "false")
               << ",\"warmup_cycles\":" << warmup_cycles << ",\"sample_cycles\":" << sample_cycles
               << ",\"virtualized\":false,\"observed_unit_scope\":" << std::quoted(Adapter::scope)
-              << ",\"execution_mode\":\"headless-correctness\",\"window_presented\":false,\"variant\":"
+              << ",\"execution_mode\":" << std::quoted(frames ? "offscreen-correctness" : "headless-correctness")
+              << ",\"window_presented\":false,\"variant\":"
               << std::quoted(Adapter::variant)
-              << ",\"layout_cpu_ms\":null,\"gpu_ms\":null,\"input_to_display_ms\":null,\"samples\":["
+              << ",\"render_backend\":";
+    if (frames)
+        std::cout << std::quoted(Adapter::capture_backend);
+    else
+        std::cout << "null";
+    std::cout << ",\"layout_cpu_ms\":null,\"gpu_ms\":null,\"input_to_display_ms\":null,\"samples\":["
               << samples.str() << "]}\n";
     return complete ? 0 : 1;
 }

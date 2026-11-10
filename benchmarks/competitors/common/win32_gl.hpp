@@ -40,7 +40,7 @@ class GlWindow {
     }
 public:
     inline static LRESULT (*input)(HWND,UINT,WPARAM,LPARAM) = nullptr;
-    GlWindow(int width, int height) {
+    GlWindow(int width, int height, bool visible = true) {
         WNDCLASSW wc{};
         wc.style = CS_OWNDC; wc.lpfnWndProc = procedure; wc.hInstance = GetModuleHandleW(nullptr);
         wc.lpszClassName = class_name_; wc.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
@@ -58,7 +58,7 @@ public:
         if (!format || !SetPixelFormat(dc_,format,&pixel)) throw std::runtime_error("Pixel format failed");
         context_ = wglCreateContext(dc_);
         if (!context_ || !wglMakeCurrent(dc_,context_)) throw std::runtime_error("OpenGL context failed");
-        ShowWindow(window_, SW_SHOW);
+        if (visible) ShowWindow(window_, SW_SHOW);
     }
     ~GlWindow() {
         wglMakeCurrent(nullptr,nullptr);

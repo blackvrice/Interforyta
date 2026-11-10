@@ -13,6 +13,23 @@ class MemoryWindow final : public slint::platform::WindowAdapter {
     slint::PhysicalSize size() override { return size_; }
     void set_size(slint::PhysicalSize size) override { size_ = size; }
     slint::platform::AbstractRenderer& renderer() override { return renderer_; }
+
+public:
+    // The R4 process constructs exactly one Slint window adapter.
+    inline static MemoryWindow* active = nullptr;
+    MemoryWindow() { active = this; }
+    ~MemoryWindow() override { active = nullptr; }
+
+    void capture(const std::filesystem::path& path, int width) {
+        size_ = slint::PhysicalSize({static_cast<std::uint32_t>(width), r4::frame_height});
+        window().dispatch_resize_event(slint::LogicalSize({static_cast<float>(width), r4::frame_height}));
+        std::vector<slint::Rgb8Pixel> pixels(static_cast<std::size_t>(width) * r4::frame_height,
+                                            {255, 0, 255});
+        renderer_.render(pixels, width);
+        static_assert(sizeof(slint::Rgb8Pixel) == 3);
+        r4::write_rgb_frame(path, width, r4::frame_height,
+                            reinterpret_cast<const unsigned char*>(pixels.data()), width * 3);
+    }
 };
 
 class MemoryPlatform final : public slint::platform::Platform {
@@ -84,9 +101,10 @@ class SlintGrid {
 
 public:
     static constexpr std::string_view framework = "slint", scope = "live-components",
-                                      variant = "manual-grid-slint-live-repeaters-memory-platform";
+                                      variant = "manual-grid-slint-live-repeaters-memory-platform",
+                                      capture_backend = "slint-software-rgb8";
 
-    SlintGrid() {
+    explicit SlintGrid(bool capture) {
         const auto& spec = r4::grid;
         grid_->set_breakpoint(static_cast<float>(spec.breakpoint));
         grid_->set_wide_columns(spec.wide_columns);
@@ -94,6 +112,8 @@ public:
         grid_->set_inset(static_cast<float>(spec.padding));
         grid_->set_gap(static_cast<float>(spec.gap));
         grid_->set_cell_height(static_cast<float>(spec.cell_height));
+        if (capture)
+            grid_->show();
     }
 
     void create(const std::vector<r4::Unit>& units) {
@@ -115,6 +135,12 @@ public:
     void observe(r4::Observation& observation) {
         observation.width = grid_->get_measured_width();
         TreeObservation live_tree(grid_, observation);
+    }
+
+    void capture(const std::filesystem::path& path, int width) {
+        if (!MemoryWindow::active)
+            throw std::runtime_error("R4 Slint memory window unavailable");
+        MemoryWindow::active->capture(path, width);
     }
 };
 }

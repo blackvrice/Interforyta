@@ -5,6 +5,9 @@
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickItem>
+#include <QQuickRenderControl>
+#include <QQuickRenderTarget>
+#include <QQuickWindow>
 
 namespace {
 class Model : public QAbstractListModel {
@@ -48,14 +51,24 @@ public:
 class QtGrid {
     Model model_;
     QQmlEngine engine_;
+    QImage frame_;
+    std::unique_ptr<QQuickRenderControl> render_;
+    std::unique_ptr<QQuickWindow> window_;
     std::unique_ptr<QObject> root_;
     QQuickItem* grid_ = nullptr;
 
 public:
     static constexpr std::string_view framework = "qt-quick", scope = "live-items",
-                                      variant = "qml-grid-repeater-no-window";
+                                      variant = "qml-grid-repeater-no-window",
+                                      capture_backend = "qt-quick-software-paint-device";
 
-    QtGrid() {
+    explicit QtGrid(bool capture) {
+        if (capture) {
+            QQuickWindow::setSceneGraphBackend(QStringLiteral("software"));
+            render_ = std::make_unique<QQuickRenderControl>();
+            window_ = std::make_unique<QQuickWindow>(render_.get());
+            window_->setColor(QColor(r4::canvas_color));
+        }
         const auto& spec = r4::grid;
         QQmlComponent component(&engine_, QUrl("qrc:/r4/components.qml"));
         root_.reset(component.createWithInitialProperties({
@@ -67,6 +80,8 @@ public:
         grid_ = qobject_cast<QQuickItem*>(root_.get());
         if (!grid_)
             throw std::runtime_error(component.errorString().toStdString());
+        if (window_)
+            grid_->setParentItem(window_->contentItem());
     }
 
     void create(const std::vector<r4::Unit>& units) {
@@ -76,6 +91,22 @@ public:
     void narrow() { grid_->setWidth(r4::narrow_width); }
     void update(const r4::Unit& unit) { model_.update(unit); }
     void destroy() { model_.replace({}); }
+
+    void capture(const std::filesystem::path& path, int width) {
+        if (window_->isVisible() || window_->rendererInterface()->graphicsApi() != QSGRendererInterface::Software)
+            throw std::runtime_error("R4 Qt capture requires the hidden software scene graph");
+        if (frame_.width() != width) {
+            frame_ = QImage(width, r4::frame_height, QImage::Format_RGB32);
+            frame_.fill(Qt::magenta);
+            window_->resize(width, r4::frame_height);
+            window_->setRenderTarget(QQuickRenderTarget::fromPaintDevice(&frame_));
+        }
+        render_->polishItems();
+        render_->sync();
+        render_->render();
+        const auto rgb = frame_.convertToFormat(QImage::Format_RGB888);
+        r4::write_rgb_frame(path, width, r4::frame_height, rgb.constBits(), rgb.bytesPerLine());
+    }
 
     void observe(r4::Observation& observation) {
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
@@ -104,7 +135,12 @@ public:
 }
 
 int main(int argc, char** argv) {
+#ifdef _WIN32
+    // Use the Windows font database for the hidden render-control scene.
+    qputenv("QT_QPA_PLATFORM", r4::capture_requested(argc, argv) ? "windows" : "offscreen");
+#else
     qputenv("QT_QPA_PLATFORM", "offscreen");
+#endif
     QGuiApplication app(argc, argv);
     return r4::check<QtGrid>(argc, argv);
 }

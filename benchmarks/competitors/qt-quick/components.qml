@@ -30,6 +30,7 @@ Grid {
                 id: caption
                 anchors.centerIn: parent
                 color: "white"
+                font.pixelSize: 16
                 text: parent.unitLabel
             }
         }
