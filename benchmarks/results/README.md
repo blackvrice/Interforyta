@@ -1,3 +1,7 @@
+**2026-11-10 R4 프레임워크 연결** — 창 없는 실행 12개와 관찰 144개가 통과했다.
+Slint·ImGui 수동 배치 변형과 초기 실패 기록을 함께 보존했다.
+[검증 결과](runtime-components/2026-11-10/native-headless-01/summary.json) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md)
+
 **2026-10-29 R4 headless 준비:** [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md), [headless CTest](runtime-components/2026-10-29/contracts-01.json).
 C++ domain 모델·관찰 trace 계약·본/예비 계획을 구현했다. CTest 10개/Python 104개 통과.
 계획의 36 jobs/14,400개 요청은 미실행 계획이며 native 성능 표본이 아니다.

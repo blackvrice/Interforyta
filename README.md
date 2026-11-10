@@ -18,7 +18,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [R1 시작 과정 측정](docs/research/RUNTIME_STARTUP_REPORT.md) — 새 프로세스 10회씩, 버튼 갱신 관찰까지의 구간; 표시/TTFI/GPU 시간과 구분.
 - [R2 목록 계측](docs/research/RUNTIME_LIST_REPORT.md) — 10k/100k, 다섯 요청, 24개 process·측정 36,000개; queue/timer 관찰 비용과 구분.
 - [R3 유휴 계측과 보류 상태](docs/research/RUNTIME_IDLE_REPORT.md) — 계측 구현·pilot 통과, 본 실행 실패 보존; PC 사용 중 전경 재측정 보류.
-- [R4 생성·배치·상태 실험 준비](docs/research/RUNTIME_COMPONENTS_REPORT.md) — C++ domain 모델·trace 계약·미실행 계획; native 성능 수집은 후속.
+- [R4 생성·배치·상태 검증](docs/research/RUNTIME_COMPONENTS_REPORT.md) — 네 프레임워크의 창 없는 실행에서 144개 관찰 통과.
 - [GraphicsSDK 계약](docs/GRAPHICSSDK_CONTRACT.md), [호환성](docs/GRAPHICSSDK_COMPATIBILITY.md), [추가 요구](docs/GRAPHICSSDK_REQUIREMENTS.md)
 
 ## 빠른 검증
@@ -96,8 +96,8 @@ Editor 검사도 `editor-results`에 보존하며 `python tools/verify_editor.py
 M1은 `--m1-dashboard`로 열며 원래 Dashboard와 별도 모드입니다. M1 통합 검사는 `m1-results`에 보존합니다.
 `python tools/verify_m1_matrix.py --help`로 독립 실행할 수 있습니다.
 source `5a1cc73`의 통합 검증은 기존 UI 228개 + M1 76개 = **304개**, CTest **12개**(Python **89개** 포함)를 통과했습니다.
-후속 R4 source `04a8140`은 GUI를 띄우지 않는 CTest **10개**(Python **104개** 포함)를 통과했습니다.
-현재 source에서 네 host의 UI 통합 검사를 다시 실행한 것은 아닙니다.
+후속 R4 source `2f0243f`는 창 없는 CTest **11개**와 네 프레임워크의 R4 관찰 **144개**를 통과했습니다.
+실제 창을 사용하는 UI 통합 검증의 최신 기록은 `5a1cc73`입니다.
 M1 경과 시간은 한 AI 에이전트의 고정 순서 탐색 기록이며 생산성/성능 순위를 뜻하지 않습니다.
 프레임워크 입력 검사이며 OS 한글 조합/접근성 시험은 별도입니다.
 
@@ -117,4 +117,5 @@ M1 경과 시간은 한 AI 에이전트의 고정 순서 탐색 기록이며 생
 약 20분 동안 전경을 유지해야 합니다. 본 비교는 아직 미완료이고 OS thread wakeups/GPU는 null입니다.
 
 다음 구성 요소 실험의 미실행 계획은 `python tools/runtime_components.py --plan --output <새 JSON>`으로
-생성합니다. C++ 모델과 trace 계약은 headless 검사에 포함되며 native UI 성능 결과를 생성하지 않습니다.
+생성합니다. 네 프레임워크를 활성화한 빌드에서 `ctest -R runtime_components_native_contracts`로
+창 없는 구성 요소 검증을 실행합니다. 표시 환경의 성능 수집은 별도입니다.

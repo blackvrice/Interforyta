@@ -2,7 +2,7 @@
 
 등록일 **2026-10-29 · Asia/Seoul**. 기준 기능 source `5a1cc73`.
 [고정 JSON 과제](../../fixtures/runtime-components.json)와 headless domain 계약을 먼저 고정한다.
-현재 native host 연결과 실제 성능 수집은 미실행이다. R3는 별도 desktop 조건 충족 후 재개한다.
+등록 시점의 범위는 headless domain 계약이었다. R3는 별도 desktop 조건 충족 후 재개한다.
 
 ## 작업과 관찰
 
@@ -58,5 +58,9 @@ run별 nearest-rank P50/P95/P99, min/max/mean/표본 표준편차를 계산하�
 - 실제 native 측정기는 source/binary/fixture hash, 실제 명령·exit, ready preflight, 관찰 출처와 capture를
   별도로 연결해야 한다. 같은 native source로 정확성과 실패 검출을 확인한 뒤 pilot/본 실행을 진행한다.
 
-등록 도구와 C++ 계약은 GUI 없는 CTest에 포함한다. native collector/adapter, 화면 동등성 및 실제
-CREATE/LAYOUT/STATE 측정은 다음 작업이다. P1-11/13/14의 준비 기반이며 해당 runtime 과제 완료가 아니다.
+등록 도구와 C++ 계약은 GUI 없는 CTest에 포함한다.
+
+2026-11-10 창 없는 실행 파일에서 네 프레임워크의 항목 수, 배치, 상태, 제거를 검사했다.
+Slint와 ImGui는 수동 배치 변형을 사용한다. 검증 수집기는 pilot cycle 수를 재사용하고
+`execution_mode=headless-correctness`로 기록한다. 표시 환경에서의 공통 화면 확인과 공식 성능 수집은
+이 검증과 별도 단계로 유지한다. [프레임워크 연결 결과](RUNTIME_COMPONENTS_REPORT.md)

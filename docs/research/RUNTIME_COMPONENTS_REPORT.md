@@ -1,4 +1,4 @@
-# R4 headless 준비 구현 결과
+# R4 준비와 창 없는 네이티브 검증
 
 실행일 **2026-10-29 · Asia/Seoul**. 구현 source는 `04a8140`이다.
 [사전 규약](RUNTIME_COMPONENTS_PROTOCOL.md)과 [JSON 과제](../../fixtures/runtime-components.json)를 고정했다.
@@ -46,8 +46,38 @@ native unit/frame 조회·source/binary/exit·capture·실제 renderer 확인은
 출력 파일 hash, GUI OFF 설정 및 계획 개수 확인을 남겼다.
 
 이전 source `5a1cc73`의 전체 CTest 12/12와 UI 304개는 [R3 기록](RUNTIME_IDLE_REPORT.md)에 있다.
-현재 source의 최신 결과는 위 headless 10개이며 네 host의 UI 회귀를 새로 실행했다고 주장하지 않는다.
+2026-10-29 검증 범위는 위 headless 10개다.
 GraphicsSDK와 Sandbox는 수정하지 않았고 사용자 ROADMAP 수정도 보존했다.
+
+## 2026-11-10 프레임워크 연결
+
+Qt Quick, Slint, Dear ImGui, RmlUi의 독립 R4 실행 파일을 추가했다. 공통 C++ 모델에서 ID·버전·라벨을
+만들고, 각 실행 파일의 어댑터가 실제 항목을 생성한다. 관찰은 프레임워크의 항목이나 제출 결과에서
+수집한다. C++ 검사와 기존 Python trace 계약을 모두 통과해야 수집기가 실행을 합격으로 기록한다.
+
+| 프레임워크 | 배치와 관찰 경계 |
+|---|---|
+| Qt Quick | QML Grid가 Repeater 항목을 배치한다. QQuickItem과 Text 속성에서 좌표와 문구를 읽는다. |
+| Slint | 메모리 플랫폼의 Repeater에서 항목을 생성하고 수동 좌표를 바인딩한다. 고정 버전의 item tree vtable에서 geometry와 접근성 속성을 읽는다. |
+| Dear ImGui | 수동 좌표의 버튼을 실제 ImGui 프레임에 제출한다. 마지막 제출 항목의 ID와 bounds를 읽고 제출한 라벨·버전을 기록한다. |
+| RmlUi | RCSS flex-wrap으로 배치한 DOM에서 실제 element box·문구·버전을 읽는다. 제거 후에는 남은 context에서 폭을 읽는다. |
+
+Slint의 초기 중첩 레이아웃은 좌표 원점이 어긋났고, 원점을 고정한 뒤 10,000개 실행이 제한 시간에
+걸렸다. 단일 Repeater로 전환해 상태 변경과 제거까지 검증했다. 첫 검증의 Slint 좌표 실패와 RmlUi 폭
+조회 실패는 별도 자료로 보존했다.
+[초기 실패 기록](../../benchmarks/results/runtime-components/2026-11-10/native-dev-01/summary.json)
+
+Windows Release에서 **12/12 프로세스와 144개 관찰**이 통과했다. 대상별 100/1,000/10,000개를
+각각 한 프로세스에서 세 cycle 실행했다. cycle마다 생성, 폭 변경, 상태 갱신, 제거를 검사했다.
+살아 있는 항목의 ID 중복과 개수를 검사하고 지정된 3~4개 항목의 실제 좌표와 라벨을 대조했다.
+전체 창 없는 CTest 11개도 통과했다.
+[최종 실행 자료](../../benchmarks/results/runtime-components/2026-11-10/native-headless-01/summary.json) ·
+[CTest 기록](../../benchmarks/results/runtime-components/2026-11-10/contracts-02.json)
+
+수집기는 네 실행 파일을 각각 별도 프로세스로 시작하고 실제 명령, 종료 상태, 소스·실행 파일·과제 해시를
+기록한다. trace에는 기존 pilot과 같은 cycle 수를 사용하며 `execution_mode=headless-correctness`로 구분한다.
+이 결과의 범위는 창 없는 정확성 검증이다. Slint와 ImGui는 수동 배치 변형으로 분류한다.
+표시 환경에서의 정확성과 본 성능 비교는 후속 단계다.
 
 ## 재현과 다음 단계
 
@@ -60,7 +90,14 @@ python tools/runtime_components.py --plan --pilot --output out/my-new-r4-pilot-p
 ```
 
 계획/검사 결과는 새 output만 허용한다. generated C++ header만 build 입력으로 재생성한다.
-다음은 네 native host의 실제 구성 요소 생성·배치·state 관찰 adapter와 collector 연결이다.
-관찰 source/count/bounds를 oracle 입력과 분리해 검토하고 UI 정확성을 검증한 뒤 pilot/본 측정을 수행한다.
+네 competitor를 활성화한 빌드에서는 `gui_components_qt`, `gui_components_slint`,
+`gui_components_imgui`, `gui_components_rmlui`를 빌드하고 아래 검사로 재현한다.
+Slint 패키지의 소프트웨어 렌더러와 접근성 기능이 창 없는 대상의 등록 조건이다.
+
+```powershell
+ctest --test-dir out/settings-contract -C Release -R '^runtime_components_native_contracts$' --output-on-failure
+```
+
+다음은 표시 환경에서 공통 화면을 검증하고, 배치 변형과 관찰 범위를 고정한 뒤 성능 pilot을 수행하는 단계다.
 R3의 긴 전경 재측정은 사용자가 PC를 비울 수 있는 구간에 별도로 재개한다.
 P1-11/13/14 및 G1, 제품 Core/최종 아키텍처는 계속 미완료다.

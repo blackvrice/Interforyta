@@ -1,6 +1,6 @@
 # GraphicsUI 개발 로드맵
 
-기준일: **2026-10-29 · Asia/Seoul**
+기준일: **2026-11-10 · Asia/Seoul**
 
 작업 저장소: `D:\source\GraphicsUI` · GitHub: `blackvrice/GraphicsUI`
 
@@ -40,7 +40,7 @@ Phase의 산출물 일부가 존재하는 것만으로 전체 Phase를 완료 �
 | 경쟁 Editor | 고정 3-pane 실험 범위 검증 완료 | 네 대상 76개 검사, Inspector 편집·Ctrl+S·취소/거부/반복 drop, 캡처 16장 | 가변 splitter/docking·구조 변경·파일 저장·실제 GPU viewport |
 | 생산성 비교 | M1 탐색 변경 1회씩 기록 | 사전 시작/종료·실패·diff·경과 시간, 네 대상 76개 검사 | 사람군·반복/순서 교차·blind 오류 진단·최초 구현은 미측정 |
 | 오류 검출/복구 | 알려진 binding 결함 탐색 검증 | 네 대상에서 C++ 42/card 24 검출·원본 복구·M1 재통과 | blind 진단/TTD·동일 내부 결함·반복군은 미실행 |
-| 런타임 비교 | R1/R2 측정, R3 계측·R4 headless 준비 | R1 40개, R2 측정 36,000개; R3 pilot 통과·본 실패 보존; R4 C++ 모델·trace 계약 | R3 본 재측정·R4 native 연결/실측, ANIM/GPU/display·backend/observer 통제 |
+| 런타임 비교 | R1/R2 측정, R3 계측, R4 창 없는 프레임워크 검증 | R1 40개, R2 36,000개, R3 pilot과 본 실패 기록, R4 12개 실행의 관찰 144개 | R3 본 재측정, R4 표시 환경 검증과 성능 수집, ANIM/GPU/display·backend/observer 통제 |
 | SDK 선행 기술실험 | 제한 범위 검증 완료 | D3D12 hardware/WARP/validation quad + scissor + 4,096 pixels readback | UI renderer, text, texture atlas, presentation, recovery |
 | 후보 A/B/C | 미착수 | 요구사항만 정의 | 최소 두 독립 실행 시제품 |
 | 최종 아키텍처 | 보류 | 평가 모델만 사전 고정 | Phase 1~3 근거와 품질 gate |
@@ -198,9 +198,9 @@ P1-08~10 전체나 생산성 우열을 완료로 보지 않는다.
 후속 [R3 기록](research/RUNTIME_IDLE_REPORT.md)은 idle CPU/메모리/GUI counter와 실제 창 상태를 계측한다.
 pilot-06 12개 window는 통과했으나 본 실행은 상태 이탈/중간 종료/gate timeout으로 실패했다.
 사용자가 PC 사용을 계속하도록 선택해 긴 전경 재측정은 보류했다. OS thread wakeups/GPU는 null이다.
-[R4 headless 준비](research/RUNTIME_COMPONENTS_REPORT.md)는 100/1k/10k 생성·배치·갱신·제거의 C++
-domain 모델과 trace 계약·미실행 계획을 제공한다. 비GUI CTest 10개/Python 104개를 통과했으며
-native host 연결과 실제 성능 수집은 아직 남는다. 계획 요청 수를 측정 표본으로 세지 않는다.
+[R4 창 없는 검증](research/RUNTIME_COMPONENTS_REPORT.md)은 100/1k/10k 생성·배치·갱신·제거를
+네 프레임워크에서 실행해 12개 프로세스와 144개 관찰을 통과했다. Slint·ImGui는 수동 배치
+변형이다. 표시 환경의 정확성과 성능 수집은 후속이다.
 
 **G1 통과 기준**: 핵심 네 대상 Settings 검증, 가능한 Dashboard/Editor 및 변경 과제 실행,
 생산성·runtime의 실제 값 또는 구체적 미실행 사유, 코드/화면/실패 기록을 확보한다.
@@ -418,7 +418,7 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 6. **P1-11/14 R1 제한 범위 완료**: 시작→값 갱신 관찰의 40개 표본과 분리된 pilot을 보존했다. [범위·통계](research/RUNTIME_STARTUP_REPORT.md).
 7. **P1-12/14 R2 LIST 제한 범위 완료**: 두 크기×네 대상×세 process에서 36,000개 측정값과 48장 캡처. [근거·한계](research/RUNTIME_LIST_REPORT.md).
 8. **P1-12~14 R3 계측 구현·본 재측정 보류**: pilot 통과·실패 본 실행·중간 종료 방어를 보존했다. PC를 비울 수 있는 구간에 새 ID로 재측정한다. [상태·한계](research/RUNTIME_IDLE_REPORT.md).
-9. **다음: P1-11/13/14 R4 native 연결**: C++ domain 모델·관찰 계약·headless 검증은 완료했다. 네 host adapter/collector와 실제 UI 정확성·pilot·성능 수집을 진행한다. [준비 결과](research/RUNTIME_COMPONENTS_REPORT.md).
+9. **다음 P1-11/13/14 R4 표시 환경 검증** — 네 프레임워크의 창 없는 정확성 검증을 완료했다. 공통 화면과 관찰 범위를 확인한 뒤 성능 pilot을 진행한다. [검증 결과](research/RUNTIME_COMPONENTS_REPORT.md).
 10. **G1 검토 후 P2-01~05**: 최소 두 작성 방식 후보를 독립적으로 구현한다.
 11. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
 

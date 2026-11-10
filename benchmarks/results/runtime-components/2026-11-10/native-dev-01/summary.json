@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "native-headless-correctness",
+  "status": "failed",
+  "source_changed_during_run": false,
+  "protocol_sha256": "4de20105aa28dc07125698ad839b2fb0869623fb13cba47cc5836d96404d23a5",
+  "native_observations_verified": false,
+  "foreground_matrix_verified": false,
+  "ranking_allowed": false,
+  "processes": 12,
+  "verified_observations": 72,
+  "jobs": [
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "variant": "qml-grid-repeater-no-window",
+      "status": "passed",
+      "verified_observations": 12,
+      "receipt": "qt/100/process.json",
+      "receipt_sha256": "0667d31287828479ce1657d6498b0b96bd037926ea1e4f154d3b3ad5c788bece",
+      "executable_sha256": "9e2bbf2d52780be7af7561a60633528b08448223312cd3b5155e1653e83478d2"
+    },
+    {
+      "framework": "qt-quick",
+      "count": 1000,
+      "variant": "qml-grid-repeater-no-window",
+      "status": "passed",
+      "verified_observations": 12,
+      "receipt": "qt/1000/process.json",
+      "receipt_sha256": "9fcc996bd560300afdf2d5c2cc0044e49c5e0ab1fd3b0e58d3a92bee4b187856",
+      "executable_sha256": "9e2bbf2d52780be7af7561a60633528b08448223312cd3b5155e1653e83478d2"
+    },
+    {
+      "framework": "qt-quick",
+      "count": 10000,
+      "variant": "qml-grid-repeater-no-window",
+      "status": "passed",
+      "verified_observations": 12,
+      "receipt": "qt/10000/process.json",
+      "receipt_sha256": "2891b91ed32f8302771aa973e7eefab13dad701c5be7e206d3050445ed2f3ffb",
+      "executable_sha256": "9e2bbf2d52780be7af7561a60633528b08448223312cd3b5155e1653e83478d2"
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "variant": "nested-native-layout-repeaters-memory-platform",
+      "status": "failed",
+      "verified_observations": 0,
+      "receipt": "slint/100/process.json",
+      "receipt_sha256": "e82558bcb8a73ceb37c548b0f659bdc3d1565ba5c596faf20db54e1b4d66ba8b",
+      "executable_sha256": "3e3ff088aeb1c8c7a5d7b3eed5becbd0ea435e16ec1b32b58365b72f5ab75ef9",
+      "failure": "R4 slint cycle 0 create: R4 probe 0 observed id/version/label/bounds 0/0/Item 0/20,-590,335,64"
+    },
+    {
+      "framework": "slint",
+      "count": 1000,
+      "variant": "nested-native-layout-repeaters-memory-platform",
+      "status": "failed",
+      "verified_observations": 0,
+      "receipt": "slint/1000/process.json",
+      "receipt_sha256": "8cd80065fadadd6123c1a7affc23adda1c060048ba994a85cdafa4875cdeb067",
+      "executable_sha256": "3e3ff088aeb1c8c7a5d7b3eed5becbd0ea435e16ec1b32b58365b72f5ab75ef9",
+      "failure": "R4 slint cycle 0 create: R4 probe 0 observed id/version/label/bounds 0/0/Item 0/20,-10040,335,64"
+    },
+    {
+      "framework": "slint",
+      "count": 10000,
+      "variant": "nested-native-layout-repeaters-memory-platform",
+      "status": "failed",
+      "verified_observations": 0,
+      "receipt": "slint/10000/process.json",
+      "receipt_sha256": "b1f801af16ce91a3fd6a7d51db611289fbea5654c9034877aef6e39bde851a93",
+      "executable_sha256": "3e3ff088aeb1c8c7a5d7b3eed5becbd0ea435e16ec1b32b58365b72f5ab75ef9",
+      "failure": "R4 slint cycle 0 create: R4 probe 0 observed id/version/label/bounds 0/0/Item 0/20,-104540,335,64"
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "variant": "manual-grid-imgui-item-submission",
+      "status": "passed",
+      "verified_observations": 12,
+      "receipt": "imgui/100/process.json",
+      "receipt_sha256": "114604f5b949f4f254dff93dc497055de016fe56feb1b47a734fa85a062ed440",
+      "executable_sha256": "ed380ebdd116a2d5b0ffc23fe2f03a7707cc55bed67cff4d5f70c95952b52e56"
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 1000,
+      "variant": "manual-grid-imgui-item-submission",
+      "status": "passed",
+      "verified_observations": 12,
+      "receipt": "imgui/1000/process.json",
+      "receipt_sha256": "08efe84fdb230f1bf4a8418e8f10c47df2cc4ae9f9f0a0a74ae21ad5e2c74883",
+      "executable_sha256": "ed380ebdd116a2d5b0ffc23fe2f03a7707cc55bed67cff4d5f70c95952b52e56"
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 10000,
+      "variant": "manual-grid-imgui-item-submission",
+      "status": "passed",
+      "verified_observations": 12,
+      "receipt": "imgui/10000/process.json",
+      "receipt_sha256": "bdbe41d7128d4d68b1dc52c15108f8a3f33fb49f1a878a64835ece7e9beb9cc3",
+      "executable_sha256": "ed380ebdd116a2d5b0ffc23fe2f03a7707cc55bed67cff4d5f70c95952b52e56"
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "variant": "rcss-flex-wrap-layout-only",
+      "status": "failed",
+      "verified_observations": 0,
+      "receipt": "rmlui/100/process.json",
+      "receipt_sha256": "808adc909accc7e0d4cfa4cbb7236706b171883498e5676df6811c99ee032927",
+      "executable_sha256": "4dfd95e08cb0710a5706e1fb2d8729b280e1587065ce7d5d538508849385e725",
+      "failure": "R4 rmlui cycle 0 create: R4 grid width/count/columns/height observed 0/100/4/2120, expected 1440/100/4/2120"
+    },
+    {
+      "framework": "rmlui",
+      "count": 1000,
+      "variant": "rcss-flex-wrap-layout-only",
+      "status": "failed",
+      "verified_observations": 0,
+      "receipt": "rmlui/1000/process.json",
+      "receipt_sha256": "0d565b2a51b7d2eb79aa40858f40710af1f6d755cdff3c4cbb7cd2845bca46b0",
+      "executable_sha256": "4dfd95e08cb0710a5706e1fb2d8729b280e1587065ce7d5d538508849385e725",
+      "failure": "R4 rmlui cycle 0 create: R4 grid width/count/columns/height observed 0/1000/4/21020, expected 1440/1000/4/21020"
+    },
+    {
+      "framework": "rmlui",
+      "count": 10000,
+      "variant": "rcss-flex-wrap-layout-only",
+      "status": "failed",
+      "verified_observations": 0,
+      "receipt": "rmlui/10000/process.json",
+      "receipt_sha256": "1eb5cc8d5d75f8293c4094e0685cf4fff53930b594a7d66ff857181226586637",
+      "executable_sha256": "4dfd95e08cb0710a5706e1fb2d8729b280e1587065ce7d5d538508849385e725",
+      "failure": "R4 rmlui cycle 0 create: R4 grid width/count/columns/height observed 0/10000/4/210020, expected 1440/10000/4/210020"
+    }
+  ]
+}
