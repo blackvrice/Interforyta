@@ -123,6 +123,17 @@ void session_lifetime() {
     auto obsolete = first.handle("settings.volume"), kept = second.handle("settings.volume");
     first = std::move(second);
     CHECK(!obsolete.send(std::int64_t(1)) && kept.send(std::int64_t(60)));
+    std::unique_ptr<d::Session> released;
+    bool completed = false;
+    auto actions = d::settings_actions();
+    actions["release"] = {d::Type::null_value, [&](d::Environment& env, const pc::Value&) {
+        released.reset(); env.values["volume"] = std::int64_t(45); completed = true;
+    }};
+    released = std::make_unique<d::Session>(authoring_source::settings, "release.gui", d::settings_environment(), actions);
+    (void)released->frame(0, "initial");
+    auto expired = released->handle("settings.volume");
+    released->act("release");
+    CHECK(!released && completed && !expired.send(std::int64_t(1)));
 }
 void repeat_reorder_and_recovery() {
     auto session = d::dashboard_session();

@@ -453,7 +453,11 @@ public:
     Session(Session&&) noexcept = default;
     Session& operator=(Session&&) noexcept = default;
     const Environment& environment() const { return impl().env; }
-    void act(const std::string& action, const pc::Value& value = {}) { impl().act(action, value); }
+    void act(const std::string& action, const pc::Value& value = {}) {
+        (void)impl();
+        auto owner = impl_; // A C++ action may release or move-assign the public Session.
+        owner->act(action, value);
+    }
     Handle handle(std::string id) const { return Handle(impl_, impl().epoch, std::move(id)); }
     pc::Frame frame(int sequence, std::string event) {
         auto& owner = impl();
