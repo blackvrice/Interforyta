@@ -332,3 +332,32 @@ Qt Quick·Slint의 소프트웨어 경로 72개 요청은 지원 상태와 null 
 CPU가 지연되면 쿼리에도 대기가 포함될 수 있다. 프레임워크별 제출 방식과 명령 수가 다르고,
 각 조합의 요청당 표본은 두 개다. 실제 창의 표시·입력 지연은 후속 계측 범위다.
 [Khronos 타이머 쿼리 규격](https://registry.khronos.org/OpenGL/extensions/ARB/ARB_timer_query.txt)
+
+## 2026-11-11 OpenGL 백엔드 draw·texture upload 계측
+
+`d03b703`에서 고정된 Dear ImGui·RmlUi OpenGL2 백엔드의 draw·텍스처 API를 감싸 호출 수를
+기록했다. 요청 직전 카운터를 초기화하고 관찰부터 RGB 반환까지 합산한다. 원본 백엔드를 R4용
+translation unit에서 컴파일하며, 기존 UI 실행 파일은 일반 백엔드와 함께 빌드했다.
+[계측 규약](RUNTIME_COMPONENTS_PROTOCOL.md#opengl-백엔드-drawtexture-upload)
+
+**12개 조합과 전경이 필요 없는 CTest 13개가 모두 통과**했다. OpenGL 백엔드의 기록 72개 중
+준비 요청은 24개, 측정 요청은 48개다. Qt Quick·Slint의 소프트웨어 경로 72개는 지원 상태와
+null 값을 보존했다. CSV 144행과 모든 통계를 원시 결과에 대조했고, 캡처 48장은 이전 GPU 계측
+결과와 픽셀이 일치했다. 기존 ImGui·RmlUi UI 실행 파일의 Release 빌드도 통과했다.
+[실행 결과](../../benchmarks/results/runtime-components/2026-11-11/offscreen-renderer-work-01/summary.json) ·
+[원시 CSV](../../benchmarks/results/runtime-components/2026-11-11/offscreen-renderer-work-01/requests.csv) ·
+[CTest 기록](../../benchmarks/results/runtime-components/2026-11-11/renderer-work-contracts-01.json) ·
+[빌드 기록](../../benchmarks/results/runtime-components/2026-11-11/renderer-work-build-01.json)
+
+아래 값은 구성 요소 10,000개 생성의 측정 cycle 두 개에 대한 중앙값이다.
+
+| OpenGL2 백엔드 | Draw 호출 | 제출 인덱스 | 텍스처 업로드 호출 | 텍스처 payload (bytes) |
+|---|---:|---:|---:|---:|
+| Dear ImGui | 1 | 1,794 | 0 | 0 |
+| RmlUi | 10,044 | 61,788 | 0 | 0 |
+
+텍스처 업로드는 준비 cycle에서 관측됐다. 세 크기를 합쳐 Dear ImGui는 791,160 bytes,
+RmlUi는 196,608 bytes를 요청했다. 측정 cycle의 텍스처 업로드는 0으로 기록됐다.
+각 업로드량은 데이터가 있는 RGBA8 API 호출의 `width × height × 4`를 합산한 값이다.
+드라이버 내부 전송량과 버퍼 업로드를 평가하려면 추가 관찰이 필요하다. 같은 정점의 여러 참조도
+제출 인덱스에 포함된다. 호출 계측의 CPU 비용은 이 실행의 GPU·CPU·경과 시간에 영향을 준다.

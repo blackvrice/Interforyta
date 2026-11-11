@@ -1,3 +1,6 @@
+**2026-11-11 R4 OpenGL draw·texture upload** — 12개 조합이 통과했다. Dear ImGui·RmlUi에서 측정 48개와 준비 24개의 백엔드 draw 호출·인덱스·텍스처 payload를 기록했다.
+[실행 결과](runtime-components/2026-11-11/offscreen-renderer-work-01/summary.json) · [원시 CSV](runtime-components/2026-11-11/offscreen-renderer-work-01/requests.csv) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-opengl-백엔드-drawtexture-upload-계측)
+
 **2026-11-11 R4 OpenGL GPU 타이머** — 12개 조합이 통과했다. Dear ImGui·RmlUi의 GPU 쿼리 72개 중 측정 표본은 48개다. 소프트웨어 렌더러의 지원 상태와 null 값도 보존했다.
 [실행 결과](runtime-components/2026-11-11/offscreen-gpu-query-01/summary.json) · [원시 CSV](runtime-components/2026-11-11/offscreen-gpu-query-01/requests.csv) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-opengl-gpu-타이머-계측)
 

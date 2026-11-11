@@ -18,7 +18,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [R1 시작 과정 측정](docs/research/RUNTIME_STARTUP_REPORT.md) — 새 프로세스 10회씩, 버튼 갱신 관찰까지의 구간; 표시/TTFI/GPU 시간과 구분.
 - [R2 목록 계측](docs/research/RUNTIME_LIST_REPORT.md) — 10k/100k, 다섯 요청, 24개 process·측정 36,000개; queue/timer 관찰 비용과 구분.
 - [R3 유휴 계측과 보류 상태](docs/research/RUNTIME_IDLE_REPORT.md) — 계측 구현·pilot 통과, 본 실행 실패 보존; PC 사용 중 전경 재측정 보류.
-- [R4 구성 요소 검증과 성능 예비 측정](docs/research/RUNTIME_COMPONENTS_REPORT.md) — Windows 미리보기, 화면 밖 RGB·CPU·메모리와 OpenGL GPU 타이머 계측.
+- [R4 구성 요소 검증과 성능 예비 측정](docs/research/RUNTIME_COMPONENTS_REPORT.md) — Windows 미리보기, 화면 밖 RGB·CPU·메모리·GPU 시간과 OpenGL draw·texture upload 계측.
 - [GraphicsSDK 계약](docs/GRAPHICSSDK_CONTRACT.md), [호환성](docs/GRAPHICSSDK_COMPATIBILITY.md), [추가 요구](docs/GRAPHICSSDK_REQUIREMENTS.md)
 
 ## 빠른 검증
