@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "case_id": "r4-win32-process-resources-v1",
+  "base_case_id": "r4-offscreen-rgb-pilot-v1",
+  "baseline_commit": "14557074360d1a9c5352ada0123941eef7ba3a5f",
+  "platform": "Windows",
+  "cpu_api": "GetProcessTimes",
+  "memory_api": "K32GetProcessMemoryInfo",
+  "cpu_unit": "100ns",
+  "memory_unit": "bytes",
+  "sampling_boundary": "before-request-and-after-rgb-return",
+  "statistics": ["min", "median", "max"],
+  "exclude_warmup": true,
+  "ranking_allowed": false
+}

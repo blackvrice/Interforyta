@@ -187,5 +187,34 @@ class ComponentRuntimeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "visible preview"):
                 frames.validate_window_preview({**data, "preview_stages": invalid}, "qt-quick", 100, protocol)
 
+    def test_process_resources_validate_raw_counters_and_allow_zero_or_parallel_cpu(self):
+        before = dict(kernel_100ns=100, user_100ns=200, private_bytes=8192, working_set_bytes=4096)
+        after = dict(kernel_100ns=100100, user_100ns=200200, private_bytes=4096, working_set_bytes=8192)
+        sample = dict(request_to_rgb_ms=1, process_resources=dict(before=before, after=after, cpu_ms=30))
+        frames.validate_process_resources([sample])
+        zero = dict(process_resources=dict(before=after, after=after, cpu_ms=0))
+        frames.validate_process_resources([sample, zero])
+        for data in (None, {**sample["process_resources"], "cpu_ms": 1},
+                     dict(before=after, after=before, cpu_ms=0),
+                     dict(before={**before, "private_bytes": -1}, after=after, cpu_ms=30),
+                     dict(before={**before, "user_100ns": True}, after=after, cpu_ms=30)):
+            with self.assertRaises(ValueError):
+                frames.validate_process_resources([{**sample, "process_resources": data}])
+        with self.assertRaisesRegex(ValueError, "decreased"):
+            frames.validate_process_resources([sample, sample])
+
+    def test_resource_statistics_use_measured_requests(self):
+        samples = []
+        for operation in r4.OPERATIONS:
+            for warmup, cpu in ((True, 100), (False, 0), (False, 20)):
+                resource = dict(kernel_100ns=0, user_100ns=0, private_bytes=8192, working_set_bytes=4096)
+                row = dict(operation=operation, warmup=warmup,
+                           process_resources=dict(cpu_ms=cpu, before=resource, after=resource))
+                samples.append({**row, **frames.resource_values(row)})
+        stats = frames.pilot_statistics(samples, frames.RESOURCE_FIELDS)
+        for operation in r4.OPERATIONS:
+            self.assertEqual(stats[operation]["process_cpu_ms"], dict(n=2, min=0, median=10, max=20))
+            self.assertEqual(stats[operation]["private_after_bytes"]["median"], 8192)
+
 
 if __name__=='__main__':unittest.main()

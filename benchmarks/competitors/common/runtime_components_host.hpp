@@ -4,8 +4,10 @@
 #include "runtime_components_frame.hpp"
 #ifdef _WIN32
 #include "runtime_components_preview.hpp"
+#include <psapi.h>
 #endif
 #include <array>
+#include <cstdint>
 #include <charconv>
 #include <chrono>
 #include <iomanip>
@@ -18,6 +20,33 @@
 namespace r4 {
 using namespace component_fixture;
 using graphics_ui::research::ComponentWorkload;
+
+#ifdef _WIN32
+struct ProcessResources {
+    std::uint64_t kernel_100ns = 0;
+    std::uint64_t user_100ns = 0;
+    std::size_t private_bytes = 0;
+    std::size_t working_set_bytes = 0;
+
+    static ProcessResources read() {
+        FILETIME created{}, exited{}, kernel{}, user{};
+        PROCESS_MEMORY_COUNTERS_EX memory{};
+        memory.cb = sizeof(memory);
+        if (!GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user) ||
+            !K32GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&memory), memory.cb))
+            throw std::runtime_error("R4 process CPU or memory query failed");
+        const auto ticks = [](const FILETIME& value) -> std::uint64_t {
+            return (std::uint64_t{value.dwHighDateTime} << 32) | value.dwLowDateTime;
+        };
+        return {ticks(kernel), ticks(user), memory.PrivateUsage, memory.WorkingSetSize};
+    }
+
+    void write(std::ostream& out) const {
+        out << "{\"kernel_100ns\":" << kernel_100ns << ",\"user_100ns\":" << user_100ns
+            << ",\"private_bytes\":" << private_bytes << ",\"working_set_bytes\":" << working_set_bytes << '}';
+    }
+};
+#endif
 
 struct Unit {
     int id, version;
@@ -231,6 +260,11 @@ int check(int argc, char** argv) {
             auto sample = [&](std::string_view name, int width, std::vector<int> ids, auto request) {
                 operation = name;
                 Observation observation(domain.size(), std::move(ids));
+#ifdef _WIN32
+                std::optional<ProcessResources> resources_before, resources_after;
+                if (rgb_pilot)
+                    resources_before = ProcessResources::read();
+#endif
                 const auto start = Clock::now();
                 request();
                 const auto dispatched = Clock::now();
@@ -251,6 +285,12 @@ int check(int argc, char** argv) {
                     const auto rgb_ready = Clock::now();
                     render_ms = Milliseconds(rgb_ready - render_start).count();
                     request_to_rgb_ms = Milliseconds(rgb_ready - start).count();
+#ifdef _WIN32
+                    resources_after = ProcessResources::read();
+                    if (resources_after->kernel_100ns < resources_before->kernel_100ns ||
+                        resources_after->user_100ns < resources_before->user_100ns)
+                        throw std::runtime_error("R4 process CPU counters decreased");
+#endif
                     if (render_ms <= 0 || render_ms > timeout_ms || request_to_rgb_ms > 2 * timeout_ms) {
                         throw std::runtime_error("R4 RGB capture outside timing contract (observed_ms=" +
                                                  std::to_string(observed) + ", render_readback_ms=" +
@@ -280,6 +320,18 @@ int check(int argc, char** argv) {
                     color(proof->first_card);
                     samples << ",\"first_card_ink\":" << proof->first_card_ink << '}';
                 }
+#ifdef _WIN32
+                if (resources_before && resources_after) {
+                    const double cpu_ms = static_cast<double>(
+                        (resources_after->kernel_100ns - resources_before->kernel_100ns) +
+                        (resources_after->user_100ns - resources_before->user_100ns)) / 10000.0;
+                    samples << ",\"process_resources\":{\"before\":";
+                    resources_before->write(samples);
+                    samples << ",\"after\":";
+                    resources_after->write(samples);
+                    samples << ",\"cpu_ms\":" << cpu_ms << '}';
+                }
+#endif
                 samples << '}';
                 if (rgb_pilot) {
                     if (cycle == 0)
@@ -360,6 +412,10 @@ int check(int argc, char** argv) {
         std::cout << "null";
     if (rgb_pilot)
         std::cout << ",\"offscreen_protocol_id\":\"r4-offscreen-rgb-pilot-v1\"";
+#ifdef _WIN32
+    if (rgb_pilot)
+        std::cout << ",\"resource_protocol_id\":\"r4-win32-process-resources-v1\"";
+#endif
     if (mode == Mode::preview_check) {
         std::cout << ",\"preview_input_source\":\"posted-win32-messages\",\"preview_input_checks\":[";
         for (std::size_t i = 0; i < preview_checks.size(); ++i)

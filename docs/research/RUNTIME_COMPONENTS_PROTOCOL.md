@@ -110,3 +110,25 @@ pilot cycle 수를 사용한다. 순서는 Qt Quick, Slint, Dear ImGui, RmlUi이
 
 이 결과는 화면 밖 버퍼까지의 예비 진단으로 분류한다. 표시 환경의 성능 pilot, GPU 시간,
 입력 후 실제 표시까지의 시간과 프레임워크 순위는 별도 범위다.
+
+## Windows 프로세스 CPU와 메모리
+
+2026-11-11 추가 규약 `r4-win32-process-resources-v1`은 화면 밖 예비 측정의 모든 요청 앞뒤에
+프로세스 자원을 읽는다. 요청 직전 샘플과 RGB 버퍼 반환 직후 샘플을 `process_resources`에
+보존한다. 메모리 API 호출은 `steady_clock`으로 기록하는 요청 시간의 바깥에서 실행한다.
+[추가 규약](../../fixtures/runtime-components-process-resources.json)
+
+`GetProcessTimes`의 kernel/user 누적 100ns 카운터 차이를 합산해 `cpu_ms`를 계산한다.
+이 값은 모든 프로세스 스레드의 CPU 시간을 포함하며 두 카운터 조회 사이의 계측 비용도 포함한다.
+여러 코어를 사용하면 같은 요청의 경과 시간을 넘을 수 있다. 원시 카운터의 단조성과 차이 계산을
+검증하며 0인 차이도 보존한다.
+[Windows CPU 시간 API](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes)
+
+`K32GetProcessMemoryInfo`의 `PrivateUsage`와 `WorkingSetSize`를 바이트로 기록한다.
+private memory는 프로세스에 커밋된 private memory이고 working set은 현재 물리 메모리에
+상주한 페이지다. 요청 앞뒤의 두 값은 각 시점의 샘플이다. 프레임워크 캐시, 공통 host와 RGB 버퍼,
+메모리에 보관한 준비 프레임도 포함한다. 제거 뒤의 수치는 같은 프로세스의 나머지 자원을 포함한다.
+[Windows 메모리 카운터](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex)
+
+CSV에는 CPU 차이와 요청 앞뒤의 메모리 값을 추가한다. 준비 cycle을 제외하고 조합별 두 표본의
+최소·중앙값·최대를 제공한다. API 실패 또는 잘못된 카운터는 실패로 보존한다.

@@ -35,7 +35,10 @@ CANVAS = bytes.fromhex("111827")
 CARD = bytes.fromhex("202737")
 RGB_PILOT = "offscreen-pilot"
 RGB_PROTOCOL = ROOT / "fixtures/runtime-components-offscreen-pilot.json"
+RESOURCE_PROTOCOL = ROOT / "fixtures/runtime-components-process-resources.json"
 TIMING_FIELDS = ("dispatch_ms", "observed_ms", "render_readback_ms", "request_to_rgb_ms")
+RESOURCE_FIELDS = ("process_cpu_ms", "private_before_bytes", "private_after_bytes",
+                   "working_set_before_bytes", "working_set_after_bytes")
 PREVIEW_INPUT_CHECKS = ["unrelated-key", "repeat-space", "repeat-enter", "repeat-right",
                         "space", "enter", "right", "escape", "close"]
 
@@ -88,14 +91,55 @@ def validate_rgb_sample(row, protocol, pilot):
         raise ValueError("R4 invalid rendered text proof")
 
 
-def pilot_statistics(samples):
+def load_resource_protocol():
+    spec = json.loads(RESOURCE_PROTOCOL.read_text(encoding="utf-8"))
+    expected = dict(schema_version=1, case_id="r4-win32-process-resources-v1", base_case_id="r4-offscreen-rgb-pilot-v1",
+                    baseline_commit="14557074360d1a9c5352ada0123941eef7ba3a5f", platform="Windows",
+                    cpu_api="GetProcessTimes", memory_api="K32GetProcessMemoryInfo", cpu_unit="100ns", memory_unit="bytes",
+                    sampling_boundary="before-request-and-after-rgb-return", statistics=["min", "median", "max"],
+                    exclude_warmup=True, ranking_allowed=False)
+    if not contract.same_typed(spec, expected):
+        raise ValueError("R4 process resource protocol differs")
+    return spec
+
+
+def validate_process_resources(samples):
+    previous = None
+    for row in samples:
+        data = row.get("process_resources")
+        if not isinstance(data, dict):
+            raise ValueError("R4 missing process resources")
+        before, after = data.get("before"), data.get("after")
+        for snapshot in (before, after):
+            if not isinstance(snapshot, dict) or any(not contract.integer(snapshot.get(key)) for key in (
+                    "kernel_100ns", "user_100ns", "private_bytes", "working_set_bytes")):
+                raise ValueError("R4 invalid process resource snapshot")
+        for key in ("kernel_100ns", "user_100ns"):
+            if after[key] < before[key] or (previous is not None and before[key] < previous[key]):
+                raise ValueError("R4 process CPU counters decreased")
+        expected = sum(after[key] - before[key] for key in ("kernel_100ns", "user_100ns")) / 10000
+        cpu = data.get("cpu_ms")
+        if not contract.finite(cpu) or cpu < 0 or abs(cpu - expected) > 1e-9:
+            raise ValueError("R4 process CPU delta differs")
+        previous = after
+
+
+def resource_values(row):
+    data = row["process_resources"]
+    return dict(process_cpu_ms=data["cpu_ms"], private_before_bytes=data["before"]["private_bytes"],
+                private_after_bytes=data["after"]["private_bytes"],
+                working_set_before_bytes=data["before"]["working_set_bytes"],
+                working_set_after_bytes=data["after"]["working_set_bytes"])
+
+
+def pilot_statistics(samples, fields=TIMING_FIELDS):
     stats = {}
     for operation in contract.OPERATIONS:
         measured = [row for row in samples if row["operation"] == operation and not row["warmup"]]
         if not measured:
             raise ValueError("R4 missing measured requests")
         stats[operation] = {}
-        for field in TIMING_FIELDS:
+        for field in fields:
             values = [row[field] for row in measured]
             stats[operation][field] = dict(n=len(values), min=min(values),
                                            median=statistics.median(values), max=max(values))
@@ -254,6 +298,9 @@ def check_job(build, configuration, output, framework, count, protocol, source, 
                 raise ValueError("R4 offscreen pilot identity differs")
             for row in samples:
                 validate_rgb_sample(row, protocol, pilot)
+            if data.get("resource_protocol_id") != "r4-win32-process-resources-v1":
+                raise ValueError("R4 process resource identity differs")
+            validate_process_resources(samples)
         if frames:
             images, changed = check_frames(directory / "frames", protocol)
             result.update(images=images, updated_card_changed_pixels=changed,
@@ -263,6 +310,7 @@ def check_job(build, configuration, output, framework, count, protocol, source, 
                           preview_input_checks=data["preview_input_checks"])
         if pilot:
             result.update(statistics=pilot_statistics(samples),
+                          resource_statistics=pilot_statistics([{**row, **resource_values(row)} for row in samples], RESOURCE_FIELDS),
                           measured_requests=sum(not row["warmup"] for row in samples),
                           warmup_requests=sum(row["warmup"] for row in samples))
         result.update(status="passed", verified_observations=len(samples))
@@ -296,6 +344,7 @@ def main(argv=None):
     elif args.output is None or args.count is not None:
         parser.error("verification needs --output and accepts --count only with --preview")
     pilot = load_rgb_protocol() if args.offscreen_pilot else None
+    resources = load_resource_protocol() if pilot else None
     if pilot:
         dirty = runner.git(ROOT, "status", "--porcelain", "--", *runner.SOURCE_DIRS, *runner.SOURCE_FILES)
         if dirty is None or dirty:
@@ -367,9 +416,11 @@ def main(argv=None):
         summary["verified_hidden_input_checks"] = sum(len(job.get("preview_input_checks", [])) for job in jobs)
     if pilot:
         summary.update(offscreen_protocol_sha256=runner.sha256(RGB_PROTOCOL),
+                       resource_protocol_id=resources["case_id"], resource_protocol_sha256=runner.sha256(RESOURCE_PROTOCOL),
+                       verified_resource_samples=sum(job["verified_observations"] for job in jobs),
                        measured_requests=sum(job.get("measured_requests", 0) for job in jobs),
                        warmup_requests=sum(job.get("warmup_requests", 0) for job in jobs))
-        rows = ("framework", "count", "cycle", "operation", "warmup", *TIMING_FIELDS)
+        rows = ("framework", "count", "cycle", "operation", "warmup", *TIMING_FIELDS, *RESOURCE_FIELDS)
         with (output / "requests.csv").open("x", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=rows)
             writer.writeheader()
@@ -379,7 +430,8 @@ def main(argv=None):
                 receipt = json.loads((output / job["receipt"]).read_text(encoding="utf-8"))
                 for row in json.loads(receipt["stdout"])["samples"]:
                     writer.writerow({**{key: job[key] for key in ("framework", "count")},
-                                     **{key: row[key] for key in rows[2:]}})
+                                     **{key: row[key] for key in ("cycle", "operation", "warmup", *TIMING_FIELDS)},
+                                     **resource_values(row)})
         summary["requests_sha256"] = runner.sha256(output / "requests.csv")
     write_json(output / "summary.json", summary)
     print(json.dumps({"status": summary["status"], "summary": str(output / "summary.json")}))
