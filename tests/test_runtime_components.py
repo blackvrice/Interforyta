@@ -170,5 +170,22 @@ class ComponentRuntimeTests(unittest.TestCase):
         for operation in r4.OPERATIONS:
             self.assertEqual(stats[operation]["request_to_rgb_ms"], dict(n=2, min=2, median=3, max=4))
 
+    def test_window_preview_requires_ordered_paint_and_input_evidence(self):
+        protocol = r4.load_protocol()
+        data = trace()
+        data.update(pilot=False, warmup_cycles=0, sample_cycles=1, execution_mode="window-preview",
+                    window_presented=True, variant=frames.HOSTS["qt-quick"][1],
+                    render_backend=frames.BACKENDS["qt-quick"], presentation_path="win32-stretch-dibits",
+                    preview_input_source="win32-window-message-queue")
+        data["samples"] = [{**row, "warmup": False} for row in data["samples"][:4]]
+        stages = [dict(operation=operation, gdi_paint_completed=True, action=action)
+                  for operation, action in zip(r4.OPERATIONS, ("space", "enter", "right", "escape"))]
+        data["preview_stages"] = stages
+        frames.validate_window_preview(data, "qt-quick", 100, protocol)
+        for invalid in (stages[:3], stages[::-1], [{**stages[0], "action": "close"}, *stages[1:]],
+                        [{**stages[0], "gdi_paint_completed": False}, *stages[1:]]):
+            with self.assertRaisesRegex(ValueError, "visible preview"):
+                frames.validate_window_preview({**data, "preview_stages": invalid}, "qt-quick", 100, protocol)
+
 
 if __name__=='__main__':unittest.main()

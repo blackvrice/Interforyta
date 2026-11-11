@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import statistics
 import subprocess
+import sys
 import uuid
 
 import run_experiment as runner
@@ -35,6 +36,8 @@ CARD = bytes.fromhex("202737")
 RGB_PILOT = "offscreen-pilot"
 RGB_PROTOCOL = ROOT / "fixtures/runtime-components-offscreen-pilot.json"
 TIMING_FIELDS = ("dispatch_ms", "observed_ms", "render_readback_ms", "request_to_rgb_ms")
+PREVIEW_INPUT_CHECKS = ["unrelated-key", "repeat-space", "repeat-enter", "repeat-right",
+                        "space", "enter", "right", "escape", "close"]
 
 
 def write_json(path, data):
@@ -188,6 +191,26 @@ def check_frames(directory, protocol):
     return images, changed
 
 
+def validate_window_preview(data, framework, count, protocol):
+    contract.validate_trace(data, framework, count, protocol=protocol, preview=True)
+    _, variant = HOSTS[framework]
+    if (data.get("execution_mode") != "window-preview" or data.get("window_presented") is not True
+            or data.get("variant") != variant or data.get("render_backend") != BACKENDS[framework]
+            or data.get("presentation_path") != "win32-stretch-dibits"
+            or data.get("preview_input_source") != "win32-window-message-queue"):
+        raise ValueError("R4 visible preview identity differs")
+    stages = data.get("preview_stages")
+    if not isinstance(stages, list) or len(stages) != len(contract.OPERATIONS):
+        raise ValueError("R4 visible preview stages missing")
+    for operation, stage in zip(contract.OPERATIONS, stages):
+        actions = ("space", "enter", "right")
+        if operation == "destroy":
+            actions += ("escape", "close")
+        if (not isinstance(stage, dict) or stage.get("operation") != operation
+                or stage.get("gdi_paint_completed") is not True or stage.get("action") not in actions):
+            raise ValueError(f"R4 visible preview evidence differs at {operation}")
+
+
 def check_job(build, configuration, output, framework, count, protocol, source, mode, pilot=None):
     name, variant = HOSTS[framework]
     binary = host_binary(build, configuration, framework)
@@ -223,6 +246,9 @@ def check_job(build, configuration, output, framework, count, protocol, source, 
                 or data.get("presentation_path") != ("win32-stretch-dibits" if preview_check else None)):
             raise ValueError("R4 execution mode or adapter identity differs")
         samples = contract.validate_trace(data, framework, count, pilot=True, protocol=protocol)
+        if preview_check and (data.get("preview_input_source") != "posted-win32-messages"
+                              or data.get("preview_input_checks") != PREVIEW_INPUT_CHECKS):
+            raise ValueError("R4 hidden preview input checks missing or invalid")
         if pilot:
             if data.get("offscreen_protocol_id") != pilot["case_id"]:
                 raise ValueError("R4 offscreen pilot identity differs")
@@ -233,7 +259,8 @@ def check_job(build, configuration, output, framework, count, protocol, source, 
             result.update(images=images, updated_card_changed_pixels=changed,
                           render_backend=BACKENDS[framework])
         if preview_check:
-            result["presentation_path"] = data["presentation_path"]
+            result.update(presentation_path=data["presentation_path"], preview_input_source=data["preview_input_source"],
+                          preview_input_checks=data["preview_input_checks"])
         if pilot:
             result.update(statistics=pilot_statistics(samples),
                           measured_requests=sum(not row["warmup"] for row in samples),
@@ -250,7 +277,7 @@ def main(argv=None):
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--configuration", default="Release")
     parser.add_argument("--qt-prefix", type=Path, required=True)
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--output", type=Path, help="verification directory or optional --preview receipt JSON")
     parser.add_argument("--unique-run", action="store_true")
     parser.add_argument("--count", type=int, help="component count for --preview")
     checks = parser.add_mutually_exclusive_group()
@@ -261,8 +288,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     protocol = contract.load_protocol()
     if args.preview:
-        if os.name != "nt" or args.output is not None or args.unique_run:
-            parser.error("--preview is a Windows interactive mode and does not take --output or --unique-run")
+        if os.name != "nt" or args.unique_run:
+            parser.error("--preview is a Windows interactive mode and does not take --unique-run")
         count = FRAME_COUNT if args.count is None else args.count
         if count not in protocol["counts"]:
             parser.error("--count must be 100, 1000, or 10000")
@@ -283,6 +310,22 @@ def main(argv=None):
         binary = host_binary(args.build.resolve(), args.configuration, args.preview)
         if not binary.is_file():
             parser.error(f"preview executable not found: {binary}")
+        if args.output is not None:
+            receipt = args.output.resolve()
+            status = runner.main([
+                "--id", f"r4-window-preview-{args.preview}-{count}", "--framework", args.preview,
+                "--workload", "r4-window-preview", "--configuration", args.configuration,
+                "--timeout", "300", "--output", str(receipt), "--", str(binary), str(count), "--preview",
+            ])
+            if status:
+                return status
+            try:
+                record = json.loads(receipt.read_text(encoding="utf-8"))
+                validate_window_preview(json.loads(record["stdout"]), args.preview, count, protocol)
+            except (ValueError, KeyError, TypeError, OSError) as error:
+                print(str(error), file=sys.stderr)
+                return 1
+            return 0
         return subprocess.run([str(binary), str(count), "--preview"], cwd=ROOT).returncode
 
     output = args.output.resolve()
@@ -320,6 +363,8 @@ def main(argv=None):
                    verified_observations=sum(job["verified_observations"] for job in jobs), jobs=jobs)
     if args.frames or args.preview_check or pilot:
         summary["verified_frames"] = sum(len(job.get("images", {})) for job in jobs)
+    if args.preview_check:
+        summary["verified_hidden_input_checks"] = sum(len(job.get("preview_input_checks", [])) for job in jobs)
     if pilot:
         summary.update(offscreen_protocol_sha256=runner.sha256(RGB_PROTOCOL),
                        measured_requests=sum(job.get("measured_requests", 0) for job in jobs),

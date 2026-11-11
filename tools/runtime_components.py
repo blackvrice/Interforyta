@@ -88,11 +88,12 @@ def validate_observation(actual,expected,protocol):
             require(finite(probe.get(key)) and abs(probe[key]-wanted[key])<=tolerance,'R4 live probe geometry differs: '+key)
 
 
-def validate_trace(data,framework,count,pilot=False,protocol=None):
+def validate_trace(data,framework,count,pilot=False,protocol=None,*,preview=False):
     protocol=protocol or load_protocol()
     require(type(data) is dict,'R4 trace object required')
     require(framework in FRAMEWORKS and type(pilot) is bool and integer(count,1) and count in protocol['counts'],'R4 task identity invalid')
-    task=protocol['pilot'] if pilot else protocol
+    require(not (preview and pilot),'R4 preview and pilot are separate modes')
+    task=dict(warmup_cycles=0,sample_cycles=1) if preview else protocol['pilot'] if pilot else protocol
     expected=dict(schema_version=1,case_id=CASE,framework=framework,count=count,pilot=pilot,complete=True,
         warmup_cycles=task['warmup_cycles'],sample_cycles=task['sample_cycles'],virtualized=False,
         observed_unit_scope=SCOPES[framework],layout_cpu_ms=None,gpu_ms=None,input_to_display_ms=None)

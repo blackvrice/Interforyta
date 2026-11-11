@@ -4,8 +4,28 @@
 #include <windows.h>
 #include <optional>
 #include <string_view>
+#include <utility>
 
 namespace r4 {
+enum class PreviewAction { none, space, enter, right, escape, close, quit };
+
+inline std::string_view action_name(PreviewAction action) {
+    switch (action) {
+    case PreviewAction::space: return "space";
+    case PreviewAction::enter: return "enter";
+    case PreviewAction::right: return "right";
+    case PreviewAction::escape: return "escape";
+    case PreviewAction::close: return "close";
+    case PreviewAction::quit: return "quit";
+    case PreviewAction::none: return "none";
+    }
+    return "none";
+}
+
+inline bool advances(PreviewAction action) {
+    return action == PreviewAction::space || action == PreviewAction::enter || action == PreviewAction::right;
+}
+
 class PreviewBitmap {
     BITMAPINFO info_{};
     std::vector<unsigned char> bgra_;
@@ -77,11 +97,26 @@ public:
 
 class PreviewWindow {
     static constexpr wchar_t class_name_[] = L"GraphicsUIR4Preview";
+    static constexpr LPARAM previous_key_down_ = LPARAM{1} << 30;
     HINSTANCE instance_ = GetModuleHandleW(nullptr);
     HWND window_ = nullptr;
     std::optional<PreviewBitmap> bitmap_;
-    bool next_ = false;
+    PreviewAction action_ = PreviewAction::none;
     bool painted_ = false;
+
+    static PreviewAction advance_key(WPARAM key) {
+        switch (key) {
+        case VK_SPACE: return PreviewAction::space;
+        case VK_RETURN: return PreviewAction::enter;
+        case VK_RIGHT: return PreviewAction::right;
+        default: return PreviewAction::none;
+        }
+    }
+
+    static void dispatch(const MSG& message) {
+        TranslateMessage(&message);
+        DispatchMessageW(&message);
+    }
 
     static LRESULT CALLBACK procedure(HWND hwnd, UINT message, WPARAM key, LPARAM data) {
         if (message == WM_NCCREATE) {
@@ -98,18 +133,23 @@ class PreviewWindow {
             return 0;
         case WM_PRINTCLIENT:
             return self->paint_client(hwnd, reinterpret_cast<HDC>(key));
-        case WM_KEYDOWN:
+        case WM_KEYDOWN: {
             if (key == VK_ESCAPE) {
+                self->action_ = PreviewAction::escape;
                 DestroyWindow(hwnd);
                 return 0;
             }
-            if (key == VK_SPACE || key == VK_RETURN || key == VK_RIGHT) {
-                if ((data & (LPARAM{1} << 30)) == 0)
-                    self->next_ = true;
+            const auto advance = advance_key(key);
+            if (advance != PreviewAction::none) {
+                if ((data & previous_key_down_) == 0 && self->action_ == PreviewAction::none)
+                    self->action_ = advance;
                 return 0;
             }
             break;
+        }
         case WM_DESTROY:
+            if (self->action_ != PreviewAction::escape)
+                self->action_ = PreviewAction::close;
             self->window_ = nullptr;
             return 0;
         }
@@ -180,9 +220,8 @@ public:
         } else {
             SetWindowTextW(window_, title.c_str());
         }
-        InvalidateRect(window_, nullptr, FALSE);
-        UpdateWindow(window_);
-        if (!painted_)
+        if (!InvalidateRect(window_, nullptr, FALSE) || !UpdateWindow(window_) || !painted_ ||
+            !GdiFlush() || !IsWindowVisible(window_) || IsIconic(window_))
             throw std::runtime_error("R4 preview window paint failed");
     }
 
@@ -202,17 +241,45 @@ public:
         });
     }
 
-    bool wait_for_next() {
-        next_ = false;
+    std::vector<std::string_view> verify_hidden_input() {
+        std::vector<std::string_view> checks;
+        const auto probe = [&](std::string_view name, UINT message, WPARAM key, LPARAM flags, PreviewAction expected) {
+            MSG posted{};
+            if (!window_ || IsWindowVisible(window_) || GetForegroundWindow() == window_ ||
+                !PostMessageW(window_, message, key, flags) ||
+                !PeekMessageW(&posted, window_, message, message, PM_REMOVE) ||
+                posted.hwnd != window_ || posted.message != message || posted.wParam != key || posted.lParam != flags)
+                throw std::runtime_error("R4 hidden input delivery failed: " + std::string(name));
+            dispatch(posted);
+            if (std::exchange(action_, PreviewAction::none) != expected ||
+                ((expected == PreviewAction::escape || expected == PreviewAction::close) != (window_ == nullptr)))
+                throw std::runtime_error("R4 hidden input behavior differs: " + std::string(name));
+            checks.push_back(name);
+        };
+        probe("unrelated-key", WM_KEYDOWN, 'A', 1, PreviewAction::none);
+        probe("repeat-space", WM_KEYDOWN, VK_SPACE, previous_key_down_ | 1, PreviewAction::none);
+        probe("repeat-enter", WM_KEYDOWN, VK_RETURN, previous_key_down_ | 1, PreviewAction::none);
+        probe("repeat-right", WM_KEYDOWN, VK_RIGHT, previous_key_down_ | 1, PreviewAction::none);
+        probe("space", WM_KEYDOWN, VK_SPACE, 1, PreviewAction::space);
+        probe("enter", WM_KEYDOWN, VK_RETURN, 1, PreviewAction::enter);
+        probe("right", WM_KEYDOWN, VK_RIGHT, 1, PreviewAction::right);
+        probe("escape", WM_KEYDOWN, VK_ESCAPE, 1, PreviewAction::escape);
+        create(L"GraphicsUI R4 hidden input check", WS_POPUP, 1, 1);
+        probe("close", WM_CLOSE, 0, 0, PreviewAction::close);
+        return checks;
+    }
+
+    PreviewAction wait_for_action() {
         MSG message{};
-        while (window_ && !next_) {
+        while (window_ && action_ == PreviewAction::none) {
             const int status = GetMessageW(&message, nullptr, 0, 0);
-            if (status <= 0)
-                return false;
-            TranslateMessage(&message);
-            DispatchMessageW(&message);
+            if (status < 0)
+                throw std::runtime_error("R4 preview message retrieval failed");
+            if (status == 0)
+                return PreviewAction::quit;
+            dispatch(message);
         }
-        return window_ && next_;
+        return std::exchange(action_, PreviewAction::none);
     }
 };
 }

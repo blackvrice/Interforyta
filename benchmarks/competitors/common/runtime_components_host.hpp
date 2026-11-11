@@ -190,6 +190,8 @@ int check(int argc, char** argv) {
     samples << std::setprecision(17);
     bool complete = false;
     bool window_presented = false;
+    std::vector<std::string_view> preview_checks;
+    std::vector<std::pair<std::string_view, std::string_view>> preview_stages;
     const auto mode = mode_for(argc, argv);
     const bool interactive = mode == Mode::preview;
     const bool rgb_pilot = mode == Mode::offscreen_pilot;
@@ -297,8 +299,11 @@ int check(int argc, char** argv) {
                 if (interactive) {
                     preview->show(frame, Adapter::framework, name, count);
                     window_presented = true;
-                    if (!preview->wait_for_next() && name != "destroy")
-                        throw std::runtime_error("R4 preview closed before the final stage");
+                    const auto action = preview->wait_for_action();
+                    preview_stages.emplace_back(name, action_name(action));
+                    const bool closed = action == PreviewAction::escape || action == PreviewAction::close;
+                    if (!advances(action) && !(closed && name == "destroy"))
+                        throw std::runtime_error("R4 preview interrupted before completion");
                 }
 #endif
                 if (frames)
@@ -321,6 +326,10 @@ int check(int argc, char** argv) {
         }
         for (const auto& [name, frame] : warmup_frames)
             write_rgb_frame(*frames / (std::string(name) + ".ppm"), frame);
+#ifdef _WIN32
+        if (mode == Mode::preview_check)
+            preview_checks = preview->verify_hidden_input();
+#endif
         complete = true;
     } catch (const std::exception& error) {
         std::cerr << "R4 " << Adapter::framework << " cycle " << cycle << ' ' << operation
@@ -351,6 +360,20 @@ int check(int argc, char** argv) {
         std::cout << "null";
     if (rgb_pilot)
         std::cout << ",\"offscreen_protocol_id\":\"r4-offscreen-rgb-pilot-v1\"";
+    if (mode == Mode::preview_check) {
+        std::cout << ",\"preview_input_source\":\"posted-win32-messages\",\"preview_input_checks\":[";
+        for (std::size_t i = 0; i < preview_checks.size(); ++i)
+            std::cout << (i ? "," : "") << std::quoted(preview_checks[i]);
+        std::cout << ']';
+    } else if (interactive) {
+        std::cout << ",\"preview_input_source\":\"win32-window-message-queue\",\"preview_stages\":[";
+        for (std::size_t i = 0; i < preview_stages.size(); ++i) {
+            const auto& [name, action] = preview_stages[i];
+            std::cout << (i ? "," : "") << "{\"operation\":" << std::quoted(name)
+                      << ",\"gdi_paint_completed\":true,\"action\":" << std::quoted(action) << '}';
+        }
+        std::cout << ']';
+    }
     std::cout << ",\"layout_cpu_ms\":null,\"gpu_ms\":null,\"input_to_display_ms\":null,\"samples\":["
               << samples.str() << "]}\n";
     return complete ? 0 : 1;
