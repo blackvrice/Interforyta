@@ -49,13 +49,13 @@ def collect(executable, candidate, output, configuration="Release"):
                 renderer="recording-only", gpu_verified=False, architecture_selected=False, ranking_allowed=False,
                 limitations=["Fresh-process evidence covers this headless fixture only; it does not measure OS input or GPU pixels.",
                              "Model/engine independence and assertions require source review; the JSON schema does not prove provenance on its own.",
-                             "One candidate cannot establish an authoring comparison or final architecture."])
+                             "This run alone cannot establish an authoring comparison or final architecture."])
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--executable", required=True, type=Path)
-    parser.add_argument("--candidate", required=True, choices=["cpp-builder"])
+    parser.add_argument("--candidate", required=True, choices=["cpp-builder", "declarative-dsl"])
     parser.add_argument("--configuration", default="Release")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--unique-run", action="store_true")

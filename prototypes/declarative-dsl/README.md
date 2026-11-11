@@ -1,0 +1,65 @@
+# Candidate B — interpreted declarative DSL
+
+P2-03의 독립 headless 후보다. Builder의 state/layout/reconciliation 엔진을 사용하지 않는다.
+domain 입력과 `prototypes/common/recording.hpp`의 DTO/writer만 공유한다.
+[공통 계약](../../docs/research/AUTHORING_PROTOTYPES_PROTOCOL.md)의 17개 프레임을 대상으로 한다.
+
+```powershell
+cmake -S . -B out/authoring-contract -DGUI_BUILD_DECLARATIVE_DSL=ON -DGUI_BUILD_CPP_BUILDER=ON
+cmake --build out/authoring-contract --config Release --parallel 2
+ctest --test-dir out/authoring-contract -C Release -R declarative_dsl --output-on-failure
+python tools/verify_authoring_candidate.py --executable out/authoring-contract/prototypes/declarative-dsl/Release/gui_authoring_declarative_dsl.exe --candidate declarative-dsl --output out/my-dsl-run
+```
+
+SDK와 경쟁 UI 프레임워크는 필요하지 않으며 실제 창을 열지 않는다.
+
+## Source and language boundary
+
+[settings.gui](settings.gui)와 [dashboard.gui](dashboard.gui)의 원문을 실행 파일에 포함한다.
+생성기는 UTF-8 바이트를 C++ 문자열로 인코딩하며 AST/UI code/기대 frame을 생성하지 않는다.
+실행 시작 시 [language.hpp](language.hpp)의 lexer/parser/type checker를 거치고 각 frame에서 AST를 해석한다.
+UI를 AOT code로 변환하는 방식은 아직 구현하지 않았다.
+
+```text
+view dashboard {
+  when status == "ready" {
+    repeat card in cards {
+      metric "dashboard.card." + card.id {
+        layout: grid(index, select(width >= breakpoint, 3, 1), margin, card_top, gap, card_height);
+        text: card.title + ": " + string(card.value);
+        value: card.value;
+      }
+    }
+  }
+}
+```
+
+v1은 `view`, role/ID/property, `when`, 단일 수준의 `repeat`를 지원한다.
+표현식은 bool/int/string, 이름, `!`, `*`, `+`, `==`/`!=`/`>=`, `string`/`title`/`select`다.
+산술은 음수와 overflow가 없는 int64로 제한한다. layout은 fill/fixed/stretch/grid다.
+control/metric value, text, enabled, layout 인자, C++ action의 존재·입력 타입을 실행 전에 검사한다.
+알 수 없는 property/binding/role, 중복 property와 repeat scope 밖의 변수 사용도 거부한다.
+
+진단 형식은 `file:line:column: E_CODE: message`다. line/column은 1부터 시작하며 column은 UTF-8 바이트 단위다.
+source/token 개수, 표현식·block 깊이, repeat/node 수에 상한을 둔다.
+중복 runtime ID, 잘못된 geometry, 산술 overflow는 해석 시 위치를 포함한 진단을 낸다.
+
+## State and lifetime
+
+[app.hpp](app.hpp)의 C++ action registry가 domain 모델을 변경한다.
+Session은 복사한 모델에 action을 적용하고 등록 schema의 타입을 확인한 뒤 revision을 갱신한다.
+callback/타입 검사가 실패하면 원래 모델을 유지한다. 자동 binding 통지와 subscription은 사용하지 않는다.
+각 frame에서 전체 AST를 다시 평가하고 repeat는 모델의 stable ID를 출력한다. UI node를 유지·재사용하지 않는다.
+
+event handle은 weak Session, snapshot epoch, model revision을 확인한다.
+새 frame, 모델 변경, Session 종료 뒤의 이전 handle은 `false`를 반환한다.
+Session 이동은 소유권을 옮기며 이동한 원본의 접근은 거부한다. 복사는 금지한다.
+Builder의 retained mount handle과 다른 실험 계약이며 OS input/focus의 일반 API가 아니다.
+
+## Limits and remaining work
+
+UI thread 하나의 동기 동작만 지원한다. 모델의 transaction copy, 각 frame의 AST/record 평가와
+repeat scope 복사 비용은 미측정이다. named component 정의, module/import, 일반 style 언어,
+증분 dependency, AOT, hot reload, OS input/IME/accessibility, shaping/pixel/GPU는 미구현이다.
+고정 role palette로 theme를 적용한다. 일반 DSL의 완성이나 최종 문법 채택을 뜻하지 않는다.
+두 후보의 같은 headless 출력만으로 생산성·runtime 우열이나 G2를 판정하지 않는다.

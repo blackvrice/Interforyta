@@ -1,4 +1,4 @@
-"""Generate domain inputs for candidate A; never generate expected frames or UI engine code."""
+"""Generate shared domain inputs for independent candidates; no expected frames or UI engine code."""
 import argparse
 from pathlib import Path
 

@@ -7,6 +7,9 @@
 자체 엔진으로 같은 17단계를 구현한다. `verify_authoring_candidate.py`는 새 프로세스를 실행하고
 source/binary/fixture/recording 해시와 구조 검증이 일치해야 run summary에
 `candidate_execution_verified=true`를 기록한다. supplied-recording validator의 판정은 그대로 유지한다.
+후속 [DSL 후보](../../prototypes/declarative-dsl/README.md)도 독립 parser/type checker/AST interpreter로
+같은 과제를 수행한다. raw DSL 소스를 포함하는 생성기는 AOT UI compiler가 아니며,
+두 후보는 domain 입력과 DTO/writer 외에 엔진 코드를 공유하지 않는다.
 
 ## 공유 가능한 코드와 후보의 책임
 

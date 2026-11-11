@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import authoring_prototypes as p2
 import authoring_inputs
+import embed_authoring_dsl
 import verify_authoring_candidate as collector
 
 RECORDER = None
@@ -156,6 +157,20 @@ class AuthoringContractTests(unittest.TestCase):
         self.assertNotIn('settings.root', header)
         for value in p2.reference()['fixture_sha256'].values():
             self.assertIn(value, header)
+
+    def test_dsl_embedding_preserves_source_bytes_without_parsing_or_translating(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sources = {'settings': 'invalid DSL 한글 "quote"\r\n\\end', 'dashboard': 'view dashboard {\n// 日本語\n}'}
+            for name, source in sources.items():
+                (root / f'{name}.gui').write_bytes(source.encode('utf-8'))
+            header = embed_authoring_dsl.generate(root)
+            for name, source in sources.items():
+                match = re.search(rf' {name} = "((?:\\[0-7]{{3}})*)";', header)
+                self.assertIsNotNone(match)
+                raw = bytes(int(value, 8) for value in re.findall(r'\\([0-7]{3})', match[1]))
+                self.assertEqual(raw, source.encode('utf-8'))
+            self.assertNotIn('pc::Frame', header)
 
     def test_candidate_receipt_rejects_failed_changed_or_different_execution(self):
         with tempfile.TemporaryDirectory() as directory:

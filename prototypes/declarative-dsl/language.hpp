@@ -1,0 +1,465 @@
+#pragma once
+#include "recording.hpp"
+#include <algorithm>
+#include <charconv>
+#include <functional>
+#include <limits>
+#include <memory>
+#include <set>
+#include <sstream>
+#include <utility>
+
+// Candidate B only. A typed AST interpreter; no dependency on candidate A's engine.
+namespace graphics_ui::declarative_dsl {
+namespace pc = prototype_contract;
+struct Location { int line = 1, column = 1; };
+class Diagnostic : public std::runtime_error {
+public:
+    std::string code;
+    Location location;
+    Diagnostic(std::string file, Location at, std::string id, std::string message)
+        : std::runtime_error(file + ":" + std::to_string(at.line) + ":" + std::to_string(at.column) + ": " + id + ": " + message),
+          code(std::move(id)), location(at) {}
+};
+struct Token { std::string text, kind; Location at; };
+inline std::vector<Token> tokenize(std::string_view source, const std::string& file) {
+    if (source.size() > 131072) throw Diagnostic(file, {}, "E_LIMIT", "source exceeds 128 KiB");
+    std::vector<Token> tokens;
+    std::size_t offset = 0;
+    Location at;
+    auto take = [&] { char c = source[offset++]; if (c == '\n') { ++at.line; at.column = 1; } else ++at.column; return c; };
+    auto alpha = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'; };
+    while (offset < source.size()) {
+        const char c = source[offset];
+        if (c == ' ' || c == '\t' || c == '\r' || c == '\n') { take(); continue; }
+        if (source.substr(offset, 2) == "//") { while (offset < source.size() && source[offset] != '\n') take(); continue; }
+        const auto start = at;
+        std::string text, kind;
+        if (alpha(c)) {
+            kind = "name";
+            while (offset < source.size() && (alpha(source[offset]) || (source[offset] >= '0' && source[offset] <= '9') || source[offset] == '.')) text += take();
+        } else if (c >= '0' && c <= '9') {
+            kind = "number";
+            while (offset < source.size() && source[offset] >= '0' && source[offset] <= '9') text += take();
+        } else if (c == '"') {
+            kind = "string"; take();
+            while (offset < source.size() && source[offset] != '"') {
+                char item = take();
+                if (item == '\\') {
+                    if (offset == source.size()) throw Diagnostic(file, start, "E_PARSE", "unfinished string escape");
+                    item = take();
+                    if (item == 'n') item = '\n'; else if (item == 't') item = '\t';
+                    else if (item != '"' && item != '\\') throw Diagnostic(file, start, "E_PARSE", "unsupported string escape");
+                } else if (static_cast<unsigned char>(item) < 32) throw Diagnostic(file, start, "E_PARSE", "control character in string");
+                text += item;
+            }
+            if (offset == source.size()) throw Diagnostic(file, start, "E_PARSE", "unterminated string");
+            take();
+            try { (void)research::utf8_length(text); } catch (const std::invalid_argument&) { throw Diagnostic(file, start, "E_PARSE", "invalid UTF-8 string"); }
+        } else {
+            kind = "symbol"; text += take();
+            if ((text == "=" || text == ">" || text == "!") && offset < source.size() && source[offset] == '=') text += take();
+            if (std::string_view("{}():;,+*!=>").find(c) == std::string_view::npos)
+                throw Diagnostic(file, start, "E_PARSE", "unexpected character");
+        }
+        tokens.push_back({std::move(text), std::move(kind), start});
+        if (tokens.size() > 32768) throw Diagnostic(file, start, "E_LIMIT", "too many tokens");
+    }
+    tokens.push_back({"", "end", at});
+    return tokens;
+}
+enum class Type { null_value, boolean, integer, string };
+inline Type type_of(const pc::Value& value) { return static_cast<Type>(value.index()); }
+struct Expr {
+    enum class Kind { literal, name, call, binary, negate } kind;
+    Location at;
+    std::string name;
+    pc::Value value;
+    std::vector<Expr> args;
+};
+struct Statement {
+    enum class Kind { node, conditional, repeat } kind;
+    Location at;
+    std::string role, variable, collection;
+    Expr expression;
+    std::map<std::string, Expr> properties;
+    std::vector<Statement> children;
+};
+struct Program { std::string file, workload; std::vector<Statement> statements; };
+class Parser {
+    std::string file_;
+    std::vector<Token> tokens_;
+    std::size_t cursor_{};
+    const Token& token() const { return tokens_[cursor_]; }
+    Token take() { return tokens_[cursor_++]; }
+    [[noreturn]] void fail(std::string message) const { throw Diagnostic(file_, token().at, "E_PARSE", std::move(message)); }
+    bool accept(std::string_view text) {
+        if (token().kind != "symbol" && token().kind != "name") return false;
+        if (token().text != text) return false;
+        take(); return true;
+    }
+    void expect(std::string_view text) { if (!accept(text)) fail("expected '" + std::string(text) + "'"); }
+    std::string name() { if (token().kind != "name") fail("expected identifier"); return take().text; }
+    static int precedence(const Token& item) {
+        if (item.kind != "symbol") return -1;
+        return item.text == "*" ? 3 : item.text == "+" ? 2 : (item.text == "==" || item.text == "!=" || item.text == ">=") ? 1 : -1;
+    }
+    Expr expression(int minimum = 0, int depth = 0) {
+        if (depth > 64) throw Diagnostic(file_, token().at, "E_LIMIT", "expression nesting exceeds 64");
+        auto item = take();
+        Expr result{Expr::Kind::literal, item.at, {}, {}, {}};
+        if (item.kind == "string") result.value = item.text;
+        else if (item.kind == "number") {
+            std::int64_t value{};
+            auto parsed = std::from_chars(item.text.data(), item.text.data() + item.text.size(), value);
+            if (parsed.ec != std::errc{}) throw Diagnostic(file_, item.at, "E_PARSE", "integer literal out of range");
+            result.value = value;
+        } else if (item.kind == "name") {
+            if (item.text == "true" || item.text == "false") result.value = item.text == "true";
+            else {
+                result.kind = Expr::Kind::name; result.name = item.text;
+                if (accept("(")) {
+                    result.kind = Expr::Kind::call;
+                    if (!accept(")")) {
+                        do { result.args.push_back(expression(0, depth + 1)); } while (accept(","));
+                        expect(")");
+                    }
+                }
+            }
+        } else if (item.text == "!" && item.kind == "symbol") {
+            result.kind = Expr::Kind::negate;
+            result.args.push_back(expression(4, depth + 1));
+        } else if (item.text == "(" && item.kind == "symbol") {
+            result = expression(0, depth + 1); expect(")");
+        } else throw Diagnostic(file_, item.at, "E_PARSE", "expected expression");
+        while (precedence(token()) >= minimum) {
+            auto op = take();
+            auto rhs = expression(precedence(op) + 1, depth + 1);
+            result = {Expr::Kind::binary, op.at, op.text, {}, {std::move(result), std::move(rhs)}};
+            // Left-associated chains are bounded too, not only recursive parser calls.
+            if (++depth > 64) throw Diagnostic(file_, op.at, "E_LIMIT", "expression chain exceeds 64");
+        }
+        return result;
+    }
+    std::vector<Statement> block(int depth) {
+        if (depth > 64) throw Diagnostic(file_, token().at, "E_LIMIT", "block nesting exceeds 64");
+        expect("{");
+        std::vector<Statement> result;
+        while (!accept("}")) {
+            if (token().kind == "end") fail("expected '}'");
+            auto at = token().at;
+            if (accept("when")) {
+                auto condition = expression();
+                result.push_back({Statement::Kind::conditional, at, {}, {}, {}, std::move(condition), {}, block(depth + 1)});
+            } else if (accept("repeat")) {
+                auto variable = name(); expect("in"); auto collection = name();
+                result.push_back({Statement::Kind::repeat, at, {}, std::move(variable), std::move(collection), {}, {}, block(depth + 1)});
+            } else {
+                auto role = name(); auto identity = expression(); expect("{");
+                std::map<std::string, Expr> properties;
+                while (!accept("}")) {
+                    auto key_location = token().at;
+                    auto key = name(); expect(":"); auto value = expression(); expect(";");
+                    if (!properties.emplace(key, std::move(value)).second) throw Diagnostic(file_, key_location, "E_PARSE", "duplicate property '" + key + "'");
+                }
+                result.push_back({Statement::Kind::node, at, std::move(role), {}, {}, std::move(identity), std::move(properties), {}});
+            }
+        }
+        return result;
+    }
+public:
+    Parser(std::string_view source, std::string file) : file_(std::move(file)), tokens_(tokenize(source, file_)) {}
+    Program parse() {
+        expect("view"); auto workload = name(); auto statements = block(0);
+        if (token().kind != "end") fail("unexpected text after view");
+        return {file_, std::move(workload), std::move(statements)};
+    }
+};
+using Record = std::map<std::string, pc::Value>;
+struct Environment {
+    Record values;
+    std::map<std::string, std::vector<Record>> collections;
+};
+struct Schema {
+    std::map<std::string, Type> values;
+    std::map<std::string, std::map<std::string, Type>> collections;
+};
+struct Action { Type argument; std::function<void(Environment&, const pc::Value&)> invoke; };
+using Actions = std::map<std::string, Action>;
+inline Schema schema_of(const Environment& environment) {
+    Schema result;
+    for (const auto& [key, value] : environment.values) result.values[key] = type_of(value);
+    for (const auto& [key, records] : environment.collections) {
+        if (records.empty()) throw std::invalid_argument("DSL initial collection needs a record schema");
+        for (const auto& [field, value] : records.front()) result.collections[key][field] = type_of(value);
+        for (const auto& record : records) {
+            if (record.size() != result.collections[key].size()) throw std::invalid_argument("DSL initial record fields differ");
+            for (const auto& [field, type] : result.collections[key]) if (!record.contains(field) || type_of(record.at(field)) != type)
+                throw std::invalid_argument("DSL initial record types differ");
+        }
+    }
+    return result;
+}
+class Checker {
+    const Program& program_;
+    const Actions& actions_;
+    [[noreturn]] void fail(Location at, std::string code, std::string text) const { throw Diagnostic(program_.file, at, std::move(code), std::move(text)); }
+public:
+    Checker(const Program& program, const Actions& actions) : program_(program), actions_(actions) {}
+    Type type(const Expr& expr, const Schema& schema) const {
+        if (expr.kind == Expr::Kind::literal) return type_of(expr.value);
+        if (expr.kind == Expr::Kind::name) {
+            auto found = schema.values.find(expr.name);
+            if (found == schema.values.end()) fail(expr.at, "E_NAME", "unknown binding '" + expr.name + "'");
+            return found->second;
+        }
+        if (expr.kind == Expr::Kind::negate) {
+            if (type(expr.args[0], schema) != Type::boolean) fail(expr.at, "E_TYPE", "! requires bool");
+            return Type::boolean;
+        }
+        std::vector<Type> args;
+        for (const auto& arg : expr.args) args.push_back(type(arg, schema));
+        if (expr.kind == Expr::Kind::binary) {
+            if (args[0] != args[1]) fail(expr.at, "E_TYPE", "binary operands differ");
+            if (expr.name == "==" || expr.name == "!=") return Type::boolean;
+            if (expr.name == ">=" && args[0] == Type::integer) return Type::boolean;
+            if (expr.name == "+" && (args[0] == Type::string || args[0] == Type::integer)) return args[0];
+            if (expr.name == "*" && args[0] == Type::integer) return Type::integer;
+        } else {
+            if (expr.name == "string" && args.size() == 1) return Type::string;
+            if (expr.name == "title" && args == std::vector{Type::string}) return Type::string;
+            if (expr.name == "select" && args.size() == 3 && args[0] == Type::boolean && args[1] == args[2]) return args[1];
+        }
+        fail(expr.at, "E_TYPE", "invalid operator/function '" + expr.name + "'");
+    }
+    void statements(const std::vector<Statement>& list, Schema schema) const {
+        for (const auto& statement : list) {
+            if (statement.kind == Statement::Kind::conditional) {
+                if (type(statement.expression, schema) != Type::boolean) fail(statement.at, "E_TYPE", "when requires bool");
+                statements(statement.children, schema);
+            } else if (statement.kind == Statement::Kind::repeat) {
+                auto collection = schema.collections.find(statement.collection);
+                if (collection == schema.collections.end()) fail(statement.at, "E_NAME", "unknown collection '" + statement.collection + "'");
+                if (schema.values.contains(statement.variable) || schema.values.contains("index")) fail(statement.at, "E_NAME", "repeat scope shadows binding");
+                auto nested = schema;
+                nested.values["index"] = Type::integer;
+                for (const auto& [key, value] : collection->second) {
+                    auto name = statement.variable + "." + key;
+                    if (nested.values.contains(name)) fail(statement.at, "E_NAME", "repeat binding collision");
+                    nested.values[name] = value;
+                }
+                statements(statement.children, nested);
+            } else {
+                static const std::set<std::string> roles{"canvas", "label", "slider", "toggle", "combo", "input", "button", "metric", "error"};
+                if (!roles.contains(statement.role)) fail(statement.at, "E_NAME", "unknown element role '" + statement.role + "'");
+                if (type(statement.expression, schema) != Type::string) fail(statement.at, "E_TYPE", "element ID requires string");
+                if (!statement.properties.contains("layout")) fail(statement.at, "E_TYPE", "missing layout");
+                const auto value_type = statement.role == "slider" || statement.role == "metric" ? Type::integer
+                    : statement.role == "toggle" ? Type::boolean : Type::string;
+                const bool typed_value = statement.role == "slider" || statement.role == "metric" || statement.role == "toggle"
+                    || statement.role == "combo" || statement.role == "input";
+                if (typed_value && !statement.properties.contains("value")) fail(statement.at, "E_TYPE", "control/metric requires value");
+                for (const auto& [key, expr] : statement.properties) {
+                    if (key == "layout") {
+                        const auto arity = expr.name == "fill" ? 0 : expr.name == "fixed" ? 4 : expr.name == "stretch" ? 3 : expr.name == "grid" ? 6 : -1;
+                        if (expr.kind != Expr::Kind::call || arity < 0 || expr.args.size() != static_cast<std::size_t>(arity)) fail(expr.at, "E_TYPE", "invalid layout call");
+                        for (const auto& arg : expr.args) if (type(arg, schema) != Type::integer) fail(arg.at, "E_TYPE", "layout argument requires int");
+                    } else if (key == "on") {
+                        if (expr.kind != Expr::Kind::literal || type_of(expr.value) != Type::string) fail(expr.at, "E_TYPE", "on requires literal action name");
+                        auto action = actions_.find(std::get<std::string>(expr.value));
+                        if (action == actions_.end()) fail(expr.at, "E_NAME", "unknown action");
+                        auto argument = statement.role == "slider" ? Type::integer : statement.role == "toggle" ? Type::boolean
+                            : (statement.role == "combo" || statement.role == "input") ? Type::string : Type::null_value;
+                        if (argument != action->second.argument) fail(expr.at, "E_TYPE", "control/action argument mismatch");
+                    } else {
+                        if (key != "text" && key != "value" && key != "enabled") fail(expr.at, "E_NAME", "unknown property '" + key + "'");
+                        auto actual = type(expr, schema);
+                        if ((key == "text" && actual != Type::string) || (key == "enabled" && actual != Type::boolean)) fail(expr.at, "E_TYPE", "property '" + key + "' type differs");
+                        if (key == "value" && typed_value && actual != value_type) fail(expr.at, "E_TYPE", "control/metric value type differs");
+                    }
+                }
+            }
+        }
+    }
+};
+inline Program compile(std::string_view source, std::string file, const Schema& schema, const Actions& actions) {
+    auto program = Parser(source, std::move(file)).parse();
+    Checker(program, actions).statements(program.statements, schema);
+    return program;
+}
+
+class Interpreter {
+    const Program& program_;
+    [[noreturn]] void fail(Location at, std::string code, std::string text) const { throw Diagnostic(program_.file, at, std::move(code), std::move(text)); }
+public:
+    explicit Interpreter(const Program& program) : program_(program) {}
+    pc::Value evaluate(const Expr& expr, const Environment& env) const {
+        if (expr.kind == Expr::Kind::literal) return expr.value;
+        if (expr.kind == Expr::Kind::name) {
+            auto found = env.values.find(expr.name);
+            if (found == env.values.end()) fail(expr.at, "E_NAME", "missing runtime binding '" + expr.name + "'");
+            return found->second;
+        }
+        if (expr.kind == Expr::Kind::negate) return !std::get<bool>(evaluate(expr.args[0], env));
+        auto first = evaluate(expr.args[0], env);
+        if (expr.kind == Expr::Kind::call) {
+            if (expr.name == "select") return evaluate(expr.args[std::get<bool>(first) ? 1 : 2], env);
+            if (expr.name == "title") {
+                auto text = std::get<std::string>(first);
+                if (!text.empty() && text[0] >= 'a' && text[0] <= 'z') text[0] = static_cast<char>(text[0] - 'a' + 'A');
+                return text;
+            }
+            return std::visit([](const auto& item) -> std::string {
+                using T = std::decay_t<decltype(item)>;
+                if constexpr (std::is_same_v<T, std::string>) return item;
+                else if constexpr (std::is_same_v<T, bool>) return item ? "true" : "false";
+                else if constexpr (std::is_same_v<T, std::monostate>) return "null";
+                else return std::to_string(item);
+            }, first);
+        }
+        auto second = evaluate(expr.args[1], env);
+        if (expr.name == "==") return first == second;
+        if (expr.name == "!=") return first != second;
+        if (expr.name == ">=") return std::get<std::int64_t>(first) >= std::get<std::int64_t>(second);
+        if (type_of(first) == Type::string) return std::get<std::string>(first) + std::get<std::string>(second);
+        auto a = std::get<std::int64_t>(first), b = std::get<std::int64_t>(second);
+        const auto maximum = std::numeric_limits<std::int64_t>::max();
+        if (a < 0 || b < 0 || (expr.name == "+" ? a > maximum - b : b && a > maximum / b))
+            fail(expr.at, "E_RANGE", "arithmetic requires nonnegative, nonoverflowing integers");
+        return expr.name == "+" ? a + b : a * b;
+    }
+    pc::Rect bounds(const Expr& expr, const Environment& env, int width, int height) const {
+        std::vector<std::int64_t> args;
+        for (const auto& argument : expr.args) {
+            auto value = std::get<std::int64_t>(evaluate(argument, env));
+            if (value < 0 || value > 1048576) fail(argument.at, "E_LAYOUT", "layout argument outside 0..1048576");
+            args.push_back(value);
+        }
+        std::int64_t x = 0, y = 0, w = width, h = height;
+        if (expr.name == "fixed") { x = args[0]; y = args[1]; w = args[2]; h = args[3]; }
+        else if (expr.name == "stretch") { x = args[0]; y = args[1]; w = width - 2 * x; h = args[2]; }
+        else if (expr.name == "grid") {
+            auto index = args[0], columns = args[1], margin = args[2], top = args[3], gap = args[4]; h = args[5];
+            if (!columns) fail(expr.at, "E_LAYOUT", "grid columns must be positive");
+            w = (width - 2 * margin - (columns - 1) * gap) / columns;
+            x = margin + index % columns * (w + gap); y = top + index / columns * (h + gap);
+        }
+        if (w <= 0 || h <= 0 || x < 0 || y < 0 || x > 1048576 || y > 1048576 || w > 1048576 || h > 1048576)
+            fail(expr.at, "E_LAYOUT", "invalid resulting bounds");
+        return {static_cast<int>(x), static_cast<int>(y), static_cast<int>(w), static_cast<int>(h)};
+    }
+    struct Result { pc::Frame frame; std::map<std::string, std::string> events; };
+    Result run(const Environment& environment, int sequence, std::string event) const {
+        auto width = std::get<std::int64_t>(environment.values.at("width")), height = std::get<std::int64_t>(environment.values.at("height"));
+        if (width <= 0 || height <= 0 || width > 1048576 || height > 1048576) fail({}, "E_LAYOUT", "invalid viewport");
+        Result result{{program_.workload, sequence, std::move(event), static_cast<int>(width), static_cast<int>(height), {}, {}}, {}};
+        std::set<std::string> ids;
+        std::function<void(const std::vector<Statement>&, const Environment&)> visit = [&](const auto& list, const Environment& env) {
+            for (const auto& statement : list) {
+                if (statement.kind == Statement::Kind::conditional) {
+                    if (std::get<bool>(evaluate(statement.expression, env))) visit(statement.children, env);
+                } else if (statement.kind == Statement::Kind::repeat) {
+                    const auto& records = env.collections.at(statement.collection);
+                    if (records.size() > 4096) fail(statement.at, "E_LIMIT", "repeat exceeds 4096 records");
+                    for (std::size_t index = 0; index < records.size(); ++index) {
+                        auto nested = env;
+                        nested.values["index"] = static_cast<std::int64_t>(index);
+                        for (const auto& [key, value] : records[index]) nested.values[statement.variable + "." + key] = value;
+                        visit(statement.children, nested);
+                    }
+                } else {
+                    auto id = std::get<std::string>(evaluate(statement.expression, env));
+                    if (id.empty() || !ids.insert(id).second) fail(statement.at, "E_ID", "empty/duplicate runtime ID '" + id + "'");
+                    if (ids.size() > 4096) fail(statement.at, "E_LIMIT", "view exceeds 4096 nodes");
+                    pc::Node node{id, statement.role, bounds(statement.properties.at("layout"), env, result.frame.width, result.frame.height), "", {}, true};
+                    for (const auto& [key, expr] : statement.properties) {
+                        if (key == "text") node.text = std::get<std::string>(evaluate(expr, env));
+                        else if (key == "value") node.value = evaluate(expr, env);
+                        else if (key == "enabled") node.enabled = std::get<bool>(evaluate(expr, env));
+                        else if (key == "on") result.events[id] = std::get<std::string>(expr.value);
+                    }
+                    const auto prefix = std::get<bool>(env.values.at("dark")) ? "dark." : "light.";
+                    const auto color = [&](std::string role) { return std::get<std::string>(env.values.at(prefix + role)); };
+                    result.frame.paint.push_back({"fill_rect", id, node.bounds, color(node.role == "canvas" ? "background" : node.role == "button" ? "accent" : "surface"), ""});
+                    if (!node.text.empty()) result.frame.paint.push_back({"text", id, node.bounds, color(node.role == "error" ? "error" : "text"), node.text});
+                    result.frame.nodes.push_back(std::move(node));
+                }
+            }
+        };
+        visit(program_.statements, environment);
+        return result;
+    }
+};
+
+class Session {
+    struct Impl {
+        Environment env;
+        Schema schema;
+        Actions actions;
+        Program program;
+        std::uint64_t revision{}, rendered_revision{}, epoch{};
+        bool rendered = false;
+        Interpreter::Result snapshot;
+        void act(const std::string& name, const pc::Value& value) {
+            auto action = actions.find(name);
+            if (action == actions.end() || type_of(value) != action->second.argument)
+                throw Diagnostic(program.file, {}, "E_INPUT", "unknown action or argument type: " + name);
+            auto next = env;
+            action->second.invoke(next, value);
+            for (const auto& [key, type] : schema.values) {
+                auto found = next.values.find(key);
+                if (found == next.values.end() || type_of(found->second) != type)
+                    throw Diagnostic(program.file, {}, "E_TYPE", "action changed schema: " + key);
+            }
+            for (const auto& [key, fields] : schema.collections) {
+                if (!next.collections.contains(key)) throw Diagnostic(program.file, {}, "E_TYPE", "action removed collection");
+                for (const auto& record : next.collections.at(key)) {
+                    if (record.size() != fields.size()) throw Diagnostic(program.file, {}, "E_TYPE", "record fields differ");
+                    for (const auto& [field, type] : fields) if (!record.contains(field) || type_of(record.at(field)) != type)
+                        throw Diagnostic(program.file, {}, "E_TYPE", "record type differs: " + field);
+                }
+            }
+            env = std::move(next); ++revision;
+        }
+    };
+    std::shared_ptr<Impl> impl_;
+    Impl& impl() const { if (!impl_) throw std::logic_error("Moved-from DSL Session"); return *impl_; }
+public:
+    class Handle {
+        std::weak_ptr<Impl> owner_;
+        std::uint64_t epoch_;
+        std::string id_;
+        friend class Session;
+        Handle(std::weak_ptr<Impl> owner, std::uint64_t epoch, std::string id) : owner_(std::move(owner)), epoch_(epoch), id_(std::move(id)) {}
+    public:
+        bool send(const pc::Value& value = {}) const {
+            auto owner = owner_.lock();
+            if (!owner || !owner->rendered || owner->epoch != epoch_ || owner->revision != owner->rendered_revision) return false;
+            const auto& nodes = owner->snapshot.frame.nodes;
+            auto node = std::find_if(nodes.begin(), nodes.end(), [&](const auto& node) { return node.id == id_; });
+            auto action = owner->snapshot.events.find(id_);
+            if (node == nodes.end() || !node->enabled || action == owner->snapshot.events.end()) return false;
+            owner->act(action->second, value);
+            return true;
+        }
+    };
+    Session(std::string_view source, std::string file, Environment env, Actions actions) : impl_(std::make_shared<Impl>()) {
+        impl_->schema = schema_of(env);
+        impl_->program = compile(source, std::move(file), impl_->schema, actions);
+        impl_->env = std::move(env); impl_->actions = std::move(actions);
+    }
+    Session(const Session&) = delete;
+    Session& operator=(const Session&) = delete;
+    Session(Session&&) noexcept = default;
+    Session& operator=(Session&&) noexcept = default;
+    const Environment& environment() const { return impl().env; }
+    void act(const std::string& action, const pc::Value& value = {}) { impl().act(action, value); }
+    Handle handle(std::string id) const { return Handle(impl_, impl().epoch, std::move(id)); }
+    pc::Frame frame(int sequence, std::string event) {
+        auto& owner = impl();
+        auto next = Interpreter(owner.program).run(owner.env, sequence, std::move(event));
+        owner.snapshot = std::move(next); owner.rendered_revision = owner.revision; ++owner.epoch; owner.rendered = true;
+        return owner.snapshot.frame;
+    }
+};
+} // namespace graphics_ui::declarative_dsl
