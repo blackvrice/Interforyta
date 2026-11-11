@@ -394,3 +394,33 @@ GPU·OpenGL 카운터의 지원 상태는 각 프로세스 기록에서 확인�
 ```powershell
 python tools/verify_runtime_components.py --build out/settings-contract --qt-prefix .deps/Qt/6.8.3/msvc2022_64 --offscreen-replicates --output out/my-new-r4-replicates
 ```
+
+## 2026-11-11 RmlUi 뷰포트 geometry 검사
+
+`be28f56`에서 RmlUi의 GL2 렌더러 앞에 compiled geometry 경계 검사를 추가했다. 모든 정점의
+경계를 geometry와 함께 보관하고, translation을 적용한 경계가 뷰포트 바깥에 완전히 놓이면
+draw 제출을 생략한다. 부분 노출과 경계 접촉은 기존 렌더러로 보내며, transform이 지정된 경우도
+기존 렌더러로 보낸다. DOM 개수, flex 배치, 라벨과 상태를 관찰하는 과제는 계속 검증했다.
+[렌더러 구현](../../benchmarks/competitors/rmlui/components_viewport_renderer.hpp) ·
+[계측 규약](RUNTIME_COMPONENTS_PROTOCOL.md#rmlui-뷰포트-geometry-검사-변형)
+
+새 렌더러를 `rcss-flex-wrap-viewport-culling` 변형으로 기록했다. 세 회차의 **36개 프로세스가
+모두 통과**해 측정 요청 288개와 준비 요청 144개를 보존했다. 기존 실행과 네이티브 관찰 432개 및
+캡처 144개가 일치했다. 부분 노출, 뷰포트 크기 변경, transform과 해제 동작을 원본 렌더러에 대조하는
+새 회귀 검사를 포함해 전경이 필요 없는 **CTest 14개가 통과**했다.
+[반복 실행](../../benchmarks/results/runtime-components/2026-11-11/offscreen-rml-viewport-01/summary.json) ·
+[원시 CSV](../../benchmarks/results/runtime-components/2026-11-11/offscreen-rml-viewport-01/requests.csv) ·
+[변경 전후 대조](../../benchmarks/results/runtime-components/2026-11-11/rml-viewport-comparison-01.json) ·
+[CTest 기록](../../benchmarks/results/runtime-components/2026-11-11/rml-viewport-contracts-01.json)
+
+아래는 RmlUi 10,000개 생성에서 세 프로세스의 중앙값을 다시 중앙값으로 집계한 결과다.
+
+| 지표 | 기존 렌더러 | 뷰포트 geometry 검사 |
+|---|---:|---:|
+| Draw 호출 | 10,044 | 88 |
+| GPU 쿼리 구간 (ms) | 21.458752 | 0.041488 |
+| 요청부터 RGB 반환 (ms) | 81.840 | 66.524 |
+
+경계 계산과 보관 비용은 새 실행의 시간·메모리 지표에 포함된다. 프로세스 하나의 중앙값은
+두 측정 요청에서 계산했다. 기준선과 후속 실행은 서로 다른 시간에 수집했고, 다른 프레임워크의
+경과 시간에도 변동이 있었다. 실제 창의 표시·입력 계측은 후속이다.

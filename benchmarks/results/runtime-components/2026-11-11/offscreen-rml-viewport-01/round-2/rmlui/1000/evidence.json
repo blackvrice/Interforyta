@@ -1,0 +1,437 @@
+{
+  "framework": "rmlui",
+  "count": 1000,
+  "variant": "rcss-flex-wrap-viewport-culling",
+  "status": "passed",
+  "verified_observations": 12,
+  "receipt": "round-2/rmlui/1000/process.json",
+  "receipt_sha256": "b92a732ee2457157b7975fd0e23da651f0fbb0a1c68f82fcd1e7d05b29768a53",
+  "executable_sha256": "920184e9c32865b08c8b7bac39b7d174c6d42b89848059e25770a5adab22f185",
+  "round": 2,
+  "images": {
+    "create": {
+      "path": "frames/create.png",
+      "sha256": "cac96e6607d5b6c39277e437322262045c176dbd3e731034e6b0ebfe83427a27",
+      "ppm_sha256": "9fb82b627741e0b382823b86767511c65e79877d0a646536d668da8a0276dc5c",
+      "width": 1440,
+      "height": 900,
+      "cards_with_visible_text": 40
+    },
+    "narrow_layout": {
+      "path": "frames/narrow_layout.png",
+      "sha256": "827772c9ccbba3d0b56d1f83b487211942c4449e93ad338f9fb2399f05abf144",
+      "ppm_sha256": "e0205afd5284e0264c2d4168e4e599c5d54c6ad57e2f258c0d72ecd813abc0a6",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "state_update": {
+      "path": "frames/state_update.png",
+      "sha256": "8d5d61e3ea42728d841b7272df9837c84e520bda8e1beaa9b06b4a066d76f154",
+      "ppm_sha256": "3ad8e15d57f32f8261cc3337d1f85655e397792cc11b51475f67cac775daeff4",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "destroy": {
+      "path": "frames/destroy.png",
+      "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+      "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 0
+    }
+  },
+  "updated_card_changed_pixels": 406,
+  "render_backend": "rmlui-opengl2-framebuffer",
+  "statistics": {
+    "create": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 1.451,
+        "median": 1.4764,
+        "max": 1.5018
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 4.3154,
+        "median": 4.45335,
+        "max": 4.5913
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 3.2052,
+        "median": 3.3379000000000003,
+        "max": 3.4706
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 7.5206,
+        "median": 7.79125,
+        "max": 8.0619
+      }
+    },
+    "narrow_layout": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 0.1326,
+        "median": 0.18025,
+        "max": 0.2279
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 3.2201,
+        "median": 3.3524000000000003,
+        "max": 3.4847
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 2.2299,
+        "median": 2.26945,
+        "max": 2.309
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 5.4501,
+        "median": 5.6219,
+        "max": 5.7937
+      }
+    },
+    "state_update": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 0.0132,
+        "median": 0.01565,
+        "max": 0.0181
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 2.8617,
+        "median": 2.92,
+        "max": 2.9783
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 1.6181,
+        "median": 1.7088,
+        "max": 1.7995
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 4.4798,
+        "median": 4.62885,
+        "max": 4.7779
+      }
+    },
+    "destroy": {
+      "dispatch_ms": {
+        "n": 2,
+        "min": 0.5785,
+        "median": 0.5892,
+        "max": 0.5999
+      },
+      "observed_ms": {
+        "n": 2,
+        "min": 0.5851,
+        "median": 0.5982,
+        "max": 0.6113
+      },
+      "render_readback_ms": {
+        "n": 2,
+        "min": 1.0328,
+        "median": 1.35175,
+        "max": 1.6707
+      },
+      "request_to_rgb_ms": {
+        "n": 2,
+        "min": 1.618,
+        "median": 1.95005,
+        "max": 2.2821
+      }
+    }
+  },
+  "resource_statistics": {
+    "create": {
+      "process_cpu_ms": {
+        "n": 2,
+        "min": 0,
+        "median": 7.8125,
+        "max": 15.625
+      },
+      "private_before_bytes": {
+        "n": 2,
+        "min": 93515776,
+        "median": 94023680.0,
+        "max": 94531584
+      },
+      "private_after_bytes": {
+        "n": 2,
+        "min": 98877440,
+        "median": 99074048.0,
+        "max": 99270656
+      },
+      "working_set_before_bytes": {
+        "n": 2,
+        "min": 73637888,
+        "median": 73955328.0,
+        "max": 74272768
+      },
+      "working_set_after_bytes": {
+        "n": 2,
+        "min": 78401536,
+        "median": 78839808.0,
+        "max": 79278080
+      }
+    },
+    "narrow_layout": {
+      "process_cpu_ms": {
+        "n": 2,
+        "min": 0,
+        "median": 7.8125,
+        "max": 15.625
+      },
+      "private_before_bytes": {
+        "n": 2,
+        "min": 94982144,
+        "median": 95178752.0,
+        "max": 95375360
+      },
+      "private_after_bytes": {
+        "n": 2,
+        "min": 97665024,
+        "median": 97859584.0,
+        "max": 98054144
+      },
+      "working_set_before_bytes": {
+        "n": 2,
+        "min": 74510336,
+        "median": 74948608.0,
+        "max": 75386880
+      },
+      "working_set_after_bytes": {
+        "n": 2,
+        "min": 77160448,
+        "median": 77490176.0,
+        "max": 77819904
+      }
+    },
+    "state_update": {
+      "process_cpu_ms": {
+        "n": 2,
+        "min": 0,
+        "median": 7.8125,
+        "max": 15.625
+      },
+      "private_before_bytes": {
+        "n": 2,
+        "min": 95498240,
+        "median": 95692800.0,
+        "max": 95887360
+      },
+      "private_after_bytes": {
+        "n": 2,
+        "min": 97669120,
+        "median": 97933312.0,
+        "max": 98197504
+      },
+      "working_set_before_bytes": {
+        "n": 2,
+        "min": 74997760,
+        "median": 75327488.0,
+        "max": 75657216
+      },
+      "working_set_after_bytes": {
+        "n": 2,
+        "min": 77201408,
+        "median": 77549568.0,
+        "max": 77897728
+      }
+    },
+    "destroy": {
+      "process_cpu_ms": {
+        "n": 2,
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "private_before_bytes": {
+        "n": 2,
+        "min": 95502336,
+        "median": 95766528.0,
+        "max": 96030720
+      },
+      "private_after_bytes": {
+        "n": 2,
+        "min": 96669696,
+        "median": 96731136.0,
+        "max": 96792576
+      },
+      "working_set_before_bytes": {
+        "n": 2,
+        "min": 75051008,
+        "median": 75393024.0,
+        "max": 75735040
+      },
+      "working_set_after_bytes": {
+        "n": 2,
+        "min": 76410880,
+        "median": 76431360.0,
+        "max": 76451840
+      }
+    }
+  },
+  "gpu_capability": {
+    "status": "measured",
+    "counter_bits": 64,
+    "gl_vendor": "NVIDIA Corporation",
+    "gl_renderer": "NVIDIA GeForce GTX 1660 SUPER/PCIe/SSE2",
+    "gl_version": "4.6.0 NVIDIA 621.01"
+  },
+  "gpu_statistics": {
+    "create": {
+      "gpu_render_ms": {
+        "n": 2,
+        "min": 0.04096,
+        "median": 0.041152,
+        "max": 0.041344
+      }
+    },
+    "narrow_layout": {
+      "gpu_render_ms": {
+        "n": 2,
+        "min": 0.019776,
+        "median": 0.01992,
+        "max": 0.020064
+      }
+    },
+    "state_update": {
+      "gpu_render_ms": {
+        "n": 2,
+        "min": 0.018976,
+        "median": 0.019312,
+        "max": 0.019648
+      }
+    },
+    "destroy": {
+      "gpu_render_ms": {
+        "n": 2,
+        "min": 0.00144,
+        "median": 0.001552,
+        "max": 0.001664
+      }
+    }
+  },
+  "verified_gpu_queries": 12,
+  "measured_gpu_queries": 8,
+  "renderer_work_status": "measured",
+  "renderer_work_statistics": {
+    "create": {
+      "draw_calls": {
+        "n": 2,
+        "min": 88,
+        "median": 88.0,
+        "max": 88
+      },
+      "submitted_indices": {
+        "n": 2,
+        "min": 2052,
+        "median": 2052.0,
+        "max": 2052
+      },
+      "texture_upload_calls": {
+        "n": 2,
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "texture_upload_bytes": {
+        "n": 2,
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      }
+    },
+    "narrow_layout": {
+      "draw_calls": {
+        "n": 2,
+        "min": 44,
+        "median": 44.0,
+        "max": 44
+      },
+      "submitted_indices": {
+        "n": 2,
+        "min": 996,
+        "median": 996.0,
+        "max": 996
+      },
+      "texture_upload_calls": {
+        "n": 2,
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "texture_upload_bytes": {
+        "n": 2,
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      }
+    },
+    "state_update": {
+      "draw_calls": {
+        "n": 2,
+        "min": 44,
+        "median": 44.0,
+        "max": 44
+      },
+      "submitted_indices": {
+        "n": 2,
+        "min": 996,
+        "median": 996.0,
+        "max": 996
+      },
+      "texture_upload_calls": {
+        "n": 2,
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "texture_upload_bytes": {
+        "n": 2,
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      }
+    },
+    "destroy": {
+      "draw_calls": {
+        "n": 2,
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "submitted_indices": {
+        "n": 2,
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "texture_upload_calls": {
+        "n": 2,
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      },
+      "texture_upload_bytes": {
+        "n": 2,
+        "min": 0,
+        "median": 0.0,
+        "max": 0
+      }
+    }
+  },
+  "verified_work_samples": 12,
+  "measured_work_samples": 8,
+  "measured_requests": 8,
+  "warmup_requests": 4
+}

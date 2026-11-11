@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "baseline_summary_sha256": "f8b3cd9a6e3b56e3e25a38a6bd41465ec4f0fa322a0956a0f5adb80e1cb3abbd",
+  "updated_summary_sha256": "c497bf29232fd0f3739c4201784df330d107b450422a9fdb943b08c0608af54c",
+  "matched_native_observations": 432,
+  "matched_frames": 144,
+  "metrics": [
+    {
+      "metric": "request_to_rgb_ms",
+      "before": {
+        "framework": "rmlui",
+        "count": 10000,
+        "operation": "create",
+        "metric": "request_to_rgb_ms",
+        "n": 3,
+        "process_medians": [
+          81.83959999999999,
+          79.6346,
+          98.37705
+        ],
+        "min": 79.6346,
+        "median": 81.83959999999999,
+        "max": 98.37705
+      },
+      "after": {
+        "framework": "rmlui",
+        "count": 10000,
+        "operation": "create",
+        "metric": "request_to_rgb_ms",
+        "n": 3,
+        "process_medians": [
+          66.9066,
+          66.5238,
+          64.42695
+        ],
+        "min": 64.42695,
+        "median": 66.5238,
+        "max": 66.9066
+      }
+    },
+    {
+      "metric": "observed_ms",
+      "before": {
+        "framework": "rmlui",
+        "count": 10000,
+        "operation": "create",
+        "metric": "observed_ms",
+        "n": 3,
+        "process_medians": [
+          54.721900000000005,
+          55.1756,
+          68.3512
+        ],
+        "min": 54.721900000000005,
+        "median": 55.1756,
+        "max": 68.3512
+      },
+      "after": {
+        "framework": "rmlui",
+        "count": 10000,
+        "operation": "create",
+        "metric": "observed_ms",
+        "n": 3,
+        "process_medians": [
+          47.5498,
+          47.131299999999996,
+          44.819500000000005
+        ],
+        "min": 44.819500000000005,
+        "median": 47.131299999999996,
+        "max": 47.5498
+      }
+    },
+    {
+      "metric": "render_readback_ms",
+      "before": {
+        "framework": "rmlui",
+        "count": 10000,
+        "operation": "create",
+        "metric": "render_readback_ms",
+        "n": 3,
+        "process_medians": [
+          27.11755,
+          24.45895,
+          30.025799999999997
+        ],
+        "min": 24.45895,
+        "median": 27.11755,
+        "max": 30.025799999999997
+      },
+      "after": {
+        "framework": "rmlui",
+        "count": 10000,
+        "operation": "create",
+        "metric": "render_readback_ms",
+        "n": 3,
+        "process_medians": [
+          19.3567,
+          19.3925,
+          19.6074
+        ],
+        "min": 19.3567,
+        "median": 19.3925,
+        "max": 19.6074
+      }
+    },
+    {
+      "metric": "gpu_render_ms",
+      "before": {
+        "framework": "rmlui",
+        "count": 10000,
+        "operation": "create",
+        "metric": "gpu_render_ms",
+        "n": 3,
+        "process_medians": [
+          21.458752,
+          20.570112,
+          24.617808
+        ],
+        "min": 20.570112,
+        "median": 21.458752,
+        "max": 24.617808
+      },
+      "after": {
+        "framework": "rmlui",
+        "count": 10000,
+        "operation": "create",
+        "metric": "gpu_render_ms",
+        "n": 3,
+        "process_medians": [
+          0.041488,
+          0.041552000000000006,
+          0.040928000000000006
+        ],
+        "min": 0.040928000000000006,
+        "median": 0.041488,
+        "max": 0.041552000000000006
+      }
+    },
+    {
+      "metric": "draw_calls",
+      "before": {
+        "framework": "rmlui",
+        "count": 10000,
+        "operation": "create",
+        "metric": "draw_calls",
+        "n": 3,
+        "process_medians": [
+          10044.0,
+          10044.0,
+          10044.0
+        ],
+        "min": 10044.0,
+        "median": 10044.0,
+        "max": 10044.0
+      },
+      "after": {
+        "framework": "rmlui",
+        "count": 10000,
+        "operation": "create",
+        "metric": "draw_calls",
+        "n": 3,
+        "process_medians": [
+          88.0,
+          88.0,
+          88.0
+        ],
+        "min": 88.0,
+        "median": 88.0,
+        "max": 88.0
+      }
+    },
+    {
+      "metric": "private_after_bytes",
+      "before": {
+        "framework": "rmlui",
+        "count": 10000,
+        "operation": "create",
+        "metric": "private_after_bytes",
+        "n": 3,
+        "process_medians": [
+          144197632.0,
+          143953920.0,
+          145684480.0
+        ],
+        "min": 143953920.0,
+        "median": 144197632.0,
+        "max": 145684480.0
+      },
+      "after": {
+        "framework": "rmlui",
+        "count": 10000,
+        "operation": "create",
+        "metric": "private_after_bytes",
+        "n": 3,
+        "process_medians": [
+          141496320.0,
+          140492800.0,
+          140771328.0
+        ],
+        "min": 140492800.0,
+        "median": 140771328.0,
+        "max": 141496320.0
+      }
+    }
+  ]
+}

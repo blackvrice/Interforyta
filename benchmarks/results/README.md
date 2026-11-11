@@ -1,3 +1,6 @@
+**2026-11-11 R4 RmlUi 뷰포트 geometry 검사** — 10,000개 생성의 draw 호출이 10,044회에서 88회로 줄었다. 반복 프로세스 36개와 CTest 14개가 통과했고, 기존 관찰 432개와 캡처 144개가 일치했다.
+[반복 실행](runtime-components/2026-11-11/offscreen-rml-viewport-01/summary.json) · [변경 전후 대조](runtime-components/2026-11-11/rml-viewport-comparison-01.json) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-rmlui-뷰포트-geometry-검사)
+
 **2026-11-11 R4 새 프로세스 세 회차 반복** — 36개 프로세스에서 측정 요청 288개와 준비 요청 144개를 수집했다. 실행 간 중앙값 집계 552개를 검증했고, 캡처 144장은 이전 결과와 일치했다.
 [반복 실행 결과](runtime-components/2026-11-11/offscreen-replicates-01/summary.json) · [원시 CSV](runtime-components/2026-11-11/offscreen-replicates-01/requests.csv) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-새-프로세스-세-회차-반복)
 
