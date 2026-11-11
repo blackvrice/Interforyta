@@ -19,6 +19,7 @@ SDK와 경쟁 UI 프레임워크는 필요하지 않으며 실제 창을 열지 
 생성기는 UTF-8 바이트를 C++ 문자열로 인코딩하며 AST/UI code/기대 frame을 생성하지 않는다.
 실행 시작 시 [language.hpp](language.hpp)의 lexer/parser/type checker를 거치고 각 frame에서 AST를 해석한다.
 UI를 AOT code로 변환하는 방식은 아직 구현하지 않았다.
+이는 최초 interpreter 등록 당시의 상태다. 후속 [AOT 경로](AOT.md)는 같은 DSL에서 native C++ 함수를 생성한다.
 
 ```text
 view dashboard {

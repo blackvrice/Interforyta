@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-dsl-execution-pilot-v1",
+  "modes": ["ast-interpreter", "cpp-aot"],
+  "process_rounds": 3,
+  "warmup_cycles": 10,
+  "sample_cycles": 30,
+  "frames_per_cycle": 17,
+  "timing_fields": ["prepare_wall_ms", "fixture_wall_ms"],
+  "memory_fields": ["private_bytes", "working_set_bytes", "peak_working_set_bytes"],
+  "order": "reverse-modes-each-round",
+  "ranking_allowed": false
+}

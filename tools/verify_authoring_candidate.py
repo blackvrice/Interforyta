@@ -24,7 +24,7 @@ def validate_process(record, executable, source):
                      "P2 process executable differs")
 
 
-def collect(executable, candidate, output, configuration="Release"):
+def collect(executable, candidate, output, configuration="Release", variant=None):
     source = runner.source_manifest(ROOT)
     receipt = output / "process.json"
     code = runner.main(["--id", f"p2-{candidate}", "--framework", "graphics-ui", "--workload", "p2-headless-authoring",
@@ -34,6 +34,13 @@ def collect(executable, candidate, output, configuration="Release"):
     validate_process(record, executable, source)
     data = json.loads(record["stdout"])
     evidence = contract.validate_recording(data, candidate)
+    execution = None
+    if candidate == "declarative-dsl":
+        variant = variant or "ast-interpreter"
+        execution = json.loads(record["stderr"])["dsl_execution"]
+        expected = dict(mode=variant, frontend_calls=0 if variant == "cpp-aot" else 2,
+                        interpreted_frames=0 if variant == "cpp-aot" else 17, compiled_frames=17 if variant == "cpp-aot" else 0)
+        contract.require(contract.same_typed(execution, expected), "P2 observed DSL execution mode/counters differ")
     for name, value in data["fixture_sha256"].items():
         contract.require(source[name] == value, "P2 compiled input hash differs")
     contract.require(runner.source_manifest(ROOT) == source, "P2 source changed while validating")
@@ -46,7 +53,7 @@ def collect(executable, candidate, output, configuration="Release"):
                 process_receipt_sha256=runner.sha256(receipt), executable_sha256=record["executable"]["sha256"],
                 recording_sha256=evidence["recording_sha256"], validation_sha256=runner.sha256(output / "validation.json"),
                 fixture_sha256=data["fixture_sha256"], candidate_execution_verified=True, recording_contract_verified=True,
-                renderer="recording-only", gpu_verified=False, architecture_selected=False, ranking_allowed=False,
+                renderer="recording-only", dsl_execution=execution, gpu_verified=False, architecture_selected=False, ranking_allowed=False,
                 limitations=["Fresh-process evidence covers this headless fixture only; it does not measure OS input or GPU pixels.",
                              "Model/engine independence and assertions require source review; the JSON schema does not prove provenance on its own.",
                              "This run alone cannot establish an authoring comparison or final architecture."])
@@ -57,9 +64,12 @@ def main(argv=None):
     parser.add_argument("--executable", required=True, type=Path)
     parser.add_argument("--candidate", required=True, choices=["cpp-builder", "declarative-dsl"])
     parser.add_argument("--configuration", default="Release")
+    parser.add_argument("--variant", choices=["ast-interpreter", "cpp-aot"])
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--unique-run", action="store_true")
     args = parser.parse_args(argv)
+    if args.variant and args.candidate != "declarative-dsl":
+        parser.error("--variant applies only to the DSL candidate")
     output = args.output.resolve()
     if args.unique_run:
         output /= datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S-") + uuid.uuid4().hex[:12]
@@ -69,7 +79,7 @@ def main(argv=None):
         contract.require(executable.is_file(), "P2 executable must be a file")
         output.mkdir(parents=True, exist_ok=False)
         created = True
-        summary = collect(executable, args.candidate, output, args.configuration)
+        summary = collect(executable, args.candidate, output, args.configuration, args.variant)
     except (ValueError, KeyError, TypeError, OSError) as error:
         if not created:
             print(f"P2 candidate verification failed: {error}", file=sys.stderr)

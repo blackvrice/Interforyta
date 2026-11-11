@@ -86,6 +86,8 @@ struct Statement {
     std::vector<Statement> children;
 };
 struct Program { std::string file, workload; std::vector<Statement> statements; };
+struct ExecutionCounters { std::uint64_t frontend_calls{}, interpreted_frames{}, compiled_frames{}; };
+inline ExecutionCounters execution_counters;
 class Parser {
     std::string file_;
     std::vector<Token> tokens_;
@@ -283,6 +285,7 @@ public:
     }
 };
 inline Program compile(std::string_view source, std::string file, const Schema& schema, const Actions& actions) {
+    ++execution_counters.frontend_calls;
     auto program = Parser(source, std::move(file)).parse();
     Checker(program, actions).statements(program.statements, schema);
     return program;
@@ -392,11 +395,15 @@ public:
 };
 
 class Session {
+public:
+    using Renderer = std::function<Interpreter::Result(const Environment&, int, std::string)>;
+private:
     struct Impl {
         Environment env;
         Schema schema;
         Actions actions;
         Program program;
+        Renderer renderer;
         std::uint64_t revision{}, rendered_revision{}, epoch{};
         bool rendered = false;
         Interpreter::Result snapshot;
@@ -448,6 +455,12 @@ public:
         impl_->program = compile(source, std::move(file), impl_->schema, actions);
         impl_->env = std::move(env); impl_->actions = std::move(actions);
     }
+    Session(std::string file, std::string workload, Environment env, Actions actions, Renderer renderer) : impl_(std::make_shared<Impl>()) {
+        if (!renderer) throw std::invalid_argument("Missing compiled DSL renderer");
+        impl_->schema = schema_of(env);
+        impl_->program = {std::move(file), std::move(workload), {}};
+        impl_->env = std::move(env); impl_->actions = std::move(actions); impl_->renderer = std::move(renderer);
+    }
     Session(const Session&) = delete;
     Session& operator=(const Session&) = delete;
     Session(Session&&) noexcept = default;
@@ -461,7 +474,10 @@ public:
     Handle handle(std::string id) const { return Handle(impl_, impl().epoch, std::move(id)); }
     pc::Frame frame(int sequence, std::string event) {
         auto& owner = impl();
-        auto next = Interpreter(owner.program).run(owner.env, sequence, std::move(event));
+        auto next = owner.renderer ? owner.renderer(owner.env, sequence, std::move(event))
+                                   : Interpreter(owner.program).run(owner.env, sequence, std::move(event));
+        if (owner.renderer) ++execution_counters.compiled_frames;
+        else ++execution_counters.interpreted_frames;
         owner.snapshot = std::move(next); owner.rendered_revision = owner.revision; ++owner.epoch; owner.rendered = true;
         return owner.snapshot.frame;
     }
