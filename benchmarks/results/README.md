@@ -1,3 +1,6 @@
+**2026-11-11 P2-01 공통 계약** — Settings/Dashboard 부분 과제의 17단계 관찰과 C++ JSON 기록기를 구현했다. SDK·외부 프레임워크 OFF에서 CTest 12개/Python 141개가 통과했다. 세 후보의 계획은 모두 `not_run`이고 reference 예제는 후보 실행 자료가 아니다.
+[계획](authoring-prototypes/2026-11-11/plan-01.json) · [reference](authoring-prototypes/2026-11-11/reference-01.json) · [검사 기록](authoring-prototypes/2026-11-11/contracts-01.json) · [보고서](../../docs/research/AUTHORING_PROTOTYPES_REPORT.md)
+
 **2026-11-11 R4 보관 반복 실행 오프라인 대조** — 보관 실행 두 개를 검증해 관찰 432개·PNG 144개의 일치와 지표 552개의 전후 차이를 재생성했다. Python 39개/CTest 1개가 통과했다. 새 네이티브 측정은 실행하지 않았다.
 [비교 결과](runtime-components/2026-11-11/archive-comparison-01.json) · [실행 기록](runtime-components/2026-11-11/archive-comparison-controller-01.json) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-보관-반복-실행-오프라인-대조)
 

@@ -9,6 +9,8 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [원본 요구사항](docs/PROJECT_BRIEF.ko.md)
 - [Phase 0 연구 계획](docs/research/00-RESEARCH-PLAN.md), [공식 출처](docs/research/SOURCES.md)
 - [Phase 0 준비 gate 완료 보고서](docs/research/PHASE0_REPORT.md) — JSON 기반 acceptance, 22개 도구 회귀 검사, SDK 내용 고정.
+- [Phase 1 종합·G1 검토](docs/research/PHASE1_REPORT.md) — 확보한 실행 근거와 결측을 유지하고 독립 후보 실험에 착수.
+- [P2-01 독립 후보 공통 계약](docs/research/AUTHORING_PROTOTYPES_REPORT.md) — 17단계 관찰·C++ 기록기, headless CTest 12개 통과. 후보 자체는 미착수.
 - [초기 실행 결과와 한계](benchmarks/results/README.md)
 - [Settings 입력·포커스 검증 결과](docs/research/09-COMPETITOR-IMPLEMENTATIONS.md) — 네 대상 76개 검사, dark/light 8장, native skin 차이.
 - [Dashboard 검증 결과](docs/research/DASHBOARD_REPORT.md) — 네 대상 76개 검사, 100k bounded list, 두 크기·테마·오류 복구, 캡처 24장.
