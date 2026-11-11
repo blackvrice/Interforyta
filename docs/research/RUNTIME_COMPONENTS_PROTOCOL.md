@@ -132,3 +132,24 @@ private memory는 프로세스에 커밋된 private memory이고 working set은 
 
 CSV에는 CPU 차이와 요청 앞뒤의 메모리 값을 추가한다. 준비 cycle을 제외하고 조합별 두 표본의
 최소·중앙값·최대를 제공한다. API 실패 또는 잘못된 카운터는 실패로 보존한다.
+
+## OpenGL 렌더링 구간의 GPU 시간
+
+2026-11-11 추가 규약 `r4-opengl-time-elapsed-v1`은 Dear ImGui와 RmlUi의 화면 밖 렌더링에서
+`GL_TIME_ELAPSED` 쿼리를 사용한다. OpenGL 3.3 또는 `GL_ARB_timer_query` 지원, 함수 포인터와
+쿼리 카운터 비트 수를 확인한다. 장치의 vendor·renderer·version과 카운터 비트 수를 보존한다.
+[추가 규약](../../fixtures/runtime-components-gpu-timing.json) ·
+[Khronos 타이머 쿼리 규격](https://registry.khronos.org/OpenGL/extensions/ARB/ARB_timer_query.txt)
+
+쿼리는 프레임버퍼의 생성·연결·지우기 뒤에 시작하고 각 프레임워크 렌더러의 명령 제출 뒤에
+끝낸다. RGB readback 후 `GL_QUERY_RESULT`로 나노초 결과를 회수한다. GPU 값에는 이 구간의
+OpenGL 명령 완료까지 경과한 시간이 들어가며 CPU 제출 사이의 대기 영향도 포함될 수 있다.
+`render_readback_ms`에는 쿼리 설정과 결과 회수 비용이 포함된다.
+
+Qt Quick과 Slint의 소프트웨어 렌더러는 `software-renderer` 상태와 null 값을 남긴다.
+OpenGL 타이머를 지원하지 않는 장치는 `timer-query-unavailable` 상태와 null 값을 남긴다.
+쿼리가 지원되는 장치의 생성·시작·종료·결과 조회 오류는 실패 처리한다.
+
+각 요청의 `gpu_timing.elapsed_ns`와 `elapsed_ms`를 대조한다. CSV의 GPU 열에는 지원 상태와
+시간을 기록하며 null 시간은 빈 칸으로 보존한다. 준비를 제외한 두 표본의 최소·중앙값·최대를
+구한다. 실제 창 표시와 입력 후 표시까지의 시간은 후속 관찰 범위다.

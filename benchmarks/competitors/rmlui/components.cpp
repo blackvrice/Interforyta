@@ -100,8 +100,8 @@ public:
 
     void destroy() { mount_->SetInnerRML(""); }
 
-    r4::RgbFrame render_frame(int width) {
-        capture_->begin(width);
+    r4::RgbFrame render_frame(int width, bool measure_gpu = false) {
+        capture_->begin(width, measure_gpu);
         render_.SetViewport(width, r4::frame_height);
         render_.BeginFrame();
         const bool rendered = context_->Render();

@@ -101,8 +101,8 @@ public:
         ImGui::Render();
     }
 
-    r4::RgbFrame render_frame(int width) {
-        capture_->begin(width);
+    r4::RgbFrame render_frame(int width, bool measure_gpu = false) {
+        capture_->begin(width, measure_gpu);
         ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
         return capture_->readback(width);
     }

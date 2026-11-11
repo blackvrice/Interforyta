@@ -281,7 +281,7 @@ int check(int argc, char** argv) {
                 std::optional<RgbProof> proof;
                 if (rgb_pilot) {
                     const auto render_start = Clock::now();
-                    rgb.emplace(adapter.render_frame(width));
+                    rgb.emplace(adapter.render_frame(width, true));
                     const auto rgb_ready = Clock::now();
                     render_ms = Milliseconds(rgb_ready - render_start).count();
                     request_to_rgb_ms = Milliseconds(rgb_ready - start).count();
@@ -318,7 +318,9 @@ int check(int argc, char** argv) {
                     color(proof->canvas);
                     samples << ",\"first_card\":";
                     color(proof->first_card);
-                    samples << ",\"first_card_ink\":" << proof->first_card_ink << '}';
+                    samples << ",\"first_card_ink\":" << proof->first_card_ink << '}'
+                            << ",\"gpu_timing\":";
+                    rgb->gpu_timing.write(samples);
                 }
 #ifdef _WIN32
                 if (resources_before && resources_after) {
@@ -411,7 +413,8 @@ int check(int argc, char** argv) {
     else
         std::cout << "null";
     if (rgb_pilot)
-        std::cout << ",\"offscreen_protocol_id\":\"r4-offscreen-rgb-pilot-v1\"";
+        std::cout << ",\"offscreen_protocol_id\":\"r4-offscreen-rgb-pilot-v1\","
+                     "\"gpu_protocol_id\":\"r4-opengl-time-elapsed-v1\"";
 #ifdef _WIN32
     if (rgb_pilot)
         std::cout << ",\"resource_protocol_id\":\"r4-win32-process-resources-v1\"";

@@ -92,7 +92,7 @@ public:
     void update(const r4::Unit& unit) { model_.update(unit); }
     void destroy() { model_.replace({}); }
 
-    r4::RgbFrame render_frame(int width) {
+    r4::RgbFrame render_frame(int width, bool = false) {
         if (window_->isVisible() || window_->rendererInterface()->graphicsApi() != QSGRendererInterface::Software)
             throw std::runtime_error("R4 Qt capture requires the hidden software scene graph");
         if (frame_.width() != width) {

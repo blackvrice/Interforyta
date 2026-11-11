@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "case_id": "r4-opengl-time-elapsed-v1",
+  "base_case_id": "r4-offscreen-rgb-pilot-v1",
+  "baseline_commit": "382f07f24e353e06101eb1625e356b8e6e901b87",
+  "query_target": "GL_TIME_ELAPSED",
+  "scope": "renderer-submission-after-framebuffer-clear-before-readback",
+  "result_unit": "nanoseconds",
+  "result_collection": "GL_QUERY_RESULT-after-rgb-readback",
+  "software_status": "software-renderer",
+  "unsupported_status": "timer-query-unavailable",
+  "statistics": ["min", "median", "max"],
+  "exclude_warmup": true,
+  "ranking_allowed": false
+}

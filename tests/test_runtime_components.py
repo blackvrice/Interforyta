@@ -216,5 +216,23 @@ class ComponentRuntimeTests(unittest.TestCase):
             self.assertEqual(stats[operation]["process_cpu_ms"], dict(n=2, min=0, median=10, max=20))
             self.assertEqual(stats[operation]["private_after_bytes"]["median"], 8192)
 
+    def test_gpu_queries_preserve_raw_nanoseconds_and_unsupported_nulls(self):
+        measured = dict(status="measured", counter_bits=64, elapsed_ns=250000, elapsed_ms=0.25,
+                        gl_vendor="test-vendor", gl_renderer="test-renderer", gl_version="3.3")
+        frames.validate_gpu_samples([dict(gpu_timing=measured)], "dear-imgui")
+        software = dict(status="software-renderer", counter_bits=0, elapsed_ns=None, elapsed_ms=None,
+                        gl_vendor="", gl_renderer="", gl_version="")
+        frames.validate_gpu_samples([dict(gpu_timing=software)], "slint")
+        unavailable = {**measured, "status": "timer-query-unavailable", "counter_bits": 0,
+                       "elapsed_ns": None, "elapsed_ms": None}
+        frames.validate_gpu_samples([dict(gpu_timing=unavailable)], "rmlui")
+        for data in (None, {**measured, "elapsed_ms": 0.2}, {**measured, "elapsed_ns": True},
+                     {**measured, "counter_bits": 1}, {**measured, "gl_renderer": ""},
+                     {**unavailable, "elapsed_ms": 0}):
+            with self.assertRaises(ValueError):
+                frames.validate_gpu_samples([dict(gpu_timing=data)], "dear-imgui")
+        with self.assertRaisesRegex(ValueError, "capability changed"):
+            frames.validate_gpu_samples([dict(gpu_timing=measured), dict(gpu_timing=unavailable)], "rmlui")
+
 
 if __name__=='__main__':unittest.main()
