@@ -260,6 +260,7 @@ int check(int argc, char** argv) {
             auto sample = [&](std::string_view name, int width, std::vector<int> ids, auto request) {
                 operation = name;
                 Observation observation(domain.size(), std::move(ids));
+                renderer_work_counters = RendererWork{"measured"};
 #ifdef _WIN32
                 std::optional<ProcessResources> resources_before, resources_after;
                 if (rgb_pilot)
@@ -321,6 +322,8 @@ int check(int argc, char** argv) {
                     samples << ",\"first_card_ink\":" << proof->first_card_ink << '}'
                             << ",\"gpu_timing\":";
                     rgb->gpu_timing.write(samples);
+                    samples << ",\"renderer_work\":";
+                    rgb->renderer_work.write(samples);
                 }
 #ifdef _WIN32
                 if (resources_before && resources_after) {
@@ -414,7 +417,8 @@ int check(int argc, char** argv) {
         std::cout << "null";
     if (rgb_pilot)
         std::cout << ",\"offscreen_protocol_id\":\"r4-offscreen-rgb-pilot-v1\","
-                     "\"gpu_protocol_id\":\"r4-opengl-time-elapsed-v1\"";
+                     "\"gpu_protocol_id\":\"r4-opengl-time-elapsed-v1\","
+                     "\"renderer_work_protocol_id\":\"r4-opengl-backend-work-v1\"";
 #ifdef _WIN32
     if (rgb_pilot)
         std::cout << ",\"resource_protocol_id\":\"r4-win32-process-resources-v1\"";

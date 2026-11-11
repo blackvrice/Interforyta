@@ -234,5 +234,17 @@ class ComponentRuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "capability changed"):
             frames.validate_gpu_samples([dict(gpu_timing=measured), dict(gpu_timing=unavailable)], "rmlui")
 
+    def test_renderer_work_preserves_zero_uploads_and_unsupported_nulls(self):
+        data = dict(status="measured", draw_calls=1, submitted_indices=6, texture_upload_calls=0, texture_upload_bytes=0)
+        frames.validate_renderer_work([dict(operation="create", renderer_work=data)], "dear-imgui")
+        software = dict(status="software-renderer", **dict.fromkeys(frames.WORK_FIELDS))
+        frames.validate_renderer_work([dict(operation="create", renderer_work=software)], "qt-quick")
+        for invalid in (None, {**data, "draw_calls": 0}, {**data, "submitted_indices": True},
+                        {**data, "texture_upload_bytes": 4}, {**data, "texture_upload_calls": 1, "texture_upload_bytes": 3}):
+            with self.assertRaises(ValueError):
+                frames.validate_renderer_work([dict(operation="create", renderer_work=invalid)], "rmlui")
+        with self.assertRaisesRegex(ValueError, "null"):
+            frames.validate_renderer_work([dict(operation="create", renderer_work={**software, "draw_calls": 0})], "slint")
+
 
 if __name__=='__main__':unittest.main()

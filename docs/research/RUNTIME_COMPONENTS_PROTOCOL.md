@@ -153,3 +153,26 @@ OpenGL 타이머를 지원하지 않는 장치는 `timer-query-unavailable` 상�
 각 요청의 `gpu_timing.elapsed_ns`와 `elapsed_ms`를 대조한다. CSV의 GPU 열에는 지원 상태와
 시간을 기록하며 null 시간은 빈 칸으로 보존한다. 준비를 제외한 두 표본의 최소·중앙값·최대를
 구한다. 실제 창 표시와 입력 후 표시까지의 시간은 후속 관찰 범위다.
+
+## OpenGL 백엔드 draw·texture upload
+
+2026-11-11 추가 규약 `r4-opengl-backend-work-v1`은 고정된 Dear ImGui·RmlUi OpenGL2
+백엔드의 `glDrawElements`, `glTexImage2D`, `glTexSubImage2D` 호출을 기록한다. R4 대상은
+원본 백엔드를 계측용 translation unit에서 컴파일한다. 일반 UI 대상은 원본 백엔드로 빌드한다.
+[추가 규약](../../fixtures/runtime-components-renderer-work.json)
+
+각 요청 직전 스레드별 카운터를 초기화하고, 요청·관찰·렌더링·RGB 반환까지의 백엔드 호출을
+합산한다. `draw_calls`는 `glDrawElements` 호출 수이고 `submitted_indices`는 `count` 인자의
+합계다. 같은 정점을 여러 번 참조하면 인덱스도 여러 번 집계된다.
+[OpenGL draw API](https://learn.microsoft.com/en-us/windows/win32/opengl/gldrawelements)
+
+고정된 백엔드의 텍스처 전송은 RGBA·UNSIGNED_BYTE 형식이다. 데이터 포인터가 있는 생성·부분
+갱신 호출마다 `width × height × 4`를 `texture_upload_bytes`에 합산한다. 이 값은 API에 지정한
+논리적 texel 데이터 크기다. 행 간격과 드라이버 내부 전송량을 평가하려면 추가 관찰이 필요하다.
+프레임버퍼 할당과 RGB readback은 공통 host에서 실행한다.
+[OpenGL 텍스처 생성](https://learn.microsoft.com/en-us/windows/win32/opengl/glteximage2d) ·
+[OpenGL 텍스처 부분 갱신](https://learn.microsoft.com/en-us/windows/win32/opengl/gltexsubimage2d)
+
+Qt Quick·Slint는 `software-renderer` 상태와 null 카운터를 기록한다. CSV는 null을 빈 칸으로
+보존하고, 지원되는 백엔드의 준비 cycle을 제외한 최소·중앙값·최대를 제공한다. 호출 계측에
+드는 CPU 비용은 같은 실행의 시간 지표에 포함된다.

@@ -104,7 +104,9 @@ public:
     r4::RgbFrame render_frame(int width, bool measure_gpu = false) {
         capture_->begin(width, measure_gpu);
         ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
-        return capture_->readback(width);
+        auto frame = capture_->readback(width);
+        frame.renderer_work = r4::renderer_work_counters;
+        return frame;
     }
 };
 }

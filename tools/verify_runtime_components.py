@@ -37,9 +37,11 @@ RGB_PILOT = "offscreen-pilot"
 RGB_PROTOCOL = ROOT / "fixtures/runtime-components-offscreen-pilot.json"
 RESOURCE_PROTOCOL = ROOT / "fixtures/runtime-components-process-resources.json"
 GPU_PROTOCOL = ROOT / "fixtures/runtime-components-gpu-timing.json"
+WORK_PROTOCOL = ROOT / "fixtures/runtime-components-renderer-work.json"
 TIMING_FIELDS = ("dispatch_ms", "observed_ms", "render_readback_ms", "request_to_rgb_ms")
 RESOURCE_FIELDS = ("process_cpu_ms", "private_before_bytes", "private_after_bytes",
                    "working_set_before_bytes", "working_set_after_bytes")
+WORK_FIELDS = ("draw_calls", "submitted_indices", "texture_upload_calls", "texture_upload_bytes")
 PREVIEW_INPUT_CHECKS = ["unrelated-key", "repeat-space", "repeat-enter", "repeat-right",
                         "space", "enter", "right", "escape", "close"]
 
@@ -176,6 +178,41 @@ def validate_gpu_samples(samples, framework):
         elif ns is not None or ms is not None or bits != 0:
             raise ValueError("R4 unsupported GPU timer must preserve null values")
     return capability
+
+
+def load_work_protocol():
+    spec = json.loads(WORK_PROTOCOL.read_text(encoding="utf-8"))
+    expected = dict(schema_version=1, case_id="r4-opengl-backend-work-v1", base_case_id="r4-offscreen-rgb-pilot-v1",
+                    baseline_commit="279073147deee87098b01b537abc6ae8bd8224b6",
+                    scope="pinned-renderer-calls-from-request-through-rgb-return", draw_api="glDrawElements",
+                    texture_apis=["glTexImage2D", "glTexSubImage2D"],
+                    texture_payload="nonnull-client-RGBA-UNSIGNED_BYTE-width-times-height-times-4",
+                    software_status="software-renderer", statistics=["min", "median", "max"],
+                    exclude_warmup=True, ranking_allowed=False)
+    if not contract.same_typed(spec, expected):
+        raise ValueError("R4 renderer work protocol differs")
+    return spec
+
+
+def validate_renderer_work(samples, framework):
+    software = framework in ("qt-quick", "slint")
+    status = "software-renderer" if software else "measured"
+    for row in samples:
+        data = row.get("renderer_work")
+        if not isinstance(data, dict) or data.get("status") != status or any(key not in data for key in WORK_FIELDS):
+            raise ValueError("R4 renderer work identity or counters missing")
+        if software:
+            if any(data[key] is not None for key in WORK_FIELDS):
+                raise ValueError("R4 software renderer work must preserve null values")
+            continue
+        if any(not contract.integer(data[key]) for key in WORK_FIELDS):
+            raise ValueError("R4 invalid renderer work counters")
+        if (data["submitted_indices"] and not data["draw_calls"]
+                or data["texture_upload_bytes"] and not data["texture_upload_calls"]
+                or data["texture_upload_bytes"] % 4):
+            raise ValueError("R4 renderer work counter relationship differs")
+        if row["operation"] != "destroy" and data["draw_calls"] == 0:
+            raise ValueError("R4 live grid submitted no draw calls")
 
 
 def pilot_statistics(samples, fields=TIMING_FIELDS):
@@ -350,6 +387,9 @@ def check_job(build, configuration, output, framework, count, protocol, source, 
             if data.get("gpu_protocol_id") != "r4-opengl-time-elapsed-v1":
                 raise ValueError("R4 GPU timer identity differs")
             gpu_capability = validate_gpu_samples(samples, framework)
+            if data.get("renderer_work_protocol_id") != "r4-opengl-backend-work-v1":
+                raise ValueError("R4 renderer work protocol identity differs")
+            validate_renderer_work(samples, framework)
         if frames:
             images, changed = check_frames(directory / "frames", protocol)
             result.update(images=images, updated_card_changed_pixels=changed,
@@ -360,11 +400,16 @@ def check_job(build, configuration, output, framework, count, protocol, source, 
         if pilot:
             gpu_rows = [{**row, "gpu_render_ms": row["gpu_timing"]["elapsed_ms"]} for row in samples
                         if row["gpu_timing"]["status"] == "measured"]
+            work_rows = [{**row, **{key: row["renderer_work"][key] for key in WORK_FIELDS}} for row in samples
+                         if row["renderer_work"]["status"] == "measured"]
             result.update(statistics=pilot_statistics(samples),
                           resource_statistics=pilot_statistics([{**row, **resource_values(row)} for row in samples], RESOURCE_FIELDS),
                           gpu_capability=gpu_capability,
                           gpu_statistics=pilot_statistics(gpu_rows, ("gpu_render_ms",)) if gpu_rows else None,
                           verified_gpu_queries=len(gpu_rows), measured_gpu_queries=sum(not row["warmup"] for row in gpu_rows),
+                          renderer_work_status=samples[0]["renderer_work"]["status"],
+                          renderer_work_statistics=pilot_statistics(work_rows, WORK_FIELDS) if work_rows else None,
+                          verified_work_samples=len(work_rows), measured_work_samples=sum(not row["warmup"] for row in work_rows),
                           measured_requests=sum(not row["warmup"] for row in samples),
                           warmup_requests=sum(row["warmup"] for row in samples))
         result.update(status="passed", verified_observations=len(samples))
@@ -400,6 +445,7 @@ def main(argv=None):
     pilot = load_rgb_protocol() if args.offscreen_pilot else None
     resources = load_resource_protocol() if pilot else None
     gpu = load_gpu_protocol() if pilot else None
+    work = load_work_protocol() if pilot else None
     if pilot:
         dirty = runner.git(ROOT, "status", "--porcelain", "--", *runner.SOURCE_DIRS, *runner.SOURCE_FILES)
         if dirty is None or dirty:
@@ -481,7 +527,11 @@ def main(argv=None):
                        gpu_sample_status_counts={status: sum(job["verified_observations"] for job in jobs
                             if job.get("gpu_capability", {}).get("status") == status)
                             for status in ("measured", "software-renderer", "timer-query-unavailable")})
-        rows = ("framework", "count", "cycle", "operation", "warmup", *TIMING_FIELDS, *RESOURCE_FIELDS, "gpu_status", "gpu_render_ms")
+        summary.update(renderer_work_protocol_id=work["case_id"], renderer_work_protocol_sha256=runner.sha256(WORK_PROTOCOL),
+                       verified_work_samples=sum(job.get("verified_work_samples", 0) for job in jobs),
+                       measured_work_samples=sum(job.get("measured_work_samples", 0) for job in jobs))
+        rows = ("framework", "count", "cycle", "operation", "warmup", *TIMING_FIELDS, *RESOURCE_FIELDS,
+                "gpu_status", "gpu_render_ms", "renderer_work_status", *WORK_FIELDS)
         with (output / "requests.csv").open("x", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=rows)
             writer.writeheader()
@@ -493,7 +543,9 @@ def main(argv=None):
                     writer.writerow({**{key: job[key] for key in ("framework", "count")},
                                      **{key: row[key] for key in ("cycle", "operation", "warmup", *TIMING_FIELDS)},
                                      **resource_values(row), "gpu_status": row["gpu_timing"]["status"],
-                                     "gpu_render_ms": row["gpu_timing"]["elapsed_ms"]})
+                                     "gpu_render_ms": row["gpu_timing"]["elapsed_ms"],
+                                     "renderer_work_status": row["renderer_work"]["status"],
+                                     **{key: row["renderer_work"][key] for key in WORK_FIELDS}})
         summary["requests_sha256"] = runner.sha256(output / "requests.csv")
     write_json(output / "summary.json", summary)
     print(json.dumps({"status": summary["status"], "summary": str(output / "summary.json")}))

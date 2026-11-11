@@ -108,7 +108,9 @@ public:
         render_.EndFrame();
         if (!rendered)
             throw std::runtime_error("R4 RmlUi render failed");
-        return capture_->readback(width);
+        auto frame = capture_->readback(width);
+        frame.renderer_work = r4::renderer_work_counters;
+        return frame;
     }
 
     void observe(r4::Observation& observation) {

@@ -23,7 +23,8 @@ target_link_libraries(gui_competitor_rmlui PRIVATE RmlUi::RmlUi rmlui_backend_Wi
 gui_settings_contract(gui_competitor_rmlui)
 target_compile_definitions(gui_competitor_rmlui PRIVATE GUI_RML_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/settings.rml")
 
-add_executable(gui_components_rmlui components.cpp)
-target_link_libraries(gui_components_rmlui PRIVATE RmlUi::RmlUi rmlui_backend_Win32_GL2 user32 gdi32)
+add_executable(gui_components_rmlui components.cpp components_renderer.cpp)
+target_include_directories(gui_components_rmlui PRIVATE "${RMLUI_SOURCE}/Backends")
+target_link_libraries(gui_components_rmlui PRIVATE RmlUi::RmlUi opengl32 user32 gdi32)
 gui_component_fixture(gui_components_rmlui)
 target_compile_definitions(gui_components_rmlui PRIVATE GUI_R4_RML_FONT="${RMLUI_SOURCE}/Samples/assets/LatoLatin-Regular.ttf")

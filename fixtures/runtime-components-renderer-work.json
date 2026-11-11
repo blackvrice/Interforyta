@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "case_id": "r4-opengl-backend-work-v1",
+  "base_case_id": "r4-offscreen-rgb-pilot-v1",
+  "baseline_commit": "279073147deee87098b01b537abc6ae8bd8224b6",
+  "scope": "pinned-renderer-calls-from-request-through-rgb-return",
+  "draw_api": "glDrawElements",
+  "texture_apis": ["glTexImage2D", "glTexSubImage2D"],
+  "texture_payload": "nonnull-client-RGBA-UNSIGNED_BYTE-width-times-height-times-4",
+  "software_status": "software-renderer",
+  "statistics": ["min", "median", "max"],
+  "exclude_warmup": true,
+  "ranking_allowed": false
+}

@@ -15,6 +15,28 @@ inline constexpr int frame_height = 900;
 inline constexpr char canvas_color[] = "#111827";
 inline constexpr char card_color[] = "#202737";
 
+struct RendererWork {
+    std::string status = "software-renderer";
+    std::uint64_t draw_calls = 0;
+    std::uint64_t submitted_indices = 0;
+    std::uint64_t texture_upload_calls = 0;
+    std::uint64_t texture_upload_bytes = 0;
+
+    void write(std::ostream& out) const {
+        out << "{\"status\":" << std::quoted(status);
+        if (status == "measured")
+            out << ",\"draw_calls\":" << draw_calls << ",\"submitted_indices\":" << submitted_indices
+                << ",\"texture_upload_calls\":" << texture_upload_calls
+                << ",\"texture_upload_bytes\":" << texture_upload_bytes;
+        else
+            out << ",\"draw_calls\":null,\"submitted_indices\":null,"
+                   "\"texture_upload_calls\":null,\"texture_upload_bytes\":null";
+        out << '}';
+    }
+};
+
+inline thread_local RendererWork renderer_work_counters{"measured"};
+
 struct GpuTiming {
     std::string status = "software-renderer";
     int counter_bits = 0;
@@ -37,6 +59,7 @@ struct RgbFrame {
     int width;
     std::vector<unsigned char> pixels;
     GpuTiming gpu_timing;
+    RendererWork renderer_work;
 };
 
 inline RgbFrame copy_rgb_frame(int width, const unsigned char* pixels, std::size_t stride) {
