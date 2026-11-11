@@ -3,6 +3,8 @@
 실행일: **2026-11-11 · Asia/Seoul**. 소스: `84a41f3`.
 **Settings와 Dashboard 부분 과제의 P2-01 계약 구현·검증 완료**.
 독립 후보 A/B/C와 제품용 UI Core는 아직 구현하지 않았다.
+이는 P2-01 등록 당시 상태다. 후속 [P2-02 Builder 결과](CPP_BUILDER_REPORT.md)에서 첫 독립 후보의
+실제 17단계 실행을 검증했다. 아래 P2-01 계획/reference 기록은 당시 자료 그대로 보존한다.
 [G1 검토](PHASE1_REPORT.md) · [등록 규약](AUTHORING_PROTOTYPES_PROTOCOL.md)
 
 ## 구현

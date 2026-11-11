@@ -1,3 +1,6 @@
+**2026-11-11 P2-02 C++ Builder 후보** — 자체 상태·수명·배치·stable ID 엔진으로 Settings/Dashboard 부분 과제 17단계를 실제 실행했다. headless CTest 14개/Python 144개·C++ 엔진 시나리오 9개가 통과했다. 한 후보의 결과이며 최종 아키텍처는 미선정이다.
+[실행 결과](authoring-prototypes/2026-11-11/cpp-builder-01/summary.json) · [실제 기록](authoring-prototypes/2026-11-11/cpp-builder-01/recording.json) · [검사](authoring-prototypes/2026-11-11/cpp-builder-contracts-01.json) · [보고서](../../docs/research/CPP_BUILDER_REPORT.md)
+
 **2026-11-11 P2-01 공통 계약** — Settings/Dashboard 부분 과제의 17단계 관찰과 C++ JSON 기록기를 구현했다. SDK·외부 프레임워크 OFF에서 CTest 12개/Python 141개가 통과했다. 세 후보의 계획은 모두 `not_run`이고 reference 예제는 후보 실행 자료가 아니다.
 [계획](authoring-prototypes/2026-11-11/plan-01.json) · [reference](authoring-prototypes/2026-11-11/reference-01.json) · [검사 기록](authoring-prototypes/2026-11-11/contracts-01.json) · [보고서](../../docs/research/AUTHORING_PROTOTYPES_REPORT.md)
 
