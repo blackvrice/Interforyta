@@ -1,0 +1,395 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "dsl-execution-pilot",
+  "status": "passed",
+  "protocol_sha256": "241587d1607bb2c6174c6e8e4c3babe5a6a77146ac6aa8f62d51624bebc40612",
+  "source_commit": "ac866a796478eb63f415d1a9a974657136e9e41c",
+  "processes": 6,
+  "measured_cycles": 180,
+  "warmup_cycles": 60,
+  "verified_cycles": 240,
+  "frames_per_cycle": 17,
+  "expected_trace_fnv1a64": "30284116eddd0f84",
+  "jobs": [
+    {
+      "round": 1,
+      "mode": "ast-interpreter",
+      "executable_sha256": "cca79c57c1f2d2037e870f1663a5a43f21e7131ea10f4f6fc22b5bd58f41a46e",
+      "receipt": "round-1/ast/process.json",
+      "receipt_sha256": "572c67cfbaf25b392fadb7a07e07ec3d4dde890a2d95853591bdf713e9c3eb46",
+      "profile_sha256": "b5d2b85f8d2e8fe3e331f9c914743f28c6ca5baa47fb1884f03b16a35082efbc",
+      "statistics": {
+        "prepare_wall_ms": {
+          "n": 30,
+          "min": 0.0999,
+          "median": 0.12304999999999999,
+          "max": 0.3735
+        },
+        "fixture_wall_ms": {
+          "n": 30,
+          "min": 0.2049,
+          "median": 0.2228,
+          "max": 0.7522
+        },
+        "private_bytes": {
+          "n": 30,
+          "min": 983040,
+          "median": 1130496.0,
+          "max": 1130496
+        },
+        "working_set_bytes": {
+          "n": 30,
+          "min": 4792320,
+          "median": 4880384.0,
+          "max": 4927488
+        },
+        "peak_working_set_bytes": {
+          "n": 30,
+          "min": 4870144,
+          "median": 4902912.0,
+          "max": 4927488
+        }
+      }
+    },
+    {
+      "round": 1,
+      "mode": "cpp-aot",
+      "executable_sha256": "f55ebbbd5fd76465d040fa859cd30d7f0c05e1de4dbd75f789106e41b250ca18",
+      "receipt": "round-1/aot/process.json",
+      "receipt_sha256": "5993d0326c98953f9e74ef2491b294156ffe1dadf4573d1dadb490dd07a49dac",
+      "profile_sha256": "27cb4dba936f07a1516604f6f6b517518225b3aaef0e61b484195b1930df4a28",
+      "statistics": {
+        "prepare_wall_ms": {
+          "n": 30,
+          "min": 0.011,
+          "median": 0.0131,
+          "max": 0.0304
+        },
+        "fixture_wall_ms": {
+          "n": 30,
+          "min": 0.2049,
+          "median": 0.21885,
+          "max": 0.2585
+        },
+        "private_bytes": {
+          "n": 30,
+          "min": 970752,
+          "median": 1040384.0,
+          "max": 1122304
+        },
+        "working_set_bytes": {
+          "n": 30,
+          "min": 5287936,
+          "median": 5353472.0,
+          "max": 5390336
+        },
+        "peak_working_set_bytes": {
+          "n": 30,
+          "min": 5369856,
+          "median": 5369856.0,
+          "max": 5390336
+        }
+      }
+    },
+    {
+      "round": 2,
+      "mode": "cpp-aot",
+      "executable_sha256": "f55ebbbd5fd76465d040fa859cd30d7f0c05e1de4dbd75f789106e41b250ca18",
+      "receipt": "round-2/aot/process.json",
+      "receipt_sha256": "638e24dd5330b1cd3253d593dfeb4776c979f1ffaf791e404f921b6b0be5680f",
+      "profile_sha256": "a88605e3371f540adf3a10ab00489a951f35555f1ee83b29d98560185f81c316",
+      "statistics": {
+        "prepare_wall_ms": {
+          "n": 30,
+          "min": 0.0124,
+          "median": 0.015050000000000001,
+          "max": 0.0398
+        },
+        "fixture_wall_ms": {
+          "n": 30,
+          "min": 0.2043,
+          "median": 0.225,
+          "max": 0.446
+        },
+        "private_bytes": {
+          "n": 30,
+          "min": 942080,
+          "median": 970752.0,
+          "max": 1077248
+        },
+        "working_set_bytes": {
+          "n": 30,
+          "min": 4730880,
+          "median": 4767744.0,
+          "max": 4820992
+        },
+        "peak_working_set_bytes": {
+          "n": 30,
+          "min": 4792320,
+          "median": 4825088.0,
+          "max": 4829184
+        }
+      }
+    },
+    {
+      "round": 2,
+      "mode": "ast-interpreter",
+      "executable_sha256": "cca79c57c1f2d2037e870f1663a5a43f21e7131ea10f4f6fc22b5bd58f41a46e",
+      "receipt": "round-2/ast/process.json",
+      "receipt_sha256": "341b94ff6d7414ba42bce0b698156d35b465f05c8bae5a48f484bcb4e9e10c4b",
+      "profile_sha256": "4f3ebaf941ede02b9cd5a95f3110f2c021f1ccee81d94f011851c22ec62c19ab",
+      "statistics": {
+        "prepare_wall_ms": {
+          "n": 30,
+          "min": 0.0874,
+          "median": 0.1003,
+          "max": 0.2281
+        },
+        "fixture_wall_ms": {
+          "n": 30,
+          "min": 0.2069,
+          "median": 0.2246,
+          "max": 0.4148
+        },
+        "private_bytes": {
+          "n": 30,
+          "min": 962560,
+          "median": 1005568.0,
+          "max": 1085440
+        },
+        "working_set_bytes": {
+          "n": 30,
+          "min": 4763648,
+          "median": 4818944.0,
+          "max": 4898816
+        },
+        "peak_working_set_bytes": {
+          "n": 30,
+          "min": 4837376,
+          "median": 4898816.0,
+          "max": 4898816
+        }
+      }
+    },
+    {
+      "round": 3,
+      "mode": "ast-interpreter",
+      "executable_sha256": "cca79c57c1f2d2037e870f1663a5a43f21e7131ea10f4f6fc22b5bd58f41a46e",
+      "receipt": "round-3/ast/process.json",
+      "receipt_sha256": "39fa4073565c4d0140f241dfdd0d12270e20f55a0f72309155dcd363c09d39b0",
+      "profile_sha256": "bdea0b6626f185a43ecef78feab49ce6ef2599dd06fd43c26528324912f10337",
+      "statistics": {
+        "prepare_wall_ms": {
+          "n": 30,
+          "min": 0.0874,
+          "median": 0.11405,
+          "max": 0.3183
+        },
+        "fixture_wall_ms": {
+          "n": 30,
+          "min": 0.2089,
+          "median": 0.22594999999999998,
+          "max": 0.4084
+        },
+        "private_bytes": {
+          "n": 30,
+          "min": 1007616,
+          "median": 1085440.0,
+          "max": 1122304
+        },
+        "working_set_bytes": {
+          "n": 30,
+          "min": 4820992,
+          "median": 4878336.0,
+          "max": 4935680
+        },
+        "peak_working_set_bytes": {
+          "n": 30,
+          "min": 4882432,
+          "median": 4892672.0,
+          "max": 4935680
+        }
+      }
+    },
+    {
+      "round": 3,
+      "mode": "cpp-aot",
+      "executable_sha256": "f55ebbbd5fd76465d040fa859cd30d7f0c05e1de4dbd75f789106e41b250ca18",
+      "receipt": "round-3/aot/process.json",
+      "receipt_sha256": "fcafdf5252a3521aae3fe3a9ffe9cd1e36ed5b9cc3a9d580a663494b19616824",
+      "profile_sha256": "6f8f1a593cdd3eaa7615577f660843df8828b7d5e7ca660a7905bab1b079fa15",
+      "statistics": {
+        "prepare_wall_ms": {
+          "n": 30,
+          "min": 0.0105,
+          "median": 0.01355,
+          "max": 0.0242
+        },
+        "fixture_wall_ms": {
+          "n": 30,
+          "min": 0.2108,
+          "median": 0.2261,
+          "max": 0.3831
+        },
+        "private_bytes": {
+          "n": 30,
+          "min": 913408,
+          "median": 983040.0,
+          "max": 1003520
+        },
+        "working_set_bytes": {
+          "n": 30,
+          "min": 4706304,
+          "median": 4767744.0,
+          "max": 4804608
+        },
+        "peak_working_set_bytes": {
+          "n": 30,
+          "min": 4796416,
+          "median": 4804608.0,
+          "max": 4804608
+        }
+      }
+    }
+  ],
+  "statistics": [
+    {
+      "mode": "ast-interpreter",
+      "metric": "prepare_wall_ms",
+      "n": 3,
+      "process_medians": [
+        0.12304999999999999,
+        0.1003,
+        0.11405
+      ],
+      "min": 0.1003,
+      "median": 0.11405,
+      "max": 0.12304999999999999
+    },
+    {
+      "mode": "ast-interpreter",
+      "metric": "fixture_wall_ms",
+      "n": 3,
+      "process_medians": [
+        0.2228,
+        0.2246,
+        0.22594999999999998
+      ],
+      "min": 0.2228,
+      "median": 0.2246,
+      "max": 0.22594999999999998
+    },
+    {
+      "mode": "ast-interpreter",
+      "metric": "private_bytes",
+      "n": 3,
+      "process_medians": [
+        1130496.0,
+        1005568.0,
+        1085440.0
+      ],
+      "min": 1005568.0,
+      "median": 1085440.0,
+      "max": 1130496.0
+    },
+    {
+      "mode": "ast-interpreter",
+      "metric": "working_set_bytes",
+      "n": 3,
+      "process_medians": [
+        4880384.0,
+        4818944.0,
+        4878336.0
+      ],
+      "min": 4818944.0,
+      "median": 4878336.0,
+      "max": 4880384.0
+    },
+    {
+      "mode": "ast-interpreter",
+      "metric": "peak_working_set_bytes",
+      "n": 3,
+      "process_medians": [
+        4902912.0,
+        4898816.0,
+        4892672.0
+      ],
+      "min": 4892672.0,
+      "median": 4898816.0,
+      "max": 4902912.0
+    },
+    {
+      "mode": "cpp-aot",
+      "metric": "prepare_wall_ms",
+      "n": 3,
+      "process_medians": [
+        0.0131,
+        0.015050000000000001,
+        0.01355
+      ],
+      "min": 0.0131,
+      "median": 0.01355,
+      "max": 0.015050000000000001
+    },
+    {
+      "mode": "cpp-aot",
+      "metric": "fixture_wall_ms",
+      "n": 3,
+      "process_medians": [
+        0.21885,
+        0.225,
+        0.2261
+      ],
+      "min": 0.21885,
+      "median": 0.225,
+      "max": 0.2261
+    },
+    {
+      "mode": "cpp-aot",
+      "metric": "private_bytes",
+      "n": 3,
+      "process_medians": [
+        1040384.0,
+        970752.0,
+        983040.0
+      ],
+      "min": 970752.0,
+      "median": 983040.0,
+      "max": 1040384.0
+    },
+    {
+      "mode": "cpp-aot",
+      "metric": "working_set_bytes",
+      "n": 3,
+      "process_medians": [
+        5353472.0,
+        4767744.0,
+        4767744.0
+      ],
+      "min": 4767744.0,
+      "median": 4767744.0,
+      "max": 5353472.0
+    },
+    {
+      "mode": "cpp-aot",
+      "metric": "peak_working_set_bytes",
+      "n": 3,
+      "process_medians": [
+        5369856.0,
+        4825088.0,
+        4804608.0
+      ],
+      "min": 4804608.0,
+      "median": 4825088.0,
+      "max": 5369856.0
+    }
+  ],
+  "samples_sha256": "ebde14c449cc33b128aa586544d781771e6c512465d9c872622d773e1273cd6a",
+  "ranking_allowed": false,
+  "limitations": [
+    "Intervals include domain setup/checks and logical recording, not pure CPU/layout or GPU time.",
+    "Memory is a whole-process snapshot; peak working set is process-lifetime, not a fixture delta.",
+    "Three process medians of 30 measured cycles are exploratory; user PC activity and caches are uncontrolled.",
+    "FNV checks fixture wire compatibility; receipt/source/binary provenance uses SHA-256."
+  ]
+}

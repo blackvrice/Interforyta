@@ -5,6 +5,8 @@
 동일 소스의 Builder와 DSL을 새 프로세스에서 실행해 **17개 프레임·논리 노드 110개·paint 명령 203개**의
 일치를 확인했다. 생산성·성능 비교나 G2·최종 문법/내부 구조의 선정은 아직 하지 않았다.
 [공통 계약](AUTHORING_PROTOTYPES_PROTOCOL.md) · [후보 소스·문법·제한](../../prototypes/declarative-dsl/README.md)
+후속 [P2-04 AOT 구현·비용 pilot](DSL_AOT_REPORT.md)에서 native C++ 실행 대안을 추가했다.
+아래는 최초 AST 후보와 두 독립 작성 후보를 대조한 당시의 기록이다.
 
 ## 구현과 독립성
 

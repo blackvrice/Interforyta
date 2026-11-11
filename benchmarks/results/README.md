@@ -1,3 +1,6 @@
+**2026-11-11 P2-04 DSL AOT와 비용 pilot** — DSL→C++ native 함수 생성과 frontend 0회/17단계 일치를 확인했다. 새 process 6개·측정 180개에서 준비 구간은 0.114→0.014ms, 전체 과제 구간은 약 0.225ms로 비슷했다. 별도 새 디렉터리의 target build n=1과 배포 exe bytes도 보존했다. headless CTest 19개/Python 155개 통과, 일반 성능 순위는 미판정이다.
+[실행 비용](authoring-prototypes/2026-11-11/aot-cost-pilot-01/summary.json) · [배포 검증](authoring-prototypes/2026-11-11/aot-native-deployed-01/summary.json) · [검사](authoring-prototypes/2026-11-11/aot-contracts-01.json) · [보고서](../../docs/research/DSL_AOT_REPORT.md)
+
 **2026-11-11 P2-03 독립 DSL 후보** — 별도 parser/type checker/AST interpreter로 17단계를 실행했다. 같은 소스의 Builder와 논리 노드 110개·paint 명령 203개가 일치했다. headless CTest 16개/Python 145개·DSL 시나리오 10개가 통과했다. AOT·생산성/성능 순위는 후속이다.
 [DSL 결과](authoring-prototypes/2026-11-11/declarative-dsl-02/summary.json) · [Builder 재실행](authoring-prototypes/2026-11-11/cpp-builder-dsl-baseline-02/summary.json) · [대조](authoring-prototypes/2026-11-11/dsl-comparison-02.json) · [보고서](../../docs/research/DECLARATIVE_DSL_REPORT.md)
 
