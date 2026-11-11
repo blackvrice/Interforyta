@@ -1,3 +1,6 @@
+**2026-11-11 R4 새 프로세스 세 회차 반복** — 36개 프로세스에서 측정 요청 288개와 준비 요청 144개를 수집했다. 실행 간 중앙값 집계 552개를 검증했고, 캡처 144장은 이전 결과와 일치했다.
+[반복 실행 결과](runtime-components/2026-11-11/offscreen-replicates-01/summary.json) · [원시 CSV](runtime-components/2026-11-11/offscreen-replicates-01/requests.csv) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-새-프로세스-세-회차-반복)
+
 **2026-11-11 R4 OpenGL draw·texture upload** — 12개 조합이 통과했다. Dear ImGui·RmlUi에서 측정 48개와 준비 24개의 백엔드 draw 호출·인덱스·텍스처 payload를 기록했다.
 [실행 결과](runtime-components/2026-11-11/offscreen-renderer-work-01/summary.json) · [원시 CSV](runtime-components/2026-11-11/offscreen-renderer-work-01/requests.csv) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-opengl-백엔드-drawtexture-upload-계측)
 

@@ -361,3 +361,36 @@ RmlUi는 196,608 bytes를 요청했다. 측정 cycle의 텍스처 업로드는 0
 각 업로드량은 데이터가 있는 RGBA8 API 호출의 `width × height × 4`를 합산한 값이다.
 드라이버 내부 전송량과 버퍼 업로드를 평가하려면 추가 관찰이 필요하다. 같은 정점의 여러 참조도
 제출 인덱스에 포함된다. 호출 계측의 CPU 비용은 이 실행의 GPU·CPU·경과 시간에 영향을 준다.
+
+## 2026-11-11 새 프로세스 세 회차 반복
+
+`aa23b23`에서 같은 화면 밖 예비 측정을 세 회차의 새 프로세스로 반복하는
+`--offscreen-replicates`를 추가했다. 각 프로세스는 준비 1 cycle과 측정 2 cycle을 실행한다.
+기존 계획 생성기를 사용해 프레임워크 순서를 회차마다 좌회전하고 카드 수 순서를 뒤집었다.
+[반복 규약](RUNTIME_COMPONENTS_PROTOCOL.md#화면-밖-예비-측정의-프로세스-반복)
+
+**36개 프로세스가 모두 통과**해 준비 요청 144개와 측정 요청 288개를 수집했다. 같은 조합의
+실행 파일·변형·GPU 장치와 지원 상태를 대조했다. CSV 432행, 프로세스별 통계와 실행 간 중앙값
+집계 552개를 원시 요청에서 다시 계산해 확인했다. 캡처 144장은 이전 draw·upload 계측과 픽셀이
+일치했고, 전경이 필요 없는 CTest 13개도 통과했다.
+[실행 결과](../../benchmarks/results/runtime-components/2026-11-11/offscreen-replicates-01/summary.json) ·
+[회차를 포함한 원시 CSV](../../benchmarks/results/runtime-components/2026-11-11/offscreen-replicates-01/requests.csv) ·
+[CTest 기록](../../benchmarks/results/runtime-components/2026-11-11/replicates-contracts-01.json)
+
+아래 값은 구성 요소 10,000개 생성의 `request_to_rgb_ms`에 대한 세 프로세스 중앙값의 범위다.
+프로세스 하나의 중앙값은 준비를 제외한 두 요청에서 계산했다.
+
+| 프레임워크 | 최소 (ms) | 중앙값 (ms) | 최대 (ms) |
+|---|---:|---:|---:|
+| Qt Quick | 894.013 | 913.001 | 926.066 |
+| Slint | 173.361 | 179.853 | 183.673 |
+| Dear ImGui | 3.506 | 3.797 | 4.593 |
+| RmlUi | 79.635 | 81.840 | 98.377 |
+
+집계의 `n=3`은 새 프로세스 수이며 `process_medians`에 회차 순서의 세 값을 보존했다.
+GPU·OpenGL 카운터의 지원 상태는 각 프로세스 기록에서 확인할 수 있다. Qt Quick·Slint의
+소프트웨어 경로와 Dear ImGui·RmlUi의 OpenGL2 경로를 사용했다. 실제 창의 표시·입력 계측은 후속이다.
+
+```powershell
+python tools/verify_runtime_components.py --build out/settings-contract --qt-prefix .deps/Qt/6.8.3/msvc2022_64 --offscreen-replicates --output out/my-new-r4-replicates
+```
