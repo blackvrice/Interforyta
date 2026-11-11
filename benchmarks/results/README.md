@@ -1,3 +1,6 @@
+**2026-11-11 R4 프로세스 CPU·메모리 계측** — 화면 밖 예비 측정의 12개 조합이 통과했다. 측정 96개와 준비 48개의 원시 CPU 카운터, private memory, working set을 보존했다.
+[실행 결과](runtime-components/2026-11-11/offscreen-process-resources-01/summary.json) · [원시 CSV](runtime-components/2026-11-11/offscreen-process-resources-01/requests.csv) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-windows-프로세스-cpu메모리-계측)
+
 **2026-11-11 R4 미리보기 입력 검증** — 숨긴 창에서 입력 검사 36개가 통과했다. 별도 Windows 데스크톱에서 그리기와 단계 전환 16개를 확인했다.
 [숨긴 창 검증](runtime-components/2026-11-11/native-preview-input-01/summary.json) · [별도 데스크톱 실행](runtime-components/2026-11-11/isolated-preview-input-01.json) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-미리보기-입력-검증과-실행-기록)
 

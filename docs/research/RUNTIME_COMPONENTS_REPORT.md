@@ -272,3 +272,35 @@ Esc 또는 창 닫기로 완료할 수 있다. 중간에 닫으면 실패 기록
 ```powershell
 python tools/verify_runtime_components.py --build out/settings-contract --qt-prefix .deps/Qt/6.8.3/msvc2022_64 --preview qt-quick --count 100 --output out/my-r4-preview.json
 ```
+
+## 2026-11-11 Windows 프로세스 CPU·메모리 계측
+
+`e3e5997`에서 화면 밖 예비 측정의 각 요청 전후에 `GetProcessTimes`와
+`K32GetProcessMemoryInfo`를 호출했다. kernel/user 누적 CPU 카운터와 private memory,
+working set의 원시 값을 보존하고 CSV에 CPU 차이와 메모리 두 시점을 추가했다.
+[계측 규약](RUNTIME_COMPONENTS_PROTOCOL.md#windows-프로세스-cpu와-메모리)
+
+네 프레임워크와 세 크기의 **12개 프로세스가 모두 통과**했다. 준비 요청 48개와 측정 요청
+96개의 CPU·메모리 기록을 남겼다. 원시 카운터 차이, CSV 144행, 준비를 제외한 최소·중앙값·최대를
+대조했다. 캡처 48장은 이전 예비 측정과 픽셀이 일치했고, 전경이 필요 없는 CTest 13개가 통과했다.
+[실행 결과](../../benchmarks/results/runtime-components/2026-11-11/offscreen-process-resources-01/summary.json) ·
+[원시 CSV](../../benchmarks/results/runtime-components/2026-11-11/offscreen-process-resources-01/requests.csv) ·
+[CTest 기록](../../benchmarks/results/runtime-components/2026-11-11/process-resources-contracts-01.json)
+
+아래 값은 구성 요소 10,000개 생성의 측정 cycle 두 개에 대한 중앙값이다. 메모리는 RGB 반환
+직후 프로세스 전체를 조회한 값으로, 공통 host·RGB 버퍼·보관한 준비 프레임·프레임워크 캐시를 포함한다.
+
+| 프레임워크 | 프로세스 CPU (ms) | Private memory (MiB) | Working set (MiB) |
+|---|---:|---:|---:|
+| Qt Quick | 937.500 | 186.65 | 192.42 |
+| Slint | 148.438 | 52.52 | 60.14 |
+| Dear ImGui | 7.813 | 86.88 | 70.73 |
+| RmlUi | 85.938 | 138.50 | 119.68 |
+
+이번 실행에서 CPU 카운터 차이는 15.625 ms의 배수였으며, 측정 요청 96개 중 42개가 0으로
+기록됐다. 작은 요청은 API의 실제 관측 분해능을 고려해야 한다. CPU 값에는 해당 프로세스의
+모든 스레드와 두 카운터 조회 사이의 계측 비용이 포함된다.
+[Windows CPU 시간 API](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes)
+
+Qt Quick·Slint는 소프트웨어 렌더링, Dear ImGui·RmlUi는 OpenGL2 프레임버퍼를 사용했다.
+이 예비 실행은 조합별 요청당 두 표본이며 실제 화면의 표시·입력 계측은 후속이다.
