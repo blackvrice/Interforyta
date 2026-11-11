@@ -1,0 +1,86 @@
+"""Run a headless authoring candidate and bind validated recordings to a fresh process receipt."""
+import argparse
+import datetime
+import json
+from pathlib import Path
+import sys
+import uuid
+
+import authoring_prototypes as contract
+import run_experiment as runner
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def validate_process(record, executable, source):
+    for key, expected in dict(schema_version=2, status="passed", exit_code=0, failure=None,
+                              source_changed_during_run=False, executable_changed_during_run=False).items():
+        contract.require(contract.same_typed(record[key], expected), f"P2 process {key} differs")
+    contract.require(record["command"] == [str(executable)], "P2 executed command differs")
+    contract.require(record["source_sha256"] == source, "P2 process source manifest differs")
+    contract.require(record["fixture_sha256"] == {key: value for key, value in source.items() if key.startswith("fixtures/")},
+                     "P2 process fixture manifest differs")
+    contract.require(record["executable"] == dict(path=str(executable), sha256=runner.sha256(executable)),
+                     "P2 process executable differs")
+
+
+def collect(executable, candidate, output, configuration="Release"):
+    source = runner.source_manifest(ROOT)
+    receipt = output / "process.json"
+    code = runner.main(["--id", f"p2-{candidate}", "--framework", "graphics-ui", "--workload", "p2-headless-authoring",
+                        "--configuration", configuration, "--timeout", "20", "--output", str(receipt), "--", str(executable)])
+    record = json.loads(receipt.read_text(encoding="utf-8"))
+    contract.require(code == 0, "P2 candidate process failed; see process.json")
+    validate_process(record, executable, source)
+    data = json.loads(record["stdout"])
+    evidence = contract.validate_recording(data, candidate)
+    for name, value in data["fixture_sha256"].items():
+        contract.require(source[name] == value, "P2 compiled input hash differs")
+    contract.require(runner.source_manifest(ROOT) == source, "P2 source changed while validating")
+    with (output / "recording.json").open("x", encoding="utf-8", newline="\n") as stream:
+        stream.write(record["stdout"])
+    evidence["recording_sha256"] = runner.sha256(output / "recording.json")
+    contract.write_json(output / "validation.json", evidence)
+    return dict(schema_version=1, artifact_kind="authoring-candidate-run", status="passed", candidate=candidate,
+                verified_frames=evidence["verified_frames"], source_commit=record["source_commit"],
+                process_receipt_sha256=runner.sha256(receipt), executable_sha256=record["executable"]["sha256"],
+                recording_sha256=evidence["recording_sha256"], validation_sha256=runner.sha256(output / "validation.json"),
+                fixture_sha256=data["fixture_sha256"], candidate_execution_verified=True, recording_contract_verified=True,
+                renderer="recording-only", gpu_verified=False, architecture_selected=False, ranking_allowed=False,
+                limitations=["Fresh-process evidence covers this headless fixture only; it does not measure OS input or GPU pixels.",
+                             "Model/engine independence and assertions require source review; the JSON schema does not prove provenance on its own.",
+                             "One candidate cannot establish an authoring comparison or final architecture."])
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--executable", required=True, type=Path)
+    parser.add_argument("--candidate", required=True, choices=["cpp-builder"])
+    parser.add_argument("--configuration", default="Release")
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--unique-run", action="store_true")
+    args = parser.parse_args(argv)
+    output = args.output.resolve()
+    if args.unique_run:
+        output /= datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S-") + uuid.uuid4().hex[:12]
+    created = False
+    try:
+        executable = args.executable.resolve(strict=True)
+        contract.require(executable.is_file(), "P2 executable must be a file")
+        output.mkdir(parents=True, exist_ok=False)
+        created = True
+        summary = collect(executable, args.candidate, output, args.configuration)
+    except (ValueError, KeyError, TypeError, OSError) as error:
+        if not created:
+            print(f"P2 candidate verification failed: {error}", file=sys.stderr)
+            return 1
+        summary = dict(schema_version=1, artifact_kind="authoring-candidate-run", status="failed", candidate=args.candidate,
+                       failure=str(error), candidate_execution_verified=False, gpu_verified=False,
+                       architecture_selected=False, ranking_allowed=False)
+    contract.write_json(output / "summary.json", summary)
+    print(json.dumps(dict(status=summary["status"], summary=str(output / "summary.json"))))
+    return 0 if summary["status"] == "passed" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

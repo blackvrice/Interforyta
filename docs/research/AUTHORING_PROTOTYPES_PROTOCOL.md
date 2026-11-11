@@ -3,6 +3,10 @@
 등록일: **2026-11-11 · Asia/Seoul**. 선행: [G1 내부 검토](PHASE1_REPORT.md).
 목표는 같은 Settings와 Dashboard 부분 과제를 최소 두 독립 엔진에서 실행할 수 있게 하는 것이다.
 현재는 입력·기대 관찰·직렬화·검증 도구를 구현했다. Builder/DSL/Hybrid 후보 자체는 미착수다.
+이 문장은 계약 등록 당시의 상태다. 후속 [C++ Builder 후보](../../prototypes/cpp-builder/README.md)는
+자체 엔진으로 같은 17단계를 구현한다. `verify_authoring_candidate.py`는 새 프로세스를 실행하고
+source/binary/fixture/recording 해시와 구조 검증이 일치해야 run summary에
+`candidate_execution_verified=true`를 기록한다. supplied-recording validator의 판정은 그대로 유지한다.
 
 ## 공유 가능한 코드와 후보의 책임
 

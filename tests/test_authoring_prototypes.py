@@ -2,16 +2,20 @@ import contextlib
 import copy
 import io
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import authoring_prototypes as p2
+import authoring_inputs
+import verify_authoring_candidate as collector
 
 RECORDER = None
 if "--recorder" in sys.argv:
@@ -140,6 +144,60 @@ class AuthoringContractTests(unittest.TestCase):
             path.write_text(json.dumps(data), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "versioned"):
                 p2.reference(target)
+
+    def test_generated_candidate_header_contains_inputs_without_oracle_frames(self):
+        with mock.patch.object(p2, 'reference', side_effect=AssertionError('generator must not use oracle')):
+            header = authoring_inputs.generate()
+        header = re.sub(r'\\([0-7]{3})', lambda match: chr(int(match[1], 8)), header)
+        self.assertIn('initial_volume = 50', header)
+        self.assertIn('expected_save_count = 1', header)
+        self.assertIn('reverse_cards', header)
+        self.assertNotIn('pc::Frame', header)
+        self.assertNotIn('settings.root', header)
+        for value in p2.reference()['fixture_sha256'].values():
+            self.assertIn(value, header)
+
+    def test_candidate_receipt_rejects_failed_changed_or_different_execution(self):
+        with tempfile.TemporaryDirectory() as directory:
+            executable = (Path(directory) / 'candidate.exe').resolve()
+            executable.write_bytes(b'test executable hash; not run')
+            source = {'fixtures/test.json': 'test-fixture', 'candidate.cpp': 'test-source'}
+            record = dict(schema_version=2, status='passed', exit_code=0, failure=None,
+                          source_changed_during_run=False, executable_changed_during_run=False,
+                          command=[str(executable)], source_sha256=source, fixture_sha256={'fixtures/test.json': 'test-fixture'},
+                          executable=dict(path=str(executable), sha256=collector.runner.sha256(executable)))
+            collector.validate_process(record, executable, source)
+            for key, value in (('status', 'failed'), ('exit_code', 1), ('exit_code', False), ('failure', 'timeout'),
+                               ('source_changed_during_run', True), ('executable_changed_during_run', True),
+                               ('command', [str(executable), 'oracle.json']), ('source_sha256', {}),
+                               ('fixture_sha256', {}), ('executable', {})):
+                with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                    collector.validate_process({**record, key: value}, executable, source)
+            executable.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'executable'):
+                collector.validate_process(record, executable, source)
+
+    def test_candidate_collector_preserves_failed_receipt_and_old_directory(self):
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            root = Path(directory)
+            executable = root / 'dummy.exe'
+            executable.write_bytes(b'not executed: runner is mocked')
+            output = root / 'run'
+            def failed(args):
+                path = Path(args[args.index('--output') + 1])
+                path.write_text(json.dumps(dict(status='failed', exit_code=1, stderr='test failure')), encoding='utf-8')
+                return 1
+            with mock.patch.object(collector.runner, 'main', side_effect=failed):
+                args = ['--executable', str(executable), '--candidate', 'cpp-builder', '--output', str(output)]
+                self.assertEqual(collector.main(args), 1)
+            summary = json.loads((output / 'summary.json').read_text(encoding='utf-8'))
+            self.assertEqual(summary['status'], 'failed')
+            self.assertFalse(summary['candidate_execution_verified'])
+            self.assertTrue((output / 'process.json').is_file())
+            self.assertFalse((output / 'recording.json').exists())
+            original = (output / 'summary.json').read_bytes()
+            self.assertEqual(collector.main(args), 1)
+            self.assertEqual((output / 'summary.json').read_bytes(), original)
 
     def test_cli_preserves_old_files_and_writes_no_failed_validation(self):
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
