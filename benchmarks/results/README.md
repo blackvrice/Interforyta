@@ -1,3 +1,6 @@
+**2026-11-11 P2-03 독립 DSL 후보** — 별도 parser/type checker/AST interpreter로 17단계를 실행했다. 같은 소스의 Builder와 논리 노드 110개·paint 명령 203개가 일치했다. headless CTest 16개/Python 145개·DSL 시나리오 10개가 통과했다. AOT·생산성/성능 순위는 후속이다.
+[DSL 결과](authoring-prototypes/2026-11-11/declarative-dsl-02/summary.json) · [Builder 재실행](authoring-prototypes/2026-11-11/cpp-builder-dsl-baseline-02/summary.json) · [대조](authoring-prototypes/2026-11-11/dsl-comparison-02.json) · [보고서](../../docs/research/DECLARATIVE_DSL_REPORT.md)
+
 **2026-11-11 P2-02 C++ Builder 후보** — 자체 상태·수명·배치·stable ID 엔진으로 Settings/Dashboard 부분 과제 17단계를 실제 실행했다. headless CTest 14개/Python 144개·C++ 엔진 시나리오 9개가 통과했다. 한 후보의 결과이며 최종 아키텍처는 미선정이다.
 [실행 결과](authoring-prototypes/2026-11-11/cpp-builder-01/summary.json) · [실제 기록](authoring-prototypes/2026-11-11/cpp-builder-01/recording.json) · [검사](authoring-prototypes/2026-11-11/cpp-builder-contracts-01.json) · [보고서](../../docs/research/CPP_BUILDER_REPORT.md)
 

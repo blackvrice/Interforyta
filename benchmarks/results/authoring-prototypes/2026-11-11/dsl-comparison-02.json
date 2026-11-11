@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "independent-authoring-recording-comparison",
+  "status": "passed",
+  "source_commit": "57a06127c153b955ded6c4b16192602e168054b1",
+  "candidate_runs": {
+    "cpp-builder": {
+      "source_commit": "57a06127c153b955ded6c4b16192602e168054b1",
+      "executable_sha256": "97c495ebdb50bb10f57c07d28eb547f89e2e1c1f3602d23336e4e31bcc9371f6",
+      "process_receipt_sha256": "64fd5183d46cd9bde5b85c57285a5f0dd0d02eb575ebf75398947e49ced9eb45",
+      "recording_sha256": "45c17a080faab8e23386834f3e8a739c6b3e93ee7aef7bb211b9d574897a44a6",
+      "validation_sha256": "7fd77de7690c4b41f4f6ac23e9a5dddee79b79eb6cfa6c4649c15579b147dfbc"
+    },
+    "declarative-dsl": {
+      "source_commit": "57a06127c153b955ded6c4b16192602e168054b1",
+      "executable_sha256": "8dc1a65b33274622db4aef5250e2fbc8d69bd2f0679f934f8f915fd530bae27b",
+      "process_receipt_sha256": "2ae5205d267e21f730abd021485bb3ff844d615163c8ed59fc6dcd1261339bf0",
+      "recording_sha256": "bbe289059319ec6d0c26c9720ababe6254a1dab0e0c0a6568a16cb944ebd4e98",
+      "validation_sha256": "493dca593ab604e636b55653f2e213e1d89f3d374cece709d4ac0d6eefd12eb7"
+    }
+  },
+  "fixture_sha256": {
+    "fixtures/authoring-prototypes.json": "8dc0d2f1065c0ad1534f7fedebb4cbeb6f686e1b9b921e29bba232ca2c4de6f9",
+    "fixtures/dashboard.json": "9078b66d17eec6c8e5dbc5fc006899a4eb8c83b5a6d8a26f417b9a3d08fc37b2",
+    "fixtures/settings.json": "7bdb0aba21b78a153ff28776488a7cb535e5307b068a5512d979a8e938ead778",
+    "fixtures/tokens.json": "e78b0fef6e2d842c633cbd9d6a7900f4bb085b2853b49e97200851d8aff44b36"
+  },
+  "artifact_sha256": {
+    "cpp-builder-dsl-baseline-02/process.json": "64fd5183d46cd9bde5b85c57285a5f0dd0d02eb575ebf75398947e49ced9eb45",
+    "cpp-builder-dsl-baseline-02/recording.json": "45c17a080faab8e23386834f3e8a739c6b3e93ee7aef7bb211b9d574897a44a6",
+    "cpp-builder-dsl-baseline-02/summary.json": "7e64881df77e7a7956571a0123c9af73af9d098be2c7f7b87e43dd93cb57169b",
+    "cpp-builder-dsl-baseline-02/validation.json": "7fd77de7690c4b41f4f6ac23e9a5dddee79b79eb6cfa6c4649c15579b147dfbc",
+    "declarative-dsl-02/process.json": "2ae5205d267e21f730abd021485bb3ff844d615163c8ed59fc6dcd1261339bf0",
+    "declarative-dsl-02/recording.json": "bbe289059319ec6d0c26c9720ababe6254a1dab0e0c0a6568a16cb944ebd4e98",
+    "declarative-dsl-02/summary.json": "83f96cc34e7c2663fe656355999e5bb2d59efa619518033299f9abdd322ccfa5",
+    "declarative-dsl-02/validation.json": "493dca593ab604e636b55653f2e213e1d89f3d374cece709d4ac0d6eefd12eb7",
+    "dsl-build-02.json": "315a7ca002a468490a2d8daf08ff4343c0bed003a675b8fea574a46d93f0ee64",
+    "dsl-builder-controller-02.json": "d6610f6a650343478324516cafdca17d2957dc641dff389e5f2b033c21c6924c",
+    "dsl-configure-02.json": "fff17a5fc88724fd5fc33ab3e683aee7fca8be0b63be4042b16bf8c07c50115e",
+    "dsl-contracts-02.json": "36cb8b0a6e45ad169119f95a29c6f939bc0758d1935d2d106d4a2d2a780aaf4b",
+    "dsl-controller-02.json": "cdc2271b83e41ee0d2799ef14da308b12b5eaaeb1e51b8a0dfa106ab4a50baf5"
+  },
+  "dsl_source_sha256": {
+    "settings.gui": "5ab2ef91fd10465557d789774a26f886b7065623be3e458afd25ad4e58ef8402",
+    "dashboard.gui": "6d117d2eed61e05133a86887322d3be67d18e60ae4412a9c23e543c0bb95e327",
+    "language.hpp": "548f4f976277239f0697961b537675eb4376379d209f116924be080a84cc18aa"
+  },
+  "ctest_passed": 16,
+  "python_tests_passed": 145,
+  "cpp_builder_scenarios_passed": 9,
+  "dsl_scenarios_passed": 10,
+  "matched_frames": 17,
+  "matched_logical_nodes": 110,
+  "matched_paint_commands": 203,
+  "engine_dependency_review": "DSL source/target does not include or link the Builder engine; shared domain inputs and DTO/writer only",
+  "renderer": "recording-only",
+  "gpu_verified": false,
+  "architecture_selected": false,
+  "ranking_allowed": false,
+  "limitations": [
+    "Logical records only; no OS input, pixels or GPU measurement.",
+    "Different authoring and engine implementations do not isolate the effect of syntax.",
+    "Controlled productivity/runtime/build comparisons and AOT remain unmeasured."
+  ]
+}

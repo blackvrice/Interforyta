@@ -4,6 +4,8 @@
 **Settings/Dashboard 부분 과제의 headless Builder 후보 구현·검증 완료**.
 후보 한 개의 결과이며 G2·작성 문법·최종 내부 아키텍처는 아직 선정하지 않았다.
 [공통 계약](AUTHORING_PROTOTYPES_PROTOCOL.md) · [후보 소스와 사용법](../../prototypes/cpp-builder/README.md)
+후속 [DSL 후보와 같은 소스의 재실행 대조](DECLARATIVE_DSL_REPORT.md)에서 두 독립 후보의 출력을 확인했다.
+아래는 첫 Builder 구현 당시의 기록과 한계다.
 
 ## 구현한 후보
 

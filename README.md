@@ -12,6 +12,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [Phase 1 종합·G1 검토](docs/research/PHASE1_REPORT.md) — 확보한 실행 근거와 결측을 유지하고 독립 후보 실험에 착수.
 - [P2-01 독립 후보 공통 계약](docs/research/AUTHORING_PROTOTYPES_REPORT.md) — 17단계 관찰·C++ 기록기와 독립 후보 비교 경계.
 - [P2-02 C++ Builder 후보](docs/research/CPP_BUILDER_REPORT.md) — 자체 상태·수명·배치 엔진, 17단계 실제 실행 통과. headless CTest 14개/Python 144개 통과.
+- [P2-03 독립 DSL 후보](docs/research/DECLARATIVE_DSL_REPORT.md) — parser·타입 진단·AST interpreter, 두 후보의 17단계 출력 일치. headless CTest 16개/Python 145개 통과.
 - [초기 실행 결과와 한계](benchmarks/results/README.md)
 - [Settings 입력·포커스 검증 결과](docs/research/09-COMPETITOR-IMPLEMENTATIONS.md) — 네 대상 76개 검사, dark/light 8장, native skin 차이.
 - [Dashboard 검증 결과](docs/research/DASHBOARD_REPORT.md) — 네 대상 76개 검사, 100k bounded list, 두 크기·테마·오류 복구, 캡처 24장.
