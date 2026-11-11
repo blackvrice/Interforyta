@@ -1,3 +1,6 @@
+**2026-11-11 R4 미리보기 입력 검증** — 숨긴 창에서 입력 검사 36개가 통과했다. 별도 Windows 데스크톱에서 그리기와 단계 전환 16개를 확인했다.
+[숨긴 창 검증](runtime-components/2026-11-11/native-preview-input-01/summary.json) · [별도 데스크톱 실행](runtime-components/2026-11-11/isolated-preview-input-01.json) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-미리보기-입력-검증과-실행-기록)
+
 **2026-11-10 R4 Slint 화면 밖 캡션 최적화** — 기존 5초 한도에서 12개 조합이 모두 통과했다. Slint 10,000개의 준비 단계 첫 생성에서 RGB 구간은 15.563초에서 0.433초로 줄었다. 세 크기의 변경 전후 캡처 12개가 일치했다.
 [채택한 구현](runtime-components/2026-11-10/offscreen-pilot-slint-viewport-captions-01/summary.json) · [첫 시도](runtime-components/2026-11-10/offscreen-pilot-slint-visibility-01/summary.json) · [픽셀 대조](runtime-components/2026-11-10/slint-viewport-captions-pixel-parity-01.json) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-10-slint-화면-밖-캡션-최적화)
 

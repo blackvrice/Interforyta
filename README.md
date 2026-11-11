@@ -121,4 +121,6 @@ M1 경과 시간은 한 AI 에이전트의 고정 순서 탐색 기록이며 생
 창 없는 구성 요소 검증을 실행합니다. `ctest -R runtime_components_frame_contracts`는 화면 밖 픽셀
 검증을 실행합니다. `ctest -R runtime_components_preview_contracts`는 숨긴 Windows 창의 그리기를
 검증합니다. 실제 미리보기를 여는 명령은 [R4 보고서](docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-10-windows-단계별-미리보기)에 있습니다.
+미리보기 명령에 `--output <새 JSON>`을 주면 단계별 그리기 완료와 입력을 저장합니다.
+[미리보기 입력 검증과 실행 기록](docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-미리보기-입력-검증과-실행-기록)
 창을 띄우지 않는 `--offscreen-pilot` 실행 방법과 원시 자료는 [R4 예비 측정](docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-10-화면-밖-rgb-성능-예비-측정)에서 확인할 수 있습니다.

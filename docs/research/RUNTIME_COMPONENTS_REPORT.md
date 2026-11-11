@@ -247,3 +247,28 @@ Slint 10,000개 생성의 지연을 크기 변경, 버퍼 할당, `SoftwareRende
 
 수치는 이 머신에서 화면 밖 RGB 버퍼까지 측정한 예비 결과다. 실제 창의 입력과 표시 경로는
 별도 pilot에서 확인한다.
+
+## 2026-11-11 미리보기 입력 검증과 실행 기록
+
+`c86cfd4`에서 숨긴 Windows 창의 메시지 큐에 입력을 보내 Space·Enter·오른쪽 화살표로
+진행하는지, 자동 반복과 무관한 키를 무시하는지, Esc와 창 닫기로 종료되는지 검사했다.
+네 프레임워크에서 **입력 검사 36개, 네이티브 관찰 48개, 픽셀 검증 16개**가 통과했다.
+16개 캡처의 SHA-256이 이전 화면 밖 예비 측정에서 카드 100개를 그린 캡처와 일치했다.
+[Windows 메시지 큐 API](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-postmessagew) ·
+[숨긴 창 검증](../../benchmarks/results/runtime-components/2026-11-11/native-preview-input-01/summary.json)
+
+별도로 만든 Windows 데스크톱에서도 네 실행 파일에 진행 키를 보냈다. 생성부터 제거까지
+**16개 단계**에서 `WM_PAINT`, `GdiFlush`와 단계 전환을 확인했다. 전경이 필요 없는 CTest
+**13개**가 통과했다. 실제 사용자 키 입력과 모니터 출력은 후속 검증 범위다.
+[Windows 데스크톱 연결](https://learn.microsoft.com/en-us/windows/win32/winstation/thread-connection-to-a-desktop) ·
+[별도 데스크톱 실행 기록](../../benchmarks/results/runtime-components/2026-11-11/isolated-preview-input-01.json) ·
+[CTest 기록](../../benchmarks/results/runtime-components/2026-11-11/preview-input-contracts-01.json)
+
+실제 창에서 확인할 때 `--output`을 주면 단계별 그리기 완료와 종료 입력을 새 JSON 파일에
+저장한다. 창을 선택하고 Space·Enter·오른쪽 화살표로 진행한다. 마지막 제거 단계에서 진행 키,
+Esc 또는 창 닫기로 완료할 수 있다. 중간에 닫으면 실패 기록을 남긴다. 기록 실행의 제한은 300초이며,
+단계별 증거는 기록의 `stdout`에 포함된 `preview_stages`에서 확인할 수 있다.
+
+```powershell
+python tools/verify_runtime_components.py --build out/settings-contract --qt-prefix .deps/Qt/6.8.3/msvc2022_64 --preview qt-quick --count 100 --output out/my-r4-preview.json
+```

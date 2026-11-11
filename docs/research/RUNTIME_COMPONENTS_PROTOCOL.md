@@ -75,6 +75,13 @@ viewport는 기존 폭과 900px 높이를 사용한다. 각 캡처는 관찰 시
 그리기 코드를 실행하고 원본 RGB와 메모리 비트맵을 비교한다. 두 모드는 정확성 범위로 기록한다.
 [미리보기 구현과 검증](RUNTIME_COMPONENTS_REPORT.md#2026-11-10-windows-단계별-미리보기)
 
+숨긴 미리보기 입력 검증은 `PostMessageW`로 테스트 창의 메시지 큐에 `WM_KEYDOWN`과
+`WM_CLOSE`를 보낸다. 최초 진행 키 세 가지, 반복 입력 세 가지, 무관한 키, Esc 및 창 닫기를
+검사한다. 미리보기 실행 기록은 `WM_PAINT`와 `GdiFlush`가 완료된 단계의 종료 입력을 남긴다.
+실제 화면의 입력 확인과 표시 지연 계측에는 별도 관찰이 필요하다.
+[Windows 키 메시지](https://learn.microsoft.com/en-us/windows/win32/inputdev/wm-keydown) ·
+[미리보기 입력 검증 결과](RUNTIME_COMPONENTS_REPORT.md#2026-11-11-미리보기-입력-검증과-실행-기록)
+
 ## 화면 밖 RGB 성능 예비 측정
 
 추가 규약 `r4-offscreen-rgb-pilot-v1`은 기존 R4의 네 프레임워크, 세 크기, 요청 순서와
