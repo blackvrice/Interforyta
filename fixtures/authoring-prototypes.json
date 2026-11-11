@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-authoring-recording-v1",
+  "candidates": ["cpp-builder", "declarative-dsl", "hybrid-cpp-style"],
+  "minimum_independent_candidates": 2,
+  "settings": {"margin": 24, "first_control_y": 80, "control_pitch": 56},
+  "dashboard": {
+    "card_ids": ["projects", "active-jobs", "completed"],
+    "margin": 24,
+    "card_top": 100,
+    "card_height": 80,
+    "gap": 16,
+    "narrow_width": 800,
+    "events": ["loading_to_ready", "update_projects", "reverse_cards", "resize_800", "switch_light", "connection_error", "retry"]
+  },
+  "geometry_unit": "integer-logical-pixel",
+  "renderer": "recording-only",
+  "ranking_allowed": false
+}
