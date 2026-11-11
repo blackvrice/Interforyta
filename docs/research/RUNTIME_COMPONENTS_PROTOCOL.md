@@ -204,3 +204,31 @@ Qt Quick·Slint는 `software-renderer` 상태와 null 카운터를 기록한다.
 geometry를 해제할 때 보관한 경계와 원본 backend handle을 함께 해제한다. 계측에는 경계 계산과
 보관 비용도 포함된다. 원본 렌더러와 픽셀을 대조하고, 기존 개수·배치·상태 관찰 및 세 회차 반복
 규약으로 같은 장면을 검증한다.
+
+## 보관 반복 실행의 오프라인 대조
+
+`tools/compare_runtime_components.py`는 `r4-offscreen-replicates-v1`으로 수집한 보관 실행 두 개를
+검증하고 지원 지표 전체의 전후 차이를 JSON으로 저장한다. 네이티브 호스트를 실행하지 않으며,
+기록에 남은 실행 파일·명령·절대 경로를 열거나 실행하지 않는다. 이전 RmlUi 변형도 해당 실행에
+기록된 식별자로 검증하므로 현재 수집기의 변형 이름과 같을 필요는 없다.
+
+```powershell
+python tools/compare_runtime_components.py --before benchmarks/results/runtime-components/2026-11-11/offscreen-replicates-01 --after benchmarks/results/runtime-components/2026-11-11/offscreen-rml-viewport-01 --output out/my-r4-comparison.json
+```
+
+검증 대상은 등록된 fixture 해시, 36개 프로세스의 순서·성공·기록 해시·일관된 source manifest와
+실행 파일 해시, 네이티브 관찰·RGB 계측·자원·GPU·renderer work 표본, 원시 CSV 전체,
+프로세스별 통계와 세 회차의 중앙값 집계다. 준비 요청은 통계에서 제외한다. PNG는 실제 파일의
+SHA-256과 헤더 크기를 검증하며, 원래 수집 단계의 텍스트·픽셀 내용 검사는 다시 실행하지 않는다.
+각 경로는 보관 디렉터리 안의 파일이어야 하며 디렉터리 밖으로 향하는 링크도 거부한다.
+
+두 실행의 workload·backend·GPU 장치/지원 상태·기록된 의존성·환경 조건이 같고 네이티브 관찰과
+PNG 바이트가 일치해야 비교를 통과한다. 코드와 실행 파일 해시·변형은 달라도 되며 변경 내역을
+출력한다. 지원 지표 집합이 달라지면 실패한다. 소프트웨어 경로의 미지원 지표를 0으로 채우지
+않으며 기준 중앙값이 0이면 비율을 `null`로 기록한다. 차이는 `after - before`, 비율은
+`after / before`다. 각 지표에 원래 세 프로세스의 중앙값과 min/median/max도 보존한다.
+
+이 검증은 보관 자료의 내부 일관성 검사다. 과거 실행 파일이나 소스 파일의 현재 존재·해시를
+확인하지 않고 새 네이티브 측정으로 간주하지 않는다. 수집 시점 차이와 기록되지 않은 환경
+변수는 통제하지 못하므로 코드 변경만의 효과나 프레임워크 순위를 판정하지 않는다.
+실패 시 새 결과를 만들지 않으며 기존 결과 파일을 덮어쓰지 않는다.

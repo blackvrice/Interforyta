@@ -1,6 +1,9 @@
 import copy
+import contextlib
+import io
 import json
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
@@ -9,6 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import runtime_components as r4
 import verify_runtime_components as frames
+import compare_runtime_components as archives
 
 
 def trace(framework='qt-quick',count=100):
@@ -290,6 +294,154 @@ class ComponentRuntimeTests(unittest.TestCase):
         for changed in invalid:
             with self.assertRaises(ValueError):
                 frames.replicate_statistics(changed, protocol, spec)
+
+
+class ArchiveComparisonTests(unittest.TestCase):
+    BASE = ROOT / 'benchmarks/results/runtime-components/2026-11-11'
+
+    @classmethod
+    def setUpClass(cls):
+        cls.before = archives.load_archive(cls.BASE / 'offscreen-replicates-01')
+        cls.after = archives.load_archive(cls.BASE / 'offscreen-rml-viewport-01')
+
+    def damaged_archive(self, mutate, message):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'archive'
+            shutil.copytree(self.BASE / 'offscreen-rml-viewport-01', root)
+            summary = archives.read_json(root / 'summary.json')
+            mutate(root, summary)
+            (root / 'summary.json').write_text(json.dumps(summary), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, message):
+                archives.load_archive(root)
+
+    @staticmethod
+    def rewrite_evidence(root, summary):
+        job = summary['jobs'][0]
+        (root / job['receipt']).with_name('evidence.json').write_text(json.dumps(job), encoding='utf-8')
+
+    def test_published_archives_recompute_statistics_and_preserve_old_variant(self):
+        result = archives.compare(self.before, self.after)
+        self.assertEqual((result['processes_per_archive'], result['matched_native_observations'],
+                          result['matched_png_files'], result['metric_count']), (36, 432, 144, 552))
+        self.assertFalse(result['native_execution_repeated'])
+        self.assertFalse(result['ranking_allowed'])
+        job = next(job for job in self.before['summary']['jobs'] if job['framework'] == 'rmlui')
+        self.assertEqual(job['variant'], 'rcss-flex-wrap-layout-only')
+        software = self.after['summary']['jobs'][0]
+        self.assertIsNone(software['gpu_statistics'])
+        self.assertIsNone(software['renderer_work_statistics'])
+        draw = next(row for row in result['metrics'] if all(row['before'][k] == v for k, v in
+                    dict(framework='rmlui', count=10000, operation='create', metric='draw_calls').items()))
+        self.assertEqual((draw['before']['median'], draw['after']['median']), (10044.0, 88.0))
+
+    def test_receipt_bytes_must_match_recorded_hash(self):
+        def corrupt(root, summary):
+            path = root / summary['jobs'][0]['receipt']
+            path.write_bytes(path.read_bytes() + b'\n')
+        self.damaged_archive(corrupt, 'SHA-256 mismatch')
+
+    def test_missing_duplicate_and_reordered_processes_fail(self):
+        for mutate in (lambda jobs: jobs.pop(), lambda jobs: jobs.__setitem__(1, copy.deepcopy(jobs[0])),
+                       lambda jobs: jobs.reverse()):
+            with self.subTest(mutate=mutate):
+                self.damaged_archive(lambda root, summary: mutate(summary['jobs']), 'registered process order')
+
+    def test_job_statistics_are_recomputed_from_raw_requests(self):
+        def corrupt(root, summary):
+            summary['jobs'][0]['statistics']['create']['dispatch_ms']['median'] += 1
+            self.rewrite_evidence(root, summary)
+        self.damaged_archive(corrupt, 'job statistics')
+
+    def test_aggregate_statistics_and_totals_are_recomputed(self):
+        for key in ('replicate_statistics', 'verified_frames'):
+            def corrupt(root, summary):
+                if key == 'replicate_statistics':
+                    summary[key][0]['median'] += 1
+                else:
+                    summary[key] += 1
+            with self.subTest(key=key):
+                self.damaged_archive(corrupt, 'process-median statistics|verified_frames')
+
+    def test_csv_content_is_checked_even_when_its_hash_is_updated(self):
+        def corrupt(root, summary):
+            path = root / 'requests.csv'
+            path.write_text(path.read_text(encoding='utf-8').replace('True', 'False', 1), encoding='utf-8')
+            summary['requests_sha256'] = archives.runner.sha256(path)
+        self.damaged_archive(corrupt, 'CSV row 1')
+
+    def test_capture_bytes_must_match_recorded_hash(self):
+        def corrupt(root, summary):
+            job = summary['jobs'][0]
+            path = (root / job['receipt']).parent / job['images']['create']['path']
+            path.write_bytes(path.read_bytes() + b'changed')
+        self.damaged_archive(corrupt, 'SHA-256 mismatch')
+
+    def test_software_metrics_cannot_be_filled_with_zero(self):
+        def corrupt(root, summary):
+            summary['jobs'][0]['gpu_statistics'] = 0
+            self.rewrite_evidence(root, summary)
+        self.damaged_archive(corrupt, 'job gpu_statistics')
+
+    def test_receipt_source_and_executable_identity_are_checked(self):
+        for key in ('source_commit', 'executable'):
+            def corrupt(root, summary):
+                job = summary['jobs'][0]
+                path = root / job['receipt']
+                record = archives.read_json(path)
+                if key == 'source_commit':
+                    record[key] = '0' * 40
+                else:
+                    record[key]['sha256'] = '0' * 64
+                path.write_text(json.dumps(record), encoding='utf-8')
+                job['receipt_sha256'] = archives.runner.sha256(path)
+                self.rewrite_evidence(root, summary)
+            with self.subTest(key=key):
+                self.damaged_archive(corrupt, 'uniform source_commit|recorded executable hash')
+
+    def test_paths_cannot_escape_archive_or_use_recorded_absolute_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'archive'
+            root.mkdir()
+            outside = root.parent / 'outside.json'
+            outside.write_text('{}', encoding='utf-8')
+            for relative in ('../outside.json', str(outside), 'D:/old-build/host.exe', r'\outside.json', ''):
+                with self.subTest(relative=relative), self.assertRaises(ValueError):
+                    archives.artifact_file(root, relative)
+
+    def test_comparison_rejects_context_observation_and_capture_mismatch(self):
+        for kind in ('context', 'observation', 'capture', 'gpu'):
+            changed = copy.deepcopy(self.after)
+            if kind == 'context':
+                changed['identities'][0]['os'] = 'other'
+            elif kind == 'observation':
+                changed['samples'][0][0]['observation'] = {}
+            elif kind == 'capture':
+                changed['summary']['jobs'][0]['images']['create']['sha256'] = '0' * 64
+            else:
+                changed['summary']['jobs'][0]['gpu_capability'] = {}
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                archives.compare(self.before, changed)
+
+    def test_zero_baseline_has_null_ratio_and_missing_metrics_fail(self):
+        zero = dict(framework='rmlui', count=100, operation='destroy', metric='draw_calls', median=0)
+        result = archives.metric_changes([zero], [{**zero, 'median': 2}])[0]
+        self.assertEqual(result['median_delta'], 2)
+        self.assertIsNone(result['median_ratio'])
+        for before, after in (([zero], []), ([zero, zero], [zero]), ([zero], [{**zero, 'median': None}])):
+            with self.subTest(before=before, after=after), self.assertRaises(ValueError):
+                archives.metric_changes(before, after)
+
+    def test_cli_failure_creates_no_result_and_success_cannot_overwrite(self):
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stderr(io.StringIO()):
+            output = Path(directory) / 'result.json'
+            args = ['--before', str(Path(directory) / 'missing'), '--after', str(self.BASE / 'offscreen-rml-viewport-01'),
+                    '--output', str(output)]
+            self.assertEqual(archives.main(args), 1)
+            self.assertFalse(output.exists())
+            output.write_text('keep', encoding='utf-8')
+            args[1] = str(self.BASE / 'offscreen-replicates-01')
+            self.assertEqual(archives.main(args), 1)
+            self.assertEqual(output.read_text(encoding='utf-8'), 'keep')
 
 
 if __name__=='__main__':unittest.main()
