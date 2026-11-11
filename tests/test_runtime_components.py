@@ -22,6 +22,25 @@ def trace(framework='qt-quick',count=100):
         layout_cpu_ms=None,gpu_ms=None,input_to_display_ms=None)
 
 
+def replicate_jobs():
+    protocol, spec = r4.load_protocol(), frames.load_replicate_protocol()
+    jobs = []
+    for planned in frames.replicate_plan(protocol, spec):
+        framework = planned["framework"]
+        value = {1: 2, 2: 10, 3: 100}[planned["round"]]
+        def stats(fields):
+            return {operation: {field: dict(n=2, median=value) for field in fields} for operation in r4.OPERATIONS}
+        software = framework in ("qt-quick", "slint")
+        jobs.append(dict(framework=framework, count=planned["count"], round=planned["round"], status="passed",
+                         variant=frames.HOSTS[framework][1], render_backend=frames.BACKENDS[framework],
+                         executable_sha256=framework, gpu_capability=dict(status="software-renderer" if software else "measured"),
+                         renderer_work_status="software-renderer" if software else "measured",
+                         statistics=stats(frames.TIMING_FIELDS), resource_statistics=stats(frames.RESOURCE_FIELDS),
+                         gpu_statistics=None if software else stats(("gpu_render_ms",)),
+                         renderer_work_statistics=None if software else stats(frames.WORK_FIELDS)))
+    return jobs
+
+
 class ComponentRuntimeTests(unittest.TestCase):
     def test_plan_rotates_unique_jobs_without_measurements(self):
         p=r4.plan(r4.load_protocol());self.assertEqual(p['status'],'not_run')
@@ -245,6 +264,32 @@ class ComponentRuntimeTests(unittest.TestCase):
                 frames.validate_renderer_work([dict(operation="create", renderer_work=invalid)], "rmlui")
         with self.assertRaisesRegex(ValueError, "null"):
             frames.validate_renderer_work([dict(operation="create", renderer_work={**software, "draw_calls": 0})], "slint")
+
+    def test_replicates_rotate_order_and_aggregate_process_medians(self):
+        protocol, spec = r4.load_protocol(), frames.load_replicate_protocol()
+        plan = frames.replicate_plan(protocol, spec)
+        self.assertEqual(len(plan), 36)
+        self.assertEqual((plan[12]["framework"], plan[12]["count"], plan[12]["round"]), ("slint", 10000, 2))
+        self.assertEqual((plan[24]["framework"], plan[24]["count"], plan[24]["round"]), ("dear-imgui", 100, 3))
+        stats = frames.replicate_statistics(replicate_jobs(), protocol, spec)
+        self.assertEqual(len(stats), 552)
+        for row in stats:
+            self.assertEqual((row["n"], row["process_medians"], row["min"], row["median"], row["max"]),
+                             (3, [2, 10, 100], 2, 10, 100))
+        self.assertFalse(any(row["framework"] == "slint" and row["metric"] == "gpu_render_ms" for row in stats))
+
+    def test_replicates_reject_missing_failed_or_changed_processes(self):
+        protocol, spec = r4.load_protocol(), frames.load_replicate_protocol()
+        jobs = replicate_jobs()
+        invalid = [jobs[:-1], [jobs[0], *jobs[:-1]]]
+        for key, value in (("status", "failed"), ("round", True), ("variant", "changed"),
+                           ("gpu_capability", {"status": "changed"}), ("gpu_statistics", {})):
+            changed = copy.deepcopy(jobs)
+            changed[0][key] = value
+            invalid.append(changed)
+        for changed in invalid:
+            with self.assertRaises(ValueError):
+                frames.replicate_statistics(changed, protocol, spec)
 
 
 if __name__=='__main__':unittest.main()

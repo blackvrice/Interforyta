@@ -38,6 +38,7 @@ RGB_PROTOCOL = ROOT / "fixtures/runtime-components-offscreen-pilot.json"
 RESOURCE_PROTOCOL = ROOT / "fixtures/runtime-components-process-resources.json"
 GPU_PROTOCOL = ROOT / "fixtures/runtime-components-gpu-timing.json"
 WORK_PROTOCOL = ROOT / "fixtures/runtime-components-renderer-work.json"
+REPLICATE_PROTOCOL = ROOT / "fixtures/runtime-components-offscreen-replicates.json"
 TIMING_FIELDS = ("dispatch_ms", "observed_ms", "render_readback_ms", "request_to_rgb_ms")
 RESOURCE_FIELDS = ("process_cpu_ms", "private_before_bytes", "private_after_bytes",
                    "working_set_before_bytes", "working_set_after_bytes")
@@ -229,6 +230,56 @@ def pilot_statistics(samples, fields=TIMING_FIELDS):
     return stats
 
 
+def load_replicate_protocol():
+    spec = json.loads(REPLICATE_PROTOCOL.read_text(encoding="utf-8"))
+    expected = dict(schema_version=1, case_id="r4-offscreen-replicates-v1", base_case_id="r4-offscreen-rgb-pilot-v1",
+                    baseline_commit="2d538dbdd28d4c9f4271cbc6e1c87b7f82e0b8bb", process_rounds=3,
+                    per_process_warmup_cycles=1, per_process_sample_cycles=2,
+                    order="rotate-frameworks-and-reverse-counts-by-round", process_statistic="median",
+                    replicate_statistics=["min", "median", "max"], ranking_allowed=False)
+    if not contract.same_typed(spec, expected):
+        raise ValueError("R4 offscreen replicate protocol differs")
+    return spec
+
+
+def replicate_plan(protocol, spec):
+    task = {**protocol["pilot"], "process_rounds": spec["process_rounds"]}
+    return contract.plan({**protocol, "pilot": task}, pilot=True)["jobs"]
+
+
+def replicate_statistics(jobs, protocol, spec):
+    identities = [(job["framework"], job["count"], job["round"]) for job in jobs]
+    expected = [(job["framework"], job["count"], job["round"]) for job in replicate_plan(protocol, spec)]
+    if (len(identities) != len(expected) or set(identities) != set(expected)
+            or any(job["status"] != "passed" or not contract.integer(job["round"], 1) for job in jobs)):
+        raise ValueError("R4 missing, duplicate, or failed replicate process")
+    result = []
+    for framework in HOSTS:
+        for count in protocol["counts"]:
+            selected = sorted((job for job in jobs if job["framework"] == framework and job["count"] == count),
+                              key=lambda job: job["round"])
+            for key in ("variant", "render_backend", "executable_sha256", "gpu_capability", "renderer_work_status"):
+                if any(job[key] != selected[0][key] for job in selected):
+                    raise ValueError(f"R4 replicate identity changed: {key}")
+            for group, fields in (("statistics", TIMING_FIELDS), ("resource_statistics", RESOURCE_FIELDS),
+                                  ("gpu_statistics", ("gpu_render_ms",)), ("renderer_work_statistics", WORK_FIELDS)):
+                if any((job[group] is None) != (selected[0][group] is None) for job in selected):
+                    raise ValueError("R4 replicate metric availability changed")
+                if selected[0][group] is None:
+                    continue
+                for operation in contract.OPERATIONS:
+                    for field in fields:
+                        stats = [job[group][operation][field] for job in selected]
+                        if any(stat["n"] != spec["per_process_sample_cycles"]
+                               or not contract.finite(stat["median"]) or stat["median"] < 0 for stat in stats):
+                            raise ValueError("R4 invalid per-process replicate statistic")
+                        values = [stat["median"] for stat in stats]
+                        result.append(dict(framework=framework, count=count, operation=operation, metric=field,
+                                           n=len(values), process_medians=values, min=min(values),
+                                           median=statistics.median(values), max=max(values)))
+    return result
+
+
 def inspect_frame(pixels, width, spec, columns):
     """Check the grid's visible edges and that every fully visible card paints text."""
     stride = width * 3
@@ -338,10 +389,12 @@ def validate_window_preview(data, framework, count, protocol):
             raise ValueError(f"R4 visible preview evidence differs at {operation}")
 
 
-def check_job(build, configuration, output, framework, count, protocol, source, mode, pilot=None):
+def check_job(build, configuration, output, framework, count, protocol, source, mode, pilot=None, round_index=None):
     name, variant = HOSTS[framework]
     binary = host_binary(build, configuration, framework)
     directory = output / name / str(count)
+    if round_index is not None:
+        directory = output / f"round-{round_index}" / name / str(count)
     receipt_path = directory / "process.json"
     frames = mode != "headless-correctness"
     preview_check = mode == "win32-preview-correctness"
@@ -350,7 +403,8 @@ def check_job(build, configuration, output, framework, count, protocol, source, 
         flag = "--preview-check" if preview_check else "--offscreen-pilot" if pilot else "--capture"
         arguments.extend([flag, str(directory / "frames")])
     status = runner.main([
-        "--id", f"r4-{mode}-{name}-{count}", "--framework", framework,
+        "--id", f"r4-{mode}-{name}-{count}" + (f"-round-{round_index}" if round_index is not None else ""),
+        "--framework", framework,
         "--workload", f"r4-{mode}", "--configuration", configuration,
         "--timeout", str(pilot["process_timeout_s"] if pilot else 45),
         "--output", str(receipt_path), "--", *arguments,
@@ -360,6 +414,8 @@ def check_job(build, configuration, output, framework, count, protocol, source, 
                   verified_observations=0, receipt=str(receipt_path.relative_to(output).as_posix()),
                   receipt_sha256=runner.sha256(receipt_path),
                   executable_sha256=receipt["executable"]["sha256"])
+    if round_index is not None:
+        result["round"] = round_index
     try:
         if status or receipt["status"] != "passed":
             raise ValueError(receipt["failure"] or receipt["stderr"].strip() or "native host failed")
@@ -432,6 +488,7 @@ def main(argv=None):
     checks.add_argument("--preview-check", action="store_true", help="validate the Windows preview paint path in memory")
     checks.add_argument("--preview", choices=HOSTS, help="open the selected Windows preview and wait for the user")
     checks.add_argument("--offscreen-pilot", action="store_true", help="run the registered RGB timing pilot without presenting a window")
+    checks.add_argument("--offscreen-replicates", action="store_true", help="repeat the RGB pilot over three fresh-process rounds")
     args = parser.parse_args(argv)
     protocol = contract.load_protocol()
     if args.preview:
@@ -442,10 +499,11 @@ def main(argv=None):
             parser.error("--count must be 100, 1000, or 10000")
     elif args.output is None or args.count is not None:
         parser.error("verification needs --output and accepts --count only with --preview")
-    pilot = load_rgb_protocol() if args.offscreen_pilot else None
+    pilot = load_rgb_protocol() if args.offscreen_pilot or args.offscreen_replicates else None
     resources = load_resource_protocol() if pilot else None
     gpu = load_gpu_protocol() if pilot else None
     work = load_work_protocol() if pilot else None
+    replicates = load_replicate_protocol() if args.offscreen_replicates else None
     if pilot:
         dirty = runner.git(ROOT, "status", "--porcelain", "--", *runner.SOURCE_DIRS, *runner.SOURCE_FILES)
         if dirty is None or dirty:
@@ -488,11 +546,14 @@ def main(argv=None):
     mode = (RGB_PILOT if pilot else "win32-preview-correctness" if args.preview_check else
             "offscreen-correctness" if args.frames else "headless-correctness")
     planned_jobs = contract.plan(protocol, pilot=True)["jobs"]
+    if replicates:
+        planned_jobs = replicate_plan(protocol, replicates)
     if args.frames or args.preview_check:
         planned_jobs = [job for job in planned_jobs if job["count"] == FRAME_COUNT]
     for job in planned_jobs:
         jobs.append(check_job(args.build.resolve(), args.configuration, output,
-                              job["framework"], job["count"], protocol, source, mode, pilot))
+                              job["framework"], job["count"], protocol, source, mode, pilot,
+                              job["round"] if replicates else None))
         if runner.source_manifest(ROOT) != source:
             break
 
@@ -504,6 +565,14 @@ def main(argv=None):
     )
     passed = (not source_changed and uniform_binaries and len(jobs) == len(planned_jobs)
               and all(job["status"] == "passed" for job in jobs))
+    across_processes = None
+    replicate_failure = None
+    if replicates and passed:
+        try:
+            across_processes = replicate_statistics(jobs, protocol, replicates)
+        except (ValueError, KeyError, TypeError) as error:
+            passed = False
+            replicate_failure = str(error)
     summary = dict(schema_version=1, artifact_kind=f"native-{mode}",
                    status="passed" if passed else "failed", source_changed_during_run=source_changed,
                    uniform_executables=uniform_binaries,
@@ -511,6 +580,10 @@ def main(argv=None):
                    native_observations_verified=passed, foreground_matrix_verified=False,
                    ranking_allowed=False, processes=len(jobs),
                    verified_observations=sum(job["verified_observations"] for job in jobs), jobs=jobs)
+    if replicates:
+        summary.update(artifact_kind="native-offscreen-replicates", replicate_protocol_id=replicates["case_id"],
+                       replicate_protocol_sha256=runner.sha256(REPLICATE_PROTOCOL), process_rounds=replicates["process_rounds"],
+                       replicate_statistics=across_processes, replicate_failure=replicate_failure)
     if args.frames or args.preview_check or pilot:
         summary["verified_frames"] = sum(len(job.get("images", {})) for job in jobs)
     if args.preview_check:
@@ -530,7 +603,8 @@ def main(argv=None):
         summary.update(renderer_work_protocol_id=work["case_id"], renderer_work_protocol_sha256=runner.sha256(WORK_PROTOCOL),
                        verified_work_samples=sum(job.get("verified_work_samples", 0) for job in jobs),
                        measured_work_samples=sum(job.get("measured_work_samples", 0) for job in jobs))
-        rows = ("framework", "count", "cycle", "operation", "warmup", *TIMING_FIELDS, *RESOURCE_FIELDS,
+        identity_fields = ("framework", "count", "round") if replicates else ("framework", "count")
+        rows = (*identity_fields, "cycle", "operation", "warmup", *TIMING_FIELDS, *RESOURCE_FIELDS,
                 "gpu_status", "gpu_render_ms", "renderer_work_status", *WORK_FIELDS)
         with (output / "requests.csv").open("x", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=rows)
@@ -540,7 +614,7 @@ def main(argv=None):
                     continue
                 receipt = json.loads((output / job["receipt"]).read_text(encoding="utf-8"))
                 for row in json.loads(receipt["stdout"])["samples"]:
-                    writer.writerow({**{key: job[key] for key in ("framework", "count")},
+                    writer.writerow({**{key: job[key] for key in identity_fields},
                                      **{key: row[key] for key in ("cycle", "operation", "warmup", *TIMING_FIELDS)},
                                      **resource_values(row), "gpu_status": row["gpu_timing"]["status"],
                                      "gpu_render_ms": row["gpu_timing"]["elapsed_ms"],
