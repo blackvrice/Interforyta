@@ -124,3 +124,5 @@ M1 경과 시간은 한 AI 에이전트의 고정 순서 탐색 기록이며 생
 미리보기 명령에 `--output <새 JSON>`을 주면 단계별 그리기 완료와 입력을 저장합니다.
 [미리보기 입력 검증과 실행 기록](docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-미리보기-입력-검증과-실행-기록)
 창을 띄우지 않는 `--offscreen-pilot` 실행 방법과 원시 자료는 [R4 예비 측정](docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-10-화면-밖-rgb-성능-예비-측정)에서 확인할 수 있습니다.
+보관한 세 회차 반복 실행은 `python tools/compare_runtime_components.py --help`로 안내하는
+오프라인 도구에서 다시 검증하고 비교할 수 있습니다. [재현 명령과 결과](docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-보관-반복-실행-오프라인-대조)

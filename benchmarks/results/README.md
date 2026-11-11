@@ -1,3 +1,6 @@
+**2026-11-11 R4 보관 반복 실행 오프라인 대조** — 보관 실행 두 개를 검증해 관찰 432개·PNG 144개의 일치와 지표 552개의 전후 차이를 재생성했다. Python 39개/CTest 1개가 통과했다. 새 네이티브 측정은 실행하지 않았다.
+[비교 결과](runtime-components/2026-11-11/archive-comparison-01.json) · [실행 기록](runtime-components/2026-11-11/archive-comparison-controller-01.json) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-보관-반복-실행-오프라인-대조)
+
 **2026-11-11 R4 RmlUi 뷰포트 geometry 검사** — 10,000개 생성의 draw 호출이 10,044회에서 88회로 줄었다. 반복 프로세스 36개와 CTest 14개가 통과했고, 기존 관찰 432개와 캡처 144개가 일치했다.
 [반복 실행](runtime-components/2026-11-11/offscreen-rml-viewport-01/summary.json) · [변경 전후 대조](runtime-components/2026-11-11/rml-viewport-comparison-01.json) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-rmlui-뷰포트-geometry-검사)
 
