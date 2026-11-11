@@ -3,6 +3,7 @@
 
 #include <RmlUi/Core.h>
 #include <RmlUi_Renderer_GL2.h>
+#include "components_viewport_renderer.hpp"
 
 namespace {
 class LayoutRenderer final : public Rml::RenderInterface {
@@ -28,7 +29,7 @@ public:
 
 class RmlGrid {
     std::unique_ptr<r4::GlCapture> capture_;
-    RenderInterface_GL2 render_;
+    ViewportRenderer render_;
     LayoutRenderer layout_;
     Runtime runtime_;
     Rml::Context* context_ = nullptr;
@@ -54,7 +55,7 @@ class RmlGrid {
 
 public:
     static constexpr std::string_view framework = "rmlui", scope = "live-elements",
-                                      variant = "rcss-flex-wrap-layout-only",
+                                      variant = "rcss-flex-wrap-viewport-culling",
                                       capture_backend = "rmlui-opengl2-framebuffer";
 
     explicit RmlGrid(bool capture)

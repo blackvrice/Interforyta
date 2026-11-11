@@ -28,3 +28,12 @@ target_include_directories(gui_components_rmlui PRIVATE "${RMLUI_SOURCE}/Backend
 target_link_libraries(gui_components_rmlui PRIVATE RmlUi::RmlUi opengl32 user32 gdi32)
 gui_component_fixture(gui_components_rmlui)
 target_compile_definitions(gui_components_rmlui PRIVATE GUI_R4_RML_FONT="${RMLUI_SOURCE}/Samples/assets/LatoLatin-Regular.ttf")
+
+if(BUILD_TESTING)
+  add_executable(gui_rml_viewport_renderer_tests
+    "${PROJECT_SOURCE_DIR}/tests/rml_viewport_renderer_tests.cpp" components_renderer.cpp)
+  target_include_directories(gui_rml_viewport_renderer_tests PRIVATE "${RMLUI_SOURCE}/Backends")
+  target_link_libraries(gui_rml_viewport_renderer_tests PRIVATE RmlUi::RmlUi GraphicsUI::Research opengl32 user32 gdi32)
+  add_test(NAME runtime_components_rml_viewport_contracts COMMAND gui_rml_viewport_renderer_tests)
+  set_tests_properties(runtime_components_rml_viewport_contracts PROPERTIES TIMEOUT 30)
+endif()

@@ -19,7 +19,7 @@ HOSTS = {
     "qt-quick": ("qt", "qml-grid-repeater-no-window"),
     "slint": ("slint", "manual-grid-slint-live-repeaters-viewport-captions"),
     "dear-imgui": ("imgui", "manual-grid-imgui-item-submission"),
-    "rmlui": ("rmlui", "rcss-flex-wrap-layout-only"),
+    "rmlui": ("rmlui", "rcss-flex-wrap-viewport-culling"),
 }
 BACKENDS = {
     "qt-quick": "qt-quick-software-paint-device",
