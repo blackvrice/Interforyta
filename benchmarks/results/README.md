@@ -1,3 +1,6 @@
+**2026-11-11 R4 OpenGL GPU 타이머** — 12개 조합이 통과했다. Dear ImGui·RmlUi의 GPU 쿼리 72개 중 측정 표본은 48개다. 소프트웨어 렌더러의 지원 상태와 null 값도 보존했다.
+[실행 결과](runtime-components/2026-11-11/offscreen-gpu-query-01/summary.json) · [원시 CSV](runtime-components/2026-11-11/offscreen-gpu-query-01/requests.csv) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-opengl-gpu-타이머-계측)
+
 **2026-11-11 R4 프로세스 CPU·메모리 계측** — 화면 밖 예비 측정의 12개 조합이 통과했다. 측정 96개와 준비 48개의 원시 CPU 카운터, private memory, working set을 보존했다.
 [실행 결과](runtime-components/2026-11-11/offscreen-process-resources-01/summary.json) · [원시 CSV](runtime-components/2026-11-11/offscreen-process-resources-01/requests.csv) · [보고서](../../docs/research/RUNTIME_COMPONENTS_REPORT.md#2026-11-11-windows-프로세스-cpu메모리-계측)
 

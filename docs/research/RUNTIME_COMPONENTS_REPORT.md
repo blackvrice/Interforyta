@@ -304,3 +304,31 @@ working set의 원시 값을 보존하고 CSV에 CPU 차이와 메모리 두 시
 
 Qt Quick·Slint는 소프트웨어 렌더링, Dear ImGui·RmlUi는 OpenGL2 프레임버퍼를 사용했다.
 이 예비 실행은 조합별 요청당 두 표본이며 실제 화면의 표시·입력 계측은 후속이다.
+
+## 2026-11-11 OpenGL GPU 타이머 계측
+
+`1c0ce35`에서 Dear ImGui와 RmlUi의 렌더러 제출 구간에 `GL_TIME_ELAPSED` 쿼리를 추가했다.
+프레임버퍼 준비·지우기 뒤에 시작하고 렌더러 제출 뒤에 종료한다. RGB readback 뒤 원시 나노초
+결과를 읽고 밀리초로 변환한다. 장치 정보와 카운터 비트 수를 각 요청에 보존했다.
+[계측 규약](RUNTIME_COMPONENTS_PROTOCOL.md#opengl-렌더링-구간의-gpu-시간)
+
+GTX 1660 SUPER, NVIDIA 621.01, OpenGL 4.6에서 64비트 타이머를 확인했다. 네 프레임워크와 세
+크기의 **12개 조합이 모두 통과**했다. GPU 쿼리 72개 중 준비 구간은 24개, 측정 표본은 48개다.
+Qt Quick·Slint의 소프트웨어 경로 72개 요청은 지원 상태와 null 시간을 보존했다.
+원시 나노초와 CSV·통계를 대조했고, 캡처 48장은 이전 CPU·메모리 계측 결과와 픽셀이 일치했다.
+전경이 필요 없는 CTest 13개도 통과했다.
+[실행 결과](../../benchmarks/results/runtime-components/2026-11-11/offscreen-gpu-query-01/summary.json) ·
+[원시 CSV](../../benchmarks/results/runtime-components/2026-11-11/offscreen-gpu-query-01/requests.csv) ·
+[CTest 기록](../../benchmarks/results/runtime-components/2026-11-11/gpu-query-contracts-01.json)
+
+아래 값은 구성 요소 10,000개의 측정 cycle 두 개에 대한 GPU 쿼리 중앙값이다.
+
+| 렌더러 | 생성 (ms) | 폭 변경 (ms) | 상태 갱신 (ms) | 제거 (ms) |
+|---|---:|---:|---:|---:|
+| Dear ImGui OpenGL2 | 0.039152 | 0.021664 | 0.023952 | 0.014608 |
+| RmlUi OpenGL2 | 22.727024 | 16.582752 | 14.183504 | 0.000832 |
+
+이 쿼리는 지정한 OpenGL 구간의 명령 완료까지 경과한 시간을 기록한다. 명령 제출 사이에
+CPU가 지연되면 쿼리에도 대기가 포함될 수 있다. 프레임워크별 제출 방식과 명령 수가 다르고,
+각 조합의 요청당 표본은 두 개다. 실제 창의 표시·입력 지연은 후속 계측 범위다.
+[Khronos 타이머 쿼리 규격](https://registry.khronos.org/OpenGL/extensions/ARB/ARB_timer_query.txt)
