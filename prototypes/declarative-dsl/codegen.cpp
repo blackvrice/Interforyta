@@ -1,6 +1,9 @@
 #include "app.hpp"
 #include "scope_boundary.hpp"
 #include "empty_schema.hpp"
+#ifdef GUI_DSL_LOCAL_STATE
+#include "local_state_domain.hpp"
+#endif
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -156,10 +159,22 @@ int main(int argc, char** argv) try {
         std::string source((std::istreambuf_iterator<char>(input)), {});
         auto parsed = d::Parser(source, path.filename().string()).parse();
         auto env = parsed.workload == "settings" ? d::settings_environment() : parsed.workload == "dashboard" ? d::dashboard_environment()
-            : parsed.workload == "scope_boundary" ? d::boundary_environment() : parsed.workload == "empty_schema" ? d::empty_schema_environment() : throw std::invalid_argument("unknown DSL workload");
+            : parsed.workload == "scope_boundary" ? d::boundary_environment() : parsed.workload == "empty_schema" ? d::empty_schema_environment()
+#ifdef GUI_DSL_LOCAL_STATE
+            : parsed.workload == "local_state" ? d::local_state_environment()
+#endif
+            : throw std::invalid_argument("unknown DSL workload");
         auto actions = parsed.workload == "settings" ? d::settings_actions() : parsed.workload == "scope_boundary" ? d::boundary_actions()
-            : parsed.workload == "empty_schema" ? d::empty_schema_actions() : d::dashboard_actions();
-        auto schema = parsed.workload == "empty_schema" ? d::empty_schema_declaration() : d::schema_of(env);
+            : parsed.workload == "empty_schema" ? d::empty_schema_actions()
+#ifdef GUI_DSL_LOCAL_STATE
+            : parsed.workload == "local_state" ? d::local_state_actions()
+#endif
+            : d::dashboard_actions();
+        auto schema = parsed.workload == "empty_schema" ? d::empty_schema_declaration()
+#ifdef GUI_DSL_LOCAL_STATE
+            : parsed.workload == "local_state" ? d::local_state_declaration()
+#endif
+            : d::schema_of(env);
         d::validate_schema(schema, parsed.file); d::validate_environment(env, schema, parsed.file);
         d::Checker(parsed, actions).program(schema);
         header += Emitter{parsed, {}, 0}.generate(name);

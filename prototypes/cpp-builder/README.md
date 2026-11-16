@@ -53,3 +53,8 @@ unchanged View는 description 재구성을 건너뛰지만 frame 기록은 복�
 OS 입력·focus·IME·접근성·텍스트 shaping·픽셀·GPU·async dispatch와 일반 layout 엔진은 미구현이다.
 binding granularity·컴파일 진단·일반 API 사용성·생산성/성능 통제 비교는 후속이다.
 다른 후보는 이 엔진을 재사용하지 않고 같은 외부 계약으로 독립 구현해야 한다.
+## Component local state pilot
+
+`GUI_BUILD_LOCAL_STATE=ON`의 [local_state.hpp](local_state.hpp)는 props와 scope/key별 counter를
+분리한 명시적 host 실험이다. [공통 규약](../../docs/research/AUTHORING_LOCAL_STATE_PROTOCOL.md)에서
+재정렬·reset·삭제/재삽입·event 수명과 실행 명령을 설명한다.

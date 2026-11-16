@@ -74,6 +74,9 @@ Builder의 retained mount handle과 다른 실험 계약이며 OS input/focus의
 
 ## Limits and remaining work
 
+[컴포넌트 local state pilot](../../docs/research/AUTHORING_LOCAL_STATE_PROTOCOL.md)은 native host가
+소유한 private UI rows를 AST/AOT component에 전달한다. 전용 DSL state 문법이나 자동 mount hook은 후속이다.
+
 [AOT 생성 계약 변경 검사](../../docs/research/DSL_AOT_REGENERATION_PROTOCOL.md)는 metadata·실행 결과를
 대조하고 실패 때 마지막 정상 생성물을 보존하는지 별도 복사본에서 검증한다. 런타임 hot reload는 별도다.
 

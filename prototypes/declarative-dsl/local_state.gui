@@ -1,0 +1,18 @@
+component Counter(scope:string, key:string, caption:string, amount:int, position:int) {
+  metric "local." + scope + ".counter." + key {
+    layout: fixed(select(scope == "left", 24, 744), 100 + position * 100, 400, 56);
+    text: caption + ": " + string(amount);
+    value: amount;
+  }
+  button "local." + scope + ".increment." + key {
+    layout: fixed(select(scope == "left", 440, 1160), 100 + position * 100, 140, 32);
+    text: "Increment";
+    on: "increment_local";
+    argument: scope + ":" + key;
+  }
+}
+view local_state {
+  canvas "local.root" { layout: fill(); }
+  repeat row in left_rows { use Counter("left", row.id, row.title, row.count, index); }
+  repeat row in right_rows { use Counter("right", row.id, row.title, row.count, index); }
+}
