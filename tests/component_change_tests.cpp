@@ -1,6 +1,9 @@
 #ifdef GUI_COMPONENT_BUILDER
 #include "app.hpp"
 namespace cb = graphics_ui::cpp_builder;
+#elif defined(GUI_COMPONENT_HYBRID)
+#include "app.hpp"
+namespace h = graphics_ui::hybrid;
 #else
 #include "execution.hpp"
 namespace d = graphics_ui::declarative_dsl;
@@ -26,6 +29,11 @@ int main() try {
         });
     };
     auto capture = [&] { return view.frame("dashboard", 0, "test", 1440, 900); };
+#elif defined(GUI_COMPONENT_HYBRID)
+    auto styles = h::styles(h::default_style_path());
+    auto view = h::dashboard_view(styles);
+    auto act = [&](std::string_view action) { view.mutate([&](auto& model) { h::dashboard_event(model, action); }); };
+    auto capture = [&] { return view.frame(0, "test"); };
 #else
     auto view = d::selected::dashboard();
     auto act = [&](std::string_view action) { view.act(std::string(action)); };

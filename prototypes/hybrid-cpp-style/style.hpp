@@ -33,6 +33,9 @@ inline const std::map<std::string, bool> metric_names = {
     {"settings_save_y", false}, {"settings_save_width", true}, {"settings_error_y", false}, {"dashboard_status_y", false},
     {"dashboard_card_y", false}, {"dashboard_card_height", true}, {"dashboard_gap", false}, {"dashboard_breakpoint", true},
     {"dashboard_columns", true}, {"dashboard_narrow_columns", true}, {"dashboard_error_y", false}, {"dashboard_retry_y", false}, {"dashboard_retry_width", true}};
+// Optional to the language; a composition that uses them must require them in its preflight.
+inline const std::map<std::string, bool> component_metric_names = {
+    {"dashboard_update_x", false}, {"dashboard_update_y", false}, {"dashboard_update_width", true}, {"dashboard_update_height", true}};
 inline const std::set<std::string> color_names = {"background", "surface", "text", "accent", "error"};
 inline const std::set<std::string> widget_roles = {"canvas", "label", "slider", "toggle", "combo", "input", "button", "error", "metric"};
 
@@ -86,12 +89,13 @@ public:
                 layout_seen = true; literal("{");
                 while (!end_block()) {
                     auto key = take("name");
-                    if (!metric_names.contains(key.value)) fail(key.at, "E_STYLE_NAME", "unknown layout." + key.value);
+                    if (!metric_names.contains(key.value) && !component_metric_names.contains(key.value)) fail(key.at, "E_STYLE_NAME", "unknown layout." + key.value);
                     if (result.layout.contains(key.value)) fail(key.at, "E_STYLE_DUP", "duplicate layout." + key.value);
                     literal(":"); auto number = take("integer"); int value{};
                     auto parsed = std::from_chars(number.value.data(), number.value.data() + number.value.size(), value);
                     const int maximum = key.value == "dashboard_columns" || key.value == "dashboard_narrow_columns" ? 64 : 1048576;
-                    if (parsed.ec != std::errc{} || value > maximum || (metric_names.at(key.value) && value == 0)) fail(number.at, "E_STYLE_RANGE", "invalid layout." + key.value);
+                    const bool positive = metric_names.contains(key.value) ? metric_names.at(key.value) : component_metric_names.at(key.value);
+                    if (parsed.ec != std::errc{} || value > maximum || (positive && value == 0)) fail(number.at, "E_STYLE_RANGE", "invalid layout." + key.value);
                     literal(";"); result.layout.emplace(key.value, value);
                 }
                 const auto close = literal("}");

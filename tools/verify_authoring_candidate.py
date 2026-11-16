@@ -28,7 +28,7 @@ def validate_process(record, executable, source, command=None):
 
 def collect(executable, candidate, output, configuration="Release", variant=None, change=False, dynamic=False):
     contract.require(not (change and dynamic), 'Choose one authoring task')
-    contract.require(candidate != 'hybrid-cpp-style' or (not change and not dynamic and variant is None), 'Hybrid currently supports only the baseline task')
+    contract.require(candidate != 'hybrid-cpp-style' or (not dynamic and variant is None), 'Hybrid supports baseline/C1 only, without a DSL variant')
     source = runner.source_manifest(ROOT)
     receipt = output / "process.json"
     code = runner.main(["--id", f"p2-{candidate}", "--framework", "graphics-ui", "--workload", "p2-headless-authoring",
@@ -51,7 +51,7 @@ def collect(executable, candidate, output, configuration="Release", variant=None
         contract.require(contract.same_typed(execution, expected), "P2 observed DSL execution mode/counters differ")
     elif candidate == 'hybrid-cpp-style':
         execution = json.loads(record['stderr'])['hybrid_execution']
-        contract.require(contract.same_typed(execution, dict(mode='hybrid-cpp-style', frames=17, style_revision=1, style_load_attempts=1, style_load_successes=1)),
+        contract.require(contract.same_typed(execution, dict(mode='hybrid-cpp-style', frames=18 if change else 17, style_revision=1, style_load_attempts=1, style_load_successes=1)),
                          'P2 observed Hybrid frame/style execution differs')
     for name, value in data["fixture_sha256"].items():
         contract.require(source[name] == value, "P2 compiled input hash differs")

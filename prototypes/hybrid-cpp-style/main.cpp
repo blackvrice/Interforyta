@@ -6,7 +6,7 @@ namespace pc = graphics_ui::prototype_contract;
 namespace input = authoring_input;
 void require(bool value, const char* message) { if (!value) throw std::runtime_error(message); }
 int main(int argc, char** argv) try {
-    const auto path = argc == 1 ? std::filesystem::path(GUI_HYBRID_DEFAULT_STYLE)
+    const auto path = argc == 1 ? h::default_style_path()
         : argc == 3 && std::string_view(argv[1]) == "--style" ? std::filesystem::path(argv[2]) : throw std::invalid_argument("usage: hybrid [--style file.gstyle]");
     auto styles = h::styles(path); auto settings = h::settings_view(styles); auto dashboard = h::dashboard_view(styles);
     pc::Trace trace; trace.candidate = "hybrid-cpp-style"; trace.fixture_sha256 = input::fixture_sha256;
@@ -42,9 +42,11 @@ int main(int argc, char** argv) try {
     capture_dashboard("initial");
     for (auto event : input::dashboard_events) {
         if (event == "retry") require(dashboard.handle("dashboard.retry").send(), "Hybrid Retry rejected");
+        else if (event == "update_latency") require(dashboard.handle(std::string(input::change_button_id)).send(), "Hybrid Latency update rejected");
         else dashboard.mutate([&](auto& model) { h::dashboard_event(model, event); });
         capture_dashboard(std::string(event));
     }
+    require(settings.frames() + dashboard.frames() == input::expected_frames, "Hybrid executed frame count differs");
     pc::write_trace(std::cout, trace);
     std::cerr << "{\"hybrid_execution\":{\"mode\":\"hybrid-cpp-style\",\"frames\":" << settings.frames() + dashboard.frames()
               << ",\"style_revision\":" << styles->revision() << ",\"style_load_attempts\":" << styles->attempts() << ",\"style_load_successes\":" << styles->successes() << "}}\n";

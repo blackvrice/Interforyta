@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import verify_hybrid_style as hybrid
 import verify_authoring_candidate as collector
+import authoring_component_change as change
 
 
 class HybridTests(unittest.TestCase):
@@ -73,7 +74,7 @@ class HybridTests(unittest.TestCase):
             self.assertFalse(any('cpp-builder' in name or 'declarative-dsl' in name or 'generated_renderers' in name or 'authoring_source' in name for name in includes), path)
 
     def test_unsupported_hybrid_tasks_are_rejected_before_execution(self):
-        for options in (dict(change=True), dict(dynamic=True), dict(variant='cpp-aot')):
+        for options in (dict(dynamic=True), dict(variant='cpp-aot')):
             with self.subTest(options=options), mock.patch.object(collector.runner, 'main') as run, self.assertRaises(ValueError):
                 collector.collect(Path('test.exe'), 'hybrid-cpp-style', Path('out'), **options)
             run.assert_not_called()
@@ -84,6 +85,34 @@ class HybridTests(unittest.TestCase):
             with mock.patch.object(hybrid, 'collect') as collect:
                 self.assertEqual(hybrid.main(['--build', str(ROOT / 'out'), '--output', str(path)]), 1)
                 collect.assert_not_called(); self.assertEqual((path / 'summary.json').read_bytes(), b'keep')
+
+    def collect_mock_c1(self, directory, observed_frames):
+        executable = (Path(directory) / 'candidate.exe').resolve(); executable.write_bytes(b'unit mock, not native execution evidence')
+        output = Path(directory) / ('frames-' + str(observed_frames)); output.mkdir()
+        source = collector.runner.source_manifest(ROOT)
+        recording = change.reference(); recording.update(artifact_kind='candidate-recording', candidate='hybrid-cpp-style')
+        def run(args):
+            path = Path(args[args.index('--output') + 1])
+            process = dict(schema_version=2, status='passed', exit_code=0, failure=None, source_changed_during_run=False,
+                executable_changed_during_run=False, command=[str(executable)], source_sha256=source,
+                fixture_sha256={key:value for key,value in source.items() if key.startswith('fixtures/')},
+                executable=dict(path=str(executable),sha256=collector.runner.sha256(executable)), source_commit='unit-mock', stdout=json.dumps(recording),
+                stderr=json.dumps(dict(hybrid_execution=dict(mode='hybrid-cpp-style',frames=observed_frames,style_revision=1,style_load_attempts=1,style_load_successes=1))))
+            path.write_text(json.dumps(process),encoding='utf-8'); return 0
+        with mock.patch.object(collector.runner,'main',side_effect=run):
+            return collector.collect(executable,'hybrid-cpp-style',output,change=True), output
+
+    def test_collector_accepts_c1_contract_and_its_actual_frame_counter(self):
+        with tempfile.TemporaryDirectory() as temp:
+            result, output = self.collect_mock_c1(temp,18)
+            self.assertEqual(result['verified_frames'],18)
+            self.assertEqual(result['task_case_id'],'p2-component-change-v1')
+            self.assertEqual(result['hybrid_execution']['frames'],18)
+            self.assertIsNone(result['dsl_execution']); self.assertTrue((output/'recording.json').exists())
+
+    def test_collector_rejects_baseline_counter_for_a_c1_recording(self):
+        with tempfile.TemporaryDirectory() as temp, self.assertRaisesRegex(ValueError,'Hybrid'):
+            self.collect_mock_c1(temp,17)
 
 
 if __name__ == '__main__': unittest.main()

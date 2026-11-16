@@ -20,6 +20,9 @@ struct Dashboard {
     std::string status = "loading";
     bool dark = true;
     int width = input::dashboard_width;
+    Dashboard() {
+        if constexpr (input::component_change) cards.push_back({std::string(input::change_card_id), std::string(input::change_card_title), input::change_card_initial_value});
+    }
     void validate() const {
         if (width <= 0 || width > 1048576 || (status != "loading" && status != "ready" && status != "error")) throw std::invalid_argument("Invalid Hybrid Dashboard model");
         std::set<std::string> ids;
@@ -65,7 +68,7 @@ inline Widget<Dashboard> metric_card(const input::Card& card, int index, int wid
     const int margin = style.metric("margin"), gap = style.metric("dashboard_gap"), height = style.metric("dashboard_card_height");
     const int cell = (width - 2 * margin - (columns - 1) * gap) / columns;
     return widget<Dashboard>("dashboard.card." + card.id, "metric", {margin + index % columns * (cell + gap), style.metric("dashboard_card_y") + index / columns * (height + gap), cell, height},
-        card.title + ": " + std::to_string(card.value), std::int64_t(card.value));
+        card.title + (input::component_change ? std::string(input::change_label_separator) : ": ") + std::to_string(card.value), std::int64_t(card.value));
 }
 inline Description<Dashboard> dashboard_description(const Dashboard& model, const Sheet& style) {
     const int margin = style.metric("margin"), line = style.metric("line_height");
@@ -74,6 +77,16 @@ inline Description<Dashboard> dashboard_description(const Dashboard& model, cons
     auto status = model.status; status[0] = static_cast<char>(status[0] - 'a' + 'A');
     out.push_back(widget<Dashboard>("dashboard.status", "label", {margin, style.metric("dashboard_status_y"), model.width - 2 * margin, line}, status, model.status));
     if (model.status == "ready") { int index = 0; for (const auto& card : model.cards) out.push_back(metric_card(card, index++, model.width, style)); }
+    if constexpr (input::component_change) {
+        if (model.status == "ready") out.push_back(widget<Dashboard>(std::string(input::change_button_id), "button",
+            {style.metric("dashboard_update_x"), style.metric("dashboard_update_y"), style.metric("dashboard_update_width"), style.metric("dashboard_update_height")},
+            std::string(input::change_button_text), {}, true, [](auto& model, const auto& value) {
+                (void)input_value<std::monostate>(value);
+                auto found = std::find_if(model.cards.begin(), model.cards.end(), [](const auto& card) { return card.id == input::change_card_id; });
+                if (found == model.cards.end()) throw std::invalid_argument("Missing Hybrid Latency card");
+                found->value = input::change_card_updated_value;
+            }));
+    }
     if (model.status == "error") {
         out.push_back(widget<Dashboard>("dashboard.error", "error", {margin, style.metric("dashboard_error_y"), model.width - 2 * margin, line}, std::string(input::connection_error)));
         out.push_back(widget<Dashboard>("dashboard.retry", "button", {margin, style.metric("dashboard_retry_y"), style.metric("dashboard_retry_width"), line}, "Retry", {}, true,
@@ -82,6 +95,9 @@ inline Description<Dashboard> dashboard_description(const Dashboard& model, cons
     return result;
 }
 inline void validate_style_layout(const Sheet& sheet) {
+    if constexpr (input::component_change) for (const auto& [name, positive] : component_metric_names) {
+        (void)positive; if (!sheet.layout.contains(name)) throw std::invalid_argument("missing C1 layout." + name);
+    }
     Settings settings; validate_description(settings_description(settings, sheet)); settings.username.clear(); validate_description(settings_description(settings, sheet));
     Dashboard dashboard;
     for (const int width : {input::dashboard_width, input::dashboard_narrow_width}) for (const std::string status : {"loading", "ready", "error"}) {
@@ -89,6 +105,7 @@ inline void validate_style_layout(const Sheet& sheet) {
     }
 }
 inline auto styles(const std::filesystem::path& path) { return std::make_shared<Styles>(path, validate_style_layout); }
+inline auto default_style_path() { return std::filesystem::path(input::component_change ? GUI_HYBRID_CHANGE_STYLE : GUI_HYBRID_DEFAULT_STYLE); }
 inline auto settings_view(std::shared_ptr<Styles> style) { return View<Settings>(Settings{}, std::move(style), settings_description); }
 inline auto dashboard_view(std::shared_ptr<Styles> style) { return View<Dashboard>(Dashboard{}, std::move(style), dashboard_description); }
 inline void dashboard_event(Dashboard& model, std::string_view event) {

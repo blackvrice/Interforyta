@@ -16,5 +16,9 @@ typed transactional model·description 검증·snapshot event·paint 준비를 �
 frame을 무효화하고 다시 prepare해야 한다. 주석만 바뀐 동일 선언은 revision을 유지한다.
 이 동작은 명시적 API이며 파일 watcher·임의 viewport의 일반 reload 안전성·멀티스레드 보증은 아니다.
 
-C1·동적 목록·일반 local state와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
+C1은 [동일 component 변경 규약](../../docs/research/HYBRID_COMPONENT_CHANGE_PROTOCOL.md)에 따라
+`GUI_BUILD_COMPONENT_CHANGE=ON`의 별도 target으로 실행한다. 실제 Latency button과 외부
+[component_change.gstyle](component_change.gstyle)의 배치/재읽기·실패 보존을 검증한다.
+
+동적 목록·일반 local state와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
 문법을 선택한 결과로 해석하지 않는다.

@@ -62,5 +62,6 @@ python tools/verify_hybrid_style.py --build out/authoring-contract --output out/
 ```
 
 reload collector는 새 디렉터리에 입력 파일을 만들고 실제 exe/명령/source manifest와 process receipt,
-입력 SHA-256 전후·recording·validation 해시를 묶는다. 기본 collector는 baseline만 지원하며
-Hybrid의 C1/동적 목록 variant를 완료한 것으로 받지 않는다. 이 결과로 성능·생산성 순위나 G2를 판정하지 않는다.
+입력 SHA-256 전후·recording·validation 해시를 묶는다. 기본 collector는 baseline과 후속
+[C1 변경](HYBRID_COMPONENT_CHANGE_PROTOCOL.md)을 구분해 지원한다. Hybrid dynamic-list/DSL variant는
+계속 거부한다. 이 결과로 성능·생산성 순위나 G2를 판정하지 않는다.
