@@ -14,11 +14,11 @@ import authoring_dynamic_list as dynamic_list
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def validate_process(record, executable, source):
+def validate_process(record, executable, source, command=None):
     for key, expected in dict(schema_version=2, status="passed", exit_code=0, failure=None,
                               source_changed_during_run=False, executable_changed_during_run=False).items():
         contract.require(contract.same_typed(record[key], expected), f"P2 process {key} differs")
-    contract.require(record["command"] == [str(executable)], "P2 executed command differs")
+    contract.require(record["command"] == (command or [str(executable)]), "P2 executed command differs")
     contract.require(record["source_sha256"] == source, "P2 process source manifest differs")
     contract.require(record["fixture_sha256"] == {key: value for key, value in source.items() if key.startswith("fixtures/")},
                      "P2 process fixture manifest differs")

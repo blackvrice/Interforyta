@@ -161,12 +161,22 @@ void nested_layout() {
     CHECK(bounds.x == 15 && bounds.y == 27 && bounds.width == 190 && bounds.height == 32);
     CHECK(frame.paint.size() == 4 && frame.paint[2].node == "child" && frame.paint[3].op == "text");
 }
+void prepared_recording() {
+    cb::State<cb::Settings> model(cb::Settings{}); auto view = cb::settings_view(model);
+    rejects<std::logic_error>([&] { (void)view.record_prepared("settings", 0, "initial"); });
+    view.prepare(1280, 800); auto copy = view.record_prepared("settings", 0, "initial");
+    copy.nodes.clear(); CHECK(!view.record_prepared("settings", 0, "initial").nodes.empty());
+    const auto rebuilds = view.counters()->rebuilds; view.prepare(1280, 800); CHECK(view.counters()->rebuilds == rebuilds);
+    CHECK(view.handle("settings.volume").send(std::int64_t(65)));
+    rejects<std::logic_error>([&] { (void)view.record_prepared("settings", 1, "changed"); });
+    view.prepare(1280, 800); CHECK(std::get<std::int64_t>(node(view.record_prepared("settings", 1, "changed"), "settings.volume").value) == 65);
+}
 int main() try {
     for (auto [name, run] : {std::pair{"state ownership", state_ownership}, {"subscription cleanup/exception", subscriptions},
              {"typed Settings inputs", settings_inputs}, {"View move/cleanup", view_move_and_cleanup},
              {"View move assignment", move_assignment}, {"stable ID/reorder/resize", stable_identity},
              {"unmount/remount handles", removed_handles}, {"invalid descriptions/recovery", invalid_descriptions},
-             {"nested layout/painter order", nested_layout}}) {
+             {"nested layout/painter order", nested_layout}, {"prepared recording/stale model/copy", prepared_recording}}) {
         run(); std::cout << "passed: " << name << '\n';
     }
 } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

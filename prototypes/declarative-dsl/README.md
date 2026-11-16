@@ -39,6 +39,9 @@ view dashboard {
 [component 호출·scope·제한·동일 변경 과제](../../docs/research/AUTHORING_COMPONENT_PROTOCOL.md)를 참고한다.
 후속 [동적 목록·버튼 고정 인자](../../docs/research/AUTHORING_DYNAMIC_LIST_PROTOCOL.md)에서는
 row ID를 action에 전달하는 `button`의 `argument`와 삽입·삭제·재삽입 수명을 검증한다.
+`Session::prepare`와 `record_prepared`로 평가/snapshot 설치와 caller Frame 복사를 구분할 수 있다.
+기존 `frame`은 두 동작을 순서대로 수행한다. [규모별 계측 경계](../../docs/research/AUTHORING_SCALE_PROTOCOL.md)에서
+DSL의 paint 생성이 prepare에 포함되는 한계를 명시한다.
 표현식은 bool/int/string, 이름, `!`, `*`, `+`, `==`/`!=`/`>=`, `string`/`title`/`select`다.
 산술은 음수와 overflow가 없는 int64로 제한한다. layout은 fill/fixed/stretch/grid다.
 control/metric value, text, enabled, layout 인자, C++ action의 존재·입력 타입을 실행 전에 검사한다.

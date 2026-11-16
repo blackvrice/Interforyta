@@ -65,4 +65,14 @@ int main() try {
     (void)reentrant->frame(0, "initial");
     CHECK(reentrant->handle("bound").send());
     std::cout << "passed: bound event argument survives snapshot replacement inside callback\n";
+    auto staged = d::settings_session(); bool needs_prepare = false;
+    try { (void)staged.record_prepared(); } catch (const std::logic_error&) { needs_prepare = true; }
+    CHECK(needs_prepare); staged.prepare(0, "initial");
+    auto copied = staged.record_prepared(); copied.nodes.clear(); CHECK(!staged.record_prepared().nodes.empty());
+    CHECK(staged.handle("settings.volume").send(std::int64_t(65))); needs_prepare = false;
+    try { (void)staged.record_prepared(); } catch (const std::logic_error&) { needs_prepare = true; }
+    CHECK(needs_prepare); staged.prepare(1, "changed");
+    const auto changed = staged.record_prepared();
+    CHECK(std::get<std::int64_t>(std::find_if(changed.nodes.begin(), changed.nodes.end(), [](const auto& node) { return node.id == "settings.volume"; })->value) == 65);
+    std::cout << "passed: prepared snapshot rejects stale model and returns owned frame copies\n";
 } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

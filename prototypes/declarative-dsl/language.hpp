@@ -583,14 +583,22 @@ public:
         owner->act(action, value);
     }
     Handle handle(std::string id) const { return Handle(impl_, impl().epoch, std::move(id)); }
-    pc::Frame frame(int sequence, std::string event) {
+    void prepare(int sequence, std::string event) {
         auto& owner = impl();
         auto next = owner.renderer ? owner.renderer(owner.env, sequence, std::move(event))
                                    : Interpreter(owner.program).run(owner.env, sequence, std::move(event));
         if (owner.renderer) ++execution_counters.compiled_frames;
         else ++execution_counters.interpreted_frames;
         owner.snapshot = std::move(next); owner.rendered_revision = owner.revision; ++owner.epoch; owner.rendered = true;
+    }
+    pc::Frame record_prepared() const {
+        const auto& owner = impl();
+        if (!owner.rendered || owner.revision != owner.rendered_revision) throw std::logic_error("DSL Session requires prepare before recording");
         return owner.snapshot.frame;
+    }
+    pc::Frame frame(int sequence, std::string event) {
+        prepare(sequence, std::move(event));
+        return record_prepared();
     }
 };
 } // namespace graphics_ui::declarative_dsl

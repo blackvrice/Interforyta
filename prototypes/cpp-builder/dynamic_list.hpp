@@ -5,7 +5,7 @@
 
 namespace graphics_ui::cpp_builder {
 class DynamicList {
-    State<std::vector<dynamic_input::Card>> state_{dynamic_input::cards()};
+    State<std::vector<dynamic_input::Card>> state_;
     static void edit(std::vector<dynamic_input::Card>& cards, const dynamic_input::Event& event) {
         auto found = std::find_if(cards.begin(), cards.end(), [&](const auto& card) { return card.id == event.key; });
         if (event.op == "insert") {
@@ -37,7 +37,7 @@ class DynamicList {
     }
 public:
     View view;
-    DynamicList() : view([state = state_] {
+    explicit DynamicList(std::vector<dynamic_input::Card> cards = dynamic_input::cards()) : state_(std::move(cards)), view([state = state_] {
         auto root = element("dynamic.root", "canvas");
         root.add(element("dynamic.title", "label").label("Dynamic cards").at(24, 24, 1000, 32));
         int index = 0;

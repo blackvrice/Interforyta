@@ -204,12 +204,16 @@ public:
         auto generation_id = generation(id);
         return Handle(impl_, std::move(id), generation_id.value_or(0));
     }
-    pc::Frame frame(std::string workload, int sequence, std::string event, int width, int height) {
+    void prepare(int width, int height) {
         auto& owner = impl();
         if (width <= 0 || height <= 0) throw std::invalid_argument("Invalid builder viewport");
         if (width != owner.width || height != owner.height) { owner.width = width; owner.height = height; owner.dirty = true; }
         owner.refresh();
-        pc::Frame result{std::move(workload), sequence, std::move(event), width, height, {}, {}};
+    }
+    pc::Frame record_prepared(std::string workload, int sequence, std::string event) const {
+        const auto& owner = impl();
+        if (owner.dirty || owner.width <= 0 || owner.height <= 0) throw std::logic_error("Builder view requires prepare before recording");
+        pc::Frame result{std::move(workload), sequence, std::move(event), owner.width, owner.height, {}, {}};
         for (const auto& id : owner.order) {
             const auto& node = owner.live.at(id)->node;
             result.nodes.push_back(node);
@@ -219,6 +223,10 @@ public:
                 node.role == "error" ? owner.theme.error : owner.theme.text, node.text});
         }
         return result;
+    }
+    pc::Frame frame(std::string workload, int sequence, std::string event, int width, int height) {
+        prepare(width, height);
+        return record_prepared(std::move(workload), sequence, std::move(event));
     }
 };
 } // namespace graphics_ui::cpp_builder

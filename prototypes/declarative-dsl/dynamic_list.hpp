@@ -8,9 +8,9 @@
 #endif
 
 namespace graphics_ui::declarative_dsl {
-inline Environment dynamic_environment() {
+inline Environment dynamic_environment(const std::vector<dynamic_input::Card>& cards = dynamic_input::cards()) {
     auto env = dashboard_environment(); env.collections["cards"].clear();
-    for (const auto& card : dynamic_input::cards()) env.collections["cards"].push_back({{"id", card.id}, {"title", card.title}, {"value", std::int64_t(card.value)}});
+    for (const auto& card : cards) env.collections["cards"].push_back({{"id", card.id}, {"title", card.title}, {"value", std::int64_t(card.value)}});
     return env;
 }
 inline Actions dynamic_actions() {
@@ -36,9 +36,9 @@ class DynamicList {
 public:
     Session view;
 #ifdef GUI_DSL_AOT
-    DynamicList() : view("dynamic_list.gui", "dashboard", dynamic_environment(), dynamic_actions(), generated::render_dynamic_list) {}
+    explicit DynamicList(std::vector<dynamic_input::Card> cards = dynamic_input::cards()) : view("dynamic_list.gui", "dashboard", dynamic_environment(cards), dynamic_actions(), generated::render_dynamic_list) {}
 #else
-    DynamicList() : view(authoring_source::dynamic_list, "dynamic_list.gui", dynamic_environment(), dynamic_actions()) {}
+    explicit DynamicList(std::vector<dynamic_input::Card> cards = dynamic_input::cards()) : view(authoring_source::dynamic_list, "dynamic_list.gui", dynamic_environment(cards), dynamic_actions()) {}
 #endif
     void mutate(const dynamic_input::Event& event) { view.act(event.event); }
     pc::Frame frame(int sequence, std::string event) { return view.frame(sequence, std::move(event)); }
