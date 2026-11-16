@@ -87,5 +87,23 @@ class LocalStateTests(unittest.TestCase):
                 self.assertEqual(local.main(['--output', str(path), '--build', str(ROOT / 'out')]), 1)
                 collect.assert_not_called(); self.assertEqual((path / 'summary.json').read_bytes(), b'keep')
 
+    def test_hybrid_native_style_counts_and_snapshot_policy_are_strict(self):
+        record=local.expected_record('hybrid'); local.validate_record(record,'hybrid')
+        for field,value in (('policy','retained'),('native_frames',20),('style_revision',2),('style_load_attempts',0),('style_load_successes',True)):
+            data=copy.deepcopy(record); data[field]=value
+            with self.subTest(field=field),self.assertRaises(ValueError): local.validate_record(data,'hybrid')
+        data=copy.deepcopy(record); del data['native_frames']
+        with self.assertRaises(ValueError): local.validate_record(data,'hybrid')
+
+    def test_hybrid_collection_is_explicit_and_legacy_default_is_preserved(self):
+        for include in (False,True):
+            with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
+                output=Path(directory)/'result'
+                with mock.patch.object(local,'collect',return_value=dict(status='passed')) as collect:
+                    args=['--build',str(ROOT/'out'),'--output',str(output)]
+                    if include: args.append('--include-hybrid')
+                    self.assertEqual(local.main(args),0)
+                    self.assertEqual(collect.call_args.args[-1],include)
+
 
 if __name__ == '__main__': unittest.main()

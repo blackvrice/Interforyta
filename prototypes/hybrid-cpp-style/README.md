@@ -24,5 +24,9 @@ C1은 [동일 component 변경 규약](../../docs/research/HYBRID_COMPONENT_CHAN
 켜고 별도 `gui_dynamic_list_hybrid`를 실행한다. [dynamic_list.hpp](dynamic_list.hpp)의 native model/row와
 [dynamic_list.gstyle](dynamic_list.gstyle)의 geometry를 사용해 삽입/삭제/재삽입·실패 보존·event 수명을 확인한다.
 
-일반 local state와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
+[host local state21단계](../../docs/research/HYBRID_LOCAL_STATE_PROTOCOL.md)는 `GUI_BUILD_LOCAL_STATE=ON`의
+별도 `gui_local_state_hybrid`에서 실행한다. [local_state.hpp](local_state.hpp)의 props/private cells와
+[외부 local_state.gstyle](local_state.gstyle)을 사용하며 scope/key별 유지·reset·폐기와 style 갱신의 상태 보존을 검사한다.
+
+일반 중첩 state/lifecycle와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
 문법을 선택한 결과로 해석하지 않는다.

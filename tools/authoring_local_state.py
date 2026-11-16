@@ -14,7 +14,8 @@ from verify_authoring_candidate import validate_process
 
 ROOT = base.ROOT
 PROTOCOL = ROOT / 'fixtures/authoring-local-state.json'
-MODES = ['builder', 'ast-copy', 'ast-shared', 'aot-copy', 'aot-shared']
+BASE_MODES = ['builder', 'ast-copy', 'ast-shared', 'aot-copy', 'aot-shared']
+MODES = [*BASE_MODES, 'hybrid']
 EVENTS = ['initial', 'increment_left_alpha', 'increment_right_alpha', 'increment_left_again', 'reverse', 'rename_alpha',
           'reset_left_alpha', 'reset_handle_rejected', 'increment_reset_alpha', 'erase_beta', 'removed_handle_rejected', 'insert_beta',
           'remounted_handle_rejected', 'increment_new_beta', 'clear', 'cleared_handle_rejected', 'insert_alpha', 'increment_new_right_alpha',
@@ -85,10 +86,11 @@ def reference_steps():
 def expected_record(mode):
     base.require(mode in MODES, 'Local mode differs')
     return dict(schema_version=1, case_id=load_protocol()['case_id'], protocol_sha256=runner.sha256(PROTOCOL), mode=mode,
-                policy='retained' if mode == 'builder' else mode.split('-')[1] + '-environment', steps=reference_steps(),
+                policy='retained' if mode == 'builder' else 'snapshot-style' if mode == 'hybrid' else mode.split('-')[1] + '-environment', steps=reference_steps(),
                 frontend_calls=1 if mode.startswith('ast') else 0, interpreted_frames=21 if mode.startswith('ast') else 0,
                 compiled_frames=21 if mode.startswith('aot') else 0, stale_rejections=4, invalid_updates=2, teardown_rejected=True,
-                retained_frame_preserved=True, local_live_after_clear=0)
+                retained_frame_preserved=True, local_live_after_clear=0,
+                **(dict(native_frames=21,style_revision=1,style_load_attempts=1,style_load_successes=1) if mode == 'hybrid' else {}))
 
 
 def validate_record(data, mode):
@@ -110,9 +112,10 @@ def generate():
     return '\n'.join(lines) + '\n'
 
 
-def collect(build, output, configuration):
+def collect(build, output, configuration, include_hybrid=False):
     source = runner.source_manifest(ROOT); jobs = []
-    for mode in MODES:
+    modes = MODES if include_hybrid else BASE_MODES
+    for mode in modes:
         folder = output / mode; folder.mkdir(); executable = (build / configuration / ('gui_local_state_' + mode.replace('-', '_') + '.exe')).resolve(strict=True)
         path = folder / 'process.json'
         code = runner.main(['--id', 'component-local-' + mode, '--framework', 'graphics-ui', '--workload', load_protocol()['case_id'],
@@ -126,7 +129,7 @@ def collect(build, output, configuration):
                          receipt_sha256=runner.sha256(path), recording_sha256=runner.sha256(folder / 'recording.json'), validation_sha256=runner.sha256(folder / 'validation.json')))
     base.require(runner.source_manifest(ROOT) == source, 'Local source changed during recording')
     return dict(schema_version=1, artifact_kind='component-local-state-validation', status='passed', source_commit=runner.git(ROOT, 'rev-parse', 'HEAD'),
-                process_count=5, verified_frames=105, stale_rejections=20, invalid_updates=10, jobs=jobs,
+                process_count=len(modes), verified_frames=21*len(modes), stale_rejections=4*len(modes), invalid_updates=2*len(modes), jobs=jobs,
                 ranking_allowed=False, architecture_selected=False, gpu_verified=False,
                 limitations=['Explicit native-host state; no new DSL local-state syntax or selected product Core.',
                              'Synchronous, bounded two-scope counter fixture; no async, persistence, nested component path or hot reload policy.'])
@@ -135,6 +138,7 @@ def collect(build, output, configuration):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__); parser.add_argument('--output', type=Path, required=True); parser.add_argument('--generate', action='store_true')
     parser.add_argument('--embed', action='store_true')
+    parser.add_argument('--include-hybrid', action='store_true', help='Require the sixth, independent Hybrid path')
     parser.add_argument('--build', type=Path); parser.add_argument('--configuration', default='Release'); parser.add_argument('--unique-run', action='store_true')
     args = parser.parse_args(argv)
     if args.generate or args.embed:
@@ -148,7 +152,7 @@ def main(argv=None):
     if args.unique_run: output /= datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S-') + uuid.uuid4().hex[:12]
     try:
         base.require(args.build is not None, '--build is required'); output.mkdir(parents=True, exist_ok=False); created = True
-        summary = collect(args.build.resolve(), output, args.configuration)
+        summary = collect(args.build.resolve(), output, args.configuration, args.include_hybrid)
     except (ValueError, KeyError, TypeError, OSError) as error:
         if not created: print(f'Local state output unavailable: {error}', file=sys.stderr); return 1
         summary = dict(schema_version=1, artifact_kind='component-local-state-validation', status='failed', failure=str(error), ranking_allowed=False)

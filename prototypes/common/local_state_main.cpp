@@ -4,6 +4,8 @@
 #include <tuple>
 #ifdef GUI_LOCAL_BUILDER
 namespace candidate = graphics_ui::cpp_builder;
+#elif defined(GUI_LOCAL_HYBRID)
+namespace candidate = graphics_ui::hybrid;
 #else
 namespace candidate = graphics_ui::declarative_dsl;
 #endif
@@ -68,11 +70,14 @@ void self_test() {
 int main(int argc, char** argv) try {
     if (argc == 2 && std::string_view(argv[1]) == "--self-test") { self_test(); return 0; }
     require(argc == 1, "Local candidate takes no expected recording input");
-#ifndef GUI_LOCAL_BUILDER
+#if !defined(GUI_LOCAL_BUILDER) && !defined(GUI_LOCAL_HYBRID)
     candidate::execution_counters = {};
 #endif
     std::map<std::string, Handle> saved; std::vector<std::string> steps; std::vector<pc::Frame> frames;
     std::int64_t live_after_clear = -1; int stale = 0, invalid = 0;
+#ifdef GUI_LOCAL_HYBRID
+    std::uint64_t native_frames{}, style_revision{}, style_attempts{}, style_successes{};
+#endif
     {
         List list; int sequence = 0;
         for (const auto& event : local_input::events()) {
@@ -101,6 +106,10 @@ int main(int argc, char** argv) try {
             if (event.event == "increment_reset_alpha") saved.emplace("cleared", list.handle("left", "alpha"));
         }
         const auto stats = list.stats(); require(stats[0] == 9 && stats[1] == 9 && stats[2] == 0, "Local cells leaked after clear"); live_after_clear = stats[2];
+#ifdef GUI_LOCAL_HYBRID
+        native_frames = list.view.frames(); style_revision = list.style().revision(); style_attempts = list.style().attempts(); style_successes = list.style().successes();
+        require(native_frames == 21 && style_revision == 1 && style_attempts == 1 && style_successes == 1,"Hybrid local frame/style path differs");
+#endif
     }
     bool teardown = true;
     for (const auto& [name, handle] : saved) { (void)name; teardown = !handle.send() && teardown; }
@@ -110,6 +119,8 @@ int main(int argc, char** argv) try {
     pc::detail::string(std::cout, local_input::protocol_sha256); std::cout << ",\"mode\":\"" << GUI_LOCAL_MODE << "\",\"policy\":\"";
 #ifdef GUI_LOCAL_BUILDER
     std::cout << "retained";
+#elif defined(GUI_LOCAL_HYBRID)
+    std::cout << "snapshot-style";
 #else
     std::cout << (candidate::shared_scopes ? "shared-environment" : "copy-environment");
 #endif
@@ -118,6 +129,9 @@ int main(int argc, char** argv) try {
     std::cout << "]";
 #ifdef GUI_LOCAL_BUILDER
     std::cout << ",\"frontend_calls\":0,\"interpreted_frames\":0,\"compiled_frames\":0";
+#elif defined(GUI_LOCAL_HYBRID)
+    std::cout << ",\"frontend_calls\":0,\"interpreted_frames\":0,\"compiled_frames\":0,\"native_frames\":" << native_frames
+              << ",\"style_revision\":" << style_revision << ",\"style_load_attempts\":" << style_attempts << ",\"style_load_successes\":" << style_successes;
 #else
     std::cout << ",\"frontend_calls\":" << candidate::execution_counters.frontend_calls << ",\"interpreted_frames\":" << candidate::execution_counters.interpreted_frames
               << ",\"compiled_frames\":" << candidate::execution_counters.compiled_frames;

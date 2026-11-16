@@ -40,6 +40,8 @@ reset·이전 handle 거부·Beta 삭제/재삽입·clear·Alpha 재삽입·중�
 oracle은 실제 C++ 출력에서 기대값을 만들지 않는다.
 
 Builder1개, AST copy/shared2개, AOT copy/shared2개로 총5개 새 process·105 frame이다.
+후속 [Hybrid 규약](HYBRID_LOCAL_STATE_PROTOCOL.md)은 선택적인6번째 경로를 추가한다. 기존 CLI 기본5경로는
+유지하며 `--include-hybrid`로 세 후보6경로·126 frame을 검사한다.
 각 경로의 별도 native 단위 실행은 owner 격리·중간 render 없는 삭제/재삽입·잘못된 외부 입력·
 거부 뒤 prepared frame/handle 유지·초기 빈 목록·이동·종료를 추가로 검증한다.
 정상 recording의 AST는 frontend1/interpreted21, AOT는 frontend0/compiled21이어야 한다.
