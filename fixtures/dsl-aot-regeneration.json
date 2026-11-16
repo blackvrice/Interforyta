@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-dsl-aot-regeneration-v1",
+  "stages": ["bootstrap", "no-op", "schema-type", "schema-no-op", "schema-add", "action-type-error", "action-recovery", "action-no-op", "action-missing-error", "action-missing-retry", "action-rename", "syntax-error", "restore", "restore-no-op"],
+  "expected_builds": 14,
+  "expected_failed_builds": 4,
+  "expected_successful_recordings": 10,
+  "frames_per_recording": 3,
+  "mutated_sources": ["prototypes/declarative-dsl/empty_schema.hpp", "prototypes/declarative-dsl/empty_schema.gui"],
+  "failed_build_binary_executed": false,
+  "ranking_allowed": false
+}

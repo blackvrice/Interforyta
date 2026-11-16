@@ -2,6 +2,8 @@
 
 현재 일반 AOT factory는 생성 `CompiledView`로 schema/action 타입을 실행과 연결한다.
 [생성 스키마 계약](../../docs/research/DSL_AOT_BINDING_PROTOCOL.md)에서 새 API와 거부 경계를 설명한다.
+[생성 계약 변경·복구 검사](../../docs/research/DSL_AOT_REGENERATION_PROTOCOL.md)는 별도 source snapshot의
+실제 증분 빌드에서 schema/action 변경 전파, 무변경 재컴파일 방지와 오류 뒤 정상 복구를 확인한다.
 
 `GUI_BUILD_DSL_AOT=ON`으로 native frontend와 AOT target을 켠다.
 

@@ -74,6 +74,9 @@ Builder의 retained mount handle과 다른 실험 계약이며 OS input/focus의
 
 ## Limits and remaining work
 
+[AOT 생성 계약 변경 검사](../../docs/research/DSL_AOT_REGENERATION_PROTOCOL.md)는 metadata·실행 결과를
+대조하고 실패 때 마지막 정상 생성물을 보존하는지 별도 복사본에서 검증한다. 런타임 hot reload는 별도다.
+
 UI thread 하나의 동기 동작만 지원한다. 모델의 transaction copy, 각 frame의 AST/record 평가와
 repeat/component scope 복사 비용은 이 변경에서 측정하지 않았다. module/import, 일반 style 언어,
 증분 dependency, hot reload, OS input/IME/accessibility, shaping/pixel/GPU는 미구현이다.
