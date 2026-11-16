@@ -1,0 +1,21 @@
+component MetricValue(key:string, caption:string, amount:int, position:int) {
+  metric "dynamic.card." + key {
+    layout: fixed(24, 100 + position * 100, 600, 56);
+    text: caption + ": " + string(amount);
+    value: amount;
+  }
+}
+component Row(key:string, caption:string, amount:int, position:int) {
+  use MetricValue(key, caption, amount, position);
+  button "dynamic.increment." + key {
+    layout: fixed(660, 100 + position * 100, 140, 32);
+    text: "Increment";
+    on: "increment_card";
+    argument: key;
+  }
+}
+view dashboard {
+  canvas "dynamic.root" { layout: fill(); }
+  label "dynamic.title" { layout: fixed(24, 24, 1000, 32); text: "Dynamic cards"; }
+  repeat card in cards { use Row(card.id, card.title, card.value, index); }
+}

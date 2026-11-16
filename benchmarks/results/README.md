@@ -1,3 +1,6 @@
+**2026-11-16 P2-06 component local state pilot** — Builder와 DSL AST/AOT copy/shared의 native host 소유 상태를 검증했다. 새 process5개·105 frame, stale20건/update10건 거부, 최종 논리 live0. CTest63개/Python241개 통과.
+[감사](authoring-prototypes/2026-11-16/local-state-audit-01.json) · [기록](authoring-prototypes/2026-11-16/local-state-native-01/summary.json) · [보고서](../../docs/research/AUTHORING_LOCAL_STATE_REPORT.md)
+
 **2026-11-16 P2-04 AOT 생성 계약 변경·증분 복구** — 별도 source snapshot에서 build14회/의도한 실패4회·무변경4회, 정상 native 실행11개·33 frame을 검증했다. CTest56개/Python231개 통과.
 [감사](authoring-prototypes/2026-11-16/regeneration-audit-01.json) · [변경 행렬](authoring-prototypes/2026-11-16/regeneration-incremental-01/summary.json) · [보고서](../../docs/research/DSL_AOT_REGENERATION_REPORT.md)
 
