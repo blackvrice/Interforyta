@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 세 후보 기준17/C1 18단계 완료, 동적 목록·통제 비용 비교 잔여 |
-| 이번 요청에서 수행한 작업 | Hybrid C1 구현·공통18단계 대조・기록 보존 | **완료**. 전체 CTest70개/Python253개 통과 |
-| 다음 구현 단위 | Hybrid 동적 목록14단계 | **착수대기**. 삽입/삭제/재삽입·clear와 이전 handle 수명 검증 |
+| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 세 후보 기준17/C1 18/동적14단계 완료, local state·통제 비용 비교 잔여 |
+| 이번 요청에서 수행한 작업 | Hybrid 동적 목록14단계·세 후보 대조・기록 보존 | **완료**. 전체 CTest72개/Python255개 통과 |
+| 다음 구현 단위 | Hybrid host local state21단계 | **착수대기**. 두 scope/key별 상태 유지·초기화·재삽입·종료 |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
 `▶`는 우선 관리 중인 상위 작업을 표시한다. 개별 후속 구현의 착수 여부는 반드시 별도로 적는다.
@@ -104,8 +104,8 @@
 <a id="p2-06"></a>
 ### P2-06 retained/immediate와 component 상태·수명
 
-- **끝난 부분:** Builder/DSL의 동적 목록14단계와 native host local state21단계×5경로를 검증했다. 재정렬·reset·삭제/재삽입·종료와 중간 render 없는 삭제/재삽입을 다뤘다.
-- **완료하지 못한 이유:** local state는 고정 두 scope의 C++ host 실험이다. 임의 component 내부의 자동 상태, 중첩 path·숨김 유지/폐기·일반 수명 계약과 비용 비교가 아직 확정되지 않았다.
+- **끝난 부분:** 세 후보의 동적 목록14단계×4경로와 Builder/DSL native host local state21단계×5경로를 검증했다. 재정렬·reset·삭제/재삽입·종료와 중간 render 없는 삭제/재삽입을 다뤘다.
+- **완료하지 못한 이유:** local state는 현재 Builder/DSL의 고정 두 scope C++ host 실험으로 Hybrid 적용은 남았다. 임의 component 내부의 자동 상태, 중첩 path·숨김 유지/폐기·일반 수명 계약과 비용 비교가 아직 확정되지 않았다.
 - **남은 작업:** 중첩 component path/stable key, 조건부 숨김·재등장, 상태 초기화/폐기 정책을 고정해 후보별로 검증한다. retained/immediate가 같은 정확성을 유지하는지와 수명/복사 비용을 구분한다.
 - **완료 판정:** 등록한 공통 lifecycle/state 과제와 부정 검사·상태 유지/폐기·event 소유권·비용 근거가 있어야 한다. 일반 문법/제품 API는 별도 선택이다.
 - **지금 가능한 일:** 전경 없이 native 과제·구현·회귀 검사 가능.
@@ -124,23 +124,24 @@
 <a id="p2-12"></a>
 ### ▶ P2-12 후보 정확성·비용·변경 비교 — 현재 개발 포커스
 
-- **끝난 부분:** 세 후보의 기준17단계와 C1 18단계가 일치한다. 이번 새 기준/C1 실행8개·140 frame과 기존 style 회귀17 frame까지 검증했다. 최신 전체 회귀는 CTest70개/Python253개다. Builder/DSL의 동적 목록·local state와 DSL AOT/scope pilot도 있다.
-- **완료하지 못한 이유:** Hybrid 동적 목록·공통 수명 coverage와 통제된 작성/진단/비용 비교가 남았다. C1 하위 작업이 완료돼도 상위 비교 전체가 완료된 것은 아니다.
-- **이번 수행 — 완료:** Latency24→42 실제 버튼, `Title = value`, 외부 gap20·4열/2열·버튼 geometry, reverse/theme/오류·Retry 뒤 값 유지와 style 실패 보존을 구현·검증했다.
+- **끝난 부분:** 세 후보의 기준17/C1 18/동적14단계가 모두 일치한다. 이번 공통 과제12개 새 process·196 frame과 style 회귀17 frame을 검증했다. 최신 전체 회귀는 CTest72개/Python255개다. Builder/DSL local state와 DSL AOT/scope pilot도 있다.
+- **완료하지 못한 이유:** Hybrid host local state와 일반 중첩 수명 coverage, 통제된 작성/진단/비용 비교가 남았다. 작은 목록의 domain 값/handle 검증을 local component state나 비교 전체 완료로 해석하지 않는다.
+- **이번 수행 — 완료:** 삽입/삭제/reverse·같은 ID 재삽입·clear와 실제 ID 갱신, 예전 handle 거부, 외부 geometry·실패 갱신/style 보존을 구현·검증했다.
 
 | 하위 작업 | 상태 | 완료/미완료 이유 |
 |---|---|---|
 | 세 후보 기준17단계 | 완료 | 전체 node/paint·값·순서 대조 |
-| 세 후보 C1 18단계 | 완료 | 실제 callback·반응형·오류 복구·수명과 Settings9 frame 불변 검증 |
-| Hybrid 동적 목록14단계 | 착수대기 | 후보 C에는 아직 삽입/삭제/같은 ID 재삽입·clear 과제를 적용하지 않음 |
-| 일반 local state·공통 수명 coverage | 진행중 | Builder/DSL의 제한 pilot만 있으며 범용/중첩 정책이 남음 |
+| 세 후보 C1 18단계 | 완료 | 실제 callback·반응형·오류 복구·수명과 Settings9 frame 불변 |
+| 세 후보 동적 목록14단계 | 완료 | 삽입/삭제/같은 ID 재삽입·clear·과거 event 거부·값/geometry 대조 |
+| Hybrid host local state21단계 | 착수대기 | 두 scope/key의 local counter 유지/초기화 pilot은 현재 Builder/DSL에만 있음 |
+| 일반 중첩 state/lifecycle | 진행중 | 제한 host pilot과 동적 목록은 있지만 중첩 path/숨김·일반 계약은 남음 |
 | 통제된 작성/진단/비용 비교 | 진행중 | 일부 pilot 자료가 있으나 세 후보의 동일 범위·통제 조건 자료가 부족 |
 
-- **다음 구현 단위 — 착수대기:** [기존 동적 목록 입력](../fixtures/authoring-dynamic-list.json)을 Hybrid에 적용한다. ID 기반 갱신, reverse·삽입/삭제·재삽입·clear와 과거 event 거부를14단계에서 대조한다.
-- **그다음:** 필요한 공통 수명 과제를 맞추고 동일 기능 범위에서 작성/빌드/진단/실행 비용을 수집한다. model copy/pure layout 등 혼합 구간을 구분한다.
-- **완료 판정:** 비교 대상으로 정한 후보들의 동일 과제·부정 검사·비용 자료와 미지원 범위가 대응돼야 한다. 테스트70개 통과만으로 상위 비교나 G2를 완료하지 않는다.
-- **지금 가능한 일:** 다음 Hybrid 동적 목록은 전경이 필요 없는 코드·빌드·검증 작업이다. 아직 착수 전이다.
-- **근거:** [이번 C1 결과](research/HYBRID_COMPONENT_CHANGE_REPORT.md), [Hybrid 기준](research/HYBRID_CPP_STYLE_REPORT.md), [동적 목록 기존 결과](research/AUTHORING_DYNAMIC_LIST_REPORT.md), [local state](research/AUTHORING_LOCAL_STATE_REPORT.md), [규모 pilot](research/AUTHORING_SCALE_REPORT.md), [scope pilot](research/DSL_SCOPE_REPORT.md).
+- **다음 구현 단위 — 착수대기:** [기존 local state 입력](../fixtures/authoring-local-state.json)을 Hybrid에 적용한다. 두 scope의 같은 key를 분리하고 재정렬/prop 변경·reset·삭제/재삽입·clear·종료에서 local 상태와 event 수명을21단계로 검사한다.
+- **그다음:** 일반 수명 과제를 고정하고 동일 기능 범위에서 작성/빌드/진단/실행 비용을 수집한다. model copy/pure layout 등 혼합 구간을 구분한다.
+- **완료 판정:** 비교 대상으로 정한 후보들의 동일 과제·부정 검사·비용 자료와 미지원 범위가 대응돼야 한다. 테스트72개 통과만으로 상위 비교나 G2를 완료하지 않는다.
+- **지금 가능한 일:** 다음 Hybrid host local state는 전경이 필요 없는 코드·빌드·검증 작업이며 아직 착수 전이다.
+- **근거:** [이번 동적 목록](research/HYBRID_DYNAMIC_LIST_REPORT.md), [Hybrid C1](research/HYBRID_COMPONENT_CHANGE_REPORT.md), [local state](research/AUTHORING_LOCAL_STATE_REPORT.md), [규모 pilot](research/AUTHORING_SCALE_REPORT.md), [scope pilot](research/DSL_SCOPE_REPORT.md).
 
 <a id="not-started"></a>
 ## 미진행59개 — 착수하지 않은 이유
@@ -170,7 +171,7 @@
 |---|---|---|
 | P0-01~09 | 조사·보호 경계·fixture·계측 규약·SDK 제한 probe와 [G0 검토](research/PHASE0_REPORT.md) | 제품 UI/GPU·플랫폼 기능·최종 설계 승인 |
 | P1-01~06 | 네 경쟁 대상 설치/공통 Settings·Dashboard·고정 Editor·시각 기준·M1 과제의 제한 범위 검증 | 전체 native 기능·OS IME/a11y·docking·생산성 순위·모든 runtime 측정 |
-| P2-01~05 | 공통 headless 계약과 Builder/DSL/Hybrid 기준 과제, DSL AOT 제한 검증·진단·증분 계약 | 제품 Core·모든 후보 동적 목록·일반 local state·전체 State/Layout/Rendering 비교 |
+| P2-01~05 | 공통 headless 계약과 Builder/DSL/Hybrid 기준 과제, DSL AOT 제한 검증·진단·증분 계약 | 제품 Core·일반 local state·전체 State/Layout/Rendering 비교 |
 
 완료한 작은 과제가 많아져도 상위 비교·제품 gate의 필수 근거가 부족하면 그 상위 작업은 계속 진행중이다.
 한편 완료 범위 밖의 후속 기능 때문에 이미 통과한 고정 과제를 다시 미완료로 바꾸지는 않는다.

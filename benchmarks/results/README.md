@@ -1,3 +1,6 @@
+**2026-11-16 P2-06/12 Hybrid 동적 목록** — 외부 행 geometry와 transactional ID 갱신으로 삽입/삭제/reverse/재삽입/clear·과거 handle 거부를 검증했다. 세 후보 동적56 frame·기준/C1 포함196 frame·style 회귀17 frame, 전체 CTest72개/Python255개 통과.
+[감사](authoring-prototypes/2026-11-16/hybrid-dynamic-audit-01.json) · [Hybrid 동적](authoring-prototypes/2026-11-16/hybrid-dynamic-dynamic-hybrid-01/summary.json) · [보고서](../../docs/research/HYBRID_DYNAMIC_LIST_REPORT.md)
+
 **2026-11-16 P2-12 Hybrid C1 component 변경** — 외부 button geometry·실제 Latency24→42 callback과 수명/실패 style 보존을 검증했다. 세 후보 네 경로의 기준/C1 140 frame·style 회귀17 frame, 전체 CTest70개/Python253개 통과.
 [감사](authoring-prototypes/2026-11-16/hybrid-c1-audit-01.json) · [Hybrid C1](authoring-prototypes/2026-11-16/hybrid-c1-change-hybrid-01/summary.json) · [보고서](../../docs/research/HYBRID_COMPONENT_CHANGE_REPORT.md)
 

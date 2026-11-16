@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "hybrid-style-reload-validation",
+  "status": "passed",
+  "verified_frames": 17,
+  "rejected_reloads": 10,
+  "last_valid_verified": true,
+  "component_style_reuse_verified": true,
+  "ranking_allowed": false,
+  "architecture_selected": false,
+  "gpu_verified": false,
+  "source_commit": "4c2564f39a603f528f2ce75bf36924ba76abf070",
+  "executable_sha256": "c93298a1c6a08bf5a8bf33bde6fed3c03a9536e8f2c2a42aa0ce84c64474e72f",
+  "input_sha256": {
+    "baseline.gstyle": "d15fe51d584a45b17d65233cce4b29ed75702f6648e1ea5239164691f66aa33d",
+    "changed.gstyle": "f393d5086af5b133226250d5baad1c1552e0f89492c9cbac4e563879fb815318",
+    "same.gstyle": "addf34c0eeebc561dcb075cbeb17b3d2f107b44adb3f952e06f180795223d080",
+    "restored.gstyle": "d15fe51d584a45b17d65233cce4b29ed75702f6648e1ea5239164691f66aa33d",
+    "syntax.gstyle": "c6d77ee0ca006152d18be37a9ec22b9ca54190b5aaace170c2704ba7518464b5",
+    "unknown_metric.gstyle": "0c38c70d871ab1e36090afdc2f2335ba8ef8dde659db235232b842f0d4b808d9",
+    "duplicate_metric.gstyle": "d48dc04b503b1ccbc09cdfcf1ad136a71bf9793866f065dd8329be4084cbcba6",
+    "missing_metric.gstyle": "aebb30976d01816e8221dd7eada8d2ac74f1114b7801b03e1954411922c710bb",
+    "bad_color.gstyle": "7247f63bb94677c170cadd4c3ca8064daa7423c22fe20f6b64605bbc15bb9e63",
+    "unknown_reference.gstyle": "3d241283320290e4488e699f39fa1513851eb18677b1480b314591f7fc6a42ee",
+    "range.gstyle": "6c7fb737dfb4ae80b68c0eb9af8919d2f298bb998cf59c61d8a89566a1f690a7",
+    "version.gstyle": "0ee504e0893aea97a03f98cfaced0ef528b2d41e0fa9d70acc8c442dbf8ca661",
+    "layout_bounds.gstyle": "f8f737e56296531db3122f30101de1661814d18cdb75fdf681747af137ca356a"
+  },
+  "process_receipt_sha256": "c038b4b815d0af6edf13a46cd957969c2f85735c825bf3e35891d8048563b62f",
+  "recording_sha256": "4c7fe3b10a4133010b4cc009fba69cc9f278d6a15f4885ba0751467d46bbd1eb",
+  "validation_sha256": "19928c54220342692a6f01544dc4813b147bb62b3d242d16149742f4cf9ae1e3",
+  "limitations": [
+    "Bounded role/metric style language and fixed viewport preflight; no general CSS cascade or file watcher.",
+    "Single-threaded explicit reload; OS input/GPU and cross-candidate performance are not measured."
+  ]
+}
