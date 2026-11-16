@@ -1,19 +1,22 @@
 # P2-12 DSL 환경 복사 계수·공유 대안 규약
 
-등록일: **2026-11-16 · Asia/Seoul**. [기계 규약](../../fixtures/dsl-scope-study.json).
+등록일: **2026-11-16 · Asia/Seoul**. [기계 규약 v2](../../fixtures/dsl-scope-study.json).
+v1의 copy 기본 실험은 `ff9d3e3`에 보존했다. v2는 CMake의 shared 기본 선택을 반영하며
+copy/shared 비교 target은 각각 명시적으로 정책을 고정한다. v1의 보관 결과는 해당 source에서 검증한다.
 [기존 규모별 과제](AUTHORING_SCALE_PROTOCOL.md)의 입력·구간·정확성을 유지하고 evaluation scope 정책만
 달리한다. 이전 실행의 시간을 이번 전후 비교의 대조군으로 사용하지 않는다.
 
 ## 정책과 수명
 
-기본 `copy-environment`는 fork 때 현재 scalar table과 전체 collection을 깊이 복사한다.
+비교 기준 `copy-environment`는 fork 때 현재 scalar table과 전체 collection을 깊이 복사한다.
 `shared-environment`는 frame의 global Environment를 읽기 전용으로 빌리고 작은 local scalar table만
 복사한다. repeat child는 부모 local을 상속하고 component child는 root에서 시작하므로 호출자의
 repeat/다른 component local을 암묵적으로 포획하지 않는다. 인자는 caller에서 평가해 별도로 bind한다.
 
 두 정책은 같은 `EvaluationScope` wrapper·generated C++·domain action을 사용한다.
-`GUI_DSL_SHARED_SCOPES`는 비교 target에만 켠다. 기본 AST/AOT target은 계속 copy 정책이다.
-기본 승격이나 최종 문법/아키텍처 채택을 뜻하지 않는다. root의 temporary 생성·Scope의 암묵적 복사를
+`GUI_DSL_SHARED_SCOPES`/`GUI_DSL_COPY_SCOPES`는 비교 target의 정책을 명시하며 동시에 켜면 거부한다.
+CMake의 `GUI_DSL_USE_SHARED_SCOPES`는 기본 ON, OFF이면 기본 target이 copy 정책을 사용한다.
+이는 최종 문법/아키텍처 채택을 뜻하지 않는다. root의 temporary 생성·Scope의 암묵적 복사를
 금지하고 fork를 명시한다. borrowed root는 동기 평가 안에서만 유효하다. snapshot·event argument는
 계속 값을 소유하며 model transaction copy는 바꾸지 않는다. async evaluation은 지원하지 않는다.
 

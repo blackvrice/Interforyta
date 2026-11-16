@@ -43,8 +43,9 @@ row ID를 action에 전달하는 `button`의 `argument`와 삽입·삭제·재�
 기존 `frame`은 두 동작을 순서대로 수행한다. [규모별 계측 경계](../../docs/research/AUTHORING_SCALE_PROTOCOL.md)에서
 DSL의 paint 생성이 prepare에 포함되는 한계를 명시한다.
 후속 [환경 복사 계수·공유 대안](../../docs/research/DSL_SCOPE_PROTOCOL.md)은 evaluation scope의
-전역 데이터를 읽기 전용으로 빌리는 선택 실험이다. 기본 target은 복사 정책이며, counter 전용과
-시간 측정 binary를 분리해 비교한다. snapshot과 event 인자는 계속 값을 소유한다.
+전역 데이터를 읽기 전용으로 빌린다. [공유 경계·기본 승격](../../docs/research/DSL_SCOPE_BOUNDARY_PROTOCOL.md)을
+검증한 CMake DSL target은 공유 정책을 기본으로 사용한다. `GUI_DSL_USE_SHARED_SCOPES=OFF`로
+복사 정책을 선택할 수 있다. counter 전용과 시간 측정 binary는 분리하며 snapshot과 event 인자는 값을 소유한다.
 표현식은 bool/int/string, 이름, `!`, `*`, `+`, `==`/`!=`/`>=`, `string`/`title`/`select`다.
 산술은 음수와 overflow가 없는 int64로 제한한다. layout은 fill/fixed/stretch/grid다.
 control/metric value, text, enabled, layout 인자, C++ action의 존재·입력 타입을 실행 전에 검사한다.

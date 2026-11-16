@@ -224,7 +224,10 @@ struct ScopeCounters {
                   bindings_written{}, lookups{}, local_hits{}, global_hits{}, missing_lookups{};
 };
 inline ScopeCounters scope_counters;
-#ifdef GUI_DSL_SHARED_SCOPES
+#if defined(GUI_DSL_SHARED_SCOPES) && defined(GUI_DSL_COPY_SCOPES)
+#error "Choose one explicit DSL scope policy"
+#endif
+#if defined(GUI_DSL_SHARED_SCOPES) || (!defined(GUI_DSL_COPY_SCOPES) && defined(GUI_DSL_DEFAULT_SHARED_SCOPES))
 inline constexpr bool shared_scopes = true;
 #else
 inline constexpr bool shared_scopes = false;

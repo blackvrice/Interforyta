@@ -1,4 +1,5 @@
 #include "app.hpp"
+#include "scope_boundary.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -123,8 +124,9 @@ int main(int argc, char** argv) try {
         if (!input) throw std::runtime_error("cannot read DSL input");
         std::string source((std::istreambuf_iterator<char>(input)), {});
         auto parsed = d::Parser(source, path.filename().string()).parse();
-        auto env = parsed.workload == "settings" ? d::settings_environment() : parsed.workload == "dashboard" ? d::dashboard_environment() : throw std::invalid_argument("unknown DSL workload");
-        auto actions = parsed.workload == "settings" ? d::settings_actions() : d::dashboard_actions();
+        auto env = parsed.workload == "settings" ? d::settings_environment() : parsed.workload == "dashboard" ? d::dashboard_environment()
+            : parsed.workload == "scope_boundary" ? d::boundary_environment() : throw std::invalid_argument("unknown DSL workload");
+        auto actions = parsed.workload == "settings" ? d::settings_actions() : parsed.workload == "scope_boundary" ? d::boundary_actions() : d::dashboard_actions();
         d::Checker(parsed, actions).program(d::schema_of(env));
         header += Emitter{parsed, {}, 0}.generate(name);
     }

@@ -24,10 +24,10 @@ COUNTERS = ['forks', 'deep_environment_copies', 'collection_records_copied', 'sc
 
 def load_protocol():
     data = json.loads(PROTOCOL.read_text(encoding='utf-8'))
-    expected = dict(schema_version=1, case_id='p2-dsl-scope-study-v1', modes=MODES, policies=POLICIES,
+    expected = dict(schema_version=2, case_id='p2-dsl-scope-study-v2', modes=MODES, policies=POLICIES,
                     sizes=scale.SIZES, process_rounds=3, counter_process_rounds=1,
                     order='reverse-size-mode-policy-pairs-each-round', timing_counters_enabled=False,
-                    default_policy='copy-environment', ranking_allowed=False)
+                    default_policy='shared-environment', ranking_allowed=False)
     contract.require(contract.same_typed(data, expected), 'Scope study protocol differs')
     return data
 
@@ -120,7 +120,7 @@ def collect(build, output, configuration='Release', check=False):
                 timing_processes=sum(job['probe'] == 'timing' for job in jobs), counter_processes=sum(job['probe'] == 'counts' for job in jobs),
                 timing_cycles=len(rows_csv), timing_measured_cycles=sum(not row['warmup'] for row in rows_csv), counter_cycles=len(counts_csv),
                 verified_frames=(len(rows_csv) + len(counts_csv)) * 3, independent_layout_ms=None,
-                default_policy='copy-environment', ranking_allowed=False, architecture_selected=False, gpu_verified=False,
+                default_policy=spec['default_policy'], ranking_allowed=False, architecture_selected=False, gpu_verified=False,
                 limitations=['Counts cover evaluation scope forks, not model transaction copies, allocation bytes or all Value/string copies.',
                              'Counter binaries are separate; their timings are excluded from performance summaries.',
                              'Current copy/shared implementations use the same scope wrapper; earlier archived timings are historical context only.',

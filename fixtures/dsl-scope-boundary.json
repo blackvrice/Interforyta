@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-dsl-scope-boundaries-v1",
+  "events": ["initial", "increment", "reverse", "empty_items", "refill_items", "stale_after_refill", "empty_groups", "refill_groups", "abort_action", "post_abort_click", "overflow", "repair_overflow", "duplicate", "repair_duplicate", "bad_viewport", "repair_viewport", "teardown"],
+  "frames": 12,
+  "render_errors": ["E_RANGE", "E_ID", "E_LAYOUT"],
+  "policies": ["copy-environment", "shared-environment"],
+  "modes": ["ast-interpreter", "cpp-aot"],
+  "initial_empty_collection": "requires-explicit-schema-not-supported",
+  "ranking_allowed": false
+}

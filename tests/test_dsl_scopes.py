@@ -71,8 +71,8 @@ class ScopeTests(unittest.TestCase):
         changed = copy.deepcopy(jobs); changed[-1]['executable_sha256'] = 'changed'
         with self.assertRaises(ValueError): scopes.aggregate(changed)
 
-    def test_registered_protocol_has_default_copy_and_no_timing_counters(self):
-        spec = scopes.load_protocol(); self.assertFalse(spec['timing_counters_enabled']); self.assertEqual(spec['default_policy'], 'copy-environment')
+    def test_registered_protocol_has_default_shared_and_no_timing_counters(self):
+        spec = scopes.load_protocol(); self.assertFalse(spec['timing_counters_enabled']); self.assertEqual(spec['default_policy'], 'shared-environment')
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'spec.json'; spec['timing_counters_enabled'] = 0; path.write_text(json.dumps(spec), encoding='utf-8')
             with mock.patch.object(scopes, 'PROTOCOL', path), self.assertRaises(ValueError): scopes.load_protocol()

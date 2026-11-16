@@ -15,6 +15,9 @@ add_custom_command(OUTPUT "${source_header}"
   DEPENDS settings.gui dashboard.gui dashboard_change.gui dynamic_list.gui "${PROJECT_SOURCE_DIR}/tools/embed_authoring_dsl.py" "${PROJECT_SOURCE_DIR}/tools/fixture_codegen.py"
   VERBATIM)
 add_library(gui_declarative_dsl INTERFACE)
+if(GUI_DSL_USE_SHARED_SCOPES)
+  target_compile_definitions(gui_declarative_dsl INTERFACE GUI_DSL_DEFAULT_SHARED_SCOPES)
+endif()
 target_include_directories(gui_declarative_dsl INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/prototypes/common"
   "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_link_libraries(gui_declarative_dsl INTERFACE GraphicsUI::Research)
@@ -43,6 +46,7 @@ if(GUI_BUILD_DSL_AOT)
     list(APPEND dsl_sources "${PROJECT_SOURCE_DIR}/tests/dsl-aot/aot_contract.gui")
     list(APPEND dsl_sources "${PROJECT_SOURCE_DIR}/tests/dsl-aot/aot_component.gui")
     list(APPEND dsl_sources "${PROJECT_SOURCE_DIR}/tests/dsl-aot/aot_argument.gui")
+    list(APPEND dsl_sources "${CMAKE_CURRENT_SOURCE_DIR}/scope_boundary.gui")
   endif()
   set(map_sources)
   foreach(source IN LISTS dsl_sources)
