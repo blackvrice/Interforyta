@@ -21,6 +21,10 @@ int main() try {
         "component Item(key:float) {} view dashboard {}",
         "component Item(key:string) {} view dashboard {use Item(1);}",
         "component Item(key:string) {} view dashboard {use Item();}"}) rejects("E_TYPE", [&] { compile(source); });
+    for (const auto source : {
+        "view dashboard {button \"x\" {layout:fill();argument:\"projects\";}}",
+        "view dashboard {label \"x\" {layout:fill();on:\"increment_card\";argument:\"projects\";}}",
+        "view dashboard {button \"x\" {layout:fill();on:\"increment_card\";argument:1;}}"}) rejects("E_TYPE", [&] { compile(source); });
     rejects("E_COMPONENT", [] { compile("component A() {use B();} component B() {when false {use A();}} view dashboard {}"); });
     std::string deep;
     for (int index = 0; index < 34; ++index) deep += "component C" + std::to_string(index) + "() {" +
@@ -48,4 +52,17 @@ int main() try {
     }
     CHECK(caught);
     std::cout << "passed: duplicate component IDs retain definition and call locations\n";
+    auto settings = d::settings_environment();
+    std::unique_ptr<d::Session> reentrant;
+    auto actions = d::settings_actions();
+    actions["replace_snapshot"] = {d::Type::string, [&](d::Environment& next, const pc::Value& value) {
+        (void)reentrant->frame(1, "inside action");
+        CHECK(std::get<std::string>(value) == std::get<std::string>(settings.values.at("username")));
+        next.values["username"] = value;
+    }};
+    reentrant = std::make_unique<d::Session>("view settings {button \"bound\" {layout:fill();on:\"replace_snapshot\";argument:username;}}",
+                                           "reentrant.gui", settings, actions);
+    (void)reentrant->frame(0, "initial");
+    CHECK(reentrant->handle("bound").send());
+    std::cout << "passed: bound event argument survives snapshot replacement inside callback\n";
 } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

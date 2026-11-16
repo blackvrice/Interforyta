@@ -12,7 +12,7 @@ add_custom_command(OUTPUT "${inputs}"
 add_custom_command(OUTPUT "${source_header}"
   COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/embed_authoring_dsl.py"
     --directory "${CMAKE_CURRENT_SOURCE_DIR}" --output "${source_header}"
-  DEPENDS settings.gui dashboard.gui dashboard_change.gui "${PROJECT_SOURCE_DIR}/tools/embed_authoring_dsl.py" "${PROJECT_SOURCE_DIR}/tools/fixture_codegen.py"
+  DEPENDS settings.gui dashboard.gui dashboard_change.gui dynamic_list.gui "${PROJECT_SOURCE_DIR}/tools/embed_authoring_dsl.py" "${PROJECT_SOURCE_DIR}/tools/fixture_codegen.py"
   VERBATIM)
 add_library(gui_declarative_dsl INTERFACE)
 target_include_directories(gui_declarative_dsl INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/prototypes/common"
@@ -36,9 +36,13 @@ if(GUI_BUILD_DSL_AOT)
   if(GUI_BUILD_COMPONENT_CHANGE)
     list(APPEND dsl_sources "${CMAKE_CURRENT_SOURCE_DIR}/dashboard_change.gui")
   endif()
+  if(GUI_BUILD_DYNAMIC_LIST)
+    list(APPEND dsl_sources "${CMAKE_CURRENT_SOURCE_DIR}/dynamic_list.gui")
+  endif()
   if(BUILD_TESTING)
     list(APPEND dsl_sources "${PROJECT_SOURCE_DIR}/tests/dsl-aot/aot_contract.gui")
     list(APPEND dsl_sources "${PROJECT_SOURCE_DIR}/tests/dsl-aot/aot_component.gui")
+    list(APPEND dsl_sources "${PROJECT_SOURCE_DIR}/tests/dsl-aot/aot_argument.gui")
   endif()
   set(map_sources)
   foreach(source IN LISTS dsl_sources)
@@ -80,6 +84,7 @@ if(GUI_BUILD_DSL_AOT)
     add_executable(gui_dsl_aot_tests "${PROJECT_SOURCE_DIR}/tests/dsl_aot_tests.cpp")
     target_compile_definitions(gui_dsl_aot_tests PRIVATE GUI_AOT_CONTRACT_PATH="${PROJECT_SOURCE_DIR}/tests/dsl-aot/aot_contract.gui")
     target_compile_definitions(gui_dsl_aot_tests PRIVATE GUI_AOT_COMPONENT_PATH="${PROJECT_SOURCE_DIR}/tests/dsl-aot/aot_component.gui")
+    target_compile_definitions(gui_dsl_aot_tests PRIVATE GUI_AOT_ARGUMENT_PATH="${PROJECT_SOURCE_DIR}/tests/dsl-aot/aot_argument.gui")
     target_link_libraries(gui_dsl_aot_tests PRIVATE gui_declarative_dsl)
     add_dependencies(gui_dsl_aot_tests gui_dsl_renderers)
     add_test(NAME dsl_aot_equivalence_contracts COMMAND gui_dsl_aot_tests)

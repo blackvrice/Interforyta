@@ -9,9 +9,10 @@ def generate(directory):
     for workload in ('settings', 'dashboard'):
         source = (directory / f'{workload}.gui').read_bytes().decode('utf-8')
         lines.append(f'inline constexpr std::string_view {workload} = {cpp_string(source)};')
-    change = directory / 'dashboard_change.gui'
-    if change.exists():
-        lines.append(f'inline constexpr std::string_view dashboard_change = {cpp_string(change.read_bytes().decode("utf-8"))};')
+    for name in ('dashboard_change', 'dynamic_list'):
+        source = directory / f'{name}.gui'
+        if source.exists():
+            lines.append(f'inline constexpr std::string_view {name} = {cpp_string(source.read_bytes().decode("utf-8"))};')
     lines.append('}')
     return '\n'.join(lines) + '\n'
 

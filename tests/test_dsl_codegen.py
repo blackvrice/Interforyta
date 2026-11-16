@@ -108,6 +108,8 @@ class NativeCodegenTests(unittest.TestCase):
 
     def test_component_type_scope_cycle_and_expansion_fail_without_replacing_header(self):
         cases = [
+            ('view dashboard {button "x" {layout:fill();on:"increment_card";argument:1;}}', 'E_TYPE'),
+            ('view dashboard {button "x" {layout:fill();argument:"projects";}}', 'E_TYPE'),
             ('component Item(key:string) {} view settings {use Item(1);}', 'E_TYPE'),
             ('component Item(key:string) {} view settings {use Item();}', 'E_TYPE'),
             ('component Item() {label "x" {layout:fill();text:card.title;}} view settings {}', 'E_NAME'),

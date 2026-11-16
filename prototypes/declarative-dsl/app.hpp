@@ -65,6 +65,15 @@ inline Environment dashboard_environment() {
 }
 inline Actions dashboard_actions() {
     Actions actions;
+    actions.emplace("increment_card", Action{Type::string, [](Environment& env, const pc::Value& argument) {
+        auto& cards = env.collections.at("cards");
+        const auto& id = std::get<std::string>(argument);
+        auto card = std::find_if(cards.begin(), cards.end(), [&](const auto& row) { return std::get<std::string>(row.at("id")) == id; });
+        if (card == cards.end()) throw std::invalid_argument("Missing DSL card ID");
+        auto& value = std::get<std::int64_t>(card->at("value"));
+        if (value < 0 || value >= std::numeric_limits<int>::max()) throw std::overflow_error("DSL card increment range");
+        ++value;
+    }});
     for (const std::string name : {"loading_to_ready", "update_latency", "update_projects", "reverse_cards", "resize_800", "switch_light", "connection_error", "retry"})
         actions.emplace(name, Action{Type::null_value, [name](Environment& env, const pc::Value&) {
             if (name == "loading_to_ready" || name == "retry") env.values["status"] = std::string("ready");

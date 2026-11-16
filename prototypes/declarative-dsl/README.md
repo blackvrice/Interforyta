@@ -37,6 +37,8 @@ view dashboard {
 
 현재는 `view`, role/ID/property, `when`, `repeat`와 타입이 있는 named component를 지원한다.
 [component 호출·scope·제한·동일 변경 과제](../../docs/research/AUTHORING_COMPONENT_PROTOCOL.md)를 참고한다.
+후속 [동적 목록·버튼 고정 인자](../../docs/research/AUTHORING_DYNAMIC_LIST_PROTOCOL.md)에서는
+row ID를 action에 전달하는 `button`의 `argument`와 삽입·삭제·재삽입 수명을 검증한다.
 표현식은 bool/int/string, 이름, `!`, `*`, `+`, `==`/`!=`/`>=`, `string`/`title`/`select`다.
 산술은 음수와 overflow가 없는 int64로 제한한다. layout은 fill/fixed/stretch/grid다.
 control/metric value, text, enabled, layout 인자, C++ action의 존재·입력 타입을 실행 전에 검사한다.

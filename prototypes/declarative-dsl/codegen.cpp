@@ -95,6 +95,7 @@ struct Emitter {
                 mapped(layout.at, "node.layout", declaration);
                 for (const auto& [key, value] : statement.properties) {
                     if (key == "on") mapped(value.at, "property.on", "output.result.events[" + id + "]=" + quote(std::get<std::string>(value.value)) + ";");
+                    else if (key == "argument") mapped(value.at, "property.argument", "output.result.arguments[" + id + "]=" + expression(value, env) + ";");
                     else if (key == "value") mapped(value.at, "property.value", node + ".value=" + expression(value, env) + ";");
                     else if (key == "text") mapped(value.at, "property.text", node + ".text=std::get<std::string>(" + expression(value, env) + ");");
                     else if (key == "enabled") mapped(value.at, "property.enabled", node + ".enabled=std::get<bool>(" + expression(value, env) + ");");

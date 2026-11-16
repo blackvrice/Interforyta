@@ -316,7 +316,12 @@ public:
                         if (action == actions_.end()) fail(expr.at, "E_NAME", "unknown action");
                         auto argument = statement.role == "slider" ? Type::integer : statement.role == "toggle" ? Type::boolean
                             : (statement.role == "combo" || statement.role == "input") ? Type::string : Type::null_value;
+                        if (statement.properties.contains("argument")) argument = type(statement.properties.at("argument"), schema);
                         if (argument != action->second.argument) fail(expr.at, "E_TYPE", "control/action argument mismatch");
+                    } else if (key == "argument") {
+                        if (statement.role != "button" || !statement.properties.contains("on"))
+                            fail(expr.at, "E_TYPE", "bound argument requires button with on");
+                        (void)type(expr, schema);
                     } else {
                         if (key != "text" && key != "value" && key != "enabled") fail(expr.at, "E_NAME", "unknown property '" + key + "'");
                         auto actual = type(expr, schema);
@@ -439,7 +444,7 @@ public:
             fail(expr.at, "E_LAYOUT", "invalid resulting bounds");
         return {static_cast<int>(x), static_cast<int>(y), static_cast<int>(w), static_cast<int>(h)};
     }
-    struct Result { pc::Frame frame; std::map<std::string, std::string> events; };
+    struct Result { pc::Frame frame; std::map<std::string, std::string> events; std::map<std::string, pc::Value> arguments; };
     Result run(const Environment& environment, int sequence, std::string event) const {
         auto width = std::get<std::int64_t>(environment.values.at("width")), height = std::get<std::int64_t>(environment.values.at("height"));
         if (width <= 0 || height <= 0 || width > 1048576 || height > 1048576) fail({}, "E_LAYOUT", "invalid viewport");
@@ -479,6 +484,7 @@ public:
                         else if (key == "value") node.value = evaluate(expr, env);
                         else if (key == "enabled") node.enabled = std::get<bool>(evaluate(expr, env));
                         else if (key == "on") result.events[id] = std::get<std::string>(expr.value);
+                        else if (key == "argument") result.arguments[id] = evaluate(expr, env);
                     }
                     const auto prefix = std::get<bool>(env.values.at("dark")) ? "dark." : "light.";
                     const auto color = [&](std::string role) { return std::get<std::string>(env.values.at(prefix + role)); };
@@ -545,7 +551,13 @@ public:
             auto node = std::find_if(nodes.begin(), nodes.end(), [&](const auto& node) { return node.id == id_; });
             auto action = owner->snapshot.events.find(id_);
             if (node == nodes.end() || !node->enabled || action == owner->snapshot.events.end()) return false;
-            owner->act(action->second, value);
+            const auto argument = owner->snapshot.arguments.find(id_);
+            if (argument != owner->snapshot.arguments.end() && type_of(value) != Type::null_value)
+                throw Diagnostic(owner->program.file, {}, "E_INPUT", "bound button accepts no external argument");
+            // Own the binding while a C++ action may replace the snapshot or public Session.
+            const auto action_name = action->second;
+            const pc::Value delivered = argument == owner->snapshot.arguments.end() ? value : argument->second;
+            owner->act(action_name, delivered);
             return true;
         }
     };

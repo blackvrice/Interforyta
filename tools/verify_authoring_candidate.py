@@ -9,6 +9,7 @@ import uuid
 import authoring_prototypes as contract
 import run_experiment as runner
 import authoring_component_change as component_change
+import authoring_dynamic_list as dynamic_list
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,7 +26,8 @@ def validate_process(record, executable, source):
                      "P2 process executable differs")
 
 
-def collect(executable, candidate, output, configuration="Release", variant=None, change=False):
+def collect(executable, candidate, output, configuration="Release", variant=None, change=False, dynamic=False):
+    contract.require(not (change and dynamic), 'Choose one authoring task')
     source = runner.source_manifest(ROOT)
     receipt = output / "process.json"
     code = runner.main(["--id", f"p2-{candidate}", "--framework", "graphics-ui", "--workload", "p2-headless-authoring",
@@ -34,9 +36,12 @@ def collect(executable, candidate, output, configuration="Release", variant=None
     contract.require(code == 0, "P2 candidate process failed; see process.json")
     validate_process(record, executable, source)
     data = json.loads(record["stdout"])
-    evidence = component_change.validate_recording(data, candidate) if change else contract.validate_recording(data, candidate)
+    evidence = dynamic_list.validate_recording(data, candidate) if dynamic else component_change.validate_recording(data, candidate) if change else contract.validate_recording(data, candidate)
     execution = None
-    if candidate == "declarative-dsl":
+    if dynamic:
+        execution = json.loads(record['stderr'])['dynamic_execution']
+        dynamic_list.validate_execution(execution, candidate, variant)
+    elif candidate == "declarative-dsl":
         variant = variant or "ast-interpreter"
         execution = json.loads(record["stderr"])["dsl_execution"]
         frames = 18 if change else 17
@@ -55,8 +60,9 @@ def collect(executable, candidate, output, configuration="Release", variant=None
                 process_receipt_sha256=runner.sha256(receipt), executable_sha256=record["executable"]["sha256"],
                 recording_sha256=evidence["recording_sha256"], validation_sha256=runner.sha256(output / "validation.json"),
                 fixture_sha256=data["fixture_sha256"], candidate_execution_verified=True, recording_contract_verified=True,
-                task_case_id=component_change.load_protocol()['case_id'] if change else contract.CASE,
-                renderer="recording-only", dsl_execution=execution, gpu_verified=False, architecture_selected=False, ranking_allowed=False,
+                task_case_id=dynamic_list.load_protocol()['case_id'] if dynamic else component_change.load_protocol()['case_id'] if change else contract.CASE,
+                renderer="recording-only", dsl_execution=execution if not dynamic else None,
+                dynamic_execution=execution if dynamic else None, gpu_verified=False, architecture_selected=False, ranking_allowed=False,
                 limitations=["Fresh-process evidence covers this headless fixture only; it does not measure OS input or GPU pixels.",
                              "Model/engine independence and assertions require source review; the JSON schema does not prove provenance on its own.",
                              "This run alone cannot establish an authoring comparison or final architecture."])
@@ -69,9 +75,12 @@ def main(argv=None):
     parser.add_argument("--configuration", default="Release")
     parser.add_argument("--variant", choices=["ast-interpreter", "cpp-aot"])
     parser.add_argument("--component-change", action='store_true')
+    parser.add_argument("--dynamic-list", action='store_true')
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--unique-run", action="store_true")
     args = parser.parse_args(argv)
+    if args.component_change and args.dynamic_list:
+        parser.error('Choose only one task variant')
     if args.variant and args.candidate != "declarative-dsl":
         parser.error("--variant applies only to the DSL candidate")
     output = args.output.resolve()
@@ -83,7 +92,7 @@ def main(argv=None):
         contract.require(executable.is_file(), "P2 executable must be a file")
         output.mkdir(parents=True, exist_ok=False)
         created = True
-        summary = collect(executable, args.candidate, output, args.configuration, args.variant, args.component_change)
+        summary = collect(executable, args.candidate, output, args.configuration, args.variant, args.component_change, args.dynamic_list)
     except (ValueError, KeyError, TypeError, OSError) as error:
         if not created:
             print(f"P2 candidate verification failed: {error}", file=sys.stderr)

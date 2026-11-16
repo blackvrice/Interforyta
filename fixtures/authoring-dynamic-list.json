@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-dynamic-list-v1",
+  "size": [1440, 900],
+  "initial_cards": [
+    {"id": "projects", "title": "Projects", "value": 12},
+    {"id": "active-jobs", "title": "Active jobs", "value": 3},
+    {"id": "completed", "title": "Completed", "value": 48}
+  ],
+  "events": [
+    {"event": "initial", "op": "none", "save": "projects"},
+    {"event": "increment_projects", "op": "click", "key": "projects"},
+    {"event": "insert_latency", "op": "insert", "key": "latency", "title": "Latency", "value": 24, "index": 1},
+    {"event": "reverse", "op": "reverse"},
+    {"event": "increment_latency", "op": "click", "key": "latency", "save": "latency"},
+    {"event": "remove_latency", "op": "erase", "key": "latency"},
+    {"event": "removed_handle_rejected", "op": "reject_saved", "key": "latency"},
+    {"event": "reinsert_latency", "op": "insert", "key": "latency", "title": "Latency restored", "value": 7, "index": 0},
+    {"event": "remounted_handle_rejected", "op": "reject_saved", "key": "latency"},
+    {"event": "increment_reinserted_latency", "op": "click", "key": "latency"},
+    {"event": "clear", "op": "clear"},
+    {"event": "reinsert_projects", "op": "insert", "key": "projects", "title": "Projects new", "value": 2, "index": 0},
+    {"event": "cleared_handle_rejected", "op": "reject_saved", "key": "projects"},
+    {"event": "increment_reinserted_projects", "op": "click", "key": "projects"}
+  ],
+  "frames": 14,
+  "ranking_allowed": false
+}
