@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "component-local-state-validation",
+  "status": "passed",
+  "source_commit": "a79e5343c73ada821d612e07c2f7b3808a39e2ef",
+  "process_count": 6,
+  "verified_frames": 126,
+  "stale_rejections": 24,
+  "invalid_updates": 12,
+  "jobs": [
+    {
+      "mode": "builder",
+      "verified_frames": 21,
+      "stale_rejections": 4,
+      "invalid_updates": 2,
+      "ranking_allowed": false,
+      "architecture_selected": false,
+      "gpu_verified": false,
+      "executable_sha256": "99182e7dd2e6b1416358dd59e52c807f3236f054de56af5925cbcc2af7289ead",
+      "receipt": "builder/process.json",
+      "receipt_sha256": "08b361e69de0fdf1e71916f5bcff119156fe39010fe90a671f268614c784c88b",
+      "recording_sha256": "d3fa06c855be568791ba9b5ad0d7c91ad9f27949c8baa0d403688c7614066e60",
+      "validation_sha256": "5dbe54b6922e9e383d725a9891d4e222712e7b17743c1ed266cf555ee2455da3"
+    },
+    {
+      "mode": "ast-copy",
+      "verified_frames": 21,
+      "stale_rejections": 4,
+      "invalid_updates": 2,
+      "ranking_allowed": false,
+      "architecture_selected": false,
+      "gpu_verified": false,
+      "executable_sha256": "2b2e01cc32eaf5b970960caabf7d983530e135e6b18d15083522c0a7b113d73e",
+      "receipt": "ast-copy/process.json",
+      "receipt_sha256": "1df118345ea4000cdd2dbe353fe7f796b3cf685faf0f4e9d5e8052865c74c3dd",
+      "recording_sha256": "a3565ee6d69619d76bd078c87834f67b78e0fd1740da8f61fe6f470609135dbf",
+      "validation_sha256": "5dbe54b6922e9e383d725a9891d4e222712e7b17743c1ed266cf555ee2455da3"
+    },
+    {
+      "mode": "ast-shared",
+      "verified_frames": 21,
+      "stale_rejections": 4,
+      "invalid_updates": 2,
+      "ranking_allowed": false,
+      "architecture_selected": false,
+      "gpu_verified": false,
+      "executable_sha256": "2a657afe8e9a989a2166ca732cfd977efbed6b9c91878c7d0e506d8ec6e2ed18",
+      "receipt": "ast-shared/process.json",
+      "receipt_sha256": "d09c8644f068932c98a206cd08dfabc0ac224d21686d289aa1b72e412a9d6d35",
+      "recording_sha256": "fde02d3fb814245bf414e369cc9136e566e96d028f0ead7bdcd0ed1b5477a2c4",
+      "validation_sha256": "5dbe54b6922e9e383d725a9891d4e222712e7b17743c1ed266cf555ee2455da3"
+    },
+    {
+      "mode": "aot-copy",
+      "verified_frames": 21,
+      "stale_rejections": 4,
+      "invalid_updates": 2,
+      "ranking_allowed": false,
+      "architecture_selected": false,
+      "gpu_verified": false,
+      "executable_sha256": "66a6cc1914b487b410adaf59419da37dece08c6c602512ffda755e97aa33cb65",
+      "receipt": "aot-copy/process.json",
+      "receipt_sha256": "4db77926c43126d053e2b526fe581966166f4bd633f3bc06e35dff02c3602e4f",
+      "recording_sha256": "21b2149f2824497df0c36b5b3ab6f7efb14094956b9cdbbace37a5435e9da9ea",
+      "validation_sha256": "5dbe54b6922e9e383d725a9891d4e222712e7b17743c1ed266cf555ee2455da3"
+    },
+    {
+      "mode": "aot-shared",
+      "verified_frames": 21,
+      "stale_rejections": 4,
+      "invalid_updates": 2,
+      "ranking_allowed": false,
+      "architecture_selected": false,
+      "gpu_verified": false,
+      "executable_sha256": "3e7c01f81988673b46601cb454fe7120382ae2dd202f03cb4a7d6f6f3801fce5",
+      "receipt": "aot-shared/process.json",
+      "receipt_sha256": "4512ab3a7f82a36cc627dde608c86e3b2b484bfe8e42ffff14944ecf0795b15e",
+      "recording_sha256": "7cd63edf1872084ba65e796bd0ae2a3647241c6e6d266b6c0db554fafc28fd6d",
+      "validation_sha256": "5dbe54b6922e9e383d725a9891d4e222712e7b17743c1ed266cf555ee2455da3"
+    },
+    {
+      "mode": "hybrid",
+      "verified_frames": 21,
+      "stale_rejections": 4,
+      "invalid_updates": 2,
+      "ranking_allowed": false,
+      "architecture_selected": false,
+      "gpu_verified": false,
+      "executable_sha256": "dcf5778416b03a62ba01d5216463da73bc3cfba7cb835b647ef4315f5373cde4",
+      "receipt": "hybrid/process.json",
+      "receipt_sha256": "24f1806746da319b4c02ae55746a632779b819761088c67f9c873d664640e0d1",
+      "recording_sha256": "2ce7817fb4db06f813ea940de52f6d08ce495286e82a54e8add5d8f689fe1592",
+      "validation_sha256": "5dbe54b6922e9e383d725a9891d4e222712e7b17743c1ed266cf555ee2455da3"
+    }
+  ],
+  "ranking_allowed": false,
+  "architecture_selected": false,
+  "gpu_verified": false,
+  "limitations": [
+    "Explicit native-host state; no new DSL local-state syntax or selected product Core.",
+    "Synchronous, bounded two-scope counter fixture; no async, persistence, nested component path or hot reload policy."
+  ]
+}

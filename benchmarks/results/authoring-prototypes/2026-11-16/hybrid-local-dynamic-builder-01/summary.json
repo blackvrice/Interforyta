@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "authoring-candidate-run",
+  "status": "passed",
+  "candidate": "cpp-builder",
+  "verified_frames": 14,
+  "source_commit": "a79e5343c73ada821d612e07c2f7b3808a39e2ef",
+  "process_receipt_sha256": "b3c33827b8baa7bc6b62a3a1b632472efb42695af20058145c38b7c4233f6bee",
+  "executable_sha256": "2ae67e88302cf33257781baf985ec0ff4bd42501aa8037aaefbcb75d2dd767f1",
+  "recording_sha256": "dca8c36b7d3f0f8c98111f1b8574d958e4bc9c068ee3867031b19ed07bee1ed3",
+  "validation_sha256": "c699610b445d0d4e5c5de1b1288e928a7b5184883d01cffa4ff72e96b209cd1f",
+  "fixture_sha256": {
+    "fixtures/authoring-dynamic-list.json": "e5072a1b75b3d64a61ca27a243a756b4e12e4f818a69981263b2ddfc98994724",
+    "fixtures/tokens.json": "e78b0fef6e2d842c633cbd9d6a7900f4bb085b2853b49e97200851d8aff44b36"
+  },
+  "candidate_execution_verified": true,
+  "recording_contract_verified": true,
+  "task_case_id": "p2-dynamic-list-v1",
+  "renderer": "recording-only",
+  "dsl_execution": null,
+  "dynamic_execution": {
+    "mode": "cpp-builder",
+    "frontend_calls": 0,
+    "interpreted_frames": 0,
+    "compiled_frames": 0,
+    "frames": 14,
+    "stale_rejections": 3,
+    "identity_checks": 3,
+    "teardown_rejections": 2,
+    "invalid_mutations_rejected": 2,
+    "bound_override_rejected": 1,
+    "created": 14,
+    "destroyed": 14,
+    "live": 0
+  },
+  "gpu_verified": false,
+  "architecture_selected": false,
+  "ranking_allowed": false,
+  "limitations": [
+    "Fresh-process evidence covers this headless fixture only; it does not measure OS input or GPU pixels.",
+    "Model/engine independence and assertions require source review; the JSON schema does not prove provenance on its own.",
+    "This run alone cannot establish an authoring comparison or final architecture."
+  ]
+}

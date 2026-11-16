@@ -1,3 +1,6 @@
+**2026-11-16 P2-06/12 Hybrid host local state** — props/private cells와 두 scope/key별 유지/reset/폐기·외부 style 상태 보존을 검증했다. 여섯 경로126 frame·기존 과제/회귀 포함339 frame, 전체 CTest74개/Python257개 통과.
+[감사](authoring-prototypes/2026-11-16/hybrid-local-audit-01.json) · [상태6경로](authoring-prototypes/2026-11-16/hybrid-local-state-01/summary.json) · [보고서](../../docs/research/HYBRID_LOCAL_STATE_REPORT.md)
+
 **2026-11-16 P2-06/12 Hybrid 동적 목록** — 외부 행 geometry와 transactional ID 갱신으로 삽입/삭제/reverse/재삽입/clear·과거 handle 거부를 검증했다. 세 후보 동적56 frame·기준/C1 포함196 frame·style 회귀17 frame, 전체 CTest72개/Python255개 통과.
 [감사](authoring-prototypes/2026-11-16/hybrid-dynamic-audit-01.json) · [Hybrid 동적](authoring-prototypes/2026-11-16/hybrid-dynamic-dynamic-hybrid-01/summary.json) · [보고서](../../docs/research/HYBRID_DYNAMIC_LIST_REPORT.md)
 
