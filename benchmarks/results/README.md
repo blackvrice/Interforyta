@@ -1,3 +1,6 @@
+**2026-11-16 P2-03/06 명시 schema·초기 빈 목록** — 초기 entries/tags0개에서 채우기·비우기·재채우기, 8종 잘못된 shape 갱신의 rollback을 검증했다. 새 실행18개·236 frame, CTest52개/Python213개 통과.
+[감사](authoring-prototypes/2026-11-16/schema-audit-01.json) · [빈 목록](authoring-prototypes/2026-11-16/schema-empty-01/summary.json) · [보고서](../../docs/research/DSL_EXPLICIT_SCHEMA_REPORT.md)
+
 **2026-11-16 P2-06/12 공유 scope 경계·기본 승격** — CMake DSL 기본을 shared로 전환했다. 복구 경계72 frame, 별도 OFF 빌드24 frame, 기본 기존 과제98 frame을 검증했다. CTest48개/Python205개 통과. 초기 빈 collection의 명시 schema는 후속이다.
 [감사](authoring-prototypes/2026-11-16/promotion-audit-01.json) · [복구](authoring-prototypes/2026-11-16/promotion-boundary-01/summary.json) · [되돌림](authoring-prototypes/2026-11-16/promotion-fallback-01/summary.json) · [보고서](../../docs/research/DSL_SCOPE_BOUNDARY_REPORT.md)
 
