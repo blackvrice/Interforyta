@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 세 후보 기준/C1/동적 목록·host 상태21단계 완료, 일반 수명·통제 비용 비교 잔여 |
-| 이번 요청에서 수행한 작업 | Hybrid host local state21단계·6경로 대조・기록 보존 | **완료**. 전체 CTest74개/Python257개 통과 |
-| 다음 구현 단위 | 규모별 비용 비교에 Hybrid 추가(8/32/128) | **착수대기**. 동일 출력·측정 구간·순서/근거부터 맞춤 |
+| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 세 후보 정확성·네 경로 규모 pilot 완료, 일반 수명·복사 계수·통제 비교 잔여 |
+| 이번 요청에서 수행한 작업 | Hybrid 규모별 비용 비교(8/32/128) | **완료**. 네 경로36 process/1,404 frame, 전체 CTest75개/Python264개 통과 |
+| 다음 구현 단위 | 모델 transaction 복사 계수 규약·계측 | **착수대기**. 계수/timing 분리·실제 지원/미지원·동일 출력/rollback 조건 고정 |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
 `▶`는 우선 관리 중인 상위 작업을 표시한다. 개별 후속 구현의 착수 여부는 반드시 별도로 적는다.
@@ -124,25 +124,26 @@
 <a id="p2-12"></a>
 ### ▶ P2-12 후보 정확성·비용·변경 비교 — 현재 개발 포커스
 
-- **끝난 부분:** 세 후보의 기준17/C1 18/동적14단계와 host local state21단계가 모두 일치한다. 이번 상태6경로126 frame·기존 과제196 frame·style 회귀17 frame을 보존했다. 최신 전체 회귀는 CTest74개/Python257개다. DSL AOT/scope pilot도 있다.
-- **완료하지 못한 이유:** 일반 중첩 path/숨김·State/Layout/Rendering 대안과 통제된 작성/진단/비용 비교가 남았다. 고정 host 상태21단계 완료를 범용 component 수명이나 비교 전체 완료로 확대하지 않는다.
-- **이번 수행 — 완료:** Hybrid의 props/private cell·scope/key별 유지/reset/폐기, accounting/overflow·owner 수명과 외부 style 변경의 상태 보존을 구현·검증했다. 여섯 경로의 props/세대/상태/화면이 같았다.
+- **끝난 부분:** 세 후보 기준17/C1 18/동적14/host 상태21단계가 일치한다. 이번에는 Hybrid를 규모 과제에 추가해 Builder/DSL AST(shared)/DSL AOT(shared)/Hybrid 네 경로의8/32/128 전체 출력을 검증했다. 순차 pilot36 process·1,404 frame, 별도 check12 process·72 frame과 재계산 통계/CSV를 보존했다. 최신 전체 회귀는 CTest75개/Python264개다.
+- **완료하지 못한 이유:** 이번은 혼합 구간의 로컬 pilot이다. 모델 사본 수·heap/peak memory·순수 layout이 분리되지 않았고 일반 중첩 path/숨김·State/Layout/Rendering 대안과 통제된 작성/진단/비용 비교도 남았다. pilot 완료를 상위 비교/G2 완료로 확대하지 않는다.
+- **이번 수행 — 완료:** Hybrid의 실제 native3/style1 카운터와 owner 종료 거부, 네 경로의 같은 frame·실행 정책/규약 hash·순서/반복·source/exe 근거를 확인했다. Hybrid construct의 style 파일 읽기/parse/preflight와 미계측 메모리/복사 경계도 명시했다.
 
 | 하위 작업 | 상태 | 완료/미완료 이유 |
 |---|---|---|
 | 세 후보 기준17단계 | 완료 | 전체 node/paint·값·순서 대조 |
-| 세 후보 C1 18단계 | 완료 | 실제 callback·반응형·오류 복구·수명과 Settings9 frame 불변 |
+| 세 후보 C1 18단계 | 완료 | callback·반응형·오류 복구·수명과 Settings9 frame 불변 |
 | 세 후보 동적 목록14단계 | 완료 | 삽입/삭제/같은 ID 재삽입·clear·과거 event 거부 |
 | 세 후보 host local state21단계 | 완료 | 두 scope/key별 count/generation·props·논리 통계·전체 화면6경로 대조 |
-| 규모별 비용 비교에 Hybrid 추가 | 착수대기 | 기존8/32/128 pilot은 Builder/DSL 자료이며 Hybrid의 동등 구간/지원 정보가 없음 |
+| 규모별 비용 비교에 Hybrid 추가 | 완료 | 네 경로8/32/128,36 process·468 cycle·1,404 frame과 process 중앙값3회/CSV 검증 |
+| 모델 transaction 복사 계수 | 착수대기 | 시간에는 모델 복사·검색/검사 등이 혼합돼 있으며 공통 계수와 별도 수집 경로가 없음 |
 | 일반 중첩 state/lifecycle | 진행중 | 고정 host pilot은 있지만 중첩 path/숨김·일반 계약과 대안 비교는 남음 |
-| 통제된 작성/진단/비용 비교 | 진행중 | 일부 pilot 자료가 있으나 세 후보의 동일 범위·통제 조건 자료가 부족 |
+| 통제된 작성/진단/비용 비교 | 진행중 | 로컬 pilot만 있으며 다른 PC 작업·affinity/cache와 생산성 trial이 통제되지 않음 |
 
-- **다음 구현 단위 — 착수대기:** [기존 규모별 과제](../fixtures/authoring-scale.json)에 Hybrid를 추가한다.8/32/128에서 동일 node/paint·construct/dispatch/prepare/record 구간과 실제 지원/미지원·source/exe·순서/반복 조건을 먼저 맞춘다.
-- **그다음:** pilot과 통제 비교를 구분하고 model copy/pure layout 등 혼합 구간을 분리해 검토한다. 일반 수명·State/Layout/Rendering 대안과 작성/진단 trial도 남아 있다.
-- **완료 판정:** 비교 대상으로 정한 후보들의 동일 과제·부정 검사·비용 자료와 미지원 범위가 대응돼야 한다. 테스트74개 통과만으로 상위 비교나 G2를 완료하지 않는다.
-- **지금 가능한 일:** 다음 Hybrid 규모별 비용은 전경이 필요 없는 코드·정확성 검증부터 진행할 수 있으며 아직 착수 전이다. PC 부하를 통제한 성능 우열을 미리 주장하지 않는다.
-- **근거:** [이번 Hybrid 상태](research/HYBRID_LOCAL_STATE_REPORT.md), [Hybrid 동적 목록](research/HYBRID_DYNAMIC_LIST_REPORT.md), [기존 상태 pilot](research/AUTHORING_LOCAL_STATE_REPORT.md), [규모 pilot](research/AUTHORING_SCALE_REPORT.md), [scope pilot](research/DSL_SCOPE_REPORT.md).
+- **다음 구현 단위 — 착수대기:** 모델 transaction 복사 계수 규약을 고정하고 별도 계수 실행을 추가한다. 실제 사본 단위·지원/미지원·timing과 계수의 분리, 같은 출력/rollback 보존을 먼저 검증한다. 임의 추정 바이트나 논리 node 수를 allocation 수로 사용하지 않는다.
+- **그다음:** 모델 복사 대안의 전후 동등성과 통제 반복, 일반 수명·State/Layout/Rendering 대안과 작성/진단 trial을 검토한다. pure layout·heap/peak memory는 별도 계측이 필요하다.
+- **완료 판정:** 비교 후보들의 동일 과제·부정 검사·비용 자료와 미지원 범위가 대응돼야 한다. 테스트75개 통과나 이번 로컬 pilot만으로 상위 비교나 G2를 완료하지 않는다.
+- **지금 가능한 일:** 다음 복사 계수 규약·구현·정확성 검증은 전경 없이 진행할 수 있으며 아직 착수 전이다. PC 부하를 통제한 성능 우열을 미리 주장하지 않는다.
+- **근거:** [이번 네 경로 규모 비교](research/HYBRID_SCALE_REPORT.md), [Hybrid 상태](research/HYBRID_LOCAL_STATE_REPORT.md), [기존 규모 pilot](research/AUTHORING_SCALE_REPORT.md), [scope pilot](research/DSL_SCOPE_REPORT.md).
 
 <a id="not-started"></a>
 ## 미진행59개 — 착수하지 않은 이유

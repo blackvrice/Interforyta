@@ -1,3 +1,6 @@
+**2026-11-16 P2-12 네 경로 규모 비교** — Builder/DSL AST(shared)/DSL AOT(shared)/Hybrid의8/32/128 전체 frame·실행 정책·구간을 검증했다. 순차 pilot36 process/1,404 frame, 별도 check12 process/72 frame, 전체 CTest75개/Python264개 통과.
+[감사](authoring-prototypes/2026-11-16/hybrid-scale-audit-01.json) · [pilot](authoring-prototypes/2026-11-16/hybrid-scale-pilot-01/summary.json) · [보고서](../../docs/research/HYBRID_SCALE_REPORT.md)
+
 **2026-11-16 P2-06/12 Hybrid host local state** — props/private cells와 두 scope/key별 유지/reset/폐기·외부 style 상태 보존을 검증했다. 여섯 경로126 frame·기존 과제/회귀 포함339 frame, 전체 CTest74개/Python257개 통과.
 [감사](authoring-prototypes/2026-11-16/hybrid-local-audit-01.json) · [상태6경로](authoring-prototypes/2026-11-16/hybrid-local-state-01/summary.json) · [보고서](../../docs/research/HYBRID_LOCAL_STATE_REPORT.md)
 

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-hybrid-scale-comparison-v1",
+  "base_protocol": "authoring-scale.json",
+  "modes": ["cpp-builder", "ast-interpreter", "cpp-aot", "hybrid-cpp-style"],
+  "sizes": [8, 32, 128],
+  "dsl_policy": "shared-environment",
+  "hybrid_policy": "snapshot-style",
+  "hybrid_style_loads_per_cycle": 1,
+  "allocation_bytes": null,
+  "independent_layout_ms": null,
+  "ranking_allowed": false
+}
