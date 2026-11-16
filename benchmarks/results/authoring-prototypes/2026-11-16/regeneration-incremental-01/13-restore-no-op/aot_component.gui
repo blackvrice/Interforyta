@@ -1,0 +1,12 @@
+component Inner(key: string, amount: int) {
+  label key {
+    layout: fixed(0, 0, 100, 32);
+    text: "Number " + string(amount);
+    value: select(amount == 1, 9223372036854775807 + 1, amount);
+  }
+}
+component Outer(key: string, amount: int) { use Inner(key, amount); }
+view settings {
+  use Outer("item", volume);
+  when volume == 2 { use Outer("item", 3); }
+}

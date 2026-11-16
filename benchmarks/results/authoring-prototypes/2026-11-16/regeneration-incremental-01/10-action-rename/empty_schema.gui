@@ -1,0 +1,20 @@
+component Row(key:string, caption:string, amount:int, position:int) {
+  metric "empty.card." + key {
+    layout: fixed(24, 100 + position * 100, 600, 56);
+    text: caption + ": " + string(amount);
+    value: amount;
+  }
+  button "empty.increment." + key {
+    layout: fixed(660, 100 + position * 100, 140, 32);
+    text: "Increment";
+    on: "retired_increment_entry";
+    
+  }
+}
+view empty_schema {
+  canvas "empty.root" { layout: fill(); }
+  repeat entry in entries { use Row(entry.id, entry.title, entry.value, index); }
+  repeat tag in tags {
+    label "empty.tag." + tag.id { layout: fixed(24, 420 + index * 40, 800, 32); text: string(tag.title); }
+  }
+}

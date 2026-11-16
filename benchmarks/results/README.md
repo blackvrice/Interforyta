@@ -1,3 +1,6 @@
+**2026-11-16 P2-04 AOT 생성 계약 변경·증분 복구** — 별도 source snapshot에서 build14회/의도한 실패4회·무변경4회, 정상 native 실행11개·33 frame을 검증했다. CTest56개/Python231개 통과.
+[감사](authoring-prototypes/2026-11-16/regeneration-audit-01.json) · [변경 행렬](authoring-prototypes/2026-11-16/regeneration-incremental-01/summary.json) · [보고서](../../docs/research/DSL_AOT_REGENERATION_REPORT.md)
+
 **2026-11-16 P2-04 AOT 생성 스키마·실행 계약** — 생성 CompiledView로 일반 AOT 경로를 연결했다. 계약45개/데이터3개 거부에서 renderer 호출0, 새 실행21개·248 frame 검증. CTest54개/Python221개 통과.
 [감사](authoring-prototypes/2026-11-16/binding-audit-01.json) · [선행 거부](authoring-prototypes/2026-11-16/binding-contract-01/summary.json) · [보고서](../../docs/research/DSL_AOT_BINDING_REPORT.md)
 

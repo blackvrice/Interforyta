@@ -42,7 +42,7 @@ Phase의 산출물 일부가 존재하는 것만으로 전체 Phase를 완료 �
 | 오류 검출/복구 | 알려진 binding 결함 탐색 검증 | 네 대상에서 C++ 42/card 24 검출·원본 복구·M1 재통과 | blind 진단/TTD·동일 내부 결함·반복군은 미실행 |
 | 런타임 비교 | R1/R2 측정, R3 계측, R4 화면 밖 RGB 예비 측정 | R1 40개, R2 36,000개, R3 pilot과 본 실패 기록, R4 새 프로세스 36개·측정 288개·중앙값 집계 552개, 숨긴 창 입력 검사 36개 | R3 본 재측정, R4 표시·입력 확인과 표시 성능 pilot, ANIM/GPU/display·backend/observer 통제 |
 | SDK 선행 기술실험 | 제한 범위 검증 완료 | D3D12 hardware/WARP/validation quad + scissor + 4,096 pixels readback | UI renderer, text, texture atlas, presentation, recovery |
-| 후보 A/B/C | Builder/DSL headless 부분 과제 완료·Hybrid 미착수 | 기준17/C1 18/동적14단계·공유/빈 목록·AOT 생성 schema/action 계약 검증 | 생성 계약 갱신/의존성·local component state·Hybrid·통제 비교 |
+| 후보 A/B/C | Builder/DSL headless 부분 과제 완료·Hybrid 미착수 | 기준17/C1 18/동적14단계·공유/빈 목록·AOT 생성 계약/증분 변경 검증 | local component state·Hybrid·통제 비교 |
 | 최종 아키텍처 | 보류 | 평가 모델만 사전 고정 | Phase 1~3 근거와 품질 gate |
 | 제품용 Core / GPU UI | 미착수 | fixture helper와 quad probe만 존재 | Phase 4 이후 전체 구현 |
 | 한글 IME / 접근성 | 미검증 | UTF-8 문자열 처리와 화면 표시 일부 | OS composition·caret·접근성 bridge 실제 시험 |
@@ -220,8 +220,8 @@ RmlUi 뷰포트 geometry 검사 변형은 기존 관찰·픽셀을 유지하며 
 
 ## 7. Phase 2 — 독립 작성 방식 후보와 엔진 대안
 
-**선행**: G1 결과와 설계 가설. **현재**: P2-01 공통 계약과 P2-02/03 Builder·DSL의 headless 부분 과제 구현·검증 완료. AOT 대안·비용 pilot도 제한 범위 검증했다. 증분 3회차·MSVC 진단 연결, named component·동일 변경 C1·동적 목록14단계·scope 비용/복구 경계를 검증하고 CMake DSL 기본을 shared로 승격했다. 명시 schema로 초기 빈 목록·정확한 shape/rollback도 검증했다. AOT 생성 schema/action 계약을 일반 실행에 연결하고 renderer 선행 거부를 검증했다. 생성 계약 갱신/의존성·Hybrid·local state·통제 비교는 후속. SDK quad는 선행 기술실험만 존재.
-[17단계 공통 계약](research/AUTHORING_PROTOTYPES_REPORT.md), [Builder](research/CPP_BUILDER_REPORT.md), [독립 DSL과 두 후보 대조](research/DECLARATIVE_DSL_REPORT.md), [AOT·비용 pilot](research/DSL_AOT_REPORT.md), [증분·진단 연결](research/DSL_INCREMENTAL_REPORT.md), [컴포넌트·동일 변경 C1](research/AUTHORING_COMPONENT_REPORT.md), [동적 목록·ID·수명](research/AUTHORING_DYNAMIC_LIST_REPORT.md), [규모별 구간 계측](research/AUTHORING_SCALE_REPORT.md), [scope 계수·공유 대안](research/DSL_SCOPE_REPORT.md), [공유 경계·기본 승격](research/DSL_SCOPE_BOUNDARY_REPORT.md), [명시 schema·초기 빈 목록](research/DSL_EXPLICIT_SCHEMA_REPORT.md), [AOT 생성 계약](research/DSL_AOT_BINDING_REPORT.md).
+**선행**: G1 결과와 설계 가설. **현재**: P2-01 공통 계약과 P2-02/03 Builder·DSL의 headless 부분 과제 구현·검증 완료. AOT 대안·비용 pilot도 제한 범위 검증했다. 증분 3회차·MSVC 진단 연결, named component·동일 변경 C1·동적 목록14단계·scope 비용/복구 경계를 검증하고 CMake DSL 기본을 shared로 승격했다. 명시 schema로 초기 빈 목록·정확한 shape/rollback도 검증했다. AOT 생성 schema/action 계약을 일반 실행에 연결하고 renderer 선행 거부를 검증했다. 생성 계약의 변경/실패/복구도 격리 빌드14회로 확인했다. 다음은 local component state 공통 계약이며 Hybrid·통제 비교도 후속. SDK quad는 선행 기술실험만 존재.
+[17단계 공통 계약](research/AUTHORING_PROTOTYPES_REPORT.md), [Builder](research/CPP_BUILDER_REPORT.md), [독립 DSL과 두 후보 대조](research/DECLARATIVE_DSL_REPORT.md), [AOT·비용 pilot](research/DSL_AOT_REPORT.md), [증분·진단 연결](research/DSL_INCREMENTAL_REPORT.md), [컴포넌트·동일 변경 C1](research/AUTHORING_COMPONENT_REPORT.md), [동적 목록·ID·수명](research/AUTHORING_DYNAMIC_LIST_REPORT.md), [규모별 구간 계측](research/AUTHORING_SCALE_REPORT.md), [scope 계수·공유 대안](research/DSL_SCOPE_REPORT.md), [공유 경계·기본 승격](research/DSL_SCOPE_BOUNDARY_REPORT.md), [명시 schema·초기 빈 목록](research/DSL_EXPLICIT_SCHEMA_REPORT.md), [AOT 생성 계약](research/DSL_AOT_BINDING_REPORT.md), [계약 변경·증분 재생성](research/DSL_AOT_REGENERATION_REPORT.md).
 
 ### 2-A. 공통 실험 경계
 
@@ -230,7 +230,7 @@ RmlUi 뷰포트 geometry 검사 변형은 기존 관찰·픽셀을 유지하며 
 | P2-01 | 공통 domain/events/layout 요구·recording 계약 **완료(부분 과제)** | JSON oracle, C++ DTO/writer, test harness | Settings 9단계·Dashboard 부분 8단계, headless CTest 12개/Python 141개 통과 |
 | P2-02 | 후보 A: C++ Builder **완료(headless 부분 과제)** | `prototypes/cpp-builder/` | 자체 state/layout/조건/반복/component/theme, 실제 17단계·수명 검사 9개 시나리오 통과; 일반 UI/GPU 후속 |
 | P2-03 | 후보 B: 독립 DSL **완료(headless 부분 과제)** | `prototypes/declarative-dsl/` | parser/type checker/AST interpreter·위치 진단·C++ action·명시 Schema 초기 빈 목록, 실제 17단계·선언/rollback 검증 |
-| P2-04 | 후보 B의 AOT/runtime **pilot·증분·진단·생성 계약 연결 완료(제한 범위)** | native C++/CompiledView, 비용 pilot, 격리 build 38개·recording 32개 | 생성 schema/action 불일치의 renderer 선행 거부; 계약 갱신/일반 IDE·clean 반복 비교 후속 |
+| P2-04 | 후보 B의 AOT/runtime **pilot·증분·진단·생성 계약 변경 검증 완료(제한 범위)** | native C++/CompiledView, 기존 증분38회+계약 변경14회 | renderer 선행 거부·실패 생성물 보존/복구·무변경4회 검증; 일반 IDE·clean 반복 비교 후속 |
 | P2-05 | 후보 C: C++ + 외부 Style/Theme 독립 구현 | `prototypes/hybrid-cpp-style/` | token/style reload·component reuse·오류 진단, 구조와 style 경계 검증 |
 
 최소 두 후보가 같은 과제를 완료해야 한다. 가능하면 A/B/C 세 후보를 비교한다.
@@ -247,7 +247,7 @@ RmlUi 뷰포트 geometry 검사 변형은 기존 관찰·픽셀을 유지하며 
 | P2-09 | scene graph/display list/immediate commands | Rendering 실험 | painter order·clip·batch·dirty region 정확성과 CPU 비용 |
 | P2-10 | input/focus/IME/semantics 경계 | Platform 실험·계약 | focus capture, composition 수명, role/name/value 구조 수용 가능성 |
 | P2-11 | Mock → SDK adapter → quad → geometry/text | renderer-adapter 실험 | 실제 public API만 사용, readback, fence와 resource ownership 검증 |
-| P2-12 | 후보 정확성·비용·변경 과제 **진행 중(AOT 생성 계약 연결 검증 완료)** | 생성 계약12 frame·거부48개/호출0·기존236 frame | CTest 54개/Python 221개 통과; 생성 계약 갱신/의존성·model copy·통제 비용/pure layout 후속 |
+| P2-12 | 후보 정확성·비용·변경 과제 **진행 중(AOT 계약 변경·복구 검증 완료)** | 격리 build14회/의도한 실패4회·정상33 frame; 이전 계약248 frame | CTest 56개/Python 231개 통과; local state·model copy·통제 비용/pure layout 후속 |
 
 **G2 통과 기준**: 최소 두 실행 후보, 같은 화면·이벤트·상태의 정확성, 실제 비용 자료,
 State/Layout/Rendering 비교, SDK 연동 범위와 미지원 요구가 확보되어야 한다.
@@ -430,7 +430,7 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 7. **P1-12/14 R2 LIST 제한 범위 완료**: 두 크기×네 대상×세 process에서 36,000개 측정값과 48장 캡처. [근거·한계](research/RUNTIME_LIST_REPORT.md).
 8. **P1-12~14 R3 계측 구현·본 재측정 보류**: pilot 통과·실패 본 실행·중간 종료 방어를 보존했다. PC를 비울 수 있는 구간에 새 ID로 재측정한다. [상태·한계](research/RUNTIME_IDLE_REPORT.md).
 9. **P1-11/13/14 R4 후속 표시·입력 확인** — 숨긴 창 입력 검사, 미리보기 실행 기록, RmlUi 뷰포트 geometry 검사와 원본 픽셀·DOM 관찰 일치를 검증하고 세 회차의 반복 결과를 보존했다. 보관 자료의 오프라인 검증·552개 지표 전후 대조 도구도 추가했다. 실제 화면에서 단계 전환을 확인하고 프레임워크별 표시 경계를 고정해 별도 pilot을 진행한다. [예비 측정과 미리보기](research/RUNTIME_COMPONENTS_REPORT.md).
-10. **P2-04 AOT 생성 계약 연결 검증 완료, 다음 계약 변경·증분 재생성**: schema/action 변경이 생성 metadata에 전파되는지, 오류 때 마지막 유효 생성물을 보존하는지 격리 빌드로 확인한다. model copy·pure layout·local component state·통제 변경 시간·일반 compiler/IDE·clean 반복 비교는 후속이다. G2는 미판정이다. [현재 결과·한계](research/DSL_AOT_BINDING_REPORT.md).
+10. **P2-04 AOT 계약 변경·복구 검증 완료, 다음 P2-06 component local state**: stable ID·재정렬·삭제/재삽입·명시 초기화에서 상태 유지/폐기와 event 수명을 공통 계약으로 정의하고 Builder/DSL에서 검증한다. Hybrid·model copy·pure layout·통제 변경 시간·일반 compiler/IDE·clean 반복 비교는 후속이다. G2는 미판정이다. [현재 결과·한계](research/DSL_AOT_REGENERATION_REPORT.md).
 11. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
 
 P0-03/04/08/09 보강 및 G0 검토는 [Phase 0 보고서](research/PHASE0_REPORT.md) 범위에서 완료했다.

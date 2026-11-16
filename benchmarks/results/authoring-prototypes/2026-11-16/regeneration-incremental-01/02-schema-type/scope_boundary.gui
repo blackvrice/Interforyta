@@ -1,0 +1,24 @@
+component Cell(group_key:string, caption:string, base:int, item_key:string, label:string, amount:int, position:int) {
+  metric "boundary.card." + group_key + "." + item_key {
+    layout: fixed(24, 100 + position * 40, 600, 32);
+    text: caption + " / " + label + ": " + string(base + amount);
+    value: select(fault_mode == 1, 9223372036854775807 + amount, base + amount);
+  }
+  button "boundary.increment." + group_key + "." + item_key {
+    layout: fixed(660, 100 + position * 40, 140, 32);
+    text: "Increment";
+    on: "increment_item";
+    argument: item_key;
+  }
+}
+component Group(key:string, caption:string, base:int, position:int) {
+  repeat item in items {
+    use Cell(key, caption, base, item.id, item.title, item.value, position * 2 + index);
+  }
+}
+view scope_boundary {
+  canvas "boundary.root" { layout: fill(); }
+  repeat group in groups {
+    use Group(group.id, group.title, group.value, index);
+  }
+}

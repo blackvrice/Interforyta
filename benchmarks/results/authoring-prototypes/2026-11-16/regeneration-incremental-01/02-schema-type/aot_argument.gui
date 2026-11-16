@@ -1,0 +1,11 @@
+component Increment(key:string) {
+  button key {
+    layout: fixed(24, 100, 140, 32);
+    text: "Increment";
+    on: "increment_card";
+    argument: key;
+  }
+}
+view dashboard {
+  repeat card in cards { use Increment(card.id); }
+}
