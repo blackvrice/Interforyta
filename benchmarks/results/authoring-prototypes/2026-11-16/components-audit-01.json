@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "authoring-components-evidence-audit",
+  "status": "passed",
+  "source_commit": "afdd641e0651f803e33260f7500ef972fad73171",
+  "source_manifest_verified": true,
+  "ctest_passed": 28,
+  "python_tests_passed": 173,
+  "fresh_recordings": 6,
+  "verified_frames": 105,
+  "baseline_frames_per_mode": 17,
+  "changed_frames_per_mode": 18,
+  "output_parity_verified": true,
+  "component_source_map_entries": 34,
+  "max_component_source_map_call_depth": 2,
+  "jobs": [
+    {
+      "name": "baseline-builder",
+      "changed": false,
+      "mode": "builder",
+      "frames": 17,
+      "executable_sha256": "6b65aed97c79100298591249fbc054232467261f86e2855c797d7912617d33e6",
+      "dsl_execution": null
+    },
+    {
+      "name": "baseline-ast",
+      "changed": false,
+      "mode": "ast",
+      "frames": 17,
+      "executable_sha256": "12d5fcdae5eff3f9de067907f816135e641cc7a16b467bdf66c0b37dc960c296",
+      "dsl_execution": {
+        "mode": "ast-interpreter",
+        "frontend_calls": 2,
+        "interpreted_frames": 17,
+        "compiled_frames": 0
+      }
+    },
+    {
+      "name": "baseline-aot",
+      "changed": false,
+      "mode": "aot",
+      "frames": 17,
+      "executable_sha256": "733a4b1ed784e7d7833cdaa31192e29aa5a651f44539bde9b4a3f467dc37dee6",
+      "dsl_execution": {
+        "mode": "cpp-aot",
+        "frontend_calls": 0,
+        "interpreted_frames": 0,
+        "compiled_frames": 17
+      }
+    },
+    {
+      "name": "change-builder",
+      "changed": true,
+      "mode": "builder",
+      "frames": 18,
+      "executable_sha256": "7e38be9d5c1d050589916f5310ef4db28d4da6c53d83a34f36d5675e4df486de",
+      "dsl_execution": null
+    },
+    {
+      "name": "change-ast",
+      "changed": true,
+      "mode": "ast",
+      "frames": 18,
+      "executable_sha256": "08e1820889bfbaf321fe7ddd5af4e31550ebb0c548e66fee9b507f045893a107",
+      "dsl_execution": {
+        "mode": "ast-interpreter",
+        "frontend_calls": 2,
+        "interpreted_frames": 18,
+        "compiled_frames": 0
+      }
+    },
+    {
+      "name": "change-aot",
+      "changed": true,
+      "mode": "aot",
+      "frames": 18,
+      "executable_sha256": "8c14b0d13c8cc59729e1a160eaa18a0ab59c6bb4db635394237613ce315c399b",
+      "dsl_execution": {
+        "mode": "cpp-aot",
+        "frontend_calls": 0,
+        "interpreted_frames": 0,
+        "compiled_frames": 18
+      }
+    }
+  ],
+  "artifact_sha256": {
+    "components-baseline-aot-01/process.json": "f76aa71b56c4a2a6aecee3533573af0e437377b313abd17c1906e9f0815e6e69",
+    "components-baseline-aot-01/recording.json": "bbe289059319ec6d0c26c9720ababe6254a1dab0e0c0a6568a16cb944ebd4e98",
+    "components-baseline-aot-01/summary.json": "5f7ce7c3f6f4232a6d57d69ad0790d37e232fcb699d26c43ecb793df3023095f",
+    "components-baseline-aot-01/validation.json": "493dca593ab604e636b55653f2e213e1d89f3d374cece709d4ac0d6eefd12eb7",
+    "components-baseline-aot-controller-01.json": "842df5dcd5431c344e607ebd09eaca0f1db57b1f55242cc974c0184e2267c77a",
+    "components-baseline-ast-01/process.json": "ef3ddae64a69cbd5ef887e4696c5e3d1ef91343ce191761158f797c68b6bfc94",
+    "components-baseline-ast-01/recording.json": "bbe289059319ec6d0c26c9720ababe6254a1dab0e0c0a6568a16cb944ebd4e98",
+    "components-baseline-ast-01/summary.json": "aeb770b17814fa14580411875fae3c92b7ec11543838bf167bb26c01710eb7f6",
+    "components-baseline-ast-01/validation.json": "493dca593ab604e636b55653f2e213e1d89f3d374cece709d4ac0d6eefd12eb7",
+    "components-baseline-ast-controller-01.json": "6324be8fab5d0421ae491c5bb5e367311dd9e005114243a2b841ee42960df1e5",
+    "components-baseline-builder-01/process.json": "6fd637c97d73797ddae042e86beab899ef2dae5a9ea133e450c02234a8d73073",
+    "components-baseline-builder-01/recording.json": "45c17a080faab8e23386834f3e8a739c6b3e93ee7aef7bb211b9d574897a44a6",
+    "components-baseline-builder-01/summary.json": "a324aa77046d19c1d12107d85ce6e76243e18587d2f000e0a3a669cedc727dff",
+    "components-baseline-builder-01/validation.json": "7fd77de7690c4b41f4f6ac23e9a5dddee79b79eb6cfa6c4649c15579b147dfbc",
+    "components-baseline-builder-controller-01.json": "9214c7b76c6819c6f87455425678d82865038883ec7f7836ccc5a9d12744c61d",
+    "components-build-01.json": "9fa54bd1694810a2527b3819d579095ec0faa54c9111ccd1acfff7008b6debc3",
+    "components-change-aot-01/process.json": "6c8fd9e47a9899f0eb9bd19ee58f89ac07f035cffac6e99b2b97c97e69ff8c21",
+    "components-change-aot-01/recording.json": "f5981205e665ad5c7a2d429a41bd8985f7eba8745853da8b2308b3a26b323831",
+    "components-change-aot-01/summary.json": "82150c97ee64982564f949af3aeaf4c9b0c7043f436550fdd560a25196bc1a2d",
+    "components-change-aot-01/validation.json": "2da7e7e99aee962c97a8b8c77e7f57fe529131fd94fd6b24b5db407787a67e95",
+    "components-change-aot-controller-01.json": "c6068874907b93c7886421ef735e69a177b7825eb86b733cf5c0e7972c8b186e",
+    "components-change-ast-01/process.json": "539f74a76d125d4584962a0d894318bd3082520fe59b8b63911a6ad56b96656b",
+    "components-change-ast-01/recording.json": "f5981205e665ad5c7a2d429a41bd8985f7eba8745853da8b2308b3a26b323831",
+    "components-change-ast-01/summary.json": "2084e205cbd3f4cdda8f3ef79453c66140d0999d1c0b634fb82d120451ea2c69",
+    "components-change-ast-01/validation.json": "2da7e7e99aee962c97a8b8c77e7f57fe529131fd94fd6b24b5db407787a67e95",
+    "components-change-ast-controller-01.json": "a87ef476ae8451d71becb2f808670edc2d44410c96999df193abf3b0df44c23d",
+    "components-change-builder-01/process.json": "5ea1fa0fe8f5608ffc606b73a91a6d68e5d0f0232ab4ebec009f8309fb1c0808",
+    "components-change-builder-01/recording.json": "4956f7aa484f30801c05390b08b6c5ec773abdba4a7b9f7107190cad62cab707",
+    "components-change-builder-01/summary.json": "248ae2e4068d824c699af47c9330b96199b05f02cec2377be97134f59bd3078d",
+    "components-change-builder-01/validation.json": "f56742021955324043567c92ee08691f7e89b4d5154f0494be6f9a3f31fdffa0",
+    "components-change-builder-controller-01.json": "a9a01ccc088cf39aec5649aca055b20da6bfe8ee15d380ce226dcdd4e5748e54",
+    "components-configure-01.json": "d2b759ad220ae30561bec2d6a4aef10b32687cd9622da6cb968bb833f75d049f",
+    "components-contracts-01.json": "db04d45052172ec25c7b8cd887a5a49dede03172cf2c7dd2e9875158af97bd8f",
+    "components-generated-01/aot_component.gui": "e913537cbb85f1e6934629aca91fa6afe4e6e4bb3466f26edd0fbf504832dde9",
+    "components-generated-01/aot_contract.gui": "c89a3bad9b2db8c7cc44111dc47e3b250af355a455efa776393e776399ba0322",
+    "components-generated-01/dashboard.gui": "49302ebc5ae663c43a27d2b85f59f3649be488fdd3193c9a821a7e5207eb5d28",
+    "components-generated-01/dashboard_change.gui": "e04e90c8c3335325ef9dba594f95b293dcac04ea7103fff29d18e6bca8e87e17",
+    "components-generated-01/generated_renderers.hpp": "fe60736f7808be2678ae8b01cac04130eb034066265ee4c93e9bf1ddab61252d",
+    "components-generated-01/generated_renderers.hpp.map.json": "83760a92fa5b44b74309ff40a679d3eb4883295cd7eb424d5912990dec9d1f76",
+    "components-generated-01/settings.gui": "5ab2ef91fd10465557d789774a26f886b7065623be3e458afd25ad4e58ef8402"
+  },
+  "ranking_allowed": false,
+  "architecture_selected": false,
+  "gpu_verified": false,
+  "limitations": [
+    "Headless logical recordings only; no pixels, OS input or GPU.",
+    "Functional change task; editing time and productivity were not measured.",
+    "No controlled runtime performance comparison was performed."
+  ]
+}

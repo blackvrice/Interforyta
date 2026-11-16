@@ -1,3 +1,6 @@
+**2026-11-16 P2-12 컴포넌트 재사용·동일 변경 C1** — DSL named component와 Builder/DSL 같은 기능 변경을 검증했다. 새 recording 6개·105 frame, CTest 28개/Python 173개 통과. 생산성/성능 비교는 미실행이다.
+[출처·일치 감사](authoring-prototypes/2026-11-16/components-audit-01.json) · [회귀](authoring-prototypes/2026-11-16/components-contracts-01.json) · [보고서](../../docs/research/AUTHORING_COMPONENT_REPORT.md)
+
 **2026-11-16 P2-04 증분 빌드·native 진단 연결** — AOT의 불필요한 source embed 의존성을 분리했다. 원본을 보존한 복사본에서 38개 build·32개 recording과 오류/복구를 검증했고 MSVC 진단을 DSL 4행 11열에 연결했다. CTest 20개/Python 164개 통과. 열이 모호한 진단은 후보 목록을 남긴다.
 [증분 결과](authoring-prototypes/2026-11-16/incremental-01/summary.json) · [native 진단](authoring-prototypes/2026-11-16/source-map-01/summary.json) · [회귀](authoring-prototypes/2026-11-16/incremental-contracts-01.json) · [보고서](../../docs/research/DSL_INCREMENTAL_REPORT.md)
 
