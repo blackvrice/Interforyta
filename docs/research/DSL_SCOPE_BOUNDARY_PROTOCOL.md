@@ -1,6 +1,8 @@
 # P2-06/12 공유 scope 경계·기본 정책 승격 규약
 
 등록일: **2026-11-16 · Asia/Seoul**. [과제 규약](../../fixtures/dsl-scope-boundary.json).
+후속 [명시적 schema](DSL_EXPLICIT_SCHEMA_PROTOCOL.md)는 초기 빈 목록을 지원한다. 이 문서의
+빈 초기 입력 거부는 기존 추론 생성자에 대한 호환성 검사다.
 기존 [공유 대안 결과](DSL_SCOPE_REPORT.md)에 이어 중첩 반복·다중 collection·빈 목록·오류/복구를
 검증한다. 합격 시 연구용 CMake DSL target의 기본 정책을 shared로 바꾸고 copy 되돌림을 남긴다.
 G2·최종 Core/문법 선정·일반 플랫폼/비동기 수명 검증을 뜻하지 않는다.

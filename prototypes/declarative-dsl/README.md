@@ -46,6 +46,9 @@ DSL의 paint 생성이 prepare에 포함되는 한계를 명시한다.
 전역 데이터를 읽기 전용으로 빌린다. [공유 경계·기본 승격](../../docs/research/DSL_SCOPE_BOUNDARY_PROTOCOL.md)을
 검증한 CMake DSL target은 공유 정책을 기본으로 사용한다. `GUI_DSL_USE_SHARED_SCOPES=OFF`로
 복사 정책을 선택할 수 있다. counter 전용과 시간 측정 binary는 분리하며 snapshot과 event 인자는 값을 소유한다.
+명시적 `Schema`를 받는 Session 생성자는 처음부터 빈 collection도 지원한다.
+[빈 목록·스키마 계약](../../docs/research/DSL_EXPLICIT_SCHEMA_PROTOCOL.md)의 초기화/갱신 타입 검사와
+경로 진단, AOT metadata 사용 조건을 참고한다. 기존 추론 생성자는 초기 record가 필요하다.
 표현식은 bool/int/string, 이름, `!`, `*`, `+`, `==`/`!=`/`>=`, `string`/`title`/`select`다.
 산술은 음수와 overflow가 없는 int64로 제한한다. layout은 fill/fixed/stretch/grid다.
 control/metric value, text, enabled, layout 인자, C++ action의 존재·입력 타입을 실행 전에 검사한다.

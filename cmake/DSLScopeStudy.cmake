@@ -100,6 +100,7 @@ if(BUILD_TESTING)
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/verify_dsl_scope_boundary.py" --build "${PROJECT_BINARY_DIR}"
       --configuration "$<CONFIG>" --expected-default "${boundary_default}" --unique-run --output "${PROJECT_BINARY_DIR}/scope-boundary-results/$<CONFIG>")
   set_tests_properties(dsl_scope_boundary_native_contracts PROPERTIES TIMEOUT 60)
+  include("${PROJECT_SOURCE_DIR}/cmake/DSLExplicitSchema.cmake")
   foreach(pair IN ITEMS "language;declarative_dsl_tests.cpp" "component;dsl_component_tests.cpp" "aot;dsl_aot_tests.cpp" "isolation;dsl_scope_tests.cpp")
     list(GET pair 0 label)
     list(GET pair 1 source)

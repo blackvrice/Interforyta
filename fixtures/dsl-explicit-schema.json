@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-dsl-explicit-schema-v1",
+  "events": ["initial", "load_entries", "load_tags", "increment_alpha", "bad_record_type", "post_reject_click", "missing_field", "extra_field", "missing_collection", "extra_collection", "wrong_scalar", "extra_scalar", "missing_scalar", "clear_entries", "stale_alpha", "reload_entries", "increment_gamma", "clear_all", "empty_again", "teardown"],
+  "frames": 11,
+  "rejected_updates": 8,
+  "policies": ["copy-environment", "shared-environment"],
+  "modes": ["ast-interpreter", "cpp-aot"],
+  "inference_only_initial_empty": "rejected",
+  "explicit_initial_empty": "supported",
+  "ranking_allowed": false
+}

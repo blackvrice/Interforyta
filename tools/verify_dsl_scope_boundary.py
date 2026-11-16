@@ -111,7 +111,7 @@ def collect(build, output, configuration='Release', expected_default='shared-env
                 verified_steps=len(jobs) * 17, verified_render_errors=len(jobs) * 3, jobs=jobs,
                 ranking_allowed=False, architecture_selected=False, gpu_verified=False,
                 limitations=['Synchronous scope lifetimes only; no sanitizer, concurrency, OS input or GPU.',
-                             'An initially empty collection still requires an explicit schema and is rejected by this API.'])
+                             'This fixture uses inference-only constructors; explicit-schema startup is verified separately.'])
 
 
 def main(argv=None):

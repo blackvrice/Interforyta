@@ -303,12 +303,55 @@ struct Schema {
 };
 struct Action { Type argument; std::function<void(Environment&, const pc::Value&)> invoke; };
 using Actions = std::map<std::string, Action>;
+inline std::string type_name(Type type) {
+    switch (type) {
+    case Type::null_value: return "null";
+    case Type::boolean: return "bool";
+    case Type::integer: return "int";
+    case Type::string: return "string";
+    }
+    return {};
+}
+inline void validate_schema(const Schema& schema, const std::string& file) {
+    auto binding = [&](const std::string& name, Type type, const std::string& path) {
+        if (name.empty() || type_name(type).empty()) throw Diagnostic(file, {}, "E_TYPE", "invalid schema declaration at " + path);
+    };
+    for (const auto& [name, type] : schema.values) binding(name, type, "values." + name);
+    for (const auto& [name, fields] : schema.collections) {
+        if (name.empty()) throw Diagnostic(file, {}, "E_TYPE", "invalid schema declaration at collections");
+        for (const auto& [field, type] : fields) binding(field, type, "collections." + name + "." + field);
+    }
+}
+inline void validate_environment(const Environment& env, const Schema& schema, const std::string& file) {
+    auto fail = [&](const std::string& path, const std::string& reason) { throw Diagnostic(file, {}, "E_TYPE", "schema mismatch at " + path + ": " + reason); };
+    for (const auto& [name, type] : schema.values) {
+        auto found = env.values.find(name);
+        if (found == env.values.end()) fail("values." + name, "missing binding");
+        if (type_of(found->second) != type) fail("values." + name, "expected " + type_name(type));
+    }
+    for (const auto& [name, value] : env.values) { (void)value; if (!schema.values.contains(name)) fail("values." + name, "undeclared binding"); }
+    for (const auto& [name, fields] : schema.collections) {
+        auto found = env.collections.find(name);
+        if (found == env.collections.end()) fail("collections." + name, "missing collection");
+        for (std::size_t index = 0; index < found->second.size(); ++index) {
+            const auto& row = found->second[index]; const auto prefix = "collections." + name + '[' + std::to_string(index) + ']';
+            for (const auto& [field, type] : fields) {
+                auto value = row.find(field);
+                if (value == row.end()) fail(prefix + '.' + field, "missing field");
+                if (type_of(value->second) != type) fail(prefix + '.' + field, "expected " + type_name(type));
+            }
+            for (const auto& [field, value] : row) { (void)value; if (!fields.contains(field)) fail(prefix + '.' + field, "undeclared field"); }
+        }
+    }
+    for (const auto& [name, rows] : env.collections) { (void)rows; if (!schema.collections.contains(name)) fail("collections." + name, "undeclared collection"); }
+}
 inline Schema schema_of(const Environment& environment) {
     Schema result;
     for (const auto& [key, value] : environment.values) result.values[key] = type_of(value);
     for (const auto& [key, records] : environment.collections) {
         if (records.empty()) throw std::invalid_argument("DSL initial collection needs a record schema");
-        for (const auto& [field, value] : records.front()) result.collections[key][field] = type_of(value);
+        auto& fields = result.collections[key];
+        for (const auto& [field, value] : records.front()) fields[field] = type_of(value);
         for (const auto& record : records) {
             if (record.size() != result.collections[key].size()) throw std::invalid_argument("DSL initial record fields differ");
             for (const auto& [field, type] : result.collections[key]) if (!record.contains(field) || type_of(record.at(field)) != type)
@@ -598,19 +641,7 @@ private:
                 throw Diagnostic(program.file, {}, "E_INPUT", "unknown action or argument type: " + name);
             auto next = env;
             action->second.invoke(next, value);
-            for (const auto& [key, type] : schema.values) {
-                auto found = next.values.find(key);
-                if (found == next.values.end() || type_of(found->second) != type)
-                    throw Diagnostic(program.file, {}, "E_TYPE", "action changed schema: " + key);
-            }
-            for (const auto& [key, fields] : schema.collections) {
-                if (!next.collections.contains(key)) throw Diagnostic(program.file, {}, "E_TYPE", "action removed collection");
-                for (const auto& record : next.collections.at(key)) {
-                    if (record.size() != fields.size()) throw Diagnostic(program.file, {}, "E_TYPE", "record fields differ");
-                    for (const auto& [field, type] : fields) if (!record.contains(field) || type_of(record.at(field)) != type)
-                        throw Diagnostic(program.file, {}, "E_TYPE", "record type differs: " + field);
-                }
-            }
+            validate_environment(next, schema, program.file);
             env = std::move(next); ++revision;
         }
     };
@@ -643,13 +674,27 @@ public:
     };
     Session(std::string_view source, std::string file, Environment env, Actions actions) : impl_(std::make_shared<Impl>()) {
         impl_->schema = schema_of(env);
+        validate_schema(impl_->schema, file);
         impl_->program = compile(source, std::move(file), impl_->schema, actions);
         impl_->env = std::move(env); impl_->actions = std::move(actions);
     }
     Session(std::string file, std::string workload, Environment env, Actions actions, Renderer renderer) : impl_(std::make_shared<Impl>()) {
         if (!renderer) throw std::invalid_argument("Missing compiled DSL renderer");
         impl_->schema = schema_of(env);
+        validate_schema(impl_->schema, file);
         impl_->program = {std::move(file), std::move(workload), {}};
+        impl_->env = std::move(env); impl_->actions = std::move(actions); impl_->renderer = std::move(renderer);
+    }
+    Session(std::string_view source, std::string file, Environment env, Schema schema, Actions actions) : impl_(std::make_shared<Impl>()) {
+        validate_schema(schema, file); validate_environment(env, schema, file);
+        impl_->schema = std::move(schema);
+        impl_->program = compile(source, std::move(file), impl_->schema, actions);
+        impl_->env = std::move(env); impl_->actions = std::move(actions);
+    }
+    Session(std::string file, std::string workload, Environment env, Schema schema, Actions actions, Renderer renderer) : impl_(std::make_shared<Impl>()) {
+        if (!renderer) throw std::invalid_argument("Missing compiled DSL renderer");
+        validate_schema(schema, file); validate_environment(env, schema, file);
+        impl_->schema = std::move(schema); impl_->program = {std::move(file), std::move(workload), {}};
         impl_->env = std::move(env); impl_->actions = std::move(actions); impl_->renderer = std::move(renderer);
     }
     Session(const Session&) = delete;
