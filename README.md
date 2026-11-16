@@ -17,6 +17,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [P2-04 증분 빌드·native 진단 연결](docs/research/DSL_INCREMENTAL_REPORT.md) — 원본을 보존한 38개 build·32개 recording, MSVC 오류의 DSL 위치 연결. CTest 20개/Python 164개 통과.
 - [P2-12 컴포넌트 재사용·동일 변경 C1](docs/research/AUTHORING_COMPONENT_REPORT.md) — 타입 있는 DSL component, 세 경로의 기준17/변경18단계 일치. CTest 28개/Python 173개 통과.
 - [P2-06/12 동적 목록·ID·수명](docs/research/AUTHORING_DYNAMIC_LIST_REPORT.md) — 삽입·삭제·같은 ID 재삽입, 행별 버튼과 상태 경계 검증. CTest 32개/Python 181개 통과.
+- [P2-12 목록 규모별 구간 계측](docs/research/AUTHORING_SCALE_REPORT.md) — 8/32/128개·27 process·측정270 cycle, 준비/갱신/기록/JSON 비용 분리. CTest 34개/Python 189개 통과.
 - [초기 실행 결과와 한계](benchmarks/results/README.md)
 - [Settings 입력·포커스 검증 결과](docs/research/09-COMPETITOR-IMPLEMENTATIONS.md) — 네 대상 76개 검사, dark/light 8장, native skin 차이.
 - [Dashboard 검증 결과](docs/research/DASHBOARD_REPORT.md) — 네 대상 76개 검사, 100k bounded list, 두 크기·테마·오류 복구, 캡처 24장.

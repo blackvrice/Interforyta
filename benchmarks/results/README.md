@@ -1,3 +1,6 @@
+**2026-11-16 P2-12 목록 규모별 구간 계측** — 세 크기×세 경로×세 회차의 새 process27개·1,053 frame을 검증하고 warmup 제외270 cycle을 집계했다. CTest34개/Python189개 통과. pure layout은 null이며 scope 복사는 원인 후보로 남겼다.
+[감사](authoring-prototypes/2026-11-16/scale-audit-01.json) · [pilot](authoring-prototypes/2026-11-16/scale-pilot-01/summary.json) · [보고서](../../docs/research/AUTHORING_SCALE_REPORT.md)
+
 **2026-11-16 P2-06/12 동적 목록·ID·수명** — 세 경로의 동적14단계·42 frame 일치와 삭제/재삽입 callback 거부를 검증했다. 기준/C1 포함 새 실행9개·147 frame, CTest32개/Python181개 통과. 상태 보존은 ID별 모델 값에 한정한다.
 [감사](authoring-prototypes/2026-11-16/dynamic-audit-01.json) · [회귀](authoring-prototypes/2026-11-16/dynamic-contracts-01.json) · [보고서](../../docs/research/AUTHORING_DYNAMIC_LIST_REPORT.md)
 

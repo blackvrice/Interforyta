@@ -1,0 +1,4356 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "authoring-scale-pilot",
+  "status": "passed",
+  "run_kind": "pilot",
+  "protocol_sha256": "d32ace62872b761b2d378632f7ed952a4672a3a7a45b301c2ae9f826efed99b3",
+  "source_commit": "58cad7b97a3e5173bc886ca24c1b8d831d1a8a67",
+  "jobs": [
+    {
+      "round": 1,
+      "size": 8,
+      "mode": "cpp-builder",
+      "executable_sha256": "160df4586408558597d9bcacb18e166ca62d0bcc55553018f47b60ef38cec0a5",
+      "receipt": "round-1/8-builder/process.json",
+      "receipt_sha256": "018285527f2e917f7f4b8ec6a3cf6a8980a2112f752845b96e90cfcbfefbc681",
+      "profile_sha256": "e5cd48ad341c289c46b58f25250758177a5018801497ea5a0dc8095157f6b58d",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0012,
+          "median": 0.00135,
+          "max": 0.0018
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0005,
+          "median": 0.0007,
+          "max": 0.0011
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.0121,
+          "median": 0.0129,
+          "max": 0.0139
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0044,
+          "median": 0.00465,
+          "max": 0.0114
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.0633,
+          "median": 0.064,
+          "max": 0.0653
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.0132,
+          "median": 0.013999999999999999,
+          "max": 0.0155
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0042,
+          "median": 0.00445,
+          "max": 0.0053
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.0628,
+          "median": 0.0632,
+          "max": 0.064
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0,
+          "median": 0.0,
+          "max": 0.0001
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0043,
+          "median": 0.0045000000000000005,
+          "max": 0.0047
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.0628,
+          "median": 0.0634,
+          "max": 0.0639
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0165,
+          "median": 0.0177,
+          "max": 0.024300000000000002
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0176,
+          "median": 0.0183,
+          "max": 0.0208
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0043,
+          "median": 0.00455,
+          "max": 0.0048000000000000004
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 8,
+      "mode": "ast-interpreter",
+      "executable_sha256": "b4d35470f4756b7e59253931069c5d1c6c8b9ce35f63e486ef7c935970699c7f",
+      "receipt": "round-1/8-ast/process.json",
+      "receipt_sha256": "343257a1b846c0497ed0dcc76221f7232f206ba36e2a7e56e5bebd9902764a6c",
+      "profile_sha256": "3534bf6b94e3fa566d3a2727b73ce6b917344fc500b0e55a7b351920bb53de77",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0632,
+          "median": 0.07105,
+          "max": 0.0774
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0049,
+          "median": 0.0051,
+          "max": 0.0058
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.0819,
+          "median": 0.0832,
+          "max": 0.0849
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0016,
+          "median": 0.0018,
+          "max": 0.0025
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.067,
+          "median": 0.07085,
+          "max": 0.0819
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.082,
+          "median": 0.08465,
+          "max": 0.0903
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0013,
+          "median": 0.0014,
+          "max": 0.0023
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.0644,
+          "median": 0.06775,
+          "max": 0.0757
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0.0839,
+          "median": 0.08475,
+          "max": 0.0887
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0013,
+          "median": 0.0014,
+          "max": 0.0023
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.0644,
+          "median": 0.06605,
+          "max": 0.0711
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0835,
+          "median": 0.08495,
+          "max": 0.0867
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0833,
+          "median": 0.0862,
+          "max": 0.0916
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0852,
+          "median": 0.08635000000000001,
+          "max": 0.09
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 8,
+      "mode": "cpp-aot",
+      "executable_sha256": "954f069c3180a3cf1fbf3dff50b4e4c0d4b0d6870a7c9f0dcb0cd42de6796d94",
+      "receipt": "round-1/8-aot/process.json",
+      "receipt_sha256": "4382f970afb582396885bd207ddaa79fe036f7abe84b2d21a16ce612308316fe",
+      "profile_sha256": "0b21df915cfbe5d034ee9bed0fc99f19665cdc179698facc778e2cf045d8c13c",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0171,
+          "median": 0.0183,
+          "max": 0.0233
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0045,
+          "median": 0.0051,
+          "max": 0.0083
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.0833,
+          "median": 0.08625,
+          "max": 0.1127
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0017,
+          "median": 0.0030499999999999998,
+          "max": 0.0035
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.067,
+          "median": 0.0674,
+          "max": 0.0855
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.0806,
+          "median": 0.0814,
+          "max": 0.095
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0013,
+          "median": 0.0014,
+          "max": 0.0017
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.0638,
+          "median": 0.0649,
+          "max": 0.0716
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0.0796,
+          "median": 0.081,
+          "max": 0.0826
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0012,
+          "median": 0.0013,
+          "max": 0.0015
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.0625,
+          "median": 0.06295,
+          "max": 0.0633
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.08499999999999999,
+          "median": 0.08895,
+          "max": 0.1158
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.082,
+          "median": 0.0829,
+          "max": 0.0967
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0809,
+          "median": 0.0823,
+          "max": 0.08410000000000001
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 32,
+      "mode": "cpp-builder",
+      "executable_sha256": "160df4586408558597d9bcacb18e166ca62d0bcc55553018f47b60ef38cec0a5",
+      "receipt": "round-1/32-builder/process.json",
+      "receipt_sha256": "05047e47cc8efa1197e07ebf971df6e2ad8138ef89d7691058c9b934198ee7be",
+      "profile_sha256": "6b37ad24a225963728db476081628db934d08596f79109ada65678ec7384414f",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0029,
+          "median": 0.0032,
+          "max": 0.0043
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.001,
+          "median": 0.0011,
+          "max": 0.0014
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.0601,
+          "median": 0.0668,
+          "max": 0.0883
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0263,
+          "median": 0.0291,
+          "max": 0.0359
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.2423,
+          "median": 0.2495,
+          "max": 0.26
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.0685,
+          "median": 0.07335,
+          "max": 0.0868
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0255,
+          "median": 0.0278,
+          "max": 0.0361
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.2442,
+          "median": 0.25345,
+          "max": 0.2838
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0,
+          "median": 5e-05,
+          "max": 0.0001
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.019,
+          "median": 0.0262,
+          "max": 0.0399
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.2432,
+          "median": 0.25495,
+          "max": 0.265
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0893,
+          "median": 0.09715,
+          "max": 0.1242
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.09509999999999999,
+          "median": 0.10114999999999999,
+          "max": 0.12010000000000001
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.019,
+          "median": 0.0262,
+          "max": 0.04
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 32,
+      "mode": "ast-interpreter",
+      "executable_sha256": "b4d35470f4756b7e59253931069c5d1c6c8b9ce35f63e486ef7c935970699c7f",
+      "receipt": "round-1/32-ast/process.json",
+      "receipt_sha256": "18d83ee96080099cde8e7f14e435dbc050f4415570d75bb223990363d6749a99",
+      "profile_sha256": "957f42caf6f190d2ff5716bd08feb5896e2e1a973b62b12c8f94bdd568224d92",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0788,
+          "median": 0.0895,
+          "max": 0.1012
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0109,
+          "median": 0.0115,
+          "max": 0.0128
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.616,
+          "median": 0.6216999999999999,
+          "max": 0.635
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0053,
+          "median": 0.0091,
+          "max": 0.0138
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.2559,
+          "median": 0.26339999999999997,
+          "max": 0.2782
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.619,
+          "median": 0.62315,
+          "max": 0.6361
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0049,
+          "median": 0.009850000000000001,
+          "max": 0.011
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.247,
+          "median": 0.25755,
+          "max": 0.3064
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0.6125,
+          "median": 0.6225499999999999,
+          "max": 0.7051
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0093,
+          "median": 0.0102,
+          "max": 0.0162
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.248,
+          "median": 0.25665,
+          "max": 0.2631
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6253,
+          "median": 0.63065,
+          "max": 0.6443
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6243,
+          "median": 0.63105,
+          "max": 0.6471
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6228,
+          "median": 0.63315,
+          "max": 0.7152
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 32,
+      "mode": "cpp-aot",
+      "executable_sha256": "954f069c3180a3cf1fbf3dff50b4e4c0d4b0d6870a7c9f0dcb0cd42de6796d94",
+      "receipt": "round-1/32-aot/process.json",
+      "receipt_sha256": "e2f31bb726d25cca995254c3982f7a0e16bd5fa1947c7c2566086190cd1ed102",
+      "profile_sha256": "95d92c9f2f071d10b98b93eceb9d3d730e685576e349aac0d5141fff769b321f",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0349,
+          "median": 0.03715,
+          "max": 0.0432
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.011,
+          "median": 0.0115,
+          "max": 0.012
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.6088,
+          "median": 0.62175,
+          "max": 0.6661
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0052,
+          "median": 0.00855,
+          "max": 0.0177
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.2463,
+          "median": 0.25195,
+          "max": 0.2853
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.5811,
+          "median": 0.60305,
+          "max": 0.6741
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.005,
+          "median": 0.01015,
+          "max": 0.0116
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.2482,
+          "median": 0.2537,
+          "max": 0.2914
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0.587,
+          "median": 0.60335,
+          "max": 0.6481
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0095,
+          "median": 0.01055,
+          "max": 0.0154
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.2512,
+          "median": 0.2556,
+          "max": 0.2877
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6151,
+          "median": 0.6285499999999999,
+          "max": 0.6746
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.5861,
+          "median": 0.61375,
+          "max": 0.685
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.5978,
+          "median": 0.613,
+          "max": 0.6595
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 128,
+      "mode": "cpp-builder",
+      "executable_sha256": "160df4586408558597d9bcacb18e166ca62d0bcc55553018f47b60ef38cec0a5",
+      "receipt": "round-1/128-builder/process.json",
+      "receipt_sha256": "689a6d44aab39893fe1fe22fa762247392f5d6110be70ed06ed6ce90cc0c155a",
+      "profile_sha256": "d4bf82e2a7cd7ab282bbefb4be8fef33e75972627e96eead3e8d7a4822731a70",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.012,
+          "median": 0.013399999999999999,
+          "max": 0.0208
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0041,
+          "median": 0.0062,
+          "max": 0.0077
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.2642,
+          "median": 0.28895,
+          "max": 0.3728
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.1121,
+          "median": 0.12514999999999998,
+          "max": 0.1447
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.9895,
+          "median": 1.01275,
+          "max": 1.049
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.3066,
+          "median": 0.31684999999999997,
+          "max": 0.3486
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.1121,
+          "median": 0.14345000000000002,
+          "max": 0.2294
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.9551,
+          "median": 1.0054,
+          "max": 1.0694
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0,
+          "median": 5e-05,
+          "max": 0.0005
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.1108,
+          "median": 0.14024999999999999,
+          "max": 0.1943
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.9607,
+          "median": 0.9921,
+          "max": 1.7977
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.38370000000000004,
+          "median": 0.41864999999999997,
+          "max": 0.5026
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.4371,
+          "median": 0.45035000000000003,
+          "max": 0.5494
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.1108,
+          "median": 0.14029999999999998,
+          "max": 0.1945
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 128,
+      "mode": "ast-interpreter",
+      "executable_sha256": "b4d35470f4756b7e59253931069c5d1c6c8b9ce35f63e486ef7c935970699c7f",
+      "receipt": "round-1/128-ast/process.json",
+      "receipt_sha256": "64bc253be30c0d8927e52e1817b8cad7576e5cfc234ce6c96a546f67c18b1d0d",
+      "profile_sha256": "611d50263a26b92dec78d3df591394ff45920059c43795915967d88762d16cdf",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.1555,
+          "median": 0.16849999999999998,
+          "max": 0.1837
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0312,
+          "median": 0.0356,
+          "max": 0.0452
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 6.8656,
+          "median": 7.1023,
+          "max": 7.2838
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0212,
+          "median": 0.0381,
+          "max": 0.0528
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.9806,
+          "median": 1.00505,
+          "max": 1.0648
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 6.7566,
+          "median": 6.890499999999999,
+          "max": 7.1933
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0368,
+          "median": 0.0416,
+          "max": 0.0488
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.9862,
+          "median": 1.0038,
+          "max": 1.1026
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 6.7562,
+          "median": 6.89745,
+          "max": 7.1212
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.032,
+          "median": 0.04,
+          "max": 0.0449
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.9822,
+          "median": 1.00805,
+          "max": 1.0824
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 6.8972999999999995,
+          "median": 7.148250000000001,
+          "max": 7.3311
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 6.7934,
+          "median": 6.9319500000000005,
+          "max": 7.2318999999999996
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 6.8011,
+          "median": 6.93585,
+          "max": 7.1638
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 128,
+      "mode": "cpp-aot",
+      "executable_sha256": "954f069c3180a3cf1fbf3dff50b4e4c0d4b0d6870a7c9f0dcb0cd42de6796d94",
+      "receipt": "round-1/128-aot/process.json",
+      "receipt_sha256": "4d2ced346a265e1d7595f59b642cdeee11a05dae7f4f9eaad556a1ed94b0a450",
+      "profile_sha256": "c43fafec1be99129f151641fb0c91a415f1d0ef00138ca48854f90848a881c0d",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0922,
+          "median": 0.1105,
+          "max": 0.1221
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.032,
+          "median": 0.03665,
+          "max": 0.0407
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 6.8083,
+          "median": 6.99635,
+          "max": 7.2084
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0287,
+          "median": 0.0366,
+          "max": 0.0504
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.9935,
+          "median": 1.0100500000000001,
+          "max": 1.0211
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 6.8254,
+          "median": 6.9163499999999996,
+          "max": 7.176
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0375,
+          "median": 0.039400000000000004,
+          "max": 0.0531
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.9734,
+          "median": 0.99545,
+          "max": 1.0288
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 6.7653,
+          "median": 6.8416999999999994,
+          "max": 6.9588
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0366,
+          "median": 0.04015,
+          "max": 0.0546
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.9764,
+          "median": 1.0037,
+          "max": 1.081
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 6.8482,
+          "median": 7.02915,
+          "max": 7.2458
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 6.8629,
+          "median": 6.96065,
+          "max": 7.220400000000001
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 6.8049,
+          "median": 6.8827,
+          "max": 6.9983
+        }
+      }
+    },
+    {
+      "round": 2,
+      "size": 128,
+      "mode": "cpp-aot",
+      "executable_sha256": "954f069c3180a3cf1fbf3dff50b4e4c0d4b0d6870a7c9f0dcb0cd42de6796d94",
+      "receipt": "round-2/128-aot/process.json",
+      "receipt_sha256": "e2644fc4705e11ee03457d0c949979aad2bb17d39dcb13610663f0bfaeb828fc",
+      "profile_sha256": "3938229a29be337cd60b040b71b3926244b378f171fdf6dc1f66925815e57523",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.1072,
+          "median": 0.11695,
+          "max": 0.1233
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0342,
+          "median": 0.0366,
+          "max": 0.0502
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 6.9913,
+          "median": 7.1291,
+          "max": 7.2729
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0356,
+          "median": 0.0484,
+          "max": 0.0627
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.9682,
+          "median": 0.9892000000000001,
+          "max": 1.0628
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 6.7946,
+          "median": 6.909700000000001,
+          "max": 7.1915
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0387,
+          "median": 0.0451,
+          "max": 0.0598
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.988,
+          "median": 1.0068,
+          "max": 1.0474
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 6.7877,
+          "median": 6.8828499999999995,
+          "max": 7.0545
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0384,
+          "median": 0.045,
+          "max": 0.0543
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.9827,
+          "median": 1.0238999999999998,
+          "max": 1.053
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 7.0388,
+          "median": 7.1779,
+          "max": 7.3256
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 6.8544,
+          "median": 6.9527,
+          "max": 7.238899999999999
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 6.835,
+          "median": 6.9331499999999995,
+          "max": 7.0972
+        }
+      }
+    },
+    {
+      "round": 2,
+      "size": 128,
+      "mode": "ast-interpreter",
+      "executable_sha256": "b4d35470f4756b7e59253931069c5d1c6c8b9ce35f63e486ef7c935970699c7f",
+      "receipt": "round-2/128-ast/process.json",
+      "receipt_sha256": "770a5bd00d549e25e777fd06267ccb9af9362eb16fd99ebf87b9008d86a704b9",
+      "profile_sha256": "5ae8f1c40a88ac98d29ed5fbd7815a3bb53b58aa69ed1c1cc2740166f5565127",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.1584,
+          "median": 0.16835,
+          "max": 0.1924
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0351,
+          "median": 0.0408,
+          "max": 0.0517
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 7.0142,
+          "median": 7.19395,
+          "max": 7.411
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0279,
+          "median": 0.03775,
+          "max": 0.0522
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.9819,
+          "median": 1.00505,
+          "max": 1.1111
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 6.894,
+          "median": 7.011749999999999,
+          "max": 7.0664
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0371,
+          "median": 0.04505,
+          "max": 0.0617
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.9863,
+          "median": 1.01735,
+          "max": 1.0507
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 6.8715,
+          "median": 6.95955,
+          "max": 7.1836
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0379,
+          "median": 0.039650000000000005,
+          "max": 0.0485
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.9848,
+          "median": 1.0152,
+          "max": 1.0582
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 7.0451,
+          "median": 7.22795,
+          "max": 7.4539
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 6.9332,
+          "median": 7.053749999999999,
+          "max": 7.1225000000000005
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 6.9125000000000005,
+          "median": 7.00105,
+          "max": 7.2232
+        }
+      }
+    },
+    {
+      "round": 2,
+      "size": 128,
+      "mode": "cpp-builder",
+      "executable_sha256": "160df4586408558597d9bcacb18e166ca62d0bcc55553018f47b60ef38cec0a5",
+      "receipt": "round-2/128-builder/process.json",
+      "receipt_sha256": "d0d5d48ae6410f9fa36914c6d47e6f6d10f377297aa9a8d7b5b3c403393688b7",
+      "profile_sha256": "2216f39a2610a5d16cdbe6694d3c13f2dbaa78ff542020108fb621ac46ad314a",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0089,
+          "median": 0.0152,
+          "max": 0.0218
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0037,
+          "median": 0.00515,
+          "max": 0.0072
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.2542,
+          "median": 0.31715000000000004,
+          "max": 0.3432
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.1173,
+          "median": 0.13890000000000002,
+          "max": 0.1833
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.9936,
+          "median": 1.02495,
+          "max": 1.0619
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.2807,
+          "median": 0.3214,
+          "max": 0.3407
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.1087,
+          "median": 0.125,
+          "max": 0.2034
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.9817,
+          "median": 0.9981,
+          "max": 1.0343
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0,
+          "median": 0.0001,
+          "max": 0.0002
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.1112,
+          "median": 0.13025,
+          "max": 0.2131
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.9705,
+          "median": 0.9937499999999999,
+          "max": 1.0026
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.374,
+          "median": 0.454,
+          "max": 0.5265
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.4167,
+          "median": 0.45315,
+          "max": 0.5403
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.1114,
+          "median": 0.1303,
+          "max": 0.2131
+        }
+      }
+    },
+    {
+      "round": 2,
+      "size": 32,
+      "mode": "cpp-aot",
+      "executable_sha256": "954f069c3180a3cf1fbf3dff50b4e4c0d4b0d6870a7c9f0dcb0cd42de6796d94",
+      "receipt": "round-2/32-aot/process.json",
+      "receipt_sha256": "fd17bd24e011bbbc4ec9d8a1b0564362c53c3cd28249cec02313d526574dad9d",
+      "profile_sha256": "96411e3d53e602fb35961fcc1c4bf66becb7570a23018674cac240e8be845493",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0358,
+          "median": 0.040249999999999994,
+          "max": 0.0483
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0107,
+          "median": 0.01105,
+          "max": 0.0135
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.6071,
+          "median": 0.61435,
+          "max": 0.6362
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0054,
+          "median": 0.0098,
+          "max": 0.012
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.2478,
+          "median": 0.25595,
+          "max": 0.2646
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.5921,
+          "median": 0.60475,
+          "max": 0.6773
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0049,
+          "median": 0.0109,
+          "max": 0.0151
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.2529,
+          "median": 0.25565,
+          "max": 0.2581
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0.585,
+          "median": 0.59275,
+          "max": 0.6285
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0084,
+          "median": 0.010849999999999999,
+          "max": 0.0135
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.2451,
+          "median": 0.2562,
+          "max": 0.2684
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6172000000000001,
+          "median": 0.6219,
+          "max": 0.6461
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.5972999999999999,
+          "median": 0.61485,
+          "max": 0.6888
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.5952999999999999,
+          "median": 0.6024499999999999,
+          "max": 0.6368999999999999
+        }
+      }
+    },
+    {
+      "round": 2,
+      "size": 32,
+      "mode": "ast-interpreter",
+      "executable_sha256": "b4d35470f4756b7e59253931069c5d1c6c8b9ce35f63e486ef7c935970699c7f",
+      "receipt": "round-2/32-ast/process.json",
+      "receipt_sha256": "ed3da01aed14aab67d10f70fef04f8481291060dfdef8cda8a5d18297a43e444",
+      "profile_sha256": "8b48cab8020733e6426889d27b3896d3c91a084e84380b1bd0d499bc8474a6fc",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0806,
+          "median": 0.09179999999999999,
+          "max": 0.0961
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0114,
+          "median": 0.01185,
+          "max": 0.013
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.6213,
+          "median": 0.6324,
+          "max": 0.6774
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0052,
+          "median": 0.009049999999999999,
+          "max": 0.0105
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.2507,
+          "median": 0.25844999999999996,
+          "max": 0.2789
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.6112,
+          "median": 0.6192,
+          "max": 0.6503
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0098,
+          "median": 0.01035,
+          "max": 0.0119
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.2526,
+          "median": 0.2563,
+          "max": 0.2583
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0.6036,
+          "median": 0.6118,
+          "max": 0.6366
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0092,
+          "median": 0.010499999999999999,
+          "max": 0.0157
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.2497,
+          "median": 0.25605,
+          "max": 0.2616
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6293,
+          "median": 0.6400999999999999,
+          "max": 0.6877
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6218,
+          "median": 0.62975,
+          "max": 0.6601
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6132000000000001,
+          "median": 0.6211,
+          "max": 0.6523000000000001
+        }
+      }
+    },
+    {
+      "round": 2,
+      "size": 32,
+      "mode": "cpp-builder",
+      "executable_sha256": "160df4586408558597d9bcacb18e166ca62d0bcc55553018f47b60ef38cec0a5",
+      "receipt": "round-2/32-builder/process.json",
+      "receipt_sha256": "6390d69ce24ed4ace1648af1f149529bea0b477718c50466346326e1999ef5b6",
+      "profile_sha256": "54c539644da7391b6c2542f29ca98a3ea792833e273e9329a8f4ed31339460dd",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0032,
+          "median": 0.0038,
+          "max": 0.0133
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0011,
+          "median": 0.00195,
+          "max": 0.0086
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.0653,
+          "median": 0.0763,
+          "max": 0.1002
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0255,
+          "median": 0.03185,
+          "max": 0.0419
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.2482,
+          "median": 0.25539999999999996,
+          "max": 0.2662
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.0694,
+          "median": 0.0728,
+          "max": 0.1027
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0283,
+          "median": 0.03075,
+          "max": 0.0456
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.2448,
+          "median": 0.25544999999999995,
+          "max": 0.267
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0,
+          "median": 0.0,
+          "max": 0.0001
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0225,
+          "median": 0.02785,
+          "max": 0.0503
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.2461,
+          "median": 0.2516,
+          "max": 0.2635
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0944,
+          "median": 0.10885,
+          "max": 0.1421
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0995,
+          "median": 0.10415000000000002,
+          "max": 0.1483
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0225,
+          "median": 0.02785,
+          "max": 0.0503
+        }
+      }
+    },
+    {
+      "round": 2,
+      "size": 8,
+      "mode": "cpp-aot",
+      "executable_sha256": "954f069c3180a3cf1fbf3dff50b4e4c0d4b0d6870a7c9f0dcb0cd42de6796d94",
+      "receipt": "round-2/8-aot/process.json",
+      "receipt_sha256": "39e1e2aef95ac1831a95c498b7f9b9ac7a3ada564c213952b2915bd9ad7a4508",
+      "profile_sha256": "0d850c35dc650933241ff167a55f1e9650ac5a50bd9352ed4dffff197be1de90",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0171,
+          "median": 0.01875,
+          "max": 0.0238
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0041,
+          "median": 0.0044,
+          "max": 0.0051
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.0792,
+          "median": 0.08135,
+          "max": 0.1136
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0016,
+          "median": 0.00165,
+          "max": 0.0018
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.0669,
+          "median": 0.06745000000000001,
+          "max": 0.0685
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.0767,
+          "median": 0.0785,
+          "max": 0.0804
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0013,
+          "median": 0.0014,
+          "max": 0.0015
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.0638,
+          "median": 0.06420000000000001,
+          "max": 0.0671
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0.0774,
+          "median": 0.0786,
+          "max": 0.0807
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0012,
+          "median": 0.0013,
+          "max": 0.0014
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.0628,
+          "median": 0.06405,
+          "max": 0.0667
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.08080000000000001,
+          "median": 0.08299999999999999,
+          "max": 0.1154
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.078,
+          "median": 0.0799,
+          "max": 0.0818
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0786,
+          "median": 0.0799,
+          "max": 0.08199999999999999
+        }
+      }
+    },
+    {
+      "round": 2,
+      "size": 8,
+      "mode": "ast-interpreter",
+      "executable_sha256": "b4d35470f4756b7e59253931069c5d1c6c8b9ce35f63e486ef7c935970699c7f",
+      "receipt": "round-2/8-ast/process.json",
+      "receipt_sha256": "5c9e468c940d131545501730e004253dde9c733551f889340fda3cd312a93863",
+      "profile_sha256": "498b45daa4075e862674e4ba8d3e0b672fd213b5343ebd253e4940157e05ae1f",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0603,
+          "median": 0.064,
+          "max": 0.072
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0047,
+          "median": 0.00515,
+          "max": 0.0057
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.0784,
+          "median": 0.08235,
+          "max": 0.0872
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0017,
+          "median": 0.00225,
+          "max": 0.003
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.0673,
+          "median": 0.0689,
+          "max": 0.0701
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.0812,
+          "median": 0.08299999999999999,
+          "max": 0.1139
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0013,
+          "median": 0.0014,
+          "max": 0.002
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.0638,
+          "median": 0.06525,
+          "max": 0.068
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0.0814,
+          "median": 0.08315,
+          "max": 0.0852
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0013,
+          "median": 0.0014,
+          "max": 0.0015
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.063,
+          "median": 0.06355,
+          "max": 0.0652
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.08109999999999999,
+          "median": 0.08465,
+          "max": 0.08889999999999999
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.08259999999999999,
+          "median": 0.08435,
+          "max": 0.1159
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0829,
+          "median": 0.08454999999999999,
+          "max": 0.0865
+        }
+      }
+    },
+    {
+      "round": 2,
+      "size": 8,
+      "mode": "cpp-builder",
+      "executable_sha256": "160df4586408558597d9bcacb18e166ca62d0bcc55553018f47b60ef38cec0a5",
+      "receipt": "round-2/8-builder/process.json",
+      "receipt_sha256": "ef4b0ab67f8344611f91b3abd3f8c946077d39ec35c4ce77096044cecd42d533",
+      "profile_sha256": "8f09d19545130206e1961745080e90d8c9b5e9492cd5e3378ed1a8cea78d3c2e",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0012,
+          "median": 0.00135,
+          "max": 0.0022
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0005,
+          "median": 0.0006,
+          "max": 0.0012
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.0127,
+          "median": 0.0135,
+          "max": 0.0168
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0048,
+          "median": 0.005549999999999999,
+          "max": 0.0063
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.0634,
+          "median": 0.0638,
+          "max": 0.0691
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.0137,
+          "median": 0.0144,
+          "max": 0.047
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0046,
+          "median": 0.0053,
+          "max": 0.0071
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.063,
+          "median": 0.0636,
+          "max": 0.076
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0,
+          "median": 0.0,
+          "max": 0.0001
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0047,
+          "median": 0.00485,
+          "max": 0.006
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.0627,
+          "median": 0.0631,
+          "max": 0.0636
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0176,
+          "median": 0.01915,
+          "max": 0.0231
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0184,
+          "median": 0.019750000000000004,
+          "max": 0.0541
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0047,
+          "median": 0.00485,
+          "max": 0.006
+        }
+      }
+    },
+    {
+      "round": 3,
+      "size": 8,
+      "mode": "cpp-builder",
+      "executable_sha256": "160df4586408558597d9bcacb18e166ca62d0bcc55553018f47b60ef38cec0a5",
+      "receipt": "round-3/8-builder/process.json",
+      "receipt_sha256": "6aaf3417e6dfaaabb6e73762957f13bce53e720c0fc3865f649c0112f6b7e2f8",
+      "profile_sha256": "ae37089bb1d5acacafa90666371bb16685634a8ef7ffd22c8fe072b83457c37a",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0012,
+          "median": 0.0013,
+          "max": 0.0015
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0005,
+          "median": 0.0006,
+          "max": 0.0007
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.012,
+          "median": 0.0127,
+          "max": 0.0133
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0046,
+          "median": 0.0051,
+          "max": 0.0058
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.063,
+          "median": 0.0638,
+          "max": 0.0657
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.0134,
+          "median": 0.013999999999999999,
+          "max": 0.0147
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0045,
+          "median": 0.00515,
+          "max": 0.0056
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.063,
+          "median": 0.06365000000000001,
+          "max": 0.0747
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0,
+          "median": 0.0,
+          "max": 0.0001
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0045,
+          "median": 0.0047,
+          "max": 0.0068
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.0626,
+          "median": 0.06325,
+          "max": 0.0662
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0167,
+          "median": 0.018000000000000002,
+          "max": 0.0189
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0179,
+          "median": 0.01925,
+          "max": 0.0202
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0046,
+          "median": 0.00475,
+          "max": 0.0068
+        }
+      }
+    },
+    {
+      "round": 3,
+      "size": 8,
+      "mode": "ast-interpreter",
+      "executable_sha256": "b4d35470f4756b7e59253931069c5d1c6c8b9ce35f63e486ef7c935970699c7f",
+      "receipt": "round-3/8-ast/process.json",
+      "receipt_sha256": "6188057cc1df769b4058a92f4243ed5b784ecb19cad73da4c4dc04ed6fa8fc3c",
+      "profile_sha256": "d9caeb1955862337b0bdafdcada54f67576350d33fddecc2002b66ea810efe22",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0525,
+          "median": 0.059,
+          "max": 0.0663
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0045,
+          "median": 0.005,
+          "max": 0.0054
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.0804,
+          "median": 0.08205000000000001,
+          "max": 0.0868
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0017,
+          "median": 0.0018,
+          "max": 0.003
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.0655,
+          "median": 0.06875,
+          "max": 0.0695
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.0818,
+          "median": 0.08365,
+          "max": 0.0857
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0012,
+          "median": 0.0013,
+          "max": 0.0014
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.0638,
+          "median": 0.06555,
+          "max": 0.0702
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0.0823,
+          "median": 0.08385000000000001,
+          "max": 0.0954
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0012,
+          "median": 0.0014,
+          "max": 0.0015
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.0629,
+          "median": 0.0636,
+          "max": 0.0664
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0822,
+          "median": 0.08405,
+          "max": 0.0891
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0832,
+          "median": 0.08495,
+          "max": 0.0871
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0837,
+          "median": 0.08524999999999999,
+          "max": 0.0968
+        }
+      }
+    },
+    {
+      "round": 3,
+      "size": 8,
+      "mode": "cpp-aot",
+      "executable_sha256": "954f069c3180a3cf1fbf3dff50b4e4c0d4b0d6870a7c9f0dcb0cd42de6796d94",
+      "receipt": "round-3/8-aot/process.json",
+      "receipt_sha256": "69664f7a1051e8f0d134fc2413cd34e3bc4c400bda1a32f14b338d4db3e5c214",
+      "profile_sha256": "3661d641d1b34d0095b8ccdb9107d403afc45d83f7a43d80ae05a875fe60155c",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0142,
+          "median": 0.0183,
+          "max": 0.0233
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0041,
+          "median": 0.00435,
+          "max": 0.0049
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.0792,
+          "median": 0.08235,
+          "max": 0.1137
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0016,
+          "median": 0.0028,
+          "max": 0.0041
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.0658,
+          "median": 0.0672,
+          "max": 0.0681
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.0768,
+          "median": 0.0775,
+          "max": 0.0783
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0013,
+          "median": 0.00135,
+          "max": 0.0014
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.0627,
+          "median": 0.06305,
+          "max": 0.0657
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0.0779,
+          "median": 0.07885,
+          "max": 0.0814
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0013,
+          "median": 0.00135,
+          "max": 0.0014
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.0625,
+          "median": 0.06275,
+          "max": 0.0643
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0824,
+          "median": 0.08525,
+          "max": 0.1167
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.07809999999999999,
+          "median": 0.07885,
+          "max": 0.0796
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.07919999999999999,
+          "median": 0.08025,
+          "max": 0.0828
+        }
+      }
+    },
+    {
+      "round": 3,
+      "size": 32,
+      "mode": "cpp-builder",
+      "executable_sha256": "160df4586408558597d9bcacb18e166ca62d0bcc55553018f47b60ef38cec0a5",
+      "receipt": "round-3/32-builder/process.json",
+      "receipt_sha256": "e2d1f9751fd5a0c315f57e885af09782b795565547cab505a9b9fa96869a9829",
+      "profile_sha256": "f1095232505241577a7873f6c02ba1c84538b7fc957213afe6f79c387e4aac86",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.003,
+          "median": 0.0033,
+          "max": 0.0119
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.001,
+          "median": 0.0017000000000000001,
+          "max": 0.0028
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.0639,
+          "median": 0.07005,
+          "max": 0.0879
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0278,
+          "median": 0.033600000000000005,
+          "max": 0.0373
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.2474,
+          "median": 0.254,
+          "max": 0.2614
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.0693,
+          "median": 0.075,
+          "max": 0.0858
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0289,
+          "median": 0.0308,
+          "max": 0.0333
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.2454,
+          "median": 0.25485,
+          "max": 0.2664
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0,
+          "median": 0.0,
+          "max": 0.0001
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0229,
+          "median": 0.0305,
+          "max": 0.0351
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.2473,
+          "median": 0.25315,
+          "max": 0.2626
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0967,
+          "median": 0.10135,
+          "max": 0.1252
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0992,
+          "median": 0.1061,
+          "max": 0.1187
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.0229,
+          "median": 0.03055,
+          "max": 0.0351
+        }
+      }
+    },
+    {
+      "round": 3,
+      "size": 32,
+      "mode": "ast-interpreter",
+      "executable_sha256": "b4d35470f4756b7e59253931069c5d1c6c8b9ce35f63e486ef7c935970699c7f",
+      "receipt": "round-3/32-ast/process.json",
+      "receipt_sha256": "873491dabc83392dc586d88ef1df62aa6e0d48281ca32a793c77547ddde1e03d",
+      "profile_sha256": "26cfb87f778085abb0a88740e6490e08765d973071fea0cae14660c2efde42c5",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0865,
+          "median": 0.09295,
+          "max": 0.1035
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0109,
+          "median": 0.0114,
+          "max": 0.0161
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.6266,
+          "median": 0.63455,
+          "max": 0.6446
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0098,
+          "median": 0.0104,
+          "max": 0.0126
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.2521,
+          "median": 0.2541,
+          "max": 0.274
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.6117,
+          "median": 0.636,
+          "max": 0.6886
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0109,
+          "median": 0.012400000000000001,
+          "max": 0.015
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.2549,
+          "median": 0.2589,
+          "max": 0.2644
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0.6139,
+          "median": 0.62965,
+          "max": 0.7202
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0089,
+          "median": 0.0114,
+          "max": 0.015
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.2506,
+          "median": 0.2612,
+          "max": 0.2662
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6369,
+          "median": 0.6446000000000001,
+          "max": 0.6555
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6239,
+          "median": 0.64865,
+          "max": 0.7021999999999999
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6244,
+          "median": 0.64205,
+          "max": 0.7313
+        }
+      }
+    },
+    {
+      "round": 3,
+      "size": 32,
+      "mode": "cpp-aot",
+      "executable_sha256": "954f069c3180a3cf1fbf3dff50b4e4c0d4b0d6870a7c9f0dcb0cd42de6796d94",
+      "receipt": "round-3/32-aot/process.json",
+      "receipt_sha256": "efa2d80528a7b5ee8660a5016c18cb0e731a0fee2234d296b3dfcba8f3a78acf",
+      "profile_sha256": "ef1d4d47e4719af5b22aa2237fde2748a31eb04a5974ff9d0e0589d63e8146b6",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0358,
+          "median": 0.03825,
+          "max": 0.046
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0112,
+          "median": 0.012,
+          "max": 0.0136
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.6158,
+          "median": 0.6273,
+          "max": 0.6808
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0086,
+          "median": 0.009649999999999999,
+          "max": 0.0147
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.2501,
+          "median": 0.25605,
+          "max": 0.2682
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.5968,
+          "median": 0.61265,
+          "max": 0.6242
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0051,
+          "median": 0.01165,
+          "max": 0.0132
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.2495,
+          "median": 0.26205,
+          "max": 0.2744
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0.5961,
+          "median": 0.60085,
+          "max": 0.6783
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0109,
+          "median": 0.01205,
+          "max": 0.0144
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.2543,
+          "median": 0.262,
+          "max": 0.272
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6244000000000001,
+          "median": 0.6363,
+          "max": 0.6955
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6019,
+          "median": 0.6250500000000001,
+          "max": 0.6354
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.6072,
+          "median": 0.61375,
+          "max": 0.6927
+        }
+      }
+    },
+    {
+      "round": 3,
+      "size": 128,
+      "mode": "cpp-builder",
+      "executable_sha256": "160df4586408558597d9bcacb18e166ca62d0bcc55553018f47b60ef38cec0a5",
+      "receipt": "round-3/128-builder/process.json",
+      "receipt_sha256": "504f4a7a2023f7306692dadf33f61481eb8504f23071e89b387f133776de4f95",
+      "profile_sha256": "ea1a7185e7edc748de8f0869e4d5f5fe659a916ada45c56d7c65da46a1092a6f",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.0097,
+          "median": 0.01155,
+          "max": 0.013
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0036,
+          "median": 0.0046,
+          "max": 0.0061
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 0.2565,
+          "median": 0.28645,
+          "max": 0.3794
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.1279,
+          "median": 0.1361,
+          "max": 0.1512
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.9734,
+          "median": 0.9993,
+          "max": 1.0606
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 0.2874,
+          "median": 0.3001,
+          "max": 0.3408
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.1262,
+          "median": 0.13445000000000001,
+          "max": 0.1467
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.9629,
+          "median": 0.997,
+          "max": 1.057
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 0,
+          "median": 0.0,
+          "max": 0.0001
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.1258,
+          "median": 0.13419999999999999,
+          "max": 0.1457
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.9593,
+          "median": 0.9884,
+          "max": 1.0407
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 0.3903,
+          "median": 0.4267,
+          "max": 0.5178
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 0.42319999999999997,
+          "median": 0.43479999999999996,
+          "max": 0.4722
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 0.1258,
+          "median": 0.13419999999999999,
+          "max": 0.1457
+        }
+      }
+    },
+    {
+      "round": 3,
+      "size": 128,
+      "mode": "ast-interpreter",
+      "executable_sha256": "b4d35470f4756b7e59253931069c5d1c6c8b9ce35f63e486ef7c935970699c7f",
+      "receipt": "round-3/128-ast/process.json",
+      "receipt_sha256": "01225445f4b757af6b4496e1f6a7fefeaf7e34c04515a0ccf6be135c1bade305",
+      "profile_sha256": "dbaba17069180de923ee7d1592b9fba8c589c5ebf0a6adb3cde6c2fdcff8cb78",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.154,
+          "median": 0.16799999999999998,
+          "max": 0.183
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.0346,
+          "median": 0.037849999999999995,
+          "max": 0.0447
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 7.0032,
+          "median": 7.124499999999999,
+          "max": 7.4743
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0322,
+          "median": 0.0504,
+          "max": 0.0632
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.9801,
+          "median": 0.9978,
+          "max": 1.0261
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 6.7974,
+          "median": 6.9380500000000005,
+          "max": 7.2223
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0414,
+          "median": 0.04615,
+          "max": 0.0493
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.9716,
+          "median": 1.00765,
+          "max": 1.0472
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 6.8032,
+          "median": 6.909599999999999,
+          "max": 7.1355
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0404,
+          "median": 0.0432,
+          "max": 0.0602
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.9854,
+          "median": 1.0181,
+          "max": 1.0547
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 7.040699999999999,
+          "median": 7.171200000000001,
+          "max": 7.5244
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 6.840999999999999,
+          "median": 6.98675,
+          "max": 7.2637
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 6.8634,
+          "median": 6.9521999999999995,
+          "max": 7.1898
+        }
+      }
+    },
+    {
+      "round": 3,
+      "size": 128,
+      "mode": "cpp-aot",
+      "executable_sha256": "954f069c3180a3cf1fbf3dff50b4e4c0d4b0d6870a7c9f0dcb0cd42de6796d94",
+      "receipt": "round-3/128-aot/process.json",
+      "receipt_sha256": "7e5f293cc9ee9f4895b90511c95762c16993ad259e9e56b868abb1501b1950c4",
+      "profile_sha256": "9ba4a8427d55bc2734e1bf2d6f692b996f02c75bd64eafb41b0d355ba041cc8b",
+      "statistics": {
+        "construct_ms": {
+          "n": 10,
+          "min": 0.1016,
+          "median": 0.10669999999999999,
+          "max": 0.145
+        },
+        "dispatch_ms": {
+          "n": 10,
+          "min": 0.031,
+          "median": 0.0365,
+          "max": 0.0501
+        },
+        "initial_prepare_ms": {
+          "n": 10,
+          "min": 6.872,
+          "median": 7.05245,
+          "max": 7.2802
+        },
+        "initial_record_ms": {
+          "n": 10,
+          "min": 0.0235,
+          "median": 0.0443,
+          "max": 0.0626
+        },
+        "initial_serialize_ms": {
+          "n": 10,
+          "min": 0.9754,
+          "median": 1.01375,
+          "max": 1.0368
+        },
+        "updated_prepare_ms": {
+          "n": 10,
+          "min": 6.8255,
+          "median": 6.953150000000001,
+          "max": 7.1241
+        },
+        "updated_record_ms": {
+          "n": 10,
+          "min": 0.0413,
+          "median": 0.047299999999999995,
+          "max": 0.0525
+        },
+        "updated_serialize_ms": {
+          "n": 10,
+          "min": 0.9846,
+          "median": 1.0103499999999999,
+          "max": 1.0459
+        },
+        "idle_prepare_ms": {
+          "n": 10,
+          "min": 6.6627,
+          "median": 6.82945,
+          "max": 6.9317
+        },
+        "idle_record_ms": {
+          "n": 10,
+          "min": 0.0427,
+          "median": 0.044700000000000004,
+          "max": 0.0521
+        },
+        "idle_serialize_ms": {
+          "n": 10,
+          "min": 0.9655,
+          "median": 1.0074,
+          "max": 1.1135
+        },
+        "initial_prepare_record_ms": {
+          "n": 10,
+          "min": 6.9016,
+          "median": 7.085850000000001,
+          "max": 7.3427999999999995
+        },
+        "updated_prepare_record_ms": {
+          "n": 10,
+          "min": 6.8741,
+          "median": 6.99855,
+          "max": 7.1734
+        },
+        "idle_prepare_record_ms": {
+          "n": 10,
+          "min": 6.7067,
+          "median": 6.8744,
+          "max": 6.9838000000000005
+        }
+      }
+    }
+  ],
+  "statistics": [
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "construct_ms",
+      "n": 3,
+      "process_medians": [
+        0.00135,
+        0.00135,
+        0.0013
+      ],
+      "min": 0.0013,
+      "median": 0.00135,
+      "max": 0.00135
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "dispatch_ms",
+      "n": 3,
+      "process_medians": [
+        0.0007,
+        0.0006,
+        0.0006
+      ],
+      "min": 0.0006,
+      "median": 0.0006,
+      "max": 0.0007
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "initial_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.0129,
+        0.0135,
+        0.0127
+      ],
+      "min": 0.0127,
+      "median": 0.0129,
+      "max": 0.0135
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "initial_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.00465,
+        0.005549999999999999,
+        0.0051
+      ],
+      "min": 0.00465,
+      "median": 0.0051,
+      "max": 0.005549999999999999
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "initial_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.064,
+        0.0638,
+        0.0638
+      ],
+      "min": 0.0638,
+      "median": 0.0638,
+      "max": 0.064
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "updated_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.013999999999999999,
+        0.0144,
+        0.013999999999999999
+      ],
+      "min": 0.013999999999999999,
+      "median": 0.013999999999999999,
+      "max": 0.0144
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "updated_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.00445,
+        0.0053,
+        0.00515
+      ],
+      "min": 0.00445,
+      "median": 0.00515,
+      "max": 0.0053
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "updated_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.0632,
+        0.0636,
+        0.06365000000000001
+      ],
+      "min": 0.0632,
+      "median": 0.0636,
+      "max": 0.06365000000000001
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "idle_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "min": 0.0,
+      "median": 0.0,
+      "max": 0.0
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "idle_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0045000000000000005,
+        0.00485,
+        0.0047
+      ],
+      "min": 0.0045000000000000005,
+      "median": 0.0047,
+      "max": 0.00485
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "idle_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.0634,
+        0.0631,
+        0.06325
+      ],
+      "min": 0.0631,
+      "median": 0.06325,
+      "max": 0.0634
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "initial_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0177,
+        0.01915,
+        0.018000000000000002
+      ],
+      "min": 0.0177,
+      "median": 0.018000000000000002,
+      "max": 0.01915
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "updated_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0183,
+        0.019750000000000004,
+        0.01925
+      ],
+      "min": 0.0183,
+      "median": 0.01925,
+      "max": 0.019750000000000004
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 8,
+      "metric": "idle_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.00455,
+        0.00485,
+        0.00475
+      ],
+      "min": 0.00455,
+      "median": 0.00475,
+      "max": 0.00485
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "construct_ms",
+      "n": 3,
+      "process_medians": [
+        0.0032,
+        0.0038,
+        0.0033
+      ],
+      "min": 0.0032,
+      "median": 0.0033,
+      "max": 0.0038
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "dispatch_ms",
+      "n": 3,
+      "process_medians": [
+        0.0011,
+        0.00195,
+        0.0017000000000000001
+      ],
+      "min": 0.0011,
+      "median": 0.0017000000000000001,
+      "max": 0.00195
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "initial_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.0668,
+        0.0763,
+        0.07005
+      ],
+      "min": 0.0668,
+      "median": 0.07005,
+      "max": 0.0763
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "initial_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0291,
+        0.03185,
+        0.033600000000000005
+      ],
+      "min": 0.0291,
+      "median": 0.03185,
+      "max": 0.033600000000000005
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "initial_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.2495,
+        0.25539999999999996,
+        0.254
+      ],
+      "min": 0.2495,
+      "median": 0.254,
+      "max": 0.25539999999999996
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "updated_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.07335,
+        0.0728,
+        0.075
+      ],
+      "min": 0.0728,
+      "median": 0.07335,
+      "max": 0.075
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "updated_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0278,
+        0.03075,
+        0.0308
+      ],
+      "min": 0.0278,
+      "median": 0.03075,
+      "max": 0.0308
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "updated_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.25345,
+        0.25544999999999995,
+        0.25485
+      ],
+      "min": 0.25345,
+      "median": 0.25485,
+      "max": 0.25544999999999995
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "idle_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        5e-05,
+        0.0,
+        0.0
+      ],
+      "min": 0.0,
+      "median": 0.0,
+      "max": 5e-05
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "idle_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0262,
+        0.02785,
+        0.0305
+      ],
+      "min": 0.0262,
+      "median": 0.02785,
+      "max": 0.0305
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "idle_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.25495,
+        0.2516,
+        0.25315
+      ],
+      "min": 0.2516,
+      "median": 0.25315,
+      "max": 0.25495
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "initial_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.09715,
+        0.10885,
+        0.10135
+      ],
+      "min": 0.09715,
+      "median": 0.10135,
+      "max": 0.10885
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "updated_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.10114999999999999,
+        0.10415000000000002,
+        0.1061
+      ],
+      "min": 0.10114999999999999,
+      "median": 0.10415000000000002,
+      "max": 0.1061
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 32,
+      "metric": "idle_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0262,
+        0.02785,
+        0.03055
+      ],
+      "min": 0.0262,
+      "median": 0.02785,
+      "max": 0.03055
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "construct_ms",
+      "n": 3,
+      "process_medians": [
+        0.013399999999999999,
+        0.0152,
+        0.01155
+      ],
+      "min": 0.01155,
+      "median": 0.013399999999999999,
+      "max": 0.0152
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "dispatch_ms",
+      "n": 3,
+      "process_medians": [
+        0.0062,
+        0.00515,
+        0.0046
+      ],
+      "min": 0.0046,
+      "median": 0.00515,
+      "max": 0.0062
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "initial_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.28895,
+        0.31715000000000004,
+        0.28645
+      ],
+      "min": 0.28645,
+      "median": 0.28895,
+      "max": 0.31715000000000004
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "initial_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.12514999999999998,
+        0.13890000000000002,
+        0.1361
+      ],
+      "min": 0.12514999999999998,
+      "median": 0.1361,
+      "max": 0.13890000000000002
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "initial_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        1.01275,
+        1.02495,
+        0.9993
+      ],
+      "min": 0.9993,
+      "median": 1.01275,
+      "max": 1.02495
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "updated_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.31684999999999997,
+        0.3214,
+        0.3001
+      ],
+      "min": 0.3001,
+      "median": 0.31684999999999997,
+      "max": 0.3214
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "updated_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.14345000000000002,
+        0.125,
+        0.13445000000000001
+      ],
+      "min": 0.125,
+      "median": 0.13445000000000001,
+      "max": 0.14345000000000002
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "updated_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        1.0054,
+        0.9981,
+        0.997
+      ],
+      "min": 0.997,
+      "median": 0.9981,
+      "max": 1.0054
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "idle_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        5e-05,
+        0.0001,
+        0.0
+      ],
+      "min": 0.0,
+      "median": 5e-05,
+      "max": 0.0001
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "idle_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.14024999999999999,
+        0.13025,
+        0.13419999999999999
+      ],
+      "min": 0.13025,
+      "median": 0.13419999999999999,
+      "max": 0.14024999999999999
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "idle_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.9921,
+        0.9937499999999999,
+        0.9884
+      ],
+      "min": 0.9884,
+      "median": 0.9921,
+      "max": 0.9937499999999999
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "initial_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.41864999999999997,
+        0.454,
+        0.4267
+      ],
+      "min": 0.41864999999999997,
+      "median": 0.4267,
+      "max": 0.454
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "updated_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.45035000000000003,
+        0.45315,
+        0.43479999999999996
+      ],
+      "min": 0.43479999999999996,
+      "median": 0.45035000000000003,
+      "max": 0.45315
+    },
+    {
+      "mode": "cpp-builder",
+      "size": 128,
+      "metric": "idle_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.14029999999999998,
+        0.1303,
+        0.13419999999999999
+      ],
+      "min": 0.1303,
+      "median": 0.13419999999999999,
+      "max": 0.14029999999999998
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "construct_ms",
+      "n": 3,
+      "process_medians": [
+        0.07105,
+        0.064,
+        0.059
+      ],
+      "min": 0.059,
+      "median": 0.064,
+      "max": 0.07105
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "dispatch_ms",
+      "n": 3,
+      "process_medians": [
+        0.0051,
+        0.00515,
+        0.005
+      ],
+      "min": 0.005,
+      "median": 0.0051,
+      "max": 0.00515
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "initial_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.0832,
+        0.08235,
+        0.08205000000000001
+      ],
+      "min": 0.08205000000000001,
+      "median": 0.08235,
+      "max": 0.0832
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "initial_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0018,
+        0.00225,
+        0.0018
+      ],
+      "min": 0.0018,
+      "median": 0.0018,
+      "max": 0.00225
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "initial_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.07085,
+        0.0689,
+        0.06875
+      ],
+      "min": 0.06875,
+      "median": 0.0689,
+      "max": 0.07085
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "updated_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.08465,
+        0.08299999999999999,
+        0.08365
+      ],
+      "min": 0.08299999999999999,
+      "median": 0.08365,
+      "max": 0.08465
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "updated_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0014,
+        0.0014,
+        0.0013
+      ],
+      "min": 0.0013,
+      "median": 0.0014,
+      "max": 0.0014
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "updated_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.06775,
+        0.06525,
+        0.06555
+      ],
+      "min": 0.06525,
+      "median": 0.06555,
+      "max": 0.06775
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "idle_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.08475,
+        0.08315,
+        0.08385000000000001
+      ],
+      "min": 0.08315,
+      "median": 0.08385000000000001,
+      "max": 0.08475
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "idle_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0014,
+        0.0014,
+        0.0014
+      ],
+      "min": 0.0014,
+      "median": 0.0014,
+      "max": 0.0014
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "idle_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.06605,
+        0.06355,
+        0.0636
+      ],
+      "min": 0.06355,
+      "median": 0.0636,
+      "max": 0.06605
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "initial_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.08495,
+        0.08465,
+        0.08405
+      ],
+      "min": 0.08405,
+      "median": 0.08465,
+      "max": 0.08495
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "updated_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0862,
+        0.08435,
+        0.08495
+      ],
+      "min": 0.08435,
+      "median": 0.08495,
+      "max": 0.0862
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 8,
+      "metric": "idle_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.08635000000000001,
+        0.08454999999999999,
+        0.08524999999999999
+      ],
+      "min": 0.08454999999999999,
+      "median": 0.08524999999999999,
+      "max": 0.08635000000000001
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "construct_ms",
+      "n": 3,
+      "process_medians": [
+        0.0895,
+        0.09179999999999999,
+        0.09295
+      ],
+      "min": 0.0895,
+      "median": 0.09179999999999999,
+      "max": 0.09295
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "dispatch_ms",
+      "n": 3,
+      "process_medians": [
+        0.0115,
+        0.01185,
+        0.0114
+      ],
+      "min": 0.0114,
+      "median": 0.0115,
+      "max": 0.01185
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "initial_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.6216999999999999,
+        0.6324,
+        0.63455
+      ],
+      "min": 0.6216999999999999,
+      "median": 0.6324,
+      "max": 0.63455
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "initial_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0091,
+        0.009049999999999999,
+        0.0104
+      ],
+      "min": 0.009049999999999999,
+      "median": 0.0091,
+      "max": 0.0104
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "initial_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.26339999999999997,
+        0.25844999999999996,
+        0.2541
+      ],
+      "min": 0.2541,
+      "median": 0.25844999999999996,
+      "max": 0.26339999999999997
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "updated_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.62315,
+        0.6192,
+        0.636
+      ],
+      "min": 0.6192,
+      "median": 0.62315,
+      "max": 0.636
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "updated_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.009850000000000001,
+        0.01035,
+        0.012400000000000001
+      ],
+      "min": 0.009850000000000001,
+      "median": 0.01035,
+      "max": 0.012400000000000001
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "updated_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.25755,
+        0.2563,
+        0.2589
+      ],
+      "min": 0.2563,
+      "median": 0.25755,
+      "max": 0.2589
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "idle_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.6225499999999999,
+        0.6118,
+        0.62965
+      ],
+      "min": 0.6118,
+      "median": 0.6225499999999999,
+      "max": 0.62965
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "idle_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0102,
+        0.010499999999999999,
+        0.0114
+      ],
+      "min": 0.0102,
+      "median": 0.010499999999999999,
+      "max": 0.0114
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "idle_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.25665,
+        0.25605,
+        0.2612
+      ],
+      "min": 0.25605,
+      "median": 0.25665,
+      "max": 0.2612
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "initial_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.63065,
+        0.6400999999999999,
+        0.6446000000000001
+      ],
+      "min": 0.63065,
+      "median": 0.6400999999999999,
+      "max": 0.6446000000000001
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "updated_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.63105,
+        0.62975,
+        0.64865
+      ],
+      "min": 0.62975,
+      "median": 0.63105,
+      "max": 0.64865
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 32,
+      "metric": "idle_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.63315,
+        0.6211,
+        0.64205
+      ],
+      "min": 0.6211,
+      "median": 0.63315,
+      "max": 0.64205
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "construct_ms",
+      "n": 3,
+      "process_medians": [
+        0.16849999999999998,
+        0.16835,
+        0.16799999999999998
+      ],
+      "min": 0.16799999999999998,
+      "median": 0.16835,
+      "max": 0.16849999999999998
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "dispatch_ms",
+      "n": 3,
+      "process_medians": [
+        0.0356,
+        0.0408,
+        0.037849999999999995
+      ],
+      "min": 0.0356,
+      "median": 0.037849999999999995,
+      "max": 0.0408
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "initial_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        7.1023,
+        7.19395,
+        7.124499999999999
+      ],
+      "min": 7.1023,
+      "median": 7.124499999999999,
+      "max": 7.19395
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "initial_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0381,
+        0.03775,
+        0.0504
+      ],
+      "min": 0.03775,
+      "median": 0.0381,
+      "max": 0.0504
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "initial_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        1.00505,
+        1.00505,
+        0.9978
+      ],
+      "min": 0.9978,
+      "median": 1.00505,
+      "max": 1.00505
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "updated_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        6.890499999999999,
+        7.011749999999999,
+        6.9380500000000005
+      ],
+      "min": 6.890499999999999,
+      "median": 6.9380500000000005,
+      "max": 7.011749999999999
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "updated_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0416,
+        0.04505,
+        0.04615
+      ],
+      "min": 0.0416,
+      "median": 0.04505,
+      "max": 0.04615
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "updated_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        1.0038,
+        1.01735,
+        1.00765
+      ],
+      "min": 1.0038,
+      "median": 1.00765,
+      "max": 1.01735
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "idle_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        6.89745,
+        6.95955,
+        6.909599999999999
+      ],
+      "min": 6.89745,
+      "median": 6.909599999999999,
+      "max": 6.95955
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "idle_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.04,
+        0.039650000000000005,
+        0.0432
+      ],
+      "min": 0.039650000000000005,
+      "median": 0.04,
+      "max": 0.0432
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "idle_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        1.00805,
+        1.0152,
+        1.0181
+      ],
+      "min": 1.00805,
+      "median": 1.0152,
+      "max": 1.0181
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "initial_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        7.148250000000001,
+        7.22795,
+        7.171200000000001
+      ],
+      "min": 7.148250000000001,
+      "median": 7.171200000000001,
+      "max": 7.22795
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "updated_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        6.9319500000000005,
+        7.053749999999999,
+        6.98675
+      ],
+      "min": 6.9319500000000005,
+      "median": 6.98675,
+      "max": 7.053749999999999
+    },
+    {
+      "mode": "ast-interpreter",
+      "size": 128,
+      "metric": "idle_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        6.93585,
+        7.00105,
+        6.9521999999999995
+      ],
+      "min": 6.93585,
+      "median": 6.9521999999999995,
+      "max": 7.00105
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "construct_ms",
+      "n": 3,
+      "process_medians": [
+        0.0183,
+        0.01875,
+        0.0183
+      ],
+      "min": 0.0183,
+      "median": 0.0183,
+      "max": 0.01875
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "dispatch_ms",
+      "n": 3,
+      "process_medians": [
+        0.0051,
+        0.0044,
+        0.00435
+      ],
+      "min": 0.00435,
+      "median": 0.0044,
+      "max": 0.0051
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "initial_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.08625,
+        0.08135,
+        0.08235
+      ],
+      "min": 0.08135,
+      "median": 0.08235,
+      "max": 0.08625
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "initial_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0030499999999999998,
+        0.00165,
+        0.0028
+      ],
+      "min": 0.00165,
+      "median": 0.0028,
+      "max": 0.0030499999999999998
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "initial_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.0674,
+        0.06745000000000001,
+        0.0672
+      ],
+      "min": 0.0672,
+      "median": 0.0674,
+      "max": 0.06745000000000001
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "updated_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.0814,
+        0.0785,
+        0.0775
+      ],
+      "min": 0.0775,
+      "median": 0.0785,
+      "max": 0.0814
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "updated_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0014,
+        0.0014,
+        0.00135
+      ],
+      "min": 0.00135,
+      "median": 0.0014,
+      "max": 0.0014
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "updated_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.0649,
+        0.06420000000000001,
+        0.06305
+      ],
+      "min": 0.06305,
+      "median": 0.06420000000000001,
+      "max": 0.0649
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "idle_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.081,
+        0.0786,
+        0.07885
+      ],
+      "min": 0.0786,
+      "median": 0.07885,
+      "max": 0.081
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "idle_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0013,
+        0.0013,
+        0.00135
+      ],
+      "min": 0.0013,
+      "median": 0.0013,
+      "max": 0.00135
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "idle_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.06295,
+        0.06405,
+        0.06275
+      ],
+      "min": 0.06275,
+      "median": 0.06295,
+      "max": 0.06405
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "initial_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.08895,
+        0.08299999999999999,
+        0.08525
+      ],
+      "min": 0.08299999999999999,
+      "median": 0.08525,
+      "max": 0.08895
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "updated_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0829,
+        0.0799,
+        0.07885
+      ],
+      "min": 0.07885,
+      "median": 0.0799,
+      "max": 0.0829
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 8,
+      "metric": "idle_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0823,
+        0.0799,
+        0.08025
+      ],
+      "min": 0.0799,
+      "median": 0.08025,
+      "max": 0.0823
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "construct_ms",
+      "n": 3,
+      "process_medians": [
+        0.03715,
+        0.040249999999999994,
+        0.03825
+      ],
+      "min": 0.03715,
+      "median": 0.03825,
+      "max": 0.040249999999999994
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "dispatch_ms",
+      "n": 3,
+      "process_medians": [
+        0.0115,
+        0.01105,
+        0.012
+      ],
+      "min": 0.01105,
+      "median": 0.0115,
+      "max": 0.012
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "initial_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.62175,
+        0.61435,
+        0.6273
+      ],
+      "min": 0.61435,
+      "median": 0.62175,
+      "max": 0.6273
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "initial_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.00855,
+        0.0098,
+        0.009649999999999999
+      ],
+      "min": 0.00855,
+      "median": 0.009649999999999999,
+      "max": 0.0098
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "initial_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.25195,
+        0.25595,
+        0.25605
+      ],
+      "min": 0.25195,
+      "median": 0.25595,
+      "max": 0.25605
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "updated_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.60305,
+        0.60475,
+        0.61265
+      ],
+      "min": 0.60305,
+      "median": 0.60475,
+      "max": 0.61265
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "updated_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.01015,
+        0.0109,
+        0.01165
+      ],
+      "min": 0.01015,
+      "median": 0.0109,
+      "max": 0.01165
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "updated_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.2537,
+        0.25565,
+        0.26205
+      ],
+      "min": 0.2537,
+      "median": 0.25565,
+      "max": 0.26205
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "idle_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        0.60335,
+        0.59275,
+        0.60085
+      ],
+      "min": 0.59275,
+      "median": 0.60085,
+      "max": 0.60335
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "idle_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.01055,
+        0.010849999999999999,
+        0.01205
+      ],
+      "min": 0.01055,
+      "median": 0.010849999999999999,
+      "max": 0.01205
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "idle_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.2556,
+        0.2562,
+        0.262
+      ],
+      "min": 0.2556,
+      "median": 0.2562,
+      "max": 0.262
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "initial_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.6285499999999999,
+        0.6219,
+        0.6363
+      ],
+      "min": 0.6219,
+      "median": 0.6285499999999999,
+      "max": 0.6363
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "updated_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.61375,
+        0.61485,
+        0.6250500000000001
+      ],
+      "min": 0.61375,
+      "median": 0.61485,
+      "max": 0.6250500000000001
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 32,
+      "metric": "idle_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.613,
+        0.6024499999999999,
+        0.61375
+      ],
+      "min": 0.6024499999999999,
+      "median": 0.613,
+      "max": 0.61375
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "construct_ms",
+      "n": 3,
+      "process_medians": [
+        0.1105,
+        0.11695,
+        0.10669999999999999
+      ],
+      "min": 0.10669999999999999,
+      "median": 0.1105,
+      "max": 0.11695
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "dispatch_ms",
+      "n": 3,
+      "process_medians": [
+        0.03665,
+        0.0366,
+        0.0365
+      ],
+      "min": 0.0365,
+      "median": 0.0366,
+      "max": 0.03665
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "initial_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        6.99635,
+        7.1291,
+        7.05245
+      ],
+      "min": 6.99635,
+      "median": 7.05245,
+      "max": 7.1291
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "initial_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.0366,
+        0.0484,
+        0.0443
+      ],
+      "min": 0.0366,
+      "median": 0.0443,
+      "max": 0.0484
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "initial_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        1.0100500000000001,
+        0.9892000000000001,
+        1.01375
+      ],
+      "min": 0.9892000000000001,
+      "median": 1.0100500000000001,
+      "max": 1.01375
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "updated_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        6.9163499999999996,
+        6.909700000000001,
+        6.953150000000001
+      ],
+      "min": 6.909700000000001,
+      "median": 6.9163499999999996,
+      "max": 6.953150000000001
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "updated_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.039400000000000004,
+        0.0451,
+        0.047299999999999995
+      ],
+      "min": 0.039400000000000004,
+      "median": 0.0451,
+      "max": 0.047299999999999995
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "updated_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        0.99545,
+        1.0068,
+        1.0103499999999999
+      ],
+      "min": 0.99545,
+      "median": 1.0068,
+      "max": 1.0103499999999999
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "idle_prepare_ms",
+      "n": 3,
+      "process_medians": [
+        6.8416999999999994,
+        6.8828499999999995,
+        6.82945
+      ],
+      "min": 6.82945,
+      "median": 6.8416999999999994,
+      "max": 6.8828499999999995
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "idle_record_ms",
+      "n": 3,
+      "process_medians": [
+        0.04015,
+        0.045,
+        0.044700000000000004
+      ],
+      "min": 0.04015,
+      "median": 0.044700000000000004,
+      "max": 0.045
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "idle_serialize_ms",
+      "n": 3,
+      "process_medians": [
+        1.0037,
+        1.0238999999999998,
+        1.0074
+      ],
+      "min": 1.0037,
+      "median": 1.0074,
+      "max": 1.0238999999999998
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "initial_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        7.02915,
+        7.1779,
+        7.085850000000001
+      ],
+      "min": 7.02915,
+      "median": 7.085850000000001,
+      "max": 7.1779
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "updated_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        6.96065,
+        6.9527,
+        6.99855
+      ],
+      "min": 6.9527,
+      "median": 6.96065,
+      "max": 6.99855
+    },
+    {
+      "mode": "cpp-aot",
+      "size": 128,
+      "metric": "idle_prepare_record_ms",
+      "n": 3,
+      "process_medians": [
+        6.8827,
+        6.9331499999999995,
+        6.8744
+      ],
+      "min": 6.8744,
+      "median": 6.8827,
+      "max": 6.9331499999999995
+    }
+  ],
+  "process_count": 27,
+  "cycles": 351,
+  "measured_cycles": 270,
+  "verified_frames": 1053,
+  "independent_layout_ms": null,
+  "gpu_verified": false,
+  "ranking_allowed": false,
+  "architecture_selected": false,
+  "limitations": [
+    "All rows are recorded, including off-viewport rows; no virtualization or pixel/GPU rendering.",
+    "Prepare boundaries differ: Builder builds/layouts/reconciles; DSL also records paint and installs snapshot.",
+    "Compare prepare+record sums for complete frame production; pure layout time is unavailable.",
+    "Steady-clock wall intervals include allocations/copies and scheduling; not isolated CPU time.",
+    "Small local pilot without affinity/cache/other-work control; not an architecture or productivity ranking."
+  ]
+}
