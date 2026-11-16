@@ -13,10 +13,22 @@ std::string quote(std::string_view value) {
     return result + '"';
 }
 std::string location(d::Location at) { return "Location{" + std::to_string(at.line) + "," + std::to_string(at.column) + "}"; }
+std::string directive_quote(std::string_view value) {
+    std::string result = "\"";
+    for (char c : value) { if (c == '\\' || c == '"') result += '\\'; result += c; }
+    return result + '"';
+}
 struct Emitter {
     const d::Program& program;
     std::ostringstream out;
     int next{};
+    void mapped(d::Location at, std::string_view context, const std::string& code) {
+        out << "// gui-map {\"source_file\":";
+        d::pc::detail::string(out, program.file);
+        out << ",\"source_line\":" << at.line << ",\"source_column\":" << at.column << ",\"context\":";
+        d::pc::detail::string(out, context);
+        out << "}\n#line " << at.line << ' ' << directive_quote(program.file) << '\n' << code << "\n#line @gui-reset@\n";
+    }
     std::string expression(const d::Expr& value, const std::string& env) {
         using Kind = d::Expr::Kind;
         if (value.kind == Kind::literal) return std::visit([](const auto& item) -> std::string {
@@ -37,12 +49,13 @@ struct Emitter {
         for (const auto& statement : list) {
             const auto suffix = std::to_string(next++);
             if (statement.kind == d::Statement::Kind::conditional) {
-                out << "if (std::get<bool>(" << expression(statement.expression, env) << ")) {\n";
+                mapped(statement.expression.at, "condition", "if (std::get<bool>(" + expression(statement.expression, env) + ")) {");
                 statements(statement.children, env); out << "}\n";
             } else if (statement.kind == d::Statement::Kind::repeat) {
                 auto records = "records" + suffix, index = "index" + suffix, nested = "scope" + suffix;
-                out << "{ const auto& " << records << " = " << env << ".collections.at(" << quote(statement.collection) << ");\n"
-                    << "if (" << records << ".size()>4096) aot::fail(output.file," << location(statement.at) << ",\"E_LIMIT\",\"repeat exceeds 4096 records\");\n"
+                out << "{\n";
+                mapped(statement.at, "repeat.collection", "const auto& " + records + " = " + env + ".collections.at(" + quote(statement.collection) + ");");
+                out << "if (" << records << ".size()>4096) aot::fail(output.file," << location(statement.at) << ",\"E_LIMIT\",\"repeat exceeds 4096 records\");\n"
                     << "for (std::size_t " << index << "=0;" << index << '<' << records << ".size();++" << index << ") { auto " << nested << '=' << env << ";\n"
                     << nested << ".values[\"index\"]=static_cast<std::int64_t>(" << index << ");\n"
                     << "for (const auto& [key,value]:" << records << '[' << index << "]) " << nested << ".values[" << quote(statement.variable + ".") << "+key]=value;\n";
@@ -50,16 +63,18 @@ struct Emitter {
             } else {
                 const auto& layout = statement.properties.at("layout");
                 auto id = "id" + suffix, node = "node" + suffix;
-                out << "{ auto " << id << "=std::get<std::string>(" << expression(statement.expression, env) << ");\n"
-                    << "output.reserve(" << id << ',' << location(statement.at) << ");\n"
-                    << "pc::Node " << node << '{' << id << ',' << quote(statement.role) << ",aot::bounds(output.file," << location(layout.at) << ',' << quote(layout.name) << ",{";
-                for (const auto& argument : layout.args) out << '{' << expression(argument, env) << ',' << location(argument.at) << "},";
-                out << "},output.result.frame.width,output.result.frame.height),\"\",{},true};\n";
+                out << "{\n";
+                mapped(statement.expression.at, "node.id", "auto " + id + "=std::get<std::string>(" + expression(statement.expression, env) + ");");
+                out << "output.reserve(" << id << ',' << location(statement.at) << ");\n";
+                std::string declaration = "pc::Node " + node + '{' + id + ',' + quote(statement.role) + ",aot::bounds(output.file," + location(layout.at) + ',' + quote(layout.name) + ",{";
+                for (const auto& argument : layout.args) declaration += '{' + expression(argument, env) + ',' + location(argument.at) + "},";
+                declaration += "},output.result.frame.width,output.result.frame.height),\"\",{},true};";
+                mapped(layout.at, "node.layout", declaration);
                 for (const auto& [key, value] : statement.properties) {
-                    if (key == "on") out << "output.result.events[" << id << "]=" << quote(std::get<std::string>(value.value)) << ";\n";
-                    else if (key == "value") out << node << ".value=" << expression(value, env) << ";\n";
-                    else if (key == "text") out << node << ".text=std::get<std::string>(" << expression(value, env) << ");\n";
-                    else if (key == "enabled") out << node << ".enabled=std::get<bool>(" << expression(value, env) << ");\n";
+                    if (key == "on") mapped(value.at, "property.on", "output.result.events[" + id + "]=" + quote(std::get<std::string>(value.value)) + ";");
+                    else if (key == "value") mapped(value.at, "property.value", node + ".value=" + expression(value, env) + ";");
+                    else if (key == "text") mapped(value.at, "property.text", node + ".text=std::get<std::string>(" + expression(value, env) + ");");
+                    else if (key == "enabled") mapped(value.at, "property.enabled", node + ".enabled=std::get<bool>(" + expression(value, env) + ");");
                 }
                 out << "output.finish(" << env << ",std::move(" << node << "));}\n";
             }
@@ -91,6 +106,14 @@ int main(int argc, char** argv) try {
     }
     header += "}\n";
     std::filesystem::path output(argv[2]);
+    std::istringstream lines(header);
+    std::string line, resolved;
+    int physical_line = 1;
+    while (std::getline(lines, line)) {
+        if (line == "#line @gui-reset@") line = "#line " + std::to_string(physical_line + 1) + " " + directive_quote(output.filename().string());
+        resolved += line + '\n'; ++physical_line;
+    }
+    header = std::move(resolved);
     std::ifstream old(output, std::ios::binary); std::string previous((std::istreambuf_iterator<char>(old)), {});
     if (previous != header) {
         std::filesystem::create_directories(output.parent_path());

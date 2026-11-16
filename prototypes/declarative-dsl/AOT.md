@@ -28,3 +28,4 @@ renderer가 내는 논리 기록, Session 생성/해제, UTF-8/수명 검증은 
 source embedded 선언과 frontend 정의가 header에 있어 runtime 경로 검증만으로 binary에서 모든 parser
 문자열/코드가 제거됐다고 주장하지 않는다. 배포 크기는 실제 파일 bytes로 확인한다.
 [측정 구간·한계](../../docs/research/DSL_AOT_PROTOCOL.md)
+후속 [source mapping·증분 입력 분리](DIAGNOSTICS.md)에서 compiler 진단 연결과 불필요한 embed 의존을 보완했다.

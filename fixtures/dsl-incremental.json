@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-dsl-incremental-v1",
+  "rounds": 3,
+  "modes": ["ast", "aot"],
+  "cases": ["no-op", "comment", "comment-no-op", "text", "syntax-error", "recovery"],
+  "order": "reverse-modes-each-round",
+  "mutated_source": "prototypes/declarative-dsl/settings.gui",
+  "expected_successful_recordings": 32,
+  "expected_build_processes": 38,
+  "ranking_allowed": false
+}

@@ -1,7 +1,6 @@
 #pragma once
 #include "language.hpp"
 #include "authoring_input.hpp"
-#include "authoring_source.hpp"
 
 namespace graphics_ui::declarative_dsl {
 namespace input = ::authoring_input;
@@ -49,9 +48,6 @@ inline Actions settings_actions() {
     }});
     return actions;
 }
-inline Session settings_session() {
-    return Session(authoring_source::settings, "settings.gui", settings_environment(), settings_actions());
-}
 inline Environment dashboard_environment() {
     Environment env;
     env.values = {{"status", std::string("loading")}, {"dark", true}, {"width", std::int64_t(input::dashboard_width)},
@@ -80,8 +76,5 @@ inline Actions dashboard_actions() {
             else if (name == "connection_error") env.values["status"] = std::string("error");
         }});
     return actions;
-}
-inline Session dashboard_session() {
-    return Session(authoring_source::dashboard, "dashboard.gui", dashboard_environment(), dashboard_actions());
 }
 } // namespace graphics_ui::declarative_dsl

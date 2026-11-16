@@ -2,6 +2,8 @@
 #include "app.hpp"
 #ifdef GUI_DSL_AOT
 #include "generated_renderers.hpp"
+#else
+#include "interpreted.hpp"
 #endif
 namespace graphics_ui::declarative_dsl::selected {
 #ifdef GUI_DSL_AOT

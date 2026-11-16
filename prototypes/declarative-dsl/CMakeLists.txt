@@ -19,21 +19,33 @@ target_include_directories(gui_declarative_dsl INTERFACE "${CMAKE_CURRENT_SOURCE
 target_link_libraries(gui_declarative_dsl INTERFACE GraphicsUI::Research)
 add_executable(gui_authoring_declarative_dsl main.cpp "${inputs}" "${source_header}")
 target_link_libraries(gui_authoring_declarative_dsl PRIVATE gui_declarative_dsl)
-add_custom_target(gui_dsl_inputs DEPENDS "${inputs}" "${source_header}")
+add_custom_target(gui_dsl_domain_inputs DEPENDS "${inputs}")
+add_custom_target(gui_dsl_source_inputs DEPENDS "${source_header}")
+add_custom_target(gui_dsl_inputs)
+add_dependencies(gui_dsl_inputs gui_dsl_domain_inputs gui_dsl_source_inputs)
 add_dependencies(gui_authoring_declarative_dsl gui_dsl_inputs)
 if(GUI_BUILD_DSL_AOT)
   add_executable(gui_dsl_codegen codegen.cpp)
   target_link_libraries(gui_dsl_codegen PRIVATE gui_declarative_dsl)
-  add_dependencies(gui_dsl_codegen gui_dsl_inputs)
+  add_dependencies(gui_dsl_codegen gui_dsl_domain_inputs)
   set(renderers "${CMAKE_CURRENT_BINARY_DIR}/generated/generated_renderers.hpp")
+  set(source_map "${renderers}.map.json")
+  set(renderers_stamp "${CMAKE_CURRENT_BINARY_DIR}/generated/renderers.stamp")
   set(dsl_sources "${CMAKE_CURRENT_SOURCE_DIR}/settings.gui" "${CMAKE_CURRENT_SOURCE_DIR}/dashboard.gui")
   if(BUILD_TESTING)
     list(APPEND dsl_sources "${PROJECT_SOURCE_DIR}/tests/dsl-aot/aot_contract.gui")
   endif()
-  add_custom_command(OUTPUT "${renderers}"
+  set(map_sources)
+  foreach(source IN LISTS dsl_sources)
+    list(APPEND map_sources --source "${source}")
+  endforeach()
+  add_custom_command(OUTPUT "${renderers_stamp}"
+    BYPRODUCTS "${renderers}" "${source_map}"
     COMMAND "$<TARGET_FILE:gui_dsl_codegen>" --output "${renderers}" ${dsl_sources}
-    DEPENDS gui_dsl_codegen ${dsl_sources} VERBATIM)
-  add_custom_target(gui_dsl_renderers DEPENDS "${renderers}")
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/dsl_source_map.py" --seal --header "${renderers}" --map "${source_map}" ${map_sources}
+    COMMAND "${CMAKE_COMMAND}" -E touch "${renderers_stamp}"
+    DEPENDS gui_dsl_codegen ${dsl_sources} "${PROJECT_SOURCE_DIR}/tools/dsl_source_map.py" VERBATIM)
+  add_custom_target(gui_dsl_renderers DEPENDS "${renderers_stamp}")
   add_executable(gui_authoring_dsl_aot main.cpp)
   target_compile_definitions(gui_authoring_dsl_aot PRIVATE GUI_DSL_AOT)
   target_link_libraries(gui_authoring_dsl_aot PRIVATE gui_declarative_dsl)
@@ -61,6 +73,9 @@ if(GUI_BUILD_DSL_AOT)
     add_test(NAME dsl_aot_equivalence_contracts COMMAND gui_dsl_aot_tests)
     add_test(NAME dsl_aot_codegen_contracts COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_dsl_codegen.py"
       --generator "$<TARGET_FILE:gui_dsl_codegen>")
+    add_test(NAME dsl_aot_source_mapping_contracts COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_dsl_source_map.py"
+      --generator "$<TARGET_FILE:gui_dsl_codegen>")
+    set_tests_properties(dsl_aot_source_mapping_contracts PROPERTIES TIMEOUT 90)
     add_test(NAME dsl_aot_recording_acceptance
       COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/verify_authoring_candidate.py"
         --executable "$<TARGET_FILE:gui_authoring_dsl_aot>" --candidate declarative-dsl --variant cpp-aot
