@@ -1,3 +1,6 @@
+**2026-11-16 P2-12 Hybrid C1 component 변경** — 외부 button geometry·실제 Latency24→42 callback과 수명/실패 style 보존을 검증했다. 세 후보 네 경로의 기준/C1 140 frame·style 회귀17 frame, 전체 CTest70개/Python253개 통과.
+[감사](authoring-prototypes/2026-11-16/hybrid-c1-audit-01.json) · [Hybrid C1](authoring-prototypes/2026-11-16/hybrid-c1-change-hybrid-01/summary.json) · [보고서](../../docs/research/HYBRID_COMPONENT_CHANGE_REPORT.md)
+
 **2026-11-16 P2-05 Hybrid 독립 후보** — C++ model/composition과 외부 style을 분리했다. Builder/DSL AST/AOT/Hybrid 기준68 frame·외부 reload17 frame, 스타일 오류10종의 마지막 정상 결과 보존을 검증했다. CTest67개/Python251개 통과.
 [감사](authoring-prototypes/2026-11-16/hybrid-audit-01.json) · [reload](authoring-prototypes/2026-11-16/hybrid-reload-01/summary.json) · [보고서](../../docs/research/HYBRID_CPP_STYLE_REPORT.md)
 
