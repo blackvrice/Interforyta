@@ -28,7 +28,7 @@ def validate_process(record, executable, source, command=None):
 
 def collect(executable, candidate, output, configuration="Release", variant=None, change=False, dynamic=False):
     contract.require(not (change and dynamic), 'Choose one authoring task')
-    contract.require(candidate != 'hybrid-cpp-style' or (not dynamic and variant is None), 'Hybrid supports baseline/C1 only, without a DSL variant')
+    contract.require(candidate != 'hybrid-cpp-style' or variant is None, 'Hybrid does not accept a DSL variant')
     source = runner.source_manifest(ROOT)
     receipt = output / "process.json"
     code = runner.main(["--id", f"p2-{candidate}", "--framework", "graphics-ui", "--workload", "p2-headless-authoring",
@@ -68,7 +68,7 @@ def collect(executable, candidate, output, configuration="Release", variant=None
                 task_case_id=dynamic_list.load_protocol()['case_id'] if dynamic else component_change.load_protocol()['case_id'] if change else contract.CASE,
                 renderer="recording-only", dsl_execution=execution if candidate == 'declarative-dsl' and not dynamic else None,
                 dynamic_execution=execution if dynamic else None, gpu_verified=False, architecture_selected=False, ranking_allowed=False,
-                **({'hybrid_execution': execution} if candidate == 'hybrid-cpp-style' else {}),
+                **({'hybrid_execution': execution} if candidate == 'hybrid-cpp-style' and not dynamic else {}),
                 limitations=["Fresh-process evidence covers this headless fixture only; it does not measure OS input or GPU pixels.",
                              "Model/engine independence and assertions require source review; the JSON schema does not prove provenance on its own.",
                              "This run alone cannot establish an authoring comparison or final architecture."])

@@ -75,13 +75,15 @@ def validate_recording(data, candidate):
 
 
 def validate_execution(execution, candidate, variant):
-    mode = 'cpp-builder' if candidate == 'cpp-builder' else variant or 'ast-interpreter'
+    base.require(candidate in base.CANDIDATES and (candidate != 'hybrid-cpp-style' or variant is None), 'Dynamic candidate/variant differs')
+    mode = 'cpp-builder' if candidate == 'cpp-builder' else 'hybrid-cpp-style' if candidate == 'hybrid-cpp-style' else variant or 'ast-interpreter'
     expected = dict(mode=mode, frontend_calls=1 if mode == 'ast-interpreter' else 0,
                     interpreted_frames=14 if mode == 'ast-interpreter' else 0, compiled_frames=14 if mode == 'cpp-aot' else 0,
                     frames=14, stale_rejections=3, identity_checks=3, teardown_rejections=2, invalid_mutations_rejected=2,
                     bound_override_rejected=1, created=None, destroyed=None, live=None)
     if mode == 'cpp-builder': expected.update(created=14, destroyed=14, live=0)
-    base.require(mode in ('cpp-builder', 'cpp-aot', 'ast-interpreter') and base.same_typed(execution, expected), 'Dynamic execution counters differ')
+    if mode == 'hybrid-cpp-style': expected.update(style_revision=1, style_load_attempts=1, style_load_successes=1)
+    base.require(mode in ('cpp-builder', 'cpp-aot', 'ast-interpreter', 'hybrid-cpp-style') and base.same_typed(execution, expected), 'Dynamic execution counters differ')
 
 
 def generate():

@@ -20,5 +20,9 @@ C1은 [동일 component 변경 규약](../../docs/research/HYBRID_COMPONENT_CHAN
 `GUI_BUILD_COMPONENT_CHANGE=ON`의 별도 target으로 실행한다. 실제 Latency button과 외부
 [component_change.gstyle](component_change.gstyle)의 배치/재읽기·실패 보존을 검증한다.
 
-동적 목록·일반 local state와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
+[동적 목록14단계](../../docs/research/HYBRID_DYNAMIC_LIST_PROTOCOL.md)는 `GUI_BUILD_DYNAMIC_LIST=ON`으로
+켜고 별도 `gui_dynamic_list_hybrid`를 실행한다. [dynamic_list.hpp](dynamic_list.hpp)의 native model/row와
+[dynamic_list.gstyle](dynamic_list.gstyle)의 geometry를 사용해 삽입/삭제/재삽입·실패 보존·event 수명을 확인한다.
+
+일반 local state와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
 문법을 선택한 결과로 해석하지 않는다.

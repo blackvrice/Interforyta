@@ -38,7 +38,8 @@ geometry와 Latency42 유지 → 주석만 다른 동일 선언의 handle 유지
 기존 component 수명 검사를 Builder/DSL AST/AOT/Hybrid에 적용한다. reverse 뒤 ID 기반 갱신,
 오류 화면의 unmount·Retry 뒤 복구와 과거 handle 거부를 같은 검사로 확인한다.
 collector는 C1의18 frame·실제 Hybrid frame/style 카운터·fixture/source/exe/recording hash를 대조한다.
-baseline17 카운터로 C1 기록을 제출하면 거부한다. Hybrid dynamic-list/DSL variant는 계속 거부한다.
+baseline17 카운터로 C1 기록을 제출하면 거부한다. 후속 [dynamic-list](HYBRID_DYNAMIC_LIST_PROTOCOL.md)는
+별도 과제로 지원하며 Hybrid의 DSL variant와 C1/dynamic 동시 요청은 거부한다.
 
 ```powershell
 cmake -S . -B out/authoring-contract -DGUI_BUILD_HYBRID=ON -DGUI_BUILD_COMPONENT_CHANGE=ON

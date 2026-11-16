@@ -13,7 +13,8 @@ add_library(gui_hybrid INTERFACE)
 target_link_libraries(gui_hybrid INTERFACE GraphicsUI::Research)
 target_include_directories(gui_hybrid INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/prototypes/common" "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_definitions(gui_hybrid INTERFACE GUI_HYBRID_DEFAULT_STYLE="${CMAKE_CURRENT_SOURCE_DIR}/default.gstyle"
-  GUI_HYBRID_CHANGE_STYLE="${CMAKE_CURRENT_SOURCE_DIR}/component_change.gstyle")
+  GUI_HYBRID_CHANGE_STYLE="${CMAKE_CURRENT_SOURCE_DIR}/component_change.gstyle"
+  GUI_HYBRID_DYNAMIC_STYLE="${CMAKE_CURRENT_SOURCE_DIR}/dynamic_list.gstyle")
 add_executable(gui_authoring_hybrid_cpp_style main.cpp)
 target_link_libraries(gui_authoring_hybrid_cpp_style PRIVATE gui_hybrid)
 add_dependencies(gui_authoring_hybrid_cpp_style gui_hybrid_domain_inputs)

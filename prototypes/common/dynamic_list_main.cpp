@@ -1,6 +1,9 @@
 #ifdef GUI_DYNAMIC_BUILDER
 #include "dynamic_list.hpp"
 namespace candidate = graphics_ui::cpp_builder;
+#elif defined(GUI_DYNAMIC_HYBRID)
+#include "dynamic_list.hpp"
+namespace candidate = graphics_ui::hybrid;
 #else
 #include "dynamic_list.hpp"
 namespace candidate = graphics_ui::declarative_dsl;
@@ -30,6 +33,9 @@ int main(int argc, char**) try {
     trace.candidate = "cpp-builder";
     std::shared_ptr<const candidate::Counters> counters;
     std::optional<std::size_t> project_generation, latency_generation;
+#elif defined(GUI_DYNAMIC_HYBRID)
+    trace.candidate = "hybrid-cpp-style";
+    std::uint64_t hybrid_frames{}, style_revision{}, style_attempts{}, style_successes{};
 #else
     trace.candidate = "declarative-dsl"; candidate::execution_counters = {};
 #endif
@@ -69,7 +75,7 @@ int main(int argc, char**) try {
 #else
             if (event.event == "reverse" || event.event == "reinsert_latency" || event.event == "reinsert_projects") {
                 const auto before = list.cards();
-                require(!saved.at("projects").send() && same_cards(before, list.cards()), "DSL old snapshot stayed valid"); ++identity_checks;
+                require(!saved.at("projects").send() && same_cards(before, list.cards()), "Old immediate snapshot stayed valid"); ++identity_checks;
             }
 #endif
             if (event.event == "initial") rejects_without_change(list, [&] { (void)list.handle("dynamic.increment.projects").send(std::string("completed")); });
@@ -80,6 +86,9 @@ int main(int argc, char**) try {
         require(duplicate != events.end(), "Missing duplicate insertion input");
         rejects_without_change(list, [&] { list.mutate(*duplicate); });
         rejects_without_change(list, [&] { list.invalid_increment(); });
+#ifdef GUI_DYNAMIC_HYBRID
+        hybrid_frames = list.view.frames(); style_revision = list.style().revision(); style_attempts = list.style().attempts(); style_successes = list.style().successes();
+#endif
     }
     int teardown_rejections = 0;
     for (const auto& [id, handle] : saved) { (void)id; require(!handle.send(), "Destroyed owner still accepts callbacks"); ++teardown_rejections; }
@@ -88,6 +97,10 @@ int main(int argc, char**) try {
 #ifdef GUI_DYNAMIC_BUILDER
     require(counters && counters->live == 0 && counters->created == counters->destroyed, "Retained instances leaked");
     std::cerr << "{\"dynamic_execution\":{\"mode\":\"cpp-builder\",\"frontend_calls\":0,\"interpreted_frames\":0,\"compiled_frames\":0,";
+#elif defined(GUI_DYNAMIC_HYBRID)
+    require(hybrid_frames == 14 && style_revision == 1 && style_attempts == 1 && style_successes == 1, "Hybrid dynamic frame/style path differs");
+    std::cerr << "{\"dynamic_execution\":{\"mode\":\"hybrid-cpp-style\",\"frontend_calls\":0,\"interpreted_frames\":0,\"compiled_frames\":0,"
+              << "\"style_revision\":" << style_revision << ",\"style_load_attempts\":" << style_attempts << ",\"style_load_successes\":" << style_successes << ',';
 #else
 #ifdef GUI_DSL_AOT
     require(candidate::execution_counters.frontend_calls == 0 && candidate::execution_counters.compiled_frames == 14 && candidate::execution_counters.interpreted_frames == 0, "AOT path differs");

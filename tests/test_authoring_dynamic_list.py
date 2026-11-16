@@ -81,6 +81,11 @@ class DynamicTests(unittest.TestCase):
         for field, value in (('stale_rejections', 0), ('bound_override_rejected', True), ('frontend_calls', 1), ('created', 0)):
             changed = {**execution, field: value}
             with self.subTest(field=field), self.assertRaises(ValueError): dynamic.validate_execution(changed, 'declarative-dsl', 'cpp-aot')
+        hybrid = {**execution, 'mode':'hybrid-cpp-style', 'compiled_frames':0, 'style_revision':1, 'style_load_attempts':1, 'style_load_successes':1}
+        dynamic.validate_execution(hybrid,'hybrid-cpp-style',None)
+        for field,value in (('style_revision',2),('style_load_attempts',0),('compiled_frames',14),('mode','cpp-aot')):
+            with self.subTest(field=field), self.assertRaises(ValueError): dynamic.validate_execution({**hybrid,field:value},'hybrid-cpp-style',None)
+        with self.assertRaises(ValueError): dynamic.validate_execution(hybrid,'hybrid-cpp-style','cpp-aot')
 
 
 if __name__ == '__main__': unittest.main()
