@@ -41,10 +41,21 @@ int main(int argc, char** argv) try {
 #endif
     std::vector<std::string> witnesses;
     std::cout << std::setprecision(17) << "{\"schema_version\":1,\"case_id\":\"p2-authoring-scale-v1\",\"protocol_sha256\":\"" << GUI_SCALE_PROFILE_SHA
-              << "\",\"mode\":\"" << mode << "\",\"size\":" << size << ",\"run_kind\":\"" << (check ? "check" : "pilot") << "\",\"samples\":[";
+              << "\",\"mode\":\"" << mode << "\",\"size\":" << size << ",\"run_kind\":\"" << (check ? "check" : "pilot") << '"';
+#ifdef GUI_DSL_SCOPE_STUDY
+    std::cout << ",\"scope_protocol_sha256\":\"" << GUI_SCOPE_PROFILE_SHA << "\",\"scope_policy\":\""
+              << (candidate::shared_scopes ? "shared-environment" : "copy-environment") << "\",\"scope_probe\":\"";
+#ifdef GUI_DSL_SCOPE_COUNTS
+    std::cout << "counters\"";
+#else
+    std::cout << "timing\"";
+#endif
+#endif
+    std::cout << ",\"samples\":[";
     for (int cycle = 0; cycle < count; ++cycle) {
 #ifndef GUI_DYNAMIC_BUILDER
         candidate::execution_counters = {};
+        candidate::scope_counters = {};
 #endif
         std::unique_ptr<candidate::DynamicList> list;
         const auto construct = timed([&] { list = std::make_unique<candidate::DynamicList>(cards(size)); });
@@ -104,6 +115,18 @@ int main(int argc, char** argv) try {
 #else
         std::cout << ",\"frontend_calls\":" << candidate::execution_counters.frontend_calls << ",\"interpreted_frames\":" << candidate::execution_counters.interpreted_frames
                   << ",\"compiled_frames\":" << candidate::execution_counters.compiled_frames << ",\"rebuilds\":null,\"created\":null,\"destroyed\":null,\"live\":null";
+#endif
+#ifdef GUI_DSL_SCOPE_STUDY
+        std::cout << ",\"scope_counters\":";
+#ifdef GUI_DSL_SCOPE_COUNTS
+        const auto& scope = candidate::scope_counters;
+        std::cout << "{\"forks\":" << scope.forks << ",\"deep_environment_copies\":" << scope.deep_environment_copies
+                  << ",\"collection_records_copied\":" << scope.collection_records_copied << ",\"scalar_bindings_copied\":" << scope.scalar_bindings_copied
+                  << ",\"bindings_written\":" << scope.bindings_written << ",\"lookups\":" << scope.lookups << ",\"local_hits\":" << scope.local_hits
+                  << ",\"global_hits\":" << scope.global_hits << ",\"missing_lookups\":" << scope.missing_lookups << '}';
+#else
+        std::cout << "null";
+#endif
 #endif
         std::cout << '}';
     }

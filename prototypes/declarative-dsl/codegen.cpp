@@ -62,11 +62,11 @@ struct Emitter {
             if (statement.kind == d::Statement::Kind::component) {
                 const auto& component = program.components.at(statement.expression.name);
                 const auto nested = "component_scope" + suffix;
-                out << "{ try { auto " << nested << "=env;\n";
+                out << "{ try { auto " << nested << "=root_scope.fork();\n";
                 component_calls.push_back({component.name, statement.expression.at});
                 for (std::size_t index = 0; index < component.parameters.size(); ++index)
                     mapped(statement.expression.args[index].at, "component.argument." + component.parameters[index].name,
-                           nested + ".values[" + quote(component.parameters[index].name) + "]=" + expression(statement.expression.args[index], env) + ";");
+                           nested + ".bind(" + quote(component.parameters[index].name) + "," + expression(statement.expression.args[index], env) + ");");
                 statements(component.body, nested);
                 component_calls.pop_back();
                 out << "} catch (const Diagnostic& error) { throw component_error(output.file,error," << quote(component.name) << ','
@@ -77,11 +77,11 @@ struct Emitter {
             } else if (statement.kind == d::Statement::Kind::repeat) {
                 auto records = "records" + suffix, index = "index" + suffix, nested = "scope" + suffix;
                 out << "{\n";
-                mapped(statement.at, "repeat.collection", "const auto& " + records + " = " + env + ".collections.at(" + quote(statement.collection) + ");");
+                mapped(statement.at, "repeat.collection", "const auto& " + records + " = " + env + ".records(" + quote(statement.collection) + ");");
                 out << "if (" << records << ".size()>4096) aot::fail(output.file," << location(statement.at) << ",\"E_LIMIT\",\"repeat exceeds 4096 records\");\n"
-                    << "for (std::size_t " << index << "=0;" << index << '<' << records << ".size();++" << index << ") { output.step(" << location(statement.at) << "); auto " << nested << '=' << env << ";\n"
-                    << nested << ".values[\"index\"]=static_cast<std::int64_t>(" << index << ");\n"
-                    << "for (const auto& [key,value]:" << records << '[' << index << "]) " << nested << ".values[" << quote(statement.variable + ".") << "+key]=value;\n";
+                    << "for (std::size_t " << index << "=0;" << index << '<' << records << ".size();++" << index << ") { output.step(" << location(statement.at) << "); auto " << nested << '=' << env << ".fork();\n"
+                    << nested << ".bind(\"index\",static_cast<std::int64_t>(" << index << "));\n"
+                    << "for (const auto& [key,value]:" << records << '[' << index << "]) " << nested << ".bind(" << quote(statement.variable + ".") << "+key,value);\n";
                 statements(statement.children, nested); out << "}}\n";
             } else {
                 const auto& layout = statement.properties.at("layout");
@@ -106,8 +106,8 @@ struct Emitter {
     }
     std::string generate(const std::string& name) {
         out << "inline Interpreter::Result render_" << name << "(const Environment& env,int sequence,std::string event) {\n"
-            << "aot::Output output(" << quote(program.file) << ',' << quote(program.workload) << ",env,sequence,std::move(event));\n";
-        statements(program.statements, "env"); out << "return std::move(output.result);}\n";
+            << "aot::Output output(" << quote(program.file) << ',' << quote(program.workload) << ",env,sequence,std::move(event));\nconst EvaluationScope root_scope(env);\n";
+        statements(program.statements, "root_scope"); out << "return std::move(output.result);}\n";
         return out.str();
     }
 };

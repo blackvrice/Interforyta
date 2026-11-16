@@ -11,6 +11,11 @@ inline pc::Value lookup(const Environment& env, const std::string& file, Locatio
     if (found == env.values.end()) fail(file, at, "E_NAME", "missing runtime binding '" + name + "'");
     return found->second;
 }
+inline pc::Value lookup(const EvaluationScope& env, const std::string& file, Location at, const std::string& name) {
+    auto value = env.find(name);
+    if (!value) fail(file, at, "E_NAME", "missing runtime binding '" + name + "'");
+    return *value;
+}
 inline pc::Value string(const pc::Value& value) {
     return std::visit([](const auto& item) -> std::string {
         using T = std::decay_t<decltype(item)>;
@@ -82,5 +87,6 @@ struct Output {
         if (!node.text.empty()) result.frame.paint.push_back({"text", node.id, node.bounds, color(node.role == "error" ? "error" : "text"), node.text});
         result.frame.nodes.push_back(std::move(node));
     }
+    void finish(const EvaluationScope& env, pc::Node node) { finish(env.root(), std::move(node)); }
 };
 } // namespace graphics_ui::declarative_dsl::aot

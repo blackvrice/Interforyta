@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-dsl-scope-study-v1",
+  "modes": ["ast-interpreter", "cpp-aot"],
+  "policies": ["copy-environment", "shared-environment"],
+  "sizes": [8, 32, 128],
+  "process_rounds": 3,
+  "counter_process_rounds": 1,
+  "order": "reverse-size-mode-policy-pairs-each-round",
+  "timing_counters_enabled": false,
+  "default_policy": "copy-environment",
+  "ranking_allowed": false
+}

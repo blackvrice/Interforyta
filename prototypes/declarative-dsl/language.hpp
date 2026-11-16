@@ -5,6 +5,7 @@
 #include <functional>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <utility>
@@ -218,6 +219,81 @@ struct Environment {
     Record values;
     std::map<std::string, std::vector<Record>> collections;
 };
+struct ScopeCounters {
+    std::uint64_t forks{}, deep_environment_copies{}, collection_records_copied{}, scalar_bindings_copied{},
+                  bindings_written{}, lookups{}, local_hits{}, global_hits{}, missing_lookups{};
+};
+inline ScopeCounters scope_counters;
+#ifdef GUI_DSL_SHARED_SCOPES
+inline constexpr bool shared_scopes = true;
+#else
+inline constexpr bool shared_scopes = false;
+#endif
+// Evaluation-only borrowed global data. No Scope or reference escapes synchronous rendering.
+class EvaluationScope {
+    const Environment* root_;
+    std::optional<Environment> owned_;
+    Record locals_;
+    const Environment& visible() const { return owned_ ? *owned_ : *root_; }
+public:
+    EvaluationScope(const Environment& root) : root_(&root) {}
+    EvaluationScope(Environment&&) = delete;
+    EvaluationScope(const EvaluationScope&) = delete;
+    EvaluationScope& operator=(const EvaluationScope&) = delete;
+    EvaluationScope(EvaluationScope&&) noexcept = default;
+    EvaluationScope& operator=(EvaluationScope&&) noexcept = default;
+    const Environment& root() const { return *root_; }
+    const std::vector<Record>& records(const std::string& name) const {
+        return (shared_scopes ? *root_ : visible()).collections.at(name);
+    }
+    EvaluationScope fork() const {
+        EvaluationScope next(*root_);
+        if constexpr (shared_scopes) next.locals_ = locals_;
+        else next.owned_.emplace(visible());
+#ifdef GUI_DSL_SCOPE_COUNTS
+        ++scope_counters.forks;
+        if constexpr (shared_scopes) scope_counters.scalar_bindings_copied += locals_.size();
+        else {
+            ++scope_counters.deep_environment_copies;
+            scope_counters.scalar_bindings_copied += visible().values.size();
+            for (const auto& [name, rows] : visible().collections) { (void)name; scope_counters.collection_records_copied += rows.size(); }
+        }
+#endif
+        return next;
+    }
+    void bind(const std::string& name, pc::Value value) {
+        if constexpr (shared_scopes) locals_[name] = std::move(value);
+        else {
+            if (!owned_) throw std::logic_error("Binding requires a child evaluation scope");
+            owned_->values[name] = std::move(value);
+        }
+#ifdef GUI_DSL_SCOPE_COUNTS
+        ++scope_counters.bindings_written;
+#endif
+    }
+    const pc::Value* find(const std::string& name) const {
+#ifdef GUI_DSL_SCOPE_COUNTS
+        ++scope_counters.lookups;
+#endif
+        if constexpr (shared_scopes) if (auto found = locals_.find(name); found != locals_.end()) {
+#ifdef GUI_DSL_SCOPE_COUNTS
+            ++scope_counters.local_hits;
+#endif
+            return &found->second;
+        }
+        const auto& values = (shared_scopes ? *root_ : visible()).values;
+        if (auto found = values.find(name); found != values.end()) {
+#ifdef GUI_DSL_SCOPE_COUNTS
+            ++scope_counters.global_hits;
+#endif
+            return &found->second;
+        }
+#ifdef GUI_DSL_SCOPE_COUNTS
+        ++scope_counters.missing_lookups;
+#endif
+        return nullptr;
+    }
+};
 struct Schema {
     std::map<std::string, Type> values;
     std::map<std::string, std::map<std::string, Type>> collections;
@@ -389,12 +465,12 @@ class Interpreter {
     [[noreturn]] void fail(Location at, std::string code, std::string text) const { throw Diagnostic(program_.file, at, std::move(code), std::move(text)); }
 public:
     explicit Interpreter(const Program& program) : program_(program) {}
-    pc::Value evaluate(const Expr& expr, const Environment& env) const {
+    pc::Value evaluate(const Expr& expr, const EvaluationScope& env) const {
         if (expr.kind == Expr::Kind::literal) return expr.value;
         if (expr.kind == Expr::Kind::name) {
-            auto found = env.values.find(expr.name);
-            if (found == env.values.end()) fail(expr.at, "E_NAME", "missing runtime binding '" + expr.name + "'");
-            return found->second;
+            auto found = env.find(expr.name);
+            if (!found) fail(expr.at, "E_NAME", "missing runtime binding '" + expr.name + "'");
+            return *found;
         }
         if (expr.kind == Expr::Kind::negate) return !std::get<bool>(evaluate(expr.args[0], env));
         auto first = evaluate(expr.args[0], env);
@@ -424,7 +500,7 @@ public:
             fail(expr.at, "E_RANGE", "arithmetic requires nonnegative, nonoverflowing integers");
         return expr.name == "+" ? a + b : a * b;
     }
-    pc::Rect bounds(const Expr& expr, const Environment& env, int width, int height) const {
+    pc::Rect bounds(const Expr& expr, const EvaluationScope& env, int width, int height) const {
         std::vector<std::int64_t> args;
         for (const auto& argument : expr.args) {
             auto value = std::get<std::int64_t>(evaluate(argument, env));
@@ -451,27 +527,28 @@ public:
         Result result{{program_.workload, sequence, std::move(event), static_cast<int>(width), static_cast<int>(height), {}, {}}, {}};
         std::set<std::string> ids;
         std::size_t execution_steps = 0;
-        std::function<void(const std::vector<Statement>&, const Environment&)> visit = [&](const auto& list, const Environment& env) {
+        const EvaluationScope root_scope(environment);
+        std::function<void(const std::vector<Statement>&, const EvaluationScope&)> visit = [&](const auto& list, const EvaluationScope& env) {
             for (const auto& statement : list) {
                 if (++execution_steps > 131072) fail(statement.at, "E_LIMIT", "view execution exceeds 131072 statements");
                 if (statement.kind == Statement::Kind::component) {
                     const auto& component = program_.components.at(statement.expression.name);
                     try {
-                        auto nested = environment;
+                        auto nested = root_scope.fork();
                         for (std::size_t index = 0; index < component.parameters.size(); ++index)
-                            nested.values[component.parameters[index].name] = evaluate(statement.expression.args[index], env);
+                            nested.bind(component.parameters[index].name, evaluate(statement.expression.args[index], env));
                         visit(component.body, nested);
                     } catch (const Diagnostic& error) { throw component_error(program_.file, error, component.name, statement.expression.at); }
                 } else if (statement.kind == Statement::Kind::conditional) {
                     if (std::get<bool>(evaluate(statement.expression, env))) visit(statement.children, env);
                 } else if (statement.kind == Statement::Kind::repeat) {
-                    const auto& records = env.collections.at(statement.collection);
+                    const auto& records = env.records(statement.collection);
                     if (records.size() > 4096) fail(statement.at, "E_LIMIT", "repeat exceeds 4096 records");
                     for (std::size_t index = 0; index < records.size(); ++index) {
                         if (++execution_steps > 131072) fail(statement.at, "E_LIMIT", "view execution exceeds 131072 statements");
-                        auto nested = env;
-                        nested.values["index"] = static_cast<std::int64_t>(index);
-                        for (const auto& [key, value] : records[index]) nested.values[statement.variable + "." + key] = value;
+                        auto nested = env.fork();
+                        nested.bind("index", static_cast<std::int64_t>(index));
+                        for (const auto& [key, value] : records[index]) nested.bind(statement.variable + "." + key, value);
                         visit(statement.children, nested);
                     }
                 } else {
@@ -486,15 +563,15 @@ public:
                         else if (key == "on") result.events[id] = std::get<std::string>(expr.value);
                         else if (key == "argument") result.arguments[id] = evaluate(expr, env);
                     }
-                    const auto prefix = std::get<bool>(env.values.at("dark")) ? "dark." : "light.";
-                    const auto color = [&](std::string role) { return std::get<std::string>(env.values.at(prefix + role)); };
+                    const auto prefix = std::get<bool>(env.root().values.at("dark")) ? "dark." : "light.";
+                    const auto color = [&](std::string role) { return std::get<std::string>(env.root().values.at(prefix + role)); };
                     result.frame.paint.push_back({"fill_rect", id, node.bounds, color(node.role == "canvas" ? "background" : node.role == "button" ? "accent" : "surface"), ""});
                     if (!node.text.empty()) result.frame.paint.push_back({"text", id, node.bounds, color(node.role == "error" ? "error" : "text"), node.text});
                     result.frame.nodes.push_back(std::move(node));
                 }
             }
         };
-        visit(program_.statements, environment);
+        visit(program_.statements, root_scope);
         return result;
     }
 };
