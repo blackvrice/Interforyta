@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-authoring-scale-v1",
+  "modes": ["cpp-builder", "ast-interpreter", "cpp-aot"],
+  "sizes": [8, 32, 128],
+  "process_rounds": 3,
+  "warmup_cycles": 3,
+  "sample_cycles": 10,
+  "check_warmup_cycles": 1,
+  "check_sample_cycles": 1,
+  "phases": ["initial", "updated", "idle"],
+  "order": "reverse-size-mode-pairs-each-round",
+  "clock": "steady-clock-wall-ms",
+  "independent_layout_ms": null,
+  "ranking_allowed": false
+}

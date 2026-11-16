@@ -1,3 +1,6 @@
+**2026-11-16 P2-12 모델 staging 복사 계수** — 네 경로8/32/128의 counts/control24 process·168 frame·copy39·rollback72회, 일반 scale 회귀72 frame과 계측 빌드 분리를 확인했다. 전체 CTest77개/Python274개 통과. 시간/메모리 통계는 미계측.
+[감사](authoring-prototypes/2026-11-16/model-copy-audit-01.json) · [계수](authoring-prototypes/2026-11-16/model-copy-counts-01/summary.json) · [보고서](../../docs/research/MODEL_TRANSACTION_COPY_REPORT.md)
+
 **2026-11-16 P2-12 네 경로 규모 비교** — Builder/DSL AST(shared)/DSL AOT(shared)/Hybrid의8/32/128 전체 frame·실행 정책·구간을 검증했다. 순차 pilot36 process/1,404 frame, 별도 check12 process/72 frame, 전체 CTest75개/Python264개 통과.
 [감사](authoring-prototypes/2026-11-16/hybrid-scale-audit-01.json) · [pilot](authoring-prototypes/2026-11-16/hybrid-scale-pilot-01/summary.json) · [보고서](../../docs/research/HYBRID_SCALE_REPORT.md)
 
