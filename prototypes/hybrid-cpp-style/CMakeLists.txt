@@ -1,0 +1,36 @@
+find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
+set(inputs "${CMAKE_CURRENT_BINARY_DIR}/generated/authoring_input.hpp")
+add_custom_command(OUTPUT "${inputs}"
+  COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/authoring_inputs.py" --output "${inputs}"
+  DEPENDS "${PROJECT_SOURCE_DIR}/tools/authoring_inputs.py" "${PROJECT_SOURCE_DIR}/tools/authoring_prototypes.py"
+    "${PROJECT_SOURCE_DIR}/tools/fixture_codegen.py" "${PROJECT_SOURCE_DIR}/tools/authoring_component_change.py"
+    "${PROJECT_SOURCE_DIR}/fixtures/authoring-prototypes.json" "${PROJECT_SOURCE_DIR}/fixtures/settings.json"
+    "${PROJECT_SOURCE_DIR}/fixtures/dashboard.json" "${PROJECT_SOURCE_DIR}/fixtures/tokens.json"
+    "${PROJECT_SOURCE_DIR}/fixtures/authoring-component-change.json" "${PROJECT_SOURCE_DIR}/fixtures/editor.json"
+  VERBATIM)
+add_custom_target(gui_hybrid_domain_inputs DEPENDS "${inputs}")
+add_library(gui_hybrid INTERFACE)
+target_link_libraries(gui_hybrid INTERFACE GraphicsUI::Research)
+target_include_directories(gui_hybrid INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}/prototypes/common" "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_compile_definitions(gui_hybrid INTERFACE GUI_HYBRID_DEFAULT_STYLE="${CMAKE_CURRENT_SOURCE_DIR}/default.gstyle")
+add_executable(gui_authoring_hybrid_cpp_style main.cpp)
+target_link_libraries(gui_authoring_hybrid_cpp_style PRIVATE gui_hybrid)
+add_dependencies(gui_authoring_hybrid_cpp_style gui_hybrid_domain_inputs)
+if(BUILD_TESTING)
+  file(SHA256 "${PROJECT_SOURCE_DIR}/fixtures/hybrid-style-reload.json" reload_sha)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/fixtures/hybrid-style-reload.json")
+  add_executable(gui_hybrid_style_probe style_probe.cpp)
+  target_link_libraries(gui_hybrid_style_probe PRIVATE gui_hybrid)
+  target_compile_definitions(gui_hybrid_style_probe PRIVATE GUI_HYBRID_RELOAD_SHA="${reload_sha}")
+  add_dependencies(gui_hybrid_style_probe gui_hybrid_domain_inputs)
+  add_executable(gui_hybrid_tests "${PROJECT_SOURCE_DIR}/tests/hybrid_cpp_style_tests.cpp")
+  target_link_libraries(gui_hybrid_tests PRIVATE gui_hybrid)
+  add_dependencies(gui_hybrid_tests gui_hybrid_domain_inputs)
+  add_test(NAME hybrid_engine_style_contracts COMMAND gui_hybrid_tests)
+  add_test(NAME hybrid_tool_contracts COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_hybrid_style.py")
+  add_test(NAME hybrid_recording_acceptance COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/verify_authoring_candidate.py"
+    --executable "$<TARGET_FILE:gui_authoring_hybrid_cpp_style>" --candidate hybrid-cpp-style --unique-run --output "${PROJECT_BINARY_DIR}/hybrid-results/$<CONFIG>")
+  add_test(NAME hybrid_reload_acceptance COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/verify_hybrid_style.py"
+    --build "${PROJECT_BINARY_DIR}" --configuration "$<CONFIG>" --unique-run --output "${PROJECT_BINARY_DIR}/hybrid-reload-results/$<CONFIG>")
+  set_tests_properties(hybrid_recording_acceptance hybrid_reload_acceptance PROPERTIES TIMEOUT 45)
+endif()

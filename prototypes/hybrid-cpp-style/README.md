@@ -1,0 +1,20 @@
+# Candidate C — C++ + external Style/Theme
+
+P2-05의 독립 headless 실험 후보다. C++ model·component composition·state·layout·event 수명을
+자체 구현하고 [default.gstyle](default.gstyle)을 실행 시 읽는다. Builder/DSL의 엔진을 사용하지 않는다.
+[공통 17단계·외부 스타일 규약](../../docs/research/HYBRID_CPP_STYLE_PROTOCOL.md)에 명령과 경계를 정리했다.
+
+`GUI_BUILD_HYBRID=ON`으로 켠다. 기본 실행은 Settings9/Dashboard8단계 JSON과 실제 style/frame
+카운터를 출력한다. `--style file.gstyle`로 입력 경로를 바꿀 수 있다. 자동 파일 감시·OS UI·GPU는 후속이다.
+
+[style.hpp](style.hpp)는 제한된 metric/palette/role parser와 검사 후 교체를, [engine.hpp](engine.hpp)는
+typed transactional model·description 검증·snapshot event·paint 준비를 담당한다.
+[app.hpp](app.hpp)에 화면 구조·binding·재사용 field/card·domain event와 고정 viewport preflight를 둔다.
+사용하는 공유 헤더는 domain input과 wire DTO/writer다. fixture oracle은 실행 프로그램에 넣지 않는다.
+
+실패한 reload는 이전 style/revision/frame/handle을 유지한다. 유효한 변경은 이전 handle과 prepared
+frame을 무효화하고 다시 prepare해야 한다. 주석만 바뀐 동일 선언은 revision을 유지한다.
+이 동작은 명시적 API이며 파일 watcher·임의 viewport의 일반 reload 안전성·멀티스레드 보증은 아니다.
+
+C1·동적 목록·일반 local state와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
+문법을 선택한 결과로 해석하지 않는다.

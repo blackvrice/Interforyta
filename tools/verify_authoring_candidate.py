@@ -28,6 +28,7 @@ def validate_process(record, executable, source, command=None):
 
 def collect(executable, candidate, output, configuration="Release", variant=None, change=False, dynamic=False):
     contract.require(not (change and dynamic), 'Choose one authoring task')
+    contract.require(candidate != 'hybrid-cpp-style' or (not change and not dynamic and variant is None), 'Hybrid currently supports only the baseline task')
     source = runner.source_manifest(ROOT)
     receipt = output / "process.json"
     code = runner.main(["--id", f"p2-{candidate}", "--framework", "graphics-ui", "--workload", "p2-headless-authoring",
@@ -48,6 +49,10 @@ def collect(executable, candidate, output, configuration="Release", variant=None
         expected = dict(mode=variant, frontend_calls=0 if variant == "cpp-aot" else 2,
                         interpreted_frames=0 if variant == "cpp-aot" else frames, compiled_frames=frames if variant == "cpp-aot" else 0)
         contract.require(contract.same_typed(execution, expected), "P2 observed DSL execution mode/counters differ")
+    elif candidate == 'hybrid-cpp-style':
+        execution = json.loads(record['stderr'])['hybrid_execution']
+        contract.require(contract.same_typed(execution, dict(mode='hybrid-cpp-style', frames=17, style_revision=1, style_load_attempts=1, style_load_successes=1)),
+                         'P2 observed Hybrid frame/style execution differs')
     for name, value in data["fixture_sha256"].items():
         contract.require(source[name] == value, "P2 compiled input hash differs")
     contract.require(runner.source_manifest(ROOT) == source, "P2 source changed while validating")
@@ -61,8 +66,9 @@ def collect(executable, candidate, output, configuration="Release", variant=None
                 recording_sha256=evidence["recording_sha256"], validation_sha256=runner.sha256(output / "validation.json"),
                 fixture_sha256=data["fixture_sha256"], candidate_execution_verified=True, recording_contract_verified=True,
                 task_case_id=dynamic_list.load_protocol()['case_id'] if dynamic else component_change.load_protocol()['case_id'] if change else contract.CASE,
-                renderer="recording-only", dsl_execution=execution if not dynamic else None,
+                renderer="recording-only", dsl_execution=execution if candidate == 'declarative-dsl' and not dynamic else None,
                 dynamic_execution=execution if dynamic else None, gpu_verified=False, architecture_selected=False, ranking_allowed=False,
+                **({'hybrid_execution': execution} if candidate == 'hybrid-cpp-style' else {}),
                 limitations=["Fresh-process evidence covers this headless fixture only; it does not measure OS input or GPU pixels.",
                              "Model/engine independence and assertions require source review; the JSON schema does not prove provenance on its own.",
                              "This run alone cannot establish an authoring comparison or final architecture."])
@@ -71,7 +77,7 @@ def collect(executable, candidate, output, configuration="Release", variant=None
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--executable", required=True, type=Path)
-    parser.add_argument("--candidate", required=True, choices=["cpp-builder", "declarative-dsl"])
+    parser.add_argument("--candidate", required=True, choices=contract.CANDIDATES)
     parser.add_argument("--configuration", default="Release")
     parser.add_argument("--variant", choices=["ast-interpreter", "cpp-aot"])
     parser.add_argument("--component-change", action='store_true')
