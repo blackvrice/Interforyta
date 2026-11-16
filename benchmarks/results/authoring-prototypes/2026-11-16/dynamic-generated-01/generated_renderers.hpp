@@ -1,0 +1,837 @@
+// Generated native DSL functions; no AST or expected fixture frames.
+#pragma once
+#include "aot_runtime.hpp"
+namespace graphics_ui::declarative_dsl::generated {
+inline Interpreter::Result render_settings(const Environment& env,int sequence,std::string event) {
+aot::Output output("\163\145\164\164\151\156\147\163\056\147\165\151","\163\145\164\164\151\156\147\163",env,sequence,std::move(event));
+output.step(Location{2,3});
+{
+// gui-map {"source_file":"settings.gui","source_line":2,"source_column":10,"context":"node.id"}
+#line 2 "settings.gui"
+auto id0=std::get<std::string>(pc::Value{std::string("\163\145\164\164\151\156\147\163\056\162\157\157\164")});
+#line 13 "generated_renderers.hpp"
+output.reserve(id0,Location{2,3});
+// gui-map {"source_file":"settings.gui","source_line":2,"source_column":36,"context":"node.layout"}
+#line 2 "settings.gui"
+pc::Node node0{id0,"\143\141\156\166\141\163",aot::bounds(output.file,Location{2,36},"\146\151\154\154",{},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 18 "generated_renderers.hpp"
+output.finish(env,std::move(node0));}
+output.step(Location{3,3});
+{
+// gui-map {"source_file":"settings.gui","source_line":3,"source_column":9,"context":"node.id"}
+#line 3 "settings.gui"
+auto id1=std::get<std::string>(pc::Value{std::string("\163\145\164\164\151\156\147\163\056\164\151\164\154\145")});
+#line 25 "generated_renderers.hpp"
+output.reserve(id1,Location{3,3});
+// gui-map {"source_file":"settings.gui","source_line":3,"source_column":36,"context":"node.layout"}
+#line 3 "settings.gui"
+pc::Node node1{id1,"\154\141\142\145\154",aot::bounds(output.file,Location{3,36},"\163\164\162\145\164\143\150",{{aot::lookup(env, output.file,Location{3,44},"\155\141\162\147\151\156"),Location{3,44}},{pc::Value{std::int64_t{24}},Location{3,52}},{pc::Value{std::int64_t{32}},Location{3,56}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 30 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":3,"source_column":67,"context":"property.text"}
+#line 3 "settings.gui"
+node1.text=std::get<std::string>(pc::Value{std::string("\123\145\164\164\151\156\147\163")});
+#line 34 "generated_renderers.hpp"
+output.finish(env,std::move(node1));}
+output.step(Location{4,3});
+{
+// gui-map {"source_file":"settings.gui","source_line":4,"source_column":10,"context":"node.id"}
+#line 4 "settings.gui"
+auto id2=std::get<std::string>(pc::Value{std::string("\163\145\164\164\151\156\147\163\056\166\157\154\165\155\145")});
+#line 41 "generated_renderers.hpp"
+output.reserve(id2,Location{4,3});
+// gui-map {"source_file":"settings.gui","source_line":5,"source_column":13,"context":"node.layout"}
+#line 5 "settings.gui"
+pc::Node node2{id2,"\163\154\151\144\145\162",aot::bounds(output.file,Location{5,13},"\163\164\162\145\164\143\150",{{aot::lookup(env, output.file,Location{5,21},"\155\141\162\147\151\156"),Location{5,21}},{aot::lookup(env, output.file,Location{5,29},"\143\157\156\164\162\157\154\137\171"),Location{5,29}},{aot::lookup(env, output.file,Location{5,40},"\143\157\156\164\162\157\154\137\150\145\151\147\150\164"),Location{5,40}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 46 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":6,"source_column":59,"context":"property.on"}
+#line 6 "settings.gui"
+output.result.events[id2]="\163\145\164\137\166\157\154\165\155\145";
+#line 50 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":6,"source_column":22,"context":"property.text"}
+#line 6 "settings.gui"
+node2.text=std::get<std::string>(aot::binary(output.file,Location{6,22},"\053",pc::Value{std::string("\126\157\154\165\155\145\072\040")},aot::string(aot::lookup(env, output.file,Location{6,31},"\166\157\154\165\155\145"))));
+#line 54 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":6,"source_column":47,"context":"property.value"}
+#line 6 "settings.gui"
+node2.value=aot::lookup(env, output.file,Location{6,47},"\166\157\154\165\155\145");
+#line 58 "generated_renderers.hpp"
+output.finish(env,std::move(node2));}
+output.step(Location{8,3});
+{
+// gui-map {"source_file":"settings.gui","source_line":8,"source_column":10,"context":"node.id"}
+#line 8 "settings.gui"
+auto id3=std::get<std::string>(pc::Value{std::string("\163\145\164\164\151\156\147\163\056\156\157\164\151\146\151\143\141\164\151\157\156\163")});
+#line 65 "generated_renderers.hpp"
+output.reserve(id3,Location{8,3});
+// gui-map {"source_file":"settings.gui","source_line":9,"source_column":13,"context":"node.layout"}
+#line 9 "settings.gui"
+pc::Node node3{id3,"\164\157\147\147\154\145",aot::bounds(output.file,Location{9,13},"\163\164\162\145\164\143\150",{{aot::lookup(env, output.file,Location{9,21},"\155\141\162\147\151\156"),Location{9,21}},{aot::binary(output.file,Location{9,39},"\053",aot::lookup(env, output.file,Location{9,29},"\143\157\156\164\162\157\154\137\171"),aot::lookup(env, output.file,Location{9,41},"\160\151\164\143\150")),Location{9,39}},{aot::lookup(env, output.file,Location{9,48},"\143\157\156\164\162\157\154\137\150\145\151\147\150\164"),Location{9,48}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 70 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":10,"source_column":80,"context":"property.on"}
+#line 10 "settings.gui"
+output.result.events[id3]="\163\145\164\137\156\157\164\151\146\151\143\141\164\151\157\156\163";
+#line 74 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":10,"source_column":29,"context":"property.text"}
+#line 10 "settings.gui"
+node3.text=std::get<std::string>(aot::binary(output.file,Location{10,29},"\053",pc::Value{std::string("\116\157\164\151\146\151\143\141\164\151\157\156\163\072\040")},aot::string(aot::lookup(env, output.file,Location{10,38},"\156\157\164\151\146\151\143\141\164\151\157\156\163"))));
+#line 78 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":10,"source_column":61,"context":"property.value"}
+#line 10 "settings.gui"
+node3.value=aot::lookup(env, output.file,Location{10,61},"\156\157\164\151\146\151\143\141\164\151\157\156\163");
+#line 82 "generated_renderers.hpp"
+output.finish(env,std::move(node3));}
+output.step(Location{12,3});
+{
+// gui-map {"source_file":"settings.gui","source_line":12,"source_column":9,"context":"node.id"}
+#line 12 "settings.gui"
+auto id4=std::get<std::string>(pc::Value{std::string("\163\145\164\164\151\156\147\163\056\154\141\156\147\165\141\147\145")});
+#line 89 "generated_renderers.hpp"
+output.reserve(id4,Location{12,3});
+// gui-map {"source_file":"settings.gui","source_line":13,"source_column":13,"context":"node.layout"}
+#line 13 "settings.gui"
+pc::Node node4{id4,"\143\157\155\142\157",aot::bounds(output.file,Location{13,13},"\163\164\162\145\164\143\150",{{aot::lookup(env, output.file,Location{13,21},"\155\141\162\147\151\156"),Location{13,21}},{aot::binary(output.file,Location{13,39},"\053",aot::lookup(env, output.file,Location{13,29},"\143\157\156\164\162\157\154\137\171"),aot::binary(output.file,Location{13,47},"\052",aot::lookup(env, output.file,Location{13,41},"\160\151\164\143\150"),pc::Value{std::int64_t{2}})),Location{13,39}},{aot::lookup(env, output.file,Location{13,52},"\143\157\156\164\162\157\154\137\150\145\151\147\150\164"),Location{13,52}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 94 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":14,"source_column":57,"context":"property.on"}
+#line 14 "settings.gui"
+output.result.events[id4]="\163\145\164\137\154\141\156\147\165\141\147\145";
+#line 98 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":14,"source_column":24,"context":"property.text"}
+#line 14 "settings.gui"
+node4.text=std::get<std::string>(aot::binary(output.file,Location{14,24},"\053",pc::Value{std::string("\114\141\156\147\165\141\147\145\072\040")},aot::lookup(env, output.file,Location{14,26},"\154\141\156\147\165\141\147\145")));
+#line 102 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":14,"source_column":43,"context":"property.value"}
+#line 14 "settings.gui"
+node4.value=aot::lookup(env, output.file,Location{14,43},"\154\141\156\147\165\141\147\145");
+#line 106 "generated_renderers.hpp"
+output.finish(env,std::move(node4));}
+output.step(Location{16,3});
+{
+// gui-map {"source_file":"settings.gui","source_line":16,"source_column":9,"context":"node.id"}
+#line 16 "settings.gui"
+auto id5=std::get<std::string>(pc::Value{std::string("\163\145\164\164\151\156\147\163\056\165\163\145\162\156\141\155\145")});
+#line 113 "generated_renderers.hpp"
+output.reserve(id5,Location{16,3});
+// gui-map {"source_file":"settings.gui","source_line":17,"source_column":13,"context":"node.layout"}
+#line 17 "settings.gui"
+pc::Node node5{id5,"\151\156\160\165\164",aot::bounds(output.file,Location{17,13},"\163\164\162\145\164\143\150",{{aot::lookup(env, output.file,Location{17,21},"\155\141\162\147\151\156"),Location{17,21}},{aot::binary(output.file,Location{17,39},"\053",aot::lookup(env, output.file,Location{17,29},"\143\157\156\164\162\157\154\137\171"),aot::binary(output.file,Location{17,47},"\052",aot::lookup(env, output.file,Location{17,41},"\160\151\164\143\150"),pc::Value{std::int64_t{3}})),Location{17,39}},{aot::lookup(env, output.file,Location{17,52},"\143\157\156\164\162\157\154\137\150\145\151\147\150\164"),Location{17,52}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 118 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":18,"source_column":57,"context":"property.on"}
+#line 18 "settings.gui"
+output.result.events[id5]="\163\145\164\137\165\163\145\162\156\141\155\145";
+#line 122 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":18,"source_column":24,"context":"property.text"}
+#line 18 "settings.gui"
+node5.text=std::get<std::string>(aot::binary(output.file,Location{18,24},"\053",pc::Value{std::string("\125\163\145\162\156\141\155\145\072\040")},aot::lookup(env, output.file,Location{18,26},"\165\163\145\162\156\141\155\145")));
+#line 126 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":18,"source_column":43,"context":"property.value"}
+#line 18 "settings.gui"
+node5.value=aot::lookup(env, output.file,Location{18,43},"\165\163\145\162\156\141\155\145");
+#line 130 "generated_renderers.hpp"
+output.finish(env,std::move(node5));}
+output.step(Location{20,3});
+{
+// gui-map {"source_file":"settings.gui","source_line":20,"source_column":10,"context":"node.id"}
+#line 20 "settings.gui"
+auto id6=std::get<std::string>(pc::Value{std::string("\163\145\164\164\151\156\147\163\056\144\141\162\153")});
+#line 137 "generated_renderers.hpp"
+output.reserve(id6,Location{20,3});
+// gui-map {"source_file":"settings.gui","source_line":21,"source_column":13,"context":"node.layout"}
+#line 21 "settings.gui"
+pc::Node node6{id6,"\164\157\147\147\154\145",aot::bounds(output.file,Location{21,13},"\163\164\162\145\164\143\150",{{aot::lookup(env, output.file,Location{21,21},"\155\141\162\147\151\156"),Location{21,21}},{aot::binary(output.file,Location{21,39},"\053",aot::lookup(env, output.file,Location{21,29},"\143\157\156\164\162\157\154\137\171"),aot::binary(output.file,Location{21,47},"\052",aot::lookup(env, output.file,Location{21,41},"\160\151\164\143\150"),pc::Value{std::int64_t{4}})),Location{21,39}},{aot::lookup(env, output.file,Location{21,52},"\143\157\156\164\162\157\154\137\150\145\151\147\150\164"),Location{21,52}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 142 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":22,"source_column":59,"context":"property.on"}
+#line 22 "settings.gui"
+output.result.events[id6]="\163\145\164\137\144\141\162\153";
+#line 146 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":22,"source_column":26,"context":"property.text"}
+#line 22 "settings.gui"
+node6.text=std::get<std::string>(aot::binary(output.file,Location{22,26},"\053",pc::Value{std::string("\104\141\162\153\040\164\150\145\155\145\072\040")},aot::string(aot::lookup(env, output.file,Location{22,35},"\144\141\162\153"))));
+#line 150 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":22,"source_column":49,"context":"property.value"}
+#line 22 "settings.gui"
+node6.value=aot::lookup(env, output.file,Location{22,49},"\144\141\162\153");
+#line 154 "generated_renderers.hpp"
+output.finish(env,std::move(node6));}
+output.step(Location{24,3});
+{
+// gui-map {"source_file":"settings.gui","source_line":24,"source_column":10,"context":"node.id"}
+#line 24 "settings.gui"
+auto id7=std::get<std::string>(pc::Value{std::string("\163\145\164\164\151\156\147\163\056\163\141\166\145")});
+#line 161 "generated_renderers.hpp"
+output.reserve(id7,Location{24,3});
+// gui-map {"source_file":"settings.gui","source_line":25,"source_column":13,"context":"node.layout"}
+#line 25 "settings.gui"
+pc::Node node7{id7,"\142\165\164\164\157\156",aot::bounds(output.file,Location{25,13},"\146\151\170\145\144",{{aot::lookup(env, output.file,Location{25,19},"\155\141\162\147\151\156"),Location{25,19}},{pc::Value{std::int64_t{360}},Location{25,27}},{pc::Value{std::int64_t{160}},Location{25,32}},{pc::Value{std::int64_t{32}},Location{25,37}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 166 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":26,"source_column":33,"context":"property.enabled"}
+#line 26 "settings.gui"
+node7.enabled=std::get<bool>(aot::lookup(env, output.file,Location{26,33},"\166\141\154\151\144"));
+#line 170 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":26,"source_column":44,"context":"property.on"}
+#line 26 "settings.gui"
+output.result.events[id7]="\163\141\166\145";
+#line 174 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":25,"source_column":48,"context":"property.text"}
+#line 25 "settings.gui"
+node7.text=std::get<std::string>(pc::Value{std::string("\123\141\166\145")});
+#line 178 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":26,"source_column":12,"context":"property.value"}
+#line 26 "settings.gui"
+node7.value=aot::lookup(env, output.file,Location{26,12},"\163\141\166\145\137\143\157\165\156\164");
+#line 182 "generated_renderers.hpp"
+output.finish(env,std::move(node7));}
+output.step(Location{28,3});
+// gui-map {"source_file":"settings.gui","source_line":28,"source_column":8,"context":"condition"}
+#line 28 "settings.gui"
+if (std::get<bool>(pc::Value{!std::get<bool>(aot::lookup(env, output.file,Location{28,9},"\166\141\154\151\144"))})) {
+#line 188 "generated_renderers.hpp"
+output.step(Location{29,5});
+{
+// gui-map {"source_file":"settings.gui","source_line":29,"source_column":11,"context":"node.id"}
+#line 29 "settings.gui"
+auto id9=std::get<std::string>(pc::Value{std::string("\163\145\164\164\151\156\147\163\056\166\141\154\151\144\141\164\151\157\156")});
+#line 194 "generated_renderers.hpp"
+output.reserve(id9,Location{29,5});
+// gui-map {"source_file":"settings.gui","source_line":30,"source_column":15,"context":"node.layout"}
+#line 30 "settings.gui"
+pc::Node node9{id9,"\145\162\162\157\162",aot::bounds(output.file,Location{30,15},"\163\164\162\145\164\143\150",{{aot::lookup(env, output.file,Location{30,23},"\155\141\162\147\151\156"),Location{30,23}},{pc::Value{std::int64_t{416}},Location{30,31}},{pc::Value{std::int64_t{32}},Location{30,36}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 199 "generated_renderers.hpp"
+// gui-map {"source_file":"settings.gui","source_line":30,"source_column":47,"context":"property.text"}
+#line 30 "settings.gui"
+node9.text=std::get<std::string>(pc::Value{std::string("\125\163\145\162\156\141\155\145\040\155\165\163\164\040\143\157\156\164\141\151\156\040\061\040\164\157\040\063\062\040\143\150\141\162\141\143\164\145\162\163")});
+#line 203 "generated_renderers.hpp"
+output.finish(env,std::move(node9));}
+}
+return std::move(output.result);}
+inline Interpreter::Result render_dashboard(const Environment& env,int sequence,std::string event) {
+aot::Output output("\144\141\163\150\142\157\141\162\144\056\147\165\151","\144\141\163\150\142\157\141\162\144",env,sequence,std::move(event));
+output.step(Location{9,3});
+{
+// gui-map {"source_file":"dashboard.gui","source_line":9,"source_column":10,"context":"node.id"}
+#line 9 "dashboard.gui"
+auto id0=std::get<std::string>(pc::Value{std::string("\144\141\163\150\142\157\141\162\144\056\162\157\157\164")});
+#line 214 "generated_renderers.hpp"
+output.reserve(id0,Location{9,3});
+// gui-map {"source_file":"dashboard.gui","source_line":9,"source_column":37,"context":"node.layout"}
+#line 9 "dashboard.gui"
+pc::Node node0{id0,"\143\141\156\166\141\163",aot::bounds(output.file,Location{9,37},"\146\151\154\154",{},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 219 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard.gui","source_line":9,"source_column":52,"context":"property.value"}
+#line 9 "dashboard.gui"
+node0.value=aot::lookup(env, output.file,Location{9,52},"\144\141\162\153");
+#line 223 "generated_renderers.hpp"
+output.finish(env,std::move(node0));}
+output.step(Location{10,3});
+{
+// gui-map {"source_file":"dashboard.gui","source_line":10,"source_column":9,"context":"node.id"}
+#line 10 "dashboard.gui"
+auto id1=std::get<std::string>(pc::Value{std::string("\144\141\163\150\142\157\141\162\144\056\163\164\141\164\165\163")});
+#line 230 "generated_renderers.hpp"
+output.reserve(id1,Location{10,3});
+// gui-map {"source_file":"dashboard.gui","source_line":10,"source_column":38,"context":"node.layout"}
+#line 10 "dashboard.gui"
+pc::Node node1{id1,"\154\141\142\145\154",aot::bounds(output.file,Location{10,38},"\163\164\162\145\164\143\150",{{aot::lookup(env, output.file,Location{10,46},"\155\141\162\147\151\156"),Location{10,46}},{pc::Value{std::int64_t{24}},Location{10,54}},{pc::Value{std::int64_t{32}},Location{10,58}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 235 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard.gui","source_line":10,"source_column":69,"context":"property.text"}
+#line 10 "dashboard.gui"
+node1.text=std::get<std::string>(aot::title(aot::lookup(env, output.file,Location{10,75},"\163\164\141\164\165\163")));
+#line 239 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard.gui","source_line":10,"source_column":91,"context":"property.value"}
+#line 10 "dashboard.gui"
+node1.value=aot::lookup(env, output.file,Location{10,91},"\163\164\141\164\165\163");
+#line 243 "generated_renderers.hpp"
+output.finish(env,std::move(node1));}
+output.step(Location{11,3});
+// gui-map {"source_file":"dashboard.gui","source_line":11,"source_column":15,"context":"condition"}
+#line 11 "dashboard.gui"
+if (std::get<bool>(aot::binary(output.file,Location{11,15},"\075\075",aot::lookup(env, output.file,Location{11,8},"\163\164\141\164\165\163"),pc::Value{std::string("\162\145\141\144\171")}))) {
+#line 249 "generated_renderers.hpp"
+output.step(Location{12,5});
+{
+// gui-map {"source_file":"dashboard.gui","source_line":12,"source_column":5,"context":"repeat.collection"}
+#line 12 "dashboard.gui"
+const auto& records3 = env.collections.at("\143\141\162\144\163");
+#line 255 "generated_renderers.hpp"
+if (records3.size()>4096) aot::fail(output.file,Location{12,5},"E_LIMIT","repeat exceeds 4096 records");
+for (std::size_t index3=0;index3<records3.size();++index3) { output.step(Location{12,5}); auto scope3=env;
+scope3.values["index"]=static_cast<std::int64_t>(index3);
+for (const auto& [key,value]:records3[index3]) scope3.values["\143\141\162\144\056"+key]=value;
+output.step(Location{13,7});
+{ try { auto component_scope4=env;
+// gui-map {"source_file":"dashboard.gui","source_line":13,"source_column":40,"context":"component.argument.key","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 13 "dashboard.gui"
+component_scope4.values["\153\145\171"]=aot::binary(output.file,Location{13,40},"\053",pc::Value{std::string("\144\141\163\150\142\157\141\162\144\056\143\141\162\144\056")},aot::lookup(scope3, output.file,Location{13,42},"\143\141\162\144\056\151\144"));
+#line 265 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard.gui","source_line":13,"source_column":51,"context":"component.argument.caption","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 13 "dashboard.gui"
+component_scope4.values["\143\141\160\164\151\157\156"]=aot::lookup(scope3, output.file,Location{13,51},"\143\141\162\144\056\164\151\164\154\145");
+#line 269 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard.gui","source_line":13,"source_column":63,"context":"component.argument.amount","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 13 "dashboard.gui"
+component_scope4.values["\141\155\157\165\156\164"]=aot::lookup(scope3, output.file,Location{13,63},"\143\141\162\144\056\166\141\154\165\145");
+#line 273 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard.gui","source_line":13,"source_column":75,"context":"component.argument.position","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 13 "dashboard.gui"
+component_scope4.values["\160\157\163\151\164\151\157\156"]=aot::lookup(scope3, output.file,Location{13,75},"\151\156\144\145\170");
+#line 277 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard.gui","source_line":13,"source_column":82,"context":"component.argument.columns","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 13 "dashboard.gui"
+component_scope4.values["\143\157\154\165\155\156\163"]=(std::get<bool>(aot::binary(output.file,Location{13,95},"\076\075",aot::lookup(scope3, output.file,Location{13,89},"\167\151\144\164\150"),aot::lookup(scope3, output.file,Location{13,98},"\142\162\145\141\153\160\157\151\156\164"))) ? pc::Value{std::int64_t{3}} : pc::Value{std::int64_t{1}});
+#line 281 "generated_renderers.hpp"
+output.step(Location{2,3});
+{
+// gui-map {"source_file":"dashboard.gui","source_line":2,"source_column":10,"context":"node.id","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 2 "dashboard.gui"
+auto id5=std::get<std::string>(aot::lookup(component_scope4, output.file,Location{2,10},"\153\145\171"));
+#line 287 "generated_renderers.hpp"
+output.reserve(id5,Location{2,3});
+// gui-map {"source_file":"dashboard.gui","source_line":3,"source_column":13,"context":"node.layout","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 3 "dashboard.gui"
+pc::Node node5{id5,"\155\145\164\162\151\143",aot::bounds(output.file,Location{3,13},"\147\162\151\144",{{aot::lookup(component_scope4, output.file,Location{3,18},"\160\157\163\151\164\151\157\156"),Location{3,18}},{aot::lookup(component_scope4, output.file,Location{3,28},"\143\157\154\165\155\156\163"),Location{3,28}},{aot::lookup(component_scope4, output.file,Location{3,37},"\155\141\162\147\151\156"),Location{3,37}},{aot::lookup(component_scope4, output.file,Location{3,45},"\143\141\162\144\137\164\157\160"),Location{3,45}},{aot::lookup(component_scope4, output.file,Location{3,55},"\147\141\160"),Location{3,55}},{aot::lookup(component_scope4, output.file,Location{3,60},"\143\141\162\144\137\150\145\151\147\150\164"),Location{3,60}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 292 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard.gui","source_line":4,"source_column":26,"context":"property.text","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 4 "dashboard.gui"
+node5.text=std::get<std::string>(aot::binary(output.file,Location{4,26},"\053",aot::binary(output.file,Location{4,19},"\053",aot::lookup(component_scope4, output.file,Location{4,11},"\143\141\160\164\151\157\156"),pc::Value{std::string("\072\040")}),aot::string(aot::lookup(component_scope4, output.file,Location{4,35},"\141\155\157\165\156\164"))));
+#line 296 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard.gui","source_line":5,"source_column":12,"context":"property.value","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 5 "dashboard.gui"
+node5.value=aot::lookup(component_scope4, output.file,Location{5,12},"\141\155\157\165\156\164");
+#line 300 "generated_renderers.hpp"
+output.finish(component_scope4,std::move(node5));}
+} catch (const Diagnostic& error) { throw component_error(output.file,error,"\115\145\164\162\151\143\103\141\162\144",Location{13,11}); }}
+}}
+}
+output.step(Location{16,3});
+// gui-map {"source_file":"dashboard.gui","source_line":16,"source_column":15,"context":"condition"}
+#line 16 "dashboard.gui"
+if (std::get<bool>(aot::binary(output.file,Location{16,15},"\075\075",aot::lookup(env, output.file,Location{16,8},"\163\164\141\164\165\163"),pc::Value{std::string("\145\162\162\157\162")}))) {
+#line 309 "generated_renderers.hpp"
+output.step(Location{17,5});
+{
+// gui-map {"source_file":"dashboard.gui","source_line":17,"source_column":11,"context":"node.id"}
+#line 17 "dashboard.gui"
+auto id7=std::get<std::string>(pc::Value{std::string("\144\141\163\150\142\157\141\162\144\056\145\162\162\157\162")});
+#line 315 "generated_renderers.hpp"
+output.reserve(id7,Location{17,5});
+// gui-map {"source_file":"dashboard.gui","source_line":17,"source_column":39,"context":"node.layout"}
+#line 17 "dashboard.gui"
+pc::Node node7{id7,"\145\162\162\157\162",aot::bounds(output.file,Location{17,39},"\163\164\162\145\164\143\150",{{aot::lookup(env, output.file,Location{17,47},"\155\141\162\147\151\156"),Location{17,47}},{pc::Value{std::int64_t{100}},Location{17,55}},{pc::Value{std::int64_t{32}},Location{17,60}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 320 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard.gui","source_line":17,"source_column":71,"context":"property.text"}
+#line 17 "dashboard.gui"
+node7.text=std::get<std::string>(aot::lookup(env, output.file,Location{17,71},"\143\157\156\156\145\143\164\151\157\156\137\145\162\162\157\162"));
+#line 324 "generated_renderers.hpp"
+output.finish(env,std::move(node7));}
+output.step(Location{18,5});
+{
+// gui-map {"source_file":"dashboard.gui","source_line":18,"source_column":12,"context":"node.id"}
+#line 18 "dashboard.gui"
+auto id8=std::get<std::string>(pc::Value{std::string("\144\141\163\150\142\157\141\162\144\056\162\145\164\162\171")});
+#line 331 "generated_renderers.hpp"
+output.reserve(id8,Location{18,5});
+// gui-map {"source_file":"dashboard.gui","source_line":18,"source_column":40,"context":"node.layout"}
+#line 18 "dashboard.gui"
+pc::Node node8{id8,"\142\165\164\164\157\156",aot::bounds(output.file,Location{18,40},"\146\151\170\145\144",{{aot::lookup(env, output.file,Location{18,46},"\155\141\162\147\151\156"),Location{18,46}},{pc::Value{std::int64_t{156}},Location{18,54}},{pc::Value{std::int64_t{160}},Location{18,59}},{pc::Value{std::int64_t{32}},Location{18,64}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 336 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard.gui","source_line":18,"source_column":88,"context":"property.on"}
+#line 18 "dashboard.gui"
+output.result.events[id8]="\162\145\164\162\171";
+#line 340 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard.gui","source_line":18,"source_column":75,"context":"property.text"}
+#line 18 "dashboard.gui"
+node8.text=std::get<std::string>(pc::Value{std::string("\122\145\164\162\171")});
+#line 344 "generated_renderers.hpp"
+output.finish(env,std::move(node8));}
+}
+return std::move(output.result);}
+inline Interpreter::Result render_dashboard_change(const Environment& env,int sequence,std::string event) {
+aot::Output output("\144\141\163\150\142\157\141\162\144\137\143\150\141\156\147\145\056\147\165\151","\144\141\163\150\142\157\141\162\144",env,sequence,std::move(event));
+output.step(Location{9,3});
+{
+// gui-map {"source_file":"dashboard_change.gui","source_line":9,"source_column":10,"context":"node.id"}
+#line 9 "dashboard_change.gui"
+auto id0=std::get<std::string>(pc::Value{std::string("\144\141\163\150\142\157\141\162\144\056\162\157\157\164")});
+#line 355 "generated_renderers.hpp"
+output.reserve(id0,Location{9,3});
+// gui-map {"source_file":"dashboard_change.gui","source_line":9,"source_column":37,"context":"node.layout"}
+#line 9 "dashboard_change.gui"
+pc::Node node0{id0,"\143\141\156\166\141\163",aot::bounds(output.file,Location{9,37},"\146\151\154\154",{},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 360 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":9,"source_column":52,"context":"property.value"}
+#line 9 "dashboard_change.gui"
+node0.value=aot::lookup(env, output.file,Location{9,52},"\144\141\162\153");
+#line 364 "generated_renderers.hpp"
+output.finish(env,std::move(node0));}
+output.step(Location{10,3});
+{
+// gui-map {"source_file":"dashboard_change.gui","source_line":10,"source_column":9,"context":"node.id"}
+#line 10 "dashboard_change.gui"
+auto id1=std::get<std::string>(pc::Value{std::string("\144\141\163\150\142\157\141\162\144\056\163\164\141\164\165\163")});
+#line 371 "generated_renderers.hpp"
+output.reserve(id1,Location{10,3});
+// gui-map {"source_file":"dashboard_change.gui","source_line":10,"source_column":38,"context":"node.layout"}
+#line 10 "dashboard_change.gui"
+pc::Node node1{id1,"\154\141\142\145\154",aot::bounds(output.file,Location{10,38},"\163\164\162\145\164\143\150",{{aot::lookup(env, output.file,Location{10,46},"\155\141\162\147\151\156"),Location{10,46}},{pc::Value{std::int64_t{24}},Location{10,54}},{pc::Value{std::int64_t{32}},Location{10,58}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 376 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":10,"source_column":69,"context":"property.text"}
+#line 10 "dashboard_change.gui"
+node1.text=std::get<std::string>(aot::title(aot::lookup(env, output.file,Location{10,75},"\163\164\141\164\165\163")));
+#line 380 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":10,"source_column":91,"context":"property.value"}
+#line 10 "dashboard_change.gui"
+node1.value=aot::lookup(env, output.file,Location{10,91},"\163\164\141\164\165\163");
+#line 384 "generated_renderers.hpp"
+output.finish(env,std::move(node1));}
+output.step(Location{11,3});
+// gui-map {"source_file":"dashboard_change.gui","source_line":11,"source_column":15,"context":"condition"}
+#line 11 "dashboard_change.gui"
+if (std::get<bool>(aot::binary(output.file,Location{11,15},"\075\075",aot::lookup(env, output.file,Location{11,8},"\163\164\141\164\165\163"),pc::Value{std::string("\162\145\141\144\171")}))) {
+#line 390 "generated_renderers.hpp"
+output.step(Location{12,5});
+{
+// gui-map {"source_file":"dashboard_change.gui","source_line":12,"source_column":5,"context":"repeat.collection"}
+#line 12 "dashboard_change.gui"
+const auto& records3 = env.collections.at("\143\141\162\144\163");
+#line 396 "generated_renderers.hpp"
+if (records3.size()>4096) aot::fail(output.file,Location{12,5},"E_LIMIT","repeat exceeds 4096 records");
+for (std::size_t index3=0;index3<records3.size();++index3) { output.step(Location{12,5}); auto scope3=env;
+scope3.values["index"]=static_cast<std::int64_t>(index3);
+for (const auto& [key,value]:records3[index3]) scope3.values["\143\141\162\144\056"+key]=value;
+output.step(Location{13,7});
+{ try { auto component_scope4=env;
+// gui-map {"source_file":"dashboard_change.gui","source_line":13,"source_column":40,"context":"component.argument.key","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 13 "dashboard_change.gui"
+component_scope4.values["\153\145\171"]=aot::binary(output.file,Location{13,40},"\053",pc::Value{std::string("\144\141\163\150\142\157\141\162\144\056\143\141\162\144\056")},aot::lookup(scope3, output.file,Location{13,42},"\143\141\162\144\056\151\144"));
+#line 406 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":13,"source_column":51,"context":"component.argument.caption","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 13 "dashboard_change.gui"
+component_scope4.values["\143\141\160\164\151\157\156"]=aot::lookup(scope3, output.file,Location{13,51},"\143\141\162\144\056\164\151\164\154\145");
+#line 410 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":13,"source_column":63,"context":"component.argument.amount","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 13 "dashboard_change.gui"
+component_scope4.values["\141\155\157\165\156\164"]=aot::lookup(scope3, output.file,Location{13,63},"\143\141\162\144\056\166\141\154\165\145");
+#line 414 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":13,"source_column":75,"context":"component.argument.position","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 13 "dashboard_change.gui"
+component_scope4.values["\160\157\163\151\164\151\157\156"]=aot::lookup(scope3, output.file,Location{13,75},"\151\156\144\145\170");
+#line 418 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":13,"source_column":82,"context":"component.argument.columns","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 13 "dashboard_change.gui"
+component_scope4.values["\143\157\154\165\155\156\163"]=(std::get<bool>(aot::binary(output.file,Location{13,95},"\076\075",aot::lookup(scope3, output.file,Location{13,89},"\167\151\144\164\150"),aot::lookup(scope3, output.file,Location{13,98},"\142\162\145\141\153\160\157\151\156\164"))) ? aot::lookup(scope3, output.file,Location{13,110},"\167\151\144\145\137\143\157\154\165\155\156\163") : aot::lookup(scope3, output.file,Location{13,124},"\156\141\162\162\157\167\137\143\157\154\165\155\156\163"));
+#line 422 "generated_renderers.hpp"
+output.step(Location{2,3});
+{
+// gui-map {"source_file":"dashboard_change.gui","source_line":2,"source_column":10,"context":"node.id","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 2 "dashboard_change.gui"
+auto id5=std::get<std::string>(aot::lookup(component_scope4, output.file,Location{2,10},"\153\145\171"));
+#line 428 "generated_renderers.hpp"
+output.reserve(id5,Location{2,3});
+// gui-map {"source_file":"dashboard_change.gui","source_line":3,"source_column":13,"context":"node.layout","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 3 "dashboard_change.gui"
+pc::Node node5{id5,"\155\145\164\162\151\143",aot::bounds(output.file,Location{3,13},"\147\162\151\144",{{aot::lookup(component_scope4, output.file,Location{3,18},"\160\157\163\151\164\151\157\156"),Location{3,18}},{aot::lookup(component_scope4, output.file,Location{3,28},"\143\157\154\165\155\156\163"),Location{3,28}},{aot::lookup(component_scope4, output.file,Location{3,37},"\155\141\162\147\151\156"),Location{3,37}},{aot::lookup(component_scope4, output.file,Location{3,45},"\143\141\162\144\137\164\157\160"),Location{3,45}},{aot::lookup(component_scope4, output.file,Location{3,55},"\147\141\160"),Location{3,55}},{aot::lookup(component_scope4, output.file,Location{3,60},"\143\141\162\144\137\150\145\151\147\150\164"),Location{3,60}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 433 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":4,"source_column":27,"context":"property.text","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 4 "dashboard_change.gui"
+node5.text=std::get<std::string>(aot::binary(output.file,Location{4,27},"\053",aot::binary(output.file,Location{4,19},"\053",aot::lookup(component_scope4, output.file,Location{4,11},"\143\141\160\164\151\157\156"),pc::Value{std::string("\040\075\040")}),aot::string(aot::lookup(component_scope4, output.file,Location{4,36},"\141\155\157\165\156\164"))));
+#line 437 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":5,"source_column":12,"context":"property.value","component_calls":[{"name":"MetricCard","line":13,"column":11}]}
+#line 5 "dashboard_change.gui"
+node5.value=aot::lookup(component_scope4, output.file,Location{5,12},"\141\155\157\165\156\164");
+#line 441 "generated_renderers.hpp"
+output.finish(component_scope4,std::move(node5));}
+} catch (const Diagnostic& error) { throw component_error(output.file,error,"\115\145\164\162\151\143\103\141\162\144",Location{13,11}); }}
+}}
+output.step(Location{15,5});
+{
+// gui-map {"source_file":"dashboard_change.gui","source_line":15,"source_column":12,"context":"node.id"}
+#line 15 "dashboard_change.gui"
+auto id6=std::get<std::string>(pc::Value{std::string("\144\141\163\150\142\157\141\162\144\056\165\160\144\141\164\145\055\154\141\164\145\156\143\171")});
+#line 450 "generated_renderers.hpp"
+output.reserve(id6,Location{15,5});
+// gui-map {"source_file":"dashboard_change.gui","source_line":15,"source_column":49,"context":"node.layout"}
+#line 15 "dashboard_change.gui"
+pc::Node node6{id6,"\142\165\164\164\157\156",aot::bounds(output.file,Location{15,49},"\146\151\170\145\144",{{pc::Value{std::int64_t{24}},Location{15,55}},{pc::Value{std::int64_t{500}},Location{15,59}},{pc::Value{std::int64_t{180}},Location{15,64}},{pc::Value{std::int64_t{32}},Location{15,69}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 455 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":15,"source_column":102,"context":"property.on"}
+#line 15 "dashboard_change.gui"
+output.result.events[id6]="\165\160\144\141\164\145\137\154\141\164\145\156\143\171";
+#line 459 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":15,"source_column":80,"context":"property.text"}
+#line 15 "dashboard_change.gui"
+node6.text=std::get<std::string>(pc::Value{std::string("\125\160\144\141\164\145\040\154\141\164\145\156\143\171")});
+#line 463 "generated_renderers.hpp"
+output.finish(env,std::move(node6));}
+}
+output.step(Location{17,3});
+// gui-map {"source_file":"dashboard_change.gui","source_line":17,"source_column":15,"context":"condition"}
+#line 17 "dashboard_change.gui"
+if (std::get<bool>(aot::binary(output.file,Location{17,15},"\075\075",aot::lookup(env, output.file,Location{17,8},"\163\164\141\164\165\163"),pc::Value{std::string("\145\162\162\157\162")}))) {
+#line 470 "generated_renderers.hpp"
+output.step(Location{18,5});
+{
+// gui-map {"source_file":"dashboard_change.gui","source_line":18,"source_column":11,"context":"node.id"}
+#line 18 "dashboard_change.gui"
+auto id8=std::get<std::string>(pc::Value{std::string("\144\141\163\150\142\157\141\162\144\056\145\162\162\157\162")});
+#line 476 "generated_renderers.hpp"
+output.reserve(id8,Location{18,5});
+// gui-map {"source_file":"dashboard_change.gui","source_line":18,"source_column":39,"context":"node.layout"}
+#line 18 "dashboard_change.gui"
+pc::Node node8{id8,"\145\162\162\157\162",aot::bounds(output.file,Location{18,39},"\163\164\162\145\164\143\150",{{aot::lookup(env, output.file,Location{18,47},"\155\141\162\147\151\156"),Location{18,47}},{pc::Value{std::int64_t{100}},Location{18,55}},{pc::Value{std::int64_t{32}},Location{18,60}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 481 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":18,"source_column":71,"context":"property.text"}
+#line 18 "dashboard_change.gui"
+node8.text=std::get<std::string>(aot::lookup(env, output.file,Location{18,71},"\143\157\156\156\145\143\164\151\157\156\137\145\162\162\157\162"));
+#line 485 "generated_renderers.hpp"
+output.finish(env,std::move(node8));}
+output.step(Location{19,5});
+{
+// gui-map {"source_file":"dashboard_change.gui","source_line":19,"source_column":12,"context":"node.id"}
+#line 19 "dashboard_change.gui"
+auto id9=std::get<std::string>(pc::Value{std::string("\144\141\163\150\142\157\141\162\144\056\162\145\164\162\171")});
+#line 492 "generated_renderers.hpp"
+output.reserve(id9,Location{19,5});
+// gui-map {"source_file":"dashboard_change.gui","source_line":19,"source_column":40,"context":"node.layout"}
+#line 19 "dashboard_change.gui"
+pc::Node node9{id9,"\142\165\164\164\157\156",aot::bounds(output.file,Location{19,40},"\146\151\170\145\144",{{aot::lookup(env, output.file,Location{19,46},"\155\141\162\147\151\156"),Location{19,46}},{pc::Value{std::int64_t{156}},Location{19,54}},{pc::Value{std::int64_t{160}},Location{19,59}},{pc::Value{std::int64_t{32}},Location{19,64}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 497 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":19,"source_column":88,"context":"property.on"}
+#line 19 "dashboard_change.gui"
+output.result.events[id9]="\162\145\164\162\171";
+#line 501 "generated_renderers.hpp"
+// gui-map {"source_file":"dashboard_change.gui","source_line":19,"source_column":75,"context":"property.text"}
+#line 19 "dashboard_change.gui"
+node9.text=std::get<std::string>(pc::Value{std::string("\122\145\164\162\171")});
+#line 505 "generated_renderers.hpp"
+output.finish(env,std::move(node9));}
+}
+return std::move(output.result);}
+inline Interpreter::Result render_dynamic_list(const Environment& env,int sequence,std::string event) {
+aot::Output output("\144\171\156\141\155\151\143\137\154\151\163\164\056\147\165\151","\144\141\163\150\142\157\141\162\144",env,sequence,std::move(event));
+output.step(Location{18,3});
+{
+// gui-map {"source_file":"dynamic_list.gui","source_line":18,"source_column":10,"context":"node.id"}
+#line 18 "dynamic_list.gui"
+auto id0=std::get<std::string>(pc::Value{std::string("\144\171\156\141\155\151\143\056\162\157\157\164")});
+#line 516 "generated_renderers.hpp"
+output.reserve(id0,Location{18,3});
+// gui-map {"source_file":"dynamic_list.gui","source_line":18,"source_column":35,"context":"node.layout"}
+#line 18 "dynamic_list.gui"
+pc::Node node0{id0,"\143\141\156\166\141\163",aot::bounds(output.file,Location{18,35},"\146\151\154\154",{},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 521 "generated_renderers.hpp"
+output.finish(env,std::move(node0));}
+output.step(Location{19,3});
+{
+// gui-map {"source_file":"dynamic_list.gui","source_line":19,"source_column":9,"context":"node.id"}
+#line 19 "dynamic_list.gui"
+auto id1=std::get<std::string>(pc::Value{std::string("\144\171\156\141\155\151\143\056\164\151\164\154\145")});
+#line 528 "generated_renderers.hpp"
+output.reserve(id1,Location{19,3});
+// gui-map {"source_file":"dynamic_list.gui","source_line":19,"source_column":35,"context":"node.layout"}
+#line 19 "dynamic_list.gui"
+pc::Node node1{id1,"\154\141\142\145\154",aot::bounds(output.file,Location{19,35},"\146\151\170\145\144",{{pc::Value{std::int64_t{24}},Location{19,41}},{pc::Value{std::int64_t{24}},Location{19,45}},{pc::Value{std::int64_t{1000}},Location{19,49}},{pc::Value{std::int64_t{32}},Location{19,55}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 533 "generated_renderers.hpp"
+// gui-map {"source_file":"dynamic_list.gui","source_line":19,"source_column":66,"context":"property.text"}
+#line 19 "dynamic_list.gui"
+node1.text=std::get<std::string>(pc::Value{std::string("\104\171\156\141\155\151\143\040\143\141\162\144\163")});
+#line 537 "generated_renderers.hpp"
+output.finish(env,std::move(node1));}
+output.step(Location{20,3});
+{
+// gui-map {"source_file":"dynamic_list.gui","source_line":20,"source_column":3,"context":"repeat.collection"}
+#line 20 "dynamic_list.gui"
+const auto& records2 = env.collections.at("\143\141\162\144\163");
+#line 544 "generated_renderers.hpp"
+if (records2.size()>4096) aot::fail(output.file,Location{20,3},"E_LIMIT","repeat exceeds 4096 records");
+for (std::size_t index2=0;index2<records2.size();++index2) { output.step(Location{20,3}); auto scope2=env;
+scope2.values["index"]=static_cast<std::int64_t>(index2);
+for (const auto& [key,value]:records2[index2]) scope2.values["\143\141\162\144\056"+key]=value;
+output.step(Location{20,26});
+{ try { auto component_scope3=env;
+// gui-map {"source_file":"dynamic_list.gui","source_line":20,"source_column":34,"context":"component.argument.key","component_calls":[{"name":"Row","line":20,"column":30}]}
+#line 20 "dynamic_list.gui"
+component_scope3.values["\153\145\171"]=aot::lookup(scope2, output.file,Location{20,34},"\143\141\162\144\056\151\144");
+#line 554 "generated_renderers.hpp"
+// gui-map {"source_file":"dynamic_list.gui","source_line":20,"source_column":43,"context":"component.argument.caption","component_calls":[{"name":"Row","line":20,"column":30}]}
+#line 20 "dynamic_list.gui"
+component_scope3.values["\143\141\160\164\151\157\156"]=aot::lookup(scope2, output.file,Location{20,43},"\143\141\162\144\056\164\151\164\154\145");
+#line 558 "generated_renderers.hpp"
+// gui-map {"source_file":"dynamic_list.gui","source_line":20,"source_column":55,"context":"component.argument.amount","component_calls":[{"name":"Row","line":20,"column":30}]}
+#line 20 "dynamic_list.gui"
+component_scope3.values["\141\155\157\165\156\164"]=aot::lookup(scope2, output.file,Location{20,55},"\143\141\162\144\056\166\141\154\165\145");
+#line 562 "generated_renderers.hpp"
+// gui-map {"source_file":"dynamic_list.gui","source_line":20,"source_column":67,"context":"component.argument.position","component_calls":[{"name":"Row","line":20,"column":30}]}
+#line 20 "dynamic_list.gui"
+component_scope3.values["\160\157\163\151\164\151\157\156"]=aot::lookup(scope2, output.file,Location{20,67},"\151\156\144\145\170");
+#line 566 "generated_renderers.hpp"
+output.step(Location{9,3});
+{ try { auto component_scope4=env;
+// gui-map {"source_file":"dynamic_list.gui","source_line":9,"source_column":19,"context":"component.argument.key","component_calls":[{"name":"Row","line":20,"column":30},{"name":"MetricValue","line":9,"column":7}]}
+#line 9 "dynamic_list.gui"
+component_scope4.values["\153\145\171"]=aot::lookup(component_scope3, output.file,Location{9,19},"\153\145\171");
+#line 572 "generated_renderers.hpp"
+// gui-map {"source_file":"dynamic_list.gui","source_line":9,"source_column":24,"context":"component.argument.caption","component_calls":[{"name":"Row","line":20,"column":30},{"name":"MetricValue","line":9,"column":7}]}
+#line 9 "dynamic_list.gui"
+component_scope4.values["\143\141\160\164\151\157\156"]=aot::lookup(component_scope3, output.file,Location{9,24},"\143\141\160\164\151\157\156");
+#line 576 "generated_renderers.hpp"
+// gui-map {"source_file":"dynamic_list.gui","source_line":9,"source_column":33,"context":"component.argument.amount","component_calls":[{"name":"Row","line":20,"column":30},{"name":"MetricValue","line":9,"column":7}]}
+#line 9 "dynamic_list.gui"
+component_scope4.values["\141\155\157\165\156\164"]=aot::lookup(component_scope3, output.file,Location{9,33},"\141\155\157\165\156\164");
+#line 580 "generated_renderers.hpp"
+// gui-map {"source_file":"dynamic_list.gui","source_line":9,"source_column":41,"context":"component.argument.position","component_calls":[{"name":"Row","line":20,"column":30},{"name":"MetricValue","line":9,"column":7}]}
+#line 9 "dynamic_list.gui"
+component_scope4.values["\160\157\163\151\164\151\157\156"]=aot::lookup(component_scope3, output.file,Location{9,41},"\160\157\163\151\164\151\157\156");
+#line 584 "generated_renderers.hpp"
+output.step(Location{2,3});
+{
+// gui-map {"source_file":"dynamic_list.gui","source_line":2,"source_column":26,"context":"node.id","component_calls":[{"name":"Row","line":20,"column":30},{"name":"MetricValue","line":9,"column":7}]}
+#line 2 "dynamic_list.gui"
+auto id5=std::get<std::string>(aot::binary(output.file,Location{2,26},"\053",pc::Value{std::string("\144\171\156\141\155\151\143\056\143\141\162\144\056")},aot::lookup(component_scope4, output.file,Location{2,28},"\153\145\171")));
+#line 590 "generated_renderers.hpp"
+output.reserve(id5,Location{2,3});
+// gui-map {"source_file":"dynamic_list.gui","source_line":3,"source_column":13,"context":"node.layout","component_calls":[{"name":"Row","line":20,"column":30},{"name":"MetricValue","line":9,"column":7}]}
+#line 3 "dynamic_list.gui"
+pc::Node node5{id5,"\155\145\164\162\151\143",aot::bounds(output.file,Location{3,13},"\146\151\170\145\144",{{pc::Value{std::int64_t{24}},Location{3,19}},{aot::binary(output.file,Location{3,27},"\053",pc::Value{std::int64_t{100}},aot::binary(output.file,Location{3,38},"\052",aot::lookup(component_scope4, output.file,Location{3,29},"\160\157\163\151\164\151\157\156"),pc::Value{std::int64_t{100}})),Location{3,27}},{pc::Value{std::int64_t{600}},Location{3,45}},{pc::Value{std::int64_t{56}},Location{3,50}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 595 "generated_renderers.hpp"
+// gui-map {"source_file":"dynamic_list.gui","source_line":4,"source_column":26,"context":"property.text","component_calls":[{"name":"Row","line":20,"column":30},{"name":"MetricValue","line":9,"column":7}]}
+#line 4 "dynamic_list.gui"
+node5.text=std::get<std::string>(aot::binary(output.file,Location{4,26},"\053",aot::binary(output.file,Location{4,19},"\053",aot::lookup(component_scope4, output.file,Location{4,11},"\143\141\160\164\151\157\156"),pc::Value{std::string("\072\040")}),aot::string(aot::lookup(component_scope4, output.file,Location{4,35},"\141\155\157\165\156\164"))));
+#line 599 "generated_renderers.hpp"
+// gui-map {"source_file":"dynamic_list.gui","source_line":5,"source_column":12,"context":"property.value","component_calls":[{"name":"Row","line":20,"column":30},{"name":"MetricValue","line":9,"column":7}]}
+#line 5 "dynamic_list.gui"
+node5.value=aot::lookup(component_scope4, output.file,Location{5,12},"\141\155\157\165\156\164");
+#line 603 "generated_renderers.hpp"
+output.finish(component_scope4,std::move(node5));}
+} catch (const Diagnostic& error) { throw component_error(output.file,error,"\115\145\164\162\151\143\126\141\154\165\145",Location{9,7}); }}
+output.step(Location{10,3});
+{
+// gui-map {"source_file":"dynamic_list.gui","source_line":10,"source_column":31,"context":"node.id","component_calls":[{"name":"Row","line":20,"column":30}]}
+#line 10 "dynamic_list.gui"
+auto id6=std::get<std::string>(aot::binary(output.file,Location{10,31},"\053",pc::Value{std::string("\144\171\156\141\155\151\143\056\151\156\143\162\145\155\145\156\164\056")},aot::lookup(component_scope3, output.file,Location{10,33},"\153\145\171")));
+#line 611 "generated_renderers.hpp"
+output.reserve(id6,Location{10,3});
+// gui-map {"source_file":"dynamic_list.gui","source_line":11,"source_column":13,"context":"node.layout","component_calls":[{"name":"Row","line":20,"column":30}]}
+#line 11 "dynamic_list.gui"
+pc::Node node6{id6,"\142\165\164\164\157\156",aot::bounds(output.file,Location{11,13},"\146\151\170\145\144",{{pc::Value{std::int64_t{660}},Location{11,19}},{aot::binary(output.file,Location{11,28},"\053",pc::Value{std::int64_t{100}},aot::binary(output.file,Location{11,39},"\052",aot::lookup(component_scope3, output.file,Location{11,30},"\160\157\163\151\164\151\157\156"),pc::Value{std::int64_t{100}})),Location{11,28}},{pc::Value{std::int64_t{140}},Location{11,46}},{pc::Value{std::int64_t{32}},Location{11,51}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 616 "generated_renderers.hpp"
+// gui-map {"source_file":"dynamic_list.gui","source_line":14,"source_column":15,"context":"property.argument","component_calls":[{"name":"Row","line":20,"column":30}]}
+#line 14 "dynamic_list.gui"
+output.result.arguments[id6]=aot::lookup(component_scope3, output.file,Location{14,15},"\153\145\171");
+#line 620 "generated_renderers.hpp"
+// gui-map {"source_file":"dynamic_list.gui","source_line":13,"source_column":9,"context":"property.on","component_calls":[{"name":"Row","line":20,"column":30}]}
+#line 13 "dynamic_list.gui"
+output.result.events[id6]="\151\156\143\162\145\155\145\156\164\137\143\141\162\144";
+#line 624 "generated_renderers.hpp"
+// gui-map {"source_file":"dynamic_list.gui","source_line":12,"source_column":11,"context":"property.text","component_calls":[{"name":"Row","line":20,"column":30}]}
+#line 12 "dynamic_list.gui"
+node6.text=std::get<std::string>(pc::Value{std::string("\111\156\143\162\145\155\145\156\164")});
+#line 628 "generated_renderers.hpp"
+output.finish(component_scope3,std::move(node6));}
+} catch (const Diagnostic& error) { throw component_error(output.file,error,"\122\157\167",Location{20,30}); }}
+}}
+return std::move(output.result);}
+inline Interpreter::Result render_aot_contract(const Environment& env,int sequence,std::string event) {
+aot::Output output("\141\157\164\137\143\157\156\164\162\141\143\164\056\147\165\151","\163\145\164\164\151\156\147\163",env,sequence,std::move(event));
+output.step(Location{2,3});
+{
+// gui-map {"source_file":"aot_contract.gui","source_line":2,"source_column":9,"context":"node.id"}
+#line 2 "aot_contract.gui"
+auto id0=std::get<std::string>(pc::Value{std::string("\143\157\156\164\162\141\143\164")});
+#line 640 "generated_renderers.hpp"
+output.reserve(id0,Location{2,3});
+// gui-map {"source_file":"aot_contract.gui","source_line":3,"source_column":13,"context":"node.layout"}
+#line 3 "aot_contract.gui"
+pc::Node node0{id0,"\154\141\142\145\154",aot::bounds(output.file,Location{3,13},"\163\164\162\145\164\143\150",{{(std::get<bool>(aot::binary(output.file,Location{3,35},"\075\075",aot::lookup(env, output.file,Location{3,28},"\166\157\154\165\155\145"),pc::Value{std::int64_t{0}})) ? pc::Value{std::int64_t{9999}} : pc::Value{std::int64_t{24}}),Location{3,21}},{pc::Value{std::int64_t{24}},Location{3,52}},{pc::Value{std::int64_t{32}},Location{3,56}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 645 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_contract.gui","source_line":6,"source_column":14,"context":"property.enabled"}
+#line 6 "aot_contract.gui"
+node0.enabled=std::get<bool>(pc::Value{!std::get<bool>(pc::Value{false})});
+#line 649 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_contract.gui","source_line":4,"source_column":34,"context":"property.text"}
+#line 4 "aot_contract.gui"
+node0.text=std::get<std::string>(aot::binary(output.file,Location{4,34},"\053",pc::Value{std::string("\355\225\234\352\270\200\040\042\161\165\157\164\145\042\040\134\040")},aot::string(aot::lookup(env, output.file,Location{4,43},"\166\157\154\165\155\145"))));
+#line 653 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_contract.gui","source_line":5,"source_column":12,"context":"property.value"}
+#line 5 "aot_contract.gui"
+node0.value=(std::get<bool>(aot::binary(output.file,Location{5,26},"\075\075",aot::lookup(env, output.file,Location{5,19},"\166\157\154\165\155\145"),pc::Value{std::int64_t{1}})) ? aot::binary(output.file,Location{5,52},"\053",pc::Value{std::int64_t{9223372036854775807}},pc::Value{std::int64_t{1}}) : pc::Value{std::int64_t{14}});
+#line 657 "generated_renderers.hpp"
+output.finish(env,std::move(node0));}
+output.step(Location{8,3});
+// gui-map {"source_file":"aot_contract.gui","source_line":8,"source_column":15,"context":"condition"}
+#line 8 "aot_contract.gui"
+if (std::get<bool>(aot::binary(output.file,Location{8,15},"\075\075",aot::lookup(env, output.file,Location{8,8},"\166\157\154\165\155\145"),pc::Value{std::int64_t{2}}))) {
+#line 663 "generated_renderers.hpp"
+output.step(Location{8,22});
+{
+// gui-map {"source_file":"aot_contract.gui","source_line":8,"source_column":28,"context":"node.id"}
+#line 8 "aot_contract.gui"
+auto id2=std::get<std::string>(pc::Value{std::string("\143\157\156\164\162\141\143\164")});
+#line 669 "generated_renderers.hpp"
+output.reserve(id2,Location{8,22});
+// gui-map {"source_file":"aot_contract.gui","source_line":8,"source_column":49,"context":"node.layout"}
+#line 8 "aot_contract.gui"
+pc::Node node2{id2,"\154\141\142\145\154",aot::bounds(output.file,Location{8,49},"\146\151\154\154",{},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 674 "generated_renderers.hpp"
+output.finish(env,std::move(node2));}
+}
+output.step(Location{9,3});
+// gui-map {"source_file":"aot_contract.gui","source_line":9,"source_column":15,"context":"condition"}
+#line 9 "aot_contract.gui"
+if (std::get<bool>(aot::binary(output.file,Location{9,15},"\075\075",aot::lookup(env, output.file,Location{9,8},"\166\157\154\165\155\145"),pc::Value{std::int64_t{3}}))) {
+#line 681 "generated_renderers.hpp"
+output.step(Location{10,5});
+{
+// gui-map {"source_file":"aot_contract.gui","source_line":10,"source_column":11,"context":"node.id"}
+#line 10 "aot_contract.gui"
+auto id4=std::get<std::string>(pc::Value{std::string("\154\141\172\171")});
+#line 687 "generated_renderers.hpp"
+output.reserve(id4,Location{10,5});
+// gui-map {"source_file":"aot_contract.gui","source_line":10,"source_column":28,"context":"node.layout"}
+#line 10 "aot_contract.gui"
+pc::Node node4{id4,"\154\141\142\145\154",aot::bounds(output.file,Location{10,28},"\146\151\170\145\144",{{pc::Value{std::int64_t{0}},Location{10,34}},{pc::Value{std::int64_t{0}},Location{10,37}},{pc::Value{std::int64_t{100}},Location{10,40}},{pc::Value{std::int64_t{32}},Location{10,45}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 692 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_contract.gui","source_line":10,"source_column":57,"context":"property.value"}
+#line 10 "aot_contract.gui"
+node4.value=(std::get<bool>(pc::Value{true}) ? pc::Value{std::int64_t{1}} : aot::binary(output.file,Location{10,93},"\052",pc::Value{std::int64_t{9223372036854775807}},pc::Value{std::int64_t{2}}));
+#line 696 "generated_renderers.hpp"
+output.finish(env,std::move(node4));}
+}
+return std::move(output.result);}
+inline Interpreter::Result render_aot_component(const Environment& env,int sequence,std::string event) {
+aot::Output output("\141\157\164\137\143\157\155\160\157\156\145\156\164\056\147\165\151","\163\145\164\164\151\156\147\163",env,sequence,std::move(event));
+output.step(Location{10,3});
+{ try { auto component_scope0=env;
+// gui-map {"source_file":"aot_component.gui","source_line":10,"source_column":13,"context":"component.argument.key","component_calls":[{"name":"Outer","line":10,"column":7}]}
+#line 10 "aot_component.gui"
+component_scope0.values["\153\145\171"]=pc::Value{std::string("\151\164\145\155")};
+#line 707 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_component.gui","source_line":10,"source_column":21,"context":"component.argument.amount","component_calls":[{"name":"Outer","line":10,"column":7}]}
+#line 10 "aot_component.gui"
+component_scope0.values["\141\155\157\165\156\164"]=aot::lookup(env, output.file,Location{10,21},"\166\157\154\165\155\145");
+#line 711 "generated_renderers.hpp"
+output.step(Location{8,45});
+{ try { auto component_scope1=env;
+// gui-map {"source_file":"aot_component.gui","source_line":8,"source_column":55,"context":"component.argument.key","component_calls":[{"name":"Outer","line":10,"column":7},{"name":"Inner","line":8,"column":49}]}
+#line 8 "aot_component.gui"
+component_scope1.values["\153\145\171"]=aot::lookup(component_scope0, output.file,Location{8,55},"\153\145\171");
+#line 717 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_component.gui","source_line":8,"source_column":60,"context":"component.argument.amount","component_calls":[{"name":"Outer","line":10,"column":7},{"name":"Inner","line":8,"column":49}]}
+#line 8 "aot_component.gui"
+component_scope1.values["\141\155\157\165\156\164"]=aot::lookup(component_scope0, output.file,Location{8,60},"\141\155\157\165\156\164");
+#line 721 "generated_renderers.hpp"
+output.step(Location{2,3});
+{
+// gui-map {"source_file":"aot_component.gui","source_line":2,"source_column":9,"context":"node.id","component_calls":[{"name":"Outer","line":10,"column":7},{"name":"Inner","line":8,"column":49}]}
+#line 2 "aot_component.gui"
+auto id2=std::get<std::string>(aot::lookup(component_scope1, output.file,Location{2,9},"\153\145\171"));
+#line 727 "generated_renderers.hpp"
+output.reserve(id2,Location{2,3});
+// gui-map {"source_file":"aot_component.gui","source_line":3,"source_column":13,"context":"node.layout","component_calls":[{"name":"Outer","line":10,"column":7},{"name":"Inner","line":8,"column":49}]}
+#line 3 "aot_component.gui"
+pc::Node node2{id2,"\154\141\142\145\154",aot::bounds(output.file,Location{3,13},"\146\151\170\145\144",{{pc::Value{std::int64_t{0}},Location{3,19}},{pc::Value{std::int64_t{0}},Location{3,22}},{pc::Value{std::int64_t{100}},Location{3,25}},{pc::Value{std::int64_t{32}},Location{3,30}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 732 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_component.gui","source_line":4,"source_column":21,"context":"property.text","component_calls":[{"name":"Outer","line":10,"column":7},{"name":"Inner","line":8,"column":49}]}
+#line 4 "aot_component.gui"
+node2.text=std::get<std::string>(aot::binary(output.file,Location{4,21},"\053",pc::Value{std::string("\116\165\155\142\145\162\040")},aot::string(aot::lookup(component_scope1, output.file,Location{4,30},"\141\155\157\165\156\164"))));
+#line 736 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_component.gui","source_line":5,"source_column":12,"context":"property.value","component_calls":[{"name":"Outer","line":10,"column":7},{"name":"Inner","line":8,"column":49}]}
+#line 5 "aot_component.gui"
+node2.value=(std::get<bool>(aot::binary(output.file,Location{5,26},"\075\075",aot::lookup(component_scope1, output.file,Location{5,19},"\141\155\157\165\156\164"),pc::Value{std::int64_t{1}})) ? aot::binary(output.file,Location{5,52},"\053",pc::Value{std::int64_t{9223372036854775807}},pc::Value{std::int64_t{1}}) : aot::lookup(component_scope1, output.file,Location{5,57},"\141\155\157\165\156\164"));
+#line 740 "generated_renderers.hpp"
+output.finish(component_scope1,std::move(node2));}
+} catch (const Diagnostic& error) { throw component_error(output.file,error,"\111\156\156\145\162",Location{8,49}); }}
+} catch (const Diagnostic& error) { throw component_error(output.file,error,"\117\165\164\145\162",Location{10,7}); }}
+output.step(Location{11,3});
+// gui-map {"source_file":"aot_component.gui","source_line":11,"source_column":15,"context":"condition"}
+#line 11 "aot_component.gui"
+if (std::get<bool>(aot::binary(output.file,Location{11,15},"\075\075",aot::lookup(env, output.file,Location{11,8},"\166\157\154\165\155\145"),pc::Value{std::int64_t{2}}))) {
+#line 748 "generated_renderers.hpp"
+output.step(Location{11,22});
+{ try { auto component_scope4=env;
+// gui-map {"source_file":"aot_component.gui","source_line":11,"source_column":32,"context":"component.argument.key","component_calls":[{"name":"Outer","line":11,"column":26}]}
+#line 11 "aot_component.gui"
+component_scope4.values["\153\145\171"]=pc::Value{std::string("\151\164\145\155")};
+#line 754 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_component.gui","source_line":11,"source_column":40,"context":"component.argument.amount","component_calls":[{"name":"Outer","line":11,"column":26}]}
+#line 11 "aot_component.gui"
+component_scope4.values["\141\155\157\165\156\164"]=pc::Value{std::int64_t{3}};
+#line 758 "generated_renderers.hpp"
+output.step(Location{8,45});
+{ try { auto component_scope5=env;
+// gui-map {"source_file":"aot_component.gui","source_line":8,"source_column":55,"context":"component.argument.key","component_calls":[{"name":"Outer","line":11,"column":26},{"name":"Inner","line":8,"column":49}]}
+#line 8 "aot_component.gui"
+component_scope5.values["\153\145\171"]=aot::lookup(component_scope4, output.file,Location{8,55},"\153\145\171");
+#line 764 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_component.gui","source_line":8,"source_column":60,"context":"component.argument.amount","component_calls":[{"name":"Outer","line":11,"column":26},{"name":"Inner","line":8,"column":49}]}
+#line 8 "aot_component.gui"
+component_scope5.values["\141\155\157\165\156\164"]=aot::lookup(component_scope4, output.file,Location{8,60},"\141\155\157\165\156\164");
+#line 768 "generated_renderers.hpp"
+output.step(Location{2,3});
+{
+// gui-map {"source_file":"aot_component.gui","source_line":2,"source_column":9,"context":"node.id","component_calls":[{"name":"Outer","line":11,"column":26},{"name":"Inner","line":8,"column":49}]}
+#line 2 "aot_component.gui"
+auto id6=std::get<std::string>(aot::lookup(component_scope5, output.file,Location{2,9},"\153\145\171"));
+#line 774 "generated_renderers.hpp"
+output.reserve(id6,Location{2,3});
+// gui-map {"source_file":"aot_component.gui","source_line":3,"source_column":13,"context":"node.layout","component_calls":[{"name":"Outer","line":11,"column":26},{"name":"Inner","line":8,"column":49}]}
+#line 3 "aot_component.gui"
+pc::Node node6{id6,"\154\141\142\145\154",aot::bounds(output.file,Location{3,13},"\146\151\170\145\144",{{pc::Value{std::int64_t{0}},Location{3,19}},{pc::Value{std::int64_t{0}},Location{3,22}},{pc::Value{std::int64_t{100}},Location{3,25}},{pc::Value{std::int64_t{32}},Location{3,30}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 779 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_component.gui","source_line":4,"source_column":21,"context":"property.text","component_calls":[{"name":"Outer","line":11,"column":26},{"name":"Inner","line":8,"column":49}]}
+#line 4 "aot_component.gui"
+node6.text=std::get<std::string>(aot::binary(output.file,Location{4,21},"\053",pc::Value{std::string("\116\165\155\142\145\162\040")},aot::string(aot::lookup(component_scope5, output.file,Location{4,30},"\141\155\157\165\156\164"))));
+#line 783 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_component.gui","source_line":5,"source_column":12,"context":"property.value","component_calls":[{"name":"Outer","line":11,"column":26},{"name":"Inner","line":8,"column":49}]}
+#line 5 "aot_component.gui"
+node6.value=(std::get<bool>(aot::binary(output.file,Location{5,26},"\075\075",aot::lookup(component_scope5, output.file,Location{5,19},"\141\155\157\165\156\164"),pc::Value{std::int64_t{1}})) ? aot::binary(output.file,Location{5,52},"\053",pc::Value{std::int64_t{9223372036854775807}},pc::Value{std::int64_t{1}}) : aot::lookup(component_scope5, output.file,Location{5,57},"\141\155\157\165\156\164"));
+#line 787 "generated_renderers.hpp"
+output.finish(component_scope5,std::move(node6));}
+} catch (const Diagnostic& error) { throw component_error(output.file,error,"\111\156\156\145\162",Location{8,49}); }}
+} catch (const Diagnostic& error) { throw component_error(output.file,error,"\117\165\164\145\162",Location{11,26}); }}
+}
+return std::move(output.result);}
+inline Interpreter::Result render_aot_argument(const Environment& env,int sequence,std::string event) {
+aot::Output output("\141\157\164\137\141\162\147\165\155\145\156\164\056\147\165\151","\144\141\163\150\142\157\141\162\144",env,sequence,std::move(event));
+output.step(Location{10,3});
+{
+// gui-map {"source_file":"aot_argument.gui","source_line":10,"source_column":3,"context":"repeat.collection"}
+#line 10 "aot_argument.gui"
+const auto& records0 = env.collections.at("\143\141\162\144\163");
+#line 800 "generated_renderers.hpp"
+if (records0.size()>4096) aot::fail(output.file,Location{10,3},"E_LIMIT","repeat exceeds 4096 records");
+for (std::size_t index0=0;index0<records0.size();++index0) { output.step(Location{10,3}); auto scope0=env;
+scope0.values["index"]=static_cast<std::int64_t>(index0);
+for (const auto& [key,value]:records0[index0]) scope0.values["\143\141\162\144\056"+key]=value;
+output.step(Location{10,26});
+{ try { auto component_scope1=env;
+// gui-map {"source_file":"aot_argument.gui","source_line":10,"source_column":40,"context":"component.argument.key","component_calls":[{"name":"Increment","line":10,"column":30}]}
+#line 10 "aot_argument.gui"
+component_scope1.values["\153\145\171"]=aot::lookup(scope0, output.file,Location{10,40},"\143\141\162\144\056\151\144");
+#line 810 "generated_renderers.hpp"
+output.step(Location{2,3});
+{
+// gui-map {"source_file":"aot_argument.gui","source_line":2,"source_column":10,"context":"node.id","component_calls":[{"name":"Increment","line":10,"column":30}]}
+#line 2 "aot_argument.gui"
+auto id2=std::get<std::string>(aot::lookup(component_scope1, output.file,Location{2,10},"\153\145\171"));
+#line 816 "generated_renderers.hpp"
+output.reserve(id2,Location{2,3});
+// gui-map {"source_file":"aot_argument.gui","source_line":3,"source_column":13,"context":"node.layout","component_calls":[{"name":"Increment","line":10,"column":30}]}
+#line 3 "aot_argument.gui"
+pc::Node node2{id2,"\142\165\164\164\157\156",aot::bounds(output.file,Location{3,13},"\146\151\170\145\144",{{pc::Value{std::int64_t{24}},Location{3,19}},{pc::Value{std::int64_t{100}},Location{3,23}},{pc::Value{std::int64_t{140}},Location{3,28}},{pc::Value{std::int64_t{32}},Location{3,33}},},output.result.frame.width,output.result.frame.height),"",{},true};
+#line 821 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_argument.gui","source_line":6,"source_column":15,"context":"property.argument","component_calls":[{"name":"Increment","line":10,"column":30}]}
+#line 6 "aot_argument.gui"
+output.result.arguments[id2]=aot::lookup(component_scope1, output.file,Location{6,15},"\153\145\171");
+#line 825 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_argument.gui","source_line":5,"source_column":9,"context":"property.on","component_calls":[{"name":"Increment","line":10,"column":30}]}
+#line 5 "aot_argument.gui"
+output.result.events[id2]="\151\156\143\162\145\155\145\156\164\137\143\141\162\144";
+#line 829 "generated_renderers.hpp"
+// gui-map {"source_file":"aot_argument.gui","source_line":4,"source_column":11,"context":"property.text","component_calls":[{"name":"Increment","line":10,"column":30}]}
+#line 4 "aot_argument.gui"
+node2.text=std::get<std::string>(pc::Value{std::string("\111\156\143\162\145\155\145\156\164")});
+#line 833 "generated_renderers.hpp"
+output.finish(component_scope1,std::move(node2));}
+} catch (const Diagnostic& error) { throw component_error(output.file,error,"\111\156\143\162\145\155\145\156\164",Location{10,30}); }}
+}}
+return std::move(output.result);}
+}

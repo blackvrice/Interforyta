@@ -1,3 +1,6 @@
+**2026-11-16 P2-06/12 동적 목록·ID·수명** — 세 경로의 동적14단계·42 frame 일치와 삭제/재삽입 callback 거부를 검증했다. 기준/C1 포함 새 실행9개·147 frame, CTest32개/Python181개 통과. 상태 보존은 ID별 모델 값에 한정한다.
+[감사](authoring-prototypes/2026-11-16/dynamic-audit-01.json) · [회귀](authoring-prototypes/2026-11-16/dynamic-contracts-01.json) · [보고서](../../docs/research/AUTHORING_DYNAMIC_LIST_REPORT.md)
+
 **2026-11-16 P2-12 컴포넌트 재사용·동일 변경 C1** — DSL named component와 Builder/DSL 같은 기능 변경을 검증했다. 새 recording 6개·105 frame, CTest 28개/Python 173개 통과. 생산성/성능 비교는 미실행이다.
 [출처·일치 감사](authoring-prototypes/2026-11-16/components-audit-01.json) · [회귀](authoring-prototypes/2026-11-16/components-contracts-01.json) · [보고서](../../docs/research/AUTHORING_COMPONENT_REPORT.md)
 

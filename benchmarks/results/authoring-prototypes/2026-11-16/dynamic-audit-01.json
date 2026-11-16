@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "authoring-dynamic-list-evidence-audit",
+  "status": "passed",
+  "source_commit": "57a3f31a09fa357508f3d10d19d37f85a7c144b3",
+  "source_manifest_verified": true,
+  "ctest_passed": 32,
+  "python_tests_passed": 181,
+  "fresh_recordings": 9,
+  "verified_frames": 147,
+  "dynamic_recordings": 3,
+  "dynamic_frames": 42,
+  "output_parity_verified": true,
+  "bound_argument_source_map_anchors": 2,
+  "jobs": [
+    {
+      "task": "baseline",
+      "mode": "builder",
+      "frames": 17,
+      "execution": null,
+      "executable_sha256": "6b65aed97c79100298591249fbc054232467261f86e2855c797d7912617d33e6"
+    },
+    {
+      "task": "baseline",
+      "mode": "ast",
+      "frames": 17,
+      "execution": {
+        "mode": "ast-interpreter",
+        "frontend_calls": 2,
+        "interpreted_frames": 17,
+        "compiled_frames": 0
+      },
+      "executable_sha256": "bfe76fff98b792cc9f4a15dd82052076ab90484613e7aea4bbf9417fb7253a42"
+    },
+    {
+      "task": "baseline",
+      "mode": "aot",
+      "frames": 17,
+      "execution": {
+        "mode": "cpp-aot",
+        "frontend_calls": 0,
+        "interpreted_frames": 0,
+        "compiled_frames": 17
+      },
+      "executable_sha256": "500896a769a13930ab5b435e97880d85a1d3510493ef2c4a65d46a94c97ee58e"
+    },
+    {
+      "task": "change",
+      "mode": "builder",
+      "frames": 18,
+      "execution": null,
+      "executable_sha256": "7e38be9d5c1d050589916f5310ef4db28d4da6c53d83a34f36d5675e4df486de"
+    },
+    {
+      "task": "change",
+      "mode": "ast",
+      "frames": 18,
+      "execution": {
+        "mode": "ast-interpreter",
+        "frontend_calls": 2,
+        "interpreted_frames": 18,
+        "compiled_frames": 0
+      },
+      "executable_sha256": "728856fb347b0c124b5e9db7f631a33ec62bc8955aa0ca336848f00f55c5c95c"
+    },
+    {
+      "task": "change",
+      "mode": "aot",
+      "frames": 18,
+      "execution": {
+        "mode": "cpp-aot",
+        "frontend_calls": 0,
+        "interpreted_frames": 0,
+        "compiled_frames": 18
+      },
+      "executable_sha256": "3383d1f82602dd207a3b56e3cf0873d5e58a94a49dcdfccb2ab30f57f41d0c09"
+    },
+    {
+      "task": "list",
+      "mode": "builder",
+      "frames": 14,
+      "execution": {
+        "mode": "cpp-builder",
+        "frontend_calls": 0,
+        "interpreted_frames": 0,
+        "compiled_frames": 0,
+        "frames": 14,
+        "stale_rejections": 3,
+        "identity_checks": 3,
+        "teardown_rejections": 2,
+        "invalid_mutations_rejected": 2,
+        "bound_override_rejected": 1,
+        "created": 14,
+        "destroyed": 14,
+        "live": 0
+      },
+      "executable_sha256": "4d5aa9722e51e9e4726d4ef5f58190cb0111fa1ab48cc1bbbc0d652e33aadb5f"
+    },
+    {
+      "task": "list",
+      "mode": "ast",
+      "frames": 14,
+      "execution": {
+        "mode": "ast-interpreter",
+        "frontend_calls": 1,
+        "interpreted_frames": 14,
+        "compiled_frames": 0,
+        "frames": 14,
+        "stale_rejections": 3,
+        "identity_checks": 3,
+        "teardown_rejections": 2,
+        "invalid_mutations_rejected": 2,
+        "bound_override_rejected": 1,
+        "created": null,
+        "destroyed": null,
+        "live": null
+      },
+      "executable_sha256": "b0814a213e494f4782798583bd5bdb252a3d88b1700f0e71c09e85082e9717d1"
+    },
+    {
+      "task": "list",
+      "mode": "aot",
+      "frames": 14,
+      "execution": {
+        "mode": "cpp-aot",
+        "frontend_calls": 0,
+        "interpreted_frames": 0,
+        "compiled_frames": 14,
+        "frames": 14,
+        "stale_rejections": 3,
+        "identity_checks": 3,
+        "teardown_rejections": 2,
+        "invalid_mutations_rejected": 2,
+        "bound_override_rejected": 1,
+        "created": null,
+        "destroyed": null,
+        "live": null
+      },
+      "executable_sha256": "137419acd49bf043e110bd220756ca8d7abfe4aef8fa51bec0f1550fc22b7a41"
+    }
+  ],
+  "artifact_sha256": {
+    "dynamic-baseline-aot-01/process.json": "e12068dfd70cd6867ff2a409a0ac7b3c131c424d73d689bbc74b2f2241f13af4",
+    "dynamic-baseline-aot-01/recording.json": "bbe289059319ec6d0c26c9720ababe6254a1dab0e0c0a6568a16cb944ebd4e98",
+    "dynamic-baseline-aot-01/summary.json": "9083bae44b8ad09480dd935b187a1116ecb2ea959e07dba1a8529a07cf458b39",
+    "dynamic-baseline-aot-01/validation.json": "493dca593ab604e636b55653f2e213e1d89f3d374cece709d4ac0d6eefd12eb7",
+    "dynamic-baseline-aot-controller-01.json": "4231bc94be5797773d7d2495f4a3614d5336a5143e94e3e563b20f10719e5c48",
+    "dynamic-baseline-ast-01/process.json": "92621cb06c03469688a227756f6ff8265b2b911c7c9fbc48ff7e601d9dd484ef",
+    "dynamic-baseline-ast-01/recording.json": "bbe289059319ec6d0c26c9720ababe6254a1dab0e0c0a6568a16cb944ebd4e98",
+    "dynamic-baseline-ast-01/summary.json": "4ccdf7fa44aa969548593c482428d90d9365767c2faf123836286e9e47cdcffe",
+    "dynamic-baseline-ast-01/validation.json": "493dca593ab604e636b55653f2e213e1d89f3d374cece709d4ac0d6eefd12eb7",
+    "dynamic-baseline-ast-controller-01.json": "8083922d0978d24ba9dfb57eb5157798f70b1e00b742a7dfee5449b1a5ff81d3",
+    "dynamic-baseline-builder-01/process.json": "3ffa0ea68aa46918c8b8e037b9ae8e1bc4c709aa3171d3c014de3f6f272ba76b",
+    "dynamic-baseline-builder-01/recording.json": "45c17a080faab8e23386834f3e8a739c6b3e93ee7aef7bb211b9d574897a44a6",
+    "dynamic-baseline-builder-01/summary.json": "ef19ae4dc81acd5bb6c72c7a10e7ba6f2e8fe829e10d731b60d8460b75150b7e",
+    "dynamic-baseline-builder-01/validation.json": "7fd77de7690c4b41f4f6ac23e9a5dddee79b79eb6cfa6c4649c15579b147dfbc",
+    "dynamic-baseline-builder-controller-01.json": "895d5c7b2c967d6aee74026956a8c96e382cf4556581e428465c926acabcfe38",
+    "dynamic-build-01.json": "6fa84e374522560a137c1202624c6fc3c8c3bff36217ea3e7bd3462c8bb4973c",
+    "dynamic-change-aot-01/process.json": "515a7f8dc7e25b03deb642e287dffaeef1b31bcf6b61e8d51e05a30e177d716b",
+    "dynamic-change-aot-01/recording.json": "f5981205e665ad5c7a2d429a41bd8985f7eba8745853da8b2308b3a26b323831",
+    "dynamic-change-aot-01/summary.json": "231609034093f11aad86d1f9e0b221cd15adc425ed644ab2f7b712d4cb0248b1",
+    "dynamic-change-aot-01/validation.json": "2da7e7e99aee962c97a8b8c77e7f57fe529131fd94fd6b24b5db407787a67e95",
+    "dynamic-change-aot-controller-01.json": "18597b9a010cbadca9a36b10edc7b2a0ca50a66b6c797d227cabad4d85529385",
+    "dynamic-change-ast-01/process.json": "ccab6f56c49c1b40a320583a90a179d8ad0b09eaea84f2572105e3e8b92dfd38",
+    "dynamic-change-ast-01/recording.json": "f5981205e665ad5c7a2d429a41bd8985f7eba8745853da8b2308b3a26b323831",
+    "dynamic-change-ast-01/summary.json": "ba05e417c3471b6bd07bc12641e443a4edec59e49f95649121b071b6dc082180",
+    "dynamic-change-ast-01/validation.json": "2da7e7e99aee962c97a8b8c77e7f57fe529131fd94fd6b24b5db407787a67e95",
+    "dynamic-change-ast-controller-01.json": "a50dbc17e14cfe5c0bed8a7f0205dbb595430b7757bd3a07bd77b6293b06734d",
+    "dynamic-change-builder-01/process.json": "2c8d963683145ab8df0072d1414f64851cee54e4bb616da8fa7a3a0c4e1d5127",
+    "dynamic-change-builder-01/recording.json": "4956f7aa484f30801c05390b08b6c5ec773abdba4a7b9f7107190cad62cab707",
+    "dynamic-change-builder-01/summary.json": "9064679140fa5c7d4543236d58a06192cbba82266c3abfb6f6962bff928a1c79",
+    "dynamic-change-builder-01/validation.json": "f56742021955324043567c92ee08691f7e89b4d5154f0494be6f9a3f31fdffa0",
+    "dynamic-change-builder-controller-01.json": "1f194b1b0d7792eb8bfac0e4d7ace8a17fb004361c1a446fd4e0d52347db7606",
+    "dynamic-configure-01.json": "33c2f81da6f3b294134958dc1bd3a0df57fdb76a202dedc282144cf29c0381ec",
+    "dynamic-contracts-01.json": "fe4f8a424c465afb8b7846946caeec29b1ac908143e8c6d8fb82cc0746d580ea",
+    "dynamic-generated-01/aot_argument.gui": "a220417e3cd81c8aec5cff3559820cb2ae1ce10d087952329b7508bc9a7e8fd2",
+    "dynamic-generated-01/aot_component.gui": "e913537cbb85f1e6934629aca91fa6afe4e6e4bb3466f26edd0fbf504832dde9",
+    "dynamic-generated-01/aot_contract.gui": "c89a3bad9b2db8c7cc44111dc47e3b250af355a455efa776393e776399ba0322",
+    "dynamic-generated-01/dashboard.gui": "49302ebc5ae663c43a27d2b85f59f3649be488fdd3193c9a821a7e5207eb5d28",
+    "dynamic-generated-01/dashboard_change.gui": "e04e90c8c3335325ef9dba594f95b293dcac04ea7103fff29d18e6bca8e87e17",
+    "dynamic-generated-01/dynamic_list.gui": "329a42b10018764ee2a700f2874978a54d6aaaca26b2b06af98652913d61ad3a",
+    "dynamic-generated-01/generated_renderers.hpp": "742bb7311bba049b4a6b2be9aca92a8b82130f8580c81dcb8e64c747a577ec05",
+    "dynamic-generated-01/generated_renderers.hpp.map.json": "57bce68c6edce93af86e2fba42c9a1634e29a07f8bc5216ac5b26fa2813d2b57",
+    "dynamic-generated-01/settings.gui": "5ab2ef91fd10465557d789774a26f886b7065623be3e458afd25ad4e58ef8402",
+    "dynamic-list-aot-01/process.json": "0559e5f6d4ee4d98513f95135982082106039b871de595a3a207bd7d0abdfa34",
+    "dynamic-list-aot-01/recording.json": "66cac981e1110e083b2ff42bef6c6b821a97559d73c2aebfd3a358d25eb9fc5e",
+    "dynamic-list-aot-01/summary.json": "b2c494570a50df3221e3ae8c98e97b2df2b5409aadfe446911261674f1902815",
+    "dynamic-list-aot-01/validation.json": "073addc6ad245b098c426647d236c31d25970725a04499d5b5a2a01db2279afd",
+    "dynamic-list-aot-controller-01.json": "28538f9162eddd97700f47f4c064e78eed4be1b8fd2ded997fdaa4e3cc5608d0",
+    "dynamic-list-ast-01/process.json": "3badcf4fc8595a20552f2e5adaec2dcadf626c08c7a815d0ad2e47840157ca6d",
+    "dynamic-list-ast-01/recording.json": "66cac981e1110e083b2ff42bef6c6b821a97559d73c2aebfd3a358d25eb9fc5e",
+    "dynamic-list-ast-01/summary.json": "11d3ef4a62fffe100f45f8b6c43464dd89db2dd870caa7629d5f7535c26dc969",
+    "dynamic-list-ast-01/validation.json": "073addc6ad245b098c426647d236c31d25970725a04499d5b5a2a01db2279afd",
+    "dynamic-list-ast-controller-01.json": "ee5cc9d72789dadff0471c35a3a4ced4dc54251429c06eb46a98bc92502137b1",
+    "dynamic-list-builder-01/process.json": "ef01b007248aa6e0f606fc8dfc4727374984ba33eee6c2626f0f254a64b992ea",
+    "dynamic-list-builder-01/recording.json": "dca8c36b7d3f0f8c98111f1b8574d958e4bc9c068ee3867031b19ed07bee1ed3",
+    "dynamic-list-builder-01/summary.json": "e7cdffb248c7649e01391094627c433ea76dd21ea866eff16d9b96e564b02a9b",
+    "dynamic-list-builder-01/validation.json": "c699610b445d0d4e5c5de1b1288e928a7b5184883d01cffa4ff72e96b209cd1f",
+    "dynamic-list-builder-controller-01.json": "50978082d1f76e9ac6236e79ea3c33986d0e79f8016e6c2dccc9796e476f7db5"
+  },
+  "ranking_allowed": false,
+  "architecture_selected": false,
+  "gpu_verified": false,
+  "limitations": [
+    "Small fixed-size headless fixture only; no OS input, pixels or GPU.",
+    "State preservation covers ID-keyed domain values; no local component state.",
+    "Builder retained generations and DSL snapshot epochs have different lifetime semantics.",
+    "No productivity, clean-build cost or runtime performance comparison was performed."
+  ]
+}
