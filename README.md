@@ -24,6 +24,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [P2-04 AOT 생성 스키마·실행 계약](docs/research/DSL_AOT_BINDING_REPORT.md) — 생성 metadata/renderer 연결, 선언·action 오류의 렌더 선행 거부. CTest 54개/Python 221개 통과.
 - [P2-04 AOT 생성 계약 변경·복구](docs/research/DSL_AOT_REGENERATION_REPORT.md) — 격리 빌드14회, 오류 생성물 보존·재시도·복구, 정상33 frame. CTest56개/Python231개 통과.
 - [P2-06 컴포넌트 local state pilot](docs/research/AUTHORING_LOCAL_STATE_REPORT.md) — native host 소유 상태, scope/key별 유지·reset·삭제/재삽입·event 수명. 다섯 경로105 frame, CTest63개/Python241개 통과.
+- [P2-05 Hybrid 독립 후보](docs/research/HYBRID_CPP_STYLE_REPORT.md) — C++ 구조/외부 style 분리, 세 후보 기준17단계·reload17 frame 대조. CTest67개/Python251개 통과.
 - [초기 실행 결과와 한계](benchmarks/results/README.md)
 - [Settings 입력·포커스 검증 결과](docs/research/09-COMPETITOR-IMPLEMENTATIONS.md) — 네 대상 76개 검사, dark/light 8장, native skin 차이.
 - [Dashboard 검증 결과](docs/research/DASHBOARD_REPORT.md) — 네 대상 76개 검사, 100k bounded list, 두 크기·테마·오류 복구, 캡처 24장.

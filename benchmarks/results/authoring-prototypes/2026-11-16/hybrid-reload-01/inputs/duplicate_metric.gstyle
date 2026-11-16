@@ -1,0 +1,40 @@
+style 1;
+layout {
+  margin: 24;
+  margin: 25;
+  line_height: 32;
+  settings_title_y: 24;
+  settings_control_y: 80;
+  settings_pitch: 56;
+  settings_save_y: 360;
+  settings_save_width: 160;
+  settings_error_y: 416;
+  dashboard_status_y: 24;
+  dashboard_card_y: 100;
+  dashboard_card_height: 80;
+  dashboard_gap: 16;
+  dashboard_breakpoint: 900;
+  dashboard_columns: 3;
+  dashboard_narrow_columns: 1;
+  dashboard_error_y: 100;
+  dashboard_retry_y: 156;
+  dashboard_retry_width: 160;
+}
+theme dark {
+  background: #151922;
+  surface: #222938;
+  text: #eef2f9;
+  accent: #74b8ff;
+  error: #ff8181;
+}
+theme light {
+  background: #f3f6fb;
+  surface: #ffffff;
+  text: #182235;
+  accent: #256bc4;
+  error: #b42335;
+}
+rule default { fill: surface; ink: text; }
+rule canvas { fill: background; ink: text; }
+rule button { fill: accent; ink: text; }
+rule error { fill: surface; ink: error; }

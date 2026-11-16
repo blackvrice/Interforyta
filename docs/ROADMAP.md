@@ -42,7 +42,7 @@ Phase의 산출물 일부가 존재하는 것만으로 전체 Phase를 완료 �
 | 오류 검출/복구 | 알려진 binding 결함 탐색 검증 | 네 대상에서 C++ 42/card 24 검출·원본 복구·M1 재통과 | blind 진단/TTD·동일 내부 결함·반복군은 미실행 |
 | 런타임 비교 | R1/R2 측정, R3 계측, R4 화면 밖 RGB 예비 측정 | R1 40개, R2 36,000개, R3 pilot과 본 실패 기록, R4 새 프로세스 36개·측정 288개·중앙값 집계 552개, 숨긴 창 입력 검사 36개 | R3 본 재측정, R4 표시·입력 확인과 표시 성능 pilot, ANIM/GPU/display·backend/observer 통제 |
 | SDK 선행 기술실험 | 제한 범위 검증 완료 | D3D12 hardware/WARP/validation quad + scissor + 4,096 pixels readback | UI renderer, text, texture atlas, presentation, recovery |
-| 후보 A/B/C | Builder/DSL headless 부분 과제 완료·Hybrid 미착수 | 기준17/C1 18/동적14단계·AOT 계약·host local state21단계 검증 | Hybrid 독립 후보·일반 local state·통제 비교 |
+| 후보 A/B/C | Builder/DSL/Hybrid headless 기준 과제 완료 | 기준17단계 세 후보·AOT 계약·host local state·외부 style reload 검증 | Hybrid C1/동적 목록·일반 local state·통제 비교 |
 | 최종 아키텍처 | 보류 | 평가 모델만 사전 고정 | Phase 1~3 근거와 품질 gate |
 | 제품용 Core / GPU UI | 미착수 | fixture helper와 quad probe만 존재 | Phase 4 이후 전체 구현 |
 | 한글 IME / 접근성 | 미검증 | UTF-8 문자열 처리와 화면 표시 일부 | OS composition·caret·접근성 bridge 실제 시험 |
@@ -102,20 +102,22 @@ Phase 8은 기능별로 앞당길 수 있지만 조사에서 확인한 개발 �
 
 ## 5. Phase 0 — 경쟁 조사와 비교 기준 확정
 
+작업 표의 **현재 상태**는 `미진행`(해당 구현/실험 미착수), `진행중`(일부 근거 확보·필수 범위 잔여), `완료`(해당 행에 명시한 범위 검증 완료)로 표시한다. 제한 범위 완료는 제품 전체 완료가 아니며, G0/G1 통과도 미완료 개별 작업을 완료로 바꾸지 않는다. 세부 보류 사유와 남은 범위는 각 행·Phase 본문에 유지한다.
+
 **목표**: 무엇을 어떤 조건에서 비교할지 먼저 고정한다. **현재**: G0 내부 준비 gate 통과.
 [완료 범위·실행 근거·미검증 사항](research/PHASE0_REPORT.md)을 함께 확인한다.
 
-| 작업 ID | 순서·작업 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|
-| P0-01 | 작업 공간·SDK·Sandbox 보호 경계 확인 | 의존 경로, 소스 수정 금지 정책 | SDK 원본에 쓰지 않고 별도 snapshot으로 빌드 |
-| P0-02 | Qt/Slint/ImGui/RmlUi 버전·commit·license 조사 | inventory와 lock | annotated tag와 실제 commit 구분, 원본 license 링크 |
-| P0-03 | Authoring/State/Lifecycle/Rendering/Tooling 비교 | architecture 조사표 | 공식 자료·고정 소스·예제·이슈·변경 이력 근거 연결 |
-| P0-04 | 기능을 6개 등급으로 분류 | feature matrix | Native/Optional/Third-party/Custom/Unsupported/Unknown 명시 |
-| P0-05 | desktop/media/game/tools 요구 수집 | P0~P3 요구표 | 필수/선택 기능, 실제 합격 기준, 작성 방식 중립성 |
-| P0-06 | Settings/Dashboard/Editor 및 변경 과제 고정 | fixtures·tokens·events | 데이터·크기·event 순서·기대 결과·snapshot 조건 동일 |
-| P0-07 | 장비·compiler·계측·AI/사람군 규약 고정 | measurement/fairness 문서 | 각 시간 지표와 warmup/반복/결측 정책 정의 |
-| P0-08 | SDK 공개 API와 미지원 범위 조사 | SDK 계약·호환성·추가 요구 목록 | mock/headless 경계, ABI rebuild 정책, 현재 backend 상태 명시 |
-| P0-09 | 공통 fixture 자동 검사와 G0 검토 | fixture tests, Phase report | validation/UTF-8/list 경계 테스트, 누락/위험 검토 기록 |
+| 작업 ID | 현재 상태 | 순서·작업 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|
+| P0-01 | 완료 | 작업 공간·SDK·Sandbox 보호 경계 확인 | 의존 경로, 소스 수정 금지 정책 | SDK 원본에 쓰지 않고 별도 snapshot으로 빌드 |
+| P0-02 | 완료 | Qt/Slint/ImGui/RmlUi 버전·commit·license 조사 | inventory와 lock | annotated tag와 실제 commit 구분, 원본 license 링크 |
+| P0-03 | 완료 | Authoring/State/Lifecycle/Rendering/Tooling 비교 | architecture 조사표 | 공식 자료·고정 소스·예제·이슈·변경 이력 근거 연결 |
+| P0-04 | 완료 | 기능을 6개 등급으로 분류 | feature matrix | Native/Optional/Third-party/Custom/Unsupported/Unknown 명시 |
+| P0-05 | 완료 | desktop/media/game/tools 요구 수집 | P0~P3 요구표 | 필수/선택 기능, 실제 합격 기준, 작성 방식 중립성 |
+| P0-06 | 완료 | Settings/Dashboard/Editor 및 변경 과제 고정 | fixtures·tokens·events | 데이터·크기·event 순서·기대 결과·snapshot 조건 동일 |
+| P0-07 | 완료 | 장비·compiler·계측·AI/사람군 규약 고정 | measurement/fairness 문서 | 각 시간 지표와 warmup/반복/결측 정책 정의 |
+| P0-08 | 완료 | SDK 공개 API와 미지원 범위 조사 | SDK 계약·호환성·추가 요구 목록 | mock/headless 경계, ABI rebuild 정책, 현재 backend 상태 명시 |
+| P0-09 | 완료 | 공통 fixture 자동 검사와 G0 검토 | fixture tests, Phase report | validation/UTF-8/list 경계 테스트, 누락/위험 검토 기록 |
 
 **G0 통과 기준**
 
@@ -134,14 +136,14 @@ Phase 8은 기능별로 앞당길 수 있지만 조사에서 확인한 개발 �
 
 ### 1-A. 실행 환경과 기능 동등성
 
-| 작업 ID | 작업 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|
-| P1-01 | 네 프레임워크의 독립 실행 프로젝트 준비 | competitor 프로젝트·설치/실행 문서 | 고정 버전 빌드, 설치물/외부 소스 core와 격리 |
-| P1-02 | Settings의 모든 control과 C++ 연결 완성 | S1~S7 체크리스트, dark/light capture | volume/toggle/combo/input/save/validation/binding/focus 실제 확인 |
-| P1-03 | Dashboard의 cards/chart/반응형/list/state 구현 | D1~D4 체크리스트 | 100k 모델에서 bounded realized rows, 마지막 항목 선택/갱신 |
-| P1-04 | Editor Shell 공통 최소 Split 구현 | E1~E3 체크리스트 | tree→inspector, toolbar/console, Ctrl+S, drag/drop 결과 확인 |
-| P1-05 | 동일 tokens·폰트·크기와 시각 결과 검토 | screenshot·차이 보고서 | 불일치는 timing 비교 전 해소하거나 별도 variant 분리 |
-| P1-06 | 동일 M1 변경 과제 수행 | 변경 전/후 commit·diff·검사 결과 | 색/spacing/font/card/binding/배치/error/component 추출 검증 |
+| 작업 ID | 현재 상태 | 작업 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|
+| P1-01 | 완료 | 네 프레임워크의 독립 실행 프로젝트 준비 | competitor 프로젝트·설치/실행 문서 | 고정 버전 빌드, 설치물/외부 소스 core와 격리 |
+| P1-02 | 완료 | Settings의 모든 control과 C++ 연결 완성 | S1~S7 체크리스트, dark/light capture | volume/toggle/combo/input/save/validation/binding/focus 실제 확인 |
+| P1-03 | 완료 | Dashboard의 cards/chart/반응형/list/state 구현 | D1~D4 체크리스트 | 100k 모델에서 bounded realized rows, 마지막 항목 선택/갱신 |
+| P1-04 | 완료 | Editor Shell 공통 최소 Split 구현 | E1~E3 체크리스트 | tree→inspector, toolbar/console, Ctrl+S, drag/drop 결과 확인 |
+| P1-05 | 완료 | 동일 tokens·폰트·크기와 시각 결과 검토 | screenshot·차이 보고서 | 불일치는 timing 비교 전 해소하거나 별도 variant 분리 |
+| P1-06 | 완료 | 동일 M1 변경 과제 수행 | 변경 전/후 commit·diff·검사 결과 | 색/spacing/font/card/binding/배치/error/component 추출 검증 |
 
 Settings는 실제 framework pointer/key/text API, 양방향 binding, validation, Tab/Space focus를 검증했다.
 [P1-02/P1-05 결과](research/09-COMPETITOR-IMPLEMENTATIONS.md)에 S1~S7 판정과 native skin 차이를 기록했다.
@@ -163,12 +165,12 @@ Qt/ImGui native와 Slint/RmlUi custom bounded window는 별도 variant다.
 
 ### 1-B. 생산성·개발 경험 측정
 
-| 작업 ID | 작업 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|
-| P1-07 | 환경 설치·학습·첫 구현 milestone 계측 | TTFA/TTFI/TFC 기록 | 시작·완료 관찰, 설치/학습 시간 분리; 과거 시간을 추정하지 않음 |
-| P1-08 | 변경/버그 수정/재사용 과제 계측 | TTM/TTD, 수정 파일 수, build/preview latency | 같은 요구·주입 오류·완료 판정, 실패 시도 보존 |
-| P1-09 | 코드 복잡도와 진단 품질 비교 | LOC/개념 수/boilerplate/오류 보고서 | generated/vendor 코드 제외, LOC 단독 우열 금지 |
-| P1-10 | AI군과 사람군·순서 편향 통제 | 모델/도구/프롬프트/시도/경험 metadata | 미실행군은 미실행, 반복 부족은 탐색 결과 표시 |
+| 작업 ID | 현재 상태 | 작업 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|
+| P1-07 | 미진행 | 환경 설치·학습·첫 구현 milestone 계측 | TTFA/TTFI/TFC 기록 | 시작·완료 관찰, 설치/학습 시간 분리; 과거 시간을 추정하지 않음 |
+| P1-08 | 진행중 | 변경/버그 수정/재사용 과제 계측 | TTM/TTD, 수정 파일 수, build/preview latency | 같은 요구·주입 오류·완료 판정, 실패 시도 보존 |
+| P1-09 | 진행중 | 코드 복잡도와 진단 품질 비교 | LOC/개념 수/boilerplate/오류 보고서 | generated/vendor 코드 제외, LOC 단독 우열 금지 |
+| P1-10 | 진행중 | AI군과 사람군·순서 편향 통제 | 모델/도구/프롬프트/시도/경험 metadata | 미실행군은 미실행, 반복 부족은 탐색 결과 표시 |
 
 후속 [D1 binding 오류 보고서](research/DEBUG_BINDING_REPORT.md)에서 네 대상에 같은 관찰 실패를 주입하고,
 정상 build 후 M.render-update만 실패하는지 확인했다. 원본 source 바이트를 복구한 뒤 M1 19개씩을
@@ -177,13 +179,13 @@ P1-08~10 전체나 생산성 우열을 완료로 보지 않는다.
 
 ### 1-C. 런타임 측정과 해석
 
-| 작업 ID | 작업 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|
-| P1-11 | startup·100/1k/10k 생성·layout/state 계측 | 단계별 raw samples | object creation/layout/render preparation 구간 분리 |
-| P1-12 | 10k/100k list·animation·idle 측정 | scroll/update/animation/idle 기록 | native 가상화와 custom 구분, background/minimized 별도 |
-| P1-13 | CPU/GPU/메모리/draw/upload/latency 측정 | 지원 지표와 결측 사유 | GPU query 구간 확인, input-to-display는 별도 관찰 장비/방법 |
-| P1-14 | 반복 run과 통계 자동 집계 | JSON/CSV, P50/P95/P99·분산 | warmup 제외, 환경·VSYNC·cap·driver 기록, 실패 sample 제외 근거 |
-| P1-15 | 비교 결과와 설계 가설 정리 | 연구 문서 09~14, Phase 1 report | 생산성과 성능 분리, backend/기능 차이에 의한 혼란 요인 설명 |
+| 작업 ID | 현재 상태 | 작업 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|
+| P1-11 | 진행중 | startup·100/1k/10k 생성·layout/state 계측 | 단계별 raw samples | object creation/layout/render preparation 구간 분리 |
+| P1-12 | 진행중 | 10k/100k list·animation·idle 측정 | scroll/update/animation/idle 기록 | native 가상화와 custom 구분, background/minimized 별도 |
+| P1-13 | 진행중 | CPU/GPU/메모리/draw/upload/latency 측정 | 지원 지표와 결측 사유 | GPU query 구간 확인, input-to-display는 별도 관찰 장비/방법 |
+| P1-14 | 진행중 | 반복 run과 통계 자동 집계 | JSON/CSV, P50/P95/P99·분산 | warmup 제외, 환경·VSYNC·cap·driver 기록, 실패 sample 제외 근거 |
+| P1-15 | 진행중 | 비교 결과와 설계 가설 정리 | 연구 문서 09~14, Phase 1 report | 생산성과 성능 분리, backend/기능 차이에 의한 혼란 요인 설명 |
 
 후속 [R1 시작 관찰 결과](research/RUNTIME_STARTUP_REPORT.md)에서 네 대상의 새 process 10회씩을
 측정했다. launch→관찰 marker와 main entry→관찰 완료를 분리하며 source/binary/capture가 검증된
@@ -220,18 +222,18 @@ RmlUi 뷰포트 geometry 검사 변형은 기존 관찰·픽셀을 유지하며 
 
 ## 7. Phase 2 — 독립 작성 방식 후보와 엔진 대안
 
-**선행**: G1 결과와 설계 가설. **현재**: P2-01 공통 계약과 P2-02/03 Builder·DSL의 headless 부분 과제 구현·검증 완료. AOT 대안·비용 pilot도 제한 범위 검증했다. 증분 3회차·MSVC 진단 연결, named component·동일 변경 C1·동적 목록14단계·scope 비용/복구 경계를 검증하고 CMake DSL 기본을 shared로 승격했다. 명시 schema로 초기 빈 목록·정확한 shape/rollback도 검증했다. AOT 생성 schema/action 계약을 일반 실행에 연결하고 renderer 선행 거부를 검증했다. 생성 계약의 변경/실패/복구도 격리 빌드14회로 확인했다. 명시 native host local state를 다섯 경로105 frame으로 검증했다. 다음은 Hybrid 독립 후보이며 일반 state 문법·통제 비교도 후속. SDK quad는 선행 기술실험만 존재.
-[17단계 공통 계약](research/AUTHORING_PROTOTYPES_REPORT.md), [Builder](research/CPP_BUILDER_REPORT.md), [독립 DSL과 두 후보 대조](research/DECLARATIVE_DSL_REPORT.md), [AOT·비용 pilot](research/DSL_AOT_REPORT.md), [증분·진단 연결](research/DSL_INCREMENTAL_REPORT.md), [컴포넌트·동일 변경 C1](research/AUTHORING_COMPONENT_REPORT.md), [동적 목록·ID·수명](research/AUTHORING_DYNAMIC_LIST_REPORT.md), [규모별 구간 계측](research/AUTHORING_SCALE_REPORT.md), [scope 계수·공유 대안](research/DSL_SCOPE_REPORT.md), [공유 경계·기본 승격](research/DSL_SCOPE_BOUNDARY_REPORT.md), [명시 schema·초기 빈 목록](research/DSL_EXPLICIT_SCHEMA_REPORT.md), [AOT 생성 계약](research/DSL_AOT_BINDING_REPORT.md), [계약 변경·증분 재생성](research/DSL_AOT_REGENERATION_REPORT.md), [component local state pilot](research/AUTHORING_LOCAL_STATE_REPORT.md).
+**선행**: G1 결과와 설계 가설. **현재**: P2-01 공통 계약과 P2-02/03 Builder·DSL의 headless 부분 과제 구현·검증 완료. AOT 대안·비용 pilot도 제한 범위 검증했다. 증분 3회차·MSVC 진단 연결, named component·동일 변경 C1·동적 목록14단계·scope 비용/복구 경계를 검증하고 CMake DSL 기본을 shared로 승격했다. 명시 schema로 초기 빈 목록·정확한 shape/rollback도 검증했다. AOT 생성 schema/action 계약을 일반 실행에 연결하고 renderer 선행 거부를 검증했다. 생성 계약의 변경/실패/복구도 격리 빌드14회로 확인했다. 명시 native host local state를 다섯 경로105 frame으로 검증했다. Hybrid도 독립 C++/외부 style로 기준17단계와 reload17 frame을 검증했다. 다음은 Hybrid C1 변경 과제이며 일반 state 문법·통제 비교도 후속. SDK quad는 선행 기술실험만 존재.
+[17단계 공통 계약](research/AUTHORING_PROTOTYPES_REPORT.md), [Builder](research/CPP_BUILDER_REPORT.md), [독립 DSL과 두 후보 대조](research/DECLARATIVE_DSL_REPORT.md), [AOT·비용 pilot](research/DSL_AOT_REPORT.md), [증분·진단 연결](research/DSL_INCREMENTAL_REPORT.md), [컴포넌트·동일 변경 C1](research/AUTHORING_COMPONENT_REPORT.md), [동적 목록·ID·수명](research/AUTHORING_DYNAMIC_LIST_REPORT.md), [규모별 구간 계측](research/AUTHORING_SCALE_REPORT.md), [scope 계수·공유 대안](research/DSL_SCOPE_REPORT.md), [공유 경계·기본 승격](research/DSL_SCOPE_BOUNDARY_REPORT.md), [명시 schema·초기 빈 목록](research/DSL_EXPLICIT_SCHEMA_REPORT.md), [AOT 생성 계약](research/DSL_AOT_BINDING_REPORT.md), [계약 변경·증분 재생성](research/DSL_AOT_REGENERATION_REPORT.md), [component local state pilot](research/AUTHORING_LOCAL_STATE_REPORT.md), [Hybrid 독립 후보](research/HYBRID_CPP_STYLE_REPORT.md).
 
 ### 2-A. 공통 실험 경계
 
-| 작업 ID | 작업 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|
-| P2-01 | 공통 domain/events/layout 요구·recording 계약 **완료(부분 과제)** | JSON oracle, C++ DTO/writer, test harness | Settings 9단계·Dashboard 부분 8단계, headless CTest 12개/Python 141개 통과 |
-| P2-02 | 후보 A: C++ Builder **완료(headless 부분 과제)** | `prototypes/cpp-builder/` | 자체 state/layout/조건/반복/component/theme, 실제 17단계·수명 검사 9개 시나리오 통과; 일반 UI/GPU 후속 |
-| P2-03 | 후보 B: 독립 DSL **완료(headless 부분 과제)** | `prototypes/declarative-dsl/` | parser/type checker/AST interpreter·위치 진단·C++ action·명시 Schema 초기 빈 목록, 실제 17단계·선언/rollback 검증 |
-| P2-04 | 후보 B의 AOT/runtime **pilot·증분·진단·생성 계약 변경 검증 완료(제한 범위)** | native C++/CompiledView, 기존 증분38회+계약 변경14회 | renderer 선행 거부·실패 생성물 보존/복구·무변경4회 검증; 일반 IDE·clean 반복 비교 후속 |
-| P2-05 | 후보 C: C++ + 외부 Style/Theme 독립 구현 | `prototypes/hybrid-cpp-style/` | token/style reload·component reuse·오류 진단, 구조와 style 경계 검증 |
+| 작업 ID | 현재 상태 | 작업 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|
+| P2-01 | 완료 | 공통 domain/events/layout 요구·recording 계약 **완료(부분 과제)** | JSON oracle, C++ DTO/writer, test harness | Settings 9단계·Dashboard 부분 8단계, headless CTest 12개/Python 141개 통과 |
+| P2-02 | 완료 | 후보 A: C++ Builder **완료(headless 부분 과제)** | `prototypes/cpp-builder/` | 자체 state/layout/조건/반복/component/theme, 실제 17단계·수명 검사 9개 시나리오 통과; 일반 UI/GPU 후속 |
+| P2-03 | 완료 | 후보 B: 독립 DSL **완료(headless 부분 과제)** | `prototypes/declarative-dsl/` | parser/type checker/AST interpreter·위치 진단·C++ action·명시 Schema 초기 빈 목록, 실제 17단계·선언/rollback 검증 |
+| P2-04 | 완료 | 후보 B의 AOT/runtime **pilot·증분·진단·생성 계약 변경 검증 완료(제한 범위)** | native C++/CompiledView, 기존 증분38회+계약 변경14회 | renderer 선행 거부·실패 생성물 보존/복구·무변경4회 검증; 일반 IDE·clean 반복 비교 후속 |
+| P2-05 | 완료 | 후보 C: C++ + 외부 Style/Theme 독립 구현 **완료(headless 기준·reload 부분 과제)** | `prototypes/hybrid-cpp-style/` | 기준17단계·외부 style reload17 frame·오류10종 보존, 독립 state/layout·field/card 재사용 검증; C1/동적 목록 후속 |
 
 최소 두 후보가 같은 과제를 완료해야 한다. 가능하면 A/B/C 세 후보를 비교한다.
 공통으로 재사용할 수 있는 것은 domain fixture와 RenderCommand recording/test 도구다.
@@ -239,15 +241,15 @@ RmlUi 뷰포트 geometry 검사 변형은 기존 관찰·픽셀을 유지하며 
 
 ### 2-B. 내부 구조를 작성 문법과 별도로 시험
 
-| 작업 ID | 독립 실험 | 산출물 | 완료 조건 |
-|---|---|---|---|
-| P2-06 | retained tree vs immediate generation **진행 중(host local state pilot 검증 완료)** | 두 scope·stable key·재정렬·reset·중간 render 없는 재삽입·종료 | Builder/AST/AOT copy/shared 105 frame·논리 live0; 일반 state 문법·중첩 path·동시성 후속 |
-| P2-07 | observable/computed/signal/explicit update | State 실험 | dependency 수·중복 통지·subscription 해제·async dispatch 검사 |
-| P2-08 | flex/grid/intrinsic/incremental/cache | Layout 실험 | 제약 변경·일부/전체 invalidation·cache correctness |
-| P2-09 | scene graph/display list/immediate commands | Rendering 실험 | painter order·clip·batch·dirty region 정확성과 CPU 비용 |
-| P2-10 | input/focus/IME/semantics 경계 | Platform 실험·계약 | focus capture, composition 수명, role/name/value 구조 수용 가능성 |
-| P2-11 | Mock → SDK adapter → quad → geometry/text | renderer-adapter 실험 | 실제 public API만 사용, readback, fence와 resource ownership 검증 |
-| P2-12 | 후보 정확성·비용·변경 과제 **진행 중(host local state 제한 검증 완료)** | local state21단계×5경로·stale20건/update10건 거부 | CTest 63개/Python 241개 통과; Hybrid·일반 local state·model copy·통제 비용/pure layout 후속 |
+| 작업 ID | 현재 상태 | 독립 실험 | 산출물 | 완료 조건 |
+|---|---|---|---|---|
+| P2-06 | 진행중 | retained tree vs immediate generation **진행 중(host local state pilot 검증 완료)** | 두 scope·stable key·재정렬·reset·중간 render 없는 재삽입·종료 | Builder/AST/AOT copy/shared 105 frame·논리 live0; 일반 state 문법·중첩 path·동시성 후속 |
+| P2-07 | 미진행 | observable/computed/signal/explicit update | State 실험 | dependency 수·중복 통지·subscription 해제·async dispatch 검사 |
+| P2-08 | 미진행 | flex/grid/intrinsic/incremental/cache | Layout 실험 | 제약 변경·일부/전체 invalidation·cache correctness |
+| P2-09 | 미진행 | scene graph/display list/immediate commands | Rendering 실험 | painter order·clip·batch·dirty region 정확성과 CPU 비용 |
+| P2-10 | 미진행 | input/focus/IME/semantics 경계 | Platform 실험·계약 | focus capture, composition 수명, role/name/value 구조 수용 가능성 |
+| P2-11 | 진행중 | Mock → SDK adapter → quad → geometry/text | renderer-adapter 실험 | 실제 public API만 사용, readback, fence와 resource ownership 검증 |
+| P2-12 | 진행중 | 후보 정확성·비용·변경 과제 **진행 중(세 독립 후보 기준 검증 완료)** | 기준17단계×4실행·Hybrid reload17 frame; 이전 local state105 frame | CTest 67개/Python 251개 통과; Hybrid C1/동적 목록·일반 state·model copy·통제 비용/pure layout 후속 |
 
 **G2 통과 기준**: 최소 두 실행 후보, 같은 화면·이벤트·상태의 정확성, 실제 비용 자료,
 State/Layout/Rendering 비교, SDK 연동 범위와 미지원 요구가 확보되어야 한다.
@@ -260,16 +262,16 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 
 **선행**: G2. **현재**: 미착수, 최종 선택 보류.
 
-| 작업 ID | 작업 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|
-| P3-01 | 후보별 동일 변경·오류 수정 과제 재실행 | before/after·성공률·원시 계측 | Settings/Dashboard 부분 과제의 기능 완성도 동등 |
-| P3-02 | 사전 가중치로 정량/정성 평가 | raw/normalized/confidence/source/missing 표 | 생산성 25%, API 20%, runtime 20%, 디자인 15%, 유지보수 10%, tooling 10% |
-| P3-03 | 민감도 분석과 불확실성 검토 | 가중치 ±5pp 결과·결측 coverage | 근소한 순위 변화를 압도적 승자로 해석하지 않음 |
-| P3-04 | Architecture/Product/Performance/DX gate 심사 | 품질 gate 보고서 | 설계 수용 가능과 구현 검증을 별도 표시, 필수 실패 시 채택 불가 |
-| P3-05 | 작성·lifecycle·state·layout·render·style 선택 | ADR 0001~0006 | 대안/측정 근거/선택/미채택 이유/비용/위험/재검토 조건 |
-| P3-06 | text/IME·SDK·개발 도구 방향 선택 | ADR 0007~0009 | OS/SDK의 실제 한계와 후속 검증 경로 명시 |
-| P3-07 | 선택 API로 Settings/Dashboard/Editor 최소 예제 검증 | 실행 예제·API usability review | binding/theme/component/viewport 확장·IDE 진단 확인 |
-| P3-08 | 최종 기준선과 후속 구현 계획 확정 | FINAL_ARCHITECTURE.md, Phase report | threading/error/memory/build/distribution/API stability 포함 |
+| 작업 ID | 현재 상태 | 작업 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|
+| P3-01 | 미진행 | 후보별 동일 변경·오류 수정 과제 재실행 | before/after·성공률·원시 계측 | Settings/Dashboard 부분 과제의 기능 완성도 동등 |
+| P3-02 | 미진행 | 사전 가중치로 정량/정성 평가 | raw/normalized/confidence/source/missing 표 | 생산성 25%, API 20%, runtime 20%, 디자인 15%, 유지보수 10%, tooling 10% |
+| P3-03 | 미진행 | 민감도 분석과 불확실성 검토 | 가중치 ±5pp 결과·결측 coverage | 근소한 순위 변화를 압도적 승자로 해석하지 않음 |
+| P3-04 | 미진행 | Architecture/Product/Performance/DX gate 심사 | 품질 gate 보고서 | 설계 수용 가능과 구현 검증을 별도 표시, 필수 실패 시 채택 불가 |
+| P3-05 | 미진행 | 작성·lifecycle·state·layout·render·style 선택 | ADR 0001~0006 | 대안/측정 근거/선택/미채택 이유/비용/위험/재검토 조건 |
+| P3-06 | 미진행 | text/IME·SDK·개발 도구 방향 선택 | ADR 0007~0009 | OS/SDK의 실제 한계와 후속 검증 경로 명시 |
+| P3-07 | 미진행 | 선택 API로 Settings/Dashboard/Editor 최소 예제 검증 | 실행 예제·API usability review | binding/theme/component/viewport 확장·IDE 진단 확인 |
+| P3-08 | 미진행 | 최종 기준선과 후속 구현 계획 확정 | FINAL_ARCHITECTURE.md, Phase report | threading/error/memory/build/distribution/API stability 포함 |
 
 **G3 통과 기준**: 조사→실험→점수→품질 gate→ADR→실행 API 예제가 연결되어야 한다.
 필수 영역이 결측이면 해당 선택은 보류한다. 필요한 추가 실험을 작업 ID로 등록한다.
@@ -280,15 +282,15 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 
 **선행**: G3 중 Core에 필요한 설계 확정. **현재**: 제품용 Core 미착수.
 
-| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|
-| P4-01 | 공개 namespace/target/version/error/memory 계약 | 독립 C++23 Core와 API 문서 | SDK/GPU 헤더 없는 Core, 기본 예외/오류 정책 일관성 |
-| P4-02 | 선택한 component/lifecycle/identity 모델 | mount/update/unmount 구현 | 부모/자식·reorder·삭제·callback 중 해제·수명 검사 |
-| P4-03 | State 및 subscription/computed/dispatch | 상태 엔진 | 변경 전파·해제·재진입·비동기 UI thread 전달 검사 |
-| P4-04 | event routing/focus/pointer capture/shortcut | 입력 dispatcher | 삭제된 대상 접근 금지, focus 이동·capture 해제 검사 |
-| P4-05 | 기본 Row/Column/제약·intrinsic layout | Layout 엔진 첫 구현 | resize/hidden/조건부/repeated component의 결정적 배치 |
-| P4-06 | RenderCommand와 Mock Renderer | headless render path | geometry/text/clip 순서·동일 입력 동일 recording |
-| P4-07 | Hello World·Settings와 Core 테스트 | 예제·unit/snapshot tests | 반복 생성/제거·수명·상태·layout·event 정확성 |
+| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|
+| P4-01 | 미진행 | 공개 namespace/target/version/error/memory 계약 | 독립 C++23 Core와 API 문서 | SDK/GPU 헤더 없는 Core, 기본 예외/오류 정책 일관성 |
+| P4-02 | 미진행 | 선택한 component/lifecycle/identity 모델 | mount/update/unmount 구현 | 부모/자식·reorder·삭제·callback 중 해제·수명 검사 |
+| P4-03 | 미진행 | State 및 subscription/computed/dispatch | 상태 엔진 | 변경 전파·해제·재진입·비동기 UI thread 전달 검사 |
+| P4-04 | 미진행 | event routing/focus/pointer capture/shortcut | 입력 dispatcher | 삭제된 대상 접근 금지, focus 이동·capture 해제 검사 |
+| P4-05 | 미진행 | 기본 Row/Column/제약·intrinsic layout | Layout 엔진 첫 구현 | resize/hidden/조건부/repeated component의 결정적 배치 |
+| P4-06 | 미진행 | RenderCommand와 Mock Renderer | headless render path | geometry/text/clip 순서·동일 입력 동일 recording |
+| P4-07 | 미진행 | Hello World·Settings와 Core 테스트 | 예제·unit/snapshot tests | 반복 생성/제거·수명·상태·layout·event 정확성 |
 
 **G4 통과 기준**: GPU 없는 환경에서 Hello World와 Settings가 실제 선택 API로 동작하고,
 Core tests가 통과하며 SDK 의존이 없어야 한다. 연구 fixture helper를 Core 완성으로 세지 않는다.
@@ -297,15 +299,15 @@ Core tests가 통과하며 SDK 의존이 없어야 한다. 연구 fixture helper
 
 **선행**: G4 및 고정 SDK 계약. **현재**: Quad feasibility만 검증, UI renderer 미착수.
 
-| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|
-| P5-01 | RenderCommand→SDK adapter와 capability 협상 | 별도 Adapter target | public API만 사용, 미지원 기능의 명시적 오류/대체 경로 |
-| P5-02 | UI vertex/index/buffer/texture upload | 실제 geometry renderer | stride/alignment/format·index bounds·readback 확인 |
-| P5-03 | pipeline/blend/scissor/clip 및 painter order | 기본 UI 합성 | 겹침·투명도·nested clip·DPI pixel 경계 이미지 검사 |
-| P5-04 | font atlas/text quad 및 resource cache | 초기 text renderer | glyph upload·atlas 확장·참조 보존·누락 glyph 처리 |
-| P5-05 | batching/scene graph·offscreen cache | 선택 설계의 render optimizer | 최적화 전/후 이미지 동일, call/upload/cache 지표 확보 |
-| P5-06 | fence·in-flight 자원·resize/device loss | 자원 및 generation 관리 | submit 후 UI 삭제·resize·복구·실패 중 정리 검사 |
-| P5-07 | CPU/GPU timing·외부 viewport·presentation | Settings GPU 출력 및 viewport 예제 | 실제 화면과 offscreen 검증, GPU query 범위/누락 상태 명시 |
+| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|
+| P5-01 | 미진행 | RenderCommand→SDK adapter와 capability 협상 | 별도 Adapter target | public API만 사용, 미지원 기능의 명시적 오류/대체 경로 |
+| P5-02 | 미진행 | UI vertex/index/buffer/texture upload | 실제 geometry renderer | stride/alignment/format·index bounds·readback 확인 |
+| P5-03 | 미진행 | pipeline/blend/scissor/clip 및 painter order | 기본 UI 합성 | 겹침·투명도·nested clip·DPI pixel 경계 이미지 검사 |
+| P5-04 | 미진행 | font atlas/text quad 및 resource cache | 초기 text renderer | glyph upload·atlas 확장·참조 보존·누락 glyph 처리 |
+| P5-05 | 미진행 | batching/scene graph·offscreen cache | 선택 설계의 render optimizer | 최적화 전/후 이미지 동일, call/upload/cache 지표 확보 |
+| P5-06 | 미진행 | fence·in-flight 자원·resize/device loss | 자원 및 generation 관리 | submit 후 UI 삭제·resize·복구·실패 중 정리 검사 |
+| P5-07 | 미진행 | CPU/GPU timing·외부 viewport·presentation | Settings GPU 출력 및 viewport 예제 | 실제 화면과 offscreen 검증, GPU query 범위/누락 상태 명시 |
 
 **G5 통과 기준**: 실제 UI geometry와 text, clip, upload, ownership, resize/loss 경로가 검증되어야 한다.
 지원 backend는 실제 성공한 환경만 표기한다. Metal이나 미검증 Vulkan 경로를 지원 완료로 표시하지 않는다.
@@ -315,15 +317,15 @@ SDK 기능 부족이 발견되면 `GRAPHICSSDK_REQUIREMENTS.md`에 기록하고 
 
 **선행**: G4의 Core/layout 계약. GPU 시각 검증은 G5 필요. **현재**: 미착수.
 
-| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|
-| P6-01 | flex/grid/intrinsic/min-max/overflow | 고급 Layout | nested 제약·부분 invalidation·resize reference 검사 |
-| P6-02 | responsive rules·spacing/font/color tokens | theme/style engine | light/dark/폭 변경·style reload에 맞는 invalidation |
-| P6-03 | Text/Button/Toggle/Slider/ComboBox/TextInput | 기본 입력 컴포넌트 | enabled/disabled/hover/focus/keyboard/validation 일관성 |
-| P6-04 | ScrollView/ListView와 stable selection | 가상화 UI | 10k/100k에서 realized rows 제한·스크롤/선택/모델 갱신 |
-| P6-05 | TableView/TreeView·sorting/filter/expand | 데이터 컴포넌트 | 큰 데이터·재정렬·삭제 후 identity와 selection 보존 |
-| P6-06 | gradient/shadow/transform/opacity/animation | 표현 및 animation API | clip/order·재생/취소·idle invalidation·frame cost 검사 |
-| P6-07 | 세 공통 화면을 GraphicsUI API로 완성 | Settings/Dashboard/Editor 예제 | 공통 fixture와 M1 변경 과제 통과, API boilerplate 검토 |
+| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|
+| P6-01 | 미진행 | flex/grid/intrinsic/min-max/overflow | 고급 Layout | nested 제약·부분 invalidation·resize reference 검사 |
+| P6-02 | 미진행 | responsive rules·spacing/font/color tokens | theme/style engine | light/dark/폭 변경·style reload에 맞는 invalidation |
+| P6-03 | 미진행 | Text/Button/Toggle/Slider/ComboBox/TextInput | 기본 입력 컴포넌트 | enabled/disabled/hover/focus/keyboard/validation 일관성 |
+| P6-04 | 미진행 | ScrollView/ListView와 stable selection | 가상화 UI | 10k/100k에서 realized rows 제한·스크롤/선택/모델 갱신 |
+| P6-05 | 미진행 | TableView/TreeView·sorting/filter/expand | 데이터 컴포넌트 | 큰 데이터·재정렬·삭제 후 identity와 selection 보존 |
+| P6-06 | 미진행 | gradient/shadow/transform/opacity/animation | 표현 및 animation API | clip/order·재생/취소·idle invalidation·frame cost 검사 |
+| P6-07 | 미진행 | 세 공통 화면을 GraphicsUI API로 완성 | Settings/Dashboard/Editor 예제 | 공통 fixture와 M1 변경 과제 통과, API boilerplate 검토 |
 
 **G6 통과 기준**: 세 화면을 재사용 가능한 API로 만들고 theme/반응형/가상화가 검증되어야 한다.
 Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않는다.
@@ -332,14 +334,14 @@ Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않
 
 **선행**: Phase 3의 경계 설계, G4/5/6의 입력·text 기반. **현재**: 제품 수준 검증 미착수.
 
-| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|
-| P7-01 | Unicode·grapheme·shaping·fallback 정책 | text pipeline·의존성/폰트 license 표 | byte/codepoint/grapheme 경계 분리, HarfBuzz/FreeType 등 실제 선택 근거 |
-| P7-02 | caret/selection/edit/clipboard/undo | TextInput 편집 엔진 | 조합 문자·emoji·복합 스크립트·선택 삭제·복사/붙여넣기 검사 |
-| P7-03 | Windows IME composition bridge | 한글/일본어/중국어 입력 예제 | 조합 시작/갱신/확정/취소, focus 이동, 후보창/caret 위치, DPI 검사 |
-| P7-04 | Linux/macOS text-input bridge | 플랫폼별 입력 Adapter | 실제 환경의 composition/selection/focus 결과 기록 |
-| P7-05 | semantics tree·keyboard navigation·OS bridge | 접근성 Adapter | role/name/value/state/focus와 screen reader 실제 확인 |
-| P7-06 | multi-DPI/multi-window·drag/drop·국제화 | 플랫폼 품질 예제 | monitor 이동·scale 변경·clipboard·입력 수명·문자 방향 검토 |
+| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|
+| P7-01 | 미진행 | Unicode·grapheme·shaping·fallback 정책 | text pipeline·의존성/폰트 license 표 | byte/codepoint/grapheme 경계 분리, HarfBuzz/FreeType 등 실제 선택 근거 |
+| P7-02 | 미진행 | caret/selection/edit/clipboard/undo | TextInput 편집 엔진 | 조합 문자·emoji·복합 스크립트·선택 삭제·복사/붙여넣기 검사 |
+| P7-03 | 미진행 | Windows IME composition bridge | 한글/일본어/중국어 입력 예제 | 조합 시작/갱신/확정/취소, focus 이동, 후보창/caret 위치, DPI 검사 |
+| P7-04 | 미진행 | Linux/macOS text-input bridge | 플랫폼별 입력 Adapter | 실제 환경의 composition/selection/focus 결과 기록 |
+| P7-05 | 미진행 | semantics tree·keyboard navigation·OS bridge | 접근성 Adapter | role/name/value/state/focus와 screen reader 실제 확인 |
+| P7-06 | 미진행 | multi-DPI/multi-window·drag/drop·국제화 | 플랫폼 품질 예제 | monitor 이동·scale 변경·clipboard·입력 수명·문자 방향 검토 |
 
 **G7 통과 기준**: 한글 문자열이 보이는 수준을 넘어 실제 IME composition과 편집이 동작해야 한다.
 접근성은 API의 존재와 OS 보조 기술의 실제 인식 결과를 구분한다.
@@ -349,14 +351,14 @@ Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않
 
 **선행**: Phase 1에서 확인한 병목, Core의 안정된 inspection 경계. **현재**: 미착수.
 
-| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|
-| P8-01 | UI tree/identity/선택 inspector | Widget/Component Inspector | 실제 노드 선택·생성/삭제 반영, 수명 접근 안전성 |
-| P8-02 | constraints/bounds/dirty/cache 시각화 | Layout Debugger | 잘못된 제약과 invalidation 원인을 실제 오류 과제에서 찾음 |
-| P8-03 | observable/dependency/subscription 시각화 | Binding Inspector | source→consumer 경로·끊어진 binding·잔존 구독 진단 |
-| P8-04 | update/layout/render/upload/GPU partition | Frame Profiler | CPU/GPU 분리, instrumentation overhead와 disabled 상태 기록 |
-| P8-05 | theme editor·live preview·reload | Preview 도구 | 마지막 정상 화면 유지·오류 위치·상태 보존 범위·reload 실패 복구 |
-| P8-06 | snapshot·component docs·API examples | UI 회귀 및 학습 도구 | deterministic snapshots, 예제 외부 빌드, 실제 수정 시간 재측정 |
+| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|
+| P8-01 | 미진행 | UI tree/identity/선택 inspector | Widget/Component Inspector | 실제 노드 선택·생성/삭제 반영, 수명 접근 안전성 |
+| P8-02 | 미진행 | constraints/bounds/dirty/cache 시각화 | Layout Debugger | 잘못된 제약과 invalidation 원인을 실제 오류 과제에서 찾음 |
+| P8-03 | 미진행 | observable/dependency/subscription 시각화 | Binding Inspector | source→consumer 경로·끊어진 binding·잔존 구독 진단 |
+| P8-04 | 미진행 | update/layout/render/upload/GPU partition | Frame Profiler | CPU/GPU 분리, instrumentation overhead와 disabled 상태 기록 |
+| P8-05 | 미진행 | theme editor·live preview·reload | Preview 도구 | 마지막 정상 화면 유지·오류 위치·상태 보존 범위·reload 실패 복구 |
+| P8-06 | 미진행 | snapshot·component docs·API examples | UI 회귀 및 학습 도구 | deterministic snapshots, 예제 외부 빌드, 실제 수정 시간 재측정 |
 
 **G8 통과 기준**: 도구가 실제 binding/layout/performance 오류를 재현·진단하는 데 도움이 되어야 한다.
 preview/hot reload 범위를 문법·style·C++ 구조별로 명시한다. 모든 변경의 무빌드 반영을 약속하지 않는다.
@@ -365,14 +367,14 @@ preview/hot reload 범위를 문법·style·C++ 구조별로 명시한다. 모�
 
 **선행**: G5/G6 및 데모가 사용하는 입력/플랫폼 기능의 검증. **현재**: 미착수.
 
-| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|
-| P9-01 | Split에서 Dock/undock/persistence 확장 | docking API·독립 데모 | drag/resize/tab/focus/layout 저장·복원·multi-DPI 검사 |
-| P9-02 | Media Editor shell + timeline/data model | media demo | library/effects/inspector/audio-state·대량 timeline 조작 |
-| P9-03 | Media 실제 GPU/video 연결 | viewport integration 예제 | placeholder와 실제 video/texture 경로 구분, ownership/동기화 |
-| P9-04 | Game Editor shell + scene/asset/property | game demo | hierarchy/asset/console/inspector의 동시 모델 갱신 |
-| P9-05 | node graph·3D viewport integration | graph/viewport 예제 | selection/zoom/pan·대규모 graph·외부 렌더링 입력 분배 |
-| P9-06 | 통합 회귀·장시간·실사용 과제 | 데모 보고서·workload trace | 입력/상태/UI/GPU 수명·idle·memory trend·회귀 재현 |
+| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|
+| P9-01 | 미진행 | Split에서 Dock/undock/persistence 확장 | docking API·독립 데모 | drag/resize/tab/focus/layout 저장·복원·multi-DPI 검사 |
+| P9-02 | 미진행 | Media Editor shell + timeline/data model | media demo | library/effects/inspector/audio-state·대량 timeline 조작 |
+| P9-03 | 미진행 | Media 실제 GPU/video 연결 | viewport integration 예제 | placeholder와 실제 video/texture 경로 구분, ownership/동기화 |
+| P9-04 | 미진행 | Game Editor shell + scene/asset/property | game demo | hierarchy/asset/console/inspector의 동시 모델 갱신 |
+| P9-05 | 미진행 | node graph·3D viewport integration | graph/viewport 예제 | selection/zoom/pan·대규모 graph·외부 렌더링 입력 분배 |
+| P9-06 | 미진행 | 통합 회귀·장시간·실사용 과제 | 데모 보고서·workload trace | 입력/상태/UI/GPU 수명·idle·memory trend·회귀 재현 |
 
 **G9 통과 기준**: 실제 앱 규모 workload에서 public API의 충분성과 성능을 검증한다.
 Sandbox 또는 Media Platform의 기존 프로젝트를 수정·통합하지 않고 별도 데모로 만든다.
@@ -382,15 +384,15 @@ Sandbox 또는 Media Platform의 기존 프로젝트를 수정·통합하지 않
 
 **선행**: 앞 단계의 기능/정확성 gate. 패키징·CI smoke는 초기부터 점진 도입. **현재**: 제품 release 미착수.
 
-| 작업 ID | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|
-| P10-01 | 실제 병목과 회귀 workload 선정 | CPU/GPU/memory baseline | 화면 correctness 통과 후 frame P50/P95/P99·분산·환경 기록 |
-| P10-02 | batching/upload/layout/cache/list 최적화 | 전/후 비교 및 결정 기록 | 같은 workload와 이미지, 메모리/복잡도 비용, 개선 없는 후보도 보존 |
-| P10-03 | Windows/Linux/macOS CI와 실제 장비 matrix | 플랫폼 지원표 | build/headless/runtime/GPU/IME/a11y 수준을 따로 표시 |
-| P10-04 | CMake install/find_package·외부 소비자 | 설치 패키지·consumer 예제 | SDK 없는 Core 소비, 선택 Adapter, 깨끗한 외부 프로젝트 빌드 |
-| P10-05 | dependency/ABI/API/version/license 정책 | 배포·호환성·notice 문서 | SDK pin 업데이트와 재빌드, semantic version·deprecation 정책 |
-| P10-06 | docs/examples/migration·release packaging | API 문서·release candidate | 실제 실행 가능한 시작 예제, 지원/미지원·known issues 공개 |
-| P10-07 | 장시간·자원·실패 복구 회귀와 release 검토 | release evidence checklist | 남은 필수 결함과 품질 gate 판정, 재현 명령·raw 결과 보존 |
+| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|
+| P10-01 | 미진행 | 실제 병목과 회귀 workload 선정 | CPU/GPU/memory baseline | 화면 correctness 통과 후 frame P50/P95/P99·분산·환경 기록 |
+| P10-02 | 미진행 | batching/upload/layout/cache/list 최적화 | 전/후 비교 및 결정 기록 | 같은 workload와 이미지, 메모리/복잡도 비용, 개선 없는 후보도 보존 |
+| P10-03 | 미진행 | Windows/Linux/macOS CI와 실제 장비 matrix | 플랫폼 지원표 | build/headless/runtime/GPU/IME/a11y 수준을 따로 표시 |
+| P10-04 | 미진행 | CMake install/find_package·외부 소비자 | 설치 패키지·consumer 예제 | SDK 없는 Core 소비, 선택 Adapter, 깨끗한 외부 프로젝트 빌드 |
+| P10-05 | 미진행 | dependency/ABI/API/version/license 정책 | 배포·호환성·notice 문서 | SDK pin 업데이트와 재빌드, semantic version·deprecation 정책 |
+| P10-06 | 미진행 | docs/examples/migration·release packaging | API 문서·release candidate | 실제 실행 가능한 시작 예제, 지원/미지원·known issues 공개 |
+| P10-07 | 미진행 | 장시간·자원·실패 복구 회귀와 release 검토 | release evidence checklist | 남은 필수 결함과 품질 gate 판정, 재현 명령·raw 결과 보존 |
 
 **G10 통과 기준**: 독립 설치와 외부 사용, 재현 가능한 성능 자료, 플랫폼별 검증 상태,
 라이선스/notice, API/ABI 정책, 남은 문제와 release 범위가 일치해야 한다.
@@ -430,7 +432,7 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 7. **P1-12/14 R2 LIST 제한 범위 완료**: 두 크기×네 대상×세 process에서 36,000개 측정값과 48장 캡처. [근거·한계](research/RUNTIME_LIST_REPORT.md).
 8. **P1-12~14 R3 계측 구현·본 재측정 보류**: pilot 통과·실패 본 실행·중간 종료 방어를 보존했다. PC를 비울 수 있는 구간에 새 ID로 재측정한다. [상태·한계](research/RUNTIME_IDLE_REPORT.md).
 9. **P1-11/13/14 R4 후속 표시·입력 확인** — 숨긴 창 입력 검사, 미리보기 실행 기록, RmlUi 뷰포트 geometry 검사와 원본 픽셀·DOM 관찰 일치를 검증하고 세 회차의 반복 결과를 보존했다. 보관 자료의 오프라인 검증·552개 지표 전후 대조 도구도 추가했다. 실제 화면에서 단계 전환을 확인하고 프레임워크별 표시 경계를 고정해 별도 pilot을 진행한다. [예비 측정과 미리보기](research/RUNTIME_COMPONENTS_REPORT.md).
-10. **P2-06 host local state pilot 완료, 다음 P2-05 Hybrid 독립 후보**: C++ 구조와 외부 Style/Theme를 분리하고 같은 기준17단계에서 style reload·오류 보존·component reuse를 검증한다. 일반 local state 문법·model copy·pure layout·통제 변경 시간·일반 compiler/IDE·clean 반복 비교는 후속이다. G2는 미판정이다. [현재 결과·한계](research/AUTHORING_LOCAL_STATE_REPORT.md).
+10. **P2-05 Hybrid 기준·외부 style 검증 완료, 다음 후보 C의 C1 변경 과제**: 기존18단계 component 변경을 Hybrid에 적용해 세 후보의 기능 동등성을 넓힌다. 동적 목록·일반 local state·model copy·pure layout·통제 변경 시간·일반 compiler/IDE·clean 반복 비교는 후속이다. G2는 미판정이다. [현재 결과·한계](research/HYBRID_CPP_STYLE_REPORT.md).
 11. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
 
 P0-03/04/08/09 보강 및 G0 검토는 [Phase 0 보고서](research/PHASE0_REPORT.md) 범위에서 완료했다.

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "authoring-candidate-run",
+  "status": "passed",
+  "candidate": "cpp-builder",
+  "verified_frames": 17,
+  "source_commit": "47b3c37261ddb0909a376faa27ccecf9b5a5b5ee",
+  "process_receipt_sha256": "d7fd76a06fe9e8de082cf387378e00d652ebed2d75fc174eb04025fc03697b3e",
+  "executable_sha256": "80a710e1c073484c2aab6a6a92e057fd8b455073dcd75210a797fde7100d0b25",
+  "recording_sha256": "45c17a080faab8e23386834f3e8a739c6b3e93ee7aef7bb211b9d574897a44a6",
+  "validation_sha256": "7fd77de7690c4b41f4f6ac23e9a5dddee79b79eb6cfa6c4649c15579b147dfbc",
+  "fixture_sha256": {
+    "fixtures/authoring-prototypes.json": "8dc0d2f1065c0ad1534f7fedebb4cbeb6f686e1b9b921e29bba232ca2c4de6f9",
+    "fixtures/dashboard.json": "9078b66d17eec6c8e5dbc5fc006899a4eb8c83b5a6d8a26f417b9a3d08fc37b2",
+    "fixtures/settings.json": "7bdb0aba21b78a153ff28776488a7cb535e5307b068a5512d979a8e938ead778",
+    "fixtures/tokens.json": "e78b0fef6e2d842c633cbd9d6a7900f4bb085b2853b49e97200851d8aff44b36"
+  },
+  "candidate_execution_verified": true,
+  "recording_contract_verified": true,
+  "task_case_id": "p2-authoring-recording-v1",
+  "renderer": "recording-only",
+  "dsl_execution": null,
+  "dynamic_execution": null,
+  "gpu_verified": false,
+  "architecture_selected": false,
+  "ranking_allowed": false,
+  "limitations": [
+    "Fresh-process evidence covers this headless fixture only; it does not measure OS input or GPU pixels.",
+    "Model/engine independence and assertions require source review; the JSON schema does not prove provenance on its own.",
+    "This run alone cannot establish an authoring comparison or final architecture."
+  ]
+}

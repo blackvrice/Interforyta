@@ -1,3 +1,6 @@
+**2026-11-16 P2-05 Hybrid 독립 후보** — C++ model/composition과 외부 style을 분리했다. Builder/DSL AST/AOT/Hybrid 기준68 frame·외부 reload17 frame, 스타일 오류10종의 마지막 정상 결과 보존을 검증했다. CTest67개/Python251개 통과.
+[감사](authoring-prototypes/2026-11-16/hybrid-audit-01.json) · [reload](authoring-prototypes/2026-11-16/hybrid-reload-01/summary.json) · [보고서](../../docs/research/HYBRID_CPP_STYLE_REPORT.md)
+
 **2026-11-16 P2-06 component local state pilot** — Builder와 DSL AST/AOT copy/shared의 native host 소유 상태를 검증했다. 새 process5개·105 frame, stale20건/update10건 거부, 최종 논리 live0. CTest63개/Python241개 통과.
 [감사](authoring-prototypes/2026-11-16/local-state-audit-01.json) · [기록](authoring-prototypes/2026-11-16/local-state-native-01/summary.json) · [보고서](../../docs/research/AUTHORING_LOCAL_STATE_REPORT.md)
 
