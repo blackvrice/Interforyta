@@ -1,3 +1,6 @@
+**2026-11-16 P2-12 Hybrid 입력 사전 검사 대안** — 전후counts/control12 process·84 frame·typed 거부copy1→0·rollback36회, 기본 copy168/scale72 frame과 두 native unit을 검증했다. 전체 CTest81개/Python282개 통과. 기본 target은 metadata/사전 검사 OFF이며 시간/메모리 비용은 미계측.
+[감사](authoring-prototypes/2026-11-16/hybrid-input-audit-01.json) · [전후 비교](authoring-prototypes/2026-11-16/hybrid-input-comparison-01/summary.json) · [보고서](../../docs/research/HYBRID_INPUT_PREFLIGHT_REPORT.md)
+
 **2026-11-16 P2-12 모델 staging 복사 계수** — 네 경로8/32/128의 counts/control24 process·168 frame·copy39·rollback72회, 일반 scale 회귀72 frame과 계측 빌드 분리를 확인했다. 전체 CTest77개/Python274개 통과. 시간/메모리 통계는 미계측.
 [감사](authoring-prototypes/2026-11-16/model-copy-audit-01.json) · [계수](authoring-prototypes/2026-11-16/model-copy-counts-01/summary.json) · [보고서](../../docs/research/MODEL_TRANSACTION_COPY_REPORT.md)
 
