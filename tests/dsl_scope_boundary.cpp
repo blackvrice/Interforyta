@@ -19,7 +19,7 @@ int main() try {
     try { (void)d::schema_of(empty); } catch (const std::invalid_argument&) { empty_rejected = true; }
     check(empty_rejected, "Initial empty collection schema contract changed");
 #ifdef GUI_DSL_AOT
-    auto owner = std::make_unique<d::Session>("scope_boundary.gui", "scope_boundary", d::boundary_environment(), d::boundary_actions(), d::generated::render_scope_boundary);
+    auto owner = std::make_unique<d::Session>(d::generated::compiled_scope_boundary(), d::boundary_environment(), d::boundary_actions());
     constexpr auto mode = "cpp-aot";
 #else
     auto owner = std::make_unique<d::Session>(source, "scope_boundary.gui", d::boundary_environment(), d::boundary_actions());

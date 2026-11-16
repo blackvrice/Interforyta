@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-dsl-aot-contract-v1",
+  "selectors": ["copy", "shared", "default"],
+  "success_events": ["initial", "load_entries", "increment_alpha", "clear_all"],
+  "contract_rejections": ["field_type", "missing_field", "extra_field", "missing_collection", "extra_collection", "scalar_type", "missing_scalar", "extra_scalar", "missing_action", "action_type", "empty_callback", "metadata_version", "empty_file", "empty_workload", "empty_renderer"],
+  "data_rejection": "invalid_initial_record",
+  "frames": 4,
+  "ranking_allowed": false
+}

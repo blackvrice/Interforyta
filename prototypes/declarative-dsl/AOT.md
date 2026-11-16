@@ -1,5 +1,8 @@
 # DSL 실행 대안: 생성된 C++ 함수
 
+현재 일반 AOT factory는 생성 `CompiledView`로 schema/action 타입을 실행과 연결한다.
+[생성 스키마 계약](../../docs/research/DSL_AOT_BINDING_PROTOCOL.md)에서 새 API와 거부 경계를 설명한다.
+
 `GUI_BUILD_DSL_AOT=ON`으로 native frontend와 AOT target을 켠다.
 
 ```powershell

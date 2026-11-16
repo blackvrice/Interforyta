@@ -20,6 +20,36 @@ std::string directive_quote(std::string_view value) {
     for (char c : value) { if (c == '\\' || c == '"') result += '\\'; result += c; }
     return result + '"';
 }
+std::string type_literal(d::Type type) {
+    switch (type) {
+    case d::Type::null_value: return "Type::null_value";
+    case d::Type::boolean: return "Type::boolean";
+    case d::Type::integer: return "Type::integer";
+    case d::Type::string: return "Type::string";
+    }
+    throw std::invalid_argument("Unknown compiled schema type");
+}
+std::string compiled_metadata(const d::Program& program, const d::Schema& schema, const d::Actions& actions, const std::string& name) {
+    std::set<std::string> required;
+    std::function<void(const std::vector<d::Statement>&)> visit = [&](const auto& statements) {
+        for (const auto& statement : statements) {
+            if (auto on = statement.properties.find("on"); on != statement.properties.end()) required.insert(std::get<std::string>(on->second.value));
+            visit(statement.children);
+        }
+    };
+    visit(program.statements);
+    for (const auto& [key, component] : program.components) { (void)key; visit(component.body); }
+    std::string result = "inline CompiledView compiled_" + name + "() {\nSchema schema;\n";
+    for (const auto& [key, type] : schema.values) result += "schema.values[" + quote(key) + "]=" + type_literal(type) + ";\n";
+    for (const auto& [key, fields] : schema.collections) {
+        result += "schema.collections[" + quote(key) + "]={";
+        for (const auto& [field, type] : fields) result += '{' + quote(field) + ',' + type_literal(type) + "},";
+        result += "};\n";
+    }
+    result += "return CompiledView(1," + quote(program.file) + ',' + quote(program.workload) + ",std::move(schema),{";
+    for (const auto& action : required) result += '{' + quote(action) + ',' + type_literal(actions.at(action).argument) + "},";
+    return result + "},render_" + name + ");}\n";
+}
 struct Emitter {
     const d::Program& program;
     std::ostringstream out;
@@ -133,6 +163,7 @@ int main(int argc, char** argv) try {
         d::validate_schema(schema, parsed.file); d::validate_environment(env, schema, parsed.file);
         d::Checker(parsed, actions).program(schema);
         header += Emitter{parsed, {}, 0}.generate(name);
+        header += compiled_metadata(parsed, schema, actions, name);
     }
     header += "}\n";
     std::filesystem::path output(argv[2]);

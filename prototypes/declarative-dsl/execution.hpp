@@ -9,12 +9,12 @@ namespace graphics_ui::declarative_dsl::selected {
 #ifdef GUI_DSL_AOT
 inline constexpr bool compiled = true;
 inline constexpr const char* mode = "cpp-aot";
-inline Session settings() { return Session("settings.gui", "settings", settings_environment(), settings_actions(), generated::render_settings); }
+inline Session settings() { return Session(generated::compiled_settings(), settings_environment(), settings_actions()); }
 inline Session dashboard() {
 #ifdef GUI_AUTHORING_COMPONENT_CHANGE
-    return Session("dashboard_change.gui", "dashboard", dashboard_environment(), dashboard_actions(), generated::render_dashboard_change);
+    return Session(generated::compiled_dashboard_change(), dashboard_environment(), dashboard_actions());
 #else
-    return Session("dashboard.gui", "dashboard", dashboard_environment(), dashboard_actions(), generated::render_dashboard);
+    return Session(generated::compiled_dashboard(), dashboard_environment(), dashboard_actions());
 #endif
 }
 #else

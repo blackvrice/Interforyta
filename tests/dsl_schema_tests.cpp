@@ -1,4 +1,5 @@
 #include "empty_schema.hpp"
+#include "dynamic_list.hpp"
 #include "generated_renderers.hpp"
 #include <fstream>
 #include <iostream>
@@ -37,5 +38,8 @@ int main() try {
     d::Environment markers; markers.collections["markers"] = {d::Record{}};
     CHECK(d::schema_of(markers).collections.contains("markers"));
     auto marker_schema = d::schema_of(markers); markers.collections["markers"].clear(); d::validate_schema(marker_schema, "markers.gui"); d::validate_environment(markers, marker_schema, "markers.gui");
+    d::DynamicList empty_dynamic(std::vector<dynamic_input::Card>{}); CHECK(empty_dynamic.frame(0, "empty").nodes.size() == 2);
+    d::Session compiled_dynamic(d::generated::compiled_dynamic_list(), d::dynamic_environment({}), d::dynamic_actions());
+    CHECK(compiled_dynamic.frame(0, "empty").nodes.size() == 2);
     std::cout << "passed: explicit empty AST/AOT, malformed declarations/models, typed AST compilation, schema ownership/move and zero-field records\n";
 } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

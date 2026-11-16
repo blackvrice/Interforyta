@@ -23,11 +23,11 @@ class Diagnostic : public std::runtime_error {
         return text;
     }
 public:
-    std::string code, message;
+    std::string file, code, message;
     Location location;
     std::vector<ComponentCall> component_calls;
     Diagnostic(std::string file, Location at, std::string id, std::string detail, std::vector<ComponentCall> calls = {})
-        : std::runtime_error(format(file, at, id, detail, calls)), code(std::move(id)), message(std::move(detail)), location(at), component_calls(std::move(calls)) {}
+        : std::runtime_error(format(file, at, id, detail, calls)), file(std::move(file)), code(std::move(id)), message(std::move(detail)), location(at), component_calls(std::move(calls)) {}
 };
 inline Diagnostic component_error(const std::string& file, const Diagnostic& error, std::string name, Location at) {
     auto calls = error.component_calls; calls.insert(calls.begin(), ComponentCall{std::move(name), at});
@@ -622,9 +622,45 @@ public:
     }
 };
 
+using CompiledRenderer = std::function<Interpreter::Result(const Environment&, int, std::string)>;
+using ActionSchema = std::map<std::string, Type>;
+class CompiledView {
+    int version_;
+    std::string file_, workload_;
+    Schema schema_;
+    ActionSchema actions_;
+    CompiledRenderer renderer_;
+public:
+    CompiledView(int version, std::string file, std::string workload, Schema schema, ActionSchema actions, CompiledRenderer renderer)
+        : version_(version), file_(std::move(file)), workload_(std::move(workload)), schema_(std::move(schema)), actions_(std::move(actions)), renderer_(std::move(renderer)) {}
+    int version() const { return version_; }
+    const std::string& file() const { return file_; }
+    const std::string& workload() const { return workload_; }
+    const Schema& schema() const { return schema_; }
+    const ActionSchema& action_arguments() const { return actions_; }
+    const CompiledRenderer& renderer() const { return renderer_; }
+};
+inline void validate_compiled_declaration(const Schema& declared, const Schema& compiled, const std::string& file) {
+    auto fail = [&](const std::string& path, const std::string& reason) { throw Diagnostic(file, {}, "E_CONTRACT", "compiled declaration mismatch at " + path + ": " + reason); };
+    auto bindings = [&](const auto& actual, const auto& expected, const std::string& prefix) {
+        for (const auto& [name, type] : expected) {
+            auto found = actual.find(name);
+            if (found == actual.end()) fail(prefix + name, "missing binding");
+            if (found->second != type) fail(prefix + name, "expected " + type_name(type));
+        }
+        for (const auto& [name, type] : actual) { (void)type; if (!expected.contains(name)) fail(prefix + name, "undeclared binding"); }
+    };
+    bindings(declared.values, compiled.values, "values.");
+    for (const auto& [name, fields] : compiled.collections) {
+        auto found = declared.collections.find(name);
+        if (found == declared.collections.end()) fail("collections." + name, "missing collection");
+        bindings(found->second, fields, "collections." + name + '.');
+    }
+    for (const auto& [name, fields] : declared.collections) { (void)fields; if (!compiled.collections.contains(name)) fail("collections." + name, "undeclared collection"); }
+}
 class Session {
 public:
-    using Renderer = std::function<Interpreter::Result(const Environment&, int, std::string)>;
+    using Renderer = CompiledRenderer;
 private:
     struct Impl {
         Environment env;
@@ -647,6 +683,30 @@ private:
     };
     std::shared_ptr<Impl> impl_;
     Impl& impl() const { if (!impl_) throw std::logic_error("Moved-from DSL Session"); return *impl_; }
+    static std::shared_ptr<Impl> compiled(CompiledView view, Environment env, Actions actions, std::optional<Schema> declared = {}) {
+        auto fail = [&](const std::string& path, const std::string& reason) { throw Diagnostic(view.file(), {}, "E_CONTRACT", "compiled contract mismatch at " + path + ": " + reason); };
+        if (view.version() != 1) fail("metadata.version", "expected 1");
+        if (view.file().empty()) fail("metadata.file", "missing name");
+        if (view.workload().empty()) fail("metadata.workload", "missing name");
+        if (!view.renderer()) fail("metadata.renderer", "missing callback");
+        validate_schema(view.schema(), view.file());
+        if (declared) {
+            validate_schema(*declared, view.file());
+            validate_compiled_declaration(*declared, view.schema(), view.file());
+        }
+        for (const auto& [name, type] : view.action_arguments()) {
+            if (name.empty() || type_name(type).empty()) fail("metadata.actions", "invalid signature");
+            auto found = actions.find(name);
+            if (found == actions.end()) fail("actions." + name, "missing action");
+            if (found->second.argument != type) fail("actions." + name, "expected " + type_name(type));
+            if (!found->second.invoke) fail("actions." + name, "missing callback");
+        }
+        validate_environment(env, view.schema(), view.file());
+        auto owner = std::make_shared<Impl>();
+        owner->schema = view.schema(); owner->program = {view.file(), view.workload(), {}};
+        owner->renderer = view.renderer(); owner->env = std::move(env); owner->actions = std::move(actions);
+        return owner;
+    }
 public:
     class Handle {
         std::weak_ptr<Impl> owner_;
@@ -697,6 +757,10 @@ public:
         impl_->schema = std::move(schema); impl_->program = {std::move(file), std::move(workload), {}};
         impl_->env = std::move(env); impl_->actions = std::move(actions); impl_->renderer = std::move(renderer);
     }
+    Session(CompiledView view, Environment env, Actions actions)
+        : impl_(compiled(std::move(view), std::move(env), std::move(actions))) {}
+    Session(CompiledView view, Environment env, Schema declared, Actions actions)
+        : impl_(compiled(std::move(view), std::move(env), std::move(actions), std::move(declared))) {}
     Session(const Session&) = delete;
     Session& operator=(const Session&) = delete;
     Session(Session&&) noexcept = default;

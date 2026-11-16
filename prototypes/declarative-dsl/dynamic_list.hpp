@@ -32,13 +32,21 @@ inline Actions dynamic_actions() {
     }
     return actions;
 }
+#ifndef GUI_DSL_AOT
+inline Session interpreted_dynamic(std::vector<dynamic_input::Card> cards) {
+    auto env = dynamic_environment(cards); Schema schema;
+    for (const auto& [name, value] : env.values) schema.values[name] = type_of(value);
+    schema.collections["cards"] = {{"id", Type::string}, {"title", Type::string}, {"value", Type::integer}};
+    return Session(authoring_source::dynamic_list, "dynamic_list.gui", std::move(env), std::move(schema), dynamic_actions());
+}
+#endif
 class DynamicList {
 public:
     Session view;
 #ifdef GUI_DSL_AOT
-    explicit DynamicList(std::vector<dynamic_input::Card> cards = dynamic_input::cards()) : view("dynamic_list.gui", "dashboard", dynamic_environment(cards), dynamic_actions(), generated::render_dynamic_list) {}
+    explicit DynamicList(std::vector<dynamic_input::Card> cards = dynamic_input::cards()) : view(generated::compiled_dynamic_list(), dynamic_environment(cards), dynamic_actions()) {}
 #else
-    explicit DynamicList(std::vector<dynamic_input::Card> cards = dynamic_input::cards()) : view(authoring_source::dynamic_list, "dynamic_list.gui", dynamic_environment(cards), dynamic_actions()) {}
+    explicit DynamicList(std::vector<dynamic_input::Card> cards = dynamic_input::cards()) : view(interpreted_dynamic(std::move(cards))) {}
 #endif
     void mutate(const dynamic_input::Event& event) { view.act(event.event); }
     pc::Frame frame(int sequence, std::string event) { return view.frame(sequence, std::move(event)); }

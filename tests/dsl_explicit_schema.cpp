@@ -13,7 +13,7 @@ int main() try {
     check(env.collections.at("entries").empty() && env.collections.at("tags").empty(), "Initial collections are not empty");
     d::execution_counters = {};
 #ifdef GUI_DSL_AOT
-    auto owner = std::make_unique<d::Session>("empty_schema.gui", "empty_schema", env, schema, d::empty_schema_actions(), d::generated::render_empty_schema);
+    auto owner = std::make_unique<d::Session>(d::generated::compiled_empty_schema(), env, schema, d::empty_schema_actions());
     constexpr auto mode = "cpp-aot";
 #else
     auto owner = std::make_unique<d::Session>(source, "empty_schema.gui", env, schema, d::empty_schema_actions());
