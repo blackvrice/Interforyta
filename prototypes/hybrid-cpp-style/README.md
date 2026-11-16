@@ -28,5 +28,10 @@ C1은 [동일 component 변경 규약](../../docs/research/HYBRID_COMPONENT_CHAN
 별도 `gui_local_state_hybrid`에서 실행한다. [local_state.hpp](local_state.hpp)의 props/private cells와
 [외부 local_state.gstyle](local_state.gstyle)을 사용하며 scope/key별 유지·reset·폐기와 style 갱신의 상태 보존을 검사한다.
 
+[8/32/128개 규모 비교](../../docs/research/HYBRID_SCALE_PROTOCOL.md)는 `gui_authoring_scale_hybrid`와
+`tools/authoring_scale.py --include-hybrid`로 실행한다. 네 경로의 같은 전체 frame을 대조하고
+prepare+record 합계를 보존한다. Hybrid construct는 매 cycle 외부 dynamic style 읽기/parse/preflight를
+포함하며, 실제 style/native frame 통계를 기록한다. 메모리 바이트·모델 사본 수·순수 layout은 미계측이다.
+
 일반 중첩 state/lifecycle와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
 문법을 선택한 결과로 해석하지 않는다.

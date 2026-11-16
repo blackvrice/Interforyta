@@ -17,6 +17,8 @@ from verify_authoring_candidate import validate_process
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = ROOT / 'fixtures/authoring-scale.json'
 MODES = ['cpp-builder', 'ast-interpreter', 'cpp-aot']
+COMPARISON_MODES = [*MODES, 'hybrid-cpp-style']
+COMPARISON_PROTOCOL = ROOT / 'fixtures/authoring-hybrid-scale.json'
 SIZES = [8, 32, 128]
 PHASES = ['initial', 'updated', 'idle']
 TIMINGS = ['construct_ms', 'dispatch_ms'] + [phase + '_' + part + '_ms' for phase in PHASES for part in ('prepare', 'record', 'serialize')]
@@ -29,6 +31,15 @@ def load_protocol():
                     warmup_cycles=3, sample_cycles=10, check_warmup_cycles=1, check_sample_cycles=1, phases=PHASES,
                     order='reverse-size-mode-pairs-each-round', clock='steady-clock-wall-ms', independent_layout_ms=None, ranking_allowed=False)
     contract.require(contract.same_typed(data, expected), 'Scale protocol differs')
+    return data
+
+
+def load_comparison_protocol():
+    data = json.loads(COMPARISON_PROTOCOL.read_text(encoding='utf-8'))
+    expected = dict(schema_version=1, case_id='p2-hybrid-scale-comparison-v1', base_protocol=PROTOCOL.name,
+                    modes=COMPARISON_MODES, sizes=SIZES, dsl_policy='shared-environment', hybrid_policy='snapshot-style',
+                    hybrid_style_loads_per_cycle=1, allocation_bytes=None, independent_layout_ms=None, ranking_allowed=False)
+    contract.require(contract.same_typed(data, expected), 'Scale comparison protocol differs')
     return data
 
 
@@ -58,11 +69,15 @@ def expected_wire(size):
     return [fingerprint(wire) for wire in wires], [len(wire) for wire in wires]
 
 
-def validate_profile(data, mode, size, check=False):
+def validate_profile(data, mode, size, check=False, comparison=False):
     spec = load_protocol()
-    contract.require(mode in MODES and type(size) is int and size in SIZES, 'Scale identity differs')
+    contract.require(mode in (COMPARISON_MODES if comparison else MODES) and type(size) is int and size in SIZES, 'Scale identity differs')
     header = dict(schema_version=1, case_id=spec['case_id'], protocol_sha256=runner.sha256(PROTOCOL), mode=mode,
                   size=size, run_kind='check' if check else 'pilot')
+    if comparison:
+        extension = load_comparison_protocol()
+        header.update(comparison_protocol_sha256=runner.sha256(COMPARISON_PROTOCOL), allocation_bytes=None,
+                      execution_policy='retained' if mode == 'cpp-builder' else extension['hybrid_policy'] if mode == 'hybrid-cpp-style' else extension['dsl_policy'])
     contract.require(type(data) is dict and set(data) == set(header) | {'samples', 'witness_frames'}, 'Scale profile fields differ')
     for key, value in header.items(): contract.require(contract.same_typed(data[key], value), f'Scale {key} differs')
     contract.require(contract.same_typed(data['witness_frames'], expected_frames(size)), 'Scale full witness differs')
@@ -77,6 +92,8 @@ def validate_profile(data, mode, size, check=False):
             compiled_frames=3 if mode == 'cpp-aot' else 0, rebuilds=2 if mode == 'cpp-builder' else None,
             created=size * 2 + 2 if mode == 'cpp-builder' else None, destroyed=size * 2 + 2 if mode == 'cpp-builder' else None,
             live=0 if mode == 'cpp-builder' else None)
+        if mode == 'hybrid-cpp-style':
+            expected.update(native_frames=3, style_revision=1, style_load_attempts=1, style_load_successes=1)
         contract.require(type(row) is dict and set(row) == set(expected) | {'timings'}, 'Scale row fields differ')
         for key, value in expected.items(): contract.require(contract.same_typed(row[key], value), f'Scale row {index} {key} differs')
         times = row['timings']; contract.require(type(times) is dict and set(times) == set(TIMINGS), 'Scale timing intervals differ')
@@ -94,15 +111,15 @@ def summarize(rows):
     return {key: dict(n=len(items), min=min(items), median=statistics.median(items), max=max(items)) for key, items in values.items()}
 
 
-def process_order(check=False):
-    pairs = [(size, mode) for size in SIZES for mode in MODES]
+def process_order(check=False, include_hybrid=False):
+    pairs = [(size, mode) for size in SIZES for mode in (COMPARISON_MODES if include_hybrid else MODES)]
     return [(round_id, size, mode) for round_id in range(1, 2 if check else 4) for size, mode in (pairs if round_id % 2 else list(reversed(pairs)))]
 
 
-def aggregate(jobs, check=False):
-    contract.require([(job['round'], job['size'], job['mode']) for job in jobs] == process_order(check), 'Scale missing/duplicate/reordered process')
+def aggregate(jobs, check=False, include_hybrid=False):
+    contract.require([(job['round'], job['size'], job['mode']) for job in jobs] == process_order(check, include_hybrid), 'Scale missing/duplicate/reordered process')
     stats = []
-    for mode in MODES:
+    for mode in (COMPARISON_MODES if include_hybrid else MODES):
         selected = [job for job in jobs if job['mode'] == mode]
         contract.require(len({job['executable_sha256'] for job in selected}) == 1, 'Scale binary changed between runs')
         for size in SIZES:
@@ -119,36 +136,41 @@ def aggregate(jobs, check=False):
     return stats
 
 
-def collect(build, output, configuration='Release', check=False):
+def collect(build, output, configuration='Release', check=False, include_hybrid=False):
     spec = load_protocol(); source = runner.source_manifest(ROOT); jobs = []; table = []
-    for round_id, size, mode in process_order(check):
-        short = dict(zip(MODES, ('builder', 'ast', 'aot')))[mode]
+    if include_hybrid: load_comparison_protocol()
+    for round_id, size, mode in process_order(check, include_hybrid):
+        short = dict(zip(COMPARISON_MODES, ('builder', 'ast', 'aot', 'hybrid')))[mode]
         directory = output / f'round-{round_id}' / f'{size}-{short}'; directory.mkdir(parents=True)
         executable = (build / configuration / f'gui_authoring_scale_{short}.exe').resolve(strict=True)
-        command = [str(executable), '--size', str(size)] + (['--check'] if check else [])
+        command = [str(executable), '--size', str(size)] + (['--check'] if check else []) + (['--comparison'] if include_hybrid else [])
         receipt = directory / 'process.json'
         code = runner.main(['--id', f'p2-scale-{round_id}-{size}-{short}', '--framework', 'graphics-ui', '--workload', spec['case_id'],
                             '--configuration', configuration, '--timeout', '60', '--output', str(receipt), '--', *command])
         contract.require(code == 0, 'Scale native process failed; see receipt')
         record = json.loads(receipt.read_text(encoding='utf-8')); validate_process(record, executable, source, command=command)
-        data = json.loads(record['stdout']); rows = validate_profile(data, mode, size, check)
+        data = json.loads(record['stdout']); rows = validate_profile(data, mode, size, check, include_hybrid)
         profile = directory / 'profile.json'; contract.write_json(profile, data)
         jobs.append(dict(round=round_id, size=size, mode=mode, executable_sha256=record['executable']['sha256'],
                          receipt=receipt.relative_to(output).as_posix(), receipt_sha256=runner.sha256(receipt),
                          profile_sha256=runner.sha256(profile), statistics=summarize(rows)))
         table.extend(dict(round=round_id, mode=mode, size=size, cycle=row['cycle'], warmup=row['warmup'], **row['timings']) for row in rows)
     contract.require(runner.source_manifest(ROOT) == source, 'Scale source changed during collection')
-    statistics_by_metric = aggregate(jobs, check)
+    statistics_by_metric = aggregate(jobs, check, include_hybrid)
     with (output / 'samples.csv').open('x', encoding='utf-8', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=['round', 'mode', 'size', 'cycle', 'warmup', *TIMINGS]); writer.writeheader(); writer.writerows(table)
     with (output / 'process-medians.csv').open('x', encoding='utf-8', newline='') as stream:
         fields = ['mode', 'size', 'metric', 'n', 'process_medians', 'min', 'median', 'max']; writer = csv.DictWriter(stream, fieldnames=fields); writer.writeheader(); writer.writerows(statistics_by_metric)
     return dict(schema_version=1, artifact_kind='authoring-scale-pilot', status='passed', run_kind='check' if check else 'pilot',
                 protocol_sha256=runner.sha256(PROTOCOL), source_commit=runner.git(ROOT, 'rev-parse', 'HEAD'), jobs=jobs, statistics=statistics_by_metric,
+                **(dict(comparison_protocol_sha256=runner.sha256(COMPARISON_PROTOCOL), execution_policies=dict(zip(COMPARISON_MODES,
+                        ('retained', 'shared-environment', 'shared-environment', 'snapshot-style'))), allocation_bytes=None) if include_hybrid else {}),
                 process_count=len(jobs), cycles=len(table), measured_cycles=sum(not row['warmup'] for row in table),
                 verified_frames=len(table) * 3, independent_layout_ms=None, gpu_verified=False, ranking_allowed=False, architecture_selected=False,
                 limitations=['All rows are recorded, including off-viewport rows; no virtualization or pixel/GPU rendering.',
-                             'Prepare boundaries differ: Builder builds/layouts/reconciles; DSL also records paint and installs snapshot.',
+                             'Prepare boundaries differ: Builder builds/layouts/reconciles; DSL and Hybrid also record paint and install snapshots.',
+                             'Hybrid construct includes a fresh external style file read/parse/preflight per cycle; no shared style cache.',
+                             'Retained counters are logical nodes; allocation bytes, peak memory and model transaction copies are not measured.',
                              'Compare prepare+record sums for complete frame production; pure layout time is unavailable.',
                              'Steady-clock wall intervals include allocations/copies and scheduling; not isolated CPU time.',
                              'Small local pilot without affinity/cache/other-work control; not an architecture or productivity ranking.'])
@@ -157,13 +179,15 @@ def collect(build, output, configuration='Release', check=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__); parser.add_argument('--build', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path); parser.add_argument('--configuration', default='Release')
-    parser.add_argument('--check', action='store_true'); parser.add_argument('--unique-run', action='store_true'); args = parser.parse_args(argv)
+    parser.add_argument('--check', action='store_true'); parser.add_argument('--unique-run', action='store_true')
+    parser.add_argument('--include-hybrid', action='store_true', help='Require all four paths with shared DSL scopes and recorded execution policies')
+    args = parser.parse_args(argv)
     output = args.output.resolve()
     if args.unique_run: output /= datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S-') + uuid.uuid4().hex[:12]
     created = False
     try:
         output.mkdir(parents=True, exist_ok=False); created = True
-        summary = collect(args.build.resolve(), output, args.configuration, args.check)
+        summary = collect(args.build.resolve(), output, args.configuration, args.check, args.include_hybrid)
     except (ValueError, KeyError, TypeError, OSError) as error:
         if not created: print(f'Scale output unavailable: {error}', file=sys.stderr); return 1
         summary = dict(schema_version=1, artifact_kind='authoring-scale-pilot', status='failed', failure=str(error), ranking_allowed=False, architecture_selected=False)

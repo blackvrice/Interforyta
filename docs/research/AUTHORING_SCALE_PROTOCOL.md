@@ -2,6 +2,8 @@
 
 등록일: **2026-11-16 · Asia/Seoul**. [기계 규약](../../fixtures/authoring-scale.json).
 Builder·DSL AST·DSL AOT의 정확성을 먼저 확인하고 작은 headless 비용 pilot을 진행한다.
+Hybrid를 포함한 네 경로 실행은 [별도 확장 규약](HYBRID_SCALE_PROTOCOL.md)의 `--include-hybrid`로 요청한다.
+기존 기본 실행과 copy/shared scope 연구의 세 경로 규약은 유지한다.
 SDK·경쟁 프레임워크는 OFF이고 전경 창을 사용하지 않는다. G2·최종 구조·일반 성능 순위는 판정하지 않는다.
 
 ## 입력과 구간

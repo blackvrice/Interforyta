@@ -5,6 +5,8 @@
 #include <memory>
 #ifdef GUI_DYNAMIC_BUILDER
 namespace candidate = graphics_ui::cpp_builder;
+#elif defined(GUI_DYNAMIC_HYBRID)
+namespace candidate = graphics_ui::hybrid;
 #else
 namespace candidate = graphics_ui::declarative_dsl;
 #endif
@@ -25,15 +27,28 @@ template<class F> double timed(F operation) {
     const auto start = Clock::now(); operation(); return std::chrono::duration<double, std::milli>(Clock::now() - start).count();
 }
 int main(int argc, char** argv) try {
-    require(argc == 3 || argc == 4, "usage: scale --size 8|32|128 [--check]");
+    require(argc >= 3 && argc <= 5, "usage: scale --size 8|32|128 [--check] [--comparison]");
     require(std::string_view(argv[1]) == "--size", "Missing --size");
     const std::string argument = argv[2];
     require(argument == "8" || argument == "32" || argument == "128", "Unregistered scale size");
-    const int size = std::stoi(argument); const bool check = argc == 4;
-    require(!check || std::string_view(argv[3]) == "--check", "Unknown scale option");
+    const int size = std::stoi(argument); bool check = false, comparison = false;
+    for (int index = 3; index < argc; ++index) {
+        const std::string_view option = argv[index];
+        if (option == "--check" && !check) check = true;
+        else if (option == "--comparison" && !comparison) comparison = true;
+        else throw std::invalid_argument("Unknown or duplicate scale option");
+    }
+#ifndef GUI_SCALE_COMPARISON_SHA
+    require(!comparison, "Comparison not enabled for this scale binary");
+#endif
+#ifdef GUI_DYNAMIC_HYBRID
+    require(comparison, "Hybrid scale requires --comparison");
+#endif
     const int warmup = check ? 1 : 3, count = check ? 2 : 13;
 #ifdef GUI_DYNAMIC_BUILDER
     constexpr auto mode = "cpp-builder";
+#elif defined(GUI_DYNAMIC_HYBRID)
+    constexpr auto mode = "hybrid-cpp-style";
 #elif defined(GUI_DSL_AOT)
     constexpr auto mode = "cpp-aot";
 #else
@@ -42,6 +57,19 @@ int main(int argc, char** argv) try {
     std::vector<std::string> witnesses;
     std::cout << std::setprecision(17) << "{\"schema_version\":1,\"case_id\":\"p2-authoring-scale-v1\",\"protocol_sha256\":\"" << GUI_SCALE_PROFILE_SHA
               << "\",\"mode\":\"" << mode << "\",\"size\":" << size << ",\"run_kind\":\"" << (check ? "check" : "pilot") << '"';
+#ifdef GUI_SCALE_COMPARISON_SHA
+    if (comparison) {
+        std::cout << ",\"comparison_protocol_sha256\":\"" << GUI_SCALE_COMPARISON_SHA << "\",\"allocation_bytes\":null,\"execution_policy\":\"";
+#ifdef GUI_DYNAMIC_BUILDER
+        std::cout << "retained";
+#elif defined(GUI_DYNAMIC_HYBRID)
+        std::cout << "snapshot-style";
+#else
+        std::cout << (candidate::shared_scopes ? "shared-environment" : "copy-environment");
+#endif
+        std::cout << '"';
+    }
+#endif
 #ifdef GUI_DSL_SCOPE_STUDY
     std::cout << ",\"scope_protocol_sha256\":\"" << GUI_SCOPE_PROFILE_SHA << "\",\"scope_policy\":\""
               << (candidate::shared_scopes ? "shared-environment" : "copy-environment") << "\",\"scope_probe\":\"";
@@ -53,7 +81,7 @@ int main(int argc, char** argv) try {
 #endif
     std::cout << ",\"samples\":[";
     for (int cycle = 0; cycle < count; ++cycle) {
-#ifndef GUI_DYNAMIC_BUILDER
+#if !defined(GUI_DYNAMIC_BUILDER) && !defined(GUI_DYNAMIC_HYBRID)
         candidate::execution_counters = {};
         candidate::scope_counters = {};
 #endif
@@ -93,9 +121,18 @@ int main(int argc, char** argv) try {
         const auto counters = list->view.counters();
         require(counters->rebuilds == 2 && counters->created == static_cast<std::size_t>(size * 2 + 2) && counters->destroyed == 0, "Scale retained rebuild/reuse differs");
 #endif
+#ifdef GUI_DYNAMIC_HYBRID
+        const auto native_frames = list->view.frames();
+        const auto style_revision = list->style().revision();
+        const auto style_attempts = list->style().attempts(), style_successes = list->style().successes();
+        require(native_frames == 3 && style_revision == 1 && style_attempts == 1 && style_successes == 1, "Scale Hybrid execution/style counts differ");
+        auto expired = list->handle("dynamic.increment.item-" + std::to_string(size - 1));
+#endif
         list.reset();
 #ifdef GUI_DYNAMIC_BUILDER
         require(counters->live == 0 && counters->created == counters->destroyed, "Scale retained teardown leaked");
+#elif defined(GUI_DYNAMIC_HYBRID)
+        require(!expired.send(), "Scale Hybrid event retained a destroyed owner");
 #else
         require(candidate::execution_counters.frontend_calls == (std::string_view(mode) == "ast-interpreter" ? 1u : 0u)
             && candidate::execution_counters.interpreted_frames == (std::string_view(mode) == "ast-interpreter" ? 3u : 0u)
@@ -112,6 +149,10 @@ int main(int argc, char** argv) try {
         std::cout << ",\"nodes_per_frame\":" << size * 2 + 2 << ",\"paint_per_frame\":" << size * 4 + 3;
 #ifdef GUI_DYNAMIC_BUILDER
         std::cout << ",\"frontend_calls\":0,\"interpreted_frames\":0,\"compiled_frames\":0,\"rebuilds\":2,\"created\":" << counters->created << ",\"destroyed\":" << counters->destroyed << ",\"live\":0";
+#elif defined(GUI_DYNAMIC_HYBRID)
+        std::cout << ",\"frontend_calls\":0,\"interpreted_frames\":0,\"compiled_frames\":0,\"rebuilds\":null,\"created\":null,\"destroyed\":null,\"live\":null"
+                  << ",\"native_frames\":" << native_frames << ",\"style_revision\":" << style_revision << ",\"style_load_attempts\":" << style_attempts
+                  << ",\"style_load_successes\":" << style_successes;
 #else
         std::cout << ",\"frontend_calls\":" << candidate::execution_counters.frontend_calls << ",\"interpreted_frames\":" << candidate::execution_counters.interpreted_frames
                   << ",\"compiled_frames\":" << candidate::execution_counters.compiled_frames << ",\"rebuilds\":null,\"created\":null,\"destroyed\":null,\"live\":null";
