@@ -1,0 +1,35 @@
+view settings {
+  canvas "settings.root" { layout: fill(); }
+  label "settings.title" { layout: stretch(margin, 24, 32); text: "Settings incremental 3"; }
+  slider "settings.volume" {
+    layout: stretch(margin, control_y, control_height);
+    text: "Volume: " + string(volume); value: volume; on: "set_volume";
+  }
+  toggle "settings.notifications" {
+    layout: stretch(margin, control_y + pitch, control_height);
+    text: "Notifications: " + string(notifications); value: notifications; on: "set_notifications";
+  }
+  combo "settings.language" {
+    layout: stretch(margin, control_y + pitch * 2, control_height);
+    text: "Language: " + language; value: language; on: "set_language";
+  }
+  input "settings.username" {
+    layout: stretch(margin, control_y + pitch * 3, control_height);
+    text: "Username: " + username; value: username; on: "set_username";
+  }
+  toggle "settings.dark" {
+    layout: stretch(margin, control_y + pitch * 4, control_height);
+    text: "Dark theme: " + string(dark); value: dark; on: "set_dark";
+  }
+  button "settings.save" {
+    layout: fixed(margin, 360, 160, 32); text: "Save";
+    value: save_count; enabled: valid; on: "save";
+  }
+  when !valid {
+    error "settings.validation" {
+      layout: stretch(margin, 416, 32); text: "Username must contain 1 to 32 characters";
+    }
+  }
+}
+
+// trailing incremental comment 3

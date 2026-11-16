@@ -1,3 +1,6 @@
+**2026-11-16 P2-04 증분 빌드·native 진단 연결** — AOT의 불필요한 source embed 의존성을 분리했다. 원본을 보존한 복사본에서 38개 build·32개 recording과 오류/복구를 검증했고 MSVC 진단을 DSL 4행 11열에 연결했다. CTest 20개/Python 164개 통과. 열이 모호한 진단은 후보 목록을 남긴다.
+[증분 결과](authoring-prototypes/2026-11-16/incremental-01/summary.json) · [native 진단](authoring-prototypes/2026-11-16/source-map-01/summary.json) · [회귀](authoring-prototypes/2026-11-16/incremental-contracts-01.json) · [보고서](../../docs/research/DSL_INCREMENTAL_REPORT.md)
+
 **2026-11-11 P2-04 DSL AOT와 비용 pilot** — DSL→C++ native 함수 생성과 frontend 0회/17단계 일치를 확인했다. 새 process 6개·측정 180개에서 준비 구간은 0.114→0.014ms, 전체 과제 구간은 약 0.225ms로 비슷했다. 별도 새 디렉터리의 target build n=1과 배포 exe bytes도 보존했다. headless CTest 19개/Python 155개 통과, 일반 성능 순위는 미판정이다.
 [실행 비용](authoring-prototypes/2026-11-11/aot-cost-pilot-01/summary.json) · [배포 검증](authoring-prototypes/2026-11-11/aot-native-deployed-01/summary.json) · [검사](authoring-prototypes/2026-11-11/aot-contracts-01.json) · [보고서](../../docs/research/DSL_AOT_REPORT.md)
 

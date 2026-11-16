@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "dsl-native-source-mapping-probe",
+  "status": "passed",
+  "results": {
+    "mapped": {
+      "exit_code": 1,
+      "diagnostics": [
+        {
+          "status": "mapped",
+          "original": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_view.gui(4,39): error C2039: 'controlled_missing_lookup': 'graphics_ui::declarative_dsl::aot'의 멤버가 아닙니다. [D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_mapped.vcxproj]",
+          "compiler_file": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_view.gui",
+          "compiler_line": 4,
+          "compiler_column": 39,
+          "severity": "error",
+          "code": "C2039",
+          "message": "'controlled_missing_lookup': 'graphics_ui::declarative_dsl::aot'의 멤버가 아닙니다. [D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_mapped.vcxproj]",
+          "source": {
+            "file": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\probe_view.gui",
+            "line": 4,
+            "column": 11,
+            "context": "property.text"
+          },
+          "candidates": [
+            {
+              "file": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\probe_view.gui",
+              "line": 4,
+              "column": 11,
+              "context": "property.text"
+            }
+          ]
+        },
+        {
+          "status": "mapped",
+          "original": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_view.gui(4,39): error C3861: 'controlled_missing_lookup': 식별자를 찾을 수 없습니다. [D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_mapped.vcxproj]",
+          "compiler_file": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_view.gui",
+          "compiler_line": 4,
+          "compiler_column": 39,
+          "severity": "error",
+          "code": "C3861",
+          "message": "'controlled_missing_lookup': 식별자를 찾을 수 없습니다. [D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_mapped.vcxproj]",
+          "source": {
+            "file": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\probe_view.gui",
+            "line": 4,
+            "column": 11,
+            "context": "property.text"
+          },
+          "candidates": [
+            {
+              "file": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\probe_view.gui",
+              "line": 4,
+              "column": 11,
+              "context": "property.text"
+            }
+          ]
+        },
+        {
+          "status": "mapped",
+          "original": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_view.gui(4,17): error C2672: 'std::get': 일치하는 오버로드된 함수가 없습니다. [D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_mapped.vcxproj]",
+          "compiler_file": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_view.gui",
+          "compiler_line": 4,
+          "compiler_column": 17,
+          "severity": "error",
+          "code": "C2672",
+          "message": "'std::get': 일치하는 오버로드된 함수가 없습니다. [D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_mapped.vcxproj]",
+          "source": {
+            "file": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\probe_view.gui",
+            "line": 4,
+            "column": 11,
+            "context": "property.text"
+          },
+          "candidates": [
+            {
+              "file": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\probe_view.gui",
+              "line": 4,
+              "column": 11,
+              "context": "property.text"
+            }
+          ]
+        }
+      ],
+      "expected_failure_observed": true,
+      "receipt_sha256": "0f888f917f65910af5bf312e2d982808673b74c9944c8fb5202bef750df6ca21"
+    },
+    "infrastructure": {
+      "exit_code": 1,
+      "diagnostics": [
+        {
+          "status": "unmapped",
+          "original": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\probe.cpp(7,15): error C2338: static_assert failed: 'controlled infrastructure failure' [D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_infrastructure.vcxproj]",
+          "compiler_file": "D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\probe.cpp",
+          "compiler_line": 7,
+          "compiler_column": 15,
+          "severity": "error",
+          "code": "C2338",
+          "message": "static_assert failed: 'controlled infrastructure failure' [D:\\source\\GraphicsUI\\out\\dsl-source-map-20261116-01\\build\\probe_infrastructure.vcxproj]",
+          "source": null,
+          "candidates": []
+        }
+      ],
+      "expected_failure_observed": true,
+      "receipt_sha256": "ac2abb61d9ac577b1d1e459d2e912b966a0f8560c23ea37b2238d85b280873bf"
+    },
+    "healthy": {
+      "exit_code": 0,
+      "diagnostics": [],
+      "expected_failure_observed": false,
+      "receipt_sha256": "231b2d2a74d1429c3a81c4360b67a8e10d93358b34c4cc386502a3ba588095e1"
+    }
+  },
+  "generated_sha256": "74c5e727f08209a646542487800f540da6975b258b1604e74b90c22bd34e5e92",
+  "source_map_sha256": "380629e73e43a8499d9d7612a98ed14141bbe82b092423beff9223bedb0a96e3",
+  "limitations": [
+    "Controlled missing native API and infrastructure assertions, not naturally occurring DSL frontend errors.",
+    "Native compiler columns are retained separately; DSL columns come from verified source-map anchors."
+  ]
+}

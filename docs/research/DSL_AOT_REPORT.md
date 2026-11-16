@@ -6,6 +6,8 @@
 새 디렉터리의 AOT 빌드는 native frontend bootstrap을 포함해 한 번의 AST 빌드보다 오래 걸렸다.
 통제된 반복 build·incremental/진단 비용, 일반 UI/GPU·최종 구조 선정은 남아 있다.
 [사전 규약](DSL_AOT_PROTOCOL.md) · [구현·사용법](../../prototypes/declarative-dsl/AOT.md)
+후속 [증분 빌드·native 진단 연결](DSL_INCREMENTAL_REPORT.md)에서 source embed 의존성과 DSL 위치 연결을 보강했다.
+아래는 첫 AOT 구현과 비용 pilot 당시의 기록이다.
 
 ## 실행 경로와 정확성
 
