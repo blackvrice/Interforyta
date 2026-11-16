@@ -62,6 +62,10 @@ struct Output {
     std::string file;
     Interpreter::Result result;
     std::set<std::string> ids;
+    std::size_t execution_steps{};
+    void step(Location at) {
+        if (++execution_steps > 131072) fail(file, at, "E_LIMIT", "view execution exceeds 131072 statements");
+    }
     Output(std::string filename, std::string workload, const Environment& env, int sequence, std::string event) : file(std::move(filename)) {
         auto width = std::get<std::int64_t>(env.values.at("width")), height = std::get<std::int64_t>(env.values.at("height"));
         if (width <= 0 || height <= 0 || width > 1048576 || height > 1048576) fail(file, {}, "E_LAYOUT", "invalid viewport");

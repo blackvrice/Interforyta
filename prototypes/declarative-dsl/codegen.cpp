@@ -22,11 +22,21 @@ struct Emitter {
     const d::Program& program;
     std::ostringstream out;
     int next{};
+    std::vector<d::ComponentCall> component_calls;
     void mapped(d::Location at, std::string_view context, const std::string& code) {
         out << "// gui-map {\"source_file\":";
         d::pc::detail::string(out, program.file);
         out << ",\"source_line\":" << at.line << ",\"source_column\":" << at.column << ",\"context\":";
         d::pc::detail::string(out, context);
+        if (!component_calls.empty()) {
+            out << ",\"component_calls\":[";
+            for (std::size_t index = 0; index < component_calls.size(); ++index) {
+                if (index) out << ',';
+                out << "{\"name\":"; d::pc::detail::string(out, component_calls[index].name);
+                out << ",\"line\":" << component_calls[index].at.line << ",\"column\":" << component_calls[index].at.column << '}';
+            }
+            out << ']';
+        }
         out << "}\n#line " << at.line << ' ' << directive_quote(program.file) << '\n' << code << "\n#line @gui-reset@\n";
     }
     std::string expression(const d::Expr& value, const std::string& env) {
@@ -47,8 +57,21 @@ struct Emitter {
     }
     void statements(const std::vector<d::Statement>& list, const std::string& env) {
         for (const auto& statement : list) {
+            out << "output.step(" << location(statement.at) << ");\n";
             const auto suffix = std::to_string(next++);
-            if (statement.kind == d::Statement::Kind::conditional) {
+            if (statement.kind == d::Statement::Kind::component) {
+                const auto& component = program.components.at(statement.expression.name);
+                const auto nested = "component_scope" + suffix;
+                out << "{ try { auto " << nested << "=env;\n";
+                component_calls.push_back({component.name, statement.expression.at});
+                for (std::size_t index = 0; index < component.parameters.size(); ++index)
+                    mapped(statement.expression.args[index].at, "component.argument." + component.parameters[index].name,
+                           nested + ".values[" + quote(component.parameters[index].name) + "]=" + expression(statement.expression.args[index], env) + ";");
+                statements(component.body, nested);
+                component_calls.pop_back();
+                out << "} catch (const Diagnostic& error) { throw component_error(output.file,error," << quote(component.name) << ','
+                    << location(statement.expression.at) << "); }}\n";
+            } else if (statement.kind == d::Statement::Kind::conditional) {
                 mapped(statement.expression.at, "condition", "if (std::get<bool>(" + expression(statement.expression, env) + ")) {");
                 statements(statement.children, env); out << "}\n";
             } else if (statement.kind == d::Statement::Kind::repeat) {
@@ -56,7 +79,7 @@ struct Emitter {
                 out << "{\n";
                 mapped(statement.at, "repeat.collection", "const auto& " + records + " = " + env + ".collections.at(" + quote(statement.collection) + ");");
                 out << "if (" << records << ".size()>4096) aot::fail(output.file," << location(statement.at) << ",\"E_LIMIT\",\"repeat exceeds 4096 records\");\n"
-                    << "for (std::size_t " << index << "=0;" << index << '<' << records << ".size();++" << index << ") { auto " << nested << '=' << env << ";\n"
+                    << "for (std::size_t " << index << "=0;" << index << '<' << records << ".size();++" << index << ") { output.step(" << location(statement.at) << "); auto " << nested << '=' << env << ";\n"
                     << nested << ".values[\"index\"]=static_cast<std::int64_t>(" << index << ");\n"
                     << "for (const auto& [key,value]:" << records << '[' << index << "]) " << nested << ".values[" << quote(statement.variable + ".") << "+key]=value;\n";
                 statements(statement.children, nested); out << "}}\n";
@@ -101,7 +124,7 @@ int main(int argc, char** argv) try {
         auto parsed = d::Parser(source, path.filename().string()).parse();
         auto env = parsed.workload == "settings" ? d::settings_environment() : parsed.workload == "dashboard" ? d::dashboard_environment() : throw std::invalid_argument("unknown DSL workload");
         auto actions = parsed.workload == "settings" ? d::settings_actions() : d::dashboard_actions();
-        d::Checker(parsed, actions).statements(parsed.statements, d::schema_of(env));
+        d::Checker(parsed, actions).program(d::schema_of(env));
         header += Emitter{parsed, {}, 0}.generate(name);
     }
     header += "}\n";

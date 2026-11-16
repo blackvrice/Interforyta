@@ -82,12 +82,17 @@ struct Dashboard {
     std::string status = "loading";
     bool dark = true;
     int width = input::dashboard_width;
-    std::vector<input::Card> cards = input::cards();
+    std::vector<input::Card> cards = [] {
+        auto result = input::cards();
+        if (input::component_change) result.push_back({std::string(input::change_card_id), std::string(input::change_card_title), input::change_card_initial_value});
+        return result;
+    }();
 };
 inline Element metric_card(const input::Card& card, int index, int columns) {
-    return element("dashboard.card." + card.id, "metric").label(card.title + ": " + std::to_string(card.value))
+    const auto separator = input::component_change ? std::string(input::change_label_separator) : std::string(": ");
+    return element("dashboard.card." + card.id, "metric").label(card.title + separator + std::to_string(card.value))
         .bind(std::int64_t(card.value)).grid(index, columns, input::dashboard_margin, input::dashboard_card_top,
-                                          input::dashboard_gap, input::dashboard_card_height);
+                                          input::component_change ? input::change_gap : input::dashboard_gap, input::dashboard_card_height);
 }
 inline View dashboard_view(State<Dashboard> state) {
     View view([state] {
@@ -99,8 +104,22 @@ inline View dashboard_view(State<Dashboard> state) {
         title[0] = static_cast<char>(title[0] - 'a' + 'A');
         root.add(element("dashboard.status", "label").label(title).bind(model.status).stretch(input::dashboard_margin, 24, 32));
         if (model.status == "ready") root.add(repeat(model.cards, [&](const input::Card& card, int index) {
-            return metric_card(card, index, model.width >= input::breakpoint ? 3 : 1);
+            const int wide = input::component_change ? input::change_wide_columns : 3;
+            const int narrow = input::component_change ? input::change_narrow_columns : 1;
+            return metric_card(card, index, model.width >= input::breakpoint ? wide : narrow);
         }));
+        if (input::component_change && model.status == "ready") {
+            root.add(element(std::string(input::change_button_id), "button").label(std::string(input::change_button_text))
+                .at(input::change_button_x, input::change_button_y, input::change_button_width, input::change_button_height)
+                .event([state](const pc::Value& value) mutable {
+                    (void)event_value<std::monostate>(value);
+                    state.update([](Dashboard& model) {
+                        auto found = std::find_if(model.cards.begin(), model.cards.end(), [](const auto& card) { return card.id == input::change_card_id; });
+                        if (found == model.cards.end()) throw std::invalid_argument("Missing Builder Latency card");
+                        found->value = input::change_card_updated_value;
+                    });
+                }));
+        }
         if (model.status == "error") {
             root.add(element("dashboard.error", "error").label(std::string(input::connection_error)).stretch(input::dashboard_margin, 100, 32));
             root.add(element("dashboard.retry", "button").label("Retry").at(input::dashboard_margin, 156, 160, 32)

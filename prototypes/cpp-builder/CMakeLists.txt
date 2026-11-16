@@ -4,6 +4,7 @@ add_custom_command(OUTPUT "${inputs}"
   COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/authoring_inputs.py" --output "${inputs}"
   DEPENDS "${PROJECT_SOURCE_DIR}/tools/authoring_inputs.py"
     "${PROJECT_SOURCE_DIR}/tools/authoring_prototypes.py" "${PROJECT_SOURCE_DIR}/tools/fixture_codegen.py"
+    "${PROJECT_SOURCE_DIR}/tools/authoring_component_change.py" "${PROJECT_SOURCE_DIR}/fixtures/authoring-component-change.json"
     "${PROJECT_SOURCE_DIR}/fixtures/authoring-prototypes.json" "${PROJECT_SOURCE_DIR}/fixtures/settings.json"
     "${PROJECT_SOURCE_DIR}/fixtures/dashboard.json" "${PROJECT_SOURCE_DIR}/fixtures/tokens.json"
     "${PROJECT_SOURCE_DIR}/fixtures/editor.json"
@@ -14,6 +15,12 @@ target_include_directories(gui_cpp_builder INTERFACE "${CMAKE_CURRENT_SOURCE_DIR
 target_link_libraries(gui_cpp_builder INTERFACE GraphicsUI::Research)
 add_executable(gui_authoring_cpp_builder main.cpp "${inputs}")
 target_link_libraries(gui_authoring_cpp_builder PRIVATE gui_cpp_builder)
+if(GUI_BUILD_COMPONENT_CHANGE)
+  add_executable(gui_component_change_builder main.cpp "${inputs}")
+  target_link_libraries(gui_component_change_builder PRIVATE gui_cpp_builder)
+  target_compile_definitions(gui_component_change_builder PRIVATE GUI_AUTHORING_COMPONENT_CHANGE)
+  add_dependencies(gui_component_change_builder gui_authoring_cpp_builder)
+endif()
 if(BUILD_TESTING)
   add_executable(gui_cpp_builder_tests "${PROJECT_SOURCE_DIR}/tests/cpp_builder_tests.cpp" "${inputs}")
   target_link_libraries(gui_cpp_builder_tests PRIVATE gui_cpp_builder)

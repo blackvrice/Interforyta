@@ -13,14 +13,25 @@
 namespace graphics_ui::declarative_dsl {
 namespace pc = prototype_contract;
 struct Location { int line = 1, column = 1; };
+struct ComponentCall { std::string name; Location at; };
 class Diagnostic : public std::runtime_error {
+    static std::string format(const std::string& file, Location at, const std::string& id, const std::string& message,
+                              const std::vector<ComponentCall>& calls) {
+        std::string text = file + ":" + std::to_string(at.line) + ":" + std::to_string(at.column) + ": " + id + ": " + message;
+        for (const auto& call : calls) text += " [component " + call.name + " at " + file + ":" + std::to_string(call.at.line) + ":" + std::to_string(call.at.column) + "]";
+        return text;
+    }
 public:
-    std::string code;
+    std::string code, message;
     Location location;
-    Diagnostic(std::string file, Location at, std::string id, std::string message)
-        : std::runtime_error(file + ":" + std::to_string(at.line) + ":" + std::to_string(at.column) + ": " + id + ": " + message),
-          code(std::move(id)), location(at) {}
+    std::vector<ComponentCall> component_calls;
+    Diagnostic(std::string file, Location at, std::string id, std::string detail, std::vector<ComponentCall> calls = {})
+        : std::runtime_error(format(file, at, id, detail, calls)), code(std::move(id)), message(std::move(detail)), location(at), component_calls(std::move(calls)) {}
 };
+inline Diagnostic component_error(const std::string& file, const Diagnostic& error, std::string name, Location at) {
+    auto calls = error.component_calls; calls.insert(calls.begin(), ComponentCall{std::move(name), at});
+    return Diagnostic(file, error.location, error.code, error.message, std::move(calls));
+}
 struct Token { std::string text, kind; Location at; };
 inline std::vector<Token> tokenize(std::string_view source, const std::string& file) {
     if (source.size() > 131072) throw Diagnostic(file, {}, "E_LIMIT", "source exceeds 128 KiB");
@@ -78,14 +89,16 @@ struct Expr {
     std::vector<Expr> args;
 };
 struct Statement {
-    enum class Kind { node, conditional, repeat } kind;
+    enum class Kind { node, conditional, repeat, component } kind;
     Location at;
     std::string role, variable, collection;
     Expr expression;
     std::map<std::string, Expr> properties;
     std::vector<Statement> children;
 };
-struct Program { std::string file, workload; std::vector<Statement> statements; };
+struct Parameter { std::string name; Type type; Location at; };
+struct Component { std::string name; Location at; std::vector<Parameter> parameters; std::vector<Statement> body; };
+struct Program { std::string file, workload; std::vector<Statement> statements; std::map<std::string, Component> components; };
 struct ExecutionCounters { std::uint64_t frontend_calls{}, interpreted_frames{}, compiled_frames{}; };
 inline ExecutionCounters execution_counters;
 class Parser {
@@ -156,6 +169,10 @@ class Parser {
             } else if (accept("repeat")) {
                 auto variable = name(); expect("in"); auto collection = name();
                 result.push_back({Statement::Kind::repeat, at, {}, std::move(variable), std::move(collection), {}, {}, block(depth + 1)});
+            } else if (accept("use")) {
+                auto call = expression(); expect(";");
+                if (call.kind != Expr::Kind::call) throw Diagnostic(file_, call.at, "E_PARSE", "use requires a named component call");
+                result.push_back({Statement::Kind::component, at, {}, {}, {}, std::move(call), {}, {}});
             } else {
                 auto role = name(); auto identity = expression(); expect("{");
                 std::map<std::string, Expr> properties;
@@ -172,9 +189,28 @@ class Parser {
 public:
     Parser(std::string_view source, std::string file) : file_(std::move(file)), tokens_(tokenize(source, file_)) {}
     Program parse() {
+        std::map<std::string, Component> components;
+        while (accept("component")) {
+            auto at = token().at; auto component_name = name();
+            if (component_name.find('.') != std::string::npos) throw Diagnostic(file_, at, "E_NAME", "component name must be a bare identifier");
+            expect("("); std::vector<Parameter> parameters; std::set<std::string> names;
+            if (!accept(")")) {
+                do {
+                    auto param_at = token().at; auto param = name(); expect(":"); auto type_at = token().at; auto type_name = name();
+                    if (param.find('.') != std::string::npos || !names.insert(param).second) throw Diagnostic(file_, param_at, "E_NAME", "invalid/duplicate component parameter");
+                    auto type = type_name == "string" ? Type::string : type_name == "int" ? Type::integer : type_name == "bool" ? Type::boolean : Type::null_value;
+                    if (type == Type::null_value) throw Diagnostic(file_, type_at, "E_TYPE", "component parameter requires string/int/bool");
+                    parameters.push_back({std::move(param), type, param_at});
+                } while (accept(","));
+                expect(")");
+            }
+            auto body = block(0);
+            if (!components.emplace(component_name, Component{component_name, at, std::move(parameters), std::move(body)}).second)
+                throw Diagnostic(file_, at, "E_NAME", "duplicate component definition");
+        }
         expect("view"); auto workload = name(); auto statements = block(0);
         if (token().kind != "end") fail("unexpected text after view");
-        return {file_, std::move(workload), std::move(statements)};
+        return {file_, std::move(workload), std::move(statements), std::move(components)};
     }
 };
 using Record = std::map<std::string, pc::Value>;
@@ -236,7 +272,15 @@ public:
     }
     void statements(const std::vector<Statement>& list, Schema schema) const {
         for (const auto& statement : list) {
-            if (statement.kind == Statement::Kind::conditional) {
+            if (statement.kind == Statement::Kind::component) {
+                auto found = program_.components.find(statement.expression.name);
+                if (found == program_.components.end()) fail(statement.expression.at, "E_NAME", "unknown component '" + statement.expression.name + "'");
+                const auto& parameters = found->second.parameters;
+                if (parameters.size() != statement.expression.args.size()) fail(statement.expression.at, "E_TYPE", "component argument count differs");
+                for (std::size_t index = 0; index < parameters.size(); ++index)
+                    if (type(statement.expression.args[index], schema) != parameters[index].type)
+                        fail(statement.expression.args[index].at, "E_TYPE", "component argument type differs: " + parameters[index].name);
+            } else if (statement.kind == Statement::Kind::conditional) {
                 if (type(statement.expression, schema) != Type::boolean) fail(statement.at, "E_TYPE", "when requires bool");
                 statements(statement.children, schema);
             } else if (statement.kind == Statement::Kind::repeat) {
@@ -283,11 +327,55 @@ public:
             }
         }
     }
+    void program(const Schema& globals) const {
+        std::map<std::string, int> active;
+        std::map<std::string, std::size_t> costs;
+        std::map<std::string, int> heights;
+        std::function<int(const std::vector<Statement>&)> height = [&](const auto& list) {
+            int result = 0;
+            for (const auto& statement : list) result = std::max(result, statement.kind == Statement::Kind::component
+                ? heights.at(statement.expression.name) : height(statement.children));
+            return result;
+        };
+        std::function<std::size_t(const std::vector<Statement>&, int)> count = [&](const auto& list, int depth) -> std::size_t {
+            if (depth > 32) fail({}, "E_LIMIT", "component expansion depth exceeds 32");
+            std::size_t total = 0;
+            for (const auto& statement : list) {
+                ++total;
+                if (statement.kind == Statement::Kind::component) {
+                    const auto& name = statement.expression.name;
+                    auto found = program_.components.find(name);
+                    if (found == program_.components.end()) fail(statement.expression.at, "E_NAME", "unknown component '" + name + "'");
+                    if (active[name] == 1) fail(statement.expression.at, "E_COMPONENT", "recursive component '" + name + "'");
+                    if (!costs.contains(name)) {
+                        active[name] = 1; costs[name] = count(found->second.body, depth + 1);
+                        heights[name] = 1 + height(found->second.body); active[name] = 2;
+                    }
+                    if (depth + heights.at(name) > 32) fail(statement.expression.at, "E_LIMIT", "component expansion depth exceeds 32");
+                    total += costs[name];
+                } else total += count(statement.children, depth);
+                if (total > 8192) fail(statement.at, "E_LIMIT", "component expansion exceeds 8192 statements");
+            }
+            return total;
+        };
+        for (const auto& [name, component] : program_.components) {
+            (void)count({Statement{Statement::Kind::component, component.at, {}, {}, {}, Expr{Expr::Kind::call, component.at, name, {}, {}}, {}, {}}}, 0);
+            auto schema = globals;
+            for (const auto& parameter : component.parameters) {
+                if (schema.values.contains(parameter.name) || schema.collections.contains(parameter.name) || parameter.name == "true" || parameter.name == "false")
+                    fail(parameter.at, "E_NAME", "component parameter shadows a global/reserved binding");
+                schema.values[parameter.name] = parameter.type;
+            }
+            statements(component.body, schema);
+        }
+        (void)count(program_.statements, 0);
+        statements(program_.statements, globals);
+    }
 };
 inline Program compile(std::string_view source, std::string file, const Schema& schema, const Actions& actions) {
     ++execution_counters.frontend_calls;
     auto program = Parser(source, std::move(file)).parse();
-    Checker(program, actions).statements(program.statements, schema);
+    Checker(program, actions).program(schema);
     return program;
 }
 
@@ -357,14 +445,25 @@ public:
         if (width <= 0 || height <= 0 || width > 1048576 || height > 1048576) fail({}, "E_LAYOUT", "invalid viewport");
         Result result{{program_.workload, sequence, std::move(event), static_cast<int>(width), static_cast<int>(height), {}, {}}, {}};
         std::set<std::string> ids;
+        std::size_t execution_steps = 0;
         std::function<void(const std::vector<Statement>&, const Environment&)> visit = [&](const auto& list, const Environment& env) {
             for (const auto& statement : list) {
-                if (statement.kind == Statement::Kind::conditional) {
+                if (++execution_steps > 131072) fail(statement.at, "E_LIMIT", "view execution exceeds 131072 statements");
+                if (statement.kind == Statement::Kind::component) {
+                    const auto& component = program_.components.at(statement.expression.name);
+                    try {
+                        auto nested = environment;
+                        for (std::size_t index = 0; index < component.parameters.size(); ++index)
+                            nested.values[component.parameters[index].name] = evaluate(statement.expression.args[index], env);
+                        visit(component.body, nested);
+                    } catch (const Diagnostic& error) { throw component_error(program_.file, error, component.name, statement.expression.at); }
+                } else if (statement.kind == Statement::Kind::conditional) {
                     if (std::get<bool>(evaluate(statement.expression, env))) visit(statement.children, env);
                 } else if (statement.kind == Statement::Kind::repeat) {
                     const auto& records = env.collections.at(statement.collection);
                     if (records.size() > 4096) fail(statement.at, "E_LIMIT", "repeat exceeds 4096 records");
                     for (std::size_t index = 0; index < records.size(); ++index) {
+                        if (++execution_steps > 131072) fail(statement.at, "E_LIMIT", "view execution exceeds 131072 statements");
                         auto nested = env;
                         nested.values["index"] = static_cast<std::int64_t>(index);
                         for (const auto& [key, value] : records[index]) nested.values[statement.variable + "." + key] = value;

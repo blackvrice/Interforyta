@@ -37,6 +37,22 @@ int main() try {
         }
     }
     std::cout << "passed: generated diagnostics/layout/range/ID and lazy select parity\n";
+    std::ifstream component_file(GUI_AOT_COMPONENT_PATH, std::ios::binary);
+    std::string component_source((std::istreambuf_iterator<char>(component_file)), {});
+    auto component_program = dsl::compile(component_source, "aot_component.gui", dsl::schema_of(dsl::settings_environment()), dsl::settings_actions());
+    for (int value : {0, 1, 2, 3}) {
+        auto env = dsl::settings_environment(); env.values["volume"] = std::int64_t(value);
+        std::string ast_error, cpp_error; dsl::Interpreter::Result ast, cpp;
+        try { ast = dsl::Interpreter(component_program).run(env, 0, "component"); } catch (const dsl::Diagnostic& error) { ast_error = error.what(); CHECK(error.component_calls.size() == 2); }
+        try { cpp = dsl::generated::render_aot_component(env, 0, "component"); } catch (const dsl::Diagnostic& error) { cpp_error = error.what(); CHECK(error.component_calls.size() == 2); }
+        CHECK(ast_error == cpp_error);
+        if (value == 1 || value == 2) CHECK(!cpp_error.empty());
+        else {
+            CHECK(cpp_error.empty()); pc::Trace a, b; a.candidate = b.candidate = "declarative-dsl";
+            a.frames.push_back(ast.frame); b.frames.push_back(cpp.frame); CHECK(json(a) == json(b));
+        }
+    }
+    std::cout << "passed: nested component output and definition/call diagnostic parity\n";
     auto session = compiled_settings(); (void)session.frame(0, "initial"); auto stale = session.handle("settings.volume");
     auto moved = std::move(session); CHECK(stale.send(std::int64_t(70))); CHECK(!stale.send(std::int64_t(1)));
     (void)moved.frame(1, "changed"); CHECK(moved.handle("settings.username").send(std::string{}));

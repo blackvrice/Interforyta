@@ -1,12 +1,16 @@
+component MetricCard(key: string, caption: string, amount: int, position: int, columns: int) {
+  metric key {
+    layout: grid(position, columns, margin, card_top, gap, card_height);
+    text: caption + ": " + string(amount);
+    value: amount;
+  }
+}
 view dashboard {
   canvas "dashboard.root" { layout: fill(); value: dark; }
   label "dashboard.status" { layout: stretch(margin, 24, 32); text: title(status); value: status; }
   when status == "ready" {
     repeat card in cards {
-      metric "dashboard.card." + card.id {
-        layout: grid(index, select(width >= breakpoint, 3, 1), margin, card_top, gap, card_height);
-        text: card.title + ": " + string(card.value); value: card.value;
-      }
+      use MetricCard("dashboard.card." + card.id, card.title, card.value, index, select(width >= breakpoint, 3, 1));
     }
   }
   when status == "error" {

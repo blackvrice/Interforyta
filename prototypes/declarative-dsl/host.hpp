@@ -48,6 +48,7 @@ inline pc::Trace run_sessions(dsl::Session settings, dsl::Session dashboard) {
     capture_dashboard("initial");
     for (auto event : input::dashboard_events) {
         if (event == "retry") require(dashboard.handle("dashboard.retry").send(), "DSL Retry not delivered");
+        else if (event == "update_latency") require(dashboard.handle(std::string(input::change_button_id)).send(), "DSL Latency update not delivered");
         else dashboard.act(std::string(event));
         capture_dashboard(std::string(event));
     }

@@ -89,6 +89,34 @@ class MapTests(unittest.TestCase):
             result = mapping.translate('view.gui(4,99): error C2039: missing', data)[0]
             self.assertEqual(result['source']['file'], str((archive / source.name).resolve()))
 
+    def test_component_call_chain_is_preserved_and_tampering_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source, header, output = self.fixture(directory)
+            lines = header.read_text(encoding='utf-8').splitlines()
+            marker = json.loads(lines[0].removeprefix('// gui-map '))
+            calls = [dict(name='Outer', line=2, column=3), dict(name='Inner', line=4, column=11)]
+            marker['component_calls'] = calls
+            lines[0] = '// gui-map ' + json.dumps(marker)
+            header.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            mapping.seal(header, [source], output)
+            data = mapping.load_verified(output, header)
+            result = mapping.translate('generated.hpp(3,90): error C2039: missing', data)[0]
+            self.assertEqual(result['source']['component_calls'], calls)
+            changed = json.loads(output.read_text(encoding='utf-8'))
+            changed['entries'][0]['component_calls'][0]['name'] = 'Other'
+            output.write_text(json.dumps(changed), encoding='utf-8')
+            with self.assertRaises(ValueError): mapping.load_verified(output, header)
+
+    def test_invalid_component_call_chain_is_not_sealed(self):
+        for calls in ([], {}, [dict(name='Item', line=True, column=1)], [dict(name='Item', line=999, column=1)]):
+            with tempfile.TemporaryDirectory() as directory:
+                source, header, output = self.fixture(directory)
+                lines = header.read_text(encoding='utf-8').splitlines()
+                marker = json.loads(lines[0].removeprefix('// gui-map ')); marker['component_calls'] = calls
+                lines[0] = '// gui-map ' + json.dumps(marker)
+                header.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+                with self.subTest(calls=calls), self.assertRaises(ValueError): mapping.seal(header, [source], output)
+
     def test_translation_does_not_overwrite_existing_output(self):
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stderr(io.StringIO()):
             _, header, output = self.fixture(directory)

@@ -31,12 +31,19 @@ def seal(header, sources, output):
         if not line.startswith('// gui-map '):
             continue
         entry = json.loads(line[len('// gui-map '):])
-        require(set(entry) == {'source_file', 'source_line', 'source_column', 'context'}, 'DSL map marker fields differ')
+        require(set(entry) in ({'source_file', 'source_line', 'source_column', 'context'},
+                              {'source_file', 'source_line', 'source_column', 'context', 'component_calls'}), 'DSL map marker fields differ')
         require(entry['source_file'] in source_files, 'DSL map references unknown source')
         require(all(type(entry[key]) is int and entry[key] > 0 for key in ('source_line', 'source_column')), 'DSL map source position invalid')
         raw_lines = Path(source_files[entry['source_file']]['path']).read_bytes().splitlines()
         require(entry['source_line'] <= len(raw_lines), 'DSL map source line outside file')
         require(entry['source_column'] <= len(raw_lines[entry['source_line'] - 1]) + 1, 'DSL map source byte column outside line')
+        if 'component_calls' in entry:
+            require(type(entry['component_calls']) is list and 0 < len(entry['component_calls']) <= 32, 'DSL component map call chain differs')
+        for call in entry.get('component_calls', []):
+            require(set(call) == {'name', 'line', 'column'} and type(call['name']) is str and call['name'], 'DSL component map call differs')
+            require(type(call['line']) is int and 0 < call['line'] <= len(raw_lines) and type(call['column']) is int
+                    and 0 < call['column'] <= len(raw_lines[call['line'] - 1]) + 1, 'DSL component map call position differs')
         require(index + 3 < len(lines) and lines[index + 1] == f'#line {entry["source_line"]} "{entry["source_file"]}"', 'DSL #line marker differs')
         require(lines[index + 3] == f'#line {index + 5} "{header.name}"', 'DSL generated #line reset differs')
         entries.append(dict(**entry, generated_begin_line=index + 3, generated_end_line=index + 3))
@@ -64,7 +71,9 @@ def load_verified(path, header):
         begin = entry['generated_begin_line']
         require(type(begin) is int and begin >= 3 and entry['generated_end_line'] == begin and begin < len(lines), 'DSL generated span differs')
         marker = json.loads(lines[begin - 3].removeprefix('// gui-map '))
-        require(marker == {key: entry[key] for key in ('source_file', 'source_line', 'source_column', 'context')}, 'DSL map entry/marker differs')
+        require(set(entry) == set(marker) | {'generated_begin_line', 'generated_end_line'}, 'DSL map entry fields differ')
+        keys = ('source_file', 'source_line', 'source_column', 'context') + (('component_calls',) if 'component_calls' in marker else ())
+        require(marker == {key: entry[key] for key in keys}, 'DSL map entry/marker differs')
         require(entry['source_file'] in data['sources'], 'DSL map entry source differs')
     require(len(data['entries']) == sum(line.startswith('// gui-map ') for line in lines), 'DSL source map has missing/duplicate spans')
     require(len({entry['generated_begin_line'] for entry in data['entries']}) == len(data['entries']), 'DSL source map duplicate spans')
@@ -96,7 +105,8 @@ def translate(text, data):
                       compiler_column=int(item['column']) if item.get('column') else None,
                       severity=item['severity'], code=item.get('code'), message=item['message'], source=None,
                       candidates=[dict(file=data.get('resolved_source_paths', {}).get(entry['source_file'], data['sources'][entry['source_file']]['path']), line=entry['source_line'],
-                                       column=entry['source_column'], context=entry['context']) for entry in candidates])
+                                       column=entry['source_column'], context=entry['context'],
+                                       **(dict(component_calls=entry['component_calls']) if 'component_calls' in entry else {})) for entry in candidates])
         if status == 'mapped':
             result['source'] = result['candidates'][0]
         diagnostics.append(result)

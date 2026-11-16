@@ -106,6 +106,25 @@ class NativeCodegenTests(unittest.TestCase):
     def run_generator(self, output, *inputs):
         return subprocess.run([GENERATOR, '--output', str(output), *map(str, inputs)], capture_output=True, encoding='utf-8', timeout=10)
 
+    def test_component_type_scope_cycle_and_expansion_fail_without_replacing_header(self):
+        cases = [
+            ('component Item(key:string) {} view settings {use Item(1);}', 'E_TYPE'),
+            ('component Item(key:string) {} view settings {use Item();}', 'E_TYPE'),
+            ('component Item() {label "x" {layout:fill();text:card.title;}} view settings {}', 'E_NAME'),
+            ('component A() {use B();} component B() {use A();} view settings {}', 'E_COMPONENT'),
+        ]
+        # A small acyclic graph whose naive inline expansion would grow exponentially.
+        graph = 'component C0() {label "x" {layout:fill();}}\n'
+        for index in range(1, 15): graph += f'component C{index}() {{use C{index-1}(); use C{index-1}();}}\n'
+        cases.append((graph + 'view settings {use C14();}', 'E_LIMIT'))
+        for text, code in cases:
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory); source = root / 'component.gui'; source.write_text(text, encoding='utf-8')
+                output = root / 'old.hpp'; output.write_bytes(b'keep')
+                result = self.run_generator(output, source)
+                self.assertEqual(result.returncode, 1); self.assertIn(code, result.stderr)
+                self.assertEqual(output.read_bytes(), b'keep')
+
     def test_codegen_rejects_syntax_names_and_types_without_clobbering_output(self):
         for source, code in (('view settings {\n label "x" {layout:fill();text:1;}\n}', 'E_TYPE'),
                              ('view settings {\n label "x" {layout:fill();text:unknown;}\n}', 'E_NAME'),

@@ -60,6 +60,7 @@ int main(int argc, char**) try {
     capture_dashboard("initial");
     for (auto event : input::dashboard_events) {
         if (event == "retry") require(dashboard_ui.handle("dashboard.retry").send(), "Builder Retry not delivered");
+        else if (event == "update_latency") require(dashboard_ui.handle(std::string(input::change_button_id)).send(), "Builder Latency update not delivered");
         else dashboard.update([&](cb::Dashboard& model) {
             if (event == "loading_to_ready") model.status = "ready";
             else if (event == "update_projects") {

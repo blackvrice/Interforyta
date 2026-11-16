@@ -35,7 +35,8 @@ view dashboard {
 }
 ```
 
-v1은 `view`, role/ID/property, `when`, 단일 수준의 `repeat`를 지원한다.
+현재는 `view`, role/ID/property, `when`, `repeat`와 타입이 있는 named component를 지원한다.
+[component 호출·scope·제한·동일 변경 과제](../../docs/research/AUTHORING_COMPONENT_PROTOCOL.md)를 참고한다.
 표현식은 bool/int/string, 이름, `!`, `*`, `+`, `==`/`!=`/`>=`, `string`/`title`/`select`다.
 산술은 음수와 overflow가 없는 int64로 제한한다. layout은 fill/fixed/stretch/grid다.
 control/metric value, text, enabled, layout 인자, C++ action의 존재·입력 타입을 실행 전에 검사한다.
@@ -60,7 +61,7 @@ Builder의 retained mount handle과 다른 실험 계약이며 OS input/focus의
 ## Limits and remaining work
 
 UI thread 하나의 동기 동작만 지원한다. 모델의 transaction copy, 각 frame의 AST/record 평가와
-repeat scope 복사 비용은 미측정이다. named component 정의, module/import, 일반 style 언어,
-증분 dependency, AOT, hot reload, OS input/IME/accessibility, shaping/pixel/GPU는 미구현이다.
+repeat/component scope 복사 비용은 이 변경에서 측정하지 않았다. module/import, 일반 style 언어,
+증분 dependency, hot reload, OS input/IME/accessibility, shaping/pixel/GPU는 미구현이다.
 고정 role palette로 theme를 적용한다. 일반 DSL의 완성이나 최종 문법 채택을 뜻하지 않는다.
 두 후보의 같은 headless 출력만으로 생산성·runtime 우열이나 G2를 판정하지 않는다.

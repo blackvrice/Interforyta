@@ -55,12 +55,17 @@ inline Environment dashboard_environment() {
         {"margin", std::int64_t(input::dashboard_margin)}, {"card_top", std::int64_t(input::dashboard_card_top)},
         {"gap", std::int64_t(input::dashboard_gap)}, {"card_height", std::int64_t(input::dashboard_card_height)},
         {"connection_error", std::string(input::connection_error)}};
+    env.values["wide_columns"] = std::int64_t(input::component_change ? input::change_wide_columns : 3);
+    env.values["narrow_columns"] = std::int64_t(input::component_change ? input::change_narrow_columns : 1);
+    if (input::component_change) env.values["gap"] = std::int64_t(input::change_gap);
     for (const auto& card : input::cards()) env.collections["cards"].push_back({{"id", card.id}, {"title", card.title}, {"value", std::int64_t(card.value)}});
+    if (input::component_change) env.collections["cards"].push_back({{"id", std::string(input::change_card_id)},
+        {"title", std::string(input::change_card_title)}, {"value", std::int64_t(input::change_card_initial_value)}});
     colors(env); return env;
 }
 inline Actions dashboard_actions() {
     Actions actions;
-    for (const std::string name : {"loading_to_ready", "update_projects", "reverse_cards", "resize_800", "switch_light", "connection_error", "retry"})
+    for (const std::string name : {"loading_to_ready", "update_latency", "update_projects", "reverse_cards", "resize_800", "switch_light", "connection_error", "retry"})
         actions.emplace(name, Action{Type::null_value, [name](Environment& env, const pc::Value&) {
             if (name == "loading_to_ready" || name == "retry") env.values["status"] = std::string("ready");
             else if (name == "update_projects") {
@@ -70,6 +75,11 @@ inline Actions dashboard_actions() {
                 auto& value = std::get<std::int64_t>(project->at("value"));
                 if (value == std::numeric_limits<std::int64_t>::max()) throw std::overflow_error("DSL Projects overflow");
                 ++value;
+            } else if (name == "update_latency") {
+                auto& cards = env.collections.at("cards");
+                auto card = std::find_if(cards.begin(), cards.end(), [](const auto& record) { return std::get<std::string>(record.at("id")) == input::change_card_id; });
+                if (card == cards.end()) throw std::invalid_argument("Missing DSL Latency card");
+                card->at("value") = std::int64_t(input::change_card_updated_value);
             } else if (name == "reverse_cards") std::reverse(env.collections.at("cards").begin(), env.collections.at("cards").end());
             else if (name == "resize_800") env.values["width"] = std::int64_t(input::dashboard_narrow_width);
             else if (name == "switch_light") env.values["dark"] = false;

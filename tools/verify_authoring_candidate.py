@@ -8,6 +8,7 @@ import uuid
 
 import authoring_prototypes as contract
 import run_experiment as runner
+import authoring_component_change as component_change
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,7 +25,7 @@ def validate_process(record, executable, source):
                      "P2 process executable differs")
 
 
-def collect(executable, candidate, output, configuration="Release", variant=None):
+def collect(executable, candidate, output, configuration="Release", variant=None, change=False):
     source = runner.source_manifest(ROOT)
     receipt = output / "process.json"
     code = runner.main(["--id", f"p2-{candidate}", "--framework", "graphics-ui", "--workload", "p2-headless-authoring",
@@ -33,13 +34,14 @@ def collect(executable, candidate, output, configuration="Release", variant=None
     contract.require(code == 0, "P2 candidate process failed; see process.json")
     validate_process(record, executable, source)
     data = json.loads(record["stdout"])
-    evidence = contract.validate_recording(data, candidate)
+    evidence = component_change.validate_recording(data, candidate) if change else contract.validate_recording(data, candidate)
     execution = None
     if candidate == "declarative-dsl":
         variant = variant or "ast-interpreter"
         execution = json.loads(record["stderr"])["dsl_execution"]
+        frames = 18 if change else 17
         expected = dict(mode=variant, frontend_calls=0 if variant == "cpp-aot" else 2,
-                        interpreted_frames=0 if variant == "cpp-aot" else 17, compiled_frames=17 if variant == "cpp-aot" else 0)
+                        interpreted_frames=0 if variant == "cpp-aot" else frames, compiled_frames=frames if variant == "cpp-aot" else 0)
         contract.require(contract.same_typed(execution, expected), "P2 observed DSL execution mode/counters differ")
     for name, value in data["fixture_sha256"].items():
         contract.require(source[name] == value, "P2 compiled input hash differs")
@@ -53,6 +55,7 @@ def collect(executable, candidate, output, configuration="Release", variant=None
                 process_receipt_sha256=runner.sha256(receipt), executable_sha256=record["executable"]["sha256"],
                 recording_sha256=evidence["recording_sha256"], validation_sha256=runner.sha256(output / "validation.json"),
                 fixture_sha256=data["fixture_sha256"], candidate_execution_verified=True, recording_contract_verified=True,
+                task_case_id=component_change.load_protocol()['case_id'] if change else contract.CASE,
                 renderer="recording-only", dsl_execution=execution, gpu_verified=False, architecture_selected=False, ranking_allowed=False,
                 limitations=["Fresh-process evidence covers this headless fixture only; it does not measure OS input or GPU pixels.",
                              "Model/engine independence and assertions require source review; the JSON schema does not prove provenance on its own.",
@@ -65,6 +68,7 @@ def main(argv=None):
     parser.add_argument("--candidate", required=True, choices=["cpp-builder", "declarative-dsl"])
     parser.add_argument("--configuration", default="Release")
     parser.add_argument("--variant", choices=["ast-interpreter", "cpp-aot"])
+    parser.add_argument("--component-change", action='store_true')
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--unique-run", action="store_true")
     args = parser.parse_args(argv)
@@ -79,7 +83,7 @@ def main(argv=None):
         contract.require(executable.is_file(), "P2 executable must be a file")
         output.mkdir(parents=True, exist_ok=False)
         created = True
-        summary = collect(executable, args.candidate, output, args.configuration, args.variant)
+        summary = collect(executable, args.candidate, output, args.configuration, args.variant, args.component_change)
     except (ValueError, KeyError, TypeError, OSError) as error:
         if not created:
             print(f"P2 candidate verification failed: {error}", file=sys.stderr)

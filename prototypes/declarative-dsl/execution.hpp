@@ -10,7 +10,13 @@ namespace graphics_ui::declarative_dsl::selected {
 inline constexpr bool compiled = true;
 inline constexpr const char* mode = "cpp-aot";
 inline Session settings() { return Session("settings.gui", "settings", settings_environment(), settings_actions(), generated::render_settings); }
-inline Session dashboard() { return Session("dashboard.gui", "dashboard", dashboard_environment(), dashboard_actions(), generated::render_dashboard); }
+inline Session dashboard() {
+#ifdef GUI_AUTHORING_COMPONENT_CHANGE
+    return Session("dashboard_change.gui", "dashboard", dashboard_environment(), dashboard_actions(), generated::render_dashboard_change);
+#else
+    return Session("dashboard.gui", "dashboard", dashboard_environment(), dashboard_actions(), generated::render_dashboard);
+#endif
+}
 #else
 inline constexpr bool compiled = false;
 inline constexpr const char* mode = "ast-interpreter";
