@@ -37,5 +37,10 @@ prepare+record 합계를 보존한다. Hybrid construct는 매 cycle 외부 dyna
 `GUI_BUILD_MODEL_COPY_STUDY=ON`에서 counts/control 실행 파일로 수집한다. 실제 copy 표현식의
 도달/완료와 모델의 논리 payload만 관찰하며, timing·heap/바이트 통계는 제공하지 않는다.
 
+[입력 형식 사전 검사 대안](../../docs/research/HYBRID_INPUT_PREFLIGHT_PROTOCOL.md)은
+GUI_BUILD_HYBRID_INPUT_STUDY의 callback/preflight 연구 target에서 비교한다. typed_input으로
+명시한 event metadata를 사용해 잘못된 형식을 staging 전에 거부한다. 일반 target의 callback-time
+정책과 metadata 없는 callback은 유지한다. 정상 입력·domain 오류·rollback·수명은 별도로 대조한다.
+
 일반 중첩 state/lifecycle와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
 문법을 선택한 결과로 해석하지 않는다.

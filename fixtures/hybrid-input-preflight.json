@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-hybrid-input-preflight-v1",
+  "base_protocol": "model-transaction-copy.json",
+  "policies": ["callback-type", "preflight-type"],
+  "probes": ["counts", "control"],
+  "sizes": [8, 32, 128],
+  "order": "size-policy-probe",
+  "default_policy": "callback-type",
+  "metadata": "explicit-event-variant-type",
+  "timings": null,
+  "allocation_bytes": null,
+  "ranking_allowed": false
+}

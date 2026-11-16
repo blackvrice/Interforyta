@@ -31,7 +31,11 @@ struct Dashboard {
 };
 template<class Model> Widget<Model> widget(std::string id, std::string role, pc::Rect rect, std::string text = {}, pc::Value value = {}, bool enabled = true,
                                           std::function<void(Model&, const pc::Value&)> input = {}) {
-    return {{std::move(id), std::move(role), rect, std::move(text), std::move(value), enabled}, std::move(input)};
+    return {{std::move(id), std::move(role), rect, std::move(text), std::move(value), enabled}, std::move(input)
+#ifdef GUI_HYBRID_INPUT_STUDY
+        , {}
+#endif
+    };
 }
 inline Widget<Settings> setting_field(const Sheet& style, std::string field, std::string role, std::string label, pc::Value value, int index,
                                      std::function<void(Settings&, const pc::Value&)> input) {

@@ -45,12 +45,16 @@ namespace graphics_ui::hybrid {
 #endif
 inline std::vector<Widget<DynamicModel>> dynamic_row(const dynamic_input::Card& card, int index, const Sheet& style) {
     const int y = style.metric("dynamic_row_y") + index * style.metric("dynamic_row_pitch");
+    auto increment = widget<DynamicModel>("dynamic.increment." + card.id, "button", {style.metric("dynamic_button_x"), y, style.metric("dynamic_button_width"), style.metric("line_height")},
+        "Increment", {}, true, [key = card.id](DynamicModel& model, const pc::Value& value) {
+            (void)input_value<std::monostate>(value); model.increment(key);
+        });
+#ifdef GUI_HYBRID_INPUT_STUDY
+    increment = typed_input<std::monostate>(std::move(increment));
+#endif
     return {widget<DynamicModel>("dynamic.card." + card.id, "metric", {style.metric("margin"), y, style.metric("dynamic_row_width"), style.metric("dynamic_row_height")},
                 card.title + ": " + std::to_string(card.value), std::int64_t(card.value)),
-            widget<DynamicModel>("dynamic.increment." + card.id, "button", {style.metric("dynamic_button_x"), y, style.metric("dynamic_button_width"), style.metric("line_height")},
-                "Increment", {}, true, [key = card.id](DynamicModel& model, const pc::Value& value) {
-                    (void)input_value<std::monostate>(value); model.increment(key);
-                })};
+            std::move(increment)};
 }
 inline Description<DynamicModel> dynamic_description(const DynamicModel& model, const Sheet& style) {
     Description<DynamicModel> result{"dashboard", 1440, 900, true, {}}; auto& out = result.widgets;

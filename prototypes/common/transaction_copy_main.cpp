@@ -73,7 +73,17 @@ int main(int argc, char** argv) try {
 #else
     std::cout << "control";
 #endif
-    std::cout << "\",\"timings\":null,\"allocation_bytes\":null,\"steps\":[";
+    std::cout << '"';
+#ifdef GUI_HYBRID_INPUT_STUDY
+    std::cout << ",\"input_protocol_sha256\":\"" << GUI_HYBRID_INPUT_SHA << "\",\"input_policy\":\"";
+#ifdef GUI_HYBRID_PREFLIGHT_INPUT
+    std::cout << "preflight-type";
+#else
+    std::cout << "callback-type";
+#endif
+    std::cout << '"';
+#endif
+    std::cout << ",\"timings\":null,\"allocation_bytes\":null,\"steps\":[";
     const std::vector<std::string> phases{"initial","missing_handle","typed_rejected","missing_id_rejected","partial_write_rejected","incremented","idle"};
     pc::Frame retained;
     for (int index = 0; index < static_cast<int>(phases.size()); ++index) {
@@ -104,6 +114,9 @@ int main(int argc, char** argv) try {
               << ",\"compiled_frames\":" << candidate::execution_counters.compiled_frames;
 #endif
     std::cout << '}';
+#ifdef GUI_HYBRID_INPUT_STUDY
+    std::cout << ",\"registered_typed_inputs\":" << list->view.typed_input_count();
+#endif
     const auto retained_bytes = encode(retained); auto expired = list->handle("dynamic.increment.item-"+std::to_string(size-1));
     reset_probe(); list.reset(); require(!expired.send() && encode(retained) == retained_bytes, "Copy probe owner/frame lifetime failed");
     require(retained.nodes[retained.nodes.size()-2].value == pc::Value{std::int64_t(size-1)}, "Retained initial frame changed after update");
