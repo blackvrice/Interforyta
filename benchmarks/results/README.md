@@ -1,3 +1,6 @@
+**2026-11-16 P2-06/12 공유 scope 경계·기본 승격** — CMake DSL 기본을 shared로 전환했다. 복구 경계72 frame, 별도 OFF 빌드24 frame, 기본 기존 과제98 frame을 검증했다. CTest48개/Python205개 통과. 초기 빈 collection의 명시 schema는 후속이다.
+[감사](authoring-prototypes/2026-11-16/promotion-audit-01.json) · [복구](authoring-prototypes/2026-11-16/promotion-boundary-01/summary.json) · [되돌림](authoring-prototypes/2026-11-16/promotion-fallback-01/summary.json) · [보고서](../../docs/research/DSL_SCOPE_BOUNDARY_REPORT.md)
+
 **2026-11-16 P2-12 DSL 환경 복사 계수·공유 대안** — 계수 전용12개와 시간 전용36개 process에서 1,476 frame, 공유 정책의 기존 과제98 frame을 검증했다. CTest46개/Python197개 통과. 기본은 copy 정책이며 shared는 선택 실험이다.
 [감사](authoring-prototypes/2026-11-16/scope-audit-01.json) · [pilot](authoring-prototypes/2026-11-16/scope-pilot-01/summary.json) · [보고서](../../docs/research/DSL_SCOPE_REPORT.md)
 

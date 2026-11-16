@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "dsl-scope-boundary-validation",
+  "status": "passed",
+  "source_commit": "e263d4956b7a556d7ebad3d831c7a531b89b87d1",
+  "expected_default": "copy-environment",
+  "default_only": true,
+  "process_count": 2,
+  "verified_frames": 24,
+  "verified_steps": 34,
+  "verified_render_errors": 6,
+  "jobs": [
+    {
+      "mode": "ast-interpreter",
+      "selector": "default",
+      "policy": "copy-environment",
+      "verified_frames": 12,
+      "verified_steps": 17,
+      "verified_render_errors": 3,
+      "action_rollback_verified": true,
+      "initial_empty_supported": false,
+      "ranking_allowed": false,
+      "architecture_selected": false,
+      "gpu_verified": false,
+      "executable_sha256": "2c3c71993147e252b412425ea6d59433e09c6444fd8bf4ab193112791be24a32",
+      "receipt": "ast-default/process.json",
+      "receipt_sha256": "c691f0b65ecc4551723c544d862d504e9636bb4ea6a7940bc699773fe9743931",
+      "recording_sha256": "5e6889ea36c3d02f7aa783f8ad70c9c384956259accc0bb3b533a8faa9fec104",
+      "validation_sha256": "b53027718664c3cb51f42ed93e9508a65775adb160d8692e50bde81b3a10ecd8"
+    },
+    {
+      "mode": "cpp-aot",
+      "selector": "default",
+      "policy": "copy-environment",
+      "verified_frames": 12,
+      "verified_steps": 17,
+      "verified_render_errors": 3,
+      "action_rollback_verified": true,
+      "initial_empty_supported": false,
+      "ranking_allowed": false,
+      "architecture_selected": false,
+      "gpu_verified": false,
+      "executable_sha256": "f6aa8e4c92d26261face06c86b6e26aff959990c63a053e9c356cd91593c64b9",
+      "receipt": "aot-default/process.json",
+      "receipt_sha256": "d5bf94d7be19947c431a286a4c602c888c6595dbf2884bb435d40e8ce3edb6b4",
+      "recording_sha256": "a6143ce5e8f062bf3420c1bae6814dc25e6ad2b2aba095514850c07a85808b81",
+      "validation_sha256": "b53027718664c3cb51f42ed93e9508a65775adb160d8692e50bde81b3a10ecd8"
+    }
+  ],
+  "ranking_allowed": false,
+  "architecture_selected": false,
+  "gpu_verified": false,
+  "limitations": [
+    "Synchronous scope lifetimes only; no sanitizer, concurrency, OS input or GPU.",
+    "An initially empty collection still requires an explicit schema and is rejected by this API."
+  ]
+}
