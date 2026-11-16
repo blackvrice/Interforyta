@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "dsl-aot-binding-validation",
+  "status": "passed",
+  "source_commit": "6c97c65eadd95552acbd47edaabca4f7a1e6c0ea",
+  "expected_default": "shared-environment",
+  "process_count": 3,
+  "verified_frames": 12,
+  "contract_rejections": 45,
+  "data_rejections": 3,
+  "renderer_calls_on_rejection": 0,
+  "jobs": [
+    {
+      "selector": "copy",
+      "policy": "copy-environment",
+      "verified_frames": 4,
+      "contract_rejections": 15,
+      "data_rejections": 1,
+      "renderer_calls_on_rejection": 0,
+      "ranking_allowed": false,
+      "architecture_selected": false,
+      "gpu_verified": false,
+      "executable_sha256": "ed93b36eacbd5085252acf6a00b779eebac3128861e166b568e9bac5c95757f6",
+      "receipt": "copy/process.json",
+      "receipt_sha256": "430dee022973fbc1f8087c0dbc44df0fb7a8b9c09f548e3f9a4ecf95ccc2ede8",
+      "recording_sha256": "676864dc7127c9f81e1d036ea802f0d6897aaf9bbd3880513d3a8963b7b53507",
+      "validation_sha256": "abaa3adf1d97cda40952d180e27540a69ba00905d7d45e416bc1abe273a71839"
+    },
+    {
+      "selector": "shared",
+      "policy": "shared-environment",
+      "verified_frames": 4,
+      "contract_rejections": 15,
+      "data_rejections": 1,
+      "renderer_calls_on_rejection": 0,
+      "ranking_allowed": false,
+      "architecture_selected": false,
+      "gpu_verified": false,
+      "executable_sha256": "aef8295cbeb26cfa689246350b1b7d0165cd265fd99b4a806656fb626e22d0eb",
+      "receipt": "shared/process.json",
+      "receipt_sha256": "e174c3a685feb2b40fa82b3b85290696a5e4b775c19c876afeea0d186be3d38b",
+      "recording_sha256": "087afd986e4b61526f78565588eceee787e4698af2ad785ee2026e38c7f05c8c",
+      "validation_sha256": "abaa3adf1d97cda40952d180e27540a69ba00905d7d45e416bc1abe273a71839"
+    },
+    {
+      "selector": "default",
+      "policy": "shared-environment",
+      "verified_frames": 4,
+      "contract_rejections": 15,
+      "data_rejections": 1,
+      "renderer_calls_on_rejection": 0,
+      "ranking_allowed": false,
+      "architecture_selected": false,
+      "gpu_verified": false,
+      "executable_sha256": "63b6ee192cf332ca0601bed3e8eb05d93ed6454ff09af304675288b23c8acdca",
+      "receipt": "default/process.json",
+      "receipt_sha256": "766d3f39f5c60e99cfc25ec1e40fc5fb4a270807a7c81de9ef0da694798cb715",
+      "recording_sha256": "6f09d2590b95852757eb3b4292b3a75e3d7e3da595cb2d7140574eff095eca91",
+      "validation_sha256": "abaa3adf1d97cda40952d180e27540a69ba00905d7d45e416bc1abe273a71839"
+    }
+  ],
+  "ranking_allowed": false,
+  "architecture_selected": false,
+  "gpu_verified": false,
+  "limitations": [
+    "Generated metadata is trusted code, not cryptographic proof against forged C++ descriptors or callbacks.",
+    "Legacy raw-renderer constructors retain the caller responsibility to match schema and native function."
+  ]
+}
