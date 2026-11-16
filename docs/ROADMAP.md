@@ -6,6 +6,18 @@
 
 원본 요구사항: [PROJECT_BRIEF.ko.md](PROJECT_BRIEF.ko.md)
 
+## 현재 작업 표시
+
+| 구분 | 현재 내용 | 세부 상태 |
+|---|---|---|
+| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](ROADMAP_STATUS.md#p2-12) | 상위 과제 진행중. 세 후보 기준17단계 완료, 후속 비교 잔여 |
+| 이번 요청의 작업 | 작업별 상세 사유·완료 조건·현재 포커스 표시 보완 | 문서 보완 완료 |
+| 다음 구현 | Hybrid의 C1 component 변경18단계 | **착수대기** — 아직 구현/검증 완료로 표시하지 않음 |
+| 환경 대기 | [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | PC 전경 유지 가능한 구간 확보 후 재개; 현재 자동 실행하지 않음 |
+
+[진행중11개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
+`▶`는 우선 관리 중인 작업이다. 포커스 변경 시 다음 구현의 착수/검증/완료 상태도 함께 갱신한다.
+
 ## 1. 목표와 완료의 정의
 
 GraphicsUI의 목표는 GraphicsSDK 위에서 동작하는 독립 C++23 범용 UI 프레임워크다.
@@ -107,17 +119,17 @@ Phase 8은 기능별로 앞당길 수 있지만 조사에서 확인한 개발 �
 **목표**: 무엇을 어떤 조건에서 비교할지 먼저 고정한다. **현재**: G0 내부 준비 gate 통과.
 [완료 범위·실행 근거·미검증 사항](research/PHASE0_REPORT.md)을 함께 확인한다.
 
-| 작업 ID | 현재 상태 | 순서·작업 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|---|
-| P0-01 | 완료 | 작업 공간·SDK·Sandbox 보호 경계 확인 | 의존 경로, 소스 수정 금지 정책 | SDK 원본에 쓰지 않고 별도 snapshot으로 빌드 |
-| P0-02 | 완료 | Qt/Slint/ImGui/RmlUi 버전·commit·license 조사 | inventory와 lock | annotated tag와 실제 commit 구분, 원본 license 링크 |
-| P0-03 | 완료 | Authoring/State/Lifecycle/Rendering/Tooling 비교 | architecture 조사표 | 공식 자료·고정 소스·예제·이슈·변경 이력 근거 연결 |
-| P0-04 | 완료 | 기능을 6개 등급으로 분류 | feature matrix | Native/Optional/Third-party/Custom/Unsupported/Unknown 명시 |
-| P0-05 | 완료 | desktop/media/game/tools 요구 수집 | P0~P3 요구표 | 필수/선택 기능, 실제 합격 기준, 작성 방식 중립성 |
-| P0-06 | 완료 | Settings/Dashboard/Editor 및 변경 과제 고정 | fixtures·tokens·events | 데이터·크기·event 순서·기대 결과·snapshot 조건 동일 |
-| P0-07 | 완료 | 장비·compiler·계측·AI/사람군 규약 고정 | measurement/fairness 문서 | 각 시간 지표와 warmup/반복/결측 정책 정의 |
-| P0-08 | 완료 | SDK 공개 API와 미지원 범위 조사 | SDK 계약·호환성·추가 요구 목록 | mock/headless 경계, ABI rebuild 정책, 현재 backend 상태 명시 |
-| P0-09 | 완료 | 공통 fixture 자동 검사와 G0 검토 | fixture tests, Phase report | validation/UTF-8/list 경계 테스트, 누락/위험 검토 기록 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 순서·작업 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|---|
+| P0-01 | 완료 | 작업 공간·원본 보호 경계를 확인했다. 제품 Core 구현은 별도 단계다. [상세](ROADMAP_STATUS.md#completed) | 작업 공간·SDK·Sandbox 보호 경계 확인 | 의존 경로, 소스 수정 금지 정책 | SDK 원본에 쓰지 않고 별도 snapshot으로 빌드 |
+| P0-02 | 완료 | 네 대상의 고정 버전·commit·license/lock 조사를 끝냈다. 새 버전 호환성은 후속이다. [상세](ROADMAP_STATUS.md#completed) | Qt/Slint/ImGui/RmlUi 버전·commit·license 조사 | inventory와 lock | annotated tag와 실제 commit 구분, 원본 license 링크 |
+| P0-03 | 완료 | 작성/state/lifecycle/render/tooling의 근거 조사와 비교표를 보강했다. 실행 성능 우열은 미판정이다. [상세](ROADMAP_STATUS.md#completed) | Authoring/State/Lifecycle/Rendering/Tooling 비교 | architecture 조사표 | 공식 자료·고정 소스·예제·이슈·변경 이력 근거 연결 |
+| P0-04 | 완료 | 기능별 등급과 근거를 정리했다. Unknown의 실제 동작 검증은 해당 후속 실험에서 한다. [상세](ROADMAP_STATUS.md#completed) | 기능을 6개 등급으로 분류 | feature matrix | Native/Optional/Third-party/Custom/Unsupported/Unknown 명시 |
+| P0-05 | 완료 | desktop/media/game/tools 요구와 필수·선택/합격 기준을 정리했다. 해당 제품 기능 구현은 아직이다. [상세](ROADMAP_STATUS.md#completed) | desktop/media/game/tools 요구 수집 | P0~P3 요구표 | 필수/선택 기능, 실제 합격 기준, 작성 방식 중립성 |
+| P0-06 | 완료 | 세 화면·변경 과제의 데이터/tokens/events/기대 결과를 고정했다. 제품 UI 구현 완료는 아니다. [상세](ROADMAP_STATUS.md#completed) | Settings/Dashboard/Editor 및 변경 과제 고정 | fixtures·tokens·events | 데이터·크기·event 순서·기대 결과·snapshot 조건 동일 |
+| P0-07 | 완료 | 시간 구간·warmup·반복·결측·공정성 규약을 고정했다. 실제 사람군/모든 지표 측정은 남았다. [상세](ROADMAP_STATUS.md#completed) | 장비·compiler·계측·AI/사람군 규약 고정 | measurement/fairness 문서 | 각 시간 지표와 warmup/반복/결측 정책 정의 |
+| P0-08 | 완료 | SDK public API·stable snapshot/ABI·제한 backend 범위를 확인했다. 전체 UI renderer는 아니다. [상세](ROADMAP_STATUS.md#completed) | SDK 공개 API와 미지원 범위 조사 | SDK 계약·호환성·추가 요구 목록 | mock/headless 경계, ABI rebuild 정책, 현재 backend 상태 명시 |
+| P0-09 | 완료 | fixture/UTF-8/list 경계와 도구 negative control을 검증하고 G0 내부 준비 gate를 통과했다. [상세](ROADMAP_STATUS.md#completed) | 공통 fixture 자동 검사와 G0 검토 | fixture tests, Phase report | validation/UTF-8/list 경계 테스트, 누락/위험 검토 기록 |
 
 **G0 통과 기준**
 
@@ -136,14 +148,14 @@ Phase 8은 기능별로 앞당길 수 있지만 조사에서 확인한 개발 �
 
 ### 1-A. 실행 환경과 기능 동등성
 
-| 작업 ID | 현재 상태 | 작업 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|---|
-| P1-01 | 완료 | 네 프레임워크의 독립 실행 프로젝트 준비 | competitor 프로젝트·설치/실행 문서 | 고정 버전 빌드, 설치물/외부 소스 core와 격리 |
-| P1-02 | 완료 | Settings의 모든 control과 C++ 연결 완성 | S1~S7 체크리스트, dark/light capture | volume/toggle/combo/input/save/validation/binding/focus 실제 확인 |
-| P1-03 | 완료 | Dashboard의 cards/chart/반응형/list/state 구현 | D1~D4 체크리스트 | 100k 모델에서 bounded realized rows, 마지막 항목 선택/갱신 |
-| P1-04 | 완료 | Editor Shell 공통 최소 Split 구현 | E1~E3 체크리스트 | tree→inspector, toolbar/console, Ctrl+S, drag/drop 결과 확인 |
-| P1-05 | 완료 | 동일 tokens·폰트·크기와 시각 결과 검토 | screenshot·차이 보고서 | 불일치는 timing 비교 전 해소하거나 별도 variant 분리 |
-| P1-06 | 완료 | 동일 M1 변경 과제 수행 | 변경 전/후 commit·diff·검사 결과 | 색/spacing/font/card/binding/배치/error/component 추출 검증 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|---|
+| P1-01 | 완료 | 네 경쟁 대상의 고정 의존성·독립 실행 프로젝트를 준비했다. 제품 UI Core에 편입하지 않는다. [상세](ROADMAP_STATUS.md#completed) | 네 프레임워크의 독립 실행 프로젝트 준비 | competitor 프로젝트·설치/실행 문서 | 고정 버전 빌드, 설치물/외부 소스 core와 격리 |
+| P1-02 | 완료 | Settings control/binding/validation/focus의 공통76개 검사를 통과했다. OS IME/a11y는 별도다. [상세](ROADMAP_STATUS.md#completed) | Settings의 모든 control과 C++ 연결 완성 | S1~S7 체크리스트, dark/light capture | volume/toggle/combo/input/save/validation/binding/focus 실제 확인 |
+| P1-03 | 완료 | Dashboard 공통 variant의 bounded list·반응형·오류 복구76개 검사를 통과했다. native/custom 차이는 유지한다. [상세](ROADMAP_STATUS.md#completed) | Dashboard의 cards/chart/반응형/list/state 구현 | D1~D4 체크리스트 | 100k 모델에서 bounded realized rows, 마지막 항목 선택/갱신 |
+| P1-04 | 완료 | 고정3-pane Editor에서 편집·Ctrl+S·내부 drag/drop76개 검사를 통과했다. docking/실제 GPU viewport는 후속이다. [상세](ROADMAP_STATUS.md#completed) | Editor Shell 공통 최소 Split 구현 | E1~E3 체크리스트 | tree→inspector, toolbar/console, Ctrl+S, drag/drop 결과 확인 |
+| P1-05 | 완료 | 공통 tokens·화면 크기·캡처/색상을 검토했다. native skin 차이와 전체 pixel equality는 별도다. [상세](ROADMAP_STATUS.md#completed) | 동일 tokens·폰트·크기와 시각 결과 검토 | screenshot·차이 보고서 | 불일치는 timing 비교 전 해소하거나 별도 variant 분리 |
+| P1-06 | 완료 | M1 기능 변경과 검사76개·캡처24장·시도 기록을 확보했다. 반복 생산성 순위는 아직 없다. [상세](ROADMAP_STATUS.md#completed) | 동일 M1 변경 과제 수행 | 변경 전/후 commit·diff·검사 결과 | 색/spacing/font/card/binding/배치/error/component 추출 검증 |
 
 Settings는 실제 framework pointer/key/text API, 양방향 binding, validation, Tab/Space focus를 검증했다.
 [P1-02/P1-05 결과](research/09-COMPETITOR-IMPLEMENTATIONS.md)에 S1~S7 판정과 native skin 차이를 기록했다.
@@ -165,12 +177,12 @@ Qt/ImGui native와 Slint/RmlUi custom bounded window는 별도 variant다.
 
 ### 1-B. 생산성·개발 경험 측정
 
-| 작업 ID | 현재 상태 | 작업 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|---|
-| P1-07 | 미진행 | 환경 설치·학습·첫 구현 milestone 계측 | TTFA/TTFI/TFC 기록 | 시작·완료 관찰, 설치/학습 시간 분리; 과거 시간을 추정하지 않음 |
-| P1-08 | 진행중 | 변경/버그 수정/재사용 과제 계측 | TTM/TTD, 수정 파일 수, build/preview latency | 같은 요구·주입 오류·완료 판정, 실패 시도 보존 |
-| P1-09 | 진행중 | 코드 복잡도와 진단 품질 비교 | LOC/개념 수/boilerplate/오류 보고서 | generated/vendor 코드 제외, LOC 단독 우열 금지 |
-| P1-10 | 진행중 | AI군과 사람군·순서 편향 통제 | 모델/도구/프롬프트/시도/경험 metadata | 미실행군은 미실행, 반복 부족은 탐색 결과 표시 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|---|
+| P1-07 | 미진행 | 첫 구현 당시 시작 기록이 없어 TTFA/TTFI/TFC를 소급 계산할 수 없다. 새 초기 과제를 사전 등록해야 한다. [상세](ROADMAP_STATUS.md#not-started) | 환경 설치·학습·첫 구현 milestone 계측 | TTFA/TTFI/TFC 기록 | 시작·완료 관찰, 설치/학습 시간 분리; 과거 시간을 추정하지 않음 |
+| P1-08 | 진행중 | M1·D1 검출/복구는 끝났지만 blind 진단 TTD·반복 변경 trial이 없다. 새 과제를 사전 등록하고 계측해야 한다. [상세](ROADMAP_STATUS.md#p1-08) | 변경/버그 수정/재사용 과제 계측 | TTM/TTD, 수정 파일 수, build/preview latency | 같은 요구·주입 오류·완료 판정, 실패 시도 보존 |
+| P1-09 | 진행중 | 실제 코드·diff·진단 사례는 있으나 동일 범위의 수동 작성량/개념 수·진단 품질 최종 비교가 없다. [상세](ROADMAP_STATUS.md#p1-09) | 코드 복잡도와 진단 품질 비교 | LOC/개념 수/boilerplate/오류 보고서 | generated/vendor 코드 제외, LOC 단독 우열 금지 |
+| P1-10 | 진행중 | 단일 AI·고정 순서 자료만 있다. 사람군·경험 수준·순서 교차·반복 조건을 갖춘 실제 trial이 없다. [상세](ROADMAP_STATUS.md#p1-10) | AI군과 사람군·순서 편향 통제 | 모델/도구/프롬프트/시도/경험 metadata | 미실행군은 미실행, 반복 부족은 탐색 결과 표시 |
 
 후속 [D1 binding 오류 보고서](research/DEBUG_BINDING_REPORT.md)에서 네 대상에 같은 관찰 실패를 주입하고,
 정상 build 후 M.render-update만 실패하는지 확인했다. 원본 source 바이트를 복구한 뒤 M1 19개씩을
@@ -179,13 +191,13 @@ P1-08~10 전체나 생산성 우열을 완료로 보지 않는다.
 
 ### 1-C. 런타임 측정과 해석
 
-| 작업 ID | 현재 상태 | 작업 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|---|
-| P1-11 | 진행중 | startup·100/1k/10k 생성·layout/state 계측 | 단계별 raw samples | object creation/layout/render preparation 구간 분리 |
-| P1-12 | 진행중 | 10k/100k list·animation·idle 측정 | scroll/update/animation/idle 기록 | native 가상화와 custom 구분, background/minimized 별도 |
-| P1-13 | 진행중 | CPU/GPU/메모리/draw/upload/latency 측정 | 지원 지표와 결측 사유 | GPU query 구간 확인, input-to-display는 별도 관찰 장비/방법 |
-| P1-14 | 진행중 | 반복 run과 통계 자동 집계 | JSON/CSV, P50/P95/P99·분산 | warmup 제외, 환경·VSYNC·cap·driver 기록, 실패 sample 제외 근거 |
-| P1-15 | 진행중 | 비교 결과와 설계 가설 정리 | 연구 문서 09~14, Phase 1 report | 생산성과 성능 분리, backend/기능 차이에 의한 혼란 요인 설명 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|---|
+| P1-11 | 진행중 | R1/R4 관찰은 확보했다. 순수 생성/layout/state와 실제 표시 경계를 나눈 등록 구간·반복 검증이 남았다. [상세](ROADMAP_STATUS.md#p1-11) | startup·100/1k/10k 생성·layout/state 계측 | 단계별 raw samples | object creation/layout/render preparation 구간 분리 |
+| P1-12 | 진행중 | R2 목록은 검증했다. R3 본 실행은 전경 이탈/중간 종료로 실패했고 PC 사용 선택으로 재측정 보류; ANIM도 남았다. [상세](ROADMAP_STATUS.md#p1-12) | 10k/100k list·animation·idle 측정 | scroll/update/animation/idle 기록 | native 가상화와 custom 구분, background/minimized 별도 |
+| P1-13 | 진행중 | 일부 CPU/메모리/GL GPU·draw/upload는 있다. 대상별 backend 지원 차이·실제 표시/입력 지연의 필수 결측이 남았다. [상세](ROADMAP_STATUS.md#p1-13) | CPU/GPU/메모리/draw/upload/latency 측정 | 지원 지표와 결측 사유 | GPU query 구간 확인, input-to-display는 별도 관찰 장비/방법 |
+| P1-14 | 진행중 | R1/R2/R4 통계·재계산은 검증했다. 미실행 R3/ANIM/표시 과제의 유효 반복 coverage가 부족하다. [상세](ROADMAP_STATUS.md#p1-14) | 반복 run과 통계 자동 집계 | JSON/CSV, P50/P95/P99·분산 | warmup 제외, 환경·VSYNC·cap·driver 기록, 실패 sample 제외 근거 |
+| P1-15 | 진행중 | G1 진입 검토·가설은 정리했다. 남은 생산성/런타임 근거를 반영한 최종 종합 비교는 아직이다. [상세](ROADMAP_STATUS.md#p1-15) | 비교 결과와 설계 가설 정리 | 연구 문서 09~14, Phase 1 report | 생산성과 성능 분리, backend/기능 차이에 의한 혼란 요인 설명 |
 
 후속 [R1 시작 관찰 결과](research/RUNTIME_STARTUP_REPORT.md)에서 네 대상의 새 process 10회씩을
 측정했다. launch→관찰 marker와 main entry→관찰 완료를 분리하며 source/binary/capture가 검증된
@@ -227,13 +239,13 @@ RmlUi 뷰포트 geometry 검사 변형은 기존 관찰·픽셀을 유지하며 
 
 ### 2-A. 공통 실험 경계
 
-| 작업 ID | 현재 상태 | 작업 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|---|
-| P2-01 | 완료 | 공통 domain/events/layout 요구·recording 계약 **완료(부분 과제)** | JSON oracle, C++ DTO/writer, test harness | Settings 9단계·Dashboard 부분 8단계, headless CTest 12개/Python 141개 통과 |
-| P2-02 | 완료 | 후보 A: C++ Builder **완료(headless 부분 과제)** | `prototypes/cpp-builder/` | 자체 state/layout/조건/반복/component/theme, 실제 17단계·수명 검사 9개 시나리오 통과; 일반 UI/GPU 후속 |
-| P2-03 | 완료 | 후보 B: 독립 DSL **완료(headless 부분 과제)** | `prototypes/declarative-dsl/` | parser/type checker/AST interpreter·위치 진단·C++ action·명시 Schema 초기 빈 목록, 실제 17단계·선언/rollback 검증 |
-| P2-04 | 완료 | 후보 B의 AOT/runtime **pilot·증분·진단·생성 계약 변경 검증 완료(제한 범위)** | native C++/CompiledView, 기존 증분38회+계약 변경14회 | renderer 선행 거부·실패 생성물 보존/복구·무변경4회 검증; 일반 IDE·clean 반복 비교 후속 |
-| P2-05 | 완료 | 후보 C: C++ + 외부 Style/Theme 독립 구현 **완료(headless 기준·reload 부분 과제)** | `prototypes/hybrid-cpp-style/` | 기준17단계·외부 style reload17 frame·오류10종 보존, 독립 state/layout·field/card 재사용 검증; C1/동적 목록 후속 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|---|
+| P2-01 | 완료 | Settings9/Dashboard8의 공통 domain·recording 계약을 검증했다. GPU/OS UI 계약 전체가 아니다. [상세](ROADMAP_STATUS.md#completed) | 공통 domain/events/layout 요구·recording 계약 **완료(부분 과제)** | JSON oracle, C++ DTO/writer, test harness | Settings 9단계·Dashboard 부분 8단계, headless CTest 12개/Python 141개 통과 |
+| P2-02 | 완료 | 독립 Builder의 기준17단계·state/layout/수명 부분 과제를 검증했다. 제품용 범용 Core는 후속이다. [상세](ROADMAP_STATUS.md#completed) | 후보 A: C++ Builder **완료(headless 부분 과제)** | `prototypes/cpp-builder/` | 자체 state/layout/조건/반복/component/theme, 실제 17단계·수명 검사 9개 시나리오 통과; 일반 UI/GPU 후속 |
+| P2-03 | 완료 | 독립 DSL parser/checker/AST와 기준17단계·schema/rollback을 검증했다. 최종 문법은 미선정이다. [상세](ROADMAP_STATUS.md#completed) | 후보 B: 독립 DSL **완료(headless 부분 과제)** | `prototypes/declarative-dsl/` | parser/type checker/AST interpreter·위치 진단·C++ action·명시 Schema 초기 빈 목록, 실제 17단계·선언/rollback 검증 |
+| P2-04 | 완료 | AOT·진단·증분14회·실패 보존/복구 등 제한 과제를 검증했다. 일반 IDE/clean 반복·cross compile은 후속이다. [상세](ROADMAP_STATUS.md#completed) | 후보 B의 AOT/runtime **pilot·증분·진단·생성 계약 변경 검증 완료(제한 범위)** | native C++/CompiledView, 기존 증분38회+계약 변경14회 | renderer 선행 거부·실패 생성물 보존/복구·무변경4회 검증; 일반 IDE·clean 반복 비교 후속 |
+| P2-05 | 완료 | 독립 Hybrid 기준17단계와 외부 style reload17 frame·오류10종 보존을 검증했다. C1/동적 목록은 아직이다. [상세](ROADMAP_STATUS.md#completed) | 후보 C: C++ + 외부 Style/Theme 독립 구현 **완료(headless 기준·reload 부분 과제)** | `prototypes/hybrid-cpp-style/` | 기준17단계·외부 style reload17 frame·오류10종 보존, 독립 state/layout·field/card 재사용 검증; C1/동적 목록 후속 |
 
 최소 두 후보가 같은 과제를 완료해야 한다. 가능하면 A/B/C 세 후보를 비교한다.
 공통으로 재사용할 수 있는 것은 domain fixture와 RenderCommand recording/test 도구다.
@@ -241,15 +253,15 @@ RmlUi 뷰포트 geometry 검사 변형은 기존 관찰·픽셀을 유지하며 
 
 ### 2-B. 내부 구조를 작성 문법과 별도로 시험
 
-| 작업 ID | 현재 상태 | 독립 실험 | 산출물 | 완료 조건 |
-|---|---|---|---|---|
-| P2-06 | 진행중 | retained tree vs immediate generation **진행 중(host local state pilot 검증 완료)** | 두 scope·stable key·재정렬·reset·중간 render 없는 재삽입·종료 | Builder/AST/AOT copy/shared 105 frame·논리 live0; 일반 state 문법·중첩 path·동시성 후속 |
-| P2-07 | 미진행 | observable/computed/signal/explicit update | State 실험 | dependency 수·중복 통지·subscription 해제·async dispatch 검사 |
-| P2-08 | 미진행 | flex/grid/intrinsic/incremental/cache | Layout 실험 | 제약 변경·일부/전체 invalidation·cache correctness |
-| P2-09 | 미진행 | scene graph/display list/immediate commands | Rendering 실험 | painter order·clip·batch·dirty region 정확성과 CPU 비용 |
-| P2-10 | 미진행 | input/focus/IME/semantics 경계 | Platform 실험·계약 | focus capture, composition 수명, role/name/value 구조 수용 가능성 |
-| P2-11 | 진행중 | Mock → SDK adapter → quad → geometry/text | renderer-adapter 실험 | 실제 public API만 사용, readback, fence와 resource ownership 검증 |
-| P2-12 | 진행중 | 후보 정확성·비용·변경 과제 **진행 중(세 독립 후보 기준 검증 완료)** | 기준17단계×4실행·Hybrid reload17 frame; 이전 local state105 frame | CTest 67개/Python 251개 통과; Hybrid C1/동적 목록·일반 state·model copy·통제 비용/pure layout 후속 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 독립 실험 | 산출물 | 완료 조건 |
+|---|---|---|---|---|---|
+| P2-06 | 진행중 | 동적 목록·host local state는 통과했다. 중첩 path/숨김 정책·일반 상태 수명·retained/immediate 비용 비교가 남았다. [상세](ROADMAP_STATUS.md#p2-06) | retained tree vs immediate generation **진행 중(host local state pilot 검증 완료)** | 두 scope·stable key·재정렬·reset·중간 render 없는 재삽입·종료 | Builder/AST/AOT copy/shared 105 frame·논리 live0; 일반 state 문법·중첩 path·동시성 후속 |
+| P2-07 | 미진행 | 현재 explicit update 구현만으로 대안 비교를 대신할 수 없다. observable/computed/signal/async 비교 과제 미착수다. [상세](ROADMAP_STATUS.md#not-started) | observable/computed/signal/explicit update | State 실험 | dependency 수·중복 통지·subscription 해제·async dispatch 검사 |
+| P2-08 | 미진행 | 고정 배치는 있으나 flex/grid/intrinsic/cache 대안 비교가 없다. 제약·무효화·정확성 과제를 등록해야 한다. [상세](ROADMAP_STATUS.md#not-started) | flex/grid/intrinsic/incremental/cache | Layout 실험 | 제약 변경·일부/전체 invalidation·cache correctness |
+| P2-09 | 미진행 | paint recording은 있으나 scene/display-list/batch/dirty-region 대안 비교는 없다. 같은 출력·CPU 비용 과제가 필요하다. [상세](ROADMAP_STATUS.md#not-started) | scene graph/display list/immediate commands | Rendering 실험 | painter order·clip·batch·dirty region 정확성과 CPU 비용 |
+| P2-10 | 미진행 | UTF-8·논리 event 일부만 있다. 실제 focus/capture/IME/semantics bridge 경계 실험은 착수 전이다. [상세](ROADMAP_STATUS.md#not-started) | input/focus/IME/semantics 경계 | Platform 실험·계약 | focus capture, composition 수명, role/name/value 구조 수용 가능성 |
+| P2-11 | 진행중 | SDK quad/scissor/readback/fence는 검증했다. UI geometry/text·texture·일반 resource 수명/복구 연결이 남았다. [상세](ROADMAP_STATUS.md#p2-11) | Mock → SDK adapter → quad → geometry/text | renderer-adapter 실험 | 실제 public API만 사용, readback, fence와 resource ownership 검증 |
+| P2-12 | 진행중 | 세 후보 기준17단계는 완료했다. 현재는 현황 문서 보완 완료; 다음 Hybrid C1은 착수대기이며 동등 변경/비용 비교가 남았다. [상세](ROADMAP_STATUS.md#p2-12) | **▶ 현재 개발 포커스** · 후보 정확성·비용·변경 과제 **진행 중(세 독립 후보 기준 검증 완료)** | 기준17단계×4실행·Hybrid reload17 frame; 이전 local state105 frame | CTest 67개/Python 251개 통과; Hybrid C1/동적 목록·일반 state·model copy·통제 비용/pure layout 후속 |
 
 **G2 통과 기준**: 최소 두 실행 후보, 같은 화면·이벤트·상태의 정확성, 실제 비용 자료,
 State/Layout/Rendering 비교, SDK 연동 범위와 미지원 요구가 확보되어야 한다.
@@ -262,16 +274,16 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 
 **선행**: G2. **현재**: 미착수, 최종 선택 보류.
 
-| 작업 ID | 현재 상태 | 작업 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|---|
-| P3-01 | 미진행 | 후보별 동일 변경·오류 수정 과제 재실행 | before/after·성공률·원시 계측 | Settings/Dashboard 부분 과제의 기능 완성도 동등 |
-| P3-02 | 미진행 | 사전 가중치로 정량/정성 평가 | raw/normalized/confidence/source/missing 표 | 생산성 25%, API 20%, runtime 20%, 디자인 15%, 유지보수 10%, tooling 10% |
-| P3-03 | 미진행 | 민감도 분석과 불확실성 검토 | 가중치 ±5pp 결과·결측 coverage | 근소한 순위 변화를 압도적 승자로 해석하지 않음 |
-| P3-04 | 미진행 | Architecture/Product/Performance/DX gate 심사 | 품질 gate 보고서 | 설계 수용 가능과 구현 검증을 별도 표시, 필수 실패 시 채택 불가 |
-| P3-05 | 미진행 | 작성·lifecycle·state·layout·render·style 선택 | ADR 0001~0006 | 대안/측정 근거/선택/미채택 이유/비용/위험/재검토 조건 |
-| P3-06 | 미진행 | text/IME·SDK·개발 도구 방향 선택 | ADR 0007~0009 | OS/SDK의 실제 한계와 후속 검증 경로 명시 |
-| P3-07 | 미진행 | 선택 API로 Settings/Dashboard/Editor 최소 예제 검증 | 실행 예제·API usability review | binding/theme/component/viewport 확장·IDE 진단 확인 |
-| P3-08 | 미진행 | 최종 기준선과 후속 구현 계획 확정 | FINAL_ARCHITECTURE.md, Phase report | threading/error/memory/build/distribution/API stability 포함 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|---|
+| P3-01 | 미진행 | G2 미판정이며 Hybrid C1/동적 목록 coverage가 부족하다. 후보별 같은 변경·오류 과제 재실행이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | 후보별 동일 변경·오류 수정 과제 재실행 | before/after·성공률·원시 계측 | Settings/Dashboard 부분 과제의 기능 완성도 동등 |
+| P3-02 | 미진행 | 사전 가중치는 있으나 동등한 비용/생산성·결측 coverage가 부족하다. 근거가 갖춰진 뒤 점수/신뢰도를 계산한다. [상세](ROADMAP_STATUS.md#not-started) | 사전 가중치로 정량/정성 평가 | raw/normalized/confidence/source/missing 표 | 생산성 25%, API 20%, runtime 20%, 디자인 15%, 유지보수 10%, tooling 10% |
+| P3-03 | 미진행 | 실제 후보 평가 결과가 없어 가중치 ±5pp 민감도 분석을 실행하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | 민감도 분석과 불확실성 검토 | 가중치 ±5pp 결과·결측 coverage | 근소한 순위 변화를 압도적 승자로 해석하지 않음 |
+| P3-04 | 미진행 | 동등 과제·비용·플랫폼 근거가 부족해 최종 Architecture/Product/Performance/DX gate 심사를 시작하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | Architecture/Product/Performance/DX gate 심사 | 품질 gate 보고서 | 설계 수용 가능과 구현 검증을 별도 표시, 필수 실패 시 채택 불가 |
+| P3-05 | 미진행 | G2/품질 gate 미판정으로 작성/lifecycle/state/layout/render/style의 최종 ADR을 채택하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | 작성·lifecycle·state·layout·render·style 선택 | ADR 0001~0006 | 대안/측정 근거/선택/미채택 이유/비용/위험/재검토 조건 |
+| P3-06 | 미진행 | OS text/IME·SDK 실제 지원과 tooling 근거가 미완이다. 최종 text/플랫폼/도구 ADR은 미선정이다. [상세](ROADMAP_STATUS.md#not-started) | text/IME·SDK·개발 도구 방향 선택 | ADR 0007~0009 | OS/SDK의 실제 한계와 후속 검증 경로 명시 |
+| P3-07 | 미진행 | 선택된 제품 API가 아직 없다. 후보 예제를 최종 API usability 검증으로 대신하지 않는다. [상세](ROADMAP_STATUS.md#not-started) | 선택 API로 Settings/Dashboard/Editor 최소 예제 검증 | 실행 예제·API usability review | binding/theme/component/viewport 확장·IDE 진단 확인 |
+| P3-08 | 미진행 | 최종 선택/ADR·실행 API 검증이 없어 FINAL_ARCHITECTURE와 G3 기준선은 미확정이다. [상세](ROADMAP_STATUS.md#not-started) | 최종 기준선과 후속 구현 계획 확정 | FINAL_ARCHITECTURE.md, Phase report | threading/error/memory/build/distribution/API stability 포함 |
 
 **G3 통과 기준**: 조사→실험→점수→품질 gate→ADR→실행 API 예제가 연결되어야 한다.
 필수 영역이 결측이면 해당 선택은 보류한다. 필요한 추가 실험을 작업 ID로 등록한다.
@@ -282,15 +294,15 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 
 **선행**: G3 중 Core에 필요한 설계 확정. **현재**: 제품용 Core 미착수.
 
-| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|---|
-| P4-01 | 미진행 | 공개 namespace/target/version/error/memory 계약 | 독립 C++23 Core와 API 문서 | SDK/GPU 헤더 없는 Core, 기본 예외/오류 정책 일관성 |
-| P4-02 | 미진행 | 선택한 component/lifecycle/identity 모델 | mount/update/unmount 구현 | 부모/자식·reorder·삭제·callback 중 해제·수명 검사 |
-| P4-03 | 미진행 | State 및 subscription/computed/dispatch | 상태 엔진 | 변경 전파·해제·재진입·비동기 UI thread 전달 검사 |
-| P4-04 | 미진행 | event routing/focus/pointer capture/shortcut | 입력 dispatcher | 삭제된 대상 접근 금지, focus 이동·capture 해제 검사 |
-| P4-05 | 미진행 | 기본 Row/Column/제약·intrinsic layout | Layout 엔진 첫 구현 | resize/hidden/조건부/repeated component의 결정적 배치 |
-| P4-06 | 미진행 | RenderCommand와 Mock Renderer | headless render path | geometry/text/clip 순서·동일 입력 동일 recording |
-| P4-07 | 미진행 | Hello World·Settings와 Core 테스트 | 예제·unit/snapshot tests | 반복 생성/제거·수명·상태·layout·event 정확성 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|---|
+| P4-01 | 미진행 | G3 제품 설계 미확정. Research target은 제품 namespace/API·오류/메모리 계약 구현이 아니다. [상세](ROADMAP_STATUS.md#not-started) | 공개 namespace/target/version/error/memory 계약 | 독립 C++23 Core와 API 문서 | SDK/GPU 헤더 없는 Core, 기본 예외/오류 정책 일관성 |
+| P4-02 | 미진행 | 선택된 component/lifecycle 모델이 없어 제품 mount/update/unmount를 구현하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | 선택한 component/lifecycle/identity 모델 | mount/update/unmount 구현 | 부모/자식·reorder·삭제·callback 중 해제·수명 검사 |
+| P4-03 | 미진행 | 선택된 state/dispatch 계약이 없어 제품 subscription/computed/비동기 상태 엔진은 미구현이다. [상세](ROADMAP_STATUS.md#not-started) | State 및 subscription/computed/dispatch | 상태 엔진 | 변경 전파·해제·재진입·비동기 UI thread 전달 검사 |
+| P4-04 | 미진행 | 제품 tree·event 수명 계약 미확정. 논리 handle 실험은 실제 routing/focus/capture dispatcher가 아니다. [상세](ROADMAP_STATUS.md#not-started) | event routing/focus/pointer capture/shortcut | 입력 dispatcher | 삭제된 대상 접근 금지, focus 이동·capture 해제 검사 |
+| P4-05 | 미진행 | 제품 layout 계약 미확정. 후보 고정 배치는 범용 Row/Column/intrinsic 엔진 완료가 아니다. [상세](ROADMAP_STATUS.md#not-started) | 기본 Row/Column/제약·intrinsic layout | Layout 엔진 첫 구현 | resize/hidden/조건부/repeated component의 결정적 배치 |
+| P4-06 | 미진행 | 최종 RenderCommand 계약 미확정. 실험 DTO/recording을 제품 Mock Renderer로 승격하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | RenderCommand와 Mock Renderer | headless render path | geometry/text/clip 순서·동일 입력 동일 recording |
+| P4-07 | 미진행 | 제품 Core API가 없어 제품 Hello World/Settings·수명 회귀를 실행할 수 없다. [상세](ROADMAP_STATUS.md#not-started) | Hello World·Settings와 Core 테스트 | 예제·unit/snapshot tests | 반복 생성/제거·수명·상태·layout·event 정확성 |
 
 **G4 통과 기준**: GPU 없는 환경에서 Hello World와 Settings가 실제 선택 API로 동작하고,
 Core tests가 통과하며 SDK 의존이 없어야 한다. 연구 fixture helper를 Core 완성으로 세지 않는다.
@@ -299,15 +311,15 @@ Core tests가 통과하며 SDK 의존이 없어야 한다. 연구 fixture helper
 
 **선행**: G4 및 고정 SDK 계약. **현재**: Quad feasibility만 검증, UI renderer 미착수.
 
-| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|---|
-| P5-01 | 미진행 | RenderCommand→SDK adapter와 capability 협상 | 별도 Adapter target | public API만 사용, 미지원 기능의 명시적 오류/대체 경로 |
-| P5-02 | 미진행 | UI vertex/index/buffer/texture upload | 실제 geometry renderer | stride/alignment/format·index bounds·readback 확인 |
-| P5-03 | 미진행 | pipeline/blend/scissor/clip 및 painter order | 기본 UI 합성 | 겹침·투명도·nested clip·DPI pixel 경계 이미지 검사 |
-| P5-04 | 미진행 | font atlas/text quad 및 resource cache | 초기 text renderer | glyph upload·atlas 확장·참조 보존·누락 glyph 처리 |
-| P5-05 | 미진행 | batching/scene graph·offscreen cache | 선택 설계의 render optimizer | 최적화 전/후 이미지 동일, call/upload/cache 지표 확보 |
-| P5-06 | 미진행 | fence·in-flight 자원·resize/device loss | 자원 및 generation 관리 | submit 후 UI 삭제·resize·복구·실패 중 정리 검사 |
-| P5-07 | 미진행 | CPU/GPU timing·외부 viewport·presentation | Settings GPU 출력 및 viewport 예제 | 실제 화면과 offscreen 검증, GPU query 범위/누락 상태 명시 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|---|
+| P5-01 | 미진행 | Core/RenderCommand 계약 미확정. SDK quad probe를 제품 command adapter/capability 협상으로 세지 않는다. [상세](ROADMAP_STATUS.md#not-started) | RenderCommand→SDK adapter와 capability 협상 | 별도 Adapter target | public API만 사용, 미지원 기능의 명시적 오류/대체 경로 |
+| P5-02 | 미진행 | 제품 geometry 경로 미구현. 실제 UI vertex/index/buffer/texture 업로드와 경계/readback 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | UI vertex/index/buffer/texture upload | 실제 geometry renderer | stride/alignment/format·index bounds·readback 확인 |
+| P5-03 | 미진행 | 제품 합성 경로 미구현. pipeline/blend/nested clip/painter order의 동일 이미지 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | pipeline/blend/scissor/clip 및 painter order | 기본 UI 합성 | 겹침·투명도·nested clip·DPI pixel 경계 이미지 검사 |
+| P5-04 | 미진행 | 제품 text 경로 미구현. glyph atlas/upload/cache·누락 glyph/참조 수명 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | font atlas/text quad 및 resource cache | 초기 text renderer | glyph upload·atlas 확장·참조 보존·누락 glyph 처리 |
+| P5-05 | 미진행 | 정확한 제품 renderer 기준선이 없어 batching/cache 최적화 전후를 비교하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | batching/scene graph·offscreen cache | 선택 설계의 render optimizer | 최적화 전/후 이미지 동일, call/upload/cache 지표 확보 |
+| P5-06 | 미진행 | 제품 in-flight 자원 경로가 없다. quad fence 통과는 UI resize/device-loss/실패 정리 검증이 아니다. [상세](ROADMAP_STATUS.md#not-started) | fence·in-flight 자원·resize/device loss | 자원 및 generation 관리 | submit 후 UI 삭제·resize·복구·실패 중 정리 검사 |
+| P5-07 | 미진행 | 제품 UI presentation 경로가 없다. 실제 화면·GPU query·외부 viewport의 통합 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | CPU/GPU timing·외부 viewport·presentation | Settings GPU 출력 및 viewport 예제 | 실제 화면과 offscreen 검증, GPU query 범위/누락 상태 명시 |
 
 **G5 통과 기준**: 실제 UI geometry와 text, clip, upload, ownership, resize/loss 경로가 검증되어야 한다.
 지원 backend는 실제 성공한 환경만 표기한다. Metal이나 미검증 Vulkan 경로를 지원 완료로 표시하지 않는다.
@@ -317,15 +329,15 @@ SDK 기능 부족이 발견되면 `GRAPHICSSDK_REQUIREMENTS.md`에 기록하고 
 
 **선행**: G4의 Core/layout 계약. GPU 시각 검증은 G5 필요. **현재**: 미착수.
 
-| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|---|
-| P6-01 | 미진행 | flex/grid/intrinsic/min-max/overflow | 고급 Layout | nested 제약·부분 invalidation·resize reference 검사 |
-| P6-02 | 미진행 | responsive rules·spacing/font/color tokens | theme/style engine | light/dark/폭 변경·style reload에 맞는 invalidation |
-| P6-03 | 미진행 | Text/Button/Toggle/Slider/ComboBox/TextInput | 기본 입력 컴포넌트 | enabled/disabled/hover/focus/keyboard/validation 일관성 |
-| P6-04 | 미진행 | ScrollView/ListView와 stable selection | 가상화 UI | 10k/100k에서 realized rows 제한·스크롤/선택/모델 갱신 |
-| P6-05 | 미진행 | TableView/TreeView·sorting/filter/expand | 데이터 컴포넌트 | 큰 데이터·재정렬·삭제 후 identity와 selection 보존 |
-| P6-06 | 미진행 | gradient/shadow/transform/opacity/animation | 표현 및 animation API | clip/order·재생/취소·idle invalidation·frame cost 검사 |
-| P6-07 | 미진행 | 세 공통 화면을 GraphicsUI API로 완성 | Settings/Dashboard/Editor 예제 | 공통 fixture와 M1 변경 과제 통과, API boilerplate 검토 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|---|
+| P6-01 | 미진행 | 제품 layout 미구현. flex/grid/intrinsic/min-max/overflow·부분 invalidation이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | flex/grid/intrinsic/min-max/overflow | 고급 Layout | nested 제약·부분 invalidation·resize reference 검사 |
+| P6-02 | 미진행 | 제품 state/style 계약 미확정. Hybrid style pilot은 제품 responsive/font/theme engine 전체가 아니다. [상세](ROADMAP_STATUS.md#not-started) | responsive rules·spacing/font/color tokens | theme/style engine | light/dark/폭 변경·style reload에 맞는 invalidation |
+| P6-03 | 미진행 | 제품 입력 dispatcher·text 경로가 없다. 후보 논리 control을 완성된 제품 입력 컴포넌트로 보지 않는다. [상세](ROADMAP_STATUS.md#not-started) | Text/Button/Toggle/Slider/ComboBox/TextInput | 기본 입력 컴포넌트 | enabled/disabled/hover/focus/keyboard/validation 일관성 |
+| P6-04 | 미진행 | 제품 scroll/virtualization 미구현. 경쟁 대상의 bounded list 검증은 자체 ListView 구현이 아니다. [상세](ROADMAP_STATUS.md#not-started) | ScrollView/ListView와 stable selection | 가상화 UI | 10k/100k에서 realized rows 제한·스크롤/선택/모델 갱신 |
+| P6-05 | 미진행 | 제품 Table/Tree 모델·선택 계약이 없다. 정렬/필터/삭제 뒤 identity 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | TableView/TreeView·sorting/filter/expand | 데이터 컴포넌트 | 큰 데이터·재정렬·삭제 후 identity와 selection 보존 |
+| P6-06 | 미진행 | 제품 clip/render/state 경로 미완. gradient/shadow/transform/animation API는 미구현이다. [상세](ROADMAP_STATUS.md#not-started) | gradient/shadow/transform/opacity/animation | 표현 및 animation API | clip/order·재생/취소·idle invalidation·frame cost 검사 |
+| P6-07 | 미진행 | 제품 Core/컴포넌트가 없어 자체 API의 세 공통 화면·M1 통합 예제는 미구현이다. [상세](ROADMAP_STATUS.md#not-started) | 세 공통 화면을 GraphicsUI API로 완성 | Settings/Dashboard/Editor 예제 | 공통 fixture와 M1 변경 과제 통과, API boilerplate 검토 |
 
 **G6 통과 기준**: 세 화면을 재사용 가능한 API로 만들고 theme/반응형/가상화가 검증되어야 한다.
 Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않는다.
@@ -334,14 +346,14 @@ Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않
 
 **선행**: Phase 3의 경계 설계, G4/5/6의 입력·text 기반. **현재**: 제품 수준 검증 미착수.
 
-| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|---|
-| P7-01 | 미진행 | Unicode·grapheme·shaping·fallback 정책 | text pipeline·의존성/폰트 license 표 | byte/codepoint/grapheme 경계 분리, HarfBuzz/FreeType 등 실제 선택 근거 |
-| P7-02 | 미진행 | caret/selection/edit/clipboard/undo | TextInput 편집 엔진 | 조합 문자·emoji·복합 스크립트·선택 삭제·복사/붙여넣기 검사 |
-| P7-03 | 미진행 | Windows IME composition bridge | 한글/일본어/중국어 입력 예제 | 조합 시작/갱신/확정/취소, focus 이동, 후보창/caret 위치, DPI 검사 |
-| P7-04 | 미진행 | Linux/macOS text-input bridge | 플랫폼별 입력 Adapter | 실제 환경의 composition/selection/focus 결과 기록 |
-| P7-05 | 미진행 | semantics tree·keyboard navigation·OS bridge | 접근성 Adapter | role/name/value/state/focus와 screen reader 실제 확인 |
-| P7-06 | 미진행 | multi-DPI/multi-window·drag/drop·국제화 | 플랫폼 품질 예제 | monitor 이동·scale 변경·clipboard·입력 수명·문자 방향 검토 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|---|
+| P7-01 | 미진행 | UTF-8 검사만으로 grapheme/shaping/fallback을 보증할 수 없다. text 의존성 선택·실험이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | Unicode·grapheme·shaping·fallback 정책 | text pipeline·의존성/폰트 license 표 | byte/codepoint/grapheme 경계 분리, HarfBuzz/FreeType 등 실제 선택 근거 |
+| P7-02 | 미진행 | 제품 TextInput 편집 엔진이 없다. caret/selection/clipboard/undo와 복합 문자 경계 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | caret/selection/edit/clipboard/undo | TextInput 편집 엔진 | 조합 문자·emoji·복합 스크립트·선택 삭제·복사/붙여넣기 검사 |
+| P7-03 | 미진행 | Windows composition bridge 미구현. 확정 한글 문자열 테스트는 실제 조합/caret/후보창 검증이 아니다. [상세](ROADMAP_STATUS.md#not-started) | Windows IME composition bridge | 한글/일본어/중국어 입력 예제 | 조합 시작/갱신/확정/취소, focus 이동, 후보창/caret 위치, DPI 검사 |
+| P7-04 | 미진행 | Linux/macOS text-input bridge·실제 환경 검증이 없다. Windows 결과를 플랫폼 지원으로 확대하지 않는다. [상세](ROADMAP_STATUS.md#not-started) | Linux/macOS text-input bridge | 플랫폼별 입력 Adapter | 실제 환경의 composition/selection/focus 결과 기록 |
+| P7-05 | 미진행 | 제품 semantics tree·OS 접근성 bridge가 없다. screen reader/keyboard 실제 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | semantics tree·keyboard navigation·OS bridge | 접근성 Adapter | role/name/value/state/focus와 screen reader 실제 확인 |
+| P7-06 | 미진행 | 제품 multi-window/DPI/국제화 경로가 없다. 모니터 이동·drag/drop·입력 수명 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | multi-DPI/multi-window·drag/drop·국제화 | 플랫폼 품질 예제 | monitor 이동·scale 변경·clipboard·입력 수명·문자 방향 검토 |
 
 **G7 통과 기준**: 한글 문자열이 보이는 수준을 넘어 실제 IME composition과 편집이 동작해야 한다.
 접근성은 API의 존재와 OS 보조 기술의 실제 인식 결과를 구분한다.
@@ -351,14 +363,14 @@ Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않
 
 **선행**: Phase 1에서 확인한 병목, Core의 안정된 inspection 경계. **현재**: 미착수.
 
-| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|---|
-| P8-01 | 미진행 | UI tree/identity/선택 inspector | Widget/Component Inspector | 실제 노드 선택·생성/삭제 반영, 수명 접근 안전성 |
-| P8-02 | 미진행 | constraints/bounds/dirty/cache 시각화 | Layout Debugger | 잘못된 제약과 invalidation 원인을 실제 오류 과제에서 찾음 |
-| P8-03 | 미진행 | observable/dependency/subscription 시각화 | Binding Inspector | source→consumer 경로·끊어진 binding·잔존 구독 진단 |
-| P8-04 | 미진행 | update/layout/render/upload/GPU partition | Frame Profiler | CPU/GPU 분리, instrumentation overhead와 disabled 상태 기록 |
-| P8-05 | 미진행 | theme editor·live preview·reload | Preview 도구 | 마지막 정상 화면 유지·오류 위치·상태 보존 범위·reload 실패 복구 |
-| P8-06 | 미진행 | snapshot·component docs·API examples | UI 회귀 및 학습 도구 | deterministic snapshots, 예제 외부 빌드, 실제 수정 시간 재측정 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|---|
+| P8-01 | 미진행 | 제품 component tree·identity가 없어 실제 선택/수명과 연결한 Inspector는 미구현이다. [상세](ROADMAP_STATUS.md#not-started) | UI tree/identity/선택 inspector | Widget/Component Inspector | 실제 노드 선택·생성/삭제 반영, 수명 접근 안전성 |
+| P8-02 | 미진행 | 제품 제약·dirty/cache 경로가 없어 Layout Debugger의 실제 오류 진단을 검증하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | constraints/bounds/dirty/cache 시각화 | Layout Debugger | 잘못된 제약과 invalidation 원인을 실제 오류 과제에서 찾음 |
+| P8-03 | 미진행 | 제품 binding/subscription 모델 미선정. CLI의 값 검사는 Binding Inspector가 아니다. [상세](ROADMAP_STATUS.md#not-started) | observable/dependency/subscription 시각화 | Binding Inspector | source→consumer 경로·끊어진 binding·잔존 구독 진단 |
+| P8-04 | 미진행 | 제품 frame partition/GPU 경로가 없어 실제 Frame Profiler와 계측 오버헤드 검증이 없다. [상세](ROADMAP_STATUS.md#not-started) | update/layout/render/upload/GPU partition | Frame Profiler | CPU/GPU 분리, instrumentation overhead와 disabled 상태 기록 |
+| P8-05 | 미진행 | 제품 theme editor/preview UI가 없다. Hybrid 명시적 file reload는 제품 편집 도구 전체가 아니다. [상세](ROADMAP_STATUS.md#not-started) | theme editor·live preview·reload | Preview 도구 | 마지막 정상 화면 유지·오류 위치·상태 보존 범위·reload 실패 복구 |
+| P8-06 | 미진행 | 안정 제품 API가 없어 외부 component docs/examples·snapshot 학습 도구를 완성하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | snapshot·component docs·API examples | UI 회귀 및 학습 도구 | deterministic snapshots, 예제 외부 빌드, 실제 수정 시간 재측정 |
 
 **G8 통과 기준**: 도구가 실제 binding/layout/performance 오류를 재현·진단하는 데 도움이 되어야 한다.
 preview/hot reload 범위를 문법·style·C++ 구조별로 명시한다. 모든 변경의 무빌드 반영을 약속하지 않는다.
@@ -367,14 +379,14 @@ preview/hot reload 범위를 문법·style·C++ 구조별로 명시한다. 모�
 
 **선행**: G5/G6 및 데모가 사용하는 입력/플랫폼 기능의 검증. **현재**: 미착수.
 
-| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|---|
-| P9-01 | 미진행 | Split에서 Dock/undock/persistence 확장 | docking API·독립 데모 | drag/resize/tab/focus/layout 저장·복원·multi-DPI 검사 |
-| P9-02 | 미진행 | Media Editor shell + timeline/data model | media demo | library/effects/inspector/audio-state·대량 timeline 조작 |
-| P9-03 | 미진행 | Media 실제 GPU/video 연결 | viewport integration 예제 | placeholder와 실제 video/texture 경로 구분, ownership/동기화 |
-| P9-04 | 미진행 | Game Editor shell + scene/asset/property | game demo | hierarchy/asset/console/inspector의 동시 모델 갱신 |
-| P9-05 | 미진행 | node graph·3D viewport integration | graph/viewport 예제 | selection/zoom/pan·대규모 graph·외부 렌더링 입력 분배 |
-| P9-06 | 미진행 | 통합 회귀·장시간·실사용 과제 | 데모 보고서·workload trace | 입력/상태/UI/GPU 수명·idle·memory trend·회귀 재현 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|---|
+| P9-01 | 미진행 | 제품 API·window/focus 선행. 경쟁 Editor 고정3-pane는 자체 docking/persistence 데모가 아니다. [상세](ROADMAP_STATUS.md#not-started) | Split에서 Dock/undock/persistence 확장 | docking API·독립 데모 | drag/resize/tab/focus/layout 저장·복원·multi-DPI 검사 |
+| P9-02 | 미진행 | 제품 컴포넌트·timeline 모델이 없어 media shell/대량 조작 데모는 미구현이다. [상세](ROADMAP_STATUS.md#not-started) | Media Editor shell + timeline/data model | media demo | library/effects/inspector/audio-state·대량 timeline 조작 |
+| P9-03 | 미진행 | 제품 GPU/video 연결이 없어 실제 decode/texture ownership·동기화 데모가 없다. [상세](ROADMAP_STATUS.md#not-started) | Media 실제 GPU/video 연결 | viewport integration 예제 | placeholder와 실제 video/texture 경로 구분, ownership/동기화 |
+| P9-04 | 미진행 | 제품 scene/asset/property API가 없어 game editor의 동시 모델 갱신 데모는 미구현이다. [상세](ROADMAP_STATUS.md#not-started) | Game Editor shell + scene/asset/property | game demo | hierarchy/asset/console/inspector의 동시 모델 갱신 |
+| P9-05 | 미진행 | 제품 graph/외부 viewport·입력 분배가 없다. 대규모 graph/3D 통합 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | node graph·3D viewport integration | graph/viewport 예제 | selection/zoom/pan·대규모 graph·외부 렌더링 입력 분배 |
+| P9-06 | 미진행 | 제품 media/game 데모가 없어 입력·GPU 수명·idle·장시간 메모리 통합 회귀를 수행하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | 통합 회귀·장시간·실사용 과제 | 데모 보고서·workload trace | 입력/상태/UI/GPU 수명·idle·memory trend·회귀 재현 |
 
 **G9 통과 기준**: 실제 앱 규모 workload에서 public API의 충분성과 성능을 검증한다.
 Sandbox 또는 Media Platform의 기존 프로젝트를 수정·통합하지 않고 별도 데모로 만든다.
@@ -384,15 +396,15 @@ Sandbox 또는 Media Platform의 기존 프로젝트를 수정·통합하지 않
 
 **선행**: 앞 단계의 기능/정확성 gate. 패키징·CI smoke는 초기부터 점진 도입. **현재**: 제품 release 미착수.
 
-| 작업 ID | 현재 상태 | 구현 순서 | 산출물 | 검증·완료 조건 |
-|---|---|---|---|---|
-| P10-01 | 미진행 | 실제 병목과 회귀 workload 선정 | CPU/GPU/memory baseline | 화면 correctness 통과 후 frame P50/P95/P99·분산·환경 기록 |
-| P10-02 | 미진행 | batching/upload/layout/cache/list 최적화 | 전/후 비교 및 결정 기록 | 같은 workload와 이미지, 메모리/복잡도 비용, 개선 없는 후보도 보존 |
-| P10-03 | 미진행 | Windows/Linux/macOS CI와 실제 장비 matrix | 플랫폼 지원표 | build/headless/runtime/GPU/IME/a11y 수준을 따로 표시 |
-| P10-04 | 미진행 | CMake install/find_package·외부 소비자 | 설치 패키지·consumer 예제 | SDK 없는 Core 소비, 선택 Adapter, 깨끗한 외부 프로젝트 빌드 |
-| P10-05 | 미진행 | dependency/ABI/API/version/license 정책 | 배포·호환성·notice 문서 | SDK pin 업데이트와 재빌드, semantic version·deprecation 정책 |
-| P10-06 | 미진행 | docs/examples/migration·release packaging | API 문서·release candidate | 실제 실행 가능한 시작 예제, 지원/미지원·known issues 공개 |
-| P10-07 | 미진행 | 장시간·자원·실패 복구 회귀와 release 검토 | release evidence checklist | 남은 필수 결함과 품질 gate 판정, 재현 명령·raw 결과 보존 |
+| 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
+|---|---|---|---|---|---|
+| P10-01 | 미진행 | 제품 correctness 기준선이 없다. 실험 후보 비용을 제품 병목/회귀 baseline으로 세지 않는다. [상세](ROADMAP_STATUS.md#not-started) | 실제 병목과 회귀 workload 선정 | CPU/GPU/memory baseline | 화면 correctness 통과 후 frame P50/P95/P99·분산·환경 기록 |
+| P10-02 | 미진행 | 동일 제품 workload/이미지가 없어 최적화 전후 비교와 채택 결정을 수행하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | batching/upload/layout/cache/list 최적화 | 전/후 비교 및 결정 기록 | 같은 workload와 이미지, 메모리/복잡도 비용, 개선 없는 후보도 보존 |
+| P10-03 | 미진행 | 제품 플랫폼별 CI·실제 GPU/IME/a11y 장비 검증표가 없다. 단일 Windows headless 통과로 대신하지 않는다. [상세](ROADMAP_STATUS.md#not-started) | Windows/Linux/macOS CI와 실제 장비 matrix | 플랫폼 지원표 | build/headless/runtime/GPU/IME/a11y 수준을 따로 표시 |
+| P10-04 | 미진행 | Research install은 있지만 제품 Core/선택 Adapter 패키지가 없다. 깨끗한 외부 소비자 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | CMake install/find_package·외부 소비자 | 설치 패키지·consumer 예제 | SDK 없는 Core 소비, 선택 Adapter, 깨끗한 외부 프로젝트 빌드 |
+| P10-05 | 미진행 | SDK pin/보호 정책은 있으나 안정 제품 API/ABI·version/deprecation·release notice는 미확정이다. [상세](ROADMAP_STATUS.md#not-started) | dependency/ABI/API/version/license 정책 | 배포·호환성·notice 문서 | SDK pin 업데이트와 재빌드, semantic version·deprecation 정책 |
+| P10-06 | 미진행 | 제품 지원 범위/안정 API가 없어 release docs/examples/migration·배포 패키지는 미완이다. [상세](ROADMAP_STATUS.md#not-started) | docs/examples/migration·release packaging | API 문서·release candidate | 실제 실행 가능한 시작 예제, 지원/미지원·known issues 공개 |
+| P10-07 | 미진행 | 제품 release candidate가 없어 장시간/실패 복구·필수 결함·최종 release gate 검토를 수행하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | 장시간·자원·실패 복구 회귀와 release 검토 | release evidence checklist | 남은 필수 결함과 품질 gate 판정, 재현 명령·raw 결과 보존 |
 
 **G10 통과 기준**: 독립 설치와 외부 사용, 재현 가능한 성능 자료, 플랫폼별 검증 상태,
 라이선스/notice, API/ABI 정책, 남은 문제와 release 범위가 일치해야 한다.
