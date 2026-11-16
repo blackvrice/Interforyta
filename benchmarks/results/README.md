@@ -1,3 +1,6 @@
+**2026-11-16 P2-12 DSL 환경 복사 계수·공유 대안** — 계수 전용12개와 시간 전용36개 process에서 1,476 frame, 공유 정책의 기존 과제98 frame을 검증했다. CTest46개/Python197개 통과. 기본은 copy 정책이며 shared는 선택 실험이다.
+[감사](authoring-prototypes/2026-11-16/scope-audit-01.json) · [pilot](authoring-prototypes/2026-11-16/scope-pilot-01/summary.json) · [보고서](../../docs/research/DSL_SCOPE_REPORT.md)
+
 **2026-11-16 P2-12 목록 규모별 구간 계측** — 세 크기×세 경로×세 회차의 새 process27개·1,053 frame을 검증하고 warmup 제외270 cycle을 집계했다. CTest34개/Python189개 통과. pure layout은 null이며 scope 복사는 원인 후보로 남겼다.
 [감사](authoring-prototypes/2026-11-16/scale-audit-01.json) · [pilot](authoring-prototypes/2026-11-16/scale-pilot-01/summary.json) · [보고서](../../docs/research/AUTHORING_SCALE_REPORT.md)
 

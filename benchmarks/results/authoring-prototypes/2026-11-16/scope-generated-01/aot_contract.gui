@@ -1,0 +1,12 @@
+view settings {
+  label "contract" {
+    layout: stretch(select(volume == 0, 9999, 24), 24, 32);
+    text: "한글 \"quote\" \\ " + string(volume);
+    value: select(volume == 1, 9223372036854775807 + 1, 14);
+    enabled: !false;
+  }
+  when volume == 2 { label "contract" { layout: fill(); } }
+  when volume == 3 {
+    label "lazy" { layout: fixed(0, 0, 100, 32); value: select(true, 1, 9223372036854775807 * 2); }
+  }
+}
