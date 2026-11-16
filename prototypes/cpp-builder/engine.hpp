@@ -7,6 +7,9 @@
 #include <optional>
 #include <set>
 #include <utility>
+#ifdef GUI_MODEL_COPY_COUNTS
+#include "transaction_probe.hpp"
+#endif
 
 // Candidate A only: single-threaded retained reconciliation and explicit state dependencies.
 namespace graphics_ui::cpp_builder {
@@ -56,7 +59,13 @@ public:
         if (failure) std::rethrow_exception(failure);
     }
     template<class Edit> void update(Edit edit) {
+#ifdef GUI_MODEL_COPY_COUNTS
+        transaction_probe::attempt();
+#endif
         T next = cell().value;
+#ifdef GUI_MODEL_COPY_COUNTS
+        transaction_probe::copied(next);
+#endif
         edit(next);
         set(std::move(next));
     }

@@ -2,6 +2,13 @@
 #include "app.hpp"
 #include "dynamic_input.hpp"
 #include <limits>
+#ifdef GUI_MODEL_COPY_COUNTS
+namespace graphics_ui::transaction_probe {
+template<> struct PayloadTraits<std::vector<dynamic_input::Card>> {
+    static Payload describe(const std::vector<dynamic_input::Card>& cards) { return {true, cards.size(), cards.size() * 3, 0}; }
+};
+}
+#endif
 
 namespace graphics_ui::cpp_builder {
 class DynamicList {
@@ -50,5 +57,10 @@ public:
     auto generation(std::string id) { return view.generation(id); }
     std::vector<dynamic_input::Card> cards() const { return state_.get(); }
     void invalid_increment() { increment(state_, "absent"); }
+#ifdef GUI_MODEL_COPY_STUDY
+    void probe_reject_after_write() {
+        state_.update([](auto& cards) { ++cards.back().value; throw std::runtime_error("Probe partial-write rejection"); });
+    }
+#endif
 };
 }

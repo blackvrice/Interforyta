@@ -15,6 +15,12 @@ inline Environment dynamic_environment(const std::vector<dynamic_input::Card>& c
 }
 inline Actions dynamic_actions() {
     auto actions = dashboard_actions();
+#ifdef GUI_MODEL_COPY_STUDY
+    actions["probe_reject_after_write"] = {Type::null_value, [](Environment& env, const pc::Value&) {
+        ++std::get<std::int64_t>(env.collections.at("cards").back().at("value"));
+        throw std::runtime_error("Probe partial-write rejection");
+    }};
+#endif
     for (const auto& event : dynamic_input::events()) if (event.op == "insert" || event.op == "erase" || event.op == "reverse" || event.op == "clear") {
         actions[event.event] = {Type::null_value, [event](Environment& env, const pc::Value&) {
             auto& cards = env.collections.at("cards");
@@ -58,5 +64,8 @@ public:
         return result;
     }
     void invalid_increment() { view.act("increment_card", std::string("absent")); }
+#ifdef GUI_MODEL_COPY_STUDY
+    void probe_reject_after_write() { view.act("probe_reject_after_write"); }
+#endif
 };
 }

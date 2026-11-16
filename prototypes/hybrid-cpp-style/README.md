@@ -33,5 +33,9 @@ C1은 [동일 component 변경 규약](../../docs/research/HYBRID_COMPONENT_CHAN
 prepare+record 합계를 보존한다. Hybrid construct는 매 cycle 외부 dynamic style 읽기/parse/preflight를
 포함하며, 실제 style/native frame 통계를 기록한다. 메모리 바이트·모델 사본 수·순수 layout은 미계측이다.
 
+[별도 모델 staging 복사 계수](../../docs/research/MODEL_TRANSACTION_COPY_PROTOCOL.md)는
+`GUI_BUILD_MODEL_COPY_STUDY=ON`에서 counts/control 실행 파일로 수집한다. 실제 copy 표현식의
+도달/완료와 모델의 논리 payload만 관찰하며, timing·heap/바이트 통계는 제공하지 않는다.
+
 일반 중첩 state/lifecycle와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
 문법을 선택한 결과로 해석하지 않는다.

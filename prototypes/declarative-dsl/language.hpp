@@ -9,6 +9,9 @@
 #include <set>
 #include <sstream>
 #include <utility>
+#ifdef GUI_MODEL_COPY_COUNTS
+#include "transaction_probe.hpp"
+#endif
 
 // Candidate B only. A typed AST interpreter; no dependency on candidate A's engine.
 namespace graphics_ui::declarative_dsl {
@@ -219,6 +222,22 @@ struct Environment {
     Record values;
     std::map<std::string, std::vector<Record>> collections;
 };
+#ifdef GUI_MODEL_COPY_COUNTS
+}
+namespace graphics_ui::transaction_probe {
+template<> struct PayloadTraits<declarative_dsl::Environment> {
+    static Payload describe(const declarative_dsl::Environment& env) {
+        Payload result{true, 0, 0, env.values.size()};
+        for (const auto& [name, rows] : env.collections) {
+            (void)name; result.records += rows.size();
+            for (const auto& row : rows) result.fields += row.size();
+        }
+        return result;
+    }
+};
+}
+namespace graphics_ui::declarative_dsl {
+#endif
 struct ScopeCounters {
     std::uint64_t forks{}, deep_environment_copies{}, collection_records_copied{}, scalar_bindings_copied{},
                   bindings_written{}, lookups{}, local_hits{}, global_hits{}, missing_lookups{};
@@ -675,7 +694,13 @@ private:
             auto action = actions.find(name);
             if (action == actions.end() || type_of(value) != action->second.argument)
                 throw Diagnostic(program.file, {}, "E_INPUT", "unknown action or argument type: " + name);
+#ifdef GUI_MODEL_COPY_COUNTS
+            transaction_probe::attempt();
+#endif
             auto next = env;
+#ifdef GUI_MODEL_COPY_COUNTS
+            transaction_probe::copied(next);
+#endif
             action->second.invoke(next, value);
             validate_environment(next, schema, program.file);
             env = std::move(next); ++revision;

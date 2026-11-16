@@ -34,6 +34,15 @@ struct DynamicModel {
         else throw std::invalid_argument("Unknown Hybrid dynamic mutation");
     }
 };
+#ifdef GUI_MODEL_COPY_COUNTS
+}
+namespace graphics_ui::transaction_probe {
+template<> struct PayloadTraits<hybrid::DynamicModel> {
+    static Payload describe(const hybrid::DynamicModel& model) { return {true, model.cards.size(), model.cards.size() * 3, 0}; }
+};
+}
+namespace graphics_ui::hybrid {
+#endif
 inline std::vector<Widget<DynamicModel>> dynamic_row(const dynamic_input::Card& card, int index, const Sheet& style) {
     const int y = style.metric("dynamic_row_y") + index * style.metric("dynamic_row_pitch");
     return {widget<DynamicModel>("dynamic.card." + card.id, "metric", {style.metric("margin"), y, style.metric("dynamic_row_width"), style.metric("dynamic_row_height")},
@@ -69,6 +78,11 @@ public:
         : styles_(std::make_shared<Styles>(path, validate_dynamic_style)), view(DynamicModel{std::move(cards)}, styles_, dynamic_description) {}
     void mutate(const dynamic_input::Event& event) { view.mutate([&](auto& model) { model.edit(event); }); }
     void invalid_increment() { view.mutate([](auto& model) { model.increment("absent"); }); }
+#ifdef GUI_MODEL_COPY_STUDY
+    void probe_reject_after_write() {
+        view.mutate([](auto& model) { ++model.cards.back().value; throw std::runtime_error("Probe partial-write rejection"); });
+    }
+#endif
     pc::Frame frame(int sequence, std::string event) { return view.frame(sequence, std::move(event)); }
     auto handle(std::string id) { return view.handle(std::move(id)); }
     std::vector<dynamic_input::Card> cards() const { return view.model().cards; }

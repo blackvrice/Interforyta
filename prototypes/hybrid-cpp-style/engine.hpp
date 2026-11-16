@@ -1,6 +1,9 @@
 #pragma once
 #include "style.hpp"
 #include <limits>
+#ifdef GUI_MODEL_COPY_COUNTS
+#include "transaction_probe.hpp"
+#endif
 
 namespace graphics_ui::hybrid {
 template<class Model> struct Widget { pc::Node node; std::function<void(Model&, const pc::Value&)> input; };
@@ -36,7 +39,14 @@ template<class Model> class View {
         pc::Frame frame;
         std::map<std::string, std::function<void(Model&, const pc::Value&)>> handlers;
         template<class Edit> void mutate(Edit edit) {
-            Model next = model; edit(next); next.validate(); model = std::move(next); ++revision;
+#ifdef GUI_MODEL_COPY_COUNTS
+            transaction_probe::attempt();
+#endif
+            Model next = model;
+#ifdef GUI_MODEL_COPY_COUNTS
+            transaction_probe::copied(next);
+#endif
+            edit(next); next.validate(); model = std::move(next); ++revision;
         }
     };
     std::shared_ptr<Owner> owner_;
