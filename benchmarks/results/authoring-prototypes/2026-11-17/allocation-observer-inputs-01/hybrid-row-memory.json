@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-hybrid-row-memory-v1",
+  "stage": "protocol-only",
+  "native_probe_status": "not-implemented",
+  "policies": ["whole-model", "shared-rows"],
+  "sizes": [8, 32, 128],
+  "scenarios": ["value", "structure"],
+  "history_limits": [0, 1, 4],
+  "text_profiles": ["short-ascii", "long-utf8"],
+  "planned_process_rounds": 3,
+  "planned_cycles_per_process": 1,
+  "order": "reverse-size-scenario-history-text-policy-pairs-each-round",
+  "metric": "intercepted-cpp-requested-bytes",
+  "scope": "isolated-model-input-validation-history",
+  "observer": "dedicated-executable-global-new-delete-fixed-ledger",
+  "allocation_kinds": ["scalar", "array", "aligned-scalar", "aligned-array"],
+  "allocation_identity": "monotonic-id-not-pointer-address",
+  "allocation_origin": "operation-at-successful-allocation",
+  "deallocation_attribution": "original-allocation-id-and-current-operation",
+  "zero_size_requests": "count-block-with-zero-requested-bytes",
+  "phase_peak": "maximum-live-requested-bytes-including-entry-baseline",
+  "session_peak": "maximum-live-requested-bytes-over-all-events",
+  "final_balance": "zero-live-blocks-and-zero-live-requested-bytes",
+  "history_policy": "initial-and-each-successful-mutation-fifo-limit-plus-one",
+  "transaction": "copy-edit-validate-nothrow-move-publish-and-stage-destruction",
+  "native_coverage_gates": [
+    "scalar-array-sized-aligned-nothrow-pairing",
+    "zero-size-alignment-allocation-failure-and-new-handler",
+    "pointer-reuse-double-free-and-ledger-capacity",
+    "reentrancy-thread-and-out-of-scope-tracked-free",
+    "short-long-string-and-shared-control-block-reachability",
+    "current-retained-data-and-frame-equivalence",
+    "observer-free-timing-targets-and-final-zero-balance"
+  ],
+  "invalid_on": [
+    "dropped-event", "ledger-overflow", "reentrant-observer-allocation", "thread-violation",
+    "out-of-scope-tracked-free", "unknown-or-double-free", "allocation-family-mismatch",
+    "failed-measured-allocation", "counter-overflow", "unbalanced-final-state"
+  ],
+  "excluded": [
+    "stack-inline-object-storage", "observer-ledger-and-event-buffer", "profile-serialization",
+    "styles-view-owner-frame-handler-renderer", "unintercepted-malloc-and-os-allocations",
+    "crt-allocator-metadata-rounding-fragmentation", "process-private-bytes-working-set-and-gpu"
+  ],
+  "measured_memory_bytes": null,
+  "process_memory_bytes": null,
+  "timing_ms": null,
+  "ranking_allowed": false,
+  "architecture_selected": false
+}

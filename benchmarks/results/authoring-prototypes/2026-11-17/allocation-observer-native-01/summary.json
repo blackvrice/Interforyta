@@ -1,0 +1,2098 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "native-allocation-observer-validation",
+  "status": "passed",
+  "protocol_sha256": "07faef2c847332050c74ff0db1f5049a4a4fdeac14821e574ec12901e8df750d",
+  "source_commit": "e84c13ca2240b30c6264a04bfb7e952f7db50379",
+  "process_count": 3,
+  "canary_count": 66,
+  "positive_canaries": 27,
+  "expected_fault_canaries": 39,
+  "jobs": [
+    {
+      "round": 1,
+      "receipt": "round-1/process.json",
+      "receipt_sha256": "e612b8254f6b0143a428940b57165aa92b4708bb8d96e1528fc40591c4bfb494",
+      "profile_sha256": "7d4b9ffbcdb81b6c3c978726a712f11d27855a6ac80a7ab9f54b02694e8ee73d",
+      "executable_sha256": "b8641facc9e7c388e6f95c8825f5287ee0d1a700341225d6fca4a755ea992ecb",
+      "verified": [
+        {
+          "name": "families",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 384,
+          "peak_live_requested_bytes": 24,
+          "ledger_statistics": {
+            "total_allocations": 16,
+            "total_frees": 16,
+            "allocated_bytes": 384,
+            "freed_bytes": 384,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 24,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "families",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 384,
+                "freed_bytes": 384,
+                "allocations": 16,
+                "frees": 16,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 24
+              }
+            ]
+          }
+        },
+        {
+          "name": "zero-null",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 4,
+            "total_frees": 4,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "zero-null",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 4,
+                "frees": 4,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "transient",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 96,
+          "peak_live_requested_bytes": 96,
+          "ledger_statistics": {
+            "total_allocations": 2,
+            "total_frees": 2,
+            "allocated_bytes": 96,
+            "freed_bytes": 96,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 96,
+            "max_live_blocks": 2,
+            "operations": [
+              {
+                "operation": "construct",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 64,
+                "freed_bytes": 0,
+                "allocations": 1,
+                "frees": 0,
+                "live_blocks": 1,
+                "live_requested_bytes": 64,
+                "peak_live_requested_bytes": 64
+              },
+              {
+                "operation": "mutate",
+                "entry_live_requested_bytes": 64,
+                "allocated_bytes": 32,
+                "freed_bytes": 64,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 1,
+                "live_requested_bytes": 32,
+                "peak_live_requested_bytes": 96
+              },
+              {
+                "operation": "owner_release",
+                "entry_live_requested_bytes": 32,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 1,
+                "live_requested_bytes": 32,
+                "peak_live_requested_bytes": 32
+              },
+              {
+                "operation": "history_release",
+                "entry_live_requested_bytes": 32,
+                "allocated_bytes": 0,
+                "freed_bytes": 32,
+                "allocations": 0,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 32
+              }
+            ]
+          }
+        },
+        {
+          "name": "array-expressions",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 828,
+          "peak_live_requested_bytes": 256,
+          "ledger_statistics": {
+            "total_allocations": 6,
+            "total_frees": 6,
+            "allocated_bytes": 828,
+            "freed_bytes": 828,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 256,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "array-expressions",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 828,
+                "freed_bytes": 828,
+                "allocations": 6,
+                "frees": 6,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 256
+              }
+            ]
+          }
+        },
+        {
+          "name": "constructor-cleanup",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 144,
+          "peak_live_requested_bytes": 64,
+          "ledger_statistics": {
+            "total_allocations": 4,
+            "total_frees": 4,
+            "allocated_bytes": 144,
+            "freed_bytes": 144,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 64,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "constructor-cleanup",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 144,
+                "freed_bytes": 144,
+                "allocations": 4,
+                "frees": 4,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 64
+              }
+            ]
+          }
+        },
+        {
+          "name": "failure",
+          "expected_fault_mask": 256,
+          "valid_measurement": false,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 0,
+            "total_frees": 0,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 0,
+            "operations": [
+              {
+                "operation": "failure",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "handler-retry",
+          "expected_fault_mask": 256,
+          "valid_measurement": false,
+          "allocated_bytes": 17,
+          "peak_live_requested_bytes": 12,
+          "ledger_statistics": {
+            "total_allocations": 2,
+            "total_frees": 2,
+            "allocated_bytes": 17,
+            "freed_bytes": 17,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 12,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "handler-retry",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 17,
+                "freed_bytes": 17,
+                "allocations": 2,
+                "frees": 2,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 12
+              }
+            ]
+          }
+        },
+        {
+          "name": "handler-throw",
+          "expected_fault_mask": 256,
+          "valid_measurement": false,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 0,
+            "total_frees": 0,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 0,
+            "operations": [
+              {
+                "operation": "handler-throw",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "pointer-reuse",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 32,
+          "peak_live_requested_bytes": 16,
+          "ledger_statistics": {
+            "total_allocations": 2,
+            "total_frees": 2,
+            "allocated_bytes": 32,
+            "freed_bytes": 32,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 16,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "pointer-reuse",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 32,
+                "freed_bytes": 32,
+                "allocations": 2,
+                "frees": 2,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 16
+              }
+            ]
+          }
+        },
+        {
+          "name": "unknown-free",
+          "expected_fault_mask": 32,
+          "valid_measurement": false,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 0,
+            "total_frees": 0,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 0,
+            "operations": [
+              {
+                "operation": "unknown-free",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "double-free",
+          "expected_fault_mask": 64,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "double-free",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "family-mismatch",
+          "expected_fault_mask": 128,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "family-mismatch",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "out-of-scope",
+          "expected_fault_mask": 16,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": null
+        },
+        {
+          "name": "ledger-capacity",
+          "expected_fault_mask": 1,
+          "valid_measurement": false,
+          "allocated_bytes": 16,
+          "peak_live_requested_bytes": 16,
+          "ledger_statistics": {
+            "total_allocations": 2,
+            "total_frees": 2,
+            "allocated_bytes": 16,
+            "freed_bytes": 16,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 16,
+            "max_live_blocks": 2,
+            "operations": [
+              {
+                "operation": "ledger-capacity",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 16,
+                "freed_bytes": 16,
+                "allocations": 2,
+                "frees": 2,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 16
+              }
+            ]
+          }
+        },
+        {
+          "name": "event-capacity",
+          "expected_fault_mask": 2,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": null
+        },
+        {
+          "name": "reentry",
+          "expected_fault_mask": 4,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "reentry",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "thread",
+          "expected_fault_mask": 8,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "thread",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "counter-overflow",
+          "expected_fault_mask": 512,
+          "valid_measurement": false,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 0,
+            "total_frees": 0,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 0,
+            "operations": [
+              {
+                "operation": "counter-overflow",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "stl-buffers",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 779,
+          "peak_live_requested_bytes": 394,
+          "ledger_statistics": {
+            "total_allocations": 7,
+            "total_frees": 7,
+            "allocated_bytes": 779,
+            "freed_bytes": 779,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 394,
+            "max_live_blocks": 2,
+            "operations": [
+              {
+                "operation": "short_string",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              },
+              {
+                "operation": "long_utf8",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 651,
+                "freed_bytes": 415,
+                "allocations": 6,
+                "frees": 5,
+                "live_blocks": 1,
+                "live_requested_bytes": 236,
+                "peak_live_requested_bytes": 394
+              },
+              {
+                "operation": "vector",
+                "entry_live_requested_bytes": 236,
+                "allocated_bytes": 128,
+                "freed_bytes": 0,
+                "allocations": 1,
+                "frees": 0,
+                "live_blocks": 2,
+                "live_requested_bytes": 364,
+                "peak_live_requested_bytes": 364
+              },
+              {
+                "operation": "release",
+                "entry_live_requested_bytes": 364,
+                "allocated_bytes": 0,
+                "freed_bytes": 364,
+                "allocations": 0,
+                "frees": 2,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 364
+              }
+            ]
+          }
+        },
+        {
+          "name": "shared-control-block",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 80,
+          "peak_live_requested_bytes": 80,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 80,
+            "freed_bytes": 80,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 80,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "construct",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 80,
+                "freed_bytes": 0,
+                "allocations": 1,
+                "frees": 0,
+                "live_blocks": 1,
+                "live_requested_bytes": 80,
+                "peak_live_requested_bytes": 80
+              },
+              {
+                "operation": "strong_release",
+                "entry_live_requested_bytes": 80,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 1,
+                "live_requested_bytes": 80,
+                "peak_live_requested_bytes": 80
+              },
+              {
+                "operation": "weak_release",
+                "entry_live_requested_bytes": 80,
+                "allocated_bytes": 0,
+                "freed_bytes": 80,
+                "allocations": 0,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 80
+              }
+            ]
+          }
+        },
+        {
+          "name": "exclusion",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "measured",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "unbalanced",
+          "expected_fault_mask": 1024,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": null
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "receipt": "round-2/process.json",
+      "receipt_sha256": "0574847cc33c53f044b6b4fd3a3088001d7fa5a325da6a216926265df1c4daeb",
+      "profile_sha256": "7d4b9ffbcdb81b6c3c978726a712f11d27855a6ac80a7ab9f54b02694e8ee73d",
+      "executable_sha256": "b8641facc9e7c388e6f95c8825f5287ee0d1a700341225d6fca4a755ea992ecb",
+      "verified": [
+        {
+          "name": "families",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 384,
+          "peak_live_requested_bytes": 24,
+          "ledger_statistics": {
+            "total_allocations": 16,
+            "total_frees": 16,
+            "allocated_bytes": 384,
+            "freed_bytes": 384,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 24,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "families",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 384,
+                "freed_bytes": 384,
+                "allocations": 16,
+                "frees": 16,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 24
+              }
+            ]
+          }
+        },
+        {
+          "name": "zero-null",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 4,
+            "total_frees": 4,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "zero-null",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 4,
+                "frees": 4,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "transient",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 96,
+          "peak_live_requested_bytes": 96,
+          "ledger_statistics": {
+            "total_allocations": 2,
+            "total_frees": 2,
+            "allocated_bytes": 96,
+            "freed_bytes": 96,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 96,
+            "max_live_blocks": 2,
+            "operations": [
+              {
+                "operation": "construct",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 64,
+                "freed_bytes": 0,
+                "allocations": 1,
+                "frees": 0,
+                "live_blocks": 1,
+                "live_requested_bytes": 64,
+                "peak_live_requested_bytes": 64
+              },
+              {
+                "operation": "mutate",
+                "entry_live_requested_bytes": 64,
+                "allocated_bytes": 32,
+                "freed_bytes": 64,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 1,
+                "live_requested_bytes": 32,
+                "peak_live_requested_bytes": 96
+              },
+              {
+                "operation": "owner_release",
+                "entry_live_requested_bytes": 32,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 1,
+                "live_requested_bytes": 32,
+                "peak_live_requested_bytes": 32
+              },
+              {
+                "operation": "history_release",
+                "entry_live_requested_bytes": 32,
+                "allocated_bytes": 0,
+                "freed_bytes": 32,
+                "allocations": 0,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 32
+              }
+            ]
+          }
+        },
+        {
+          "name": "array-expressions",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 828,
+          "peak_live_requested_bytes": 256,
+          "ledger_statistics": {
+            "total_allocations": 6,
+            "total_frees": 6,
+            "allocated_bytes": 828,
+            "freed_bytes": 828,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 256,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "array-expressions",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 828,
+                "freed_bytes": 828,
+                "allocations": 6,
+                "frees": 6,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 256
+              }
+            ]
+          }
+        },
+        {
+          "name": "constructor-cleanup",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 144,
+          "peak_live_requested_bytes": 64,
+          "ledger_statistics": {
+            "total_allocations": 4,
+            "total_frees": 4,
+            "allocated_bytes": 144,
+            "freed_bytes": 144,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 64,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "constructor-cleanup",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 144,
+                "freed_bytes": 144,
+                "allocations": 4,
+                "frees": 4,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 64
+              }
+            ]
+          }
+        },
+        {
+          "name": "failure",
+          "expected_fault_mask": 256,
+          "valid_measurement": false,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 0,
+            "total_frees": 0,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 0,
+            "operations": [
+              {
+                "operation": "failure",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "handler-retry",
+          "expected_fault_mask": 256,
+          "valid_measurement": false,
+          "allocated_bytes": 17,
+          "peak_live_requested_bytes": 12,
+          "ledger_statistics": {
+            "total_allocations": 2,
+            "total_frees": 2,
+            "allocated_bytes": 17,
+            "freed_bytes": 17,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 12,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "handler-retry",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 17,
+                "freed_bytes": 17,
+                "allocations": 2,
+                "frees": 2,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 12
+              }
+            ]
+          }
+        },
+        {
+          "name": "handler-throw",
+          "expected_fault_mask": 256,
+          "valid_measurement": false,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 0,
+            "total_frees": 0,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 0,
+            "operations": [
+              {
+                "operation": "handler-throw",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "pointer-reuse",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 32,
+          "peak_live_requested_bytes": 16,
+          "ledger_statistics": {
+            "total_allocations": 2,
+            "total_frees": 2,
+            "allocated_bytes": 32,
+            "freed_bytes": 32,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 16,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "pointer-reuse",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 32,
+                "freed_bytes": 32,
+                "allocations": 2,
+                "frees": 2,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 16
+              }
+            ]
+          }
+        },
+        {
+          "name": "unknown-free",
+          "expected_fault_mask": 32,
+          "valid_measurement": false,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 0,
+            "total_frees": 0,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 0,
+            "operations": [
+              {
+                "operation": "unknown-free",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "double-free",
+          "expected_fault_mask": 64,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "double-free",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "family-mismatch",
+          "expected_fault_mask": 128,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "family-mismatch",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "out-of-scope",
+          "expected_fault_mask": 16,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": null
+        },
+        {
+          "name": "ledger-capacity",
+          "expected_fault_mask": 1,
+          "valid_measurement": false,
+          "allocated_bytes": 16,
+          "peak_live_requested_bytes": 16,
+          "ledger_statistics": {
+            "total_allocations": 2,
+            "total_frees": 2,
+            "allocated_bytes": 16,
+            "freed_bytes": 16,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 16,
+            "max_live_blocks": 2,
+            "operations": [
+              {
+                "operation": "ledger-capacity",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 16,
+                "freed_bytes": 16,
+                "allocations": 2,
+                "frees": 2,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 16
+              }
+            ]
+          }
+        },
+        {
+          "name": "event-capacity",
+          "expected_fault_mask": 2,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": null
+        },
+        {
+          "name": "reentry",
+          "expected_fault_mask": 4,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "reentry",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "thread",
+          "expected_fault_mask": 8,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "thread",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "counter-overflow",
+          "expected_fault_mask": 512,
+          "valid_measurement": false,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 0,
+            "total_frees": 0,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 0,
+            "operations": [
+              {
+                "operation": "counter-overflow",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "stl-buffers",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 779,
+          "peak_live_requested_bytes": 394,
+          "ledger_statistics": {
+            "total_allocations": 7,
+            "total_frees": 7,
+            "allocated_bytes": 779,
+            "freed_bytes": 779,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 394,
+            "max_live_blocks": 2,
+            "operations": [
+              {
+                "operation": "short_string",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              },
+              {
+                "operation": "long_utf8",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 651,
+                "freed_bytes": 415,
+                "allocations": 6,
+                "frees": 5,
+                "live_blocks": 1,
+                "live_requested_bytes": 236,
+                "peak_live_requested_bytes": 394
+              },
+              {
+                "operation": "vector",
+                "entry_live_requested_bytes": 236,
+                "allocated_bytes": 128,
+                "freed_bytes": 0,
+                "allocations": 1,
+                "frees": 0,
+                "live_blocks": 2,
+                "live_requested_bytes": 364,
+                "peak_live_requested_bytes": 364
+              },
+              {
+                "operation": "release",
+                "entry_live_requested_bytes": 364,
+                "allocated_bytes": 0,
+                "freed_bytes": 364,
+                "allocations": 0,
+                "frees": 2,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 364
+              }
+            ]
+          }
+        },
+        {
+          "name": "shared-control-block",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 80,
+          "peak_live_requested_bytes": 80,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 80,
+            "freed_bytes": 80,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 80,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "construct",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 80,
+                "freed_bytes": 0,
+                "allocations": 1,
+                "frees": 0,
+                "live_blocks": 1,
+                "live_requested_bytes": 80,
+                "peak_live_requested_bytes": 80
+              },
+              {
+                "operation": "strong_release",
+                "entry_live_requested_bytes": 80,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 1,
+                "live_requested_bytes": 80,
+                "peak_live_requested_bytes": 80
+              },
+              {
+                "operation": "weak_release",
+                "entry_live_requested_bytes": 80,
+                "allocated_bytes": 0,
+                "freed_bytes": 80,
+                "allocations": 0,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 80
+              }
+            ]
+          }
+        },
+        {
+          "name": "exclusion",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "measured",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "unbalanced",
+          "expected_fault_mask": 1024,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": null
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "receipt": "round-3/process.json",
+      "receipt_sha256": "4b2c2ab9b46afa818d5680ac4889960dde5c6a487fdb1d2c87437a6210bd3c51",
+      "profile_sha256": "7d4b9ffbcdb81b6c3c978726a712f11d27855a6ac80a7ab9f54b02694e8ee73d",
+      "executable_sha256": "b8641facc9e7c388e6f95c8825f5287ee0d1a700341225d6fca4a755ea992ecb",
+      "verified": [
+        {
+          "name": "families",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 384,
+          "peak_live_requested_bytes": 24,
+          "ledger_statistics": {
+            "total_allocations": 16,
+            "total_frees": 16,
+            "allocated_bytes": 384,
+            "freed_bytes": 384,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 24,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "families",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 384,
+                "freed_bytes": 384,
+                "allocations": 16,
+                "frees": 16,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 24
+              }
+            ]
+          }
+        },
+        {
+          "name": "zero-null",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 4,
+            "total_frees": 4,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "zero-null",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 4,
+                "frees": 4,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "transient",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 96,
+          "peak_live_requested_bytes": 96,
+          "ledger_statistics": {
+            "total_allocations": 2,
+            "total_frees": 2,
+            "allocated_bytes": 96,
+            "freed_bytes": 96,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 96,
+            "max_live_blocks": 2,
+            "operations": [
+              {
+                "operation": "construct",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 64,
+                "freed_bytes": 0,
+                "allocations": 1,
+                "frees": 0,
+                "live_blocks": 1,
+                "live_requested_bytes": 64,
+                "peak_live_requested_bytes": 64
+              },
+              {
+                "operation": "mutate",
+                "entry_live_requested_bytes": 64,
+                "allocated_bytes": 32,
+                "freed_bytes": 64,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 1,
+                "live_requested_bytes": 32,
+                "peak_live_requested_bytes": 96
+              },
+              {
+                "operation": "owner_release",
+                "entry_live_requested_bytes": 32,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 1,
+                "live_requested_bytes": 32,
+                "peak_live_requested_bytes": 32
+              },
+              {
+                "operation": "history_release",
+                "entry_live_requested_bytes": 32,
+                "allocated_bytes": 0,
+                "freed_bytes": 32,
+                "allocations": 0,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 32
+              }
+            ]
+          }
+        },
+        {
+          "name": "array-expressions",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 828,
+          "peak_live_requested_bytes": 256,
+          "ledger_statistics": {
+            "total_allocations": 6,
+            "total_frees": 6,
+            "allocated_bytes": 828,
+            "freed_bytes": 828,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 256,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "array-expressions",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 828,
+                "freed_bytes": 828,
+                "allocations": 6,
+                "frees": 6,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 256
+              }
+            ]
+          }
+        },
+        {
+          "name": "constructor-cleanup",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 144,
+          "peak_live_requested_bytes": 64,
+          "ledger_statistics": {
+            "total_allocations": 4,
+            "total_frees": 4,
+            "allocated_bytes": 144,
+            "freed_bytes": 144,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 64,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "constructor-cleanup",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 144,
+                "freed_bytes": 144,
+                "allocations": 4,
+                "frees": 4,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 64
+              }
+            ]
+          }
+        },
+        {
+          "name": "failure",
+          "expected_fault_mask": 256,
+          "valid_measurement": false,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 0,
+            "total_frees": 0,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 0,
+            "operations": [
+              {
+                "operation": "failure",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "handler-retry",
+          "expected_fault_mask": 256,
+          "valid_measurement": false,
+          "allocated_bytes": 17,
+          "peak_live_requested_bytes": 12,
+          "ledger_statistics": {
+            "total_allocations": 2,
+            "total_frees": 2,
+            "allocated_bytes": 17,
+            "freed_bytes": 17,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 12,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "handler-retry",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 17,
+                "freed_bytes": 17,
+                "allocations": 2,
+                "frees": 2,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 12
+              }
+            ]
+          }
+        },
+        {
+          "name": "handler-throw",
+          "expected_fault_mask": 256,
+          "valid_measurement": false,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 0,
+            "total_frees": 0,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 0,
+            "operations": [
+              {
+                "operation": "handler-throw",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "pointer-reuse",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 32,
+          "peak_live_requested_bytes": 16,
+          "ledger_statistics": {
+            "total_allocations": 2,
+            "total_frees": 2,
+            "allocated_bytes": 32,
+            "freed_bytes": 32,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 16,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "pointer-reuse",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 32,
+                "freed_bytes": 32,
+                "allocations": 2,
+                "frees": 2,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 16
+              }
+            ]
+          }
+        },
+        {
+          "name": "unknown-free",
+          "expected_fault_mask": 32,
+          "valid_measurement": false,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 0,
+            "total_frees": 0,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 0,
+            "operations": [
+              {
+                "operation": "unknown-free",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "double-free",
+          "expected_fault_mask": 64,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "double-free",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "family-mismatch",
+          "expected_fault_mask": 128,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "family-mismatch",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "out-of-scope",
+          "expected_fault_mask": 16,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": null
+        },
+        {
+          "name": "ledger-capacity",
+          "expected_fault_mask": 1,
+          "valid_measurement": false,
+          "allocated_bytes": 16,
+          "peak_live_requested_bytes": 16,
+          "ledger_statistics": {
+            "total_allocations": 2,
+            "total_frees": 2,
+            "allocated_bytes": 16,
+            "freed_bytes": 16,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 16,
+            "max_live_blocks": 2,
+            "operations": [
+              {
+                "operation": "ledger-capacity",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 16,
+                "freed_bytes": 16,
+                "allocations": 2,
+                "frees": 2,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 16
+              }
+            ]
+          }
+        },
+        {
+          "name": "event-capacity",
+          "expected_fault_mask": 2,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": null
+        },
+        {
+          "name": "reentry",
+          "expected_fault_mask": 4,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "reentry",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "thread",
+          "expected_fault_mask": 8,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "thread",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "counter-overflow",
+          "expected_fault_mask": 512,
+          "valid_measurement": false,
+          "allocated_bytes": 0,
+          "peak_live_requested_bytes": 0,
+          "ledger_statistics": {
+            "total_allocations": 0,
+            "total_frees": 0,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 0,
+            "max_live_blocks": 0,
+            "operations": [
+              {
+                "operation": "counter-overflow",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "stl-buffers",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 779,
+          "peak_live_requested_bytes": 394,
+          "ledger_statistics": {
+            "total_allocations": 7,
+            "total_frees": 7,
+            "allocated_bytes": 779,
+            "freed_bytes": 779,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 394,
+            "max_live_blocks": 2,
+            "operations": [
+              {
+                "operation": "short_string",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 0
+              },
+              {
+                "operation": "long_utf8",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 651,
+                "freed_bytes": 415,
+                "allocations": 6,
+                "frees": 5,
+                "live_blocks": 1,
+                "live_requested_bytes": 236,
+                "peak_live_requested_bytes": 394
+              },
+              {
+                "operation": "vector",
+                "entry_live_requested_bytes": 236,
+                "allocated_bytes": 128,
+                "freed_bytes": 0,
+                "allocations": 1,
+                "frees": 0,
+                "live_blocks": 2,
+                "live_requested_bytes": 364,
+                "peak_live_requested_bytes": 364
+              },
+              {
+                "operation": "release",
+                "entry_live_requested_bytes": 364,
+                "allocated_bytes": 0,
+                "freed_bytes": 364,
+                "allocations": 0,
+                "frees": 2,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 364
+              }
+            ]
+          }
+        },
+        {
+          "name": "shared-control-block",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 80,
+          "peak_live_requested_bytes": 80,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 80,
+            "freed_bytes": 80,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 80,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "construct",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 80,
+                "freed_bytes": 0,
+                "allocations": 1,
+                "frees": 0,
+                "live_blocks": 1,
+                "live_requested_bytes": 80,
+                "peak_live_requested_bytes": 80
+              },
+              {
+                "operation": "strong_release",
+                "entry_live_requested_bytes": 80,
+                "allocated_bytes": 0,
+                "freed_bytes": 0,
+                "allocations": 0,
+                "frees": 0,
+                "live_blocks": 1,
+                "live_requested_bytes": 80,
+                "peak_live_requested_bytes": 80
+              },
+              {
+                "operation": "weak_release",
+                "entry_live_requested_bytes": 80,
+                "allocated_bytes": 0,
+                "freed_bytes": 80,
+                "allocations": 0,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 80
+              }
+            ]
+          }
+        },
+        {
+          "name": "exclusion",
+          "expected_fault_mask": 0,
+          "valid_measurement": true,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": {
+            "total_allocations": 1,
+            "total_frees": 1,
+            "allocated_bytes": 8,
+            "freed_bytes": 8,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 8,
+            "max_live_blocks": 1,
+            "operations": [
+              {
+                "operation": "measured",
+                "entry_live_requested_bytes": 0,
+                "allocated_bytes": 8,
+                "freed_bytes": 8,
+                "allocations": 1,
+                "frees": 1,
+                "live_blocks": 0,
+                "live_requested_bytes": 0,
+                "peak_live_requested_bytes": 8
+              }
+            ]
+          }
+        },
+        {
+          "name": "unbalanced",
+          "expected_fault_mask": 1024,
+          "valid_measurement": false,
+          "allocated_bytes": 8,
+          "peak_live_requested_bytes": 8,
+          "ledger_statistics": null
+        }
+      ]
+    }
+  ],
+  "scope": "low-level-native-canaries",
+  "model_memory_observed": false,
+  "process_memory_bytes": null,
+  "timing_ms": null,
+  "ranking_allowed": false,
+  "architecture_selected": false,
+  "limitations": [
+    "Low-level native canaries and explicit fault/backing seams; model/history integration and the 216-process memory pilot remain unimplemented.",
+    "Injected failure/reuse/counter and invalid-release checks are labeled; no invalid delete expression or real counter overflow is required.",
+    "Requested C++ allocation bytes exclude observer static storage, CRT heap metadata, process memory and GPU memory.",
+    "Observed canary timings are not performance samples; only requested-byte arithmetic is validated."
+  ]
+}

@@ -1,0 +1,1548 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-native-allocation-observer-v1",
+  "protocol_sha256": "07faef2c847332050c74ff0db1f5049a4a4fdeac14821e574ec12901e8df750d",
+  "scope": "low-level-native-canaries",
+  "origin": "native",
+  "model_memory_observed": false,
+  "process_memory_bytes": null,
+  "timing_ms": null,
+  "canaries": [
+    {
+      "name": "families",
+      "expected_fault_mask": 0,
+      "injection": false,
+      "observer": {
+        "fault_mask": 0,
+        "allocated_bytes": 384,
+        "freed_bytes": 384,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 24,
+        "total_allocations": 16,
+        "total_frees": 16,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "families",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 24,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 2,
+                "kind": "scalar",
+                "bytes": 24,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 2,
+                "kind": "scalar",
+                "supplied_size": 24
+              },
+              {
+                "event": "allocate",
+                "id": 3,
+                "kind": "scalar",
+                "bytes": 24,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 3,
+                "kind": "scalar",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 4,
+                "kind": "scalar",
+                "bytes": 24,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 4,
+                "kind": "scalar",
+                "supplied_size": 24
+              },
+              {
+                "event": "allocate",
+                "id": 5,
+                "kind": "array",
+                "bytes": 24,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 5,
+                "kind": "array",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 6,
+                "kind": "array",
+                "bytes": 24,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 6,
+                "kind": "array",
+                "supplied_size": 24
+              },
+              {
+                "event": "allocate",
+                "id": 7,
+                "kind": "array",
+                "bytes": 24,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 7,
+                "kind": "array",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 8,
+                "kind": "array",
+                "bytes": 24,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 8,
+                "kind": "array",
+                "supplied_size": 24
+              },
+              {
+                "event": "allocate",
+                "id": 9,
+                "kind": "aligned-scalar",
+                "bytes": 24,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 9,
+                "kind": "aligned-scalar",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 10,
+                "kind": "aligned-scalar",
+                "bytes": 24,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 10,
+                "kind": "aligned-scalar",
+                "supplied_size": 24
+              },
+              {
+                "event": "allocate",
+                "id": 11,
+                "kind": "aligned-scalar",
+                "bytes": 24,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 11,
+                "kind": "aligned-scalar",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 12,
+                "kind": "aligned-scalar",
+                "bytes": 24,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 12,
+                "kind": "aligned-scalar",
+                "supplied_size": 24
+              },
+              {
+                "event": "allocate",
+                "id": 13,
+                "kind": "aligned-array",
+                "bytes": 24,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 13,
+                "kind": "aligned-array",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 14,
+                "kind": "aligned-array",
+                "bytes": 24,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 14,
+                "kind": "aligned-array",
+                "supplied_size": 24
+              },
+              {
+                "event": "allocate",
+                "id": 15,
+                "kind": "aligned-array",
+                "bytes": 24,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 15,
+                "kind": "aligned-array",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 16,
+                "kind": "aligned-array",
+                "bytes": 24,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 16,
+                "kind": "aligned-array",
+                "supplied_size": 24
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "zero-null",
+      "expected_fault_mask": 0,
+      "injection": false,
+      "observer": {
+        "fault_mask": 0,
+        "allocated_bytes": 0,
+        "freed_bytes": 0,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 0,
+        "total_allocations": 4,
+        "total_frees": 4,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 4,
+        "records": [
+          {
+            "operation": "zero-null",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 0,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 2,
+                "kind": "array",
+                "bytes": 0,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 2,
+                "kind": "array",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 3,
+                "kind": "aligned-scalar",
+                "bytes": 0,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 3,
+                "kind": "aligned-scalar",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 4,
+                "kind": "aligned-array",
+                "bytes": 0,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 4,
+                "kind": "aligned-array",
+                "supplied_size": null
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "transient",
+      "expected_fault_mask": 0,
+      "injection": false,
+      "observer": {
+        "fault_mask": 0,
+        "allocated_bytes": 96,
+        "freed_bytes": 96,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 96,
+        "total_allocations": 2,
+        "total_frees": 2,
+        "live_blocks": 0,
+        "max_live_blocks": 2,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "construct",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 64,
+                "alignment": null
+              }
+            ]
+          },
+          {
+            "operation": "mutate",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 2,
+                "kind": "aligned-array",
+                "bytes": 32,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": null
+              }
+            ]
+          },
+          {
+            "operation": "owner_release",
+            "events": []
+          },
+          {
+            "operation": "history_release",
+            "events": [
+              {
+                "event": "free",
+                "id": 2,
+                "kind": "aligned-array",
+                "supplied_size": 32
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "array-expressions",
+      "expected_fault_mask": 0,
+      "injection": false,
+      "observer": {
+        "fault_mask": 0,
+        "allocated_bytes": 828,
+        "freed_bytes": 828,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 256,
+        "total_allocations": 6,
+        "total_frees": 6,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "array-expressions",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "array",
+                "bytes": 20,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "array",
+                "supplied_size": 20
+              },
+              {
+                "event": "allocate",
+                "id": 2,
+                "kind": "array",
+                "bytes": 20,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 2,
+                "kind": "array",
+                "supplied_size": 20
+              },
+              {
+                "event": "allocate",
+                "id": 3,
+                "kind": "aligned-array",
+                "bytes": 256,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 3,
+                "kind": "aligned-array",
+                "supplied_size": 256
+              },
+              {
+                "event": "allocate",
+                "id": 4,
+                "kind": "aligned-array",
+                "bytes": 256,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 4,
+                "kind": "aligned-array",
+                "supplied_size": 256
+              },
+              {
+                "event": "allocate",
+                "id": 5,
+                "kind": "array",
+                "bytes": 20,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 5,
+                "kind": "array",
+                "supplied_size": 20
+              },
+              {
+                "event": "allocate",
+                "id": 6,
+                "kind": "aligned-array",
+                "bytes": 256,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 6,
+                "kind": "aligned-array",
+                "supplied_size": 256
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "constructor-cleanup",
+      "expected_fault_mask": 0,
+      "injection": false,
+      "observer": {
+        "fault_mask": 0,
+        "allocated_bytes": 144,
+        "freed_bytes": 144,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 64,
+        "total_allocations": 4,
+        "total_frees": 4,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "constructor-cleanup",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 8,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": 8
+              },
+              {
+                "event": "allocate",
+                "id": 2,
+                "kind": "scalar",
+                "bytes": 8,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 2,
+                "kind": "scalar",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 3,
+                "kind": "aligned-scalar",
+                "bytes": 64,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 3,
+                "kind": "aligned-scalar",
+                "supplied_size": 64
+              },
+              {
+                "event": "allocate",
+                "id": 4,
+                "kind": "aligned-scalar",
+                "bytes": 64,
+                "alignment": 64
+              },
+              {
+                "event": "free",
+                "id": 4,
+                "kind": "aligned-scalar",
+                "supplied_size": null
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "failure",
+      "expected_fault_mask": 256,
+      "injection": true,
+      "observer": {
+        "fault_mask": 256,
+        "allocated_bytes": 0,
+        "freed_bytes": 0,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 0,
+        "total_allocations": 0,
+        "total_frees": 0,
+        "live_blocks": 0,
+        "max_live_blocks": 0,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 8,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "failure",
+            "events": []
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "handler-retry",
+      "expected_fault_mask": 256,
+      "injection": true,
+      "observer": {
+        "fault_mask": 256,
+        "allocated_bytes": 17,
+        "freed_bytes": 17,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 12,
+        "total_allocations": 2,
+        "total_frees": 2,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 1,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "handler-retry",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 5,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 2,
+                "kind": "scalar",
+                "bytes": 12,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 2,
+                "kind": "scalar",
+                "supplied_size": null
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "handler-throw",
+      "expected_fault_mask": 256,
+      "injection": true,
+      "observer": {
+        "fault_mask": 256,
+        "allocated_bytes": 0,
+        "freed_bytes": 0,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 0,
+        "total_allocations": 0,
+        "total_frees": 0,
+        "live_blocks": 0,
+        "max_live_blocks": 0,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 1,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "handler-throw",
+            "events": []
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "pointer-reuse",
+      "expected_fault_mask": 0,
+      "injection": true,
+      "observer": {
+        "fault_mask": 0,
+        "allocated_bytes": 32,
+        "freed_bytes": 32,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 16,
+        "total_allocations": 2,
+        "total_frees": 2,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "pointer-reuse",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 16,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": null
+              },
+              {
+                "event": "allocate",
+                "id": 2,
+                "kind": "scalar",
+                "bytes": 16,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 2,
+                "kind": "scalar",
+                "supplied_size": null
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "unknown-free",
+      "expected_fault_mask": 32,
+      "injection": true,
+      "observer": {
+        "fault_mask": 32,
+        "allocated_bytes": 0,
+        "freed_bytes": 0,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 0,
+        "total_allocations": 0,
+        "total_frees": 0,
+        "live_blocks": 0,
+        "max_live_blocks": 0,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "unknown-free",
+            "events": []
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "double-free",
+      "expected_fault_mask": 64,
+      "injection": true,
+      "observer": {
+        "fault_mask": 64,
+        "allocated_bytes": 8,
+        "freed_bytes": 8,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 8,
+        "total_allocations": 1,
+        "total_frees": 1,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "double-free",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 8,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": null
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "family-mismatch",
+      "expected_fault_mask": 128,
+      "injection": true,
+      "observer": {
+        "fault_mask": 128,
+        "allocated_bytes": 8,
+        "freed_bytes": 8,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 8,
+        "total_allocations": 1,
+        "total_frees": 1,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "family-mismatch",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 8,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": null
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "out-of-scope",
+      "expected_fault_mask": 16,
+      "injection": true,
+      "observer": {
+        "fault_mask": 16,
+        "allocated_bytes": 8,
+        "freed_bytes": 8,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 8,
+        "total_allocations": 1,
+        "total_frees": 1,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 1,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "construct",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 8,
+                "alignment": null
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": [
+          {
+            "event": "free",
+            "id": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "ledger-capacity",
+      "expected_fault_mask": 1,
+      "injection": true,
+      "observer": {
+        "fault_mask": 1,
+        "allocated_bytes": 16,
+        "freed_bytes": 16,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 16,
+        "total_allocations": 2,
+        "total_frees": 2,
+        "live_blocks": 0,
+        "max_live_blocks": 2,
+        "ledger_capacity": 1,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "ledger-capacity",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 8,
+                "alignment": null
+              },
+              {
+                "event": "allocate",
+                "id": 2,
+                "kind": "scalar",
+                "bytes": 8,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": null
+              },
+              {
+                "event": "free",
+                "id": 2,
+                "kind": "scalar",
+                "supplied_size": null
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "event-capacity",
+      "expected_fault_mask": 2,
+      "injection": true,
+      "observer": {
+        "fault_mask": 2,
+        "allocated_bytes": 8,
+        "freed_bytes": 8,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 8,
+        "total_allocations": 1,
+        "total_frees": 1,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 1,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 1,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "event-capacity",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 8,
+                "alignment": null
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "reentry",
+      "expected_fault_mask": 4,
+      "injection": true,
+      "observer": {
+        "fault_mask": 4,
+        "allocated_bytes": 8,
+        "freed_bytes": 8,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 8,
+        "total_allocations": 1,
+        "total_frees": 1,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 2,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "reentry",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 8,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": null
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "thread",
+      "expected_fault_mask": 8,
+      "injection": true,
+      "observer": {
+        "fault_mask": 8,
+        "allocated_bytes": 8,
+        "freed_bytes": 8,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 8,
+        "total_allocations": 1,
+        "total_frees": 1,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 2,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "thread",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 8,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": null
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "counter-overflow",
+      "expected_fault_mask": 512,
+      "injection": true,
+      "observer": {
+        "fault_mask": 512,
+        "allocated_bytes": 0,
+        "freed_bytes": 0,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 0,
+        "total_allocations": 0,
+        "total_frees": 0,
+        "live_blocks": 0,
+        "max_live_blocks": 0,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "counter-overflow",
+            "events": []
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "stl-buffers",
+      "expected_fault_mask": 0,
+      "injection": false,
+      "observer": {
+        "fault_mask": 0,
+        "allocated_bytes": 779,
+        "freed_bytes": 779,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 394,
+        "total_allocations": 7,
+        "total_frees": 7,
+        "live_blocks": 0,
+        "max_live_blocks": 2,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "short_string",
+            "events": []
+          },
+          {
+            "operation": "long_utf8",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 32,
+                "alignment": null
+              },
+              {
+                "event": "allocate",
+                "id": 2,
+                "kind": "scalar",
+                "bytes": 48,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": 32
+              },
+              {
+                "event": "allocate",
+                "id": 3,
+                "kind": "scalar",
+                "bytes": 71,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 2,
+                "kind": "scalar",
+                "supplied_size": 48
+              },
+              {
+                "event": "allocate",
+                "id": 4,
+                "kind": "scalar",
+                "bytes": 106,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 3,
+                "kind": "scalar",
+                "supplied_size": 71
+              },
+              {
+                "event": "allocate",
+                "id": 5,
+                "kind": "scalar",
+                "bytes": 158,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 4,
+                "kind": "scalar",
+                "supplied_size": 106
+              },
+              {
+                "event": "allocate",
+                "id": 6,
+                "kind": "scalar",
+                "bytes": 236,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 5,
+                "kind": "scalar",
+                "supplied_size": 158
+              }
+            ]
+          },
+          {
+            "operation": "vector",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 7,
+                "kind": "scalar",
+                "bytes": 128,
+                "alignment": null
+              }
+            ]
+          },
+          {
+            "operation": "release",
+            "events": [
+              {
+                "event": "free",
+                "id": 6,
+                "kind": "scalar",
+                "supplied_size": 236
+              },
+              {
+                "event": "free",
+                "id": 7,
+                "kind": "scalar",
+                "supplied_size": 128
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "shared-control-block",
+      "expected_fault_mask": 0,
+      "injection": false,
+      "observer": {
+        "fault_mask": 0,
+        "allocated_bytes": 80,
+        "freed_bytes": 80,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 80,
+        "total_allocations": 1,
+        "total_frees": 1,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "construct",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 80,
+                "alignment": null
+              }
+            ]
+          },
+          {
+            "operation": "strong_release",
+            "events": []
+          },
+          {
+            "operation": "weak_release",
+            "events": [
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": 80
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "exclusion",
+      "expected_fault_mask": 0,
+      "injection": false,
+      "observer": {
+        "fault_mask": 0,
+        "allocated_bytes": 8,
+        "freed_bytes": 8,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 8,
+        "total_allocations": 1,
+        "total_frees": 1,
+        "live_blocks": 0,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 1,
+        "excluded_frees": 1,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "measured",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 8,
+                "alignment": null
+              },
+              {
+                "event": "free",
+                "id": 1,
+                "kind": "scalar",
+                "supplied_size": null
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    },
+    {
+      "name": "unbalanced",
+      "expected_fault_mask": 1024,
+      "injection": true,
+      "observer": {
+        "fault_mask": 1024,
+        "allocated_bytes": 8,
+        "freed_bytes": 0,
+        "live_requested_bytes": 8,
+        "peak_live_requested_bytes": 8,
+        "total_allocations": 1,
+        "total_frees": 0,
+        "live_blocks": 1,
+        "max_live_blocks": 1,
+        "ledger_capacity": 8192,
+        "event_capacity": 32768,
+        "physical_ledger_capacity": 8192,
+        "physical_event_capacity": 32768,
+        "observer_static_bytes": 2163432,
+        "dropped_events": 0,
+        "failed_attempts": 0,
+        "reentrant_calls": 0,
+        "thread_violations": 0,
+        "out_of_scope_frees": 0,
+        "excluded_allocations": 0,
+        "excluded_frees": 0,
+        "null_deletes": 0,
+        "records": [
+          {
+            "operation": "unbalanced",
+            "events": [
+              {
+                "event": "allocate",
+                "id": 1,
+                "kind": "scalar",
+                "bytes": 8,
+                "alignment": null
+              }
+            ]
+          }
+        ],
+        "out_of_scope_events": []
+      }
+    }
+  ]
+}

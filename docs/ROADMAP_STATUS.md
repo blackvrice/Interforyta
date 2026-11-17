@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·계수·값/구조 대안·비보존/보존 비용·메모리 규약 완료, native 메모리·일반 수명·통제 비교 잔여 |
-| 이번 요청에서 수행한 작업 | 초기/보존 모델 메모리 계측 규약 | **완료**. requested-byte 범위·72조건/216process 계획·합성 수지14검사, CTest96개/Python332개 통과. native 실측 없음 |
-| 다음 구현 단위 | native 할당 관측자·수지 검증 probe | **착수대기**. new/delete 호환·고정 ledger·실패/정렬/최종 수지·observer 분리 canary |
+| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·계수·값/구조 대안·비보존/보존 비용·메모리 규약·저수준 관측자 완료, 모델 메모리·일반 수명·통제 비교 잔여 |
+| 이번 요청에서 수행한 작업 | native 할당 관측자·수지 검증 probe | **완료(저수준)**. 22canary×3process·event 재계산/링크 분리, CTest98개/Python344개 통과. 모델 실측 없음 |
+| 다음 구현 단위 | 모델 메모리 probe 연결·정확성 검증 | **착수대기**. 기존 Model/input/validation/history·short/long 데이터/Frame·실제 도달/최종 수지 |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
 `▶`는 우선 관리 중인 상위 작업을 표시한다. 개별 후속 구현의 착수 여부는 반드시 별도로 적는다.
@@ -124,9 +124,9 @@
 <a id="p2-12"></a>
 ### ▶ P2-12 후보 정확성·비용·변경 비교 — 현재 개발 포커스
 
-- **끝난 부분:** 기준17/C1 18/동적14/host 상태21단계·규모/계수·입력 검사·값/구조 대안·비보존/보존 비용을 검증했다. 이전 보존 비용108 process/7,020 current frame·check replay540 frame은 보존했다. 이번에는 초기/보존 모델 메모리 범위와72조건/216process 계획을 고정하고 합성 요청/해제 ledger14검사를 통과했다. 최신 전체 회귀는 CTest96개/Python332개다.
-- **완료하지 못한 이유:** 실제 전역 new/delete 관측자·고정 pointer/event ledger와 모델 메모리 probe가 없다. 계획216process는 미실행이며 합성64/32byte canary는 native 실측이 아니다. 실제 요청 바이트·순수 layout·일반 중첩 수명·State/Layout/Rendering 대안·통제 작성/진단 비교가 남아 기본 정책/G2를 판정하지 않는다.
-- **이번 수행 — 완료:** Model/input/validation/history의 requested bytes, allocation ID 기반 free/live/peak·최종 수지, 문자열/정렬/control block·관측자 제외 범위를 정했다. short/long UTF-8 oracle·FIFO operation/반복 순서를 등록하고 잘못된 이벤트/가짜 통계/overflow·출력 덮어쓰기를 거부했다. native probe와 실측값은 미구현/null로 구분한다.
+- **끝난 부분:** 기준17/C1 18/동적14/host 상태21단계·규모/계수·값/구조/보존 비용과 메모리 규약/합성 수지를 검증했다. 이번 저수준 native 관측자는22canary×3process·양성27/기대fault39에서 실제 new/delete 이벤트 수지·배열/실패/정렬/수명·제외 범위와 전용 링크 분리를 통과했다. 최신 전체 회귀는 CTest98개/Python344개다.
+- **완료하지 못한 이유:** 저수준 관측자는 있지만 Model/input/validation/history를 연결하는 메모리 host와 전체 데이터/Frame·해제 동등성 검증이 없다. 기존72조건216process 모델 pilot은 미실행이다. generic STL canary를 실제 모델 메모리로 바꾸지 않으며 순수 layout·일반 수명·State/Layout/Rendering·통제 작성/진단 비교도 남아 기본 정책/G2를 판정하지 않는다.
+- **이번 수행 — 완료:** 전용 전역 new/delete·고정 pointer/event 저장소·단조 ID를 구현했다. new_handler·생성자/부분 배열 실패 정리, 기대 fault·pointer reuse·0요청/정렬·weak 관리 블록 해제·관측 밖32/안8 분리와 raw 수지/통계·출처를 검증했다. 기대 fault는 유효 메모리 sample에서 제외하고 모델 실측은 false로 구분했다.
 
 | 하위 작업 | 상태 | 완료/미완료 이유 |
 |---|---|---|
@@ -142,16 +142,17 @@
 | 전체/공유 모델 비용 비교 | 완료 | counter-free36 process/2,340 frame·sample360 cycle·생성/갱신/frame/해제 구간·통계/CSV 보존 |
 | 공유 모델 보존 root 비용 | 완료 | 한도0/1/4·108 process/7,020 current frame·check replay540 frame·FIFO/capture/제거/해제·과거 화면/실제 수명 |
 | 초기/보존 모델 메모리 계측 규약 | 완료 | requested-byte 범위·72조건/216process 계획·독립 데이터/수지14검사. native 실측은 없음 |
-| native 할당 관측자·수지 검증 probe | 착수대기 | 교체 new/delete·고정 ledger·실패/정렬/포인터 재사용/최종 해제 canary와 모델 도달 검증이 없음 |
-| 초기/보존 모델 메모리 pilot | 착수대기 | native gate 선행 필요. 실제 요청 바이트/최종 수지·72조건216process는 미실행 |
+| native 할당 관측자·수지 검증 probe | 완료(저수준) | 3process/66canary·양성27/기대fault39·실제 이벤트/수지·링크 분리. 모델 연결은 별도 후속 |
+| 모델 메모리 probe 연결·정확성 검증 | 착수대기 | 실제 Model/input/validation/history 연결·short/long 데이터·현재/과거 Frame·최종 해제 수지가 미검증 |
+| 초기/보존 모델 메모리 pilot | 착수대기 | 모델 연결/동등성 gate 선행 필요. 실제 모델 요청 바이트·72조건216process는 미실행 |
 | 일반 중첩 state/lifecycle | 진행중 | 고정 host/행 모델 pilot은 있지만 중첩 path/숨김·일반 계약과 대안 비교는 남음 |
 | 통제된 작성/진단/비용 비교 | 진행중 | 고정 history의 로컬 순차 pilot만 있고 실제 메모리·다른 PC 작업/affinity/cache·생산성 trial이 통제되지 않음 |
 
-- **다음 구현 단위 — 착수대기:** 전용 native 할당 관측자·수지 검증 probe를 구현한다. scalar/array/aligned/nothrow·sized/unsized delete 호환, 고정 pointer ledger/event buffer·단조 ID, zero-size/실패/new-handler·재진입/thread/관측 밖 free·capacity/최종 수지 canary를 먼저 확인한다. 기존 시간 target에는 관측자를 연결하지 않는다.
-- **그다음:** 기존 Model/input/validation/history와 short/long 문자열·control-block 도달 및 현재/과거 데이터·전체 화면/해제 동등성을 검증한다. native gate 후72조건216process의 실제 바이트를 보존하고 수지를 재계산한다. pure layout·일반 수명·통제 작성/진단 trial도 후속이다.
-- **완료 판정:** 규약/합성 검사 완료와 native 구현/실측 완료를 나눠 기록한다. 최신 테스트96개나 합성 canary만으로 실제 메모리·상위 비교/G2를 완료하지 않는다.
-- **지금 가능한 일:** 다음 전용 observer·native canary와 모델 연결은 전경 없이 진행할 수 있으며 아직 착수 전이다. 요청 바이트·process/heap footprint·관측 실행 시간을 혼용하지 않는다.
-- **근거:** [이번 메모리 규약/합성 검증](research/HYBRID_ROW_MEMORY_REPORT.md), [메모리 규약](research/HYBRID_ROW_MEMORY_PROTOCOL.md), [과거 모델 보존 비용](research/HYBRID_ROW_HISTORY_REPORT.md), [비보존 비용](research/HYBRID_ROW_COST_REPORT.md), [구조 변경](research/HYBRID_ROW_STRUCTURE_REPORT.md).
+- **다음 구현 단위 — 착수대기:** 기존 Model/input/validation/history를 전용 메모리 probe에 연결하고 short/long UTF-8·transaction/capture/eviction/owner/history 해제를 관측한다. 실제 도달·현재/과거 데이터와 전체 Frame·최종0 수지를 별도 correctness/control로 검증한다. 기존 시간 target에는 관측자를 연결하지 않는다.
+- **그다음:** 모델 연결 gate 뒤72조건216process의 실제 요청/live/peak bytes를 보존해 수지를 다시 계산한다. generic canary·sizeof/포인터 수·process memory를 모델 실측으로 대체하지 않는다. pure layout·일반 수명·통제 작성/진단 trial도 후속이다.
+- **완료 판정:** 저수준 observer/canary 완료와 모델 host/실측 완료를 나눠 기록한다. 최신 테스트98개나 관리 블록 canary만으로 모델 메모리·상위 비교/G2를 완료하지 않는다.
+- **지금 가능한 일:** 다음 모델 메모리 host·correctness/control 연결은 전경 없이 진행할 수 있으며 아직 착수 전이다. 요청 바이트·process/heap footprint·관측 실행 시간을 혼용하지 않는다.
+- **근거:** [이번 native 관측자](research/ALLOCATION_OBSERVER_REPORT.md), [관측자 규약](research/ALLOCATION_OBSERVER_PROTOCOL.md), [메모리 규약](research/HYBRID_ROW_MEMORY_PROTOCOL.md), [과거 모델 보존 비용](research/HYBRID_ROW_HISTORY_REPORT.md), [비보존 비용](research/HYBRID_ROW_COST_REPORT.md).
 
 <a id="not-started"></a>
 ## 미진행59개 — 착수하지 않은 이유

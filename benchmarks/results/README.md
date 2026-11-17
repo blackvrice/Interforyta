@@ -1,3 +1,6 @@
+**2026-11-17 P2-12 저수준 native 할당 관측자** — 전용 new/delete·고정 ledger, 22canary×3process·양성27/기대fault39·raw 이벤트/통계 재계산·링크 분리. 전체 CTest98개/Python344개 통과. 실제 Model/History 메모리 host/216process pilot은 미구현/미실행이며 canary bytes를 모델 실측으로 취급하지 않는다.
+[감사](authoring-prototypes/2026-11-17/allocation-observer-audit-01.json) · [native 기록](authoring-prototypes/2026-11-17/allocation-observer-native-01/summary.json) · [보고서](../../docs/research/ALLOCATION_OBSERVER_REPORT.md)
+
 **2026-11-17 P2-12 모델 메모리 규약·합성 수지** — requested-byte 범위·할당/해제/live/peak 정의·72조건/216process 계획을 고정했다. 합성 ledger14검사·전체 CTest96개/Python332개 통과. native 메모리 실행0·관측자 미구현·실측/시간 값null. 합성64/32 canary는 모델 실측값이 아니다.
 [감사](authoring-prototypes/2026-11-17/hybrid-memory-protocol-audit-01.json) · [합성 검증](authoring-prototypes/2026-11-17/hybrid-memory-protocol-validation-01.json) · [보고서](../../docs/research/HYBRID_ROW_MEMORY_REPORT.md)
 
