@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-model-memory-pilot-v1",
+  "model_protocol_sha256": "6cc0b525fdd672f7a83eeb771d9c57ba4e44c7f849a43dbe0b6310982ded533e",
+  "gate_protocol_sha256": "5a9721a1b5d188ae56e45d8f92e1a8ba80f8e8e75bf15c620fd25d3b17e1f3c7",
+  "observer_protocol_sha256": "07faef2c847332050c74ff0db1f5049a4a4fdeac14821e574ec12901e8df750d",
+  "native_profile_case_id": "p2-model-memory-gate-v1",
+  "mode": "observed",
+  "case_count": 72,
+  "process_rounds": 3,
+  "cycles_per_process": 1,
+  "process_count": 216,
+  "order": "reverse-size-scenario-history-text-policy-pairs-each-round",
+  "metric": "intercepted-cpp-requested-bytes",
+  "scope": "isolated-model-input-validation-history",
+  "aggregation": "per-condition-three-process-min-median-max-and-round-values",
+  "preserve_differences": true,
+  "gate_required": true,
+  "process_memory_bytes": null,
+  "timing_ms": null,
+  "ranking_allowed": false,
+  "architecture_selected": false
+}

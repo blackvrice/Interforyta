@@ -1,3 +1,6 @@
+**2026-11-17 P2-12 초기/보존 모델 메모리3회 pilot** — 등록72조건×새 process3회216개, 수치/event/profile72조건 모두 일치·최종0 수지·원시 metric34,560행/집계11,520행을 보존했다. 전체 CTest101개/Python368개와 별도 선행 gate/관측자 회귀 통과. 생성 구간과 전체 task 요청량을 구분하며 일반 heap/프로세스 메모리·시간/정책 순위는 미판정이다.
+[감사](authoring-prototypes/2026-11-17/model-memory-pilot-audit-01.json) · [216process/통계](authoring-prototypes/2026-11-17/model-memory-pilot-native-01/summary.json) · [보고서](../../docs/research/MODEL_MEMORY_PILOT_REPORT.md)
+
 **2026-11-17 P2-12 모델 메모리 연결·정확성 gate** — 72조건144process(관측72/control72), 현재/과거 Frame witness900·기존 List reference360·실제 Model/input/validation/history 요청 도달/최종0 수지와 링크 분리를 검증했다. 전체 CTest100개/Python356개 통과. CTest 원본을 bytes 그대로 보관했으며 재실행하지 않았다. 등록3회216process 메모리 pilot은 후속이고 process memory/timing은null이다.
 [감사](authoring-prototypes/2026-11-17/model-memory-gate-audit-01.json) · [gate 기록](authoring-prototypes/2026-11-17/model-memory-gate-native-01/summary.json) · [보고서](../../docs/research/MODEL_MEMORY_GATE_REPORT.md)
 

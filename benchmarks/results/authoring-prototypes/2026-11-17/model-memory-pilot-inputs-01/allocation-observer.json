@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-native-allocation-observer-v1",
+  "model_protocol_sha256": "6cc0b525fdd672f7a83eeb771d9c57ba4e44c7f849a43dbe0b6310982ded533e",
+  "scope": "low-level-native-canaries",
+  "platform": "windows-msvc",
+  "physical_ledger_capacity": 8192,
+  "physical_event_capacity": 32768,
+  "process_rounds": 3,
+  "cases": [
+    {
+      "name": "families",
+      "expected_fault_mask": 0,
+      "operations": [
+        "families"
+      ],
+      "injection": false
+    },
+    {
+      "name": "zero-null",
+      "expected_fault_mask": 0,
+      "operations": [
+        "zero-null"
+      ],
+      "injection": false
+    },
+    {
+      "name": "transient",
+      "expected_fault_mask": 0,
+      "operations": [
+        "construct",
+        "mutate",
+        "owner_release",
+        "history_release"
+      ],
+      "injection": false
+    },
+    {
+      "name": "array-expressions",
+      "expected_fault_mask": 0,
+      "operations": [
+        "array-expressions"
+      ],
+      "injection": false
+    },
+    {
+      "name": "constructor-cleanup",
+      "expected_fault_mask": 0,
+      "operations": [
+        "constructor-cleanup"
+      ],
+      "injection": false
+    },
+    {
+      "name": "failure",
+      "expected_fault_mask": 256,
+      "operations": [
+        "failure"
+      ],
+      "injection": true
+    },
+    {
+      "name": "handler-retry",
+      "expected_fault_mask": 256,
+      "operations": [
+        "handler-retry"
+      ],
+      "injection": true
+    },
+    {
+      "name": "handler-throw",
+      "expected_fault_mask": 256,
+      "operations": [
+        "handler-throw"
+      ],
+      "injection": true
+    },
+    {
+      "name": "pointer-reuse",
+      "expected_fault_mask": 0,
+      "operations": [
+        "pointer-reuse"
+      ],
+      "injection": true
+    },
+    {
+      "name": "unknown-free",
+      "expected_fault_mask": 32,
+      "operations": [
+        "unknown-free"
+      ],
+      "injection": true
+    },
+    {
+      "name": "double-free",
+      "expected_fault_mask": 64,
+      "operations": [
+        "double-free"
+      ],
+      "injection": true
+    },
+    {
+      "name": "family-mismatch",
+      "expected_fault_mask": 128,
+      "operations": [
+        "family-mismatch"
+      ],
+      "injection": true
+    },
+    {
+      "name": "out-of-scope",
+      "expected_fault_mask": 16,
+      "operations": [
+        "construct"
+      ],
+      "injection": true
+    },
+    {
+      "name": "ledger-capacity",
+      "expected_fault_mask": 1,
+      "operations": [
+        "ledger-capacity"
+      ],
+      "injection": true
+    },
+    {
+      "name": "event-capacity",
+      "expected_fault_mask": 2,
+      "operations": [
+        "event-capacity"
+      ],
+      "injection": true
+    },
+    {
+      "name": "reentry",
+      "expected_fault_mask": 4,
+      "operations": [
+        "reentry"
+      ],
+      "injection": true
+    },
+    {
+      "name": "thread",
+      "expected_fault_mask": 8,
+      "operations": [
+        "thread"
+      ],
+      "injection": true
+    },
+    {
+      "name": "counter-overflow",
+      "expected_fault_mask": 512,
+      "operations": [
+        "counter-overflow"
+      ],
+      "injection": true
+    },
+    {
+      "name": "stl-buffers",
+      "expected_fault_mask": 0,
+      "operations": [
+        "short_string",
+        "long_utf8",
+        "vector",
+        "release"
+      ],
+      "injection": false
+    },
+    {
+      "name": "shared-control-block",
+      "expected_fault_mask": 0,
+      "operations": [
+        "construct",
+        "strong_release",
+        "weak_release"
+      ],
+      "injection": false
+    },
+    {
+      "name": "exclusion",
+      "expected_fault_mask": 0,
+      "operations": [
+        "measured"
+      ],
+      "injection": false
+    },
+    {
+      "name": "unbalanced",
+      "expected_fault_mask": 1024,
+      "operations": [
+        "unbalanced"
+      ],
+      "injection": true
+    }
+  ],
+  "model_memory_observed": false,
+  "process_memory_bytes": null,
+  "timing_ms": null,
+  "ranking_allowed": false,
+  "architecture_selected": false
+}

@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·계수·값/구조 대안·비보존/보존 비용·메모리 연결 gate 완료, 3회 메모리 pilot·일반 수명·통제 비교 잔여 |
-| 이번 요청에서 수행한 작업 | 모델 메모리 probe 연결·정확성 검증 | **완료**. 72조건/144process·Frame witness900·실제 요청/최종0 수지, CTest100개/Python356개 통과 |
-| 다음 구현 단위 | 초기/보존 모델 메모리 pilot | **착수대기**. 72조건×새 process3회=216개·요청/live/peak·수지 재현/차이 보존 |
+| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·계수·값/구조 대안·비보존/보존 비용·메모리3회 pilot 완료, 일반 중첩 수명·layout/대안·통제 비교 잔여 |
+| 이번 요청에서 수행한 작업 | 초기/보존 모델 메모리 pilot | **완료**.72조건216process·수치/event/profile72조건 일치·최종0 수지, CTest101개/Python368개 통과 |
+| 다음 구현 단위 | 일반 중첩 state/lifecycle 공통 규약 | **착수대기**. 중첩 path/key·숨김/해제·remount/owner 수명의 후보별 공통 과제 고정 |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
 `▶`는 우선 관리 중인 상위 작업을 표시한다. 개별 후속 구현의 착수 여부는 반드시 별도로 적는다.
@@ -124,9 +124,9 @@
 <a id="p2-12"></a>
 ### ▶ P2-12 후보 정확성·비용·변경 비교 — 현재 개발 포커스
 
-- **끝난 부분:** 기준17/C1 18/동적14/host 상태21단계·규모/계수·값/구조/보존 비용과 메모리 규약/관측자를 검증했다. 이번에는 기존 Model/input/validation/history를72조건144process의 관측/control로 연결해 실제 요청/최종0 수지·현재360/과거540 Frame witness와 기존 List reference360을 대조했다. 최신 전체 회귀는 CTest100개/Python356개다.
-- **완료하지 못한 이유:** 이번은 조건별 관측1회+control1회의 연결 gate이며 등록72조건×3회216process 메모리 pilot은 미실행이다. 실제 C++ 요청량이 있어도 프로세스/heap footprint나 일반 정책 우열을 뜻하지 않는다. 순수 layout·일반 중첩 수명·State/Layout/Rendering·통제 작성/진단 비교도 남아 기본 정책/G2를 판정하지 않는다.
-- **이번 수행 — 완료:** 관측 두 target에만 observer를 연결하고 control 두 target에서 실제 List callback/structural·현재/과거 전체 Frame·owner/handle 수명을 검증했다. 모든72개 관측에서 실제 input/모델/validation 도달·owner/history 해제 최종0 수지와 raw 통계를 확인했다. CTest 안의 원본을 재실행 없이 보관하고 source/명령/실제 exe·링크 분리를 감사했다.
+- **끝난 부분:** 기준/C1/동적 목록/host 상태·규모/계수·입력/모델 대안·비보존/보존 비용·메모리 규약/관측자와 연결 gate를 검증했다. 이번에는 등록72조건×새 process3회216개에서 실제 요청/free/live/peak를 반복하고72조건 모두 수치/event/profile 일치·최종0 수지를 확인했다. 선행 gate144process·Frame witness900/reference360·관측자 회귀도 같은 소스로 통과했다. 최신 전체 회귀는 CTest101개/Python368개다.
+- **완료하지 못한 이유:** 메모리3회 재현은 고정 입력·지정 크기/보존 한도·교체 allocator의 요청 바이트 범위다. 일반 중첩 state/lifecycle의 path/key·숨김/해제·remount/owner 수명 공통 과제와 순수 layout·State/Layout/Rendering 대안·통제 작성/진단 비교가 남았다. 생성 구간과 전체 task의 관찰도 달라 메모리 결과만으로 기본 정책/G2를 판정하지 않는다.
+- **이번 수행 — 완료:** 성공한 같은 source/exe의 gate를 필수로 검증하고 둘째 회차를 역순으로216process를 순차 실행했다. 원시 metric34,560행·집계11,520행과3개 process별 값/범위를 남기고 수치/event/profile 일치를 나눠 계산했다. raw 수지·모든 CSV/출처·링크 분리를 재검증했으며 정상 변동을 거부하지 않는 집계도 테스트했다.
 
 | 하위 작업 | 상태 | 완료/미완료 이유 |
 |---|---|---|
@@ -141,18 +141,19 @@
 | 공유 행 모델 구조 변경 | 완료 | 전후12 process/252 trace frame·fresh/참조 계수·history/identity·해제·rollback·수명 |
 | 전체/공유 모델 비용 비교 | 완료 | counter-free36 process/2,340 frame·sample360 cycle·생성/갱신/frame/해제 구간·통계/CSV 보존 |
 | 공유 모델 보존 root 비용 | 완료 | 한도0/1/4·108 process/7,020 current frame·check replay540 frame·FIFO/capture/제거/해제·과거 화면/실제 수명 |
-| 초기/보존 모델 메모리 계측 규약 | 완료 | requested-byte 범위·72조건/216process 계획·독립 데이터/수지14검사. native 실측은 없음 |
-| native 할당 관측자·수지 검증 probe | 완료(저수준) | 3process/66canary·양성27/기대fault39·실제 이벤트/수지·링크 분리. 모델 연결은 별도 후속 |
+| 초기/보존 모델 메모리 계측 규약 | 완료 | requested-byte 범위·72조건/216process 계획·독립 데이터/수지14검사의 규약/합성 검증 단계 |
+| native 할당 관측자·수지 검증 probe | 완료(저수준) | 3process/66canary·양성27/기대fault39·실제 이벤트/수지·링크 분리. 모델 연결은 아래 gate로 분리 |
 | 모델 메모리 probe 연결·정확성 검증 | 완료 | 72조건144process·현재360/과거540 Frame·reference360·실제 요청/최종0 수지·관측/control 링크 분리 |
-| 초기/보존 모델 메모리 pilot | 착수대기 | 모델 연결 gate는 통과. 등록3회216process의 요청량/live/peak·수지 재현과 회차 차이는 미검증 |
+| 초기/보존 모델 메모리 pilot | 완료 | 72조건×3회216process·수치/event/profile72조건 일치·최종0 수지·원시/집계 CSV 보존 |
+| 일반 중첩 state/lifecycle 공통 규약 | 착수대기 | 고정 host21단계는 있지만 중첩 path/key·조건 숨김/해제·remount/owner 수명의 후보별 공통 과제는 미고정 |
 | 일반 중첩 state/lifecycle | 진행중 | 고정 host/행 모델 pilot은 있지만 중첩 path/숨김·일반 계약과 대안 비교는 남음 |
-| 통제된 작성/진단/비용 비교 | 진행중 | 고정 history의 로컬 순차 pilot만 있고 실제 메모리·다른 PC 작업/affinity/cache·생산성 trial이 통제되지 않음 |
+| 통제된 작성/진단/비용 비교 | 진행중 | 고정 history의 요청 바이트3회 pilot은 있지만 다른 PC 작업/affinity/cache·일반 layout/engine 대안·생산성 trial은 통제되지 않음 |
 
-- **다음 구현 단위 — 착수대기:** 상위 규약의72조건×새 process3회=216개 메모리 pilot을 별도 실행한다. 기존 operation/데이터/보존 순서와 관측 scope를 유지하고 회차별 요청/free/live/peak·최종 수지와 차이를 원시 이벤트로 보존한다. gate72회 관측을3회 반복군으로 세지 않는다.
-- **그다음:** 반복 자료에서 실제 바이트 범위·회차별 일치/변동과 교체 allocator/입력·검증 포함 한계를 판정한다. 일반 allocator/heap footprint로 바꾸거나 단일 조건으로 기본 정책을 고르지 않는다. pure layout·일반 수명·통제 작성/진단 trial도 후속이다.
-- **완료 판정:** 모델 연결 gate 완료와3회 메모리 pilot 완료를 나눠 기록한다. 최신 테스트100개나 한 번의 요청 바이트만으로 상위 비교/G2를 완료하지 않는다.
-- **지금 가능한 일:** 다음216process memory pilot·독립 수지/반복 대조는 전경 없이 진행할 수 있으며 아직 착수 전이다. 기존 counter-free 시간 자료와 memory observer 실행의 시간을 혼용하지 않는다.
-- **근거:** [이번 모델 메모리 연결](research/MODEL_MEMORY_GATE_REPORT.md), [연결 규약](research/MODEL_MEMORY_GATE_PROTOCOL.md), [native 관측자](research/ALLOCATION_OBSERVER_REPORT.md), [메모리 규약](research/HYBRID_ROW_MEMORY_PROTOCOL.md), [과거 모델 보존 비용](research/HYBRID_ROW_HISTORY_REPORT.md).
+- **다음 구현 단위 — 착수대기:** 일반 중첩 state/lifecycle 공통 규약을 작성한다. 기존 고정 host21단계와 구분해 중첩 path/key·상태 소유자·props·조건부 숨김/해제·key 재정렬/재사용·remount/owner 수명과 과거 event 거부를 후보별 같은 과제로 고정한다. 구현/진단 범위와 완료 oracle을 먼저 정한다.
+- **그다음:** 공통 규약으로 후보별 중첩 상태/수명 구현과 현재/과거 화면·동작/해제 정확성을 대조한다. pure layout·State/Layout/Rendering 대안·통제 작성/진단 trial도 후속이다. 현재 요청 바이트를 일반 allocator/heap footprint나 시간 우위로 바꾸지 않는다.
+- **완료 판정:** 제한된 메모리 반복 완료와 일반 엔진 비교 완료를 나눠 기록한다. 최신 테스트101개나3회 요청 바이트 재현만으로 상위 비교/G2를 완료하지 않는다.
+- **지금 가능한 일:** 다음 중첩 state/lifecycle 규약과 독립 headless 구현/정확성 과제는 전경 없이 진행할 수 있으며 새 공통 규약은 아직 착수 전이다.
+- **근거:** [이번 메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md), [반복 규약](research/MODEL_MEMORY_PILOT_PROTOCOL.md), [모델 연결 gate](research/MODEL_MEMORY_GATE_REPORT.md), [native 관측자](research/ALLOCATION_OBSERVER_REPORT.md), [기존 host local state](research/AUTHORING_LOCAL_STATE_REPORT.md).
 
 <a id="not-started"></a>
 ## 미진행59개 — 착수하지 않은 이유
