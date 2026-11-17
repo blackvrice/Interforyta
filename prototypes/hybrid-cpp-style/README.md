@@ -42,5 +42,10 @@ GUI_BUILD_HYBRID_INPUT_STUDY의 callback/preflight 연구 target에서 비교한
 명시한 event metadata를 사용해 잘못된 형식을 staging 전에 거부한다. 일반 target의 callback-time
 정책과 metadata 없는 callback은 유지한다. 정상 입력·domain 오류·rollback·수명은 별도로 대조한다.
 
+[정상 변경의 행 staging 복사 축소](../../docs/research/HYBRID_ROW_STAGING_PROTOCOL.md)는
+GUI_BUILD_ROW_STAGING_STUDY에서 별도 whole/shared 모델을 비교한다. shared 모델은 불변 행을
+공유하고 변경 행1개와 포인터 목록 N개를 복사하며, 실패한 stage·과거 root/Frame을 보존한다.
+값 변경 전용 pilot이며 일반 DynamicList/API와 기본 정책은 유지한다. 구조 변경과 비용 비교는 후속이다.
+
 일반 중첩 state/lifecycle와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
 문법을 선택한 결과로 해석하지 않는다.
