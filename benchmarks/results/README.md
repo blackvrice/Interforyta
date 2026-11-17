@@ -1,3 +1,6 @@
+**2026-11-17 P2-12 중첩 state/lifecycle 규약·oracle** — structured path/owner/generation·숨김/조건부 제거·atomic/renderless commit·lease 규약을40checkpoint/76action으로 고정했다. reference Frame76·도메인 전용 C++ 입력·14검사와 전체 CTest103개/Python382개 통과. 기존6경로126Frame 회귀는 별도이며 새 native 중첩 후보 실행은0개,6경로456Frame은 계획이다.
+[감사](authoring-prototypes/2026-11-17/nested-state-protocol-audit-01.json) · [reference 기록](authoring-prototypes/2026-11-17/nested-state-protocol-validation-01.json) · [보고서](../../docs/research/AUTHORING_NESTED_STATE_REPORT.md)
+
 **2026-11-17 P2-12 초기/보존 모델 메모리3회 pilot** — 등록72조건×새 process3회216개, 수치/event/profile72조건 모두 일치·최종0 수지·원시 metric34,560행/집계11,520행을 보존했다. 전체 CTest101개/Python368개와 별도 선행 gate/관측자 회귀 통과. 생성 구간과 전체 task 요청량을 구분하며 일반 heap/프로세스 메모리·시간/정책 순위는 미판정이다.
 [감사](authoring-prototypes/2026-11-17/model-memory-pilot-audit-01.json) · [216process/통계](authoring-prototypes/2026-11-17/model-memory-pilot-native-01/summary.json) · [보고서](../../docs/research/MODEL_MEMORY_PILOT_REPORT.md)
 
