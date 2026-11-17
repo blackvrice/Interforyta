@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-hybrid-row-cost-v1",
+  "policies": ["whole-model", "shared-rows"],
+  "sizes": [8, 32, 128],
+  "scenarios": {"value": ["initial", "updated", "idle"], "structure": ["initial", "inserted", "reversed", "erased", "cleared", "reinserted", "idle"]},
+  "process_rounds": 3,
+  "warmup_cycles": 3,
+  "sample_cycles": 10,
+  "check_warmup_cycles": 1,
+  "check_sample_cycles": 1,
+  "order": "reverse-size-scenario-policy-pairs-each-round",
+  "input_policy": "preflight-type",
+  "counter_mode": "disabled",
+  "external_history_roots": 0,
+  "clock": "steady-clock-wall-ms",
+  "independent_layout_ms": null,
+  "allocation_bytes": null,
+  "retained_root_cost_ms": null,
+  "ranking_allowed": false
+}

@@ -1,3 +1,6 @@
+**2026-11-17 P2-12 counter-free 전체/공유 모델 비용** — 외부 history0·copy counter OFF, 값/구조36 process·468 cycle·2,340 frame 중sample360 cycle/1,800 frame을 집계했다. 전체 CTest91개/Python308개 통과. 별도 check120/구조252 frame과 style ownership unit2개 보존. 일반 성능 순위와 메모리는 미판정.
+[감사](authoring-prototypes/2026-11-17/hybrid-cost-audit-01.json) · [pilot](authoring-prototypes/2026-11-17/hybrid-cost-pilot-01/summary.json) · [보고서](../../docs/research/HYBRID_ROW_COST_REPORT.md)
+
 **2026-11-17 P2-12 공유 행 모델 구조 변경** — 전후12 process·252 trace frame·별도 종료 probe12 frame·rollback/stale 각48회, fresh/값 clone/구조 참조 계수·21 history root·행 identity/해제를 검증했다. 전체 CTest89개/Python298개 통과. 값96/입력84 frame 회귀 포함trace432 frame과 unit2개 보존. 비용·메모리는 후속이다.
 [감사](authoring-prototypes/2026-11-17/hybrid-structure-audit-01.json) · [전후 비교](authoring-prototypes/2026-11-17/hybrid-structure-comparison-01/summary.json) · [보고서](../../docs/research/HYBRID_ROW_STRUCTURE_REPORT.md)
 
