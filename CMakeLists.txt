@@ -103,6 +103,17 @@ if(BUILD_TESTING)
   set_tests_properties(model_memory_tool_contracts PROPERTIES TIMEOUT 45)
   add_test(NAME model_memory_pilot_tool_contracts COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_model_memory_pilot.py")
   set_tests_properties(model_memory_pilot_tool_contracts PROPERTIES TIMEOUT 45)
+  add_test(NAME nested_state_protocol_contracts COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_authoring_nested_state.py")
+  set_tests_properties(nested_state_protocol_contracts PROPERTIES TIMEOUT 45)
+  set(nested_input_header "${PROJECT_BINARY_DIR}/generated/nested_state_input.hpp")
+  add_custom_command(OUTPUT "${nested_input_header}"
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/authoring_nested_state.py" --generate --output "${nested_input_header}"
+    DEPENDS tools/authoring_nested_state.py tools/authoring_prototypes.py tools/fixture_codegen.py tools/run_experiment.py fixtures/authoring-nested-state.json
+    VERBATIM)
+  add_executable(gui_nested_state_input_tests tests/nested_state_input_tests.cpp "${nested_input_header}")
+  target_include_directories(gui_nested_state_input_tests PRIVATE "${PROJECT_BINARY_DIR}/generated")
+  target_link_libraries(gui_nested_state_input_tests PRIVATE GraphicsUI::Research)
+  add_test(NAME nested_state_domain_input_contracts COMMAND gui_nested_state_input_tests)
 endif()
 if(GUI_BUILD_LOCAL_STATE)
   include(cmake/LocalStateInputs.cmake)

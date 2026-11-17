@@ -78,3 +78,7 @@ new/delete family·실패/정렬/수지·배열/문자열/control block·제외 
 [모델 메모리 반복 pilot](../../docs/research/MODEL_MEMORY_PILOT_PROTOCOL.md)은 성공한 같은 소스/바이너리의
 gate를 선행 검증하고72조건×새 process3회=216개를 순차 수집한다. 원시 요청/free/live/peak와 세 회차의
 수치/이벤트/profile 일치·차이를 따로 보존하며 일반 allocator/프로세스 메모리 순위로 해석하지 않는다.
+
+[중첩 state/lifecycle 공통 규약](../../docs/research/AUTHORING_NESTED_STATE_PROTOCOL.md)은 구조화된 path/key와
+owner/generation·retained visibility/conditional presence·transaction·연구용 lease를 정의한다.
+현재는40 checkpoint의 reference oracle/도메인 입력 단계이며 새 native 중첩 후보 구현은 후속이다.
