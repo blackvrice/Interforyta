@@ -62,3 +62,7 @@ Frame 산출/해제·owner/weak handle 해제를 나눈다. 초기 style은 별�
 
 일반 중첩 state/lifecycle와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
 문법을 선택한 결과로 해석하지 않는다.
+
+[초기·보존 모델 메모리 규약](../../docs/research/HYBRID_ROW_MEMORY_PROTOCOL.md)은
+isolated Model/input/validation/history의 C++ 요청 바이트와 실제 할당 이벤트 수지를 정의한다.
+현재는 규약/합성 이벤트 검증만 완료했으며 native 할당 관측자와 모델 메모리 probe는 후속이다.
