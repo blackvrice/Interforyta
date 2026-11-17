@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-model-memory-gate-v1",
+  "stage": "model-connection-correctness-gate",
+  "model_protocol_sha256": "6cc0b525fdd672f7a83eeb771d9c57ba4e44c7f849a43dbe0b6310982ded533e",
+  "observer_protocol_sha256": "07faef2c847332050c74ff0db1f5049a4a4fdeac14821e574ec12901e8df750d",
+  "modes": [
+    "observed",
+    "control"
+  ],
+  "rounds": 1,
+  "case_count": 72,
+  "process_count": 144,
+  "model_scope": "isolated-model-input-validation-history",
+  "observer_scope": "input-build-through-final-history-release",
+  "history_policy": "initial-and-successful-mutation-before-observe-fifo",
+  "frame_policy": "control-only-current-reference-and-retained-replay",
+  "observer_capacity": 8192,
+  "event_capacity": 32768,
+  "planned_pilot_processes": 216,
+  "pilot_executed": false,
+  "process_memory_bytes": null,
+  "timing_ms": null,
+  "ranking_allowed": false,
+  "architecture_selected": false
+}
