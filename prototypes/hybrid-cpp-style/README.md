@@ -69,8 +69,12 @@ isolated Model/input/validation/history의 C++ 요청 바이트와 실제 할당
 
 [native 관측자 규약](../../docs/research/ALLOCATION_OBSERVER_PROTOCOL.md)은 별도 실행 파일에서
 new/delete family·실패/정렬/수지·배열/문자열/control block·제외 범위의 저수준 canary를 검증한다.
-모델/History 메모리 연결은 아래 gate로 구분하고72조건 반복 pilot은 후속이다. 기존 시간 실행에는 관측자를 연결하지 않는다.
+모델/History 메모리 연결과 반복 pilot은 아래 별도 단계로 구분한다. 기존 시간 실행에는 관측자를 연결하지 않는다.
 
 [모델 메모리 연결 gate](../../docs/research/MODEL_MEMORY_GATE_PROTOCOL.md)는 관측 두 target과
 관측 없는 control 두 target을 사용한다. 기존 Model/input/validation/History의 실제 수지와72조건의
 현재/과거 데이터·전체 Frame·최종 해제를 검사하며216process 메모리 pilot과 별도 단계다.
+
+[모델 메모리 반복 pilot](../../docs/research/MODEL_MEMORY_PILOT_PROTOCOL.md)은 성공한 같은 소스/바이너리의
+gate를 선행 검증하고72조건×새 process3회=216개를 순차 수집한다. 원시 요청/free/live/peak와 세 회차의
+수치/이벤트/profile 일치·차이를 따로 보존하며 일반 allocator/프로세스 메모리 순위로 해석하지 않는다.
