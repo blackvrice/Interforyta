@@ -8,6 +8,9 @@
 namespace graphics_ui::hybrid::row_study {
 struct Counts {
     std::uint64_t model_copies{}, root_refs_copied{}, table_copies{}, pointer_slots_copied{}, row_copies{}, row_fields_copied{};
+#ifdef GUI_ROW_STRUCTURE_STUDY
+    std::uint64_t row_creations{}, structural_table_builds{}, retained_pointer_copies{};
+#endif
 };
 #ifdef GUI_ROW_STAGING_COUNTS
 inline thread_local Counts counts;
@@ -19,9 +22,26 @@ inline void model_copy(bool) {}
 inline void table_copy(std::size_t) {}
 inline void row_copy() {}
 #endif
+inline void row_create() {
+#if defined(GUI_ROW_STRUCTURE_STUDY) && defined(GUI_ROW_STAGING_COUNTS)
+    ++counts.row_creations;
+#endif
+}
+#ifdef GUI_ROW_STRUCTURE_STUDY
+inline void structural_table_build() {
+#ifdef GUI_ROW_STAGING_COUNTS
+    ++counts.structural_table_builds;
+#endif
+}
+inline void retained_pointer_copy() {
+#ifdef GUI_ROW_STAGING_COUNTS
+    ++counts.retained_pointer_copies;
+#endif
+}
+#endif
 struct Row {
     dynamic_input::Card card;
-    explicit Row(dynamic_input::Card value) : card(std::move(value)) {}
+    explicit Row(dynamic_input::Card value) : card(std::move(value)) { row_create(); }
     Row(const Row& other) : card(other.card) { row_copy(); }
     Row(Row&&) noexcept = default;
     Row& operator=(const Row&) = delete;
@@ -45,6 +65,14 @@ inline void increment_row(dynamic_input::Card& card) {
     if (card.value == std::numeric_limits<int>::max()) throw std::overflow_error("Staged row increment overflow");
     ++card.value;
 }
+#ifdef GUI_ROW_STRUCTURE_STUDY
+template<class Model> void check_insert(const Model& model,const dynamic_input::Event& event) {
+    if (model.size() >= 2047 || event.index < 0 || static_cast<std::size_t>(event.index) > model.size()
+        || event.key.empty() || event.key.size() > 256 || event.value < 0) throw std::invalid_argument("Invalid row structure insert");
+    (void)research::utf8_length(event.key); (void)research::utf8_length(event.title);
+    for (std::size_t index=0; index<model.size(); ++index) if (model.card(index).id == event.key) throw std::invalid_argument("Duplicate row structure ID");
+}
+#endif
 class WholeModel {
     std::vector<Row> rows_;
 public:
@@ -59,6 +87,16 @@ public:
     void validate() const { validate_rows(*this); }
     void increment(const std::string& key) { increment_row(rows_.at(find_row(*this,key)).card); }
     void invalid_title(const std::string& key) { rows_.at(find_row(*this,key)).card.title = std::string(1,static_cast<char>(0xff)); }
+#ifdef GUI_ROW_STRUCTURE_STUDY
+    void structural(const dynamic_input::Event& event) {
+        if (event.op == "insert") {
+            check_insert(*this,event); rows_.emplace(rows_.begin()+event.index,dynamic_input::Card{event.key,event.title,event.value});
+        } else if (event.op == "erase") rows_.erase(rows_.begin()+find_row(*this,event.key));
+        else if (event.op == "reverse") std::reverse(rows_.begin(),rows_.end());
+        else if (event.op == "clear") rows_.clear();
+        else throw std::invalid_argument("Unknown row structure operation");
+    }
+#endif
 };
 class SharedModel {
 public:
@@ -87,6 +125,26 @@ public:
     void validate() const { validate_rows(*this); }
     void increment(const std::string& key) { edit(key,increment_row); }
     void invalid_title(const std::string& key) { edit(key,[](auto& card) { card.title = std::string(1,static_cast<char>(0xff)); }); }
+#ifdef GUI_ROW_STRUCTURE_STUDY
+    void structural(const dynamic_input::Event& event) {
+        std::size_t erased = size();
+        if (event.op == "insert") check_insert(*this,event);
+        else if (event.op == "erase") erased = find_row(*this,event.key);
+        else if (event.op != "reverse" && event.op != "clear") throw std::invalid_argument("Unknown row structure operation");
+        auto table = std::make_shared<Table>();
+        table->reserve(event.op == "insert" ? size()+1 : event.op == "erase" ? size()-1 : event.op == "clear" ? 0 : size());
+        structural_table_build();
+        const auto retain = [&](std::size_t index) { table->push_back(rows().at(index)); retained_pointer_copy(); };
+        if (event.op == "insert") {
+            for (std::size_t index=0; index<=size(); ++index) {
+                if (index == static_cast<std::size_t>(event.index)) table->push_back(std::make_shared<const Row>(dynamic_input::Card{event.key,event.title,event.value}));
+                if (index < size()) retain(index);
+            }
+        } else if (event.op == "erase") { for (std::size_t index=0; index<size(); ++index) if (index != erased) retain(index); }
+        else if (event.op == "reverse") { for (std::size_t index=size(); index>0; --index) retain(index-1); }
+        rows_ = std::move(table);
+    }
+#endif
 };
 template<class Model> Description<Model> description(const Model& model, const Sheet& style) {
     Description<Model> result{"dashboard",1440,900,true,{}}; auto& out = result.widgets;
@@ -116,5 +174,9 @@ public:
     Styles& style() const { if (!styles_) throw std::logic_error("Moved-from row study list"); return *styles_; }
     void invalid_increment() { view.mutate([](auto& model) { model.increment("absent"); }); }
     void partial_write() { view.mutate([](auto& model) { model.increment(model.card(model.size()-1).id); throw std::runtime_error("Probe partial-write rejection"); }); }
+#ifdef GUI_ROW_STRUCTURE_STUDY
+    void structural(const dynamic_input::Event& event) { view.mutate([&](auto& model) { model.structural(event); }); }
+    void partial_structure(const dynamic_input::Event& event) { view.mutate([&](auto& model) { model.structural(event); throw std::runtime_error("Probe structural rejection"); }); }
+#endif
 };
 }

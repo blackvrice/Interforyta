@@ -45,7 +45,12 @@ GUI_BUILD_HYBRID_INPUT_STUDY의 callback/preflight 연구 target에서 비교한
 [정상 변경의 행 staging 복사 축소](../../docs/research/HYBRID_ROW_STAGING_PROTOCOL.md)는
 GUI_BUILD_ROW_STAGING_STUDY에서 별도 whole/shared 모델을 비교한다. shared 모델은 불변 행을
 공유하고 변경 행1개와 포인터 목록 N개를 복사하며, 실패한 stage·과거 root/Frame을 보존한다.
-값 변경 전용 pilot이며 일반 DynamicList/API와 기본 정책은 유지한다. 구조 변경과 비용 비교는 후속이다.
+값 변경 전용 pilot이며 일반 DynamicList/API와 기본 정책은 유지한다. 구조 변경은 아래 별도 연구에서 검증하고 비용 비교는 후속이다.
+
+[공유 행 구조 변경](../../docs/research/HYBRID_ROW_STRUCTURE_PROTOCOL.md)은
+GUI_BUILD_ROW_STRUCTURE_STUDY에서 whole/shared의 삽입/삭제/reverse/clear·재삽입을 비교한다.
+새 Table과 fresh Row 생성·유지 행 참조 복사를 분리하고, 과거 root/행 identity·실패 rollback·해제와
+이벤트 수명을 확인한다. 기존 값 변경 v1과 일반 target의 계약은 유지한다. 시간/메모리는 별도 미계측이다.
 
 일반 중첩 state/lifecycle와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
 문법을 선택한 결과로 해석하지 않는다.
