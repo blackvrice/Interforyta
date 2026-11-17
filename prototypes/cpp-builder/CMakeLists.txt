@@ -22,6 +22,17 @@ if(GUI_BUILD_COMPONENT_CHANGE)
   add_dependencies(gui_component_change_builder gui_authoring_cpp_builder)
 endif()
 if(BUILD_TESTING)
+  add_executable(gui_nested_state_builder nested_state_main.cpp "${inputs}" "${nested_input_header}")
+  target_include_directories(gui_nested_state_builder PRIVATE "${PROJECT_BINARY_DIR}/generated")
+  target_link_libraries(gui_nested_state_builder PRIVATE gui_cpp_builder)
+  add_test(NAME nested_state_builder_engine_contracts COMMAND gui_nested_state_builder --self-test)
+  add_test(NAME nested_state_builder_tool_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_nested_state_builder.py")
+  add_test(NAME nested_state_builder_recording_acceptance
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/verify_nested_state_builder.py"
+      --executable "$<TARGET_FILE:gui_nested_state_builder>"
+      --output "${PROJECT_BINARY_DIR}/nested-builder-results/$<CONFIG>" --unique-run)
+  set_tests_properties(nested_state_builder_tool_contracts nested_state_builder_recording_acceptance PROPERTIES TIMEOUT 45)
   add_executable(gui_cpp_builder_tests "${PROJECT_SOURCE_DIR}/tests/cpp_builder_tests.cpp" "${inputs}")
   target_link_libraries(gui_cpp_builder_tests PRIVATE gui_cpp_builder)
   add_dependencies(gui_cpp_builder_tests gui_authoring_cpp_builder)
