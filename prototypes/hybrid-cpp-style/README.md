@@ -52,5 +52,9 @@ GUI_BUILD_ROW_STRUCTURE_STUDY에서 whole/shared의 삽입/삭제/reverse/clear�
 새 Table과 fresh Row 생성·유지 행 참조 복사를 분리하고, 과거 root/행 identity·실패 rollback·해제와
 이벤트 수명을 확인한다. 기존 값 변경 v1과 일반 target의 계약은 유지한다. 시간/메모리는 별도 미계측이다.
 
+[counter-free 비용 비교](../../docs/research/HYBRID_ROW_COST_PROTOCOL.md)는 GUI_BUILD_ROW_COST_STUDY에서
+전용 whole/shared 실행 파일로 수집한다. 과거 root history를 만들지 않고 스타일/모델 생성·값/구조 갱신·
+Frame 산출/해제·owner/weak handle 해제를 나눈다. 초기 style은 별도 준비 후 소유권을 넘기며 일반 경로는 유지한다.
+
 일반 중첩 state/lifecycle와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
 문법을 선택한 결과로 해석하지 않는다.

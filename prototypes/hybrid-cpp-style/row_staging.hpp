@@ -165,6 +165,9 @@ public:
     View<Model> view;
     explicit List(std::vector<dynamic_input::Card> cards) : styles_(std::make_shared<Styles>(GUI_HYBRID_DYNAMIC_STYLE,validate_dynamic_style)),
         view(Model(std::move(cards)),styles_,description<Model>) {}
+    // Cost-study path: the caller supplies a freshly prepared, validated row style.
+    List(std::vector<dynamic_input::Card> cards,std::shared_ptr<Styles> prepared_style) : styles_(std::move(prepared_style)),
+        view(Model(std::move(cards)),styles_,description<Model>) {}
     std::vector<dynamic_input::Card> cards() const {
         std::vector<dynamic_input::Card> result;
         for (std::size_t index=0; index<view.model().size(); ++index) result.push_back(view.model().card(index)); return result;

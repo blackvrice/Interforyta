@@ -66,5 +66,10 @@ int main() try {
     const auto at=changed.find("dynamic_row_width: 600;"); check(at!=std::string::npos,"Missing row style anchor"); changed.replace(at,23,"dynamic_row_width: 640;");
     styled.style().reload(changed,"changed.gstyle"); rs::counts={}; check(!old_style.send(std::string("bad")) && rs::counts.model_copies==0,"Changed style accepted/staged stale event");
     const auto refreshed=styled.frame(2,"style-refresh"); check(refreshed.nodes[2].bounds.width==640 && styled.cards()[0].value==2,"Style refresh lost row value/geometry");
-    std::cout << "Row staging rollback/overflow/UTF-8/limits, actual constructor counts, immutable root sharing, retained frames, style and owner lifetime passed\n";
+    auto prepared=std::make_shared<h::Styles>(GUI_HYBRID_DYNAMIC_STYLE,h::validate_dynamic_style); std::weak_ptr<h::Styles> weak_style=prepared;
+    { List transferred({{"a","Alpha",1}},std::move(prepared)); check(!prepared&&!weak_style.expired(),"Prepared row style ownership was not transferred"); transferred.frame(0,"prepared-style"); }
+    check(weak_style.expired(),"Prepared style survived its last list owner");
+    bool null_style=false; try { List invalid({{"a","Alpha",1}},std::shared_ptr<h::Styles>{}); } catch(const std::invalid_argument&) { null_style=true; }
+    check(null_style,"Null prepared row style accepted");
+    std::cout << "Row staging rollback/overflow/UTF-8/limits, actual constructor counts, immutable root sharing, retained frames, prepared style transfer/release and owner lifetime passed\n";
 } catch(const std::exception& error) { std::cerr<<error.what()<<'\n'; return 1; }
