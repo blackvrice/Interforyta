@@ -56,5 +56,9 @@ GUI_BUILD_ROW_STRUCTURE_STUDY에서 whole/shared의 삽입/삭제/reverse/clear�
 전용 whole/shared 실행 파일로 수집한다. 과거 root history를 만들지 않고 스타일/모델 생성·값/구조 갱신·
 Frame 산출/해제·owner/weak handle 해제를 나눈다. 초기 style은 별도 준비 후 소유권을 넘기며 일반 경로는 유지한다.
 
+[과거 모델 보존 비용](../../docs/research/HYBRID_ROW_HISTORY_PROTOCOL.md)은 GUI_BUILD_ROW_HISTORY_STUDY에서
+같은 FIFO로 Model 복사본0/1/4개를 보존한다. 캡처/오래된 버전 제거/owner 종료/최종 history 해제를
+분리하며, 과거 모델 재생·weak Row/Table 해제 검사는 정확성 실행에만 둔다. 실제 memory는 별도 미계측이다.
+
 일반 중첩 state/lifecycle와 세 후보의 통제된 변경/비용 비교는 남아 있다. 제품 Core나 최종 작성
 문법을 선택한 결과로 해석하지 않는다.
