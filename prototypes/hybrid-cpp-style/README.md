@@ -65,4 +65,8 @@ Frame 산출/해제·owner/weak handle 해제를 나눈다. 초기 style은 별�
 
 [초기·보존 모델 메모리 규약](../../docs/research/HYBRID_ROW_MEMORY_PROTOCOL.md)은
 isolated Model/input/validation/history의 C++ 요청 바이트와 실제 할당 이벤트 수지를 정의한다.
-현재는 규약/합성 이벤트 검증만 완료했으며 native 할당 관측자와 모델 메모리 probe는 후속이다.
+이 규약의 모델 메모리 probe와 native 모델 실측은 후속이다. 저수준 관측자는 아래 별도 단계로 검증한다.
+
+[native 관측자 규약](../../docs/research/ALLOCATION_OBSERVER_PROTOCOL.md)은 별도 실행 파일에서
+new/delete family·실패/정렬/수지·배열/문자열/control block·제외 범위의 저수준 canary를 검증한다.
+모델/History 메모리 host 연결과72조건 pilot은 후속이며 기존 시간 실행에 관측자를 연결하지 않는다.
