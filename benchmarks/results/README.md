@@ -1,3 +1,6 @@
+**2026-11-17 P2-12 모델 메모리 연결·정확성 gate** — 72조건144process(관측72/control72), 현재/과거 Frame witness900·기존 List reference360·실제 Model/input/validation/history 요청 도달/최종0 수지와 링크 분리를 검증했다. 전체 CTest100개/Python356개 통과. CTest 원본을 bytes 그대로 보관했으며 재실행하지 않았다. 등록3회216process 메모리 pilot은 후속이고 process memory/timing은null이다.
+[감사](authoring-prototypes/2026-11-17/model-memory-gate-audit-01.json) · [gate 기록](authoring-prototypes/2026-11-17/model-memory-gate-native-01/summary.json) · [보고서](../../docs/research/MODEL_MEMORY_GATE_REPORT.md)
+
 **2026-11-17 P2-12 저수준 native 할당 관측자** — 전용 new/delete·고정 ledger, 22canary×3process·양성27/기대fault39·raw 이벤트/통계 재계산·링크 분리. 전체 CTest98개/Python344개 통과. 실제 Model/History 메모리 host/216process pilot은 미구현/미실행이며 canary bytes를 모델 실측으로 취급하지 않는다.
 [감사](authoring-prototypes/2026-11-17/allocation-observer-audit-01.json) · [native 기록](authoring-prototypes/2026-11-17/allocation-observer-native-01/summary.json) · [보고서](../../docs/research/ALLOCATION_OBSERVER_REPORT.md)
 
