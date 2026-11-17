@@ -1,6 +1,6 @@
 # GraphicsUI 작업별 상세 현황
 
-기준일: **2026-11-16 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
+기준일: **2026-11-17 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
 현재 90개 작업은 **완료20 · 진행중11 · 미진행59**다. 완료는 각 행에 명시한 실험 범위의 완료다.
 제품용 GraphicsUI Core·GPU UI·IME·접근성이 완성됐다는 뜻이 아니다.
@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·규모/복사 계수·입력 사전 검사 대안 완료, 정상 복사 축소·일반 수명·통제 비교 잔여 |
-| 이번 요청에서 수행한 작업 | Hybrid 입력 형식 사전 검사 대안 | **완료**. 전후12 process/84 frame·copy1→0, 전체 CTest81개/Python282개 통과 |
-| 다음 구현 단위 | 정상 모델 복사 축소 대안 규약·pilot | **착수대기**. staging/공유 단위·partial-write rollback·owner/Frame 수명과 실제 계수 조건 고정 |
+| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·규모/계수·입력 검사·정상 값 변경 복사 축소 완료, 구조 변경/일반 수명/통제 비교 잔여 |
+| 이번 요청에서 수행한 작업 | 정상 모델 복사 축소 대안 규약·pilot | **완료**. 전후12 process/96 frame·행N→1/포인터 목록N 계수, 전체 CTest85개/Python290개 통과 |
+| 다음 구현 단위 | 공유 행 모델의 구조 변경 pilot | **착수대기**. 삽입/삭제/재정렬·재삽입/clear·root/행 identity·rollback·수명·실제 계수 고정 |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
 `▶`는 우선 관리 중인 상위 작업을 표시한다. 개별 후속 구현의 착수 여부는 반드시 별도로 적는다.
@@ -124,9 +124,9 @@
 <a id="p2-12"></a>
 ### ▶ P2-12 후보 정확성·비용·변경 비교 — 현재 개발 포커스
 
-- **끝난 부분:** 세 후보 기준17/C1 18/동적14/host 상태21단계, 네 경로8/32/128 규모 pilot·별도 staging copy 계수를 검증했다. 이번에는 Hybrid 입력 사전 검사 대안을 전후counts/control12 process·84 frame·rollback36회로 대조해 잘못된 형식의copy1→0을 확인했다. 기본 copy168/scale72 frame과 별도 native unit2개도 통과했다. 최신 전체 회귀는 CTest81개/Python282개다.
-- **완료하지 못한 이유:** 이번 대안은 명시적 event type의 거부 경계만 다룬다. 정상 단일 항목 변경은 여전히 전체 모델을 staging하며, 복사 축소 대안·metadata 비용/heap/peak memory·순수 layout·일반 중첩 수명·State/Layout/Rendering 대안과 통제 비교가 남았다. 연구용 대안을 기본 정책/제품 API나 상위 비교/G2 완료로 승격하지 않는다.
-- **이번 수행 — 완료:** 명시 metadata·snapshot 설치 검증·eligibility 뒤의 사전 검사를 구현했다. 네 Value 형식의 valid4/cross-type12쌍, callback 호출·semantic 실패/metadata 없는 fallback·failed prepare·style 복구·move/stale/expired 수명을 전후 unit으로 확인했다. 기본 target에는 metadata/사전 검사 flag가 없다.
+- **끝난 부분:** 세 후보 기준17/C1 18/동적14/host 상태21단계, 규모/복사 계수와 입력 사전 검사 대안을 검증했다. 이번에는 전체/불변 행 공유 모델의 정상 값 변경을 counts/control12 process·96 frame·rollback36회로 대조해 staging 행N→1과 포인터 목록N 복사를 확인했다. 과거 root/행 identity/Frame 보존과 별도 native unit2개, 입력84/copy168 frame 회귀도 통과했다. 최신 전체 회귀는 CTest85개/Python290개다.
+- **완료하지 못한 이유:** 이번은 값 변경 전용이며 삽입/삭제/재정렬·재삽입/clear의 공유 모델 대안이 없다. shared도 포인터 목록N 복사·전체 검증/렌더를 수행하고 초기/보존 root의 메모리·시간도 미계측이다. 일반 중첩 수명·State/Layout/Rendering 대안과 통제 비교가 남아 기본 정책/제품 API·상위 비교/G2를 완료하지 않는다.
+- **이번 수행 — 완료:** 실제 Model/Row copy constructor와 Table clone/포인터 slot을 분리 계수했다. Model copy는 두 방식 모두1회이며 행 데이터만N→1이었다. partial-write/UTF-8/overflow 실패의 원본 보존, 불변 root/변경 행만 새 identity, 정상/스타일/owner 수명을 검증했다. 일반 target은 새 row-study 모델을 포함하지 않는다.
 
 | 하위 작업 | 상태 | 완료/미완료 이유 |
 |---|---|---|
@@ -136,16 +136,17 @@
 | 세 후보 host local state21단계 | 완료 | 두 scope/key별 count/generation·props·논리 통계·전체 화면6경로 대조 |
 | 규모별 비용 비교에 Hybrid 추가 | 완료 | 네 경로8/32/128·36 process/1,404 frame·구간 통계/CSV 검증 |
 | 모델 transaction 복사 계수 | 완료 | 네 경로counts/control24 process·168 frame·copy39·부분 변경 rollback·빌드 분리 검증 |
-| Hybrid 입력 사전 검사 대안 | 완료 | 전후12 process/84 frame·typed copy1→0, 정상/거부·수명·기본 target 분리와 두 native unit 통과 |
-| 정상 모델 복사 축소 대안 | 착수대기 | 현재 정상 단일 항목 변경도 전체 목록을 staging하며 staging/공유 단위 규약과 전후 rollback·계수/비용 자료가 없음 |
+| Hybrid 입력 사전 검사 대안 | 완료 | 전후12 process/84 frame·typed copy1→0·정상/거부·수명·기본 target 분리 검증 |
+| 정상 모델 복사 축소 대안 | 완료 | 값 변경 전용 whole/shared12 process/96 frame·행N→1/포인터 목록N·불변 root·rollback·수명 검증 |
+| 공유 행 모델 구조 변경 | 착수대기 | 현재 연구 모델은 값 갱신만 지원하며 삽입/삭제/재정렬·재삽입/clear의 identity/rollback·수명·생성/복사 계수가 없음 |
 | 일반 중첩 state/lifecycle | 진행중 | 고정 host pilot은 있지만 중첩 path/숨김·일반 계약과 대안 비교는 남음 |
-| 통제된 작성/진단/비용 비교 | 진행중 | 로컬 pilot/계수만 있고 다른 PC 작업·affinity/cache와 생산성 trial이 통제되지 않음 |
+| 통제된 작성/진단/비용 비교 | 진행중 | 로컬 pilot/계수만 있고 초기/보존 root 비용·메모리와 다른 PC 작업/affinity/cache·생산성 trial이 통제되지 않음 |
 
-- **다음 구현 단위 — 착수대기:** 정상 단일 항목 변경의 staging/공유 단위를 대안 규약으로 고정하고 pilot을 만든다. 같은 전체 frame·부분 변경 후 rollback·owner/Frame 수명과 지원/미지원 계수를 검증한다. 논리 payload를 allocation 바이트로 바꾸거나 정상 복사가 줄었다고 미리 주장하지 않는다.
-- **그다음:** 대안의 전후 계수/통제 반복과 metadata 비용, 일반 수명·State/Layout/Rendering 대안 및 작성/진단 trial을 검토한다. pure layout·heap/peak memory는 별도 계측이 필요하다.
-- **완료 판정:** 비교 후보들의 동일 과제·부정 검사·비용 자료와 미지원 범위가 대응돼야 한다. 테스트81개나 이번 실패 입력 대안만으로 상위 비교/G2를 완료하지 않는다.
-- **지금 가능한 일:** 다음 정상 복사 축소 규약·코드·정확성/계수 검증은 전경 없이 진행할 수 있으며 아직 착수 전이다. 이번계수를 시간/메모리 절감률로 환산하지 않는다.
-- **근거:** [이번 입력 사전 검사](research/HYBRID_INPUT_PREFLIGHT_REPORT.md), [규약](research/HYBRID_INPUT_PREFLIGHT_PROTOCOL.md), [모델 복사 계수](research/MODEL_TRANSACTION_COPY_REPORT.md), [규모 pilot](research/HYBRID_SCALE_REPORT.md), [Hybrid 상태](research/HYBRID_LOCAL_STATE_REPORT.md).
+- **다음 구현 단위 — 착수대기:** 공유 행 모델의 삽입/삭제/재정렬·같은 ID 재삽입·clear를 규약과 pilot으로 확장한다. 동일 전체 frame·불변 root/행 identity·실패 rollback·owner/Frame 수명과 실제 생성/복사·포인터 목록 계수를 먼저 고정한다.
+- **그다음:** 값/구조 변경 대안의 통제 반복과 초기/보존 root의 메모리·metadata 비용, 일반 수명·State/Layout/Rendering 및 작성/진단 trial을 검토한다. pure layout·heap/peak memory는 별도 계측이 필요하다.
+- **완료 판정:** 비교 후보들의 동일 과제·부정 검사·비용 자료와 미지원 범위가 대응돼야 한다. 테스트85개나 이번 값 변경 계수만으로 상위 비교/G2를 완료하지 않는다.
+- **지금 가능한 일:** 다음 구조 변경 규약·코드·정확성/계수 검증은 전경 없이 진행할 수 있으며 아직 착수 전이다. 행 복사 계수를 시간/메모리 절감률로 환산하지 않는다.
+- **근거:** [이번 행 staging 복사 축소](research/HYBRID_ROW_STAGING_REPORT.md), [규약](research/HYBRID_ROW_STAGING_PROTOCOL.md), [입력 사전 검사](research/HYBRID_INPUT_PREFLIGHT_REPORT.md), [모델 복사 계수](research/MODEL_TRANSACTION_COPY_REPORT.md), [규모 pilot](research/HYBRID_SCALE_REPORT.md).
 
 <a id="not-started"></a>
 ## 미진행59개 — 착수하지 않은 이유

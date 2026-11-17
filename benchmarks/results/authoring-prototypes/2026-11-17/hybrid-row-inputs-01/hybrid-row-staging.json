@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-hybrid-row-staging-v1",
+  "policies": ["whole-model", "shared-rows"],
+  "probes": ["counts", "control"],
+  "sizes": [8, 32, 128],
+  "phases": ["initial", "missing_handle", "typed_rejected", "missing_id_rejected", "partial_write_rejected", "incremented_last", "incremented_first", "idle"],
+  "input_policy": "preflight-type",
+  "order": "size-policy-probe",
+  "scope": "value-updates-only",
+  "timings": null,
+  "allocation_bytes": null,
+  "ranking_allowed": false
+}

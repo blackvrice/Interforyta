@@ -1,3 +1,6 @@
+**2026-11-17 P2-12 정상 값 변경 행 staging 복사 축소** — whole/shared의 counts/control12 process·96 frame·행N→1/포인터 목록N·rollback36회·불변 root/Frame을 검증했다. 전체 CTest85개/Python290개 통과. 입력84/copy168 frame 회귀 포함348 frame과 두 native unit 보존. 구조 변경·시간/메모리 비용은 후속이다.
+[감사](authoring-prototypes/2026-11-17/hybrid-row-audit-01.json) · [전후 비교](authoring-prototypes/2026-11-17/hybrid-row-comparison-01/summary.json) · [보고서](../../docs/research/HYBRID_ROW_STAGING_REPORT.md)
+
 **2026-11-16 P2-12 Hybrid 입력 사전 검사 대안** — 전후counts/control12 process·84 frame·typed 거부copy1→0·rollback36회, 기본 copy168/scale72 frame과 두 native unit을 검증했다. 전체 CTest81개/Python282개 통과. 기본 target은 metadata/사전 검사 OFF이며 시간/메모리 비용은 미계측.
 [감사](authoring-prototypes/2026-11-16/hybrid-input-audit-01.json) · [전후 비교](authoring-prototypes/2026-11-16/hybrid-input-comparison-01/summary.json) · [보고서](../../docs/research/HYBRID_INPUT_PREFLIGHT_REPORT.md)
 

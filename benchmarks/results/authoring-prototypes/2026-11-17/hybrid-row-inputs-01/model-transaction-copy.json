@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-model-transaction-copy-v1",
+  "modes": ["cpp-builder", "ast-interpreter", "cpp-aot", "hybrid-cpp-style"],
+  "sizes": [8, 32, 128],
+  "probes": ["counts", "control"],
+  "order": "size-mode-probe",
+  "phases": ["initial", "missing_handle", "typed_rejected", "missing_id_rejected", "partial_write_rejected", "incremented", "idle"],
+  "dsl_policy": "shared-environment",
+  "probe": "staging-copy-sites",
+  "timings": null,
+  "allocation_bytes": null,
+  "ranking_allowed": false
+}

@@ -31,6 +31,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [P2-12 네 경로 규모 비교](docs/research/HYBRID_SCALE_REPORT.md) — Hybrid 포함8/32/128,36 process/1,404 frame·구간 통계/실행 정책·미계측 경계 보존. CTest75개/Python264개 통과.
 - [P2-12 모델 staging 복사 계수](docs/research/MODEL_TRANSACTION_COPY_REPORT.md) — counts/control24 process/168 frame·copy39·rollback72회·계측 분리. 전체 CTest77개/Python274개 통과.
 - [P2-12 Hybrid 입력 사전 검사](docs/research/HYBRID_INPUT_PREFLIGHT_REPORT.md) — 전후12 process/84 frame·잘못된 형식 copy1→0·기본 실행/수명 보존. 전체 CTest81개/Python282개 통과.
+- [P2-12 정상 값 변경 행 복사 축소](docs/research/HYBRID_ROW_STAGING_REPORT.md) — 전후12 process/96 frame·staging 행N→1/포인터 목록N 계수·root/Frame 보존. 전체 CTest85개/Python290개 통과.
 - [초기 실행 결과와 한계](benchmarks/results/README.md)
 - [Settings 입력·포커스 검증 결과](docs/research/09-COMPETITOR-IMPLEMENTATIONS.md) — 네 대상 76개 검사, dark/light 8장, native skin 차이.
 - [Dashboard 검증 결과](docs/research/DASHBOARD_REPORT.md) — 네 대상 76개 검사, 100k bounded list, 두 크기·테마·오류 복구, 캡처 24장.
