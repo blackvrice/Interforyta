@@ -1,3 +1,6 @@
+**2026-11-17 P2-12 공유 행 모델 구조 변경** — 전후12 process·252 trace frame·별도 종료 probe12 frame·rollback/stale 각48회, fresh/값 clone/구조 참조 계수·21 history root·행 identity/해제를 검증했다. 전체 CTest89개/Python298개 통과. 값96/입력84 frame 회귀 포함trace432 frame과 unit2개 보존. 비용·메모리는 후속이다.
+[감사](authoring-prototypes/2026-11-17/hybrid-structure-audit-01.json) · [전후 비교](authoring-prototypes/2026-11-17/hybrid-structure-comparison-01/summary.json) · [보고서](../../docs/research/HYBRID_ROW_STRUCTURE_REPORT.md)
+
 **2026-11-17 P2-12 정상 값 변경 행 staging 복사 축소** — whole/shared의 counts/control12 process·96 frame·행N→1/포인터 목록N·rollback36회·불변 root/Frame을 검증했다. 전체 CTest85개/Python290개 통과. 입력84/copy168 frame 회귀 포함348 frame과 두 native unit 보존. 구조 변경·시간/메모리 비용은 후속이다.
 [감사](authoring-prototypes/2026-11-17/hybrid-row-audit-01.json) · [전후 비교](authoring-prototypes/2026-11-17/hybrid-row-comparison-01/summary.json) · [보고서](../../docs/research/HYBRID_ROW_STAGING_REPORT.md)
 

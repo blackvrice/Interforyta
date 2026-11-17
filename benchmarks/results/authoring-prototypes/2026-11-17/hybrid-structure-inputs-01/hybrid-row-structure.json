@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-hybrid-row-structure-v1",
+  "policies": ["whole-model", "shared-rows"],
+  "probes": ["counts", "control"],
+  "sizes": [8, 32, 128],
+  "phases": ["initial", "insert_added", "reverse", "increment_added", "erase_added", "removed_handle_rejected", "reinsert_added", "remounted_handle_rejected", "duplicate_rejected", "missing_erase_rejected", "bad_index_rejected", "partial_insert_rejected", "increment_reinserted_added", "clear", "cleared_handle_rejected", "reinsert_item0", "old_key_handle_rejected", "increment_item0", "reverse_single", "clear_again", "idle_empty"],
+  "input_policy": "preflight-type",
+  "order": "size-policy-probe",
+  "timings": null,
+  "allocation_bytes": null,
+  "ranking_allowed": false
+}
