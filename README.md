@@ -34,6 +34,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [P2-12 정상 값 변경 행 복사 축소](docs/research/HYBRID_ROW_STAGING_REPORT.md) — 전후12 process/96 frame·staging 행N→1/포인터 목록N 계수·root/Frame 보존. 전체 CTest85개/Python290개 통과.
 - [P2-12 공유 행 모델 구조 변경](docs/research/HYBRID_ROW_STRUCTURE_REPORT.md) — 전후12 process/252 trace frame·삽입/삭제/reverse/재삽입/clear·생성/참조·history/rollback/수명. 전체 CTest89개/Python298개 통과.
 - [P2-12 counter-free 모델 비용](docs/research/HYBRID_ROW_COST_REPORT.md) — 36 process/2,340 frame·sample360 cycle, 스타일/모델·값/구조·frame/해제 구간 분리. 전체 CTest91개/Python308개 통과.
+- [P2-12 과거 모델 보존 비용](docs/research/HYBRID_ROW_HISTORY_REPORT.md) — 0/1/4개 FIFO·108 process/7,020 current frame·정확성 replay540 frame·캡처/제거/최종 해제. 전체 CTest95개/Python318개 통과.
 - [초기 실행 결과와 한계](benchmarks/results/README.md)
 - [Settings 입력·포커스 검증 결과](docs/research/09-COMPETITOR-IMPLEMENTATIONS.md) — 네 대상 76개 검사, dark/light 8장, native skin 차이.
 - [Dashboard 검증 결과](docs/research/DASHBOARD_REPORT.md) — 네 대상 76개 검사, 100k bounded list, 두 크기·테마·오류 복구, 캡처 24장.

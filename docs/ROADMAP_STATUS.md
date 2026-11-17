@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·계수·값/구조 대안·counter-free 비용 pilot 완료, 보존 root/메모리·일반 수명·통제 비교 잔여 |
-| 이번 요청에서 수행한 작업 | 전체/공유 모델 비계측 비용 비교 규약·pilot | **완료**. 36 process/2,340 frame·sample360 cycle·구간 통계, 전체 CTest91개/Python308개 통과 |
-| 다음 구현 단위 | 공유 모델 보존 root 비용 규약·pilot | **착수대기**. history 보존 수준·캡처/갱신/해제·같은 데이터/수명/출력 조건 고정 |
+| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·계수·값/구조 대안·비보존/보존 비용 pilot 완료, 실제 메모리·일반 수명·통제 비교 잔여 |
+| 이번 요청에서 수행한 작업 | 공유 모델 보존 root 비용 규약·pilot | **완료**. 108 process/7,020 current frame·check replay540 frame, 전체 CTest95개/Python318개 통과 |
+| 다음 구현 단위 | 초기/보존 모델 메모리 계측 규약 | **착수대기**. 실제 할당·해제/live·peak 바이트·allocator/observer 범위 고정 |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
 `▶`는 우선 관리 중인 상위 작업을 표시한다. 개별 후속 구현의 착수 여부는 반드시 별도로 적는다.
@@ -124,9 +124,9 @@
 <a id="p2-12"></a>
 ### ▶ P2-12 후보 정확성·비용·변경 비교 — 현재 개발 포커스
 
-- **끝난 부분:** 기준17/C1 18/동적14/host 상태21단계·규모/복사 계수·입력 검사·값/구조 모델 대안을 검증했다. 이번에는 counter/history를 뺀 값/구조 비용을36 process·468 cycle·2,340 frame으로 보존하고 sample360 cycle·1,800 frame을 집계했다. 별도 check120/구조252 trace frame·prepared style 소유권 unit2개와 전체 회귀가 통과했다. 최신 전체 회귀는 CTest91개/Python308개다.
-- **완료하지 못한 이유:** 이번은 외부 history root0의 로컬 비용 pilot이다. 보존 root·초기 공유 객체/heap/peak memory·순수 layout과 일반 중첩 수명·State/Layout/Rendering 대안·통제 작성/진단 비교가 없다. 작은 목록과128개의 관찰이 달라 복사 계수나 단일 구간으로 일반 성능/기본 정책/G2를 판정하지 않는다.
-- **이번 수행 — 완료:** 별도 비용 target에서 copy/scope counter를 컴파일 거부하고 history/identity 보존을 제거했다. 스타일 준비/모델 생성·값/구조 갱신·Frame prepare/record/serialize/release·owner/weak handle 해제를 분리했다. 같은 모든 cycle의 bytes/hash/실행·180개 전체 witness,3회차 process 중앙값과 CSV를 재계산했다. 기본 경로와 이전 구조 계약도 유지했다.
+- **끝난 부분:** 기준17/C1 18/동적14/host 상태21단계·규모/계수·입력 검사·값/구조 대안·비보존 비용 pilot을 검증했다. 이번 보존 root 비용은0/1/4개 FIFO·108 process·7,020 current frame이며 sample1,080 cycle·5,400 frame을 집계했다. 정확성 check36 process·current360/replay540 frame, native ownership unit2개와 기존 구조/비보존 회귀가 통과했다. 최신 전체 회귀는 CTest95개/Python318개다.
+- **완료하지 못한 이유:** 짧은 문자열·고정 보존 한도의 로컬 pilot이며 실제 초기/보존 heap·live/peak memory·순수 layout을 재지 않았다. 일반 중첩 수명·State/Layout/Rendering 대안·통제 작성/진단 비교도 없다. capture가 짧아0으로 기록된 구간과 조건별 다른 비용을 일반 우열/기본 정책/G2 판정으로 바꾸지 않는다.
+- **이번 수행 — 완료:** 같은 FIFO로 Model 복사본을 보존하고 capture/필요 eviction·owner 종료/최종 history 해제를 분리했다. 과거 버전 재생은 check에만 두고 pilot에는 root identity/weak row observer를 넣지 않았다. owner 종료 후 과거 화면/기존 handle 거부·실제 Row/Table 해제·실패 capture의 기존 버전 보존과 원시 통계/CSV를 검사했다.
 
 | 하위 작업 | 상태 | 완료/미완료 이유 |
 |---|---|---|
@@ -140,15 +140,16 @@
 | 정상 모델 복사 축소 대안 | 완료 | whole/shared12 process/96 frame·행N→1/포인터 목록N·불변 root/rollback·수명 |
 | 공유 행 모델 구조 변경 | 완료 | 전후12 process/252 trace frame·fresh/참조 계수·history/identity·해제·rollback·수명 |
 | 전체/공유 모델 비용 비교 | 완료 | counter-free36 process/2,340 frame·sample360 cycle·생성/갱신/frame/해제 구간·통계/CSV 보존 |
-| 공유 모델 보존 root 비용 | 착수대기 | 현재 external history0이며 보존 수준별 캡처/갱신/해제·보존 중 동등성/비용 자료가 없음 |
+| 공유 모델 보존 root 비용 | 완료 | 한도0/1/4·108 process/7,020 current frame·check replay540 frame·FIFO/capture/제거/해제·과거 화면/실제 수명 |
+| 초기/보존 모델 메모리 계측 규약 | 착수대기 | 실제 할당·해제/live·peak 바이트·문자열/control block/allocator 및 observer 범위가 미고정 |
 | 일반 중첩 state/lifecycle | 진행중 | 고정 host/행 모델 pilot은 있지만 중첩 path/숨김·일반 계약과 대안 비교는 남음 |
-| 통제된 작성/진단/비용 비교 | 진행중 | 로컬 순차 pilot만 있고 history/메모리·다른 PC 작업/affinity/cache·생산성 trial이 통제되지 않음 |
+| 통제된 작성/진단/비용 비교 | 진행중 | 고정 history의 로컬 순차 pilot만 있고 실제 메모리·다른 PC 작업/affinity/cache·생산성 trial이 통제되지 않음 |
 
-- **다음 구현 단위 — 착수대기:** 보존 root 수준과 캡처/갱신/해제 경계를 고정해 비용 pilot을 추가한다. 같은 데이터/전체 출력·과거 버전/owner 수명과 frame 보존을 먼저 검사하고, observer 없는 시간 수집과 correctness를 구분한다. 실제 memory/allocator 계측은 별도 지원 범위로 명시한다.
-- **그다음:** 초기/보존 root의 실제 메모리·metadata 비용과 통제 반복, 일반 수명·State/Layout/Rendering 및 작성/진단 trial을 검토한다. pure layout·heap/peak memory는 별도 계측이 필요하다.
-- **완료 판정:** 비교 후보들의 동일 과제·부정 검사·비용 자료와 미지원 범위가 대응돼야 한다. 테스트91개나 이번 비보존 로컬 비용만으로 상위 비교/G2를 완료하지 않는다.
-- **지금 가능한 일:** 다음 보존 root 규약·코드와 정확성/비용 검증은 전경 없이 진행할 수 있으며 아직 착수 전이다. 성능 결론은 실제 통제 범위와 비용 경계에 맞춰 판정한다.
-- **근거:** [이번 counter-free 비용](research/HYBRID_ROW_COST_REPORT.md), [규약](research/HYBRID_ROW_COST_PROTOCOL.md), [구조 변경](research/HYBRID_ROW_STRUCTURE_REPORT.md), [값 변경](research/HYBRID_ROW_STAGING_REPORT.md), [규모 pilot](research/HYBRID_SCALE_REPORT.md).
+- **다음 구현 단위 — 착수대기:** 초기/보존 모델 메모리 계측 규약을 작성한다. 실제 allocation/free·live/peak의 의미, 문자열/행/Table/control block과 공통/측정 코드의 포함 범위, allocator 관측자 영향/정확성 검증·무계측 시간 실행 분리를 먼저 고정한다. 포인터 개수로 바이트나 절감률을 대체하지 않는다.
+- **그다음:** 규약에 맞는 별도 메모리 probe와 correctness/해제 수지·보존 수준별 실제 자료를 검증한다. pure layout·일반 중첩 수명·State/Layout/Rendering 및 통제 작성/진단 trial도 후속이다.
+- **완료 판정:** 비교 후보들의 동일 과제·부정 검사·비용 자료와 미지원 범위가 대응돼야 한다. 테스트95개나 이번 고정 FIFO의 로컬 비용만으로 상위 비교/G2를 완료하지 않는다.
+- **지금 가능한 일:** 다음 메모리 규약과 계측 설계·검증은 전경 없이 진행할 수 있으며 아직 착수 전이다. 시간/메모리 지표의 관측자 영향을 구분한다.
+- **근거:** [이번 과거 모델 보존 비용](research/HYBRID_ROW_HISTORY_REPORT.md), [보존 규약](research/HYBRID_ROW_HISTORY_PROTOCOL.md), [비보존 비용](research/HYBRID_ROW_COST_REPORT.md), [구조 변경](research/HYBRID_ROW_STRUCTURE_REPORT.md), [규모 pilot](research/HYBRID_SCALE_REPORT.md).
 
 <a id="not-started"></a>
 ## 미진행59개 — 착수하지 않은 이유

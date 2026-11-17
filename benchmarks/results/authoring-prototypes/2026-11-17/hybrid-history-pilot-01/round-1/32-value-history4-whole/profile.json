@@ -1,0 +1,8219 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-hybrid-row-history-v1",
+  "protocol_sha256": "e1c54ba7a2338a51ee7f1cb5d73e813a391d7c75c6f5f603fc95a34e3dbf1f82",
+  "policy": "whole-model",
+  "size": 32,
+  "scenario": "value",
+  "run_kind": "pilot",
+  "counter_mode": "disabled",
+  "history_limit": 4,
+  "input_policy": "preflight-type",
+  "independent_layout_ms": null,
+  "allocation_bytes": null,
+  "samples": [
+    {
+      "cycle": 0,
+      "warmup": true,
+      "timings": {
+        "handle_release_ms": 0.0001,
+        "history_release_ms": 0.0051,
+        "idle_prepare_ms": 0.0972,
+        "idle_record_ms": 0.0113,
+        "idle_release_ms": 0.0122,
+        "idle_serialize_ms": 0.2436,
+        "initial_capture_ms": 0.0018,
+        "initial_prepare_ms": 0.0907,
+        "initial_record_ms": 0.0053,
+        "initial_release_ms": 0.0137,
+        "initial_serialize_ms": 0.2493,
+        "model_ms": 0.0233,
+        "style_ms": 0.3713,
+        "teardown_ms": 0.0097,
+        "updated_capture_ms": 0.0003,
+        "updated_mutate_ms": 0.0088,
+        "updated_prepare_ms": 0.0897,
+        "updated_record_ms": 0.0126,
+        "updated_release_ms": 0.0084,
+        "updated_serialize_ms": 0.2452
+      },
+      "frame_fnv1a64": [
+        "c9e56e4f60cebb38",
+        "6b75e56dfb1729bb",
+        "8a89c84cfa69a251"
+      ],
+      "serialized_bytes": [
+        22134,
+        22134,
+        22131
+      ],
+      "row_counts": [
+        32,
+        32,
+        32
+      ],
+      "history_counts": [
+        1,
+        2,
+        2
+      ],
+      "history_step_ids": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "history_replay_hashes": [],
+      "history_released": true,
+      "native_frames": 3,
+      "final_rows": 32,
+      "style_revision": 1,
+      "style_load_attempts": 1,
+      "style_load_successes": 1,
+      "teardown_rejected": true
+    },
+    {
+      "cycle": 1,
+      "warmup": true,
+      "timings": {
+        "handle_release_ms": 0.0001,
+        "history_release_ms": 0.0005,
+        "idle_prepare_ms": 0.0765,
+        "idle_record_ms": 0.0107,
+        "idle_release_ms": 0.0087,
+        "idle_serialize_ms": 0.247,
+        "initial_capture_ms": 0.0003,
+        "initial_prepare_ms": 0.0844,
+        "initial_record_ms": 0.0169,
+        "initial_release_ms": 0.0151,
+        "initial_serialize_ms": 0.2607,
+        "model_ms": 0.0073,
+        "style_ms": 0.2978,
+        "teardown_ms": 0.0091,
+        "updated_capture_ms": 0.0002,
+        "updated_mutate_ms": 0.0068,
+        "updated_prepare_ms": 0.0898,
+        "updated_record_ms": 0.0127,
+        "updated_release_ms": 0.0083,
+        "updated_serialize_ms": 0.248
+      },
+      "frame_fnv1a64": [
+        "c9e56e4f60cebb38",
+        "6b75e56dfb1729bb",
+        "8a89c84cfa69a251"
+      ],
+      "serialized_bytes": [
+        22134,
+        22134,
+        22131
+      ],
+      "row_counts": [
+        32,
+        32,
+        32
+      ],
+      "history_counts": [
+        1,
+        2,
+        2
+      ],
+      "history_step_ids": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "history_replay_hashes": [],
+      "history_released": true,
+      "native_frames": 3,
+      "final_rows": 32,
+      "style_revision": 1,
+      "style_load_attempts": 1,
+      "style_load_successes": 1,
+      "teardown_rejected": true
+    },
+    {
+      "cycle": 2,
+      "warmup": true,
+      "timings": {
+        "handle_release_ms": 0.0002,
+        "history_release_ms": 0.0007,
+        "idle_prepare_ms": 0.0785,
+        "idle_record_ms": 0.0065,
+        "idle_release_ms": 0.0077,
+        "idle_serialize_ms": 0.2537,
+        "initial_capture_ms": 0.0002,
+        "initial_prepare_ms": 0.0767,
+        "initial_record_ms": 0.0117,
+        "initial_release_ms": 0.01,
+        "initial_serialize_ms": 0.2491,
+        "model_ms": 0.0078,
+        "style_ms": 0.293,
+        "teardown_ms": 0.0138,
+        "updated_capture_ms": 0.0001,
+        "updated_mutate_ms": 0.0068,
+        "updated_prepare_ms": 0.0937,
+        "updated_record_ms": 0.0114,
+        "updated_release_ms": 0.0068,
+        "updated_serialize_ms": 0.2442
+      },
+      "frame_fnv1a64": [
+        "c9e56e4f60cebb38",
+        "6b75e56dfb1729bb",
+        "8a89c84cfa69a251"
+      ],
+      "serialized_bytes": [
+        22134,
+        22134,
+        22131
+      ],
+      "row_counts": [
+        32,
+        32,
+        32
+      ],
+      "history_counts": [
+        1,
+        2,
+        2
+      ],
+      "history_step_ids": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "history_replay_hashes": [],
+      "history_released": true,
+      "native_frames": 3,
+      "final_rows": 32,
+      "style_revision": 1,
+      "style_load_attempts": 1,
+      "style_load_successes": 1,
+      "teardown_rejected": true
+    },
+    {
+      "cycle": 3,
+      "warmup": false,
+      "timings": {
+        "handle_release_ms": 0.0002,
+        "history_release_ms": 0.0013,
+        "idle_prepare_ms": 0.0902,
+        "idle_record_ms": 0.0111,
+        "idle_release_ms": 0.0166,
+        "idle_serialize_ms": 0.2895,
+        "initial_capture_ms": 0.0004,
+        "initial_prepare_ms": 0.1034,
+        "initial_record_ms": 0.0082,
+        "initial_release_ms": 0.0241,
+        "initial_serialize_ms": 0.304,
+        "model_ms": 0.0107,
+        "style_ms": 0.3617,
+        "teardown_ms": 0.0257,
+        "updated_capture_ms": 0.0003,
+        "updated_mutate_ms": 0.0078,
+        "updated_prepare_ms": 0.1293,
+        "updated_record_ms": 0.0184,
+        "updated_release_ms": 0.0092,
+        "updated_serialize_ms": 0.3128
+      },
+      "frame_fnv1a64": [
+        "c9e56e4f60cebb38",
+        "6b75e56dfb1729bb",
+        "8a89c84cfa69a251"
+      ],
+      "serialized_bytes": [
+        22134,
+        22134,
+        22131
+      ],
+      "row_counts": [
+        32,
+        32,
+        32
+      ],
+      "history_counts": [
+        1,
+        2,
+        2
+      ],
+      "history_step_ids": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "history_replay_hashes": [],
+      "history_released": true,
+      "native_frames": 3,
+      "final_rows": 32,
+      "style_revision": 1,
+      "style_load_attempts": 1,
+      "style_load_successes": 1,
+      "teardown_rejected": true
+    },
+    {
+      "cycle": 4,
+      "warmup": false,
+      "timings": {
+        "handle_release_ms": 0.0002,
+        "history_release_ms": 0.0005,
+        "idle_prepare_ms": 0.119,
+        "idle_record_ms": 0.0128,
+        "idle_release_ms": 0.0116,
+        "idle_serialize_ms": 0.2725,
+        "initial_capture_ms": 0.0003,
+        "initial_prepare_ms": 0.081,
+        "initial_record_ms": 0.009,
+        "initial_release_ms": 0.0415,
+        "initial_serialize_ms": 0.2574,
+        "model_ms": 0.0098,
+        "style_ms": 0.5005,
+        "teardown_ms": 0.0154,
+        "updated_capture_ms": 0.0005,
+        "updated_mutate_ms": 0.0104,
+        "updated_prepare_ms": 0.1185,
+        "updated_record_ms": 0.0179,
+        "updated_release_ms": 0.0073,
+        "updated_serialize_ms": 0.2734
+      },
+      "frame_fnv1a64": [
+        "c9e56e4f60cebb38",
+        "6b75e56dfb1729bb",
+        "8a89c84cfa69a251"
+      ],
+      "serialized_bytes": [
+        22134,
+        22134,
+        22131
+      ],
+      "row_counts": [
+        32,
+        32,
+        32
+      ],
+      "history_counts": [
+        1,
+        2,
+        2
+      ],
+      "history_step_ids": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "history_replay_hashes": [],
+      "history_released": true,
+      "native_frames": 3,
+      "final_rows": 32,
+      "style_revision": 1,
+      "style_load_attempts": 1,
+      "style_load_successes": 1,
+      "teardown_rejected": true
+    },
+    {
+      "cycle": 5,
+      "warmup": false,
+      "timings": {
+        "handle_release_ms": 0.0007,
+        "history_release_ms": 0.0013,
+        "idle_prepare_ms": 0.1856,
+        "idle_record_ms": 0.0258,
+        "idle_release_ms": 0.0207,
+        "idle_serialize_ms": 0.4294,
+        "initial_capture_ms": 0.0004,
+        "initial_prepare_ms": 0.1273,
+        "initial_record_ms": 0.0105,
+        "initial_release_ms": 0.0392,
+        "initial_serialize_ms": 0.3771,
+        "model_ms": 0.014,
+        "style_ms": 0.7679,
+        "teardown_ms": 0.0219,
+        "updated_capture_ms": 0.0007,
+        "updated_mutate_ms": 0.015,
+        "updated_prepare_ms": 0.2069,
+        "updated_record_ms": 0.022,
+        "updated_release_ms": 0.0671,
+        "updated_serialize_ms": 0.4096
+      },
+      "frame_fnv1a64": [
+        "c9e56e4f60cebb38",
+        "6b75e56dfb1729bb",
+        "8a89c84cfa69a251"
+      ],
+      "serialized_bytes": [
+        22134,
+        22134,
+        22131
+      ],
+      "row_counts": [
+        32,
+        32,
+        32
+      ],
+      "history_counts": [
+        1,
+        2,
+        2
+      ],
+      "history_step_ids": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "history_replay_hashes": [],
+      "history_released": true,
+      "native_frames": 3,
+      "final_rows": 32,
+      "style_revision": 1,
+      "style_load_attempts": 1,
+      "style_load_successes": 1,
+      "teardown_rejected": true
+    },
+    {
+      "cycle": 6,
+      "warmup": false,
+      "timings": {
+        "handle_release_ms": 0.0001,
+        "history_release_ms": 0.0014,
+        "idle_prepare_ms": 0.0911,
+        "idle_record_ms": 0.0134,
+        "idle_release_ms": 0.0192,
+        "idle_serialize_ms": 0.2795,
+        "initial_capture_ms": 0.0003,
+        "initial_prepare_ms": 0.1012,
+        "initial_record_ms": 0.0061,
+        "initial_release_ms": 0.0161,
+        "initial_serialize_ms": 0.3583,
+        "model_ms": 0.016,
+        "style_ms": 0.8484,
+        "teardown_ms": 0.014,
+        "updated_capture_ms": 0.0003,
+        "updated_mutate_ms": 0.0079,
+        "updated_prepare_ms": 0.117,
+        "updated_record_ms": 0.0196,
+        "updated_release_ms": 0.0218,
+        "updated_serialize_ms": 0.3405
+      },
+      "frame_fnv1a64": [
+        "c9e56e4f60cebb38",
+        "6b75e56dfb1729bb",
+        "8a89c84cfa69a251"
+      ],
+      "serialized_bytes": [
+        22134,
+        22134,
+        22131
+      ],
+      "row_counts": [
+        32,
+        32,
+        32
+      ],
+      "history_counts": [
+        1,
+        2,
+        2
+      ],
+      "history_step_ids": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "history_replay_hashes": [],
+      "history_released": true,
+      "native_frames": 3,
+      "final_rows": 32,
+      "style_revision": 1,
+      "style_load_attempts": 1,
+      "style_load_successes": 1,
+      "teardown_rejected": true
+    },
+    {
+      "cycle": 7,
+      "warmup": false,
+      "timings": {
+        "handle_release_ms": 0.0002,
+        "history_release_ms": 0.0011,
+        "idle_prepare_ms": 0.1439,
+        "idle_record_ms": 0.0179,
+        "idle_release_ms": 0.0229,
+        "idle_serialize_ms": 0.3284,
+        "initial_capture_ms": 0.0004,
+        "initial_prepare_ms": 0.1506,
+        "initial_record_ms": 0.0257,
+        "initial_release_ms": 0.0128,
+        "initial_serialize_ms": 0.4061,
+        "model_ms": 0.0151,
+        "style_ms": 1.0783,
+        "teardown_ms": 0.018,
+        "updated_capture_ms": 0.0003,
+        "updated_mutate_ms": 0.0091,
+        "updated_prepare_ms": 0.1537,
+        "updated_record_ms": 0.02,
+        "updated_release_ms": 0.0188,
+        "updated_serialize_ms": 0.3819
+      },
+      "frame_fnv1a64": [
+        "c9e56e4f60cebb38",
+        "6b75e56dfb1729bb",
+        "8a89c84cfa69a251"
+      ],
+      "serialized_bytes": [
+        22134,
+        22134,
+        22131
+      ],
+      "row_counts": [
+        32,
+        32,
+        32
+      ],
+      "history_counts": [
+        1,
+        2,
+        2
+      ],
+      "history_step_ids": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "history_replay_hashes": [],
+      "history_released": true,
+      "native_frames": 3,
+      "final_rows": 32,
+      "style_revision": 1,
+      "style_load_attempts": 1,
+      "style_load_successes": 1,
+      "teardown_rejected": true
+    },
+    {
+      "cycle": 8,
+      "warmup": false,
+      "timings": {
+        "handle_release_ms": 0.0002,
+        "history_release_ms": 0.0009,
+        "idle_prepare_ms": 0.095,
+        "idle_record_ms": 0.0081,
+        "idle_release_ms": 0.0106,
+        "idle_serialize_ms": 0.2733,
+        "initial_capture_ms": 0.0005,
+        "initial_prepare_ms": 0.1854,
+        "initial_record_ms": 0.0286,
+        "initial_release_ms": 0.0165,
+        "initial_serialize_ms": 0.3178,
+        "model_ms": 0.0197,
+        "style_ms": 1.2229,
+        "teardown_ms": 0.0127,
+        "updated_capture_ms": 0.0003,
+        "updated_mutate_ms": 0.0108,
+        "updated_prepare_ms": 0.1302,
+        "updated_record_ms": 0.0138,
+        "updated_release_ms": 0.0134,
+        "updated_serialize_ms": 0.2787
+      },
+      "frame_fnv1a64": [
+        "c9e56e4f60cebb38",
+        "6b75e56dfb1729bb",
+        "8a89c84cfa69a251"
+      ],
+      "serialized_bytes": [
+        22134,
+        22134,
+        22131
+      ],
+      "row_counts": [
+        32,
+        32,
+        32
+      ],
+      "history_counts": [
+        1,
+        2,
+        2
+      ],
+      "history_step_ids": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "history_replay_hashes": [],
+      "history_released": true,
+      "native_frames": 3,
+      "final_rows": 32,
+      "style_revision": 1,
+      "style_load_attempts": 1,
+      "style_load_successes": 1,
+      "teardown_rejected": true
+    },
+    {
+      "cycle": 9,
+      "warmup": false,
+      "timings": {
+        "handle_release_ms": 0.0002,
+        "history_release_ms": 0.0006,
+        "idle_prepare_ms": 0.0737,
+        "idle_record_ms": 0.0109,
+        "idle_release_ms": 0.0095,
+        "idle_serialize_ms": 0.2385,
+        "initial_capture_ms": 0.0003,
+        "initial_prepare_ms": 0.0902,
+        "initial_record_ms": 0.0069,
+        "initial_release_ms": 0.0157,
+        "initial_serialize_ms": 0.3046,
+        "model_ms": 0.0162,
+        "style_ms": 0.7422,
+        "teardown_ms": 0.0106,
+        "updated_capture_ms": 0.0002,
+        "updated_mutate_ms": 0.0075,
+        "updated_prepare_ms": 0.0987,
+        "updated_record_ms": 0.0121,
+        "updated_release_ms": 0.0115,
+        "updated_serialize_ms": 0.2724
+      },
+      "frame_fnv1a64": [
+        "c9e56e4f60cebb38",
+        "6b75e56dfb1729bb",
+        "8a89c84cfa69a251"
+      ],
+      "serialized_bytes": [
+        22134,
+        22134,
+        22131
+      ],
+      "row_counts": [
+        32,
+        32,
+        32
+      ],
+      "history_counts": [
+        1,
+        2,
+        2
+      ],
+      "history_step_ids": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "history_replay_hashes": [],
+      "history_released": true,
+      "native_frames": 3,
+      "final_rows": 32,
+      "style_revision": 1,
+      "style_load_attempts": 1,
+      "style_load_successes": 1,
+      "teardown_rejected": true
+    },
+    {
+      "cycle": 10,
+      "warmup": false,
+      "timings": {
+        "handle_release_ms": 0.0001,
+        "history_release_ms": 0.0004,
+        "idle_prepare_ms": 0.0755,
+        "idle_record_ms": 0.0119,
+        "idle_release_ms": 0.0101,
+        "idle_serialize_ms": 0.2342,
+        "initial_capture_ms": 0.0003,
+        "initial_prepare_ms": 0.0879,
+        "initial_record_ms": 0.0137,
+        "initial_release_ms": 0.0127,
+        "initial_serialize_ms": 0.2464,
+        "model_ms": 0.0099,
+        "style_ms": 0.742,
+        "teardown_ms": 0.0109,
+        "updated_capture_ms": 0.0002,
+        "updated_mutate_ms": 0.0052,
+        "updated_prepare_ms": 0.0873,
+        "updated_record_ms": 0.0111,
+        "updated_release_ms": 0.0103,
+        "updated_serialize_ms": 0.2349
+      },
+      "frame_fnv1a64": [
+        "c9e56e4f60cebb38",
+        "6b75e56dfb1729bb",
+        "8a89c84cfa69a251"
+      ],
+      "serialized_bytes": [
+        22134,
+        22134,
+        22131
+      ],
+      "row_counts": [
+        32,
+        32,
+        32
+      ],
+      "history_counts": [
+        1,
+        2,
+        2
+      ],
+      "history_step_ids": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "history_replay_hashes": [],
+      "history_released": true,
+      "native_frames": 3,
+      "final_rows": 32,
+      "style_revision": 1,
+      "style_load_attempts": 1,
+      "style_load_successes": 1,
+      "teardown_rejected": true
+    },
+    {
+      "cycle": 11,
+      "warmup": false,
+      "timings": {
+        "handle_release_ms": 0.0002,
+        "history_release_ms": 0.001,
+        "idle_prepare_ms": 0.0942,
+        "idle_record_ms": 0.0143,
+        "idle_release_ms": 0.0175,
+        "idle_serialize_ms": 0.248,
+        "initial_capture_ms": 0.0002,
+        "initial_prepare_ms": 0.1142,
+        "initial_record_ms": 0.0215,
+        "initial_release_ms": 0.0246,
+        "initial_serialize_ms": 0.2628,
+        "model_ms": 0.0095,
+        "style_ms": 0.7417,
+        "teardown_ms": 0.0108,
+        "updated_capture_ms": 0.0003,
+        "updated_mutate_ms": 0.0087,
+        "updated_prepare_ms": 0.1224,
+        "updated_record_ms": 0.0165,
+        "updated_release_ms": 0.0161,
+        "updated_serialize_ms": 0.2437
+      },
+      "frame_fnv1a64": [
+        "c9e56e4f60cebb38",
+        "6b75e56dfb1729bb",
+        "8a89c84cfa69a251"
+      ],
+      "serialized_bytes": [
+        22134,
+        22134,
+        22131
+      ],
+      "row_counts": [
+        32,
+        32,
+        32
+      ],
+      "history_counts": [
+        1,
+        2,
+        2
+      ],
+      "history_step_ids": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "history_replay_hashes": [],
+      "history_released": true,
+      "native_frames": 3,
+      "final_rows": 32,
+      "style_revision": 1,
+      "style_load_attempts": 1,
+      "style_load_successes": 1,
+      "teardown_rejected": true
+    },
+    {
+      "cycle": 12,
+      "warmup": false,
+      "timings": {
+        "handle_release_ms": 0.0003,
+        "history_release_ms": 0.0008,
+        "idle_prepare_ms": 0.1307,
+        "idle_record_ms": 0.0174,
+        "idle_release_ms": 0.0072,
+        "idle_serialize_ms": 0.3811,
+        "initial_capture_ms": 0.0004,
+        "initial_prepare_ms": 0.1362,
+        "initial_record_ms": 0.024,
+        "initial_release_ms": 0.0138,
+        "initial_serialize_ms": 0.4098,
+        "model_ms": 0.0201,
+        "style_ms": 0.7733,
+        "teardown_ms": 0.0135,
+        "updated_capture_ms": 0.0003,
+        "updated_mutate_ms": 0.0108,
+        "updated_prepare_ms": 0.1444,
+        "updated_record_ms": 0.0211,
+        "updated_release_ms": 0.0251,
+        "updated_serialize_ms": 0.3971
+      },
+      "frame_fnv1a64": [
+        "c9e56e4f60cebb38",
+        "6b75e56dfb1729bb",
+        "8a89c84cfa69a251"
+      ],
+      "serialized_bytes": [
+        22134,
+        22134,
+        22131
+      ],
+      "row_counts": [
+        32,
+        32,
+        32
+      ],
+      "history_counts": [
+        1,
+        2,
+        2
+      ],
+      "history_step_ids": [
+        [
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "history_replay_hashes": [],
+      "history_released": true,
+      "native_frames": 3,
+      "final_rows": 32,
+      "style_revision": 1,
+      "style_load_attempts": 1,
+      "style_load_successes": 1,
+      "teardown_rejected": true
+    }
+  ],
+  "witness_frames": [
+    {
+      "workload": "dashboard",
+      "sequence": 0,
+      "event": "initial",
+      "viewport": [
+        1440,
+        900
+      ],
+      "nodes": [
+        {
+          "id": "dynamic.root",
+          "role": "canvas",
+          "bounds": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "text": "",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.title",
+          "role": "label",
+          "bounds": [
+            24,
+            24,
+            1000,
+            32
+          ],
+          "text": "Dynamic cards",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-0",
+          "role": "metric",
+          "bounds": [
+            24,
+            100,
+            600,
+            56
+          ],
+          "text": "Item 0: 0",
+          "value": 0,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-0",
+          "role": "button",
+          "bounds": [
+            660,
+            100,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-1",
+          "role": "metric",
+          "bounds": [
+            24,
+            200,
+            600,
+            56
+          ],
+          "text": "Item 1: 1",
+          "value": 1,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-1",
+          "role": "button",
+          "bounds": [
+            660,
+            200,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-2",
+          "role": "metric",
+          "bounds": [
+            24,
+            300,
+            600,
+            56
+          ],
+          "text": "Item 2: 2",
+          "value": 2,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-2",
+          "role": "button",
+          "bounds": [
+            660,
+            300,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-3",
+          "role": "metric",
+          "bounds": [
+            24,
+            400,
+            600,
+            56
+          ],
+          "text": "Item 3: 3",
+          "value": 3,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-3",
+          "role": "button",
+          "bounds": [
+            660,
+            400,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-4",
+          "role": "metric",
+          "bounds": [
+            24,
+            500,
+            600,
+            56
+          ],
+          "text": "Item 4: 4",
+          "value": 4,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-4",
+          "role": "button",
+          "bounds": [
+            660,
+            500,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-5",
+          "role": "metric",
+          "bounds": [
+            24,
+            600,
+            600,
+            56
+          ],
+          "text": "Item 5: 5",
+          "value": 5,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-5",
+          "role": "button",
+          "bounds": [
+            660,
+            600,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-6",
+          "role": "metric",
+          "bounds": [
+            24,
+            700,
+            600,
+            56
+          ],
+          "text": "Item 6: 6",
+          "value": 6,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-6",
+          "role": "button",
+          "bounds": [
+            660,
+            700,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-7",
+          "role": "metric",
+          "bounds": [
+            24,
+            800,
+            600,
+            56
+          ],
+          "text": "Item 7: 7",
+          "value": 7,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-7",
+          "role": "button",
+          "bounds": [
+            660,
+            800,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-8",
+          "role": "metric",
+          "bounds": [
+            24,
+            900,
+            600,
+            56
+          ],
+          "text": "Item 8: 8",
+          "value": 8,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-8",
+          "role": "button",
+          "bounds": [
+            660,
+            900,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-9",
+          "role": "metric",
+          "bounds": [
+            24,
+            1000,
+            600,
+            56
+          ],
+          "text": "Item 9: 9",
+          "value": 9,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-9",
+          "role": "button",
+          "bounds": [
+            660,
+            1000,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-10",
+          "role": "metric",
+          "bounds": [
+            24,
+            1100,
+            600,
+            56
+          ],
+          "text": "Item 10: 10",
+          "value": 10,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-10",
+          "role": "button",
+          "bounds": [
+            660,
+            1100,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-11",
+          "role": "metric",
+          "bounds": [
+            24,
+            1200,
+            600,
+            56
+          ],
+          "text": "Item 11: 11",
+          "value": 11,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-11",
+          "role": "button",
+          "bounds": [
+            660,
+            1200,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-12",
+          "role": "metric",
+          "bounds": [
+            24,
+            1300,
+            600,
+            56
+          ],
+          "text": "Item 12: 12",
+          "value": 12,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-12",
+          "role": "button",
+          "bounds": [
+            660,
+            1300,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-13",
+          "role": "metric",
+          "bounds": [
+            24,
+            1400,
+            600,
+            56
+          ],
+          "text": "Item 13: 13",
+          "value": 13,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-13",
+          "role": "button",
+          "bounds": [
+            660,
+            1400,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-14",
+          "role": "metric",
+          "bounds": [
+            24,
+            1500,
+            600,
+            56
+          ],
+          "text": "Item 14: 14",
+          "value": 14,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-14",
+          "role": "button",
+          "bounds": [
+            660,
+            1500,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-15",
+          "role": "metric",
+          "bounds": [
+            24,
+            1600,
+            600,
+            56
+          ],
+          "text": "Item 15: 15",
+          "value": 15,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-15",
+          "role": "button",
+          "bounds": [
+            660,
+            1600,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-16",
+          "role": "metric",
+          "bounds": [
+            24,
+            1700,
+            600,
+            56
+          ],
+          "text": "Item 16: 16",
+          "value": 16,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-16",
+          "role": "button",
+          "bounds": [
+            660,
+            1700,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-17",
+          "role": "metric",
+          "bounds": [
+            24,
+            1800,
+            600,
+            56
+          ],
+          "text": "Item 17: 17",
+          "value": 17,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-17",
+          "role": "button",
+          "bounds": [
+            660,
+            1800,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-18",
+          "role": "metric",
+          "bounds": [
+            24,
+            1900,
+            600,
+            56
+          ],
+          "text": "Item 18: 18",
+          "value": 18,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-18",
+          "role": "button",
+          "bounds": [
+            660,
+            1900,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-19",
+          "role": "metric",
+          "bounds": [
+            24,
+            2000,
+            600,
+            56
+          ],
+          "text": "Item 19: 19",
+          "value": 19,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-19",
+          "role": "button",
+          "bounds": [
+            660,
+            2000,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-20",
+          "role": "metric",
+          "bounds": [
+            24,
+            2100,
+            600,
+            56
+          ],
+          "text": "Item 20: 20",
+          "value": 20,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-20",
+          "role": "button",
+          "bounds": [
+            660,
+            2100,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-21",
+          "role": "metric",
+          "bounds": [
+            24,
+            2200,
+            600,
+            56
+          ],
+          "text": "Item 21: 21",
+          "value": 21,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-21",
+          "role": "button",
+          "bounds": [
+            660,
+            2200,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-22",
+          "role": "metric",
+          "bounds": [
+            24,
+            2300,
+            600,
+            56
+          ],
+          "text": "Item 22: 22",
+          "value": 22,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-22",
+          "role": "button",
+          "bounds": [
+            660,
+            2300,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-23",
+          "role": "metric",
+          "bounds": [
+            24,
+            2400,
+            600,
+            56
+          ],
+          "text": "Item 23: 23",
+          "value": 23,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-23",
+          "role": "button",
+          "bounds": [
+            660,
+            2400,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-24",
+          "role": "metric",
+          "bounds": [
+            24,
+            2500,
+            600,
+            56
+          ],
+          "text": "Item 24: 24",
+          "value": 24,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-24",
+          "role": "button",
+          "bounds": [
+            660,
+            2500,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-25",
+          "role": "metric",
+          "bounds": [
+            24,
+            2600,
+            600,
+            56
+          ],
+          "text": "Item 25: 25",
+          "value": 25,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-25",
+          "role": "button",
+          "bounds": [
+            660,
+            2600,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-26",
+          "role": "metric",
+          "bounds": [
+            24,
+            2700,
+            600,
+            56
+          ],
+          "text": "Item 26: 26",
+          "value": 26,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-26",
+          "role": "button",
+          "bounds": [
+            660,
+            2700,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-27",
+          "role": "metric",
+          "bounds": [
+            24,
+            2800,
+            600,
+            56
+          ],
+          "text": "Item 27: 27",
+          "value": 27,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-27",
+          "role": "button",
+          "bounds": [
+            660,
+            2800,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-28",
+          "role": "metric",
+          "bounds": [
+            24,
+            2900,
+            600,
+            56
+          ],
+          "text": "Item 28: 28",
+          "value": 28,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-28",
+          "role": "button",
+          "bounds": [
+            660,
+            2900,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-29",
+          "role": "metric",
+          "bounds": [
+            24,
+            3000,
+            600,
+            56
+          ],
+          "text": "Item 29: 29",
+          "value": 29,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-29",
+          "role": "button",
+          "bounds": [
+            660,
+            3000,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-30",
+          "role": "metric",
+          "bounds": [
+            24,
+            3100,
+            600,
+            56
+          ],
+          "text": "Item 30: 30",
+          "value": 30,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-30",
+          "role": "button",
+          "bounds": [
+            660,
+            3100,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-31",
+          "role": "metric",
+          "bounds": [
+            24,
+            3200,
+            600,
+            56
+          ],
+          "text": "Item 31: 31",
+          "value": 31,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-31",
+          "role": "button",
+          "bounds": [
+            660,
+            3200,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        }
+      ],
+      "paint": [
+        {
+          "op": "fill_rect",
+          "node": "dynamic.root",
+          "bounds": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "color": "#151922",
+          "text": ""
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.title",
+          "bounds": [
+            24,
+            24,
+            1000,
+            32
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.title",
+          "bounds": [
+            24,
+            24,
+            1000,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Dynamic cards"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-0",
+          "bounds": [
+            24,
+            100,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-0",
+          "bounds": [
+            24,
+            100,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 0: 0"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-0",
+          "bounds": [
+            660,
+            100,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-0",
+          "bounds": [
+            660,
+            100,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-1",
+          "bounds": [
+            24,
+            200,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-1",
+          "bounds": [
+            24,
+            200,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 1: 1"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-1",
+          "bounds": [
+            660,
+            200,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-1",
+          "bounds": [
+            660,
+            200,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-2",
+          "bounds": [
+            24,
+            300,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-2",
+          "bounds": [
+            24,
+            300,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 2: 2"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-2",
+          "bounds": [
+            660,
+            300,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-2",
+          "bounds": [
+            660,
+            300,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-3",
+          "bounds": [
+            24,
+            400,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-3",
+          "bounds": [
+            24,
+            400,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 3: 3"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-3",
+          "bounds": [
+            660,
+            400,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-3",
+          "bounds": [
+            660,
+            400,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-4",
+          "bounds": [
+            24,
+            500,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-4",
+          "bounds": [
+            24,
+            500,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 4: 4"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-4",
+          "bounds": [
+            660,
+            500,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-4",
+          "bounds": [
+            660,
+            500,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-5",
+          "bounds": [
+            24,
+            600,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-5",
+          "bounds": [
+            24,
+            600,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 5: 5"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-5",
+          "bounds": [
+            660,
+            600,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-5",
+          "bounds": [
+            660,
+            600,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-6",
+          "bounds": [
+            24,
+            700,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-6",
+          "bounds": [
+            24,
+            700,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 6: 6"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-6",
+          "bounds": [
+            660,
+            700,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-6",
+          "bounds": [
+            660,
+            700,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-7",
+          "bounds": [
+            24,
+            800,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-7",
+          "bounds": [
+            24,
+            800,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 7: 7"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-7",
+          "bounds": [
+            660,
+            800,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-7",
+          "bounds": [
+            660,
+            800,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-8",
+          "bounds": [
+            24,
+            900,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-8",
+          "bounds": [
+            24,
+            900,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 8: 8"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-8",
+          "bounds": [
+            660,
+            900,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-8",
+          "bounds": [
+            660,
+            900,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-9",
+          "bounds": [
+            24,
+            1000,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-9",
+          "bounds": [
+            24,
+            1000,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 9: 9"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-9",
+          "bounds": [
+            660,
+            1000,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-9",
+          "bounds": [
+            660,
+            1000,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-10",
+          "bounds": [
+            24,
+            1100,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-10",
+          "bounds": [
+            24,
+            1100,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 10: 10"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-10",
+          "bounds": [
+            660,
+            1100,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-10",
+          "bounds": [
+            660,
+            1100,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-11",
+          "bounds": [
+            24,
+            1200,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-11",
+          "bounds": [
+            24,
+            1200,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 11: 11"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-11",
+          "bounds": [
+            660,
+            1200,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-11",
+          "bounds": [
+            660,
+            1200,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-12",
+          "bounds": [
+            24,
+            1300,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-12",
+          "bounds": [
+            24,
+            1300,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 12: 12"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-12",
+          "bounds": [
+            660,
+            1300,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-12",
+          "bounds": [
+            660,
+            1300,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-13",
+          "bounds": [
+            24,
+            1400,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-13",
+          "bounds": [
+            24,
+            1400,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 13: 13"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-13",
+          "bounds": [
+            660,
+            1400,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-13",
+          "bounds": [
+            660,
+            1400,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-14",
+          "bounds": [
+            24,
+            1500,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-14",
+          "bounds": [
+            24,
+            1500,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 14: 14"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-14",
+          "bounds": [
+            660,
+            1500,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-14",
+          "bounds": [
+            660,
+            1500,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-15",
+          "bounds": [
+            24,
+            1600,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-15",
+          "bounds": [
+            24,
+            1600,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 15: 15"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-15",
+          "bounds": [
+            660,
+            1600,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-15",
+          "bounds": [
+            660,
+            1600,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-16",
+          "bounds": [
+            24,
+            1700,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-16",
+          "bounds": [
+            24,
+            1700,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 16: 16"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-16",
+          "bounds": [
+            660,
+            1700,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-16",
+          "bounds": [
+            660,
+            1700,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-17",
+          "bounds": [
+            24,
+            1800,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-17",
+          "bounds": [
+            24,
+            1800,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 17: 17"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-17",
+          "bounds": [
+            660,
+            1800,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-17",
+          "bounds": [
+            660,
+            1800,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-18",
+          "bounds": [
+            24,
+            1900,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-18",
+          "bounds": [
+            24,
+            1900,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 18: 18"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-18",
+          "bounds": [
+            660,
+            1900,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-18",
+          "bounds": [
+            660,
+            1900,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-19",
+          "bounds": [
+            24,
+            2000,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-19",
+          "bounds": [
+            24,
+            2000,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 19: 19"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-19",
+          "bounds": [
+            660,
+            2000,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-19",
+          "bounds": [
+            660,
+            2000,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-20",
+          "bounds": [
+            24,
+            2100,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-20",
+          "bounds": [
+            24,
+            2100,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 20: 20"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-20",
+          "bounds": [
+            660,
+            2100,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-20",
+          "bounds": [
+            660,
+            2100,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-21",
+          "bounds": [
+            24,
+            2200,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-21",
+          "bounds": [
+            24,
+            2200,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 21: 21"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-21",
+          "bounds": [
+            660,
+            2200,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-21",
+          "bounds": [
+            660,
+            2200,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-22",
+          "bounds": [
+            24,
+            2300,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-22",
+          "bounds": [
+            24,
+            2300,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 22: 22"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-22",
+          "bounds": [
+            660,
+            2300,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-22",
+          "bounds": [
+            660,
+            2300,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-23",
+          "bounds": [
+            24,
+            2400,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-23",
+          "bounds": [
+            24,
+            2400,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 23: 23"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-23",
+          "bounds": [
+            660,
+            2400,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-23",
+          "bounds": [
+            660,
+            2400,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-24",
+          "bounds": [
+            24,
+            2500,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-24",
+          "bounds": [
+            24,
+            2500,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 24: 24"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-24",
+          "bounds": [
+            660,
+            2500,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-24",
+          "bounds": [
+            660,
+            2500,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-25",
+          "bounds": [
+            24,
+            2600,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-25",
+          "bounds": [
+            24,
+            2600,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 25: 25"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-25",
+          "bounds": [
+            660,
+            2600,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-25",
+          "bounds": [
+            660,
+            2600,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-26",
+          "bounds": [
+            24,
+            2700,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-26",
+          "bounds": [
+            24,
+            2700,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 26: 26"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-26",
+          "bounds": [
+            660,
+            2700,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-26",
+          "bounds": [
+            660,
+            2700,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-27",
+          "bounds": [
+            24,
+            2800,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-27",
+          "bounds": [
+            24,
+            2800,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 27: 27"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-27",
+          "bounds": [
+            660,
+            2800,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-27",
+          "bounds": [
+            660,
+            2800,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-28",
+          "bounds": [
+            24,
+            2900,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-28",
+          "bounds": [
+            24,
+            2900,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 28: 28"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-28",
+          "bounds": [
+            660,
+            2900,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-28",
+          "bounds": [
+            660,
+            2900,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-29",
+          "bounds": [
+            24,
+            3000,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-29",
+          "bounds": [
+            24,
+            3000,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 29: 29"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-29",
+          "bounds": [
+            660,
+            3000,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-29",
+          "bounds": [
+            660,
+            3000,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-30",
+          "bounds": [
+            24,
+            3100,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-30",
+          "bounds": [
+            24,
+            3100,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 30: 30"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-30",
+          "bounds": [
+            660,
+            3100,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-30",
+          "bounds": [
+            660,
+            3100,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-31",
+          "bounds": [
+            24,
+            3200,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-31",
+          "bounds": [
+            24,
+            3200,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 31: 31"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-31",
+          "bounds": [
+            660,
+            3200,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-31",
+          "bounds": [
+            660,
+            3200,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        }
+      ]
+    },
+    {
+      "workload": "dashboard",
+      "sequence": 1,
+      "event": "updated",
+      "viewport": [
+        1440,
+        900
+      ],
+      "nodes": [
+        {
+          "id": "dynamic.root",
+          "role": "canvas",
+          "bounds": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "text": "",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.title",
+          "role": "label",
+          "bounds": [
+            24,
+            24,
+            1000,
+            32
+          ],
+          "text": "Dynamic cards",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-0",
+          "role": "metric",
+          "bounds": [
+            24,
+            100,
+            600,
+            56
+          ],
+          "text": "Item 0: 0",
+          "value": 0,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-0",
+          "role": "button",
+          "bounds": [
+            660,
+            100,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-1",
+          "role": "metric",
+          "bounds": [
+            24,
+            200,
+            600,
+            56
+          ],
+          "text": "Item 1: 1",
+          "value": 1,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-1",
+          "role": "button",
+          "bounds": [
+            660,
+            200,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-2",
+          "role": "metric",
+          "bounds": [
+            24,
+            300,
+            600,
+            56
+          ],
+          "text": "Item 2: 2",
+          "value": 2,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-2",
+          "role": "button",
+          "bounds": [
+            660,
+            300,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-3",
+          "role": "metric",
+          "bounds": [
+            24,
+            400,
+            600,
+            56
+          ],
+          "text": "Item 3: 3",
+          "value": 3,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-3",
+          "role": "button",
+          "bounds": [
+            660,
+            400,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-4",
+          "role": "metric",
+          "bounds": [
+            24,
+            500,
+            600,
+            56
+          ],
+          "text": "Item 4: 4",
+          "value": 4,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-4",
+          "role": "button",
+          "bounds": [
+            660,
+            500,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-5",
+          "role": "metric",
+          "bounds": [
+            24,
+            600,
+            600,
+            56
+          ],
+          "text": "Item 5: 5",
+          "value": 5,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-5",
+          "role": "button",
+          "bounds": [
+            660,
+            600,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-6",
+          "role": "metric",
+          "bounds": [
+            24,
+            700,
+            600,
+            56
+          ],
+          "text": "Item 6: 6",
+          "value": 6,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-6",
+          "role": "button",
+          "bounds": [
+            660,
+            700,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-7",
+          "role": "metric",
+          "bounds": [
+            24,
+            800,
+            600,
+            56
+          ],
+          "text": "Item 7: 7",
+          "value": 7,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-7",
+          "role": "button",
+          "bounds": [
+            660,
+            800,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-8",
+          "role": "metric",
+          "bounds": [
+            24,
+            900,
+            600,
+            56
+          ],
+          "text": "Item 8: 8",
+          "value": 8,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-8",
+          "role": "button",
+          "bounds": [
+            660,
+            900,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-9",
+          "role": "metric",
+          "bounds": [
+            24,
+            1000,
+            600,
+            56
+          ],
+          "text": "Item 9: 9",
+          "value": 9,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-9",
+          "role": "button",
+          "bounds": [
+            660,
+            1000,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-10",
+          "role": "metric",
+          "bounds": [
+            24,
+            1100,
+            600,
+            56
+          ],
+          "text": "Item 10: 10",
+          "value": 10,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-10",
+          "role": "button",
+          "bounds": [
+            660,
+            1100,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-11",
+          "role": "metric",
+          "bounds": [
+            24,
+            1200,
+            600,
+            56
+          ],
+          "text": "Item 11: 11",
+          "value": 11,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-11",
+          "role": "button",
+          "bounds": [
+            660,
+            1200,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-12",
+          "role": "metric",
+          "bounds": [
+            24,
+            1300,
+            600,
+            56
+          ],
+          "text": "Item 12: 12",
+          "value": 12,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-12",
+          "role": "button",
+          "bounds": [
+            660,
+            1300,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-13",
+          "role": "metric",
+          "bounds": [
+            24,
+            1400,
+            600,
+            56
+          ],
+          "text": "Item 13: 13",
+          "value": 13,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-13",
+          "role": "button",
+          "bounds": [
+            660,
+            1400,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-14",
+          "role": "metric",
+          "bounds": [
+            24,
+            1500,
+            600,
+            56
+          ],
+          "text": "Item 14: 14",
+          "value": 14,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-14",
+          "role": "button",
+          "bounds": [
+            660,
+            1500,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-15",
+          "role": "metric",
+          "bounds": [
+            24,
+            1600,
+            600,
+            56
+          ],
+          "text": "Item 15: 15",
+          "value": 15,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-15",
+          "role": "button",
+          "bounds": [
+            660,
+            1600,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-16",
+          "role": "metric",
+          "bounds": [
+            24,
+            1700,
+            600,
+            56
+          ],
+          "text": "Item 16: 16",
+          "value": 16,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-16",
+          "role": "button",
+          "bounds": [
+            660,
+            1700,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-17",
+          "role": "metric",
+          "bounds": [
+            24,
+            1800,
+            600,
+            56
+          ],
+          "text": "Item 17: 17",
+          "value": 17,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-17",
+          "role": "button",
+          "bounds": [
+            660,
+            1800,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-18",
+          "role": "metric",
+          "bounds": [
+            24,
+            1900,
+            600,
+            56
+          ],
+          "text": "Item 18: 18",
+          "value": 18,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-18",
+          "role": "button",
+          "bounds": [
+            660,
+            1900,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-19",
+          "role": "metric",
+          "bounds": [
+            24,
+            2000,
+            600,
+            56
+          ],
+          "text": "Item 19: 19",
+          "value": 19,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-19",
+          "role": "button",
+          "bounds": [
+            660,
+            2000,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-20",
+          "role": "metric",
+          "bounds": [
+            24,
+            2100,
+            600,
+            56
+          ],
+          "text": "Item 20: 20",
+          "value": 20,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-20",
+          "role": "button",
+          "bounds": [
+            660,
+            2100,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-21",
+          "role": "metric",
+          "bounds": [
+            24,
+            2200,
+            600,
+            56
+          ],
+          "text": "Item 21: 21",
+          "value": 21,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-21",
+          "role": "button",
+          "bounds": [
+            660,
+            2200,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-22",
+          "role": "metric",
+          "bounds": [
+            24,
+            2300,
+            600,
+            56
+          ],
+          "text": "Item 22: 22",
+          "value": 22,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-22",
+          "role": "button",
+          "bounds": [
+            660,
+            2300,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-23",
+          "role": "metric",
+          "bounds": [
+            24,
+            2400,
+            600,
+            56
+          ],
+          "text": "Item 23: 23",
+          "value": 23,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-23",
+          "role": "button",
+          "bounds": [
+            660,
+            2400,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-24",
+          "role": "metric",
+          "bounds": [
+            24,
+            2500,
+            600,
+            56
+          ],
+          "text": "Item 24: 24",
+          "value": 24,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-24",
+          "role": "button",
+          "bounds": [
+            660,
+            2500,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-25",
+          "role": "metric",
+          "bounds": [
+            24,
+            2600,
+            600,
+            56
+          ],
+          "text": "Item 25: 25",
+          "value": 25,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-25",
+          "role": "button",
+          "bounds": [
+            660,
+            2600,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-26",
+          "role": "metric",
+          "bounds": [
+            24,
+            2700,
+            600,
+            56
+          ],
+          "text": "Item 26: 26",
+          "value": 26,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-26",
+          "role": "button",
+          "bounds": [
+            660,
+            2700,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-27",
+          "role": "metric",
+          "bounds": [
+            24,
+            2800,
+            600,
+            56
+          ],
+          "text": "Item 27: 27",
+          "value": 27,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-27",
+          "role": "button",
+          "bounds": [
+            660,
+            2800,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-28",
+          "role": "metric",
+          "bounds": [
+            24,
+            2900,
+            600,
+            56
+          ],
+          "text": "Item 28: 28",
+          "value": 28,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-28",
+          "role": "button",
+          "bounds": [
+            660,
+            2900,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-29",
+          "role": "metric",
+          "bounds": [
+            24,
+            3000,
+            600,
+            56
+          ],
+          "text": "Item 29: 29",
+          "value": 29,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-29",
+          "role": "button",
+          "bounds": [
+            660,
+            3000,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-30",
+          "role": "metric",
+          "bounds": [
+            24,
+            3100,
+            600,
+            56
+          ],
+          "text": "Item 30: 30",
+          "value": 30,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-30",
+          "role": "button",
+          "bounds": [
+            660,
+            3100,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-31",
+          "role": "metric",
+          "bounds": [
+            24,
+            3200,
+            600,
+            56
+          ],
+          "text": "Item 31: 32",
+          "value": 32,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-31",
+          "role": "button",
+          "bounds": [
+            660,
+            3200,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        }
+      ],
+      "paint": [
+        {
+          "op": "fill_rect",
+          "node": "dynamic.root",
+          "bounds": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "color": "#151922",
+          "text": ""
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.title",
+          "bounds": [
+            24,
+            24,
+            1000,
+            32
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.title",
+          "bounds": [
+            24,
+            24,
+            1000,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Dynamic cards"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-0",
+          "bounds": [
+            24,
+            100,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-0",
+          "bounds": [
+            24,
+            100,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 0: 0"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-0",
+          "bounds": [
+            660,
+            100,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-0",
+          "bounds": [
+            660,
+            100,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-1",
+          "bounds": [
+            24,
+            200,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-1",
+          "bounds": [
+            24,
+            200,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 1: 1"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-1",
+          "bounds": [
+            660,
+            200,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-1",
+          "bounds": [
+            660,
+            200,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-2",
+          "bounds": [
+            24,
+            300,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-2",
+          "bounds": [
+            24,
+            300,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 2: 2"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-2",
+          "bounds": [
+            660,
+            300,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-2",
+          "bounds": [
+            660,
+            300,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-3",
+          "bounds": [
+            24,
+            400,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-3",
+          "bounds": [
+            24,
+            400,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 3: 3"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-3",
+          "bounds": [
+            660,
+            400,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-3",
+          "bounds": [
+            660,
+            400,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-4",
+          "bounds": [
+            24,
+            500,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-4",
+          "bounds": [
+            24,
+            500,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 4: 4"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-4",
+          "bounds": [
+            660,
+            500,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-4",
+          "bounds": [
+            660,
+            500,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-5",
+          "bounds": [
+            24,
+            600,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-5",
+          "bounds": [
+            24,
+            600,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 5: 5"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-5",
+          "bounds": [
+            660,
+            600,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-5",
+          "bounds": [
+            660,
+            600,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-6",
+          "bounds": [
+            24,
+            700,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-6",
+          "bounds": [
+            24,
+            700,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 6: 6"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-6",
+          "bounds": [
+            660,
+            700,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-6",
+          "bounds": [
+            660,
+            700,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-7",
+          "bounds": [
+            24,
+            800,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-7",
+          "bounds": [
+            24,
+            800,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 7: 7"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-7",
+          "bounds": [
+            660,
+            800,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-7",
+          "bounds": [
+            660,
+            800,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-8",
+          "bounds": [
+            24,
+            900,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-8",
+          "bounds": [
+            24,
+            900,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 8: 8"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-8",
+          "bounds": [
+            660,
+            900,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-8",
+          "bounds": [
+            660,
+            900,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-9",
+          "bounds": [
+            24,
+            1000,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-9",
+          "bounds": [
+            24,
+            1000,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 9: 9"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-9",
+          "bounds": [
+            660,
+            1000,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-9",
+          "bounds": [
+            660,
+            1000,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-10",
+          "bounds": [
+            24,
+            1100,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-10",
+          "bounds": [
+            24,
+            1100,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 10: 10"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-10",
+          "bounds": [
+            660,
+            1100,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-10",
+          "bounds": [
+            660,
+            1100,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-11",
+          "bounds": [
+            24,
+            1200,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-11",
+          "bounds": [
+            24,
+            1200,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 11: 11"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-11",
+          "bounds": [
+            660,
+            1200,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-11",
+          "bounds": [
+            660,
+            1200,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-12",
+          "bounds": [
+            24,
+            1300,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-12",
+          "bounds": [
+            24,
+            1300,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 12: 12"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-12",
+          "bounds": [
+            660,
+            1300,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-12",
+          "bounds": [
+            660,
+            1300,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-13",
+          "bounds": [
+            24,
+            1400,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-13",
+          "bounds": [
+            24,
+            1400,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 13: 13"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-13",
+          "bounds": [
+            660,
+            1400,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-13",
+          "bounds": [
+            660,
+            1400,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-14",
+          "bounds": [
+            24,
+            1500,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-14",
+          "bounds": [
+            24,
+            1500,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 14: 14"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-14",
+          "bounds": [
+            660,
+            1500,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-14",
+          "bounds": [
+            660,
+            1500,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-15",
+          "bounds": [
+            24,
+            1600,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-15",
+          "bounds": [
+            24,
+            1600,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 15: 15"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-15",
+          "bounds": [
+            660,
+            1600,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-15",
+          "bounds": [
+            660,
+            1600,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-16",
+          "bounds": [
+            24,
+            1700,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-16",
+          "bounds": [
+            24,
+            1700,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 16: 16"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-16",
+          "bounds": [
+            660,
+            1700,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-16",
+          "bounds": [
+            660,
+            1700,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-17",
+          "bounds": [
+            24,
+            1800,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-17",
+          "bounds": [
+            24,
+            1800,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 17: 17"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-17",
+          "bounds": [
+            660,
+            1800,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-17",
+          "bounds": [
+            660,
+            1800,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-18",
+          "bounds": [
+            24,
+            1900,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-18",
+          "bounds": [
+            24,
+            1900,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 18: 18"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-18",
+          "bounds": [
+            660,
+            1900,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-18",
+          "bounds": [
+            660,
+            1900,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-19",
+          "bounds": [
+            24,
+            2000,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-19",
+          "bounds": [
+            24,
+            2000,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 19: 19"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-19",
+          "bounds": [
+            660,
+            2000,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-19",
+          "bounds": [
+            660,
+            2000,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-20",
+          "bounds": [
+            24,
+            2100,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-20",
+          "bounds": [
+            24,
+            2100,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 20: 20"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-20",
+          "bounds": [
+            660,
+            2100,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-20",
+          "bounds": [
+            660,
+            2100,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-21",
+          "bounds": [
+            24,
+            2200,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-21",
+          "bounds": [
+            24,
+            2200,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 21: 21"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-21",
+          "bounds": [
+            660,
+            2200,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-21",
+          "bounds": [
+            660,
+            2200,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-22",
+          "bounds": [
+            24,
+            2300,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-22",
+          "bounds": [
+            24,
+            2300,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 22: 22"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-22",
+          "bounds": [
+            660,
+            2300,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-22",
+          "bounds": [
+            660,
+            2300,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-23",
+          "bounds": [
+            24,
+            2400,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-23",
+          "bounds": [
+            24,
+            2400,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 23: 23"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-23",
+          "bounds": [
+            660,
+            2400,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-23",
+          "bounds": [
+            660,
+            2400,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-24",
+          "bounds": [
+            24,
+            2500,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-24",
+          "bounds": [
+            24,
+            2500,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 24: 24"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-24",
+          "bounds": [
+            660,
+            2500,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-24",
+          "bounds": [
+            660,
+            2500,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-25",
+          "bounds": [
+            24,
+            2600,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-25",
+          "bounds": [
+            24,
+            2600,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 25: 25"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-25",
+          "bounds": [
+            660,
+            2600,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-25",
+          "bounds": [
+            660,
+            2600,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-26",
+          "bounds": [
+            24,
+            2700,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-26",
+          "bounds": [
+            24,
+            2700,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 26: 26"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-26",
+          "bounds": [
+            660,
+            2700,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-26",
+          "bounds": [
+            660,
+            2700,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-27",
+          "bounds": [
+            24,
+            2800,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-27",
+          "bounds": [
+            24,
+            2800,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 27: 27"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-27",
+          "bounds": [
+            660,
+            2800,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-27",
+          "bounds": [
+            660,
+            2800,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-28",
+          "bounds": [
+            24,
+            2900,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-28",
+          "bounds": [
+            24,
+            2900,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 28: 28"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-28",
+          "bounds": [
+            660,
+            2900,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-28",
+          "bounds": [
+            660,
+            2900,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-29",
+          "bounds": [
+            24,
+            3000,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-29",
+          "bounds": [
+            24,
+            3000,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 29: 29"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-29",
+          "bounds": [
+            660,
+            3000,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-29",
+          "bounds": [
+            660,
+            3000,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-30",
+          "bounds": [
+            24,
+            3100,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-30",
+          "bounds": [
+            24,
+            3100,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 30: 30"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-30",
+          "bounds": [
+            660,
+            3100,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-30",
+          "bounds": [
+            660,
+            3100,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-31",
+          "bounds": [
+            24,
+            3200,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-31",
+          "bounds": [
+            24,
+            3200,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 31: 32"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-31",
+          "bounds": [
+            660,
+            3200,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-31",
+          "bounds": [
+            660,
+            3200,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        }
+      ]
+    },
+    {
+      "workload": "dashboard",
+      "sequence": 2,
+      "event": "idle",
+      "viewport": [
+        1440,
+        900
+      ],
+      "nodes": [
+        {
+          "id": "dynamic.root",
+          "role": "canvas",
+          "bounds": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "text": "",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.title",
+          "role": "label",
+          "bounds": [
+            24,
+            24,
+            1000,
+            32
+          ],
+          "text": "Dynamic cards",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-0",
+          "role": "metric",
+          "bounds": [
+            24,
+            100,
+            600,
+            56
+          ],
+          "text": "Item 0: 0",
+          "value": 0,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-0",
+          "role": "button",
+          "bounds": [
+            660,
+            100,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-1",
+          "role": "metric",
+          "bounds": [
+            24,
+            200,
+            600,
+            56
+          ],
+          "text": "Item 1: 1",
+          "value": 1,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-1",
+          "role": "button",
+          "bounds": [
+            660,
+            200,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-2",
+          "role": "metric",
+          "bounds": [
+            24,
+            300,
+            600,
+            56
+          ],
+          "text": "Item 2: 2",
+          "value": 2,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-2",
+          "role": "button",
+          "bounds": [
+            660,
+            300,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-3",
+          "role": "metric",
+          "bounds": [
+            24,
+            400,
+            600,
+            56
+          ],
+          "text": "Item 3: 3",
+          "value": 3,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-3",
+          "role": "button",
+          "bounds": [
+            660,
+            400,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-4",
+          "role": "metric",
+          "bounds": [
+            24,
+            500,
+            600,
+            56
+          ],
+          "text": "Item 4: 4",
+          "value": 4,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-4",
+          "role": "button",
+          "bounds": [
+            660,
+            500,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-5",
+          "role": "metric",
+          "bounds": [
+            24,
+            600,
+            600,
+            56
+          ],
+          "text": "Item 5: 5",
+          "value": 5,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-5",
+          "role": "button",
+          "bounds": [
+            660,
+            600,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-6",
+          "role": "metric",
+          "bounds": [
+            24,
+            700,
+            600,
+            56
+          ],
+          "text": "Item 6: 6",
+          "value": 6,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-6",
+          "role": "button",
+          "bounds": [
+            660,
+            700,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-7",
+          "role": "metric",
+          "bounds": [
+            24,
+            800,
+            600,
+            56
+          ],
+          "text": "Item 7: 7",
+          "value": 7,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-7",
+          "role": "button",
+          "bounds": [
+            660,
+            800,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-8",
+          "role": "metric",
+          "bounds": [
+            24,
+            900,
+            600,
+            56
+          ],
+          "text": "Item 8: 8",
+          "value": 8,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-8",
+          "role": "button",
+          "bounds": [
+            660,
+            900,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-9",
+          "role": "metric",
+          "bounds": [
+            24,
+            1000,
+            600,
+            56
+          ],
+          "text": "Item 9: 9",
+          "value": 9,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-9",
+          "role": "button",
+          "bounds": [
+            660,
+            1000,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-10",
+          "role": "metric",
+          "bounds": [
+            24,
+            1100,
+            600,
+            56
+          ],
+          "text": "Item 10: 10",
+          "value": 10,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-10",
+          "role": "button",
+          "bounds": [
+            660,
+            1100,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-11",
+          "role": "metric",
+          "bounds": [
+            24,
+            1200,
+            600,
+            56
+          ],
+          "text": "Item 11: 11",
+          "value": 11,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-11",
+          "role": "button",
+          "bounds": [
+            660,
+            1200,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-12",
+          "role": "metric",
+          "bounds": [
+            24,
+            1300,
+            600,
+            56
+          ],
+          "text": "Item 12: 12",
+          "value": 12,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-12",
+          "role": "button",
+          "bounds": [
+            660,
+            1300,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-13",
+          "role": "metric",
+          "bounds": [
+            24,
+            1400,
+            600,
+            56
+          ],
+          "text": "Item 13: 13",
+          "value": 13,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-13",
+          "role": "button",
+          "bounds": [
+            660,
+            1400,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-14",
+          "role": "metric",
+          "bounds": [
+            24,
+            1500,
+            600,
+            56
+          ],
+          "text": "Item 14: 14",
+          "value": 14,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-14",
+          "role": "button",
+          "bounds": [
+            660,
+            1500,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-15",
+          "role": "metric",
+          "bounds": [
+            24,
+            1600,
+            600,
+            56
+          ],
+          "text": "Item 15: 15",
+          "value": 15,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-15",
+          "role": "button",
+          "bounds": [
+            660,
+            1600,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-16",
+          "role": "metric",
+          "bounds": [
+            24,
+            1700,
+            600,
+            56
+          ],
+          "text": "Item 16: 16",
+          "value": 16,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-16",
+          "role": "button",
+          "bounds": [
+            660,
+            1700,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-17",
+          "role": "metric",
+          "bounds": [
+            24,
+            1800,
+            600,
+            56
+          ],
+          "text": "Item 17: 17",
+          "value": 17,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-17",
+          "role": "button",
+          "bounds": [
+            660,
+            1800,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-18",
+          "role": "metric",
+          "bounds": [
+            24,
+            1900,
+            600,
+            56
+          ],
+          "text": "Item 18: 18",
+          "value": 18,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-18",
+          "role": "button",
+          "bounds": [
+            660,
+            1900,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-19",
+          "role": "metric",
+          "bounds": [
+            24,
+            2000,
+            600,
+            56
+          ],
+          "text": "Item 19: 19",
+          "value": 19,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-19",
+          "role": "button",
+          "bounds": [
+            660,
+            2000,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-20",
+          "role": "metric",
+          "bounds": [
+            24,
+            2100,
+            600,
+            56
+          ],
+          "text": "Item 20: 20",
+          "value": 20,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-20",
+          "role": "button",
+          "bounds": [
+            660,
+            2100,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-21",
+          "role": "metric",
+          "bounds": [
+            24,
+            2200,
+            600,
+            56
+          ],
+          "text": "Item 21: 21",
+          "value": 21,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-21",
+          "role": "button",
+          "bounds": [
+            660,
+            2200,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-22",
+          "role": "metric",
+          "bounds": [
+            24,
+            2300,
+            600,
+            56
+          ],
+          "text": "Item 22: 22",
+          "value": 22,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-22",
+          "role": "button",
+          "bounds": [
+            660,
+            2300,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-23",
+          "role": "metric",
+          "bounds": [
+            24,
+            2400,
+            600,
+            56
+          ],
+          "text": "Item 23: 23",
+          "value": 23,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-23",
+          "role": "button",
+          "bounds": [
+            660,
+            2400,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-24",
+          "role": "metric",
+          "bounds": [
+            24,
+            2500,
+            600,
+            56
+          ],
+          "text": "Item 24: 24",
+          "value": 24,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-24",
+          "role": "button",
+          "bounds": [
+            660,
+            2500,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-25",
+          "role": "metric",
+          "bounds": [
+            24,
+            2600,
+            600,
+            56
+          ],
+          "text": "Item 25: 25",
+          "value": 25,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-25",
+          "role": "button",
+          "bounds": [
+            660,
+            2600,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-26",
+          "role": "metric",
+          "bounds": [
+            24,
+            2700,
+            600,
+            56
+          ],
+          "text": "Item 26: 26",
+          "value": 26,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-26",
+          "role": "button",
+          "bounds": [
+            660,
+            2700,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-27",
+          "role": "metric",
+          "bounds": [
+            24,
+            2800,
+            600,
+            56
+          ],
+          "text": "Item 27: 27",
+          "value": 27,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-27",
+          "role": "button",
+          "bounds": [
+            660,
+            2800,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-28",
+          "role": "metric",
+          "bounds": [
+            24,
+            2900,
+            600,
+            56
+          ],
+          "text": "Item 28: 28",
+          "value": 28,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-28",
+          "role": "button",
+          "bounds": [
+            660,
+            2900,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-29",
+          "role": "metric",
+          "bounds": [
+            24,
+            3000,
+            600,
+            56
+          ],
+          "text": "Item 29: 29",
+          "value": 29,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-29",
+          "role": "button",
+          "bounds": [
+            660,
+            3000,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-30",
+          "role": "metric",
+          "bounds": [
+            24,
+            3100,
+            600,
+            56
+          ],
+          "text": "Item 30: 30",
+          "value": 30,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-30",
+          "role": "button",
+          "bounds": [
+            660,
+            3100,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.card.item-31",
+          "role": "metric",
+          "bounds": [
+            24,
+            3200,
+            600,
+            56
+          ],
+          "text": "Item 31: 32",
+          "value": 32,
+          "enabled": true
+        },
+        {
+          "id": "dynamic.increment.item-31",
+          "role": "button",
+          "bounds": [
+            660,
+            3200,
+            140,
+            32
+          ],
+          "text": "Increment",
+          "value": null,
+          "enabled": true
+        }
+      ],
+      "paint": [
+        {
+          "op": "fill_rect",
+          "node": "dynamic.root",
+          "bounds": [
+            0,
+            0,
+            1440,
+            900
+          ],
+          "color": "#151922",
+          "text": ""
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.title",
+          "bounds": [
+            24,
+            24,
+            1000,
+            32
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.title",
+          "bounds": [
+            24,
+            24,
+            1000,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Dynamic cards"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-0",
+          "bounds": [
+            24,
+            100,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-0",
+          "bounds": [
+            24,
+            100,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 0: 0"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-0",
+          "bounds": [
+            660,
+            100,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-0",
+          "bounds": [
+            660,
+            100,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-1",
+          "bounds": [
+            24,
+            200,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-1",
+          "bounds": [
+            24,
+            200,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 1: 1"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-1",
+          "bounds": [
+            660,
+            200,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-1",
+          "bounds": [
+            660,
+            200,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-2",
+          "bounds": [
+            24,
+            300,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-2",
+          "bounds": [
+            24,
+            300,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 2: 2"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-2",
+          "bounds": [
+            660,
+            300,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-2",
+          "bounds": [
+            660,
+            300,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-3",
+          "bounds": [
+            24,
+            400,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-3",
+          "bounds": [
+            24,
+            400,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 3: 3"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-3",
+          "bounds": [
+            660,
+            400,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-3",
+          "bounds": [
+            660,
+            400,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-4",
+          "bounds": [
+            24,
+            500,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-4",
+          "bounds": [
+            24,
+            500,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 4: 4"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-4",
+          "bounds": [
+            660,
+            500,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-4",
+          "bounds": [
+            660,
+            500,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-5",
+          "bounds": [
+            24,
+            600,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-5",
+          "bounds": [
+            24,
+            600,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 5: 5"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-5",
+          "bounds": [
+            660,
+            600,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-5",
+          "bounds": [
+            660,
+            600,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-6",
+          "bounds": [
+            24,
+            700,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-6",
+          "bounds": [
+            24,
+            700,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 6: 6"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-6",
+          "bounds": [
+            660,
+            700,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-6",
+          "bounds": [
+            660,
+            700,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-7",
+          "bounds": [
+            24,
+            800,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-7",
+          "bounds": [
+            24,
+            800,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 7: 7"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-7",
+          "bounds": [
+            660,
+            800,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-7",
+          "bounds": [
+            660,
+            800,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-8",
+          "bounds": [
+            24,
+            900,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-8",
+          "bounds": [
+            24,
+            900,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 8: 8"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-8",
+          "bounds": [
+            660,
+            900,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-8",
+          "bounds": [
+            660,
+            900,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-9",
+          "bounds": [
+            24,
+            1000,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-9",
+          "bounds": [
+            24,
+            1000,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 9: 9"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-9",
+          "bounds": [
+            660,
+            1000,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-9",
+          "bounds": [
+            660,
+            1000,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-10",
+          "bounds": [
+            24,
+            1100,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-10",
+          "bounds": [
+            24,
+            1100,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 10: 10"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-10",
+          "bounds": [
+            660,
+            1100,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-10",
+          "bounds": [
+            660,
+            1100,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-11",
+          "bounds": [
+            24,
+            1200,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-11",
+          "bounds": [
+            24,
+            1200,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 11: 11"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-11",
+          "bounds": [
+            660,
+            1200,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-11",
+          "bounds": [
+            660,
+            1200,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-12",
+          "bounds": [
+            24,
+            1300,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-12",
+          "bounds": [
+            24,
+            1300,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 12: 12"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-12",
+          "bounds": [
+            660,
+            1300,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-12",
+          "bounds": [
+            660,
+            1300,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-13",
+          "bounds": [
+            24,
+            1400,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-13",
+          "bounds": [
+            24,
+            1400,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 13: 13"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-13",
+          "bounds": [
+            660,
+            1400,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-13",
+          "bounds": [
+            660,
+            1400,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-14",
+          "bounds": [
+            24,
+            1500,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-14",
+          "bounds": [
+            24,
+            1500,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 14: 14"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-14",
+          "bounds": [
+            660,
+            1500,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-14",
+          "bounds": [
+            660,
+            1500,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-15",
+          "bounds": [
+            24,
+            1600,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-15",
+          "bounds": [
+            24,
+            1600,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 15: 15"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-15",
+          "bounds": [
+            660,
+            1600,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-15",
+          "bounds": [
+            660,
+            1600,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-16",
+          "bounds": [
+            24,
+            1700,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-16",
+          "bounds": [
+            24,
+            1700,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 16: 16"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-16",
+          "bounds": [
+            660,
+            1700,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-16",
+          "bounds": [
+            660,
+            1700,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-17",
+          "bounds": [
+            24,
+            1800,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-17",
+          "bounds": [
+            24,
+            1800,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 17: 17"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-17",
+          "bounds": [
+            660,
+            1800,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-17",
+          "bounds": [
+            660,
+            1800,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-18",
+          "bounds": [
+            24,
+            1900,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-18",
+          "bounds": [
+            24,
+            1900,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 18: 18"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-18",
+          "bounds": [
+            660,
+            1900,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-18",
+          "bounds": [
+            660,
+            1900,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-19",
+          "bounds": [
+            24,
+            2000,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-19",
+          "bounds": [
+            24,
+            2000,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 19: 19"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-19",
+          "bounds": [
+            660,
+            2000,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-19",
+          "bounds": [
+            660,
+            2000,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-20",
+          "bounds": [
+            24,
+            2100,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-20",
+          "bounds": [
+            24,
+            2100,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 20: 20"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-20",
+          "bounds": [
+            660,
+            2100,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-20",
+          "bounds": [
+            660,
+            2100,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-21",
+          "bounds": [
+            24,
+            2200,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-21",
+          "bounds": [
+            24,
+            2200,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 21: 21"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-21",
+          "bounds": [
+            660,
+            2200,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-21",
+          "bounds": [
+            660,
+            2200,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-22",
+          "bounds": [
+            24,
+            2300,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-22",
+          "bounds": [
+            24,
+            2300,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 22: 22"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-22",
+          "bounds": [
+            660,
+            2300,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-22",
+          "bounds": [
+            660,
+            2300,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-23",
+          "bounds": [
+            24,
+            2400,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-23",
+          "bounds": [
+            24,
+            2400,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 23: 23"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-23",
+          "bounds": [
+            660,
+            2400,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-23",
+          "bounds": [
+            660,
+            2400,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-24",
+          "bounds": [
+            24,
+            2500,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-24",
+          "bounds": [
+            24,
+            2500,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 24: 24"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-24",
+          "bounds": [
+            660,
+            2500,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-24",
+          "bounds": [
+            660,
+            2500,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-25",
+          "bounds": [
+            24,
+            2600,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-25",
+          "bounds": [
+            24,
+            2600,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 25: 25"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-25",
+          "bounds": [
+            660,
+            2600,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-25",
+          "bounds": [
+            660,
+            2600,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-26",
+          "bounds": [
+            24,
+            2700,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-26",
+          "bounds": [
+            24,
+            2700,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 26: 26"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-26",
+          "bounds": [
+            660,
+            2700,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-26",
+          "bounds": [
+            660,
+            2700,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-27",
+          "bounds": [
+            24,
+            2800,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-27",
+          "bounds": [
+            24,
+            2800,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 27: 27"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-27",
+          "bounds": [
+            660,
+            2800,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-27",
+          "bounds": [
+            660,
+            2800,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-28",
+          "bounds": [
+            24,
+            2900,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-28",
+          "bounds": [
+            24,
+            2900,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 28: 28"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-28",
+          "bounds": [
+            660,
+            2900,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-28",
+          "bounds": [
+            660,
+            2900,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-29",
+          "bounds": [
+            24,
+            3000,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-29",
+          "bounds": [
+            24,
+            3000,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 29: 29"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-29",
+          "bounds": [
+            660,
+            3000,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-29",
+          "bounds": [
+            660,
+            3000,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-30",
+          "bounds": [
+            24,
+            3100,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-30",
+          "bounds": [
+            24,
+            3100,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 30: 30"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-30",
+          "bounds": [
+            660,
+            3100,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-30",
+          "bounds": [
+            660,
+            3100,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.card.item-31",
+          "bounds": [
+            24,
+            3200,
+            600,
+            56
+          ],
+          "color": "#222938",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.card.item-31",
+          "bounds": [
+            24,
+            3200,
+            600,
+            56
+          ],
+          "color": "#eef2f9",
+          "text": "Item 31: 32"
+        },
+        {
+          "op": "fill_rect",
+          "node": "dynamic.increment.item-31",
+          "bounds": [
+            660,
+            3200,
+            140,
+            32
+          ],
+          "color": "#74b8ff",
+          "text": ""
+        },
+        {
+          "op": "text",
+          "node": "dynamic.increment.item-31",
+          "bounds": [
+            660,
+            3200,
+            140,
+            32
+          ],
+          "color": "#eef2f9",
+          "text": "Increment"
+        }
+      ]
+    }
+  ],
+  "history_witness_frames": []
+}

@@ -1,0 +1,7930 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "hybrid-row-cost-pilot",
+  "status": "passed",
+  "run_kind": "check",
+  "protocol_sha256": "ce731457d64b20d02d2e3bbf2a4e81fb437b881e6882c035068812f46ed33306",
+  "source_commit": "caf23153596a513f6b8b6ca0c016b6cfeb3bf7f1",
+  "jobs": [
+    {
+      "round": 1,
+      "size": 8,
+      "scenario": "value",
+      "policy": "whole-model",
+      "executable_sha256": "2652e6f408812c260a9831eb3fbc779236e7084fcc8741b07ec0373c3e05aaba",
+      "receipt": "round-1/8-value-whole/process.json",
+      "receipt_sha256": "6fc2b312da4bcdeefd74cbf72627869487d922e7f6085d703db20ce13511a27b",
+      "profile_sha256": "32aba8718dac3a103f9481c45d1890edd6341fcb3162068d342611c7772dd631",
+      "statistics": {
+        "style_ms": {
+          "n": 1,
+          "min": 0.2349,
+          "median": 0.2349,
+          "max": 0.2349
+        },
+        "model_ms": {
+          "n": 1,
+          "min": 0.0025,
+          "median": 0.0025,
+          "max": 0.0025
+        },
+        "teardown_ms": {
+          "n": 1,
+          "min": 0.0027,
+          "median": 0.0027,
+          "max": 0.0027
+        },
+        "handle_release_ms": {
+          "n": 1,
+          "min": 0.0001,
+          "median": 0.0001,
+          "max": 0.0001
+        },
+        "initial_prepare_ms": {
+          "n": 1,
+          "min": 0.0213,
+          "median": 0.0213,
+          "max": 0.0213
+        },
+        "initial_record_ms": {
+          "n": 1,
+          "min": 0.0019,
+          "median": 0.0019,
+          "max": 0.0019
+        },
+        "initial_serialize_ms": {
+          "n": 1,
+          "min": 0.0667,
+          "median": 0.0667,
+          "max": 0.0667
+        },
+        "initial_release_ms": {
+          "n": 1,
+          "min": 0.0099,
+          "median": 0.0099,
+          "max": 0.0099
+        },
+        "updated_prepare_ms": {
+          "n": 1,
+          "min": 0.0204,
+          "median": 0.0204,
+          "max": 0.0204
+        },
+        "updated_record_ms": {
+          "n": 1,
+          "min": 0.0014,
+          "median": 0.0014,
+          "max": 0.0014
+        },
+        "updated_serialize_ms": {
+          "n": 1,
+          "min": 0.0819,
+          "median": 0.0819,
+          "max": 0.0819
+        },
+        "updated_release_ms": {
+          "n": 1,
+          "min": 0.0038,
+          "median": 0.0038,
+          "max": 0.0038
+        },
+        "idle_prepare_ms": {
+          "n": 1,
+          "min": 0.0186,
+          "median": 0.0186,
+          "max": 0.0186
+        },
+        "idle_record_ms": {
+          "n": 1,
+          "min": 0.0014,
+          "median": 0.0014,
+          "max": 0.0014
+        },
+        "idle_serialize_ms": {
+          "n": 1,
+          "min": 0.064,
+          "median": 0.064,
+          "max": 0.064
+        },
+        "idle_release_ms": {
+          "n": 1,
+          "min": 0.0033,
+          "median": 0.0033,
+          "max": 0.0033
+        },
+        "updated_mutate_ms": {
+          "n": 1,
+          "min": 0.0016,
+          "median": 0.0016,
+          "max": 0.0016
+        },
+        "construct_ms": {
+          "n": 1,
+          "min": 0.2374,
+          "median": 0.2374,
+          "max": 0.2374
+        },
+        "initial_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0232,
+          "median": 0.0232,
+          "max": 0.0232
+        },
+        "updated_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0218,
+          "median": 0.0218,
+          "max": 0.0218
+        },
+        "idle_prepare_record_ms": {
+          "n": 1,
+          "min": 0.019999999999999997,
+          "median": 0.019999999999999997,
+          "max": 0.019999999999999997
+        },
+        "recorded_work_ms": {
+          "n": 1,
+          "min": 0.5364,
+          "median": 0.5364,
+          "max": 0.5364
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 8,
+      "scenario": "value",
+      "policy": "shared-rows",
+      "executable_sha256": "56bc6afe4bd2ecb59f0713b634eca227407627a65ff0adf6af86444bfec39eba",
+      "receipt": "round-1/8-value-shared/process.json",
+      "receipt_sha256": "0da06c96b47e181985e8c9c61143f8959b88e90b956fd71cc2f4722800112e03",
+      "profile_sha256": "1ce9df731d39408796fa62f40be6f4b7886fb143df2306dc38bfb0e7f278a13f",
+      "statistics": {
+        "style_ms": {
+          "n": 1,
+          "min": 0.2695,
+          "median": 0.2695,
+          "max": 0.2695
+        },
+        "model_ms": {
+          "n": 1,
+          "min": 0.0037,
+          "median": 0.0037,
+          "max": 0.0037
+        },
+        "teardown_ms": {
+          "n": 1,
+          "min": 0.0061,
+          "median": 0.0061,
+          "max": 0.0061
+        },
+        "handle_release_ms": {
+          "n": 1,
+          "min": 0.0001,
+          "median": 0.0001,
+          "max": 0.0001
+        },
+        "initial_prepare_ms": {
+          "n": 1,
+          "min": 0.022,
+          "median": 0.022,
+          "max": 0.022
+        },
+        "initial_record_ms": {
+          "n": 1,
+          "min": 0.0021,
+          "median": 0.0021,
+          "max": 0.0021
+        },
+        "initial_serialize_ms": {
+          "n": 1,
+          "min": 0.0766,
+          "median": 0.0766,
+          "max": 0.0766
+        },
+        "initial_release_ms": {
+          "n": 1,
+          "min": 0.0032,
+          "median": 0.0032,
+          "max": 0.0032
+        },
+        "updated_prepare_ms": {
+          "n": 1,
+          "min": 0.0214,
+          "median": 0.0214,
+          "max": 0.0214
+        },
+        "updated_record_ms": {
+          "n": 1,
+          "min": 0.0014,
+          "median": 0.0014,
+          "max": 0.0014
+        },
+        "updated_serialize_ms": {
+          "n": 1,
+          "min": 0.0714,
+          "median": 0.0714,
+          "max": 0.0714
+        },
+        "updated_release_ms": {
+          "n": 1,
+          "min": 0.001,
+          "median": 0.001,
+          "max": 0.001
+        },
+        "idle_prepare_ms": {
+          "n": 1,
+          "min": 0.0159,
+          "median": 0.0159,
+          "max": 0.0159
+        },
+        "idle_record_ms": {
+          "n": 1,
+          "min": 0.0015,
+          "median": 0.0015,
+          "max": 0.0015
+        },
+        "idle_serialize_ms": {
+          "n": 1,
+          "min": 0.0624,
+          "median": 0.0624,
+          "max": 0.0624
+        },
+        "idle_release_ms": {
+          "n": 1,
+          "min": 0.0013,
+          "median": 0.0013,
+          "max": 0.0013
+        },
+        "updated_mutate_ms": {
+          "n": 1,
+          "min": 0.0019,
+          "median": 0.0019,
+          "max": 0.0019
+        },
+        "construct_ms": {
+          "n": 1,
+          "min": 0.2732,
+          "median": 0.2732,
+          "max": 0.2732
+        },
+        "initial_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0241,
+          "median": 0.0241,
+          "max": 0.0241
+        },
+        "updated_prepare_record_ms": {
+          "n": 1,
+          "min": 0.022799999999999997,
+          "median": 0.022799999999999997,
+          "max": 0.022799999999999997
+        },
+        "idle_prepare_record_ms": {
+          "n": 1,
+          "min": 0.017400000000000002,
+          "median": 0.017400000000000002,
+          "max": 0.017400000000000002
+        },
+        "recorded_work_ms": {
+          "n": 1,
+          "min": 0.5615,
+          "median": 0.5615,
+          "max": 0.5615
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 8,
+      "scenario": "structure",
+      "policy": "whole-model",
+      "executable_sha256": "2652e6f408812c260a9831eb3fbc779236e7084fcc8741b07ec0373c3e05aaba",
+      "receipt": "round-1/8-structure-whole/process.json",
+      "receipt_sha256": "72f4ed7b9e5aa245fa244e5ac2608102f05cf0d29fa706b5ee057ef3eaec0027",
+      "profile_sha256": "c81ea0bd4eac763a6907b25515c05a5c05a6e0e942bfa1f7f5e148b06586a00e",
+      "statistics": {
+        "style_ms": {
+          "n": 1,
+          "min": 0.3119,
+          "median": 0.3119,
+          "max": 0.3119
+        },
+        "model_ms": {
+          "n": 1,
+          "min": 0.0038,
+          "median": 0.0038,
+          "max": 0.0038
+        },
+        "teardown_ms": {
+          "n": 1,
+          "min": 0.0022,
+          "median": 0.0022,
+          "max": 0.0022
+        },
+        "handle_release_ms": {
+          "n": 1,
+          "min": 0.0001,
+          "median": 0.0001,
+          "max": 0.0001
+        },
+        "initial_prepare_ms": {
+          "n": 1,
+          "min": 0.0166,
+          "median": 0.0166,
+          "max": 0.0166
+        },
+        "initial_record_ms": {
+          "n": 1,
+          "min": 0.0018,
+          "median": 0.0018,
+          "max": 0.0018
+        },
+        "initial_serialize_ms": {
+          "n": 1,
+          "min": 0.0646,
+          "median": 0.0646,
+          "max": 0.0646
+        },
+        "initial_release_ms": {
+          "n": 1,
+          "min": 0.0174,
+          "median": 0.0174,
+          "max": 0.0174
+        },
+        "inserted_prepare_ms": {
+          "n": 1,
+          "min": 0.0323,
+          "median": 0.0323,
+          "max": 0.0323
+        },
+        "inserted_record_ms": {
+          "n": 1,
+          "min": 0.0061,
+          "median": 0.0061,
+          "max": 0.0061
+        },
+        "inserted_serialize_ms": {
+          "n": 1,
+          "min": 0.0823,
+          "median": 0.0823,
+          "max": 0.0823
+        },
+        "inserted_release_ms": {
+          "n": 1,
+          "min": 0.0073,
+          "median": 0.0073,
+          "max": 0.0073
+        },
+        "reversed_prepare_ms": {
+          "n": 1,
+          "min": 0.0282,
+          "median": 0.0282,
+          "max": 0.0282
+        },
+        "reversed_record_ms": {
+          "n": 1,
+          "min": 0.0016,
+          "median": 0.0016,
+          "max": 0.0016
+        },
+        "reversed_serialize_ms": {
+          "n": 1,
+          "min": 0.0704,
+          "median": 0.0704,
+          "max": 0.0704
+        },
+        "reversed_release_ms": {
+          "n": 1,
+          "min": 0.0011,
+          "median": 0.0011,
+          "max": 0.0011
+        },
+        "erased_prepare_ms": {
+          "n": 1,
+          "min": 0.0276,
+          "median": 0.0276,
+          "max": 0.0276
+        },
+        "erased_record_ms": {
+          "n": 1,
+          "min": 0.0057,
+          "median": 0.0057,
+          "max": 0.0057
+        },
+        "erased_serialize_ms": {
+          "n": 1,
+          "min": 0.0675,
+          "median": 0.0675,
+          "max": 0.0675
+        },
+        "erased_release_ms": {
+          "n": 1,
+          "min": 0.0065,
+          "median": 0.0065,
+          "max": 0.0065
+        },
+        "cleared_prepare_ms": {
+          "n": 1,
+          "min": 0.003,
+          "median": 0.003,
+          "max": 0.003
+        },
+        "cleared_record_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "cleared_serialize_ms": {
+          "n": 1,
+          "min": 0.0068,
+          "median": 0.0068,
+          "max": 0.0068
+        },
+        "cleared_release_ms": {
+          "n": 1,
+          "min": 0.0002,
+          "median": 0.0002,
+          "max": 0.0002
+        },
+        "reinserted_prepare_ms": {
+          "n": 1,
+          "min": 0.0036,
+          "median": 0.0036,
+          "max": 0.0036
+        },
+        "reinserted_record_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "reinserted_serialize_ms": {
+          "n": 1,
+          "min": 0.0135,
+          "median": 0.0135,
+          "max": 0.0135
+        },
+        "reinserted_release_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "idle_prepare_ms": {
+          "n": 1,
+          "min": 0.0036,
+          "median": 0.0036,
+          "max": 0.0036
+        },
+        "idle_record_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "idle_serialize_ms": {
+          "n": 1,
+          "min": 0.0138,
+          "median": 0.0138,
+          "max": 0.0138
+        },
+        "idle_release_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "inserted_mutate_ms": {
+          "n": 1,
+          "min": 0.0016,
+          "median": 0.0016,
+          "max": 0.0016
+        },
+        "reversed_mutate_ms": {
+          "n": 1,
+          "min": 0.0014,
+          "median": 0.0014,
+          "max": 0.0014
+        },
+        "erased_mutate_ms": {
+          "n": 1,
+          "min": 0.0011,
+          "median": 0.0011,
+          "max": 0.0011
+        },
+        "cleared_mutate_ms": {
+          "n": 1,
+          "min": 0.0005,
+          "median": 0.0005,
+          "max": 0.0005
+        },
+        "reinserted_mutate_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "construct_ms": {
+          "n": 1,
+          "min": 0.31570000000000004,
+          "median": 0.31570000000000004,
+          "max": 0.31570000000000004
+        },
+        "initial_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0184,
+          "median": 0.0184,
+          "max": 0.0184
+        },
+        "inserted_prepare_record_ms": {
+          "n": 1,
+          "min": 0.038400000000000004,
+          "median": 0.038400000000000004,
+          "max": 0.038400000000000004
+        },
+        "reversed_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0298,
+          "median": 0.0298,
+          "max": 0.0298
+        },
+        "erased_prepare_record_ms": {
+          "n": 1,
+          "min": 0.033299999999999996,
+          "median": 0.033299999999999996,
+          "max": 0.033299999999999996
+        },
+        "cleared_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0033,
+          "median": 0.0033,
+          "max": 0.0033
+        },
+        "reinserted_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0039,
+          "median": 0.0039,
+          "max": 0.0039
+        },
+        "idle_prepare_record_ms": {
+          "n": 1,
+          "min": 0.004,
+          "median": 0.004,
+          "max": 0.004
+        },
+        "recorded_work_ms": {
+          "n": 1,
+          "min": 0.8061,
+          "median": 0.8061,
+          "max": 0.8061
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 8,
+      "scenario": "structure",
+      "policy": "shared-rows",
+      "executable_sha256": "56bc6afe4bd2ecb59f0713b634eca227407627a65ff0adf6af86444bfec39eba",
+      "receipt": "round-1/8-structure-shared/process.json",
+      "receipt_sha256": "3a07a87df072e0ee24adb6b9f69ae8c27d883b134db8494fe88f0839ed477cc6",
+      "profile_sha256": "d7638239c309a525e8a9994defb668c52077d1254cf02435e660643b9e825533",
+      "statistics": {
+        "style_ms": {
+          "n": 1,
+          "min": 0.2253,
+          "median": 0.2253,
+          "max": 0.2253
+        },
+        "model_ms": {
+          "n": 1,
+          "min": 0.0029,
+          "median": 0.0029,
+          "max": 0.0029
+        },
+        "teardown_ms": {
+          "n": 1,
+          "min": 0.0018,
+          "median": 0.0018,
+          "max": 0.0018
+        },
+        "handle_release_ms": {
+          "n": 1,
+          "min": 0.0001,
+          "median": 0.0001,
+          "max": 0.0001
+        },
+        "initial_prepare_ms": {
+          "n": 1,
+          "min": 0.0181,
+          "median": 0.0181,
+          "max": 0.0181
+        },
+        "initial_record_ms": {
+          "n": 1,
+          "min": 0.0016,
+          "median": 0.0016,
+          "max": 0.0016
+        },
+        "initial_serialize_ms": {
+          "n": 1,
+          "min": 0.0645,
+          "median": 0.0645,
+          "max": 0.0645
+        },
+        "initial_release_ms": {
+          "n": 1,
+          "min": 0.0113,
+          "median": 0.0113,
+          "max": 0.0113
+        },
+        "inserted_prepare_ms": {
+          "n": 1,
+          "min": 0.0333,
+          "median": 0.0333,
+          "max": 0.0333
+        },
+        "inserted_record_ms": {
+          "n": 1,
+          "min": 0.0017,
+          "median": 0.0017,
+          "max": 0.0017
+        },
+        "inserted_serialize_ms": {
+          "n": 1,
+          "min": 0.0788,
+          "median": 0.0788,
+          "max": 0.0788
+        },
+        "inserted_release_ms": {
+          "n": 1,
+          "min": 0.005,
+          "median": 0.005,
+          "max": 0.005
+        },
+        "reversed_prepare_ms": {
+          "n": 1,
+          "min": 0.0237,
+          "median": 0.0237,
+          "max": 0.0237
+        },
+        "reversed_record_ms": {
+          "n": 1,
+          "min": 0.0016,
+          "median": 0.0016,
+          "max": 0.0016
+        },
+        "reversed_serialize_ms": {
+          "n": 1,
+          "min": 0.0674,
+          "median": 0.0674,
+          "max": 0.0674
+        },
+        "reversed_release_ms": {
+          "n": 1,
+          "min": 0.0011,
+          "median": 0.0011,
+          "max": 0.0011
+        },
+        "erased_prepare_ms": {
+          "n": 1,
+          "min": 0.0221,
+          "median": 0.0221,
+          "max": 0.0221
+        },
+        "erased_record_ms": {
+          "n": 1,
+          "min": 0.0022,
+          "median": 0.0022,
+          "max": 0.0022
+        },
+        "erased_serialize_ms": {
+          "n": 1,
+          "min": 0.0598,
+          "median": 0.0598,
+          "max": 0.0598
+        },
+        "erased_release_ms": {
+          "n": 1,
+          "min": 0.0009,
+          "median": 0.0009,
+          "max": 0.0009
+        },
+        "cleared_prepare_ms": {
+          "n": 1,
+          "min": 0.0077,
+          "median": 0.0077,
+          "max": 0.0077
+        },
+        "cleared_record_ms": {
+          "n": 1,
+          "min": 0.0002,
+          "median": 0.0002,
+          "max": 0.0002
+        },
+        "cleared_serialize_ms": {
+          "n": 1,
+          "min": 0.0067,
+          "median": 0.0067,
+          "max": 0.0067
+        },
+        "cleared_release_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "reinserted_prepare_ms": {
+          "n": 1,
+          "min": 0.004,
+          "median": 0.004,
+          "max": 0.004
+        },
+        "reinserted_record_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "reinserted_serialize_ms": {
+          "n": 1,
+          "min": 0.0136,
+          "median": 0.0136,
+          "max": 0.0136
+        },
+        "reinserted_release_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "idle_prepare_ms": {
+          "n": 1,
+          "min": 0.0052,
+          "median": 0.0052,
+          "max": 0.0052
+        },
+        "idle_record_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "idle_serialize_ms": {
+          "n": 1,
+          "min": 0.0135,
+          "median": 0.0135,
+          "max": 0.0135
+        },
+        "idle_release_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "inserted_mutate_ms": {
+          "n": 1,
+          "min": 0.0017,
+          "median": 0.0017,
+          "max": 0.0017
+        },
+        "reversed_mutate_ms": {
+          "n": 1,
+          "min": 0.0013,
+          "median": 0.0013,
+          "max": 0.0013
+        },
+        "erased_mutate_ms": {
+          "n": 1,
+          "min": 0.0011,
+          "median": 0.0011,
+          "max": 0.0011
+        },
+        "cleared_mutate_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "reinserted_mutate_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "construct_ms": {
+          "n": 1,
+          "min": 0.22820000000000001,
+          "median": 0.22820000000000001,
+          "max": 0.22820000000000001
+        },
+        "initial_prepare_record_ms": {
+          "n": 1,
+          "min": 0.019700000000000002,
+          "median": 0.019700000000000002,
+          "max": 0.019700000000000002
+        },
+        "inserted_prepare_record_ms": {
+          "n": 1,
+          "min": 0.035,
+          "median": 0.035,
+          "max": 0.035
+        },
+        "reversed_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0253,
+          "median": 0.0253,
+          "max": 0.0253
+        },
+        "erased_prepare_record_ms": {
+          "n": 1,
+          "min": 0.024300000000000002,
+          "median": 0.024300000000000002,
+          "max": 0.024300000000000002
+        },
+        "cleared_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0079,
+          "median": 0.0079,
+          "max": 0.0079
+        },
+        "reinserted_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0044,
+          "median": 0.0044,
+          "max": 0.0044
+        },
+        "idle_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0055,
+          "median": 0.0055,
+          "max": 0.0055
+        },
+        "recorded_work_ms": {
+          "n": 1,
+          "min": 0.6808,
+          "median": 0.6808,
+          "max": 0.6808
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 32,
+      "scenario": "value",
+      "policy": "whole-model",
+      "executable_sha256": "2652e6f408812c260a9831eb3fbc779236e7084fcc8741b07ec0373c3e05aaba",
+      "receipt": "round-1/32-value-whole/process.json",
+      "receipt_sha256": "a866f6624fc3ed6b0cecbb3075d47e6c25d9fdb8b62e16a80b179b045b734f6f",
+      "profile_sha256": "e1376032cbd4727829cebdb8e247d52c32328b26d1dcae050b31239b7ee54713",
+      "statistics": {
+        "style_ms": {
+          "n": 1,
+          "min": 0.346,
+          "median": 0.346,
+          "max": 0.346
+        },
+        "model_ms": {
+          "n": 1,
+          "min": 0.0088,
+          "median": 0.0088,
+          "max": 0.0088
+        },
+        "teardown_ms": {
+          "n": 1,
+          "min": 0.0159,
+          "median": 0.0159,
+          "max": 0.0159
+        },
+        "handle_release_ms": {
+          "n": 1,
+          "min": 0.0002,
+          "median": 0.0002,
+          "max": 0.0002
+        },
+        "initial_prepare_ms": {
+          "n": 1,
+          "min": 0.0972,
+          "median": 0.0972,
+          "max": 0.0972
+        },
+        "initial_record_ms": {
+          "n": 1,
+          "min": 0.017,
+          "median": 0.017,
+          "max": 0.017
+        },
+        "initial_serialize_ms": {
+          "n": 1,
+          "min": 0.296,
+          "median": 0.296,
+          "max": 0.296
+        },
+        "initial_release_ms": {
+          "n": 1,
+          "min": 0.0097,
+          "median": 0.0097,
+          "max": 0.0097
+        },
+        "updated_prepare_ms": {
+          "n": 1,
+          "min": 0.2158,
+          "median": 0.2158,
+          "max": 0.2158
+        },
+        "updated_record_ms": {
+          "n": 1,
+          "min": 0.0135,
+          "median": 0.0135,
+          "max": 0.0135
+        },
+        "updated_serialize_ms": {
+          "n": 1,
+          "min": 0.3335,
+          "median": 0.3335,
+          "max": 0.3335
+        },
+        "updated_release_ms": {
+          "n": 1,
+          "min": 0.0123,
+          "median": 0.0123,
+          "max": 0.0123
+        },
+        "idle_prepare_ms": {
+          "n": 1,
+          "min": 0.0905,
+          "median": 0.0905,
+          "max": 0.0905
+        },
+        "idle_record_ms": {
+          "n": 1,
+          "min": 0.0123,
+          "median": 0.0123,
+          "max": 0.0123
+        },
+        "idle_serialize_ms": {
+          "n": 1,
+          "min": 0.256,
+          "median": 0.256,
+          "max": 0.256
+        },
+        "idle_release_ms": {
+          "n": 1,
+          "min": 0.0111,
+          "median": 0.0111,
+          "max": 0.0111
+        },
+        "updated_mutate_ms": {
+          "n": 1,
+          "min": 0.0054,
+          "median": 0.0054,
+          "max": 0.0054
+        },
+        "construct_ms": {
+          "n": 1,
+          "min": 0.35479999999999995,
+          "median": 0.35479999999999995,
+          "max": 0.35479999999999995
+        },
+        "initial_prepare_record_ms": {
+          "n": 1,
+          "min": 0.1142,
+          "median": 0.1142,
+          "max": 0.1142
+        },
+        "updated_prepare_record_ms": {
+          "n": 1,
+          "min": 0.2293,
+          "median": 0.2293,
+          "max": 0.2293
+        },
+        "idle_prepare_record_ms": {
+          "n": 1,
+          "min": 0.1028,
+          "median": 0.1028,
+          "max": 0.1028
+        },
+        "recorded_work_ms": {
+          "n": 1,
+          "min": 1.7412,
+          "median": 1.7412,
+          "max": 1.7412
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 32,
+      "scenario": "value",
+      "policy": "shared-rows",
+      "executable_sha256": "56bc6afe4bd2ecb59f0713b634eca227407627a65ff0adf6af86444bfec39eba",
+      "receipt": "round-1/32-value-shared/process.json",
+      "receipt_sha256": "ce0ce9f6eff02b08b6d54aedab7e8549010fc45eba2a2d9450d5797d4308f502",
+      "profile_sha256": "39d58c3964e43221e246258e9794ca76dbae7a1d7cc4fdc8c0d3451f3d765c0c",
+      "statistics": {
+        "style_ms": {
+          "n": 1,
+          "min": 0.3263,
+          "median": 0.3263,
+          "max": 0.3263
+        },
+        "model_ms": {
+          "n": 1,
+          "min": 0.0112,
+          "median": 0.0112,
+          "max": 0.0112
+        },
+        "teardown_ms": {
+          "n": 1,
+          "min": 0.013,
+          "median": 0.013,
+          "max": 0.013
+        },
+        "handle_release_ms": {
+          "n": 1,
+          "min": 0.0002,
+          "median": 0.0002,
+          "max": 0.0002
+        },
+        "initial_prepare_ms": {
+          "n": 1,
+          "min": 0.0871,
+          "median": 0.0871,
+          "max": 0.0871
+        },
+        "initial_record_ms": {
+          "n": 1,
+          "min": 0.0125,
+          "median": 0.0125,
+          "max": 0.0125
+        },
+        "initial_serialize_ms": {
+          "n": 1,
+          "min": 0.245,
+          "median": 0.245,
+          "max": 0.245
+        },
+        "initial_release_ms": {
+          "n": 1,
+          "min": 0.0074,
+          "median": 0.0074,
+          "max": 0.0074
+        },
+        "updated_prepare_ms": {
+          "n": 1,
+          "min": 0.0964,
+          "median": 0.0964,
+          "max": 0.0964
+        },
+        "updated_record_ms": {
+          "n": 1,
+          "min": 0.0111,
+          "median": 0.0111,
+          "max": 0.0111
+        },
+        "updated_serialize_ms": {
+          "n": 1,
+          "min": 0.243,
+          "median": 0.243,
+          "max": 0.243
+        },
+        "updated_release_ms": {
+          "n": 1,
+          "min": 0.0079,
+          "median": 0.0079,
+          "max": 0.0079
+        },
+        "idle_prepare_ms": {
+          "n": 1,
+          "min": 0.0825,
+          "median": 0.0825,
+          "max": 0.0825
+        },
+        "idle_record_ms": {
+          "n": 1,
+          "min": 0.0108,
+          "median": 0.0108,
+          "max": 0.0108
+        },
+        "idle_serialize_ms": {
+          "n": 1,
+          "min": 0.246,
+          "median": 0.246,
+          "max": 0.246
+        },
+        "idle_release_ms": {
+          "n": 1,
+          "min": 0.0089,
+          "median": 0.0089,
+          "max": 0.0089
+        },
+        "updated_mutate_ms": {
+          "n": 1,
+          "min": 0.0061,
+          "median": 0.0061,
+          "max": 0.0061
+        },
+        "construct_ms": {
+          "n": 1,
+          "min": 0.33749999999999997,
+          "median": 0.33749999999999997,
+          "max": 0.33749999999999997
+        },
+        "initial_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0996,
+          "median": 0.0996,
+          "max": 0.0996
+        },
+        "updated_prepare_record_ms": {
+          "n": 1,
+          "min": 0.1075,
+          "median": 0.1075,
+          "max": 0.1075
+        },
+        "idle_prepare_record_ms": {
+          "n": 1,
+          "min": 0.09330000000000001,
+          "median": 0.09330000000000001,
+          "max": 0.09330000000000001
+        },
+        "recorded_work_ms": {
+          "n": 1,
+          "min": 1.4154,
+          "median": 1.4154,
+          "max": 1.4154
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 32,
+      "scenario": "structure",
+      "policy": "whole-model",
+      "executable_sha256": "2652e6f408812c260a9831eb3fbc779236e7084fcc8741b07ec0373c3e05aaba",
+      "receipt": "round-1/32-structure-whole/process.json",
+      "receipt_sha256": "32e2066ad3de9f4904f1eb145a40f1db0c817cbf3170232713225a959a133200",
+      "profile_sha256": "5c968f5bcc796a2090f8ac3cd85215a5a293544a01c0528085237c823e1de669",
+      "statistics": {
+        "style_ms": {
+          "n": 1,
+          "min": 0.5537,
+          "median": 0.5537,
+          "max": 0.5537
+        },
+        "model_ms": {
+          "n": 1,
+          "min": 0.0154,
+          "median": 0.0154,
+          "max": 0.0154
+        },
+        "teardown_ms": {
+          "n": 1,
+          "min": 0.003,
+          "median": 0.003,
+          "max": 0.003
+        },
+        "handle_release_ms": {
+          "n": 1,
+          "min": 0.0001,
+          "median": 0.0001,
+          "max": 0.0001
+        },
+        "initial_prepare_ms": {
+          "n": 1,
+          "min": 0.1541,
+          "median": 0.1541,
+          "max": 0.1541
+        },
+        "initial_record_ms": {
+          "n": 1,
+          "min": 0.0211,
+          "median": 0.0211,
+          "max": 0.0211
+        },
+        "initial_serialize_ms": {
+          "n": 1,
+          "min": 0.3877,
+          "median": 0.3877,
+          "max": 0.3877
+        },
+        "initial_release_ms": {
+          "n": 1,
+          "min": 0.0187,
+          "median": 0.0187,
+          "max": 0.0187
+        },
+        "inserted_prepare_ms": {
+          "n": 1,
+          "min": 0.1414,
+          "median": 0.1414,
+          "max": 0.1414
+        },
+        "inserted_record_ms": {
+          "n": 1,
+          "min": 0.0228,
+          "median": 0.0228,
+          "max": 0.0228
+        },
+        "inserted_serialize_ms": {
+          "n": 1,
+          "min": 0.3829,
+          "median": 0.3829,
+          "max": 0.3829
+        },
+        "inserted_release_ms": {
+          "n": 1,
+          "min": 0.0195,
+          "median": 0.0195,
+          "max": 0.0195
+        },
+        "reversed_prepare_ms": {
+          "n": 1,
+          "min": 0.1381,
+          "median": 0.1381,
+          "max": 0.1381
+        },
+        "reversed_record_ms": {
+          "n": 1,
+          "min": 0.0186,
+          "median": 0.0186,
+          "max": 0.0186
+        },
+        "reversed_serialize_ms": {
+          "n": 1,
+          "min": 0.3599,
+          "median": 0.3599,
+          "max": 0.3599
+        },
+        "reversed_release_ms": {
+          "n": 1,
+          "min": 0.0149,
+          "median": 0.0149,
+          "max": 0.0149
+        },
+        "erased_prepare_ms": {
+          "n": 1,
+          "min": 0.0946,
+          "median": 0.0946,
+          "max": 0.0946
+        },
+        "erased_record_ms": {
+          "n": 1,
+          "min": 0.0107,
+          "median": 0.0107,
+          "max": 0.0107
+        },
+        "erased_serialize_ms": {
+          "n": 1,
+          "min": 0.2343,
+          "median": 0.2343,
+          "max": 0.2343
+        },
+        "erased_release_ms": {
+          "n": 1,
+          "min": 0.0113,
+          "median": 0.0113,
+          "max": 0.0113
+        },
+        "cleared_prepare_ms": {
+          "n": 1,
+          "min": 0.0117,
+          "median": 0.0117,
+          "max": 0.0117
+        },
+        "cleared_record_ms": {
+          "n": 1,
+          "min": 0.0002,
+          "median": 0.0002,
+          "max": 0.0002
+        },
+        "cleared_serialize_ms": {
+          "n": 1,
+          "min": 0.0072,
+          "median": 0.0072,
+          "max": 0.0072
+        },
+        "cleared_release_ms": {
+          "n": 1,
+          "min": 0.0002,
+          "median": 0.0002,
+          "max": 0.0002
+        },
+        "reinserted_prepare_ms": {
+          "n": 1,
+          "min": 0.0047,
+          "median": 0.0047,
+          "max": 0.0047
+        },
+        "reinserted_record_ms": {
+          "n": 1,
+          "min": 0.0005,
+          "median": 0.0005,
+          "max": 0.0005
+        },
+        "reinserted_serialize_ms": {
+          "n": 1,
+          "min": 0.0136,
+          "median": 0.0136,
+          "max": 0.0136
+        },
+        "reinserted_release_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "idle_prepare_ms": {
+          "n": 1,
+          "min": 0.0038,
+          "median": 0.0038,
+          "max": 0.0038
+        },
+        "idle_record_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "idle_serialize_ms": {
+          "n": 1,
+          "min": 0.0133,
+          "median": 0.0133,
+          "max": 0.0133
+        },
+        "idle_release_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "inserted_mutate_ms": {
+          "n": 1,
+          "min": 0.0102,
+          "median": 0.0102,
+          "max": 0.0102
+        },
+        "reversed_mutate_ms": {
+          "n": 1,
+          "min": 0.0104,
+          "median": 0.0104,
+          "max": 0.0104
+        },
+        "erased_mutate_ms": {
+          "n": 1,
+          "min": 0.006,
+          "median": 0.006,
+          "max": 0.006
+        },
+        "cleared_mutate_ms": {
+          "n": 1,
+          "min": 0.0008,
+          "median": 0.0008,
+          "max": 0.0008
+        },
+        "reinserted_mutate_ms": {
+          "n": 1,
+          "min": 0.0006,
+          "median": 0.0006,
+          "max": 0.0006
+        },
+        "construct_ms": {
+          "n": 1,
+          "min": 0.5690999999999999,
+          "median": 0.5690999999999999,
+          "max": 0.5690999999999999
+        },
+        "initial_prepare_record_ms": {
+          "n": 1,
+          "min": 0.1752,
+          "median": 0.1752,
+          "max": 0.1752
+        },
+        "inserted_prepare_record_ms": {
+          "n": 1,
+          "min": 0.1642,
+          "median": 0.1642,
+          "max": 0.1642
+        },
+        "reversed_prepare_record_ms": {
+          "n": 1,
+          "min": 0.1567,
+          "median": 0.1567,
+          "max": 0.1567
+        },
+        "erased_prepare_record_ms": {
+          "n": 1,
+          "min": 0.1053,
+          "median": 0.1053,
+          "max": 0.1053
+        },
+        "cleared_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0119,
+          "median": 0.0119,
+          "max": 0.0119
+        },
+        "reinserted_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0052,
+          "median": 0.0052,
+          "max": 0.0052
+        },
+        "idle_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0042,
+          "median": 0.0042,
+          "max": 0.0042
+        },
+        "recorded_work_ms": {
+          "n": 1,
+          "min": 2.687,
+          "median": 2.687,
+          "max": 2.687
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 32,
+      "scenario": "structure",
+      "policy": "shared-rows",
+      "executable_sha256": "56bc6afe4bd2ecb59f0713b634eca227407627a65ff0adf6af86444bfec39eba",
+      "receipt": "round-1/32-structure-shared/process.json",
+      "receipt_sha256": "fda4e225859a7f0ae24987776ed488e14ca3222b8216b3d9eb4674cd6524a37d",
+      "profile_sha256": "e23f7819e2e42153cc48b3686d17b1608db107a396dfe0ff0d89afe5e7186aef",
+      "statistics": {
+        "style_ms": {
+          "n": 1,
+          "min": 0.6913,
+          "median": 0.6913,
+          "max": 0.6913
+        },
+        "model_ms": {
+          "n": 1,
+          "min": 0.0106,
+          "median": 0.0106,
+          "max": 0.0106
+        },
+        "teardown_ms": {
+          "n": 1,
+          "min": 0.0104,
+          "median": 0.0104,
+          "max": 0.0104
+        },
+        "handle_release_ms": {
+          "n": 1,
+          "min": 0.0001,
+          "median": 0.0001,
+          "max": 0.0001
+        },
+        "initial_prepare_ms": {
+          "n": 1,
+          "min": 0.0913,
+          "median": 0.0913,
+          "max": 0.0913
+        },
+        "initial_record_ms": {
+          "n": 1,
+          "min": 0.0158,
+          "median": 0.0158,
+          "max": 0.0158
+        },
+        "initial_serialize_ms": {
+          "n": 1,
+          "min": 0.2598,
+          "median": 0.2598,
+          "max": 0.2598
+        },
+        "initial_release_ms": {
+          "n": 1,
+          "min": 0.006,
+          "median": 0.006,
+          "max": 0.006
+        },
+        "inserted_prepare_ms": {
+          "n": 1,
+          "min": 0.0898,
+          "median": 0.0898,
+          "max": 0.0898
+        },
+        "inserted_record_ms": {
+          "n": 1,
+          "min": 0.0162,
+          "median": 0.0162,
+          "max": 0.0162
+        },
+        "inserted_serialize_ms": {
+          "n": 1,
+          "min": 0.2544,
+          "median": 0.2544,
+          "max": 0.2544
+        },
+        "inserted_release_ms": {
+          "n": 1,
+          "min": 0.0091,
+          "median": 0.0091,
+          "max": 0.0091
+        },
+        "reversed_prepare_ms": {
+          "n": 1,
+          "min": 0.0956,
+          "median": 0.0956,
+          "max": 0.0956
+        },
+        "reversed_record_ms": {
+          "n": 1,
+          "min": 0.0114,
+          "median": 0.0114,
+          "max": 0.0114
+        },
+        "reversed_serialize_ms": {
+          "n": 1,
+          "min": 0.2737,
+          "median": 0.2737,
+          "max": 0.2737
+        },
+        "reversed_release_ms": {
+          "n": 1,
+          "min": 0.0077,
+          "median": 0.0077,
+          "max": 0.0077
+        },
+        "erased_prepare_ms": {
+          "n": 1,
+          "min": 0.091,
+          "median": 0.091,
+          "max": 0.091
+        },
+        "erased_record_ms": {
+          "n": 1,
+          "min": 0.0113,
+          "median": 0.0113,
+          "max": 0.0113
+        },
+        "erased_serialize_ms": {
+          "n": 1,
+          "min": 0.2493,
+          "median": 0.2493,
+          "max": 0.2493
+        },
+        "erased_release_ms": {
+          "n": 1,
+          "min": 0.008,
+          "median": 0.008,
+          "max": 0.008
+        },
+        "cleared_prepare_ms": {
+          "n": 1,
+          "min": 0.015,
+          "median": 0.015,
+          "max": 0.015
+        },
+        "cleared_record_ms": {
+          "n": 1,
+          "min": 0.0002,
+          "median": 0.0002,
+          "max": 0.0002
+        },
+        "cleared_serialize_ms": {
+          "n": 1,
+          "min": 0.0078,
+          "median": 0.0078,
+          "max": 0.0078
+        },
+        "cleared_release_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "reinserted_prepare_ms": {
+          "n": 1,
+          "min": 0.006,
+          "median": 0.006,
+          "max": 0.006
+        },
+        "reinserted_record_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "reinserted_serialize_ms": {
+          "n": 1,
+          "min": 0.0144,
+          "median": 0.0144,
+          "max": 0.0144
+        },
+        "reinserted_release_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "idle_prepare_ms": {
+          "n": 1,
+          "min": 0.0042,
+          "median": 0.0042,
+          "max": 0.0042
+        },
+        "idle_record_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "idle_serialize_ms": {
+          "n": 1,
+          "min": 0.0137,
+          "median": 0.0137,
+          "max": 0.0137
+        },
+        "idle_release_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "inserted_mutate_ms": {
+          "n": 1,
+          "min": 0.0052,
+          "median": 0.0052,
+          "max": 0.0052
+        },
+        "reversed_mutate_ms": {
+          "n": 1,
+          "min": 0.0051,
+          "median": 0.0051,
+          "max": 0.0051
+        },
+        "erased_mutate_ms": {
+          "n": 1,
+          "min": 0.005,
+          "median": 0.005,
+          "max": 0.005
+        },
+        "cleared_mutate_ms": {
+          "n": 1,
+          "min": 0.0034,
+          "median": 0.0034,
+          "max": 0.0034
+        },
+        "reinserted_mutate_ms": {
+          "n": 1,
+          "min": 0.001,
+          "median": 0.001,
+          "max": 0.001
+        },
+        "construct_ms": {
+          "n": 1,
+          "min": 0.7019000000000001,
+          "median": 0.7019000000000001,
+          "max": 0.7019000000000001
+        },
+        "initial_prepare_record_ms": {
+          "n": 1,
+          "min": 0.1071,
+          "median": 0.1071,
+          "max": 0.1071
+        },
+        "inserted_prepare_record_ms": {
+          "n": 1,
+          "min": 0.10600000000000001,
+          "median": 0.10600000000000001,
+          "max": 0.10600000000000001
+        },
+        "reversed_prepare_record_ms": {
+          "n": 1,
+          "min": 0.10700000000000001,
+          "median": 0.10700000000000001,
+          "max": 0.10700000000000001
+        },
+        "erased_prepare_record_ms": {
+          "n": 1,
+          "min": 0.1023,
+          "median": 0.1023,
+          "max": 0.1023
+        },
+        "cleared_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0152,
+          "median": 0.0152,
+          "max": 0.0152
+        },
+        "reinserted_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0064,
+          "median": 0.0064,
+          "max": 0.0064
+        },
+        "idle_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0045,
+          "median": 0.0045,
+          "max": 0.0045
+        },
+        "recorded_work_ms": {
+          "n": 1,
+          "min": 2.2855,
+          "median": 2.2855,
+          "max": 2.2855
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 128,
+      "scenario": "value",
+      "policy": "whole-model",
+      "executable_sha256": "2652e6f408812c260a9831eb3fbc779236e7084fcc8741b07ec0373c3e05aaba",
+      "receipt": "round-1/128-value-whole/process.json",
+      "receipt_sha256": "321ee9f653272cea0b22760f13c3e2778d3928986317fd4b4414b380459e7dc5",
+      "profile_sha256": "7ac62ede358515694e3d9e1d088919086830eff1e05fe178ff308b8248411550",
+      "statistics": {
+        "style_ms": {
+          "n": 1,
+          "min": 0.5342,
+          "median": 0.5342,
+          "max": 0.5342
+        },
+        "model_ms": {
+          "n": 1,
+          "min": 0.0421,
+          "median": 0.0421,
+          "max": 0.0421
+        },
+        "teardown_ms": {
+          "n": 1,
+          "min": 0.0543,
+          "median": 0.0543,
+          "max": 0.0543
+        },
+        "handle_release_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "initial_prepare_ms": {
+          "n": 1,
+          "min": 0.4587,
+          "median": 0.4587,
+          "max": 0.4587
+        },
+        "initial_record_ms": {
+          "n": 1,
+          "min": 0.0623,
+          "median": 0.0623,
+          "max": 0.0623
+        },
+        "initial_serialize_ms": {
+          "n": 1,
+          "min": 1.0596,
+          "median": 1.0596,
+          "max": 1.0596
+        },
+        "initial_release_ms": {
+          "n": 1,
+          "min": 0.0339,
+          "median": 0.0339,
+          "max": 0.0339
+        },
+        "updated_prepare_ms": {
+          "n": 1,
+          "min": 0.3614,
+          "median": 0.3614,
+          "max": 0.3614
+        },
+        "updated_record_ms": {
+          "n": 1,
+          "min": 0.0479,
+          "median": 0.0479,
+          "max": 0.0479
+        },
+        "updated_serialize_ms": {
+          "n": 1,
+          "min": 0.9845,
+          "median": 0.9845,
+          "max": 0.9845
+        },
+        "updated_release_ms": {
+          "n": 1,
+          "min": 0.0325,
+          "median": 0.0325,
+          "max": 0.0325
+        },
+        "idle_prepare_ms": {
+          "n": 1,
+          "min": 0.3694,
+          "median": 0.3694,
+          "max": 0.3694
+        },
+        "idle_record_ms": {
+          "n": 1,
+          "min": 0.0441,
+          "median": 0.0441,
+          "max": 0.0441
+        },
+        "idle_serialize_ms": {
+          "n": 1,
+          "min": 0.9822,
+          "median": 0.9822,
+          "max": 0.9822
+        },
+        "idle_release_ms": {
+          "n": 1,
+          "min": 0.0309,
+          "median": 0.0309,
+          "max": 0.0309
+        },
+        "updated_mutate_ms": {
+          "n": 1,
+          "min": 0.028,
+          "median": 0.028,
+          "max": 0.028
+        },
+        "construct_ms": {
+          "n": 1,
+          "min": 0.5763,
+          "median": 0.5763,
+          "max": 0.5763
+        },
+        "initial_prepare_record_ms": {
+          "n": 1,
+          "min": 0.521,
+          "median": 0.521,
+          "max": 0.521
+        },
+        "updated_prepare_record_ms": {
+          "n": 1,
+          "min": 0.4093,
+          "median": 0.4093,
+          "max": 0.4093
+        },
+        "idle_prepare_record_ms": {
+          "n": 1,
+          "min": 0.4135,
+          "median": 0.4135,
+          "max": 0.4135
+        },
+        "recorded_work_ms": {
+          "n": 1,
+          "min": 5.1264,
+          "median": 5.1264,
+          "max": 5.1264
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 128,
+      "scenario": "value",
+      "policy": "shared-rows",
+      "executable_sha256": "56bc6afe4bd2ecb59f0713b634eca227407627a65ff0adf6af86444bfec39eba",
+      "receipt": "round-1/128-value-shared/process.json",
+      "receipt_sha256": "245b755fce0208008204e162fe4afe3532e78211cfd7a92cafe7b9f423c09ea0",
+      "profile_sha256": "9042da536fd3b171b5f8bf20473f352236b551926b74794467266c27193e8617",
+      "statistics": {
+        "style_ms": {
+          "n": 1,
+          "min": 0.3362,
+          "median": 0.3362,
+          "max": 0.3362
+        },
+        "model_ms": {
+          "n": 1,
+          "min": 0.0384,
+          "median": 0.0384,
+          "max": 0.0384
+        },
+        "teardown_ms": {
+          "n": 1,
+          "min": 0.0393,
+          "median": 0.0393,
+          "max": 0.0393
+        },
+        "handle_release_ms": {
+          "n": 1,
+          "min": 0.0002,
+          "median": 0.0002,
+          "max": 0.0002
+        },
+        "initial_prepare_ms": {
+          "n": 1,
+          "min": 0.3469,
+          "median": 0.3469,
+          "max": 0.3469
+        },
+        "initial_record_ms": {
+          "n": 1,
+          "min": 0.0614,
+          "median": 0.0614,
+          "max": 0.0614
+        },
+        "initial_serialize_ms": {
+          "n": 1,
+          "min": 0.946,
+          "median": 0.946,
+          "max": 0.946
+        },
+        "initial_release_ms": {
+          "n": 1,
+          "min": 0.0469,
+          "median": 0.0469,
+          "max": 0.0469
+        },
+        "updated_prepare_ms": {
+          "n": 1,
+          "min": 0.3314,
+          "median": 0.3314,
+          "max": 0.3314
+        },
+        "updated_record_ms": {
+          "n": 1,
+          "min": 0.0524,
+          "median": 0.0524,
+          "max": 0.0524
+        },
+        "updated_serialize_ms": {
+          "n": 1,
+          "min": 0.9534,
+          "median": 0.9534,
+          "max": 0.9534
+        },
+        "updated_release_ms": {
+          "n": 1,
+          "min": 0.0261,
+          "median": 0.0261,
+          "max": 0.0261
+        },
+        "idle_prepare_ms": {
+          "n": 1,
+          "min": 0.2952,
+          "median": 0.2952,
+          "max": 0.2952
+        },
+        "idle_record_ms": {
+          "n": 1,
+          "min": 0.0371,
+          "median": 0.0371,
+          "max": 0.0371
+        },
+        "idle_serialize_ms": {
+          "n": 1,
+          "min": 0.9393,
+          "median": 0.9393,
+          "max": 0.9393
+        },
+        "idle_release_ms": {
+          "n": 1,
+          "min": 0.0261,
+          "median": 0.0261,
+          "max": 0.0261
+        },
+        "updated_mutate_ms": {
+          "n": 1,
+          "min": 0.0226,
+          "median": 0.0226,
+          "max": 0.0226
+        },
+        "construct_ms": {
+          "n": 1,
+          "min": 0.3746,
+          "median": 0.3746,
+          "max": 0.3746
+        },
+        "initial_prepare_record_ms": {
+          "n": 1,
+          "min": 0.4083,
+          "median": 0.4083,
+          "max": 0.4083
+        },
+        "updated_prepare_record_ms": {
+          "n": 1,
+          "min": 0.3838,
+          "median": 0.3838,
+          "max": 0.3838
+        },
+        "idle_prepare_record_ms": {
+          "n": 1,
+          "min": 0.33230000000000004,
+          "median": 0.33230000000000004,
+          "max": 0.33230000000000004
+        },
+        "recorded_work_ms": {
+          "n": 1,
+          "min": 4.4989,
+          "median": 4.4989,
+          "max": 4.4989
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 128,
+      "scenario": "structure",
+      "policy": "whole-model",
+      "executable_sha256": "2652e6f408812c260a9831eb3fbc779236e7084fcc8741b07ec0373c3e05aaba",
+      "receipt": "round-1/128-structure-whole/process.json",
+      "receipt_sha256": "3ea93093d5564686231670f4d54d06288b5f8b6844dc28c266b4731f108d418d",
+      "profile_sha256": "1a6adfcf50036def2fddc57a142e4b2021d5cc5b75e83aef5ba239cd077fe866",
+      "statistics": {
+        "style_ms": {
+          "n": 1,
+          "min": 0.8856,
+          "median": 0.8856,
+          "max": 0.8856
+        },
+        "model_ms": {
+          "n": 1,
+          "min": 0.0368,
+          "median": 0.0368,
+          "max": 0.0368
+        },
+        "teardown_ms": {
+          "n": 1,
+          "min": 0.0049,
+          "median": 0.0049,
+          "max": 0.0049
+        },
+        "handle_release_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "initial_prepare_ms": {
+          "n": 1,
+          "min": 0.4481,
+          "median": 0.4481,
+          "max": 0.4481
+        },
+        "initial_record_ms": {
+          "n": 1,
+          "min": 0.0711,
+          "median": 0.0711,
+          "max": 0.0711
+        },
+        "initial_serialize_ms": {
+          "n": 1,
+          "min": 1.0497,
+          "median": 1.0497,
+          "max": 1.0497
+        },
+        "initial_release_ms": {
+          "n": 1,
+          "min": 0.1425,
+          "median": 0.1425,
+          "max": 0.1425
+        },
+        "inserted_prepare_ms": {
+          "n": 1,
+          "min": 0.4973,
+          "median": 0.4973,
+          "max": 0.4973
+        },
+        "inserted_record_ms": {
+          "n": 1,
+          "min": 0.0645,
+          "median": 0.0645,
+          "max": 0.0645
+        },
+        "inserted_serialize_ms": {
+          "n": 1,
+          "min": 0.9554,
+          "median": 0.9554,
+          "max": 0.9554
+        },
+        "inserted_release_ms": {
+          "n": 1,
+          "min": 0.0509,
+          "median": 0.0509,
+          "max": 0.0509
+        },
+        "reversed_prepare_ms": {
+          "n": 1,
+          "min": 0.384,
+          "median": 0.384,
+          "max": 0.384
+        },
+        "reversed_record_ms": {
+          "n": 1,
+          "min": 0.0472,
+          "median": 0.0472,
+          "max": 0.0472
+        },
+        "reversed_serialize_ms": {
+          "n": 1,
+          "min": 1.0011,
+          "median": 1.0011,
+          "max": 1.0011
+        },
+        "reversed_release_ms": {
+          "n": 1,
+          "min": 0.0564,
+          "median": 0.0564,
+          "max": 0.0564
+        },
+        "erased_prepare_ms": {
+          "n": 1,
+          "min": 0.3409,
+          "median": 0.3409,
+          "max": 0.3409
+        },
+        "erased_record_ms": {
+          "n": 1,
+          "min": 0.0408,
+          "median": 0.0408,
+          "max": 0.0408
+        },
+        "erased_serialize_ms": {
+          "n": 1,
+          "min": 0.956,
+          "median": 0.956,
+          "max": 0.956
+        },
+        "erased_release_ms": {
+          "n": 1,
+          "min": 0.0527,
+          "median": 0.0527,
+          "max": 0.0527
+        },
+        "cleared_prepare_ms": {
+          "n": 1,
+          "min": 0.0562,
+          "median": 0.0562,
+          "max": 0.0562
+        },
+        "cleared_record_ms": {
+          "n": 1,
+          "min": 0.0008,
+          "median": 0.0008,
+          "max": 0.0008
+        },
+        "cleared_serialize_ms": {
+          "n": 1,
+          "min": 0.0087,
+          "median": 0.0087,
+          "max": 0.0087
+        },
+        "cleared_release_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "reinserted_prepare_ms": {
+          "n": 1,
+          "min": 0.0082,
+          "median": 0.0082,
+          "max": 0.0082
+        },
+        "reinserted_record_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "reinserted_serialize_ms": {
+          "n": 1,
+          "min": 0.014,
+          "median": 0.014,
+          "max": 0.014
+        },
+        "reinserted_release_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "idle_prepare_ms": {
+          "n": 1,
+          "min": 0.0051,
+          "median": 0.0051,
+          "max": 0.0051
+        },
+        "idle_record_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "idle_serialize_ms": {
+          "n": 1,
+          "min": 0.0154,
+          "median": 0.0154,
+          "max": 0.0154
+        },
+        "idle_release_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "inserted_mutate_ms": {
+          "n": 1,
+          "min": 0.0565,
+          "median": 0.0565,
+          "max": 0.0565
+        },
+        "reversed_mutate_ms": {
+          "n": 1,
+          "min": 0.0271,
+          "median": 0.0271,
+          "max": 0.0271
+        },
+        "erased_mutate_ms": {
+          "n": 1,
+          "min": 0.0264,
+          "median": 0.0264,
+          "max": 0.0264
+        },
+        "cleared_mutate_ms": {
+          "n": 1,
+          "min": 0.0076,
+          "median": 0.0076,
+          "max": 0.0076
+        },
+        "reinserted_mutate_ms": {
+          "n": 1,
+          "min": 0.0022,
+          "median": 0.0022,
+          "max": 0.0022
+        },
+        "construct_ms": {
+          "n": 1,
+          "min": 0.9224000000000001,
+          "median": 0.9224000000000001,
+          "max": 0.9224000000000001
+        },
+        "initial_prepare_record_ms": {
+          "n": 1,
+          "min": 0.5192,
+          "median": 0.5192,
+          "max": 0.5192
+        },
+        "inserted_prepare_record_ms": {
+          "n": 1,
+          "min": 0.5618000000000001,
+          "median": 0.5618000000000001,
+          "max": 0.5618000000000001
+        },
+        "reversed_prepare_record_ms": {
+          "n": 1,
+          "min": 0.4312,
+          "median": 0.4312,
+          "max": 0.4312
+        },
+        "erased_prepare_record_ms": {
+          "n": 1,
+          "min": 0.3817,
+          "median": 0.3817,
+          "max": 0.3817
+        },
+        "cleared_prepare_record_ms": {
+          "n": 1,
+          "min": 0.057,
+          "median": 0.057,
+          "max": 0.057
+        },
+        "reinserted_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0086,
+          "median": 0.0086,
+          "max": 0.0086
+        },
+        "idle_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0055000000000000005,
+          "median": 0.0055000000000000005,
+          "max": 0.0055000000000000005
+        },
+        "recorded_work_ms": {
+          "n": 1,
+          "min": 7.3163,
+          "median": 7.3163,
+          "max": 7.3163
+        }
+      }
+    },
+    {
+      "round": 1,
+      "size": 128,
+      "scenario": "structure",
+      "policy": "shared-rows",
+      "executable_sha256": "56bc6afe4bd2ecb59f0713b634eca227407627a65ff0adf6af86444bfec39eba",
+      "receipt": "round-1/128-structure-shared/process.json",
+      "receipt_sha256": "ac3ef1b35c189796d15935c555d66f5481acb123184218a7be9e6f26d088faa7",
+      "profile_sha256": "a1191bf6f4c68f36f69226593fd06ea4c7902811135333871cf2915f8538f732",
+      "statistics": {
+        "style_ms": {
+          "n": 1,
+          "min": 0.374,
+          "median": 0.374,
+          "max": 0.374
+        },
+        "model_ms": {
+          "n": 1,
+          "min": 0.032,
+          "median": 0.032,
+          "max": 0.032
+        },
+        "teardown_ms": {
+          "n": 1,
+          "min": 0.0038,
+          "median": 0.0038,
+          "max": 0.0038
+        },
+        "handle_release_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "initial_prepare_ms": {
+          "n": 1,
+          "min": 0.2968,
+          "median": 0.2968,
+          "max": 0.2968
+        },
+        "initial_record_ms": {
+          "n": 1,
+          "min": 0.0464,
+          "median": 0.0464,
+          "max": 0.0464
+        },
+        "initial_serialize_ms": {
+          "n": 1,
+          "min": 1.0998,
+          "median": 1.0998,
+          "max": 1.0998
+        },
+        "initial_release_ms": {
+          "n": 1,
+          "min": 0.0289,
+          "median": 0.0289,
+          "max": 0.0289
+        },
+        "inserted_prepare_ms": {
+          "n": 1,
+          "min": 0.3177,
+          "median": 0.3177,
+          "max": 0.3177
+        },
+        "inserted_record_ms": {
+          "n": 1,
+          "min": 0.0434,
+          "median": 0.0434,
+          "max": 0.0434
+        },
+        "inserted_serialize_ms": {
+          "n": 1,
+          "min": 1.0092,
+          "median": 1.0092,
+          "max": 1.0092
+        },
+        "inserted_release_ms": {
+          "n": 1,
+          "min": 0.0478,
+          "median": 0.0478,
+          "max": 0.0478
+        },
+        "reversed_prepare_ms": {
+          "n": 1,
+          "min": 0.3148,
+          "median": 0.3148,
+          "max": 0.3148
+        },
+        "reversed_record_ms": {
+          "n": 1,
+          "min": 0.0387,
+          "median": 0.0387,
+          "max": 0.0387
+        },
+        "reversed_serialize_ms": {
+          "n": 1,
+          "min": 0.9435,
+          "median": 0.9435,
+          "max": 0.9435
+        },
+        "reversed_release_ms": {
+          "n": 1,
+          "min": 0.0384,
+          "median": 0.0384,
+          "max": 0.0384
+        },
+        "erased_prepare_ms": {
+          "n": 1,
+          "min": 0.3299,
+          "median": 0.3299,
+          "max": 0.3299
+        },
+        "erased_record_ms": {
+          "n": 1,
+          "min": 0.0395,
+          "median": 0.0395,
+          "max": 0.0395
+        },
+        "erased_serialize_ms": {
+          "n": 1,
+          "min": 1.0243,
+          "median": 1.0243,
+          "max": 1.0243
+        },
+        "erased_release_ms": {
+          "n": 1,
+          "min": 0.048,
+          "median": 0.048,
+          "max": 0.048
+        },
+        "cleared_prepare_ms": {
+          "n": 1,
+          "min": 0.0602,
+          "median": 0.0602,
+          "max": 0.0602
+        },
+        "cleared_record_ms": {
+          "n": 1,
+          "min": 0.0007,
+          "median": 0.0007,
+          "max": 0.0007
+        },
+        "cleared_serialize_ms": {
+          "n": 1,
+          "min": 0.0084,
+          "median": 0.0084,
+          "max": 0.0084
+        },
+        "cleared_release_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "reinserted_prepare_ms": {
+          "n": 1,
+          "min": 0.0066,
+          "median": 0.0066,
+          "max": 0.0066
+        },
+        "reinserted_record_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "reinserted_serialize_ms": {
+          "n": 1,
+          "min": 0.0139,
+          "median": 0.0139,
+          "max": 0.0139
+        },
+        "reinserted_release_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "idle_prepare_ms": {
+          "n": 1,
+          "min": 0.0038,
+          "median": 0.0038,
+          "max": 0.0038
+        },
+        "idle_record_ms": {
+          "n": 1,
+          "min": 0.0004,
+          "median": 0.0004,
+          "max": 0.0004
+        },
+        "idle_serialize_ms": {
+          "n": 1,
+          "min": 0.0135,
+          "median": 0.0135,
+          "max": 0.0135
+        },
+        "idle_release_ms": {
+          "n": 1,
+          "min": 0.0003,
+          "median": 0.0003,
+          "max": 0.0003
+        },
+        "inserted_mutate_ms": {
+          "n": 1,
+          "min": 0.0217,
+          "median": 0.0217,
+          "max": 0.0217
+        },
+        "reversed_mutate_ms": {
+          "n": 1,
+          "min": 0.0211,
+          "median": 0.0211,
+          "max": 0.0211
+        },
+        "erased_mutate_ms": {
+          "n": 1,
+          "min": 0.0197,
+          "median": 0.0197,
+          "max": 0.0197
+        },
+        "cleared_mutate_ms": {
+          "n": 1,
+          "min": 0.0065,
+          "median": 0.0065,
+          "max": 0.0065
+        },
+        "reinserted_mutate_ms": {
+          "n": 1,
+          "min": 0.0007,
+          "median": 0.0007,
+          "max": 0.0007
+        },
+        "construct_ms": {
+          "n": 1,
+          "min": 0.406,
+          "median": 0.406,
+          "max": 0.406
+        },
+        "initial_prepare_record_ms": {
+          "n": 1,
+          "min": 0.3432,
+          "median": 0.3432,
+          "max": 0.3432
+        },
+        "inserted_prepare_record_ms": {
+          "n": 1,
+          "min": 0.3611,
+          "median": 0.3611,
+          "max": 0.3611
+        },
+        "reversed_prepare_record_ms": {
+          "n": 1,
+          "min": 0.35350000000000004,
+          "median": 0.35350000000000004,
+          "max": 0.35350000000000004
+        },
+        "erased_prepare_record_ms": {
+          "n": 1,
+          "min": 0.3694,
+          "median": 0.3694,
+          "max": 0.3694
+        },
+        "cleared_prepare_record_ms": {
+          "n": 1,
+          "min": 0.060899999999999996,
+          "median": 0.060899999999999996,
+          "max": 0.060899999999999996
+        },
+        "reinserted_prepare_record_ms": {
+          "n": 1,
+          "min": 0.007,
+          "median": 0.007,
+          "max": 0.007
+        },
+        "idle_prepare_record_ms": {
+          "n": 1,
+          "min": 0.0042,
+          "median": 0.0042,
+          "max": 0.0042
+        },
+        "recorded_work_ms": {
+          "n": 1,
+          "min": 6.2558,
+          "median": 6.2558,
+          "max": 6.2558
+        }
+      }
+    }
+  ],
+  "statistics": [
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "style_ms",
+      "n": 1,
+      "process_medians": [
+        0.2349
+      ],
+      "min": 0.2349,
+      "median": 0.2349,
+      "max": 0.2349
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "model_ms",
+      "n": 1,
+      "process_medians": [
+        0.0025
+      ],
+      "min": 0.0025,
+      "median": 0.0025,
+      "max": 0.0025
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "teardown_ms",
+      "n": 1,
+      "process_medians": [
+        0.0027
+      ],
+      "min": 0.0027,
+      "median": 0.0027,
+      "max": 0.0027
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "handle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0001
+      ],
+      "min": 0.0001,
+      "median": 0.0001,
+      "max": 0.0001
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "initial_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0213
+      ],
+      "min": 0.0213,
+      "median": 0.0213,
+      "max": 0.0213
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "initial_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0019
+      ],
+      "min": 0.0019,
+      "median": 0.0019,
+      "max": 0.0019
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "initial_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0667
+      ],
+      "min": 0.0667,
+      "median": 0.0667,
+      "max": 0.0667
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "initial_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0099
+      ],
+      "min": 0.0099,
+      "median": 0.0099,
+      "max": 0.0099
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "updated_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0204
+      ],
+      "min": 0.0204,
+      "median": 0.0204,
+      "max": 0.0204
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "updated_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0014
+      ],
+      "min": 0.0014,
+      "median": 0.0014,
+      "max": 0.0014
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "updated_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0819
+      ],
+      "min": 0.0819,
+      "median": 0.0819,
+      "max": 0.0819
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "updated_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0038
+      ],
+      "min": 0.0038,
+      "median": 0.0038,
+      "max": 0.0038
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "idle_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0186
+      ],
+      "min": 0.0186,
+      "median": 0.0186,
+      "max": 0.0186
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "idle_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0014
+      ],
+      "min": 0.0014,
+      "median": 0.0014,
+      "max": 0.0014
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "idle_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.064
+      ],
+      "min": 0.064,
+      "median": 0.064,
+      "max": 0.064
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "idle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0033
+      ],
+      "min": 0.0033,
+      "median": 0.0033,
+      "max": 0.0033
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "updated_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0016
+      ],
+      "min": 0.0016,
+      "median": 0.0016,
+      "max": 0.0016
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "construct_ms",
+      "n": 1,
+      "process_medians": [
+        0.2374
+      ],
+      "min": 0.2374,
+      "median": 0.2374,
+      "max": 0.2374
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "initial_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0232
+      ],
+      "min": 0.0232,
+      "median": 0.0232,
+      "max": 0.0232
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "updated_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0218
+      ],
+      "min": 0.0218,
+      "median": 0.0218,
+      "max": 0.0218
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "idle_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.019999999999999997
+      ],
+      "min": 0.019999999999999997,
+      "median": 0.019999999999999997,
+      "max": 0.019999999999999997
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "value",
+      "metric": "recorded_work_ms",
+      "n": 1,
+      "process_medians": [
+        0.5364
+      ],
+      "min": 0.5364,
+      "median": 0.5364,
+      "max": 0.5364
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "style_ms",
+      "n": 1,
+      "process_medians": [
+        0.3119
+      ],
+      "min": 0.3119,
+      "median": 0.3119,
+      "max": 0.3119
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "model_ms",
+      "n": 1,
+      "process_medians": [
+        0.0038
+      ],
+      "min": 0.0038,
+      "median": 0.0038,
+      "max": 0.0038
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "teardown_ms",
+      "n": 1,
+      "process_medians": [
+        0.0022
+      ],
+      "min": 0.0022,
+      "median": 0.0022,
+      "max": 0.0022
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "handle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0001
+      ],
+      "min": 0.0001,
+      "median": 0.0001,
+      "max": 0.0001
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "initial_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0166
+      ],
+      "min": 0.0166,
+      "median": 0.0166,
+      "max": 0.0166
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "initial_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0018
+      ],
+      "min": 0.0018,
+      "median": 0.0018,
+      "max": 0.0018
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "initial_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0646
+      ],
+      "min": 0.0646,
+      "median": 0.0646,
+      "max": 0.0646
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "initial_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0174
+      ],
+      "min": 0.0174,
+      "median": 0.0174,
+      "max": 0.0174
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "inserted_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0323
+      ],
+      "min": 0.0323,
+      "median": 0.0323,
+      "max": 0.0323
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "inserted_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0061
+      ],
+      "min": 0.0061,
+      "median": 0.0061,
+      "max": 0.0061
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "inserted_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0823
+      ],
+      "min": 0.0823,
+      "median": 0.0823,
+      "max": 0.0823
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "inserted_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0073
+      ],
+      "min": 0.0073,
+      "median": 0.0073,
+      "max": 0.0073
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reversed_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0282
+      ],
+      "min": 0.0282,
+      "median": 0.0282,
+      "max": 0.0282
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reversed_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0016
+      ],
+      "min": 0.0016,
+      "median": 0.0016,
+      "max": 0.0016
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reversed_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0704
+      ],
+      "min": 0.0704,
+      "median": 0.0704,
+      "max": 0.0704
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reversed_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0011
+      ],
+      "min": 0.0011,
+      "median": 0.0011,
+      "max": 0.0011
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "erased_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0276
+      ],
+      "min": 0.0276,
+      "median": 0.0276,
+      "max": 0.0276
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "erased_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0057
+      ],
+      "min": 0.0057,
+      "median": 0.0057,
+      "max": 0.0057
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "erased_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0675
+      ],
+      "min": 0.0675,
+      "median": 0.0675,
+      "max": 0.0675
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "erased_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0065
+      ],
+      "min": 0.0065,
+      "median": 0.0065,
+      "max": 0.0065
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "cleared_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.003
+      ],
+      "min": 0.003,
+      "median": 0.003,
+      "max": 0.003
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "cleared_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "cleared_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0068
+      ],
+      "min": 0.0068,
+      "median": 0.0068,
+      "max": 0.0068
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "cleared_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0002
+      ],
+      "min": 0.0002,
+      "median": 0.0002,
+      "max": 0.0002
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reinserted_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0036
+      ],
+      "min": 0.0036,
+      "median": 0.0036,
+      "max": 0.0036
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reinserted_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reinserted_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0135
+      ],
+      "min": 0.0135,
+      "median": 0.0135,
+      "max": 0.0135
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reinserted_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "idle_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0036
+      ],
+      "min": 0.0036,
+      "median": 0.0036,
+      "max": 0.0036
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "idle_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "idle_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0138
+      ],
+      "min": 0.0138,
+      "median": 0.0138,
+      "max": 0.0138
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "idle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "inserted_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0016
+      ],
+      "min": 0.0016,
+      "median": 0.0016,
+      "max": 0.0016
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reversed_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0014
+      ],
+      "min": 0.0014,
+      "median": 0.0014,
+      "max": 0.0014
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "erased_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0011
+      ],
+      "min": 0.0011,
+      "median": 0.0011,
+      "max": 0.0011
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "cleared_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0005
+      ],
+      "min": 0.0005,
+      "median": 0.0005,
+      "max": 0.0005
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reinserted_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "construct_ms",
+      "n": 1,
+      "process_medians": [
+        0.31570000000000004
+      ],
+      "min": 0.31570000000000004,
+      "median": 0.31570000000000004,
+      "max": 0.31570000000000004
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "initial_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0184
+      ],
+      "min": 0.0184,
+      "median": 0.0184,
+      "max": 0.0184
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "inserted_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.038400000000000004
+      ],
+      "min": 0.038400000000000004,
+      "median": 0.038400000000000004,
+      "max": 0.038400000000000004
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reversed_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0298
+      ],
+      "min": 0.0298,
+      "median": 0.0298,
+      "max": 0.0298
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "erased_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.033299999999999996
+      ],
+      "min": 0.033299999999999996,
+      "median": 0.033299999999999996,
+      "max": 0.033299999999999996
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "cleared_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0033
+      ],
+      "min": 0.0033,
+      "median": 0.0033,
+      "max": 0.0033
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reinserted_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0039
+      ],
+      "min": 0.0039,
+      "median": 0.0039,
+      "max": 0.0039
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "idle_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.004
+      ],
+      "min": 0.004,
+      "median": 0.004,
+      "max": 0.004
+    },
+    {
+      "policy": "whole-model",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "recorded_work_ms",
+      "n": 1,
+      "process_medians": [
+        0.8061
+      ],
+      "min": 0.8061,
+      "median": 0.8061,
+      "max": 0.8061
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "style_ms",
+      "n": 1,
+      "process_medians": [
+        0.346
+      ],
+      "min": 0.346,
+      "median": 0.346,
+      "max": 0.346
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "model_ms",
+      "n": 1,
+      "process_medians": [
+        0.0088
+      ],
+      "min": 0.0088,
+      "median": 0.0088,
+      "max": 0.0088
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "teardown_ms",
+      "n": 1,
+      "process_medians": [
+        0.0159
+      ],
+      "min": 0.0159,
+      "median": 0.0159,
+      "max": 0.0159
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "handle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0002
+      ],
+      "min": 0.0002,
+      "median": 0.0002,
+      "max": 0.0002
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "initial_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0972
+      ],
+      "min": 0.0972,
+      "median": 0.0972,
+      "max": 0.0972
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "initial_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.017
+      ],
+      "min": 0.017,
+      "median": 0.017,
+      "max": 0.017
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "initial_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.296
+      ],
+      "min": 0.296,
+      "median": 0.296,
+      "max": 0.296
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "initial_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0097
+      ],
+      "min": 0.0097,
+      "median": 0.0097,
+      "max": 0.0097
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "updated_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.2158
+      ],
+      "min": 0.2158,
+      "median": 0.2158,
+      "max": 0.2158
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "updated_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0135
+      ],
+      "min": 0.0135,
+      "median": 0.0135,
+      "max": 0.0135
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "updated_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.3335
+      ],
+      "min": 0.3335,
+      "median": 0.3335,
+      "max": 0.3335
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "updated_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0123
+      ],
+      "min": 0.0123,
+      "median": 0.0123,
+      "max": 0.0123
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "idle_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0905
+      ],
+      "min": 0.0905,
+      "median": 0.0905,
+      "max": 0.0905
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "idle_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0123
+      ],
+      "min": 0.0123,
+      "median": 0.0123,
+      "max": 0.0123
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "idle_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.256
+      ],
+      "min": 0.256,
+      "median": 0.256,
+      "max": 0.256
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "idle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0111
+      ],
+      "min": 0.0111,
+      "median": 0.0111,
+      "max": 0.0111
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "updated_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0054
+      ],
+      "min": 0.0054,
+      "median": 0.0054,
+      "max": 0.0054
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "construct_ms",
+      "n": 1,
+      "process_medians": [
+        0.35479999999999995
+      ],
+      "min": 0.35479999999999995,
+      "median": 0.35479999999999995,
+      "max": 0.35479999999999995
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "initial_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.1142
+      ],
+      "min": 0.1142,
+      "median": 0.1142,
+      "max": 0.1142
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "updated_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.2293
+      ],
+      "min": 0.2293,
+      "median": 0.2293,
+      "max": 0.2293
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "idle_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.1028
+      ],
+      "min": 0.1028,
+      "median": 0.1028,
+      "max": 0.1028
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "value",
+      "metric": "recorded_work_ms",
+      "n": 1,
+      "process_medians": [
+        1.7412
+      ],
+      "min": 1.7412,
+      "median": 1.7412,
+      "max": 1.7412
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "style_ms",
+      "n": 1,
+      "process_medians": [
+        0.5537
+      ],
+      "min": 0.5537,
+      "median": 0.5537,
+      "max": 0.5537
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "model_ms",
+      "n": 1,
+      "process_medians": [
+        0.0154
+      ],
+      "min": 0.0154,
+      "median": 0.0154,
+      "max": 0.0154
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "teardown_ms",
+      "n": 1,
+      "process_medians": [
+        0.003
+      ],
+      "min": 0.003,
+      "median": 0.003,
+      "max": 0.003
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "handle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0001
+      ],
+      "min": 0.0001,
+      "median": 0.0001,
+      "max": 0.0001
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "initial_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.1541
+      ],
+      "min": 0.1541,
+      "median": 0.1541,
+      "max": 0.1541
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "initial_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0211
+      ],
+      "min": 0.0211,
+      "median": 0.0211,
+      "max": 0.0211
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "initial_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.3877
+      ],
+      "min": 0.3877,
+      "median": 0.3877,
+      "max": 0.3877
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "initial_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0187
+      ],
+      "min": 0.0187,
+      "median": 0.0187,
+      "max": 0.0187
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "inserted_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.1414
+      ],
+      "min": 0.1414,
+      "median": 0.1414,
+      "max": 0.1414
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "inserted_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0228
+      ],
+      "min": 0.0228,
+      "median": 0.0228,
+      "max": 0.0228
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "inserted_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.3829
+      ],
+      "min": 0.3829,
+      "median": 0.3829,
+      "max": 0.3829
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "inserted_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0195
+      ],
+      "min": 0.0195,
+      "median": 0.0195,
+      "max": 0.0195
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reversed_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.1381
+      ],
+      "min": 0.1381,
+      "median": 0.1381,
+      "max": 0.1381
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reversed_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0186
+      ],
+      "min": 0.0186,
+      "median": 0.0186,
+      "max": 0.0186
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reversed_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.3599
+      ],
+      "min": 0.3599,
+      "median": 0.3599,
+      "max": 0.3599
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reversed_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0149
+      ],
+      "min": 0.0149,
+      "median": 0.0149,
+      "max": 0.0149
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "erased_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0946
+      ],
+      "min": 0.0946,
+      "median": 0.0946,
+      "max": 0.0946
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "erased_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0107
+      ],
+      "min": 0.0107,
+      "median": 0.0107,
+      "max": 0.0107
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "erased_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.2343
+      ],
+      "min": 0.2343,
+      "median": 0.2343,
+      "max": 0.2343
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "erased_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0113
+      ],
+      "min": 0.0113,
+      "median": 0.0113,
+      "max": 0.0113
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "cleared_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0117
+      ],
+      "min": 0.0117,
+      "median": 0.0117,
+      "max": 0.0117
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "cleared_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0002
+      ],
+      "min": 0.0002,
+      "median": 0.0002,
+      "max": 0.0002
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "cleared_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0072
+      ],
+      "min": 0.0072,
+      "median": 0.0072,
+      "max": 0.0072
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "cleared_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0002
+      ],
+      "min": 0.0002,
+      "median": 0.0002,
+      "max": 0.0002
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reinserted_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0047
+      ],
+      "min": 0.0047,
+      "median": 0.0047,
+      "max": 0.0047
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reinserted_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0005
+      ],
+      "min": 0.0005,
+      "median": 0.0005,
+      "max": 0.0005
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reinserted_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0136
+      ],
+      "min": 0.0136,
+      "median": 0.0136,
+      "max": 0.0136
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reinserted_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "idle_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0038
+      ],
+      "min": 0.0038,
+      "median": 0.0038,
+      "max": 0.0038
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "idle_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "idle_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0133
+      ],
+      "min": 0.0133,
+      "median": 0.0133,
+      "max": 0.0133
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "idle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "inserted_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0102
+      ],
+      "min": 0.0102,
+      "median": 0.0102,
+      "max": 0.0102
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reversed_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0104
+      ],
+      "min": 0.0104,
+      "median": 0.0104,
+      "max": 0.0104
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "erased_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.006
+      ],
+      "min": 0.006,
+      "median": 0.006,
+      "max": 0.006
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "cleared_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0008
+      ],
+      "min": 0.0008,
+      "median": 0.0008,
+      "max": 0.0008
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reinserted_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0006
+      ],
+      "min": 0.0006,
+      "median": 0.0006,
+      "max": 0.0006
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "construct_ms",
+      "n": 1,
+      "process_medians": [
+        0.5690999999999999
+      ],
+      "min": 0.5690999999999999,
+      "median": 0.5690999999999999,
+      "max": 0.5690999999999999
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "initial_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.1752
+      ],
+      "min": 0.1752,
+      "median": 0.1752,
+      "max": 0.1752
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "inserted_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.1642
+      ],
+      "min": 0.1642,
+      "median": 0.1642,
+      "max": 0.1642
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reversed_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.1567
+      ],
+      "min": 0.1567,
+      "median": 0.1567,
+      "max": 0.1567
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "erased_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.1053
+      ],
+      "min": 0.1053,
+      "median": 0.1053,
+      "max": 0.1053
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "cleared_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0119
+      ],
+      "min": 0.0119,
+      "median": 0.0119,
+      "max": 0.0119
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reinserted_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0052
+      ],
+      "min": 0.0052,
+      "median": 0.0052,
+      "max": 0.0052
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "idle_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0042
+      ],
+      "min": 0.0042,
+      "median": 0.0042,
+      "max": 0.0042
+    },
+    {
+      "policy": "whole-model",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "recorded_work_ms",
+      "n": 1,
+      "process_medians": [
+        2.687
+      ],
+      "min": 2.687,
+      "median": 2.687,
+      "max": 2.687
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "style_ms",
+      "n": 1,
+      "process_medians": [
+        0.5342
+      ],
+      "min": 0.5342,
+      "median": 0.5342,
+      "max": 0.5342
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "model_ms",
+      "n": 1,
+      "process_medians": [
+        0.0421
+      ],
+      "min": 0.0421,
+      "median": 0.0421,
+      "max": 0.0421
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "teardown_ms",
+      "n": 1,
+      "process_medians": [
+        0.0543
+      ],
+      "min": 0.0543,
+      "median": 0.0543,
+      "max": 0.0543
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "handle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "initial_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.4587
+      ],
+      "min": 0.4587,
+      "median": 0.4587,
+      "max": 0.4587
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "initial_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0623
+      ],
+      "min": 0.0623,
+      "median": 0.0623,
+      "max": 0.0623
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "initial_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        1.0596
+      ],
+      "min": 1.0596,
+      "median": 1.0596,
+      "max": 1.0596
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "initial_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0339
+      ],
+      "min": 0.0339,
+      "median": 0.0339,
+      "max": 0.0339
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "updated_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.3614
+      ],
+      "min": 0.3614,
+      "median": 0.3614,
+      "max": 0.3614
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "updated_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0479
+      ],
+      "min": 0.0479,
+      "median": 0.0479,
+      "max": 0.0479
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "updated_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.9845
+      ],
+      "min": 0.9845,
+      "median": 0.9845,
+      "max": 0.9845
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "updated_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0325
+      ],
+      "min": 0.0325,
+      "median": 0.0325,
+      "max": 0.0325
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "idle_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.3694
+      ],
+      "min": 0.3694,
+      "median": 0.3694,
+      "max": 0.3694
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "idle_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0441
+      ],
+      "min": 0.0441,
+      "median": 0.0441,
+      "max": 0.0441
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "idle_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.9822
+      ],
+      "min": 0.9822,
+      "median": 0.9822,
+      "max": 0.9822
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "idle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0309
+      ],
+      "min": 0.0309,
+      "median": 0.0309,
+      "max": 0.0309
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "updated_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.028
+      ],
+      "min": 0.028,
+      "median": 0.028,
+      "max": 0.028
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "construct_ms",
+      "n": 1,
+      "process_medians": [
+        0.5763
+      ],
+      "min": 0.5763,
+      "median": 0.5763,
+      "max": 0.5763
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "initial_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.521
+      ],
+      "min": 0.521,
+      "median": 0.521,
+      "max": 0.521
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "updated_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.4093
+      ],
+      "min": 0.4093,
+      "median": 0.4093,
+      "max": 0.4093
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "idle_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.4135
+      ],
+      "min": 0.4135,
+      "median": 0.4135,
+      "max": 0.4135
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "value",
+      "metric": "recorded_work_ms",
+      "n": 1,
+      "process_medians": [
+        5.1264
+      ],
+      "min": 5.1264,
+      "median": 5.1264,
+      "max": 5.1264
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "style_ms",
+      "n": 1,
+      "process_medians": [
+        0.8856
+      ],
+      "min": 0.8856,
+      "median": 0.8856,
+      "max": 0.8856
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "model_ms",
+      "n": 1,
+      "process_medians": [
+        0.0368
+      ],
+      "min": 0.0368,
+      "median": 0.0368,
+      "max": 0.0368
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "teardown_ms",
+      "n": 1,
+      "process_medians": [
+        0.0049
+      ],
+      "min": 0.0049,
+      "median": 0.0049,
+      "max": 0.0049
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "handle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "initial_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.4481
+      ],
+      "min": 0.4481,
+      "median": 0.4481,
+      "max": 0.4481
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "initial_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0711
+      ],
+      "min": 0.0711,
+      "median": 0.0711,
+      "max": 0.0711
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "initial_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        1.0497
+      ],
+      "min": 1.0497,
+      "median": 1.0497,
+      "max": 1.0497
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "initial_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.1425
+      ],
+      "min": 0.1425,
+      "median": 0.1425,
+      "max": 0.1425
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "inserted_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.4973
+      ],
+      "min": 0.4973,
+      "median": 0.4973,
+      "max": 0.4973
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "inserted_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0645
+      ],
+      "min": 0.0645,
+      "median": 0.0645,
+      "max": 0.0645
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "inserted_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.9554
+      ],
+      "min": 0.9554,
+      "median": 0.9554,
+      "max": 0.9554
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "inserted_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0509
+      ],
+      "min": 0.0509,
+      "median": 0.0509,
+      "max": 0.0509
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reversed_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.384
+      ],
+      "min": 0.384,
+      "median": 0.384,
+      "max": 0.384
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reversed_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0472
+      ],
+      "min": 0.0472,
+      "median": 0.0472,
+      "max": 0.0472
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reversed_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        1.0011
+      ],
+      "min": 1.0011,
+      "median": 1.0011,
+      "max": 1.0011
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reversed_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0564
+      ],
+      "min": 0.0564,
+      "median": 0.0564,
+      "max": 0.0564
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "erased_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.3409
+      ],
+      "min": 0.3409,
+      "median": 0.3409,
+      "max": 0.3409
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "erased_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0408
+      ],
+      "min": 0.0408,
+      "median": 0.0408,
+      "max": 0.0408
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "erased_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.956
+      ],
+      "min": 0.956,
+      "median": 0.956,
+      "max": 0.956
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "erased_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0527
+      ],
+      "min": 0.0527,
+      "median": 0.0527,
+      "max": 0.0527
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "cleared_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0562
+      ],
+      "min": 0.0562,
+      "median": 0.0562,
+      "max": 0.0562
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "cleared_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0008
+      ],
+      "min": 0.0008,
+      "median": 0.0008,
+      "max": 0.0008
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "cleared_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0087
+      ],
+      "min": 0.0087,
+      "median": 0.0087,
+      "max": 0.0087
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "cleared_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reinserted_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0082
+      ],
+      "min": 0.0082,
+      "median": 0.0082,
+      "max": 0.0082
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reinserted_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reinserted_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.014
+      ],
+      "min": 0.014,
+      "median": 0.014,
+      "max": 0.014
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reinserted_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "idle_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0051
+      ],
+      "min": 0.0051,
+      "median": 0.0051,
+      "max": 0.0051
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "idle_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "idle_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0154
+      ],
+      "min": 0.0154,
+      "median": 0.0154,
+      "max": 0.0154
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "idle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "inserted_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0565
+      ],
+      "min": 0.0565,
+      "median": 0.0565,
+      "max": 0.0565
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reversed_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0271
+      ],
+      "min": 0.0271,
+      "median": 0.0271,
+      "max": 0.0271
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "erased_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0264
+      ],
+      "min": 0.0264,
+      "median": 0.0264,
+      "max": 0.0264
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "cleared_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0076
+      ],
+      "min": 0.0076,
+      "median": 0.0076,
+      "max": 0.0076
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reinserted_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0022
+      ],
+      "min": 0.0022,
+      "median": 0.0022,
+      "max": 0.0022
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "construct_ms",
+      "n": 1,
+      "process_medians": [
+        0.9224000000000001
+      ],
+      "min": 0.9224000000000001,
+      "median": 0.9224000000000001,
+      "max": 0.9224000000000001
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "initial_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.5192
+      ],
+      "min": 0.5192,
+      "median": 0.5192,
+      "max": 0.5192
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "inserted_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.5618000000000001
+      ],
+      "min": 0.5618000000000001,
+      "median": 0.5618000000000001,
+      "max": 0.5618000000000001
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reversed_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.4312
+      ],
+      "min": 0.4312,
+      "median": 0.4312,
+      "max": 0.4312
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "erased_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.3817
+      ],
+      "min": 0.3817,
+      "median": 0.3817,
+      "max": 0.3817
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "cleared_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.057
+      ],
+      "min": 0.057,
+      "median": 0.057,
+      "max": 0.057
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reinserted_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0086
+      ],
+      "min": 0.0086,
+      "median": 0.0086,
+      "max": 0.0086
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "idle_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0055000000000000005
+      ],
+      "min": 0.0055000000000000005,
+      "median": 0.0055000000000000005,
+      "max": 0.0055000000000000005
+    },
+    {
+      "policy": "whole-model",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "recorded_work_ms",
+      "n": 1,
+      "process_medians": [
+        7.3163
+      ],
+      "min": 7.3163,
+      "median": 7.3163,
+      "max": 7.3163
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "style_ms",
+      "n": 1,
+      "process_medians": [
+        0.2695
+      ],
+      "min": 0.2695,
+      "median": 0.2695,
+      "max": 0.2695
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "model_ms",
+      "n": 1,
+      "process_medians": [
+        0.0037
+      ],
+      "min": 0.0037,
+      "median": 0.0037,
+      "max": 0.0037
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "teardown_ms",
+      "n": 1,
+      "process_medians": [
+        0.0061
+      ],
+      "min": 0.0061,
+      "median": 0.0061,
+      "max": 0.0061
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "handle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0001
+      ],
+      "min": 0.0001,
+      "median": 0.0001,
+      "max": 0.0001
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "initial_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.022
+      ],
+      "min": 0.022,
+      "median": 0.022,
+      "max": 0.022
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "initial_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0021
+      ],
+      "min": 0.0021,
+      "median": 0.0021,
+      "max": 0.0021
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "initial_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0766
+      ],
+      "min": 0.0766,
+      "median": 0.0766,
+      "max": 0.0766
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "initial_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0032
+      ],
+      "min": 0.0032,
+      "median": 0.0032,
+      "max": 0.0032
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "updated_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0214
+      ],
+      "min": 0.0214,
+      "median": 0.0214,
+      "max": 0.0214
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "updated_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0014
+      ],
+      "min": 0.0014,
+      "median": 0.0014,
+      "max": 0.0014
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "updated_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0714
+      ],
+      "min": 0.0714,
+      "median": 0.0714,
+      "max": 0.0714
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "updated_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.001
+      ],
+      "min": 0.001,
+      "median": 0.001,
+      "max": 0.001
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "idle_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0159
+      ],
+      "min": 0.0159,
+      "median": 0.0159,
+      "max": 0.0159
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "idle_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0015
+      ],
+      "min": 0.0015,
+      "median": 0.0015,
+      "max": 0.0015
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "idle_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0624
+      ],
+      "min": 0.0624,
+      "median": 0.0624,
+      "max": 0.0624
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "idle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0013
+      ],
+      "min": 0.0013,
+      "median": 0.0013,
+      "max": 0.0013
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "updated_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0019
+      ],
+      "min": 0.0019,
+      "median": 0.0019,
+      "max": 0.0019
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "construct_ms",
+      "n": 1,
+      "process_medians": [
+        0.2732
+      ],
+      "min": 0.2732,
+      "median": 0.2732,
+      "max": 0.2732
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "initial_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0241
+      ],
+      "min": 0.0241,
+      "median": 0.0241,
+      "max": 0.0241
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "updated_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.022799999999999997
+      ],
+      "min": 0.022799999999999997,
+      "median": 0.022799999999999997,
+      "max": 0.022799999999999997
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "idle_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.017400000000000002
+      ],
+      "min": 0.017400000000000002,
+      "median": 0.017400000000000002,
+      "max": 0.017400000000000002
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "value",
+      "metric": "recorded_work_ms",
+      "n": 1,
+      "process_medians": [
+        0.5615
+      ],
+      "min": 0.5615,
+      "median": 0.5615,
+      "max": 0.5615
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "style_ms",
+      "n": 1,
+      "process_medians": [
+        0.2253
+      ],
+      "min": 0.2253,
+      "median": 0.2253,
+      "max": 0.2253
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "model_ms",
+      "n": 1,
+      "process_medians": [
+        0.0029
+      ],
+      "min": 0.0029,
+      "median": 0.0029,
+      "max": 0.0029
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "teardown_ms",
+      "n": 1,
+      "process_medians": [
+        0.0018
+      ],
+      "min": 0.0018,
+      "median": 0.0018,
+      "max": 0.0018
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "handle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0001
+      ],
+      "min": 0.0001,
+      "median": 0.0001,
+      "max": 0.0001
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "initial_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0181
+      ],
+      "min": 0.0181,
+      "median": 0.0181,
+      "max": 0.0181
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "initial_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0016
+      ],
+      "min": 0.0016,
+      "median": 0.0016,
+      "max": 0.0016
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "initial_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0645
+      ],
+      "min": 0.0645,
+      "median": 0.0645,
+      "max": 0.0645
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "initial_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0113
+      ],
+      "min": 0.0113,
+      "median": 0.0113,
+      "max": 0.0113
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "inserted_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0333
+      ],
+      "min": 0.0333,
+      "median": 0.0333,
+      "max": 0.0333
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "inserted_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0017
+      ],
+      "min": 0.0017,
+      "median": 0.0017,
+      "max": 0.0017
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "inserted_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0788
+      ],
+      "min": 0.0788,
+      "median": 0.0788,
+      "max": 0.0788
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "inserted_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.005
+      ],
+      "min": 0.005,
+      "median": 0.005,
+      "max": 0.005
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reversed_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0237
+      ],
+      "min": 0.0237,
+      "median": 0.0237,
+      "max": 0.0237
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reversed_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0016
+      ],
+      "min": 0.0016,
+      "median": 0.0016,
+      "max": 0.0016
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reversed_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0674
+      ],
+      "min": 0.0674,
+      "median": 0.0674,
+      "max": 0.0674
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reversed_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0011
+      ],
+      "min": 0.0011,
+      "median": 0.0011,
+      "max": 0.0011
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "erased_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0221
+      ],
+      "min": 0.0221,
+      "median": 0.0221,
+      "max": 0.0221
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "erased_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0022
+      ],
+      "min": 0.0022,
+      "median": 0.0022,
+      "max": 0.0022
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "erased_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0598
+      ],
+      "min": 0.0598,
+      "median": 0.0598,
+      "max": 0.0598
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "erased_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0009
+      ],
+      "min": 0.0009,
+      "median": 0.0009,
+      "max": 0.0009
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "cleared_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0077
+      ],
+      "min": 0.0077,
+      "median": 0.0077,
+      "max": 0.0077
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "cleared_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0002
+      ],
+      "min": 0.0002,
+      "median": 0.0002,
+      "max": 0.0002
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "cleared_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0067
+      ],
+      "min": 0.0067,
+      "median": 0.0067,
+      "max": 0.0067
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "cleared_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reinserted_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.004
+      ],
+      "min": 0.004,
+      "median": 0.004,
+      "max": 0.004
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reinserted_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reinserted_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0136
+      ],
+      "min": 0.0136,
+      "median": 0.0136,
+      "max": 0.0136
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reinserted_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "idle_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0052
+      ],
+      "min": 0.0052,
+      "median": 0.0052,
+      "max": 0.0052
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "idle_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "idle_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0135
+      ],
+      "min": 0.0135,
+      "median": 0.0135,
+      "max": 0.0135
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "idle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "inserted_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0017
+      ],
+      "min": 0.0017,
+      "median": 0.0017,
+      "max": 0.0017
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reversed_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0013
+      ],
+      "min": 0.0013,
+      "median": 0.0013,
+      "max": 0.0013
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "erased_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0011
+      ],
+      "min": 0.0011,
+      "median": 0.0011,
+      "max": 0.0011
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "cleared_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reinserted_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "construct_ms",
+      "n": 1,
+      "process_medians": [
+        0.22820000000000001
+      ],
+      "min": 0.22820000000000001,
+      "median": 0.22820000000000001,
+      "max": 0.22820000000000001
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "initial_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.019700000000000002
+      ],
+      "min": 0.019700000000000002,
+      "median": 0.019700000000000002,
+      "max": 0.019700000000000002
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "inserted_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.035
+      ],
+      "min": 0.035,
+      "median": 0.035,
+      "max": 0.035
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reversed_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0253
+      ],
+      "min": 0.0253,
+      "median": 0.0253,
+      "max": 0.0253
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "erased_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.024300000000000002
+      ],
+      "min": 0.024300000000000002,
+      "median": 0.024300000000000002,
+      "max": 0.024300000000000002
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "cleared_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0079
+      ],
+      "min": 0.0079,
+      "median": 0.0079,
+      "max": 0.0079
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "reinserted_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0044
+      ],
+      "min": 0.0044,
+      "median": 0.0044,
+      "max": 0.0044
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "idle_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0055
+      ],
+      "min": 0.0055,
+      "median": 0.0055,
+      "max": 0.0055
+    },
+    {
+      "policy": "shared-rows",
+      "size": 8,
+      "scenario": "structure",
+      "metric": "recorded_work_ms",
+      "n": 1,
+      "process_medians": [
+        0.6808
+      ],
+      "min": 0.6808,
+      "median": 0.6808,
+      "max": 0.6808
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "style_ms",
+      "n": 1,
+      "process_medians": [
+        0.3263
+      ],
+      "min": 0.3263,
+      "median": 0.3263,
+      "max": 0.3263
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "model_ms",
+      "n": 1,
+      "process_medians": [
+        0.0112
+      ],
+      "min": 0.0112,
+      "median": 0.0112,
+      "max": 0.0112
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "teardown_ms",
+      "n": 1,
+      "process_medians": [
+        0.013
+      ],
+      "min": 0.013,
+      "median": 0.013,
+      "max": 0.013
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "handle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0002
+      ],
+      "min": 0.0002,
+      "median": 0.0002,
+      "max": 0.0002
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "initial_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0871
+      ],
+      "min": 0.0871,
+      "median": 0.0871,
+      "max": 0.0871
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "initial_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0125
+      ],
+      "min": 0.0125,
+      "median": 0.0125,
+      "max": 0.0125
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "initial_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.245
+      ],
+      "min": 0.245,
+      "median": 0.245,
+      "max": 0.245
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "initial_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0074
+      ],
+      "min": 0.0074,
+      "median": 0.0074,
+      "max": 0.0074
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "updated_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0964
+      ],
+      "min": 0.0964,
+      "median": 0.0964,
+      "max": 0.0964
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "updated_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0111
+      ],
+      "min": 0.0111,
+      "median": 0.0111,
+      "max": 0.0111
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "updated_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.243
+      ],
+      "min": 0.243,
+      "median": 0.243,
+      "max": 0.243
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "updated_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0079
+      ],
+      "min": 0.0079,
+      "median": 0.0079,
+      "max": 0.0079
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "idle_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0825
+      ],
+      "min": 0.0825,
+      "median": 0.0825,
+      "max": 0.0825
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "idle_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0108
+      ],
+      "min": 0.0108,
+      "median": 0.0108,
+      "max": 0.0108
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "idle_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.246
+      ],
+      "min": 0.246,
+      "median": 0.246,
+      "max": 0.246
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "idle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0089
+      ],
+      "min": 0.0089,
+      "median": 0.0089,
+      "max": 0.0089
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "updated_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0061
+      ],
+      "min": 0.0061,
+      "median": 0.0061,
+      "max": 0.0061
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "construct_ms",
+      "n": 1,
+      "process_medians": [
+        0.33749999999999997
+      ],
+      "min": 0.33749999999999997,
+      "median": 0.33749999999999997,
+      "max": 0.33749999999999997
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "initial_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0996
+      ],
+      "min": 0.0996,
+      "median": 0.0996,
+      "max": 0.0996
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "updated_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.1075
+      ],
+      "min": 0.1075,
+      "median": 0.1075,
+      "max": 0.1075
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "idle_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.09330000000000001
+      ],
+      "min": 0.09330000000000001,
+      "median": 0.09330000000000001,
+      "max": 0.09330000000000001
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "value",
+      "metric": "recorded_work_ms",
+      "n": 1,
+      "process_medians": [
+        1.4154
+      ],
+      "min": 1.4154,
+      "median": 1.4154,
+      "max": 1.4154
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "style_ms",
+      "n": 1,
+      "process_medians": [
+        0.6913
+      ],
+      "min": 0.6913,
+      "median": 0.6913,
+      "max": 0.6913
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "model_ms",
+      "n": 1,
+      "process_medians": [
+        0.0106
+      ],
+      "min": 0.0106,
+      "median": 0.0106,
+      "max": 0.0106
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "teardown_ms",
+      "n": 1,
+      "process_medians": [
+        0.0104
+      ],
+      "min": 0.0104,
+      "median": 0.0104,
+      "max": 0.0104
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "handle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0001
+      ],
+      "min": 0.0001,
+      "median": 0.0001,
+      "max": 0.0001
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "initial_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0913
+      ],
+      "min": 0.0913,
+      "median": 0.0913,
+      "max": 0.0913
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "initial_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0158
+      ],
+      "min": 0.0158,
+      "median": 0.0158,
+      "max": 0.0158
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "initial_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.2598
+      ],
+      "min": 0.2598,
+      "median": 0.2598,
+      "max": 0.2598
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "initial_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.006
+      ],
+      "min": 0.006,
+      "median": 0.006,
+      "max": 0.006
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "inserted_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0898
+      ],
+      "min": 0.0898,
+      "median": 0.0898,
+      "max": 0.0898
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "inserted_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0162
+      ],
+      "min": 0.0162,
+      "median": 0.0162,
+      "max": 0.0162
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "inserted_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.2544
+      ],
+      "min": 0.2544,
+      "median": 0.2544,
+      "max": 0.2544
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "inserted_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0091
+      ],
+      "min": 0.0091,
+      "median": 0.0091,
+      "max": 0.0091
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reversed_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0956
+      ],
+      "min": 0.0956,
+      "median": 0.0956,
+      "max": 0.0956
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reversed_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0114
+      ],
+      "min": 0.0114,
+      "median": 0.0114,
+      "max": 0.0114
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reversed_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.2737
+      ],
+      "min": 0.2737,
+      "median": 0.2737,
+      "max": 0.2737
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reversed_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0077
+      ],
+      "min": 0.0077,
+      "median": 0.0077,
+      "max": 0.0077
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "erased_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.091
+      ],
+      "min": 0.091,
+      "median": 0.091,
+      "max": 0.091
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "erased_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0113
+      ],
+      "min": 0.0113,
+      "median": 0.0113,
+      "max": 0.0113
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "erased_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.2493
+      ],
+      "min": 0.2493,
+      "median": 0.2493,
+      "max": 0.2493
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "erased_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.008
+      ],
+      "min": 0.008,
+      "median": 0.008,
+      "max": 0.008
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "cleared_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.015
+      ],
+      "min": 0.015,
+      "median": 0.015,
+      "max": 0.015
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "cleared_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0002
+      ],
+      "min": 0.0002,
+      "median": 0.0002,
+      "max": 0.0002
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "cleared_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0078
+      ],
+      "min": 0.0078,
+      "median": 0.0078,
+      "max": 0.0078
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "cleared_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reinserted_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.006
+      ],
+      "min": 0.006,
+      "median": 0.006,
+      "max": 0.006
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reinserted_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reinserted_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0144
+      ],
+      "min": 0.0144,
+      "median": 0.0144,
+      "max": 0.0144
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reinserted_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "idle_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0042
+      ],
+      "min": 0.0042,
+      "median": 0.0042,
+      "max": 0.0042
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "idle_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "idle_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0137
+      ],
+      "min": 0.0137,
+      "median": 0.0137,
+      "max": 0.0137
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "idle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "inserted_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0052
+      ],
+      "min": 0.0052,
+      "median": 0.0052,
+      "max": 0.0052
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reversed_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0051
+      ],
+      "min": 0.0051,
+      "median": 0.0051,
+      "max": 0.0051
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "erased_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.005
+      ],
+      "min": 0.005,
+      "median": 0.005,
+      "max": 0.005
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "cleared_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0034
+      ],
+      "min": 0.0034,
+      "median": 0.0034,
+      "max": 0.0034
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reinserted_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.001
+      ],
+      "min": 0.001,
+      "median": 0.001,
+      "max": 0.001
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "construct_ms",
+      "n": 1,
+      "process_medians": [
+        0.7019000000000001
+      ],
+      "min": 0.7019000000000001,
+      "median": 0.7019000000000001,
+      "max": 0.7019000000000001
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "initial_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.1071
+      ],
+      "min": 0.1071,
+      "median": 0.1071,
+      "max": 0.1071
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "inserted_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.10600000000000001
+      ],
+      "min": 0.10600000000000001,
+      "median": 0.10600000000000001,
+      "max": 0.10600000000000001
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reversed_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.10700000000000001
+      ],
+      "min": 0.10700000000000001,
+      "median": 0.10700000000000001,
+      "max": 0.10700000000000001
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "erased_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.1023
+      ],
+      "min": 0.1023,
+      "median": 0.1023,
+      "max": 0.1023
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "cleared_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0152
+      ],
+      "min": 0.0152,
+      "median": 0.0152,
+      "max": 0.0152
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "reinserted_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0064
+      ],
+      "min": 0.0064,
+      "median": 0.0064,
+      "max": 0.0064
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "idle_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0045
+      ],
+      "min": 0.0045,
+      "median": 0.0045,
+      "max": 0.0045
+    },
+    {
+      "policy": "shared-rows",
+      "size": 32,
+      "scenario": "structure",
+      "metric": "recorded_work_ms",
+      "n": 1,
+      "process_medians": [
+        2.2855
+      ],
+      "min": 2.2855,
+      "median": 2.2855,
+      "max": 2.2855
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "style_ms",
+      "n": 1,
+      "process_medians": [
+        0.3362
+      ],
+      "min": 0.3362,
+      "median": 0.3362,
+      "max": 0.3362
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "model_ms",
+      "n": 1,
+      "process_medians": [
+        0.0384
+      ],
+      "min": 0.0384,
+      "median": 0.0384,
+      "max": 0.0384
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "teardown_ms",
+      "n": 1,
+      "process_medians": [
+        0.0393
+      ],
+      "min": 0.0393,
+      "median": 0.0393,
+      "max": 0.0393
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "handle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0002
+      ],
+      "min": 0.0002,
+      "median": 0.0002,
+      "max": 0.0002
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "initial_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.3469
+      ],
+      "min": 0.3469,
+      "median": 0.3469,
+      "max": 0.3469
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "initial_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0614
+      ],
+      "min": 0.0614,
+      "median": 0.0614,
+      "max": 0.0614
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "initial_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.946
+      ],
+      "min": 0.946,
+      "median": 0.946,
+      "max": 0.946
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "initial_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0469
+      ],
+      "min": 0.0469,
+      "median": 0.0469,
+      "max": 0.0469
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "updated_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.3314
+      ],
+      "min": 0.3314,
+      "median": 0.3314,
+      "max": 0.3314
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "updated_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0524
+      ],
+      "min": 0.0524,
+      "median": 0.0524,
+      "max": 0.0524
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "updated_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.9534
+      ],
+      "min": 0.9534,
+      "median": 0.9534,
+      "max": 0.9534
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "updated_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0261
+      ],
+      "min": 0.0261,
+      "median": 0.0261,
+      "max": 0.0261
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "idle_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.2952
+      ],
+      "min": 0.2952,
+      "median": 0.2952,
+      "max": 0.2952
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "idle_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0371
+      ],
+      "min": 0.0371,
+      "median": 0.0371,
+      "max": 0.0371
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "idle_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.9393
+      ],
+      "min": 0.9393,
+      "median": 0.9393,
+      "max": 0.9393
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "idle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0261
+      ],
+      "min": 0.0261,
+      "median": 0.0261,
+      "max": 0.0261
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "updated_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0226
+      ],
+      "min": 0.0226,
+      "median": 0.0226,
+      "max": 0.0226
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "construct_ms",
+      "n": 1,
+      "process_medians": [
+        0.3746
+      ],
+      "min": 0.3746,
+      "median": 0.3746,
+      "max": 0.3746
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "initial_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.4083
+      ],
+      "min": 0.4083,
+      "median": 0.4083,
+      "max": 0.4083
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "updated_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.3838
+      ],
+      "min": 0.3838,
+      "median": 0.3838,
+      "max": 0.3838
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "idle_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.33230000000000004
+      ],
+      "min": 0.33230000000000004,
+      "median": 0.33230000000000004,
+      "max": 0.33230000000000004
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "value",
+      "metric": "recorded_work_ms",
+      "n": 1,
+      "process_medians": [
+        4.4989
+      ],
+      "min": 4.4989,
+      "median": 4.4989,
+      "max": 4.4989
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "style_ms",
+      "n": 1,
+      "process_medians": [
+        0.374
+      ],
+      "min": 0.374,
+      "median": 0.374,
+      "max": 0.374
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "model_ms",
+      "n": 1,
+      "process_medians": [
+        0.032
+      ],
+      "min": 0.032,
+      "median": 0.032,
+      "max": 0.032
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "teardown_ms",
+      "n": 1,
+      "process_medians": [
+        0.0038
+      ],
+      "min": 0.0038,
+      "median": 0.0038,
+      "max": 0.0038
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "handle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "initial_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.2968
+      ],
+      "min": 0.2968,
+      "median": 0.2968,
+      "max": 0.2968
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "initial_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0464
+      ],
+      "min": 0.0464,
+      "median": 0.0464,
+      "max": 0.0464
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "initial_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        1.0998
+      ],
+      "min": 1.0998,
+      "median": 1.0998,
+      "max": 1.0998
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "initial_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0289
+      ],
+      "min": 0.0289,
+      "median": 0.0289,
+      "max": 0.0289
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "inserted_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.3177
+      ],
+      "min": 0.3177,
+      "median": 0.3177,
+      "max": 0.3177
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "inserted_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0434
+      ],
+      "min": 0.0434,
+      "median": 0.0434,
+      "max": 0.0434
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "inserted_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        1.0092
+      ],
+      "min": 1.0092,
+      "median": 1.0092,
+      "max": 1.0092
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "inserted_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0478
+      ],
+      "min": 0.0478,
+      "median": 0.0478,
+      "max": 0.0478
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reversed_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.3148
+      ],
+      "min": 0.3148,
+      "median": 0.3148,
+      "max": 0.3148
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reversed_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0387
+      ],
+      "min": 0.0387,
+      "median": 0.0387,
+      "max": 0.0387
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reversed_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.9435
+      ],
+      "min": 0.9435,
+      "median": 0.9435,
+      "max": 0.9435
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reversed_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0384
+      ],
+      "min": 0.0384,
+      "median": 0.0384,
+      "max": 0.0384
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "erased_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.3299
+      ],
+      "min": 0.3299,
+      "median": 0.3299,
+      "max": 0.3299
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "erased_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0395
+      ],
+      "min": 0.0395,
+      "median": 0.0395,
+      "max": 0.0395
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "erased_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        1.0243
+      ],
+      "min": 1.0243,
+      "median": 1.0243,
+      "max": 1.0243
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "erased_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.048
+      ],
+      "min": 0.048,
+      "median": 0.048,
+      "max": 0.048
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "cleared_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0602
+      ],
+      "min": 0.0602,
+      "median": 0.0602,
+      "max": 0.0602
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "cleared_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0007
+      ],
+      "min": 0.0007,
+      "median": 0.0007,
+      "max": 0.0007
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "cleared_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0084
+      ],
+      "min": 0.0084,
+      "median": 0.0084,
+      "max": 0.0084
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "cleared_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reinserted_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0066
+      ],
+      "min": 0.0066,
+      "median": 0.0066,
+      "max": 0.0066
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reinserted_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reinserted_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0139
+      ],
+      "min": 0.0139,
+      "median": 0.0139,
+      "max": 0.0139
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reinserted_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "idle_prepare_ms",
+      "n": 1,
+      "process_medians": [
+        0.0038
+      ],
+      "min": 0.0038,
+      "median": 0.0038,
+      "max": 0.0038
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "idle_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0004
+      ],
+      "min": 0.0004,
+      "median": 0.0004,
+      "max": 0.0004
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "idle_serialize_ms",
+      "n": 1,
+      "process_medians": [
+        0.0135
+      ],
+      "min": 0.0135,
+      "median": 0.0135,
+      "max": 0.0135
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "idle_release_ms",
+      "n": 1,
+      "process_medians": [
+        0.0003
+      ],
+      "min": 0.0003,
+      "median": 0.0003,
+      "max": 0.0003
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "inserted_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0217
+      ],
+      "min": 0.0217,
+      "median": 0.0217,
+      "max": 0.0217
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reversed_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0211
+      ],
+      "min": 0.0211,
+      "median": 0.0211,
+      "max": 0.0211
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "erased_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0197
+      ],
+      "min": 0.0197,
+      "median": 0.0197,
+      "max": 0.0197
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "cleared_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0065
+      ],
+      "min": 0.0065,
+      "median": 0.0065,
+      "max": 0.0065
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reinserted_mutate_ms",
+      "n": 1,
+      "process_medians": [
+        0.0007
+      ],
+      "min": 0.0007,
+      "median": 0.0007,
+      "max": 0.0007
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "construct_ms",
+      "n": 1,
+      "process_medians": [
+        0.406
+      ],
+      "min": 0.406,
+      "median": 0.406,
+      "max": 0.406
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "initial_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.3432
+      ],
+      "min": 0.3432,
+      "median": 0.3432,
+      "max": 0.3432
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "inserted_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.3611
+      ],
+      "min": 0.3611,
+      "median": 0.3611,
+      "max": 0.3611
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reversed_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.35350000000000004
+      ],
+      "min": 0.35350000000000004,
+      "median": 0.35350000000000004,
+      "max": 0.35350000000000004
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "erased_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.3694
+      ],
+      "min": 0.3694,
+      "median": 0.3694,
+      "max": 0.3694
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "cleared_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.060899999999999996
+      ],
+      "min": 0.060899999999999996,
+      "median": 0.060899999999999996,
+      "max": 0.060899999999999996
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "reinserted_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.007
+      ],
+      "min": 0.007,
+      "median": 0.007,
+      "max": 0.007
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "idle_prepare_record_ms",
+      "n": 1,
+      "process_medians": [
+        0.0042
+      ],
+      "min": 0.0042,
+      "median": 0.0042,
+      "max": 0.0042
+    },
+    {
+      "policy": "shared-rows",
+      "size": 128,
+      "scenario": "structure",
+      "metric": "recorded_work_ms",
+      "n": 1,
+      "process_medians": [
+        6.2558
+      ],
+      "min": 6.2558,
+      "median": 6.2558,
+      "max": 6.2558
+    }
+  ],
+  "process_count": 12,
+  "cycles": 24,
+  "measured_cycles": 12,
+  "verified_frames": 120,
+  "measured_frames": 60,
+  "counter_mode": "disabled",
+  "external_history_roots": 0,
+  "independent_layout_ms": null,
+  "allocation_bytes": null,
+  "retained_root_cost_ms": null,
+  "ranking_allowed": false,
+  "architecture_selected": false,
+  "gpu_verified": false,
+  "limitations": [
+    "Both policies use the same counter-free host; history/identity/retained-model probes are excluded from timing runs.",
+    "Fresh style file read/parse/preflight and model/input construction are separate; no OS cold-cache control.",
+    "Prepare includes composition/validation/paint/snapshot replacement; pure layout time is unavailable.",
+    "Output release covers caller Frame and JSON wire; teardown excludes the held weak handle, whose final release is separately timed.",
+    "Value ends with N rows and structure with one row; clear includes prior model release, and teardown sizes must not be conflated.",
+    "Recorded work sums only explicit intervals; fingerprints/witness/profile/file I/O and clock/map overhead are excluded.",
+    "Local sequential wall-time pilot without affinity/cache/other-PC-work control; no memory/GPU/productivity or architecture ranking."
+  ]
+}

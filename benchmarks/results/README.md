@@ -1,3 +1,6 @@
+**2026-11-17 P2-12 과거 모델 보존 비용** — 같은 FIFO 한도0/1/4·counter OFF, 108 process/1,404 cycle/7,020 current frame 중sample1,080 cycle/5,400 frame을 집계했다. check current360/replay540 frame·unit2개, 전체 CTest95개/Python318개 통과. capture/제거/owner 종료/최종 history 해제 분리; 실제 메모리·일반 성능 순위 미판정.
+[감사](authoring-prototypes/2026-11-17/hybrid-history-audit-01.json) · [pilot](authoring-prototypes/2026-11-17/hybrid-history-pilot-01/summary.json) · [보고서](../../docs/research/HYBRID_ROW_HISTORY_REPORT.md)
+
 **2026-11-17 P2-12 counter-free 전체/공유 모델 비용** — 외부 history0·copy counter OFF, 값/구조36 process·468 cycle·2,340 frame 중sample360 cycle/1,800 frame을 집계했다. 전체 CTest91개/Python308개 통과. 별도 check120/구조252 frame과 style ownership unit2개 보존. 일반 성능 순위와 메모리는 미판정.
 [감사](authoring-prototypes/2026-11-17/hybrid-cost-audit-01.json) · [pilot](authoring-prototypes/2026-11-17/hybrid-cost-pilot-01/summary.json) · [보고서](../../docs/research/HYBRID_ROW_COST_REPORT.md)
 
