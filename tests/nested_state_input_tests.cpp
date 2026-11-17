@@ -15,5 +15,5 @@ int main() try {
         if(event.event=="renderless_presence_cycle")renderless=event.actions.size()==3&&event.actions[0].updates.size()==1&&event.actions[1].updates.size()==1;
     }
     check(actions==76&&boundary&&unicode&&atomic&&renderless&&nested_input::protocol_sha256.size()==64,"Nested domain-only generation differs");
-    std::cout<<"Nested domain-only C++ inputs: 40 checkpoints/76 actions, UTF-8 paths, int64 boundary and transaction grouping passed; no native nested candidate executed\n";
+    std::cout<<"Nested domain-only C++ inputs: 40 checkpoints/76 actions, UTF-8 paths, int64 boundary and transaction grouping passed; no native nested candidate executed; protocol_sha256="<<nested_input::protocol_sha256<<'\n';
 } catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}
