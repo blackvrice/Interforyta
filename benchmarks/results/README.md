@@ -1,3 +1,6 @@
+**2026-11-17 P2-12 모델 메모리 규약·합성 수지** — requested-byte 범위·할당/해제/live/peak 정의·72조건/216process 계획을 고정했다. 합성 ledger14검사·전체 CTest96개/Python332개 통과. native 메모리 실행0·관측자 미구현·실측/시간 값null. 합성64/32 canary는 모델 실측값이 아니다.
+[감사](authoring-prototypes/2026-11-17/hybrid-memory-protocol-audit-01.json) · [합성 검증](authoring-prototypes/2026-11-17/hybrid-memory-protocol-validation-01.json) · [보고서](../../docs/research/HYBRID_ROW_MEMORY_REPORT.md)
+
 **2026-11-17 P2-12 과거 모델 보존 비용** — 같은 FIFO 한도0/1/4·counter OFF, 108 process/1,404 cycle/7,020 current frame 중sample1,080 cycle/5,400 frame을 집계했다. check current360/replay540 frame·unit2개, 전체 CTest95개/Python318개 통과. capture/제거/owner 종료/최종 history 해제 분리; 실제 메모리·일반 성능 순위 미판정.
 [감사](authoring-prototypes/2026-11-17/hybrid-history-audit-01.json) · [pilot](authoring-prototypes/2026-11-17/hybrid-history-pilot-01/summary.json) · [보고서](../../docs/research/HYBRID_ROW_HISTORY_REPORT.md)
 

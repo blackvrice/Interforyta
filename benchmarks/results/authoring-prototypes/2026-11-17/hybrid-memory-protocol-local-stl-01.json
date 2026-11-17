@@ -1,0 +1,72 @@
+{
+  "status": "reviewed-source-only",
+  "compiler_version": "19.44.35228.0",
+  "compiler_path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+  "headers": [
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\include\\xmemory",
+      "sha256": "76359d0893ef63b0baa617e3f2d8729c50a24d349b41af51ad8e00ad7be82d70",
+      "references": [
+        {
+          "symbol": "return ::operator new(_Bytes);",
+          "lines": [
+            136,
+            143
+          ]
+        },
+        {
+          "symbol": "_Allocate_manually_vector_aligned",
+          "lines": [
+            182,
+            201,
+            253
+          ]
+        },
+        {
+          "symbol": "_Block_size = _Non_user_size + _Bytes",
+          "lines": [
+            184
+          ]
+        }
+      ]
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\include\\memory",
+      "sha256": "ebe9836c7d6460e9a414bcbf8e7a57d67a4760ab5f217c1ff1a06cee95af57bb",
+      "references": [
+        {
+          "symbol": "class _Ref_count_obj2",
+          "lines": [
+            2089
+          ]
+        },
+        {
+          "symbol": "new _Ref_count_obj2<_Ty>",
+          "lines": [
+            2913,
+            2985
+          ]
+        }
+      ]
+    },
+    {
+      "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\include\\new",
+      "sha256": "101647348d130ff13563e2e8b07af3390a6dcfc0bea675207375eb493b213009",
+      "references": [
+        {
+          "symbol": "#include <vcruntime_new.h>",
+          "lines": [
+            11
+          ]
+        }
+      ]
+    }
+  ],
+  "model_source_sha256": {
+    "prototypes/hybrid-cpp-style/row_staging.hpp": "30af517fd54f9cb9a12cf006aafe032aaa2b65aa6eb97bb7e87befe6f1810cc8",
+    "prototypes/hybrid-cpp-style/row_history.hpp": "27177d0aafa281e09a6870b1c02b8897e48b294ddd485eb18c406a6b4018a963",
+    "prototypes/hybrid-cpp-style/engine.hpp": "2103e2f6e9bddf3a6637337ebbcfc36ceef2c796e0c48adca850bbf9d517e3ed"
+  },
+  "native_coverage_proven": false,
+  "actual_memory_observed": false
+}

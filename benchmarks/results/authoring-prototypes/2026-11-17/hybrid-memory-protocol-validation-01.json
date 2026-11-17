@@ -1,0 +1,2293 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "hybrid-row-memory-protocol-validation",
+  "status": "passed",
+  "case_id": "p2-hybrid-row-memory-v1",
+  "protocol_sha256": "6cc0b525fdd672f7a83eeb771d9c57ba4e44c7f849a43dbe0b6310982ded533e",
+  "case_count": 72,
+  "planned_processes": 216,
+  "cases": [
+    {
+      "case": {
+        "size": 8,
+        "scenario": "value",
+        "history_limit": 0,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "updated_mutate",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "value",
+        "history_limit": 0,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "updated_mutate",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "value",
+        "history_limit": 0,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "updated_mutate",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "value",
+        "history_limit": 0,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "updated_mutate",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "value",
+        "history_limit": 1,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_evict",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "value",
+        "history_limit": 1,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_evict",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "value",
+        "history_limit": 1,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_evict",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "value",
+        "history_limit": 1,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_evict",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "value",
+        "history_limit": 4,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "value",
+        "history_limit": 4,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "value",
+        "history_limit": 4,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "value",
+        "history_limit": 4,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "structure",
+        "history_limit": 0,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "structure",
+        "history_limit": 0,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "structure",
+        "history_limit": 0,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "structure",
+        "history_limit": 0,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "structure",
+        "history_limit": 1,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_evict",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_evict",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_evict",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "structure",
+        "history_limit": 1,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_evict",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_evict",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_evict",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "structure",
+        "history_limit": 1,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_evict",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_evict",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_evict",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "structure",
+        "history_limit": 1,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_evict",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_evict",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_evict",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "structure",
+        "history_limit": 4,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "structure",
+        "history_limit": 4,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "structure",
+        "history_limit": 4,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 8,
+        "scenario": "structure",
+        "history_limit": 4,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "value",
+        "history_limit": 0,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "updated_mutate",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "value",
+        "history_limit": 0,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "updated_mutate",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "value",
+        "history_limit": 0,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "updated_mutate",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "value",
+        "history_limit": 0,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "updated_mutate",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "value",
+        "history_limit": 1,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_evict",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "value",
+        "history_limit": 1,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_evict",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "value",
+        "history_limit": 1,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_evict",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "value",
+        "history_limit": 1,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_evict",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "value",
+        "history_limit": 4,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "value",
+        "history_limit": 4,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "value",
+        "history_limit": 4,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "value",
+        "history_limit": 4,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "structure",
+        "history_limit": 0,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "structure",
+        "history_limit": 0,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "structure",
+        "history_limit": 0,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "structure",
+        "history_limit": 0,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "structure",
+        "history_limit": 1,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_evict",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_evict",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_evict",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "structure",
+        "history_limit": 1,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_evict",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_evict",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_evict",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "structure",
+        "history_limit": 1,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_evict",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_evict",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_evict",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "structure",
+        "history_limit": 1,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_evict",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_evict",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_evict",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "structure",
+        "history_limit": 4,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "structure",
+        "history_limit": 4,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "structure",
+        "history_limit": 4,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 32,
+        "scenario": "structure",
+        "history_limit": 4,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "value",
+        "history_limit": 0,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "updated_mutate",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "value",
+        "history_limit": 0,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "updated_mutate",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "value",
+        "history_limit": 0,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "updated_mutate",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "value",
+        "history_limit": 0,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "updated_mutate",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "value",
+        "history_limit": 1,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_evict",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "value",
+        "history_limit": 1,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_evict",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "value",
+        "history_limit": 1,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_evict",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "value",
+        "history_limit": 1,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_evict",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "value",
+        "history_limit": 4,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "value",
+        "history_limit": 4,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "value",
+        "history_limit": 4,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "value",
+        "history_limit": 4,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "updated_mutate",
+        "updated_capture",
+        "updated_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "structure",
+        "history_limit": 0,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "structure",
+        "history_limit": 0,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "structure",
+        "history_limit": 0,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "structure",
+        "history_limit": 0,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "structure",
+        "history_limit": 1,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_evict",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_evict",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_evict",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "structure",
+        "history_limit": 1,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_evict",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_evict",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_evict",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "structure",
+        "history_limit": 1,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_evict",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_evict",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_evict",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "structure",
+        "history_limit": 1,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_evict",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_evict",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_evict",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "structure",
+        "history_limit": 4,
+        "text_profile": "short-ascii",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "structure",
+        "history_limit": 4,
+        "text_profile": "short-ascii",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "structure",
+        "history_limit": 4,
+        "text_profile": "long-utf8",
+        "policy": "whole-model"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    },
+    {
+      "case": {
+        "size": 128,
+        "scenario": "structure",
+        "history_limit": 4,
+        "text_profile": "long-utf8",
+        "policy": "shared-rows"
+      },
+      "operations": [
+        "input_build",
+        "owner_construct",
+        "initial_validate",
+        "input_release",
+        "history_reserve",
+        "initial_capture",
+        "initial_observe",
+        "inserted_mutate",
+        "inserted_capture",
+        "inserted_observe",
+        "reversed_mutate",
+        "reversed_capture",
+        "reversed_observe",
+        "erased_mutate",
+        "erased_capture",
+        "erased_observe",
+        "cleared_mutate",
+        "cleared_capture",
+        "cleared_evict",
+        "cleared_observe",
+        "reinserted_mutate",
+        "reinserted_capture",
+        "reinserted_evict",
+        "reinserted_observe",
+        "idle_observe",
+        "owner_release",
+        "history_release"
+      ]
+    }
+  ],
+  "canaries": {
+    "origin": "synthetic-contract",
+    "ledger": {
+      "origin": "synthetic-contract",
+      "records": [
+        {
+          "operation": "construct",
+          "events": [
+            {
+              "event": "allocate",
+              "id": 1,
+              "bytes": 64,
+              "kind": "scalar",
+              "alignment": null
+            }
+          ]
+        },
+        {
+          "operation": "mutate",
+          "events": [
+            {
+              "event": "allocate",
+              "id": 2,
+              "bytes": 32,
+              "kind": "aligned-array",
+              "alignment": 64
+            },
+            {
+              "event": "free",
+              "id": 1,
+              "kind": "scalar",
+              "supplied_size": null
+            }
+          ]
+        },
+        {
+          "operation": "owner_release",
+          "events": []
+        },
+        {
+          "operation": "history_release",
+          "events": [
+            {
+              "event": "free",
+              "id": 2,
+              "kind": "aligned-array",
+              "supplied_size": 32
+            }
+          ]
+        }
+      ],
+      "statistics": {
+        "total_allocations": 2,
+        "total_frees": 2,
+        "allocated_bytes": 96,
+        "freed_bytes": 96,
+        "live_blocks": 0,
+        "live_requested_bytes": 0,
+        "peak_live_requested_bytes": 96,
+        "max_live_blocks": 2,
+        "operations": [
+          {
+            "operation": "construct",
+            "entry_live_requested_bytes": 0,
+            "allocated_bytes": 64,
+            "freed_bytes": 0,
+            "allocations": 1,
+            "frees": 0,
+            "live_blocks": 1,
+            "live_requested_bytes": 64,
+            "peak_live_requested_bytes": 64
+          },
+          {
+            "operation": "mutate",
+            "entry_live_requested_bytes": 64,
+            "allocated_bytes": 32,
+            "freed_bytes": 64,
+            "allocations": 1,
+            "frees": 1,
+            "live_blocks": 1,
+            "live_requested_bytes": 32,
+            "peak_live_requested_bytes": 96
+          },
+          {
+            "operation": "owner_release",
+            "entry_live_requested_bytes": 32,
+            "allocated_bytes": 0,
+            "freed_bytes": 0,
+            "allocations": 0,
+            "frees": 0,
+            "live_blocks": 1,
+            "live_requested_bytes": 32,
+            "peak_live_requested_bytes": 32
+          },
+          {
+            "operation": "history_release",
+            "entry_live_requested_bytes": 32,
+            "allocated_bytes": 0,
+            "freed_bytes": 32,
+            "allocations": 0,
+            "frees": 1,
+            "live_blocks": 0,
+            "live_requested_bytes": 0,
+            "peak_live_requested_bytes": 32
+          }
+        ]
+      }
+    },
+    "rejected_canaries": [
+      "double-free",
+      "missing-free",
+      "false-peak",
+      "bool-statistic"
+    ]
+  },
+  "native_probe_status": "not-implemented",
+  "actual_memory_observed": false,
+  "measured_memory_bytes": null,
+  "process_memory_bytes": null,
+  "timing_ms": null,
+  "ranking_allowed": false,
+  "architecture_selected": false
+}
