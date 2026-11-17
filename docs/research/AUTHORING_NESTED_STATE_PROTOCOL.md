@@ -1,5 +1,7 @@
 # P2-12 일반 중첩 state/lifecycle 공통 규약
 
+> 후속 구현 상태: [Builder native 중첩 검증](BUILDER_NESTED_STATE_REPORT.md) 완료(40checkpoint/76Frame). 아래 내용은 공통 규약/reference 단계의 당시 결과이며, DSL/Hybrid는 후속이다.
+
 등록일: **2026-11-17 · Asia/Seoul**. [기계 규약](../../fixtures/authoring-nested-state.json) ·
 [독립 oracle/도메인 생성기](../../tools/authoring_nested_state.py).
 이번 단계는 **규약·Python reference oracle·도메인 입력 생성**이다. 새 native 중첩 후보는 미구현이며

@@ -1,5 +1,7 @@
 # P2-12 일반 중첩 state/lifecycle 규약·oracle 결과
 
+> 후속 구현 상태: [Builder native 중첩 검증](BUILDER_NESTED_STATE_REPORT.md) 완료(40checkpoint/76Frame). 아래 내용은 공통 규약/reference 단계의 당시 결과이며, DSL/Hybrid는 후속이다.
+
 실행일: **2026-11-17 · Asia/Seoul**. 소스 기준: `32cdf41`(규약/oracle 구현 `6885502`).
 **40checkpoint·76action의 공통 규약, 독립 Python reference oracle과 도메인 전용 C++ 입력을 완료**했다.
 전체 **CTest103개·Python382개**가 통과했다. 기존 두 scope local state의6경로/126Frame 회귀도 통과했다.

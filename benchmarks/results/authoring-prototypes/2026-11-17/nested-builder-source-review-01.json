@@ -1,0 +1,27 @@
+{
+  "status": "reviewed-native-boundaries",
+  "source_commit": "4d258eb6fb5a217e3b4dac8c2997d3081f61498b",
+  "source_sha256": {
+    "prototypes/cpp-builder/nested_state.hpp": "9276d12a27de500dc012c194b327a48e1aff366b824c76a969aee239f1d3247d",
+    "prototypes/cpp-builder/nested_state_main.cpp": "06062b8f33fce688b0ddb61e3e0ee288e020709e08d66f868fbd60b9add5089a",
+    "prototypes/cpp-builder/engine.hpp": "43b7a90e1abc699a64419eddd4722283cff8cbeea946bf0f396064cc466f39fa",
+    "prototypes/cpp-builder/app.hpp": "e563f70f3cde5c07061f4c17f8414d572f2c3ef6c3a962c6364339819357253d",
+    "tools/verify_nested_state_builder.py": "b26315eaaee6c999279f213ab06a734ac7e02309012893dc3916c53ec40673cd"
+  },
+  "implementation": "Builder-specific State<Model>, structured path map and commit reconciliation",
+  "shared_input": "domain trees/actions only",
+  "native_callback": "View::Handle.send -> event_value<monostate> -> State<Model>.update",
+  "lease": "weak Owner + path + captured logical generation, current native binding after validity checks",
+  "rejected_owner_stale_hidden_skip_native_prepare_and_callback": true,
+  "logical_mount_not_in_view_prepare": true,
+  "owner_view_callbacks_capture_weak_owner": true,
+  "owner_witness_and_retained_view_instance_release_assertions": true,
+  "old_raw_handle_and_sdk_sources_unchanged": true,
+  "not_verified": [
+    "AST/AOT copy/shared nested state",
+    "Hybrid nested state",
+    "automatic product state API",
+    "heap bytes/timing/GPU",
+    "final architecture/G2"
+  ]
+}

@@ -1,0 +1,1588 @@
+{
+  "schema_version": 1,
+  "case_id": "p2-nested-state-lifecycle-v1",
+  "stage": "protocol-and-reference-oracle",
+  "native_nested_status": "not-implemented",
+  "modes": [
+    "builder",
+    "ast-copy",
+    "ast-shared",
+    "aot-copy",
+    "aot-shared",
+    "hybrid"
+  ],
+  "size": [
+    1440,
+    900
+  ],
+  "slots": [
+    "main",
+    "peer",
+    "moved"
+  ],
+  "types": [
+    "Panel",
+    "Group",
+    "Counter",
+    "CounterAlt"
+  ],
+  "identity": "owner-token-and-structured-type-key-path",
+  "lease": "weak-owner-instance-generation-resolve-current-native-binding",
+  "visibility": "retain-state-reject-input",
+  "presence": "discard-at-successful-transaction",
+  "reconcile": "final-blueprint-once-per-transaction",
+  "mount_order": "new-preorder",
+  "unmount_order": "old-postorder",
+  "initializer": "mount-only-prop-change-retains-value",
+  "reset_value": "retain-generation-use-current-initial",
+  "remount": "discard-and-reinitialize-subtree",
+  "reparent": "fresh-subtree-at-new-path",
+  "owner_move": "preserve-token-and-state",
+  "owner_recreate": "fresh-token-even-if-generation-repeats",
+  "key_encoding": "utf8-byte-exact-hex-type-colon-key-dot-segments",
+  "max_depth": 6,
+  "max_nodes": 64,
+  "max_key_bytes": 32,
+  "max_title_bytes": 128,
+  "counter_limit": 9223372036854775807,
+  "initial_tree": [
+    {
+      "type": "Panel",
+      "key": "left",
+      "title": "Left",
+      "initial": 10,
+      "present": true,
+      "visible": true,
+      "children": [
+        {
+          "type": "Group",
+          "key": "bucket",
+          "title": "Left group",
+          "initial": 0,
+          "present": true,
+          "visible": true,
+          "children": [
+            {
+              "type": "Counter",
+              "key": "alpha",
+              "title": "Alpha",
+              "initial": 1,
+              "present": true,
+              "visible": true,
+              "children": []
+            },
+            {
+              "type": "Counter",
+              "key": "beta",
+              "title": "Beta",
+              "initial": 2,
+              "present": true,
+              "visible": true,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Panel",
+      "key": "right",
+      "title": "Right",
+      "initial": 20,
+      "present": true,
+      "visible": true,
+      "children": [
+        {
+          "type": "Group",
+          "key": "bucket",
+          "title": "Right group",
+          "initial": 0,
+          "present": true,
+          "visible": true,
+          "children": [
+            {
+              "type": "Counter",
+              "key": "alpha",
+              "title": "Alpha",
+              "initial": 3,
+              "present": true,
+              "visible": true,
+              "children": []
+            },
+            {
+              "type": "Counter",
+              "key": "beta",
+              "title": "Beta",
+              "initial": 4,
+              "present": true,
+              "visible": true,
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event": "initial",
+      "actions": [
+        {
+          "op": "create",
+          "owner": "main"
+        },
+        {
+          "op": "create",
+          "owner": "peer"
+        }
+      ]
+    },
+    {
+      "event": "capture_base",
+      "actions": [
+        {
+          "op": "capture",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "left"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "Counter",
+              "key": "alpha"
+            }
+          ],
+          "lease": "left"
+        },
+        {
+          "op": "capture",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "right"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "Counter",
+              "key": "alpha"
+            }
+          ],
+          "lease": "right"
+        },
+        {
+          "op": "capture",
+          "owner": "peer",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "left"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "Counter",
+              "key": "alpha"
+            }
+          ],
+          "lease": "peer"
+        },
+        {
+          "op": "capture",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "left"
+            }
+          ],
+          "lease": "parent"
+        }
+      ]
+    },
+    {
+      "event": "increment_left",
+      "actions": [
+        {
+          "op": "send_saved",
+          "lease": "left",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "reverse_roots",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "reverse",
+              "parent": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "reverse_children",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "reverse",
+              "parent": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "change_props",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "set_title",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                },
+                {
+                  "type": "Counter",
+                  "key": "alpha"
+                }
+              ],
+              "value": "Alpha changed"
+            },
+            {
+              "op": "set_initial",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                },
+                {
+                  "type": "Counter",
+                  "key": "alpha"
+                }
+              ],
+              "value": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "reset_value",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "reset_value",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                },
+                {
+                  "type": "Counter",
+                  "key": "alpha"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "send_saved",
+          "lease": "left",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "bad_payload",
+      "actions": [
+        {
+          "op": "send_saved",
+          "lease": "left",
+          "payload": {
+            "kind": "bool",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "event": "hide_retained",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "set_visible",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                }
+              ],
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "hidden_send",
+      "actions": [
+        {
+          "op": "send_saved",
+          "lease": "left",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "show_retained",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "set_visible",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                }
+              ],
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "send_saved",
+          "lease": "left",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "atomic_presence_cycle",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "set_present",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                }
+              ],
+              "value": false
+            },
+            {
+              "op": "set_present",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                }
+              ],
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "send_saved",
+          "lease": "left",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "renderless_presence_cycle",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "set_present",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                }
+              ],
+              "value": false
+            }
+          ]
+        },
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "set_present",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                }
+              ],
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "send_saved",
+          "lease": "left",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "capture_fresh",
+      "actions": [
+        {
+          "op": "capture",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "left"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "Counter",
+              "key": "alpha"
+            }
+          ],
+          "lease": "fresh"
+        }
+      ]
+    },
+    {
+      "event": "failed_batch",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "set_title",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                },
+                {
+                  "type": "Counter",
+                  "key": "alpha"
+                }
+              ],
+              "value": "Must roll back"
+            },
+            {
+              "op": "insert",
+              "parent": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                }
+              ],
+              "node": {
+                "type": "Counter",
+                "key": "alpha",
+                "title": "Duplicate",
+                "initial": 9,
+                "present": true,
+                "visible": true,
+                "children": []
+              },
+              "index": 0
+            }
+          ]
+        },
+        {
+          "op": "send_saved",
+          "lease": "fresh",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "missing_path",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "set_title",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                },
+                {
+                  "type": "Counter",
+                  "key": "absent"
+                }
+              ],
+              "value": "Missing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "insert_nested",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "insert",
+              "parent": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                }
+              ],
+              "node": {
+                "type": "Group",
+                "key": "extra",
+                "title": "Extra",
+                "initial": 6,
+                "present": true,
+                "visible": true,
+                "children": [
+                  {
+                    "type": "Counter",
+                    "key": "alpha",
+                    "title": "Nested",
+                    "initial": 7,
+                    "present": true,
+                    "visible": true,
+                    "children": []
+                  }
+                ]
+              },
+              "index": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "capture_nested",
+      "actions": [
+        {
+          "op": "capture",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "left"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "Group",
+              "key": "extra"
+            },
+            {
+              "type": "Counter",
+              "key": "alpha"
+            }
+          ],
+          "lease": "nested_old"
+        },
+        {
+          "op": "send_saved",
+          "lease": "nested_old",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "reparent_nested",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "move",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                },
+                {
+                  "type": "Group",
+                  "key": "extra"
+                }
+              ],
+              "parent": [
+                {
+                  "type": "Panel",
+                  "key": "right"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                }
+              ],
+              "index": 1
+            }
+          ]
+        },
+        {
+          "op": "send_saved",
+          "lease": "nested_old",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "capture_reparented",
+      "actions": [
+        {
+          "op": "capture",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "right"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "Group",
+              "key": "extra"
+            },
+            {
+              "type": "Counter",
+              "key": "alpha"
+            }
+          ],
+          "lease": "nested_new"
+        },
+        {
+          "op": "send_saved",
+          "lease": "nested_new",
+          "payload": {
+            "kind": "none"
+          }
+        },
+        {
+          "op": "send_saved",
+          "lease": "peer",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "replace_type",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "set_type",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                },
+                {
+                  "type": "Counter",
+                  "key": "alpha"
+                }
+              ],
+              "value": "CounterAlt"
+            }
+          ]
+        },
+        {
+          "op": "send_saved",
+          "lease": "fresh",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "capture_retyped",
+      "actions": [
+        {
+          "op": "capture",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "left"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "CounterAlt",
+              "key": "alpha"
+            }
+          ],
+          "lease": "alt"
+        },
+        {
+          "op": "send_saved",
+          "lease": "alt",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "remount_parent",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "remount",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "right"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "check_parent_remount",
+      "actions": [
+        {
+          "op": "send_saved",
+          "lease": "right",
+          "payload": {
+            "kind": "none"
+          }
+        },
+        {
+          "op": "send_saved",
+          "lease": "nested_new",
+          "payload": {
+            "kind": "none"
+          }
+        },
+        {
+          "op": "send_saved",
+          "lease": "alt",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "structured_keys",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "insert",
+              "parent": [],
+              "node": {
+                "type": "Panel",
+                "key": "a/b",
+                "title": "Slash parent",
+                "initial": 0,
+                "present": true,
+                "visible": true,
+                "children": [
+                  {
+                    "type": "Counter",
+                    "key": "c",
+                    "title": "First",
+                    "initial": 11,
+                    "present": true,
+                    "visible": true,
+                    "children": []
+                  }
+                ]
+              },
+              "index": 2
+            },
+            {
+              "op": "insert",
+              "parent": [],
+              "node": {
+                "type": "Panel",
+                "key": "a",
+                "title": "Other parent",
+                "initial": 0,
+                "present": true,
+                "visible": true,
+                "children": [
+                  {
+                    "type": "Counter",
+                    "key": "b/c",
+                    "title": "Second",
+                    "initial": 12,
+                    "present": true,
+                    "visible": true,
+                    "children": []
+                  },
+                  {
+                    "type": "Counter",
+                    "key": "한:글/키",
+                    "title": "한글",
+                    "initial": 13,
+                    "present": true,
+                    "visible": true,
+                    "children": []
+                  }
+                ]
+              },
+              "index": 3
+            }
+          ]
+        },
+        {
+          "op": "capture",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "a/b"
+            },
+            {
+              "type": "Counter",
+              "key": "c"
+            }
+          ],
+          "lease": "collision_first"
+        },
+        {
+          "op": "capture",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "a"
+            },
+            {
+              "type": "Counter",
+              "key": "b/c"
+            }
+          ],
+          "lease": "collision_second"
+        },
+        {
+          "op": "send_saved",
+          "lease": "collision_first",
+          "payload": {
+            "kind": "none"
+          }
+        },
+        {
+          "op": "send_saved",
+          "lease": "collision_second",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "remove_collision_one",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "erase",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "a/b"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "send_saved",
+          "lease": "collision_first",
+          "payload": {
+            "kind": "none"
+          }
+        },
+        {
+          "op": "send_saved",
+          "lease": "collision_second",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "hidden_child_edit",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "set_visible",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                }
+              ],
+              "value": false
+            },
+            {
+              "op": "set_initial",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                },
+                {
+                  "type": "CounterAlt",
+                  "key": "alpha"
+                }
+              ],
+              "value": 200
+            },
+            {
+              "op": "insert",
+              "parent": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                }
+              ],
+              "node": {
+                "type": "Counter",
+                "key": "gamma",
+                "title": "Hidden new",
+                "initial": 9,
+                "present": true,
+                "visible": true,
+                "children": []
+              },
+              "index": 2
+            }
+          ]
+        },
+        {
+          "op": "send",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "left"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "Counter",
+              "key": "gamma"
+            }
+          ],
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "show_hidden_child",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "set_visible",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                }
+              ],
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "send",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "left"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "Counter",
+              "key": "gamma"
+            }
+          ],
+          "payload": {
+            "kind": "none"
+          }
+        },
+        {
+          "op": "send_saved",
+          "lease": "alt",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "reject_self_move",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "move",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                }
+              ],
+              "parent": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                }
+              ],
+              "index": 0
+            }
+          ]
+        },
+        {
+          "op": "send_saved",
+          "lease": "alt",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "vacant_owner",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "moved",
+          "updates": [
+            {
+              "op": "set_title",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                },
+                {
+                  "type": "Counter",
+                  "key": "alpha"
+                }
+              ],
+              "value": "No owner"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "counter_boundary",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "set_initial",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "right"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                },
+                {
+                  "type": "Group",
+                  "key": "extra"
+                },
+                {
+                  "type": "Counter",
+                  "key": "alpha"
+                }
+              ],
+              "value": 9223372036854775807
+            },
+            {
+              "op": "remount",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "right"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                },
+                {
+                  "type": "Group",
+                  "key": "extra"
+                },
+                {
+                  "type": "Counter",
+                  "key": "alpha"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "send",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "right"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "Group",
+              "key": "extra"
+            },
+            {
+              "type": "Counter",
+              "key": "alpha"
+            }
+          ],
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "restore_counter",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "main",
+          "updates": [
+            {
+              "op": "set_initial",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "right"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                },
+                {
+                  "type": "Group",
+                  "key": "extra"
+                },
+                {
+                  "type": "Counter",
+                  "key": "alpha"
+                }
+              ],
+              "value": 7
+            },
+            {
+              "op": "remount",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "right"
+                },
+                {
+                  "type": "Group",
+                  "key": "bucket"
+                },
+                {
+                  "type": "Group",
+                  "key": "extra"
+                },
+                {
+                  "type": "Counter",
+                  "key": "alpha"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "send",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "right"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "Group",
+              "key": "extra"
+            },
+            {
+              "type": "Counter",
+              "key": "alpha"
+            }
+          ],
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "capture_move",
+      "actions": [
+        {
+          "op": "capture",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "left"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "CounterAlt",
+              "key": "alpha"
+            }
+          ],
+          "lease": "move_lease"
+        }
+      ]
+    },
+    {
+      "event": "move_owner",
+      "actions": [
+        {
+          "op": "move_owner",
+          "owner": "main",
+          "to": "moved"
+        }
+      ]
+    },
+    {
+      "event": "moved_owner_events",
+      "actions": [
+        {
+          "op": "send_saved",
+          "lease": "move_lease",
+          "payload": {
+            "kind": "none"
+          }
+        },
+        {
+          "op": "send",
+          "owner": "main",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "left"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "CounterAlt",
+              "key": "alpha"
+            }
+          ],
+          "payload": {
+            "kind": "none"
+          }
+        },
+        {
+          "op": "send_saved",
+          "lease": "peer",
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "destroy_owner",
+      "actions": [
+        {
+          "op": "destroy",
+          "owner": "moved"
+        }
+      ]
+    },
+    {
+      "event": "destroyed_owner_events",
+      "actions": [
+        {
+          "op": "send_saved",
+          "lease": "move_lease",
+          "payload": {
+            "kind": "none"
+          }
+        },
+        {
+          "op": "send_saved",
+          "lease": "alt",
+          "payload": {
+            "kind": "bool",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "event": "recreate_owner",
+      "actions": [
+        {
+          "op": "create",
+          "owner": "moved"
+        },
+        {
+          "op": "send_saved",
+          "lease": "left",
+          "payload": {
+            "kind": "none"
+          }
+        },
+        {
+          "op": "send",
+          "owner": "moved",
+          "path": [
+            {
+              "type": "Panel",
+              "key": "left"
+            },
+            {
+              "type": "Group",
+              "key": "bucket"
+            },
+            {
+              "type": "Counter",
+              "key": "alpha"
+            }
+          ],
+          "payload": {
+            "kind": "none"
+          }
+        }
+      ]
+    },
+    {
+      "event": "final_unmount",
+      "actions": [
+        {
+          "op": "transaction",
+          "owner": "moved",
+          "updates": [
+            {
+              "op": "set_present",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "left"
+                }
+              ],
+              "value": false
+            },
+            {
+              "op": "set_present",
+              "path": [
+                {
+                  "type": "Panel",
+                  "key": "right"
+                }
+              ],
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "final_destroy",
+      "actions": [
+        {
+          "op": "destroy",
+          "owner": "moved"
+        },
+        {
+          "op": "destroy",
+          "owner": "peer"
+        }
+      ]
+    }
+  ],
+  "memory_bytes": null,
+  "timing_ms": null,
+  "gpu_verified": false,
+  "ranking_allowed": false,
+  "architecture_selected": false,
+  "binding_refresh": "instance-check-then-current-binding-prepare-without-record"
+}

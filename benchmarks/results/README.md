@@ -1,3 +1,6 @@
+**2026-11-17 P2-12 Builder 중첩 state/lifecycle native** — 독립 typed state/structured path·commit reconcile·weak owner/generation lease를 실제 Builder callback에 연결했다.40checkpoint/76action·native76Frame·logical47/47/live0·owner3 해제·과거 Frame 불변을 검증했다. 전체 CTest106개/Python390개 통과. DSL/Hybrid5경로는 후속이며 heap/timing/GPU 검증은 추가하지 않았다.
+[감사](authoring-prototypes/2026-11-17/nested-builder-audit-01.json) · [native 기록](authoring-prototypes/2026-11-17/nested-builder-native-01/recording.json) · [보고서](../../docs/research/BUILDER_NESTED_STATE_REPORT.md)
+
 **2026-11-17 P2-12 중첩 state/lifecycle 규약·oracle** — structured path/owner/generation·숨김/조건부 제거·atomic/renderless commit·lease 규약을40checkpoint/76action으로 고정했다. reference Frame76·도메인 전용 C++ 입력·14검사와 전체 CTest103개/Python382개 통과. 기존6경로126Frame 회귀는 별도이며 새 native 중첩 후보 실행은0개,6경로456Frame은 계획이다.
 [감사](authoring-prototypes/2026-11-17/nested-state-protocol-audit-01.json) · [reference 기록](authoring-prototypes/2026-11-17/nested-state-protocol-validation-01.json) · [보고서](../../docs/research/AUTHORING_NESTED_STATE_REPORT.md)
 

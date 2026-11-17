@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·계수·값/구조 대안·비보존/보존 비용·메모리3회 pilot 완료, 중첩 규약/oracle 완료·새 native 구현·layout/대안·통제 비교 잔여 |
-| 이번 요청에서 수행한 작업 | 일반 중첩 state/lifecycle 공통 규약 | **완료(규약/oracle)**.40checkpoint/76action·reference Frame76·C++ 도메인 입력. CTest103개/Python382개 통과. 새 native 후보0 |
-| 다음 구현 단위 | Builder 중첩 state/lifecycle 구현·검증 | **착수대기**. 독립 path/state/reconcile·lease/native callback와 전체 기록·수명 대조 |
+| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·계수·값/구조 대안·비보존/보존 비용·메모리3회 pilot 완료, 중첩 규약/oracle·Builder native 완료·DSL/Hybrid 중첩·layout/대안·통제 비교 잔여 |
+| 이번 요청에서 수행한 작업 | Builder 중첩 state/lifecycle 구현·검증 | **완료**.40checkpoint/76action·native Frame76·logical47/47/live0·실제 owner3 해제·전체 CTest106개/Python390개 통과 |
+| 다음 구현 단위 | DSL AST 중첩 state/lifecycle 구현·검증(copy/shared) | **착수대기**. 독립 private state/schema·실제 AST 평가/현재 binding·전체 Frame/수명 대조 |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
 `▶`는 우선 관리 중인 상위 작업을 표시한다. 개별 후속 구현의 착수 여부는 반드시 별도로 적는다.
@@ -124,9 +124,9 @@
 <a id="p2-12"></a>
 ### ▶ P2-12 후보 정확성·비용·변경 비교 — 현재 개발 포커스
 
-- **끝난 부분:** 기준/local host·규모/계수·모델 대안·비용/메모리 반복을 검증했다. 이번에는 일반 중첩 state/lifecycle의 owner/path/key·visibility/presence·transaction·lease 규약과40checkpoint/76action reference oracle, 도메인 전용 C++ 입력을 완료했다. 기존6경로126Frame 회귀도 통과했다. 최신 전체 회귀는 CTest103개/Python382개다.
-- **완료하지 못한 이유:** 새 native 중첩 후보는 아직0개다. reference Frame76개와 계획6경로456Frame을 실제 후보 결과로 취급하지 않는다. 독립 Builder/DSL/Hybrid 구현·callback/prepare·현재/과거 Frame/owner 수명과 실행 경로 대조, 순수 layout·일반 engine 대안·통제 작성/진단 비교가 남아 기본 정책/G2를 판정하지 않는다.
-- **이번 수행 — 완료:** 구조화된 type/key path와 weak owner/generation lease를 정의했다. retained hide와 conditional unmount, 한 batch와 render 없는 두 commit, mount-only initializer와 reset/remount, reparent/type 교체·rollback·overflow·owner move/recreate를 고정했다.14개 oracle/부정 검사와 도메인 C++ compile을 통과했지만 native_nested_status는 not-implemented로 유지했다.
+- **끝난 부분:** 기준/local host·규모/계수·모델 대안·비용/메모리 반복, 일반 중첩 규약/oracle·도메인 입력을 검증했다. 이번에는 Builder 독립 native 중첩 state/lifecycle이40checkpoint/76action·전체76Frame에서 일치했다. 논리47/47/live0, 실제 owner3 해제·과거 Frame 불변과 기존6경로126Frame 회귀를 확인했다. 최신 전체 회귀는 CTest106개/Python390개다.
+- **완료하지 못한 이유:** 새 중첩 native는 Builder1경로만 완료했다. DSL AST/AOT copy/shared4경로와 Hybrid1경로의 독립 구현·실제 평가/prepare·Frame/owner 수명 대조가 없다. 순수 layout·일반 engine 대안·통제 작성/진단 비교도 남아 기본 정책/G2를 판정하지 않는다.
+- **이번 수행 — 완료:** Builder `State<Model>`의 structured path cells와 성공 commit reconciliation, weak owner/generation/visibility lease를 실제 `View::Handle.send`·typed callback에 연결했다. prepare98/실제 rebuild43과 checkpoint Frame76을 구분했다. callback22 중20성공·bool/overflow2거부, native View instance92/92/live0·owner witness3 만료를 검증했다. 한/두 commit·reparent/retype/remount·rollback·move/recreate와 제한/overflow 검사를 통과했다. 논리/화면 instance 수를 heap bytes로 취급하지 않는다.
 
 | 하위 작업 | 상태 | 완료/미완료 이유 |
 |---|---|---|
@@ -145,18 +145,19 @@
 | native 할당 관측자·수지 검증 probe | 완료(저수준) | 3process/66canary·양성27/기대fault39·실제 이벤트/수지·링크 분리. 모델 연결은 아래 gate로 분리 |
 | 모델 메모리 probe 연결·정확성 검증 | 완료 | 72조건144process·현재360/과거540 Frame·reference360·실제 요청/최종0 수지·관측/control 링크 분리 |
 | 초기/보존 모델 메모리 pilot | 완료 | 72조건×3회216process·수치/event/profile72조건 일치·최종0 수지·원시/집계 CSV 보존 |
-| 일반 중첩 state/lifecycle 공통 규약 | 완료(규약/oracle) | 40checkpoint/76action·reference Frame76·도메인 C++ 입력/14검사. 새 native 후보는 없음 |
-| Builder 중첩 state/lifecycle 구현·검증 | 착수대기 | 독립 path/state/reconcile·lease/native callback·40checkpoint 전체 상태/Frame·실제 owner 수명 기록이 없음 |
-| DSL AST/AOT 중첩 state/lifecycle | 착수대기 | copy/shared 네 실행 경로의 독립 private state/schema·실제 평가/prepare·Frame·수명 대조가 없음 |
+| 일반 중첩 state/lifecycle 공통 규약 | 완료(규약/oracle) | 40checkpoint/76action·reference Frame76·도메인 C++ 입력/14검사. 이후 native 증거는 아래 분리 |
+| Builder 중첩 state/lifecycle 구현·검증 | 완료 | 독립 State/path·commit reconcile·실제 callback·40checkpoint/76Frame·logical47/47/live0·owner3 해제·과거 Frame 불변 |
+| DSL AST 중첩 state/lifecycle(copy/shared) | 착수대기 — 다음 구현 | 두 실행 경로의 독립 private state/schema·실제 AST 평가/현재 binding·Frame/수명 대조가 없음 |
+| DSL AOT 중첩 state/lifecycle(copy/shared) | 착수대기 | AST 이후 생성 renderer·action/schema에 독립 state를 연결하고 실제 compiled 경로·Frame/수명 대조 필요 |
 | Hybrid 중첩 state/lifecycle | 착수대기 | 독립 typed path/state와 snapshot binding refresh·generation/수명·전체 기록 대조가 없음 |
-| 일반 중첩 state/lifecycle | 진행중 | 공통 규약/oracle은 고정했으나 새 native 세 후보/6경로의 중첩 구현과 실제 수명·대안 비교는 남음 |
+| 일반 중첩 state/lifecycle | 진행중 | 규약/oracle·Builder1경로 native는 완료. DSL/Hybrid5경로와 일반 수명·대안 비교는 남음 |
 | 통제된 작성/진단/비용 비교 | 진행중 | 고정 history의 요청 바이트3회 pilot은 있지만 다른 PC 작업/affinity/cache·일반 layout/engine 대안·생산성 trial은 통제되지 않음 |
 
-- **다음 구현 단위 — 착수대기:** Builder의 독립 nested path/state·commit reconciliation을 구현한다. 연구용 lease의 weak owner/generation/visibility 검사와 실제 native callback/필요 binding prepare를 연결하고40checkpoint의 props/cells/journal·전체 Frame·rollback/owner 수명을 대조한다. 입력 header에 기대 결과를 넣지 않는다.
-- **그다음:** DSL AST/AOT copy/shared와 Hybrid를 독립 구현해6경로456 checkpoint Frame 및 실제 prepare/평가·수명 기록을 비교한다. 범용 자동 state 문법·effect/async·pure layout·일반 engine 대안/통제 작성·진단은 별도 후속이다.
-- **완료 판정:** 규약/oracle·도메인 입력 compile과 native 후보 검증을 나눠 기록한다. 최신 테스트103개나 reference47개 생성/해제를 실제 heap/후보 수명·상위 비교/G2 완료로 바꾸지 않는다.
-- **지금 가능한 일:** 다음 Builder headless 구현과 상태/Frame/수명 검증은 전경 없이 진행할 수 있으며 아직 착수 전이다.
-- **근거:** [이번 중첩 규약/oracle](research/AUTHORING_NESTED_STATE_REPORT.md), [중첩 규약](research/AUTHORING_NESTED_STATE_PROTOCOL.md), [기존 local state](research/AUTHORING_LOCAL_STATE_REPORT.md), [메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md).
+- **다음 구현 단위 — 착수대기:** DSL AST copy/shared의 독립 private state/schema·commit reconciliation을 구현한다. 실제 interpreter 평가/현재 native binding과 연구 lease를 연결하고40checkpoint의 props/cells/journal·전체 Frame·rollback/owner 수명을 두 경로에서 대조한다. 입력 header에 기대 결과를 넣지 않는다.
+- **그다음:** AOT copy/shared와 Hybrid를 독립 구현해 계획6경로456 checkpoint Frame과 실제 prepare/평가·수명을 비교한다. 현재 native는 Builder1경로76Frame이다. 범용 자동 state 문법·effect/async·pure layout·일반 engine 대안/통제 작성·진단은 별도 후속이다.
+- **완료 판정:** native 증거를 후보별로 구분한다. CTest106개나 logical47/47 수지를 heap bytes/실제 GPU·상위 비교/G2 완료로 바꾸지 않는다.
+- **지금 가능한 일:** 다음 DSL AST headless 구현과 상태/Frame/수명 검증은 전경 없이 진행할 수 있으며 아직 착수 전이다.
+- **근거:** [이번 Builder 중첩 native](research/BUILDER_NESTED_STATE_REPORT.md), [이전 규약/oracle](research/AUTHORING_NESTED_STATE_REPORT.md), [중첩 규약](research/AUTHORING_NESTED_STATE_PROTOCOL.md), [기존 local state](research/AUTHORING_LOCAL_STATE_REPORT.md), [메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md).
 
 <a id="not-started"></a>
 ## 미진행59개 — 착수하지 않은 이유
