@@ -17,7 +17,9 @@
 - 제출 후 caller resource 해제, fence 대기/readback, 최종 resource count 0 확인.
 - validation run의 오류 count 0. raw 기록은 `benchmarks/results/runtime/2026-10-27/sdk-*.json`.
 
-이는 전체 UI 렌더러·swapchain·device recovery·Vulkan/Metal/macOS/Linux의 호환성 완료를 뜻하지 않는다.
+2026-11-18 P2-11 검증에서 같은 안정 SDK를 빌드하고 D3D12 하드웨어·WARP의 인덱스 UI geometry, DirectWrite 글리프, RGBA atlas, scissor·합성·GPU 타임스탬프를 확인했다. 25개 프레임 전체가 CPU 기준과 일치했다. 다른 크기의 두 프레임을 제출한 뒤 펜스와 readback을 검사했고, WARP 장치를 새 세대로 복구해 같은 UI를 출력했다. [P2-11 검증 범위와 실행 증거](research/SDK_RENDERER_REPORT.md)
+
+제품 swapchain·실제 표시, 하드웨어 장치 손실 복구와 Vulkan/Metal/macOS/Linux는 후속 검증 범위다.
 원본 SDK는 다른 개발 작업으로 갱신될 수 있으며 현재 HEAD와 stable pin을 동치로 두지 않는다.
 최신 SDK 별도 CI는 아직 구축 전이다. [로드맵 CI 계획](ROADMAP.md#16-ci와-sdk-업데이트-계획)을 따른다.
 

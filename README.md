@@ -47,6 +47,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [P2-08 Flex 레이아웃 연구 완료](docs/research/FLEX_LAYOUT_REPORT.md) · 양축 제약, DirectWrite, 캐시 무효화와 1,836개 측정 event.
 - [P2-09 렌더링 구조 연구 완료](docs/research/RENDERING_STRUCTURE_REPORT.md) · 독립 픽셀, 정렬 배치, 부분 복구와 CPU 비용 3,024건.
 - [P2-10 플랫폼 입력·접근성 의미 구조 연구 완료](docs/research/PLATFORM_INPUT_REPORT.md) · 독립 실행 3회, 공통 입력·IME 수명과 Windows 포커스·캡처·UI Automation 검증.
+- [P2-11 GraphicsSDK 렌더러 어댑터 연구 완료](docs/research/SDK_RENDERER_REPORT.md) · D3D12 UI geometry·한글·이미지 출력, 25프레임 전체 픽셀과 WARP 장치 복구 검증.
 - [초기 실행 결과와 한계](benchmarks/results/README.md)
 - [Settings 입력·포커스 검증 결과](docs/research/09-COMPETITOR-IMPLEMENTATIONS.md) — 네 대상 76개 검사, dark/light 8장, native skin 차이.
 - [Dashboard 검증 결과](docs/research/DASHBOARD_REPORT.md) — 네 대상 76개 검사, 100k bounded list, 두 크기·테마·오류 복구, 캡처 24장.

@@ -1,0 +1,92 @@
+{
+  "status": "passed",
+  "case_id": "p2-11-sdk-ui-renderer",
+  "source_commit": "3b5f104bb7ec7ae68e1a43cf2c1eeb99e0000b39",
+  "compiler_version": "19.44.35228.0",
+  "sdk_snapshot": {
+    "verified": true,
+    "commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+    "mode": "stable",
+    "manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+    "file_count": 30
+  },
+  "executable_sha256": "29c9768a91473d48bbaafea4c6ab8d855e01984f3ee2650da1bfe6da265d66ed",
+  "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+  "native_processes": 4,
+  "frames_verified": 25,
+  "rgba_pixels_verified": 2962721,
+  "ctest_passed": 131,
+  "python_tests_passed": 430,
+  "layered_rgba_sha256": {
+    "warp": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "hardware": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "validation": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "recover-warp": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b"
+  },
+  "run_summary": {
+    "warp": {
+      "adapter": "Microsoft Basic Render Driver",
+      "software": true,
+      "recovery_verified": false,
+      "validation_errors": null,
+      "resources_after_release": 0,
+      "pending_after_release": 0,
+      "timestamp_queries": true,
+      "gpu_render_pass_ms": 0.2772
+    },
+    "hardware": {
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "software": false,
+      "recovery_verified": false,
+      "validation_errors": null,
+      "resources_after_release": 0,
+      "pending_after_release": 0,
+      "timestamp_queries": true,
+      "gpu_render_pass_ms": 0.008192
+    },
+    "validation": {
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "software": false,
+      "recovery_verified": false,
+      "validation_errors": 0,
+      "resources_after_release": 0,
+      "pending_after_release": 0,
+      "timestamp_queries": true,
+      "gpu_render_pass_ms": 0.041312
+    },
+    "recover-warp": {
+      "adapter": "Microsoft Basic Render Driver",
+      "software": true,
+      "recovery_verified": true,
+      "validation_errors": null,
+      "resources_after_release": 0,
+      "pending_after_release": 0,
+      "timestamp_queries": true,
+      "gpu_render_pass_ms": 0.3412
+    }
+  },
+  "source_sha256": {
+    "CMakeLists.txt": "79d0db13d73cabb7244e6bcaa761f15fc99b5b099c7c3c38eaca798f46d11a37",
+    "prototypes/renderer-adapter/CMakeLists.txt": "3f7241dac93d2a91f2db0a1b697105c0931befa0347cf961b811b7fae18d806e",
+    "prototypes/renderer-adapter/draw_plan.cpp": "23dde99f8ed391ea815748f860b22e6c60f27c3ac2f89f6bda9c038070d99bf5",
+    "prototypes/renderer-adapter/draw_plan.hpp": "c3b1421e061e3b13b5e3740bc9816e7ab1e4c380df8203aa2b7e05ec009dff77",
+    "prototypes/renderer-adapter/glyphs.cpp": "5a80ed3c3ef4a6527c23767279f8e308451b126dc74b126bda74373280583252",
+    "prototypes/renderer-adapter/main.cpp": "fb86a2c558de0c44cf40090894377b54a1a116ef0292107f853b2204d5ace22e",
+    "prototypes/renderer-adapter/sdk_renderer.cpp": "a5f02a9fd65d4717f0a9332b6b481776e2e9729aebcaee0aeef92d080653af67",
+    "prototypes/renderer-adapter/sdk_renderer.hpp": "7af3286df60a0a721c4d099de39369ab3b9a0bcc5a06f7760fbd5d7e60e65a96",
+    "prototypes/renderer-adapter/study.cpp": "11f4d94dad93d22197aade9bb34ca94eed51b2cf637f5f9f91ed0aae7fae9f8d",
+    "tools/verify_sdk_renderer.py": "57ba26b7a06050ba30065d3065554051c02a7799913e88fa9298bf4e3cf5f1d5"
+  },
+  "artifact_sha256": {
+    "build.json": "3e0d88a59d19d6e69a5109b28791eb5843459a68156841824dd1f4826986dae0",
+    "configure.json": "e9316dc26c7d310669dfb9e7b8d9b7df82066ccf821fb59ad3f3649f1e5e88da",
+    "contracts.json": "4e2893c23671f5255715723855dc70f7c4f88b89fe356387b2caed5055888338",
+    "hardware-layered.png": "992d462d9f9b54f09ebd12f3ae378560c00b066dab12c286acccb898fa7f99ef",
+    "hardware.json": "8d7352c36dbc9ea1a81c8192d401c5e3183508a29767b69a8bd85109c261075a",
+    "recover-warp.json": "b67823afc12f0ab52b3805efe39a760878dfc66565a0adde6a9910dea022612a",
+    "snapshot-after.json": "85f0c64f47c73b9c2424ec65fa41de4f6333d49062d509c34f156a7e0e1a9b4e",
+    "snapshot-before.json": "cc43e4471aea845309270468c86de492ab6f3ad472658a6aeab0ad1d032ccdd8",
+    "validation.json": "25e779c6682b93515be98a3d1b0546bab3ac3ca45ceeb639bec1b96e4193a099",
+    "warp.json": "a6ddac4ee908eac256127711a583a3f3eb4780a273d3d41a34bd95a75433679e"
+  }
+}

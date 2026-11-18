@@ -2,7 +2,7 @@
 
 기준일: **2026-11-18 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 90개 작업은 **완료24 · 진행중10 · 미진행56**다. 완료는 각 행에 명시한 실험 범위의 완료다.
+현재 90개 작업은 **완료25 · 진행중9 · 미진행56**다. 완료는 각 행에 명시한 실험 범위의 완료다.
 제품용 GraphicsUI Core·GPU UI·IME·접근성이 완성됐다는 뜻이 아니다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -11,15 +11,15 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P2-11 GraphicsSDK 렌더러 어댑터](#p2-11) | **진행중**. SDK quad·scissor·readback·fence 검증을 마쳤다. UI geometry·text·texture 연결과 자원 수명·복구 검증이 남았다. |
-| 이번 요청에서 수행한 작업 | [P2-10 플랫폼 입력·접근성 의미 구조](#p2-10) | **완료**. 독립 실행 3회에서 공통 6개·Windows 7개 항목을 매번 통과했다. |
-| 현재 실행 / 다음 구현 | P2-10 검증 완료 / P2-11 UI geometry 연결 | CTest 127개·Python 430개 통과. P2-11에는 SDK quad 기준선이 있고 UI command 변환 구현이 대기 중이다. |
+| ▶ 다음 개발 포커스 | [P2-07 상태 모델 비교](#p2-07) | **미진행 · 착수대기**. explicit update를 기준으로 observable·computed·signal의 공통 비교 과제를 등록해야 한다. |
+| 이번 요청에서 수행한 작업 | [P2-11 GraphicsSDK 렌더러 어댑터](#p2-11) | **완료**. 4개 D3D12 실행의 25프레임, 2,962,721 RGBA 픽셀 전체가 CPU 기준과 일치했다. |
+| 현재 실행 / 다음 구현 | P2-11 검증 완료 / P2-07 비교 규약 작성 대기 | CTest 131개·Python 430개 통과. P2-07은 동일한 상태 변경·파생값·구독 수명 입력을 먼저 등록한다. |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
 `▶`는 다음 우선 관리 과제1개다. 실제 실행과 후속 구현의 착수 여부는 반드시 별도로 적는다.
 작업을 시작·전환·완료할 때 이 표와 로드맵의 포커스 행을 함께 갱신한다.
 
-## 진행중10개 — 끝난 부분과 미완료 이유
+## 진행중9개 — 끝난 부분과 미완료 이유
 
 <a id="p1-08"></a>
 ### P1-08 변경·버그 수정·재사용 계측
@@ -111,16 +111,6 @@
 - **지금 가능한 일:** 전경 없이 일반 계약과 headless native 검증 가능. 후속 구현은 아직 시작하지 않았다.
 - **근거:** [중첩6경로](research/NESTED_STATE_COMPARISON_REPORT.md), [P2-12 종합](research/P2_12_COMPARISON_REPORT.md), [local state](research/AUTHORING_LOCAL_STATE_REPORT.md).
 
-<a id="p2-11"></a>
-### ▶ P2-11 Mock→SDK adapter→geometry/text
-
-- **끝난 부분:** 안정 SDK snapshot의 public API로 D3D12 hardware/WARP/validation quad·scissor4,096 pixel과 fence/readback·자원 해제 후 count0을 검증했다.
-- **완료하지 못한 이유:** 고정 quad probe는 UI renderer가 아니다. 실제 UI geometry/text/texture atlas의 연결, painter order·일반 resource 수명·표시/복구 경로는 남아 있다.
-- **남은 작업:** UI command→geometry adapter의 최소 실험, glyph/texture 경로와 readback 기준, 제출 중 자원 해제/resize/실패 복구를 단계별로 검증한다. 실제 미지원 API/플랫폼은 명시한다.
-- **완료 판정:** public API만 사용한 geometry/text의 정확성·동기화·소유권과 지원/미지원 범위가 증거로 연결돼야 한다. 제품 GPU renderer 완성은 Phase5에서 별도로 판정한다.
-- **지금 가능한 일:** 원본 SDK를 변경하지 않는 별도 snapshot 기반 adapter 설계/실험. GPU 검증은 해당 장비·backend가 필요하다.
-- **근거:** [SDK 계약](GRAPHICSSDK_CONTRACT.md), [검증한 호환 범위](GRAPHICSSDK_COMPATIBILITY.md), [Phase0 실행 근거](research/PHASE0_REPORT.md).
-
 <a id="not-started"></a>
 ## 미진행56개 — 착수하지 않은 이유
 
@@ -129,10 +119,10 @@
 | 작업 | 선행 조건과 현재 이유 |
 |---|---|
 | P1-07 | 최초 설치/학습/첫 구현의 사전 시간 기록이 없어 과거 TTFA/TTFI/TFC는 null. 새 초기 과제와 시작 기록으로 측정해야 함 |
-| P2-07 | prototype의 explicit update는 확보했다. 일반 State 변경·파생값·binding·검증의 독립 비교가 남았다. |
+| P2-07 | prototype의 explicit update를 확보했다. 상태 변경·파생값·binding 및 구독 수명의 [독립 비교](#p2-07)가 남았다. |
 | P3-01~08 | G2 미판정. 같은 변경 과제·비용·플랫폼 지원 자료를 보강하기 전 최종 점수/민감도/gate/ADR/API 선택을 시작하지 않음 |
 | P4-01~07 | G3의 제품 Core 설계 미확정. Research helper와 후보 엔진을 제품 Core로 간주하지 않음 |
-| P5-01~07 | 선택된 Core/RenderCommand 계약이 없음. SDK quad probe는 제품 UI renderer·텍스트·복구 구현을 대신하지 않음 |
+| P5-01~07 | P2-11 D3D12 offscreen 연결 근거가 있다. 제품 Core 계약·캐시·swapchain·표시 및 복구 정책을 적용하고 검증해야 함 |
 | P6-01~07 | 제품 Core와 선택된 layout/style/state 계약이 없음. 후보/경쟁 화면을 제품 컴포넌트 구현으로 계산하지 않음 |
 | P7-01~06 | P2-10 Windows 입력·접근성 연구와 UTF-8 기준이 있다. 제품 text editing/shaping·실사용 IME·접근성 bridge 통합과 보조기기 검증이 남았다. |
 | P8-01~06 | 제품 tree/binding/layout/render 계약과 이를 관찰하는 devtools가 없음. CLI 검사 도구를 제품 Inspector/Profiler로 세지 않음 |
@@ -142,8 +132,15 @@
 선행 gate 대기는 환경 오류나 사용자 승인 대기와 다르다. 독립 위험 실험은 진행할 수 있지만,
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
 
+<a id="p2-07"></a>
+### ▶ P2-07 상태 모델 비교
+
+- **현재 상태.** 미진행 · 다음 개발 포커스. 기존 프로토타입의 explicit update 구현과 출력 기준이 있다.
+- **남은 작업.** 동일한 상태 변경·파생값·binding·구독 해제·async dispatch 입력을 등록하고 observable·computed·signal·explicit update를 비교한다.
+- **완료 판정.** 실제 결과값·알림 순서·중복 통지·구독 수명과 계측 결과를 동일 조건에서 검증한 보고서와 원시 기록이 있어야 한다.
+
 <a id="completed"></a>
-## 완료24개 — 어디까지 완료인가
+## 완료25개 — 어디까지 완료인가
 
 | 작업 | 완료 근거 | 포함하지 않는 범위 |
 |---|---|---|
@@ -153,6 +150,7 @@
 | P2-08 | [Flex·양축 제약·실제 글꼴·증분 캐시](research/FLEX_LAYOUT_REPORT.md) | 플랫폼 공통 글꼴·제품 레이아웃 API |
 | P2-09 | [네 렌더링 구조·정렬 배치·dirty replay·복구](research/RENDERING_STRUCTURE_REPORT.md) | GPU 제출·제품 렌더러 통합 |
 | P2-10 | [공통 입력·IME 수명·Windows User32 및 UI Automation](research/PLATFORM_INPUT_REPORT.md) | 실제 사용자 IME 세션·후보창·TSF·스크린 리더·다른 OS 및 제품 통합 |
+| P2-11 | [GraphicsSDK D3D12 geometry·텍스트·이미지, 펜스와 WARP 복구](research/SDK_RENDERER_REPORT.md) | 제품 renderer·swapchain·외부 viewport·다른 backend |
 | P2-12 | [후보 정확성·비용·같은 변경 연구 비교](research/P2_12_COMPARISON_REPORT.md), 중첩6경로/순수 layout/C2와 source별 최종 감사 | G2/제품 Core·일반 State/Layout/Rendering/Platform 전체, GPU·독립 사람군/blind TTD |
 
 완료한 작은 과제가 많아져도 상위 비교·제품 gate의 필수 근거가 부족하면 그 상위 작업은 계속 진행중이다.
@@ -182,6 +180,14 @@
 - **완료 근거.** 실제 Windows HWND의 포커스·캡처 전환과 `WM_GETOBJECT`를 통한 UI Automation 클라이언트 조회를 확인했다. 독립 실행 3회에서 공통 6개·Windows 7개 항목이 매번 통과했다. CTest 127개와 Python 430개를 통과했다.
 - **적용 범위.** IME는 주입한 Unicode 데이터와 실제 Win32 메시지 경로, 유휴 IMM32 조회를 검증했다. 사용자 IME 세션·후보창·TSF·스크린 리더·다른 OS는 Phase 7 및 제품 검증에서 추적한다.
 - [규약](research/PLATFORM_INPUT_PROTOCOL.md) · [보고서와 원시 기록](research/PLATFORM_INPUT_REPORT.md).
+
+<a id="p2-11"></a>
+### P2-11 GraphicsSDK 렌더러 어댑터 완료
+
+- **완료 범위.** 실제 Builder Settings와 중첩 UI 프레임을 안정 SDK 공개 API의 인덱스 geometry·텍스처·D3D12 배치로 변환했다. DirectWrite 영어·한글 glyph run을 atlas에 올렸다.
+- **완료 근거.** D3D12 하드웨어·WARP·하드웨어 validation·WARP 복구 실행을 통해 25프레임의 2,962,721 RGBA 픽셀 전체가 CPU 기준과 일치했다. 크기가 다른 두 프레임을 대기 전에 제출했고 장치 복구 후에도 같은 화면을 재현했다. validation 오류 및 종료 자원·pending 제출 수가 0이었다. CTest 131개와 Python 430개를 통과했다.
+- **적용 범위.** Windows D3D12 offscreen과 지정된 WARP 장치 제거에 대한 결과다. 제품 통합·swapchain·실제 표시·다른 GPU backend는 Phase 5에서 추적한다.
+- [규약](research/SDK_RENDERER_PROTOCOL.md) · [보고서와 원시 기록](research/SDK_RENDERER_REPORT.md).
 
 <a id="p2-12"></a>
 ### P2-12 후보 정확성·비용·변경 비교 — 완료(등록 연구 비교)
@@ -217,7 +223,7 @@
 | 통제된 작성/진단/비용 비교 | 완료(등록 C2) | 같은 label/button·missing field·12snapshot/60build/864Frame·예상 거부9+3/복구·20통계 group/CSV. TTM/blind TTD null |
 
 - **본 요청의 현재 상태 — 완료:** 등록 계획7단계를 모두 마쳤으며 남은 P2-12 등록 작업은 없다. 후속 과제를 이 완료 범위와 구분해 관리한다.
-- **후속 과제.** P2-08 Flex·제약·증분, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성 의미 구조의 연구를 완료했다. 다음 개발 포커스는 SDK geometry/text를 연결하는 P2-11이다.
+- **후속 과제.** P2-08 Flex·제약·증분, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성, P2-11 GraphicsSDK 어댑터의 연구를 완료했다. 다음 개발 포커스는 P2-07 상태 모델 비교다.
 - **근거:** [P2-12 종합 완료](research/P2_12_COMPARISON_REPORT.md), [C2 통제 결과](research/CONTROLLED_CHANGE_REPORT.md), [순수 layout 결과](research/PURE_LAYOUT_REPORT.md), [중첩6경로](research/NESTED_STATE_COMPARISON_REPORT.md), [완료 계획](research/P2_12_COMPLETION_PLAN.md), [메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md).
 
 ## 상태 갱신 규칙

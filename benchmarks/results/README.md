@@ -1,3 +1,6 @@
+**2026-11-18 P2-11 GraphicsSDK 렌더러 어댑터 연구 완료** · D3D12 하드웨어·WARP·하드웨어 validation·WARP 복구의 25프레임에서 RGBA 픽셀 2,962,721개가 CPU 기준과 일치했다. 자원·pending 제출·validation 오류 0건. CTest 131개·Python 430개 통과.
+[보고서](../../docs/research/SDK_RENDERER_REPORT.md) · [실행 기록과 SHA-256 감사](authoring-prototypes/2026-11-18/sdk-renderer-01/audit.json)
+
 **2026-11-18 P2-10 플랫폼 입력·접근성 의미 구조 연구 완료** · 독립 실행 3회에서 공통 6개·Windows 7개 항목을 매번 통과했다. 실제 User32 포커스·캡처·UI Automation 조회, 재현 가능한 Win32 IME 메시지 경로와 Unicode 결과를 검증했다. CTest 127개·Python 430개 통과.
 [보고서](../../docs/research/PLATFORM_INPUT_REPORT.md) · [원시 실행과 SHA-256 감사](authoring-prototypes/2026-11-18/platform-input-01/audit.json)
 

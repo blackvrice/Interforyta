@@ -10,12 +10,12 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P2-11 GraphicsSDK 렌더러 어댑터](ROADMAP_STATUS.md#p2-11) | **진행중**. SDK quad·scissor·readback·fence 검증을 마쳤다. UI geometry·text·texture 연결과 자원 수명·복구 검증이 남았다. |
-| 이번 요청의 작업 | [P2-10 플랫폼 입력·접근성 의미 구조](research/PLATFORM_INPUT_REPORT.md) | **완료**. 입력 라우팅·포커스·캡처·IME 수명과 Windows UI Automation 조회를 검증했다. 독립 실행 3회에서 공통 6개·Windows 7개 항목이 매번 통과했다. |
-| 현재 실행 / 다음 구현 | P2-10 검증 완료 / P2-11 UI geometry 연결 | CTest 127개·Python 430개 통과. P2-11에는 SDK quad 기준선이 있고 UI command 변환 구현이 대기 중이다. |
+| ▶ 다음 개발 포커스 | [P2-07 상태 모델 비교](ROADMAP_STATUS.md#p2-07) | **미진행 · 착수대기**. 기존 explicit update를 기준으로 observable·computed·signal의 정확성·구독 수명·비용을 비교할 실험이 남았다. |
+| 이번 요청의 작업 | [P2-11 GraphicsSDK 렌더러 어댑터](research/SDK_RENDERER_REPORT.md) | **완료**. 실제 D3D12 geometry·텍스처·한글 출력, 펜스·자원 해제·WARP 장치 복구를 검증했다. 25개 프레임의 2,962,721 RGBA 픽셀이 일치했다. |
+| 현재 실행 / 다음 구현 | P2-11 검증 완료 / P2-07 비교 규약 작성 대기 | CTest 131개·Python 430개 통과. P2-07 착수 시 동일 입력과 수명 시나리오를 먼저 등록한다. |
 | 환경 대기 | [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | PC 전경 유지 가능한 구간 확보 후 재개; 현재 자동 실행하지 않음 |
 
-[진행중10개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
+[진행중9개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
 `▶`는 다음 우선 관리 과제1개다. 실제 실행 여부와 착수대기/완료 상태는 위 표에서 별도로 표시한다.
 
 ## 1. 목표와 완료의 정의
@@ -256,11 +256,11 @@ RmlUi 뷰포트 geometry 검사 변형은 기존 관찰·픽셀을 유지하며 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 독립 실험 | 산출물 | 완료 조건 |
 |---|---|---|---|---|---|
 | P2-06 | 진행중 | 동적/local·중첩6경로 정확성은 통과했다. 일반 수명/동시성·중첩 구조 event별 공통 비용/계약 비교가 남았다. [상세](ROADMAP_STATUS.md#p2-06) | retained tree vs immediate generation **진행 중(등록 중첩 과제 검증 완료)** | stable path/key·hide/presence·reset/remount·reparent·owner 수명 | 중첩6경로456Frame·각 logical47/47/live0; 일반 수명/async·구조 event별 비용 후속 |
-| P2-07 | 미진행 | 현재 explicit update 구현만으로 대안 비교를 대신할 수 없다. observable/computed/signal/async 비교 과제 미착수다. [상세](ROADMAP_STATUS.md#not-started) | observable/computed/signal/explicit update | State 실험 | dependency 수·중복 통지·subscription 해제·async dispatch 검사 |
+| P2-07 | 미진행 | 기존 explicit update 기준을 확보했다. observable·computed·signal과 async dispatch를 비교할 동일 과제의 등록이 대기 중이다. [상세](ROADMAP_STATUS.md#p2-07) | **▶ 다음 개발 포커스** · observable/computed/signal/explicit update | State 실험 | dependency 수·중복 통지·subscription 해제·async dispatch 검사 |
 | P2-08 | 완료 | Flex·양축 제약·DirectWrite·캐시 무효화 검증. 유리수 기준 516건과 전체 배치 204개 일치. [상세](ROADMAP_STATUS.md#p2-08) | Flex/Grid·양축 제약·intrinsic·증분 캐시 | [Flex 결과](research/FLEX_LAYOUT_REPORT.md) · 18개 비계측 process | 편집·resize·글꼴 갱신·거부와 복구 및 1,836개 측정 event 검증 |
 | P2-09 | 완료 | 네 렌더링 경로의 픽셀·순서·clip·배치·부분 갱신·복구 검증. 독립 픽셀 대조 128개 frame 및 비용 표본 3,024건. [상세](ROADMAP_STATUS.md#p2-09) | scene graph/display list/즉시 실행/dirty tile | [결과 및 실행 증거](research/RENDERING_STRUCTURE_REPORT.md) | 동일 픽셀·실패 복구·CPU 비용 비교 완료 |
 | P2-10 | 완료 | 입력 라우팅·포커스·캡처·IME 수명·의미 구조를 검증했다. 실제 사용자 IME 세션·후보창·스크린 리더와 제품 통합은 Phase 7 후속이다. [상세](ROADMAP_STATUS.md#p2-10) | Windows용 공통 입력 모델과 UI Automation 경계 실험 | 독립 실행 3회·공통 6개·Windows 7개 항목 | 실제 User32 포커스·캡처·UIA 조회, 재현 가능한 IME 조합·취소·중복 방지. CTest 127개·Python 430개 통과 |
-| P2-11 | 진행중 | SDK quad/scissor/readback/fence는 검증했다. UI geometry/text·texture·일반 resource 수명/복구 연결이 남았다. [상세](ROADMAP_STATUS.md#p2-11) | **▶ 다음 개발 포커스** · Mock → SDK adapter → quad → geometry/text | renderer-adapter 실험 | 실제 public API만 사용, readback, fence와 resource ownership 검증 |
+| P2-11 | 완료 | 안정 SDK 공개 API로 UI geometry·한글·텍스처·클립·합성, 펜스·실제 WARP 장치 제거 및 복구를 검증했다. swapchain과 제품 통합은 Phase 5 후속이다. [상세](ROADMAP_STATUS.md#p2-11) | CPU mock → GraphicsSDK D3D12 → 전체 RGBA readback | [보고서와 실행 증거](research/SDK_RENDERER_REPORT.md) | 독립 실행 4회·25프레임·2,962,721 픽셀 일치. validation 오류와 종료 자원 수 0 |
 | P2-12 | 완료 | 세 후보의 등록 정확성·비용/메모리·중첩6경로·순수 layout·C2 변경/진단·종합 감사를 마쳤다. G2/제품·사람군 판단은 별도다. [상세](ROADMAP_STATUS.md#p2-12) | 후보 정확성·비용·같은 변경 **완료(등록 headless 연구 비교)** | 중첩456Frame·layout18process/2,520 sample event·C2 12snapshot/60build/864Frame·10감사 | CTest124개/Python430개·2,418hash 항목·source/CSV/거부/복구/수명 감사 통과; 최종 문법/Core 미선정 |
 
 **G2 통과 기준**: 최소 두 실행 후보, 같은 화면·이벤트·상태의 정확성, 실제 비용 자료,
@@ -313,13 +313,13 @@ Core tests가 통과하며 SDK 의존이 없어야 한다. 연구 fixture helper
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P5-01 | 미진행 | Core/RenderCommand 계약 미확정. SDK quad probe를 제품 command adapter/capability 협상으로 세지 않는다. [상세](ROADMAP_STATUS.md#not-started) | RenderCommand→SDK adapter와 capability 협상 | 별도 Adapter target | public API만 사용, 미지원 기능의 명시적 오류/대체 경로 |
-| P5-02 | 미진행 | 제품 geometry 경로 미구현. 실제 UI vertex/index/buffer/texture 업로드와 경계/readback 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | UI vertex/index/buffer/texture upload | 실제 geometry renderer | stride/alignment/format·index bounds·readback 확인 |
-| P5-03 | 미진행 | 제품 합성 경로 미구현. pipeline/blend/nested clip/painter order의 동일 이미지 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | pipeline/blend/scissor/clip 및 painter order | 기본 UI 합성 | 겹침·투명도·nested clip·DPI pixel 경계 이미지 검사 |
-| P5-04 | 미진행 | 제품 text 경로 미구현. glyph atlas/upload/cache·누락 glyph/참조 수명 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | font atlas/text quad 및 resource cache | 초기 text renderer | glyph upload·atlas 확장·참조 보존·누락 glyph 처리 |
+| P5-01 | 미진행 | P2-11에서 D3D12 명령 변환과 capability를 검증했다. 최종 Core/RenderCommand 계약과 제품의 backend 협상·대체 경로가 남았다. [상세](ROADMAP_STATUS.md#not-started) | RenderCommand→SDK adapter와 capability 협상 | 별도 Adapter target | public API만 사용, 미지원 기능의 명시적 오류/대체 경로 |
+| P5-02 | 미진행 | P2-11에서 인덱스 quad와 업로드·readback을 확인했다. 제품 geometry 버퍼 관리와 format·용량 경계 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | UI vertex/index/buffer/texture upload | 실제 geometry renderer | stride/alignment/format·index bounds·readback 확인 |
+| P5-03 | 미진행 | P2-11에서 겹침·반투명·중첩 scissor를 확인했다. 제품 DPI와 합성 대상의 alpha 계약을 검증해야 한다. [상세](ROADMAP_STATUS.md#not-started) | pipeline/blend/scissor/clip 및 painter order | 기본 UI 합성 | 겹침·투명도·nested clip·DPI pixel 경계 이미지 검사 |
+| P5-04 | 미진행 | P2-11에서 DirectWrite glyph run과 atlas 업로드를 검증했다. 제품 캐시·atlas 확장·누락/컬러 글리프·수명 정책이 남았다. [상세](ROADMAP_STATUS.md#not-started) | font atlas/text quad 및 resource cache | 초기 text renderer | glyph upload·atlas 확장·참조 보존·누락 glyph 처리 |
 | P5-05 | 미진행 | 정확한 제품 renderer 기준선이 없어 batching/cache 최적화 전후를 비교하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | batching/scene graph·offscreen cache | 선택 설계의 render optimizer | 최적화 전/후 이미지 동일, call/upload/cache 지표 확보 |
-| P5-06 | 미진행 | 제품 in-flight 자원 경로가 없다. quad fence 통과는 UI resize/device-loss/실패 정리 검증이 아니다. [상세](ROADMAP_STATUS.md#not-started) | fence·in-flight 자원·resize/device loss | 자원 및 generation 관리 | submit 후 UI 삭제·resize·복구·실패 중 정리 검사 |
-| P5-07 | 미진행 | 제품 UI presentation 경로가 없다. 실제 화면·GPU query·외부 viewport의 통합 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | CPU/GPU timing·외부 viewport·presentation | Settings GPU 출력 및 viewport 예제 | 실제 화면과 offscreen 검증, GPU query 범위/누락 상태 명시 |
+| P5-06 | 미진행 | P2-11에서 offscreen 크기 변경·펜스·WARP 복구를 검증했다. 제품 공유 자원·swapchain resize·실제 장치 손실 정책이 남았다. [상세](ROADMAP_STATUS.md#not-started) | fence·in-flight 자원·resize/device loss | 자원 및 generation 관리 | submit 후 UI 삭제·resize·복구·실패 중 정리 검사 |
+| P5-07 | 미진행 | P2-11에서 offscreen GPU timestamp를 검증했다. 실제 표시·외부 viewport·표시 지연을 제품 경로에서 확인해야 한다. [상세](ROADMAP_STATUS.md#not-started) | CPU/GPU timing·외부 viewport·presentation | Settings GPU 출력 및 viewport 예제 | 실제 화면과 offscreen 검증, GPU query 범위/누락 상태 명시 |
 
 **G5 통과 기준**: 실제 UI geometry와 text, clip, upload, ownership, resize/loss 경로가 검증되어야 한다.
 지원 backend는 실제 성공한 환경만 표기한다. Metal이나 미검증 Vulkan 경로를 지원 완료로 표시하지 않는다.
@@ -444,7 +444,7 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 7. **P1-12/14 R2 LIST 제한 범위 완료**: 두 크기×네 대상×세 process에서 36,000개 측정값과 48장 캡처. [근거·한계](research/RUNTIME_LIST_REPORT.md).
 8. **P1-12~14 R3 계측 구현·본 재측정 보류**: pilot 통과·실패 본 실행·중간 종료 방어를 보존했다. PC를 비울 수 있는 구간에 새 ID로 재측정한다. [상태·한계](research/RUNTIME_IDLE_REPORT.md).
 9. **P1-11/13/14 R4 후속 표시·입력 확인** — 숨긴 창 입력 검사, 미리보기 실행 기록, RmlUi 뷰포트 geometry 검사와 원본 픽셀·DOM 관찰 일치를 검증하고 세 회차의 반복 결과를 보존했다. 보관 자료의 오프라인 검증·552개 지표 전후 대조 도구도 추가했다. 실제 화면에서 단계 전환을 확인하고 프레임워크별 표시 경계를 고정해 별도 pilot을 진행한다. [예비 측정과 미리보기](research/RUNTIME_COMPONENTS_REPORT.md).
-10. **P2-12 등록 연구 비교 완료.** 중첩6경로/456Frame·순수 layout/전체·캐시 대안·C2 12snapshot/60build/864Frame·9compile/3startup 거부/복구와 종합 비교를 완료했다. 전체 CTest124개/Python430개·감사10개의2,418hash 항목을 검증했다. P2-08 Flex·글꼴·증분 레이아웃, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성 의미 구조의 연구를 완료했다. 다음 개발 포커스는 P2-11의 SDK geometry/text 연결이다. [종합 결과](research/P2_12_COMPARISON_REPORT.md) · [P2-10 완료 근거](ROADMAP_STATUS.md#p2-10) · [P2-11 진행 상태](ROADMAP_STATUS.md#p2-11).
+10. **P2 연구 비교와 어댑터 검증.** P2-12 중첩6경로/456Frame·순수 layout/전체·캐시 대안·C2 12snapshot/60build/864Frame·9compile/3startup 거부/복구와 종합 비교를 완료했다. 해당 실행의 CTest124개/Python430개와 감사10개의2,418hash 항목을 검증했다. P2-08 Flex·글꼴·증분 레이아웃, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성, P2-11 GraphicsSDK 렌더러 어댑터의 연구를 마쳤다. 다음 개발 포커스는 P2-07 상태 모델 비교다. [종합 결과](research/P2_12_COMPARISON_REPORT.md) · [P2-11 완료 근거](ROADMAP_STATUS.md#p2-11) · [P2-07 다음 작업](ROADMAP_STATUS.md#p2-07).
 11. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
 
 P0-03/04/08/09 보강 및 G0 검토는 [Phase 0 보고서](research/PHASE0_REPORT.md) 범위에서 완료했다.

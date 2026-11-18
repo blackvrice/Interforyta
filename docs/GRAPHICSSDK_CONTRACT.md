@@ -21,9 +21,9 @@ build 입력 변경 시 재검증하도록 구성한다. source-only export는 S
 | timing | writeTimestamp/resolveTimestamps/elapsedGpuMilliseconds | caps.timestampQueries 확인 필요 |
 | offscreen/presentation | render-target texture, Surface/SwapChain | 있음, OS/backend별 검증 별도 |
 
-초기 probe는 opaque quad + rect scissor, full RGBA readback와 fence 후 자원 해제만 검증한다.
-resource transition과 rowPitch를 준수하고 모든 Result 오류를 처리한다. submit 후 caller 자원을
-해제해도 GPU 완료까지 수명이 보존되는지 확인한다. UI text/atlas/blend/배칭은 아직 probe 범위가 아니다.
+초기 probe는 opaque quad·사각 scissor·RGBA readback·펜스를 검증한다. P2-11 어댑터는 UI `Frame.paint`를 정점·인덱스·인접 배치로 변환하고 이미지와 DirectWrite 글리프의 RGBA atlas를 바인딩한다. SDK `rowPitch`를 사용하고 resource transition과 `Result`를 검사한다. 제출 후 호출자 소유권을 놓고 펜스까지 자원이 유지됨을 확인했다. WARP 장치 제거 후 CPU 계획에서 GPU 자원을 재생성했다. [P2-11 규약](research/SDK_RENDERER_PROTOCOL.md) · [P2-11 검증 결과](research/SDK_RENDERER_REPORT.md)
+
+안정 D3D12 `alphaBlend`는 RGB에 source-over를 적용하고 출력 alpha 채널에 적용한 source alpha를 쓴다. 어댑터는 alpha가 0인 texel을 버려 기존 RGBA를 보존한다. 제품 Core가 정할 투명 합성 표면 계약은 Phase 5에서 검증한다.
 
 UI RenderCommand의 최종 형식은 Phase 2/3에서 결정한다. 현재 probe를 final Adapter API로 고정하지 않는다.
 SDK의 Unsupported/DeviceLost/Timeout은 상위 정책에서 구분하며 가짜 성공이나 0 timestamp로 대체하지 않는다.
