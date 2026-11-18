@@ -2,7 +2,7 @@
 
 기준일: **2026-11-18 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 90개 작업은 **완료21 · 진행중11 · 미진행58**다. 완료는 각 행에 명시한 실험 범위의 완료다.
+현재 90개 작업은 **완료22 · 진행중10 · 미진행58**다. 완료는 각 행에 명시한 실험 범위의 완료다.
 제품용 GraphicsUI Core·GPU UI·IME·접근성이 완성됐다는 뜻이 아니다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -11,15 +11,15 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P2-08 일반 layout·무효화 대안](#p2-08) | **진행중(선행 연구 완료)**.전체/캐시 bounded 연구는 완료·일반 Flex/실제 font/제약 후속 구현 착수대기 |
-| 이번 요청에서 수행한 작업 | [P2-12 완료까지 자동 진행](research/P2_12_COMPARISON_REPORT.md) | **완료(등록 연구 비교)**.124CTest/430Python·중첩/순수 layout/C2·10감사/2,418hash 항목 통과 |
-| 현재 실행 / 다음 구현 | 요청 완료 / P2-08 일반 layout 후속 | **추가 구현 미실행·착수대기**.G2/제품 Core·P1 사람군/전경은 별도 잔여 과제 |
+| ▶ 다음 개발 포커스 | [P2-09 렌더링 구조 대안](#p2-09) | **미진행 · 착수대기**. painter order·clip·batch·dirty region과 CPU 비용 비교 |
+| 이번 요청에서 수행한 작업 | [P2-08 Flex·제약·캐시 무효화](research/FLEX_LAYOUT_REPORT.md) | **완료**. Flex·양축 제약·DirectWrite·캐시 무효화 검증. 유리수 기준 516건과 전체 배치 204개 일치 |
+| 현재 실행 / 다음 구현 | P2-08 검증 및 결과 정리 완료 / P2-09 후속 | CTest 125개·Python 430개 통과. P2-09 착수대기 |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
 `▶`는 다음 우선 관리 과제1개다. 실제 실행과 후속 구현의 착수 여부는 반드시 별도로 적는다.
 작업을 시작·전환·완료할 때 이 표와 로드맵의 포커스 행을 함께 갱신한다.
 
-## 진행중11개 — 끝난 부분과 미완료 이유
+## 진행중10개 — 끝난 부분과 미완료 이유
 
 <a id="p1-08"></a>
 ### P1-08 변경·버그 수정·재사용 계측
@@ -111,16 +111,6 @@
 - **지금 가능한 일:** 전경 없이 일반 계약과 headless native 검증 가능. 후속 구현은 아직 시작하지 않았다.
 - **근거:** [중첩6경로](research/NESTED_STATE_COMPARISON_REPORT.md), [P2-12 종합](research/P2_12_COMPARISON_REPORT.md), [local state](research/AUTHORING_LOCAL_STATE_REPORT.md).
 
-<a id="p2-08"></a>
-### P2-08 일반 layout·무효화 대안 — 다음 개발 포커스
-
-- **끝난 부분:** P2-12의 별도 Column/Row/Grid·font-unit/min-max·전체/immutable subtree cache 연구를 구현했다. 12process/168tree-box gate·비계측18process/2,520 sample event와 width/내용/숨김/순서/spacing/삽입·삭제·거부/수명·계수·CSV를 검증했다.
-- **완료하지 못한 이유:** bounded 균등 slot 배치는 전체 Flex/grow/shrink/baseline·실제 font intrinsic·일반 제약 그래프/양축 크기·overflow와 모든 incremental invalidation을 구현한 것이 아니다.
-- **남은 작업:** 실제로 필요한 Flex/constraint·font intrinsic 범위를 먼저 고정하고 독립 reference·중첩/최소·최대/폭·높이·부분 무효화 및 실패 복구 과제를 확장한다.
-- **완료 판정:** 등록한 일반 layout/constraint/font 및 캐시 무효화 과제의 실제 구현·정확성·비계측 구간/분산·수명 증거를 갖춰야 한다.
-- **실제 상태:** 선행 연구는 완료했고 일반 확장 구현은 착수대기다. 이번 P2-12 요청 이후 추가 구현은 실행하지 않았다.
-- **근거:** [순수 layout 결과](research/PURE_LAYOUT_REPORT.md), [등록 규약](research/PURE_LAYOUT_PROTOCOL.md), [P2-12의 분리 해석](research/P2_12_COMPARISON_REPORT.md).
-
 <a id="p2-11"></a>
 ### P2-11 Mock→SDK adapter→geometry/text
 
@@ -139,7 +129,7 @@
 | 작업 | 선행 조건과 현재 이유 |
 |---|---|
 | P1-07 | 최초 설치/학습/첫 구현의 사전 시간 기록이 없어 과거 TTFA/TTFI/TFC는 null. 새 초기 과제와 시작 기록으로 측정해야 함 |
-| P2-07/09/10 | prototype의 explicit update/paint·논리 event가 있으나 일반 State/Rendering/Platform 대안 과제는 미착수. P2-08은 별도 진행중으로 전환 |
+| P2-07/09/10 | prototype의 explicit update/paint·논리 event가 있으나 일반 State/Rendering/Platform 대안 과제는 미착수. P2-08 레이아웃 연구는 완료 |
 | P3-01~08 | G2 미판정. 같은 변경 과제·비용·플랫폼 지원 자료를 보강하기 전 최종 점수/민감도/gate/ADR/API 선택을 시작하지 않음 |
 | P4-01~07 | G3의 제품 Core 설계 미확정. Research helper와 후보 엔진을 제품 Core로 간주하지 않음 |
 | P5-01~07 | 선택된 Core/RenderCommand 계약이 없음. SDK quad probe는 제품 UI renderer·텍스트·복구 구현을 대신하지 않음 |
@@ -152,18 +142,34 @@
 선행 gate 대기는 환경 오류나 사용자 승인 대기와 다르다. 독립 위험 실험은 진행할 수 있지만,
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
 
+<a id="p2-09"></a>
+### ▶ P2-09 렌더링 구조 대안
+
+- **상태:** 미진행 · 착수대기. 기존 후보의 paint recording을 공통 출력 기준으로 사용할 수 있다.
+- **다음 작업:** scene graph·display list·즉시 명령과 부분 갱신 후보에서 painter order·clip·batch·dirty region을 비교할 과제를 등록한다.
+- **완료 판정:** 같은 출력에 대한 정확성·실패 복구와 독립 CPU 비용 근거를 남긴다.
+
 <a id="completed"></a>
-## 완료21개 — 어디까지 완료인가
+## 완료22개 — 어디까지 완료인가
 
 | 작업 | 완료 근거 | 포함하지 않는 범위 |
 |---|---|---|
 | P0-01~09 | 조사·보호 경계·fixture·계측 규약·SDK 제한 probe와 [G0 검토](research/PHASE0_REPORT.md) | 제품 UI/GPU·플랫폼 기능·최종 설계 승인 |
 | P1-01~06 | 네 경쟁 대상 설치/공통 Settings·Dashboard·고정 Editor·시각 기준·M1 과제의 제한 범위 검증 | 전체 native 기능·OS IME/a11y·docking·생산성 순위·모든 runtime 측정 |
 | P2-01~05 | 공통 headless 계약과 Builder/DSL/Hybrid 기준 과제, DSL AOT 제한 검증·진단·증분 계약 | 제품 Core·일반 local state·전체 State/Layout/Rendering 비교 |
+| P2-08 | [Flex·양축 제약·실제 글꼴·증분 캐시](research/FLEX_LAYOUT_REPORT.md) | 플랫폼 공통 글꼴·제품 레이아웃 API |
 | P2-12 | [후보 정확성·비용·같은 변경 연구 비교](research/P2_12_COMPARISON_REPORT.md), 중첩6경로/순수 layout/C2와 source별 최종 감사 | G2/제품 Core·일반 State/Layout/Rendering/Platform 전체, GPU·독립 사람군/blind TTD |
 
 완료한 작은 과제가 많아져도 상위 비교·제품 gate의 필수 근거가 부족하면 그 상위 작업은 계속 진행중이다.
 한편 완료 범위 밖의 후속 기능 때문에 이미 통과한 고정 과제를 다시 미완료로 바꾸지는 않는다.
+
+<a id="p2-08"></a>
+### P2-08 Flex·크기 제약·캐시 무효화 — 완료
+
+- **완료 범위:** 가로·세로 Flex, 균등 열 Grid, 양축 크기 제약, 실제 글꼴과 폭에 따른 텍스트 높이, 전체 재계산과 증분 캐시.
+- **완료 근거:** Flex·양축 제약·DirectWrite·캐시 무효화 검증. 유리수 기준 516건과 전체 배치 204개 일치. 18개 비계측 process의 1,836개 event와 전체 CTest 125개·Python 430개가 통과했다.
+- **적용 범위:** Windows DirectWrite와 독립 연구 레이아웃에서 검증했다. 플랫폼 공통 글꼴 어댑터와 제품 통합은 후속 제품 단계에 있다.
+- **근거:** [규약](research/FLEX_LAYOUT_PROTOCOL.md) · [Flex 결과](research/FLEX_LAYOUT_REPORT.md).
 
 <a id="p2-12"></a>
 ### P2-12 후보 정확성·비용·변경 비교 — 완료(등록 연구 비교)
@@ -199,7 +205,7 @@
 | 통제된 작성/진단/비용 비교 | 완료(등록 C2) | 같은 label/button·missing field·12snapshot/60build/864Frame·예상 거부9+3/복구·20통계 group/CSV. TTM/blind TTD null |
 
 - **본 요청의 현재 상태 — 완료:** 등록 계획7단계를 모두 마쳤으며 남은 P2-12 등록 작업은 없다. 후속 과제를 이 완료 범위와 구분해 관리한다.
-- **다음 별도 과제:** P2-08은 bounded layout 연구로 미진행에서 진행중으로 정정했다. 일반 Flex/실제 font/제약 확장은 착수대기다. P2-06 일반 수명/동시성·중첩 event 비용, P2-07/09/10 대안·P2-11 SDK geometry/text와 P1 실제 사람/전경 조건도 별도다.
+- **후속 과제:** P2-08 Flex·양축 제약·글꼴·증분 연구를 완료했다. P2-09 렌더링 대안과 P2-06/07/10/11, P1 참여 조건은 각 작업에서 관리한다.
 - **근거:** [P2-12 종합 완료](research/P2_12_COMPARISON_REPORT.md), [C2 통제 결과](research/CONTROLLED_CHANGE_REPORT.md), [순수 layout 결과](research/PURE_LAYOUT_REPORT.md), [중첩6경로](research/NESTED_STATE_COMPARISON_REPORT.md), [완료 계획](research/P2_12_COMPLETION_PLAN.md), [메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md).
 
 ## 상태 갱신 규칙

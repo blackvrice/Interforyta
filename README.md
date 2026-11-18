@@ -44,6 +44,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [P2-12 중첩6경로 비교](docs/research/NESTED_STATE_COMPARISON_REPORT.md) — 독립 Builder/DSL/Hybrid6경로·456Frame·실제 callback/AST/AOT/copy/shared/수명. CTest117개/Python404개 통과. [완료된 진행 계획](docs/research/P2_12_COMPLETION_PLAN.md).
 - [P2-12 순수 layout/전체·캐시 대안](docs/research/PURE_LAYOUT_REPORT.md) — 독립 tree/box·12process gate·비계측18process/2,520 sample event·수명/무효화/CSV. CTest123개/Python418개 통과. 후속 [C2 통제 결과](docs/research/CONTROLLED_CHANGE_REPORT.md).
 - [P2-12 후보 비교 완료](docs/research/P2_12_COMPARISON_REPORT.md) — 중첩6경로·순수 layout·C2 12snapshot/60build/864Frame·124CTest/430Python·감사10개/2,418hash 항목. [C2 결과](docs/research/CONTROLLED_CHANGE_REPORT.md). G2/제품·사람군은 후속.
+- [P2-08 Flex 레이아웃 연구 완료](docs/research/FLEX_LAYOUT_REPORT.md) · 양축 제약, DirectWrite, 캐시 무효화와 1,836개 측정 event.
 - [초기 실행 결과와 한계](benchmarks/results/README.md)
 - [Settings 입력·포커스 검증 결과](docs/research/09-COMPETITOR-IMPLEMENTATIONS.md) — 네 대상 76개 검사, dark/light 8장, native skin 차이.
 - [Dashboard 검증 결과](docs/research/DASHBOARD_REPORT.md) — 네 대상 76개 검사, 100k bounded list, 두 크기·테마·오류 복구, 캡처 24장.

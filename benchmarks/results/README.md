@@ -1,3 +1,6 @@
+**2026-11-18 P2-08 Flex 레이아웃 연구 완료** · Flex·양축 제약·DirectWrite·캐시 무효화 검증. 유리수 기준 516건과 전체 배치 204개 일치. 비계측 18개 process의 1,836개 event와 CTest 125개·Python 430개 통과.
+[보고서](../../docs/research/FLEX_LAYOUT_REPORT.md) · [원시 실행 및 통계](authoring-prototypes/2026-11-18/flex-layout-01/summary.json) · [감사](authoring-prototypes/2026-11-18/flex-layout-audit-01.json)
+
 **2026-11-18 P2-12 등록 연구 비교 완료** — 중첩6경로/456Frame·순수 layout/전체·캐시·C2 새12snapshot/60build/864Frame·예상 compile9/startup3거부/복구·종합 비교를 완료했다. 최신124CTest/430Python, source별 감사10개의2,418파일 hash 항목을 검증했다. 과거 실행과 새 sample을 합산하지 않았으며 G2/제품·실제 사람군/blind TTD는 미완료다.
 [최종 완료 감사](authoring-prototypes/2026-11-18/p2-12-completion-audit-01.json) · [C2 감사](authoring-prototypes/2026-11-18/controlled-c2-audit-01.json) · [C2 raw/통계](authoring-prototypes/2026-11-18/controlled-c2-trial-01/summary.json) · [종합 보고서](../../docs/research/P2_12_COMPARISON_REPORT.md)
 
