@@ -10,12 +10,12 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P2-06 컴포넌트 상태·수명](ROADMAP_STATUS.md#p2-06) | **진행중**. 중첩 6경로는 검증했다. 일반 mount·구독·비동기 효과와 retained/immediate 구조 변경 비용을 검증해야 한다. |
-| 이번 요청의 작업 | [P2-07 상태 모델 비교](research/STATE_MODEL_REPORT.md) | **완료**. 4개 모델·3개 규모에서 출력 순서·구독 해제·작업자 FIFO를 검증하고 비용 표본 2,700개를 기록했다. |
-| 현재 실행 / 다음 구현 | P2-07 검증 완료 / P2-06 일반 수명 실험 대기 | CTest 132개·Python 430개 통과. P2-06은 일반 컴포넌트 수명과 구조 변경 입력을 등록할 차례다. |
+| ▶ 다음 개발 포커스 | [P1-09 코드 복잡도·진단 품질](ROADMAP_STATUS.md#p1-09) | **진행중**. 실제 구현·변경·오류 기록이 있다. 동일 범위에서 수동 작성량, 개념 수, 오류 위치와 수정 가능성을 비교해야 한다. |
+| 이번 요청의 작업 | [P2-06 컴포넌트 상태·수명](research/LIFECYCLE_STUDY_REPORT.md) | **완료**. retained/immediate의 상태·구독·효과·작업자 FIFO와 17개 구조 이벤트를 검증하고 CPU 구간 표본 4,500개를 기록했다. |
+| 현재 실행 / 다음 구현 | P2-06 검증 완료 / P1-09 비교 기준 작성 대기 | CTest 133개·Python 430개 통과. P1-09는 대상별 수동·생성·외부 소스의 경계를 먼저 확정한다. |
 | 환경 대기 | [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | PC 전경 유지 가능한 구간 확보 후 재개; 현재 자동 실행하지 않음 |
 
-[진행중9개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
+[진행중8개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
 `▶`는 다음 우선 관리 과제1개다. 실제 실행 여부와 착수대기/완료 상태는 위 표에서 별도로 표시한다.
 
 ## 1. 목표와 완료의 정의
@@ -181,7 +181,7 @@ Qt/ImGui native와 Slint/RmlUi custom bounded window는 별도 variant다.
 |---|---|---|---|---|---|
 | P1-07 | 미진행 | 첫 구현 당시 시작 기록이 없어 TTFA/TTFI/TFC를 소급 계산할 수 없다. 새 초기 과제를 사전 등록해야 한다. [상세](ROADMAP_STATUS.md#not-started) | 환경 설치·학습·첫 구현 milestone 계측 | TTFA/TTFI/TFC 기록 | 시작·완료 관찰, 설치/학습 시간 분리; 과거 시간을 추정하지 않음 |
 | P1-08 | 진행중 | M1·D1 검출/복구는 끝났지만 blind 진단 TTD·반복 변경 trial이 없다. 새 과제를 사전 등록하고 계측해야 한다. [상세](ROADMAP_STATUS.md#p1-08) | 변경/버그 수정/재사용 과제 계측 | TTM/TTD, 수정 파일 수, build/preview latency | 같은 요구·주입 오류·완료 판정, 실패 시도 보존 |
-| P1-09 | 진행중 | 실제 코드·diff·진단 사례는 있으나 동일 범위의 수동 작성량/개념 수·진단 품질 최종 비교가 없다. [상세](ROADMAP_STATUS.md#p1-09) | 코드 복잡도와 진단 품질 비교 | LOC/개념 수/boilerplate/오류 보고서 | generated/vendor 코드 제외, LOC 단독 우열 금지 |
+| P1-09 | 진행중 | 실제 코드·diff·진단 사례를 확보했다. 동일 범위에서 수동 작성량·개념 수·진단 품질의 비교가 남았다. [상세](ROADMAP_STATUS.md#p1-09) | **▶ 다음 개발 포커스** · 코드 복잡도와 진단 품질 비교 | LOC/개념 수/boilerplate/오류 보고서 | generated/vendor 코드 제외, LOC 단독 우열 금지 |
 | P1-10 | 진행중 | 단일 AI·고정 순서 자료만 있다. 사람군·경험 수준·순서 교차·반복 조건을 갖춘 실제 trial이 없다. [상세](ROADMAP_STATUS.md#p1-10) | AI군과 사람군·순서 편향 통제 | 모델/도구/프롬프트/시도/경험 metadata | 미실행군은 미실행, 반복 부족은 탐색 결과 표시 |
 
 후속 [D1 binding 오류 보고서](research/DEBUG_BINDING_REPORT.md)에서 네 대상에 같은 관찰 실패를 주입하고,
@@ -234,7 +234,7 @@ RmlUi 뷰포트 geometry 검사 변형은 기존 관찰·픽셀을 유지하며 
 
 ## 7. Phase 2 — 독립 작성 방식 후보와 엔진 대안
 
-**선행**: G1 결과와 설계 가설. **현재**: P2-01 공통 계약과 P2-02/03 Builder·DSL의 headless 부분 과제 구현·검증 완료. AOT 대안·비용 pilot도 제한 범위 검증했다. 증분 3회차·MSVC 진단 연결, named component·동일 변경 C1·동적 목록14단계·scope 비용/복구 경계를 검증하고 CMake DSL 기본을 shared로 승격했다. 명시 schema로 초기 빈 목록·정확한 shape/rollback도 검증했다. AOT 생성 schema/action 계약을 일반 실행에 연결하고 renderer 선행 거부를 검증했다. 생성 계약의 변경/실패/복구도 격리 빌드14회로 확인했다. 명시 native host local state를 다섯 경로105 frame으로 검증했다. Hybrid도 독립 C++/외부 style로 기준17단계와 reload17 frame을 검증했다. Hybrid C1도 세 후보18단계 대조를 통과했다. 동적 목록14단계도 세 후보에서 일치했다. Hybrid host local state21단계도6경로126 frame으로 검증했다. Hybrid를 포함한 네 경로8/32/128 규모 pilot도36 process/1,404 frame으로 검증했다. 별도staging 복사 계수도24 process/168 frame으로 검증했다. Hybrid 입력 사전 검사 대안도12 process/84 frame으로 검증했다. 정상 값 변경의 행 복사 축소도12 process/96 frame으로 검증했다. 공유 모델의 구조 변경도12 process/252 trace frame으로 검증했다. counter-free 모델 비용도36 process/2,340 frame으로 보존했다. 보존 root 비용도108 process/7,020 current frame·check replay540 frame으로 검증했다. 초기/보존 모델 메모리 규약도72조건/216process 계획·합성 수지 검증14개로 고정했다. 저수준 할당 관측자도3process/66canary·event 수지/링크 분리로 검증했다. 모델 연결도72조건144process·Frame witness900·실제 요청/최종0 수지로 검증했다. 메모리 반복도72조건216process·수치/event/profile의72조건3회 일치·최종0 수지로 검증했다. 중첩 state/lifecycle 규약도40checkpoint/76action·reference Frame76·도메인 입력/14검사로 고정했다. Builder native도40checkpoint/76action·76Frame·logical47/47/live0·실제 owner 해제로 검증했다. 이후 DSL AST/AOT copy/shared·Hybrid도6경로456Frame으로 검증했다. 순수 layout도12process gate·비계측18process/2,520 sample event로 비교했다. C2도12snapshot/60build·864Frame·9compile/3startup 거부/복구로 검증하고 종합 감사10개의2,418hash 항목을 대조해 P2-12 등록 연구 비교를 완료했다. 일반 수명/동시성·상위 플랫폼/gate는 별도 후속이다. SDK quad는 선행 기술실험만 존재.
+**선행**: G1 결과와 설계 가설. **현재**: P2-01 공통 계약과 P2-02/03 Builder·DSL의 headless 부분 과제 구현·검증 완료. AOT 대안·비용 pilot도 제한 범위 검증했다. 증분 3회차·MSVC 진단 연결, named component·동일 변경 C1·동적 목록14단계·scope 비용/복구 경계를 검증하고 CMake DSL 기본을 shared로 승격했다. 명시 schema로 초기 빈 목록·정확한 shape/rollback도 검증했다. AOT 생성 schema/action 계약을 일반 실행에 연결하고 renderer 선행 거부를 검증했다. 생성 계약의 변경/실패/복구도 격리 빌드14회로 확인했다. 명시 native host local state를 다섯 경로105 frame으로 검증했다. Hybrid도 독립 C++/외부 style로 기준17단계와 reload17 frame을 검증했다. Hybrid C1도 세 후보18단계 대조를 통과했다. 동적 목록14단계도 세 후보에서 일치했다. Hybrid host local state21단계도6경로126 frame으로 검증했다. Hybrid를 포함한 네 경로8/32/128 규모 pilot도36 process/1,404 frame으로 검증했다. 별도staging 복사 계수도24 process/168 frame으로 검증했다. Hybrid 입력 사전 검사 대안도12 process/84 frame으로 검증했다. 정상 값 변경의 행 복사 축소도12 process/96 frame으로 검증했다. 공유 모델의 구조 변경도12 process/252 trace frame으로 검증했다. counter-free 모델 비용도36 process/2,340 frame으로 보존했다. 보존 root 비용도108 process/7,020 current frame·check replay540 frame으로 검증했다. 초기/보존 모델 메모리 규약도72조건/216process 계획·합성 수지 검증14개로 고정했다. 저수준 할당 관측자도3process/66canary·event 수지/링크 분리로 검증했다. 모델 연결도72조건144process·Frame witness900·실제 요청/최종0 수지로 검증했다. 메모리 반복도72조건216process·수치/event/profile의72조건3회 일치·최종0 수지로 검증했다. 중첩 state/lifecycle 규약도40checkpoint/76action·reference Frame76·도메인 입력/14검사로 고정했다. Builder native도40checkpoint/76action·76Frame·logical47/47/live0·실제 owner 해제로 검증했다. 이후 DSL AST/AOT copy/shared·Hybrid도6경로456Frame으로 검증했다. 순수 layout도12process gate·비계측18process/2,520 sample event로 비교했다. C2도12snapshot/60build·864Frame·9compile/3startup 거부/복구로 검증하고 종합 감사10개의2,418hash 항목을 대조해 P2-12 등록 연구 비교를 완료했다. 이후 P2-06~11의 수명·상태·레이아웃·렌더링·플랫폼 입력·SDK 어댑터 연구를 완료했다. G2 판정과 최종 제품 설계는 후속에 남아 있다.
 [17단계 공통 계약](research/AUTHORING_PROTOTYPES_REPORT.md), [Builder](research/CPP_BUILDER_REPORT.md), [독립 DSL과 두 후보 대조](research/DECLARATIVE_DSL_REPORT.md), [AOT·비용 pilot](research/DSL_AOT_REPORT.md), [증분·진단 연결](research/DSL_INCREMENTAL_REPORT.md), [컴포넌트·동일 변경 C1](research/AUTHORING_COMPONENT_REPORT.md), [동적 목록·ID·수명](research/AUTHORING_DYNAMIC_LIST_REPORT.md), [규모별 구간 계측](research/AUTHORING_SCALE_REPORT.md), [scope 계수·공유 대안](research/DSL_SCOPE_REPORT.md), [공유 경계·기본 승격](research/DSL_SCOPE_BOUNDARY_REPORT.md), [명시 schema·초기 빈 목록](research/DSL_EXPLICIT_SCHEMA_REPORT.md), [AOT 생성 계약](research/DSL_AOT_BINDING_REPORT.md), [계약 변경·증분 재생성](research/DSL_AOT_REGENERATION_REPORT.md), [component local state pilot](research/AUTHORING_LOCAL_STATE_REPORT.md), [Hybrid 독립 후보](research/HYBRID_CPP_STYLE_REPORT.md), [Hybrid C1](research/HYBRID_COMPONENT_CHANGE_REPORT.md), [Hybrid 동적 목록](research/HYBRID_DYNAMIC_LIST_REPORT.md), [네 경로 규모 pilot](research/HYBRID_SCALE_REPORT.md), [모델 staging 복사 계수](research/MODEL_TRANSACTION_COPY_REPORT.md), [Hybrid 입력 사전 검사](research/HYBRID_INPUT_PREFLIGHT_REPORT.md), [정상 값 변경 복사 축소](research/HYBRID_ROW_STAGING_REPORT.md), [공유 모델 구조 변경](research/HYBRID_ROW_STRUCTURE_REPORT.md), [counter-free 모델 비용](research/HYBRID_ROW_COST_REPORT.md), [과거 모델 보존 비용](research/HYBRID_ROW_HISTORY_REPORT.md), [모델 메모리 규약/합성 검증](research/HYBRID_ROW_MEMORY_REPORT.md), [native 관측자](research/ALLOCATION_OBSERVER_REPORT.md), [모델 메모리 연결 gate](research/MODEL_MEMORY_GATE_REPORT.md), [메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md), [중첩 규약/oracle](research/AUTHORING_NESTED_STATE_REPORT.md), [Builder 중첩 구현](research/BUILDER_NESTED_STATE_REPORT.md), [중첩6경로 비교](research/NESTED_STATE_COMPARISON_REPORT.md), [순수 layout 대안](research/PURE_LAYOUT_REPORT.md), [C2 통제 비교](research/CONTROLLED_CHANGE_REPORT.md), [P2-12 종합 완료](research/P2_12_COMPARISON_REPORT.md), [Hybrid local state](research/HYBRID_LOCAL_STATE_REPORT.md).
 
 ### 2-A. 공통 실험 경계
@@ -255,7 +255,7 @@ RmlUi 뷰포트 geometry 검사 변형은 기존 관찰·픽셀을 유지하며 
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 독립 실험 | 산출물 | 완료 조건 |
 |---|---|---|---|---|---|
-| P2-06 | 진행중 | 동적/local·중첩6경로 정확성은 통과했다. 범용 컴포넌트 수명·비동기 효과·중첩 구조 변경 비용을 같은 조건에서 비교해야 한다. [상세](ROADMAP_STATUS.md#p2-06) | **▶ 다음 개발 포커스** · retained tree vs immediate generation | stable path/key·hide/presence·reset/remount·reparent·owner 수명 | 중첩6경로456Frame·각 logical47/47/live0. 일반 수명·구조 변경 비용 후속 |
+| P2-06 | 완료 | 중첩6경로 456Frame에 이어 공통 소유자·마운트·구독·비동기 효과와 17개 구조 이벤트를 검증했다. 제품 Core 통합은 Phase 4 후속이다. [상세](ROADMAP_STATUS.md#p2-06) | retained tree vs immediate generation | [수명 비교 보고서와 증거](research/LIFECYCLE_STUDY_REPORT.md) | 계수 6개·비계측 18개 프로세스, CPU 구간 표본 4,500개, CTest 133개·Python 430개 통과 |
 | P2-07 | 완료 | 4개 모델·3개 규모의 변경·파생값·알림 순서·구독 수명과 작업자 FIFO를 검증했다. 제품 상태 API 선택은 Phase 3 후속이다. [상세](ROADMAP_STATUS.md#p2-07) | observable/computed/signal/explicit update | [상태 모델 결과와 증거](research/STATE_MODEL_REPORT.md) | 계수 12개·비계측 36개 독립 실행, 2,700개 비용 표본, CTest 132개·Python 430개 통과 |
 | P2-08 | 완료 | Flex·양축 제약·DirectWrite·캐시 무효화 검증. 유리수 기준 516건과 전체 배치 204개 일치. [상세](ROADMAP_STATUS.md#p2-08) | Flex/Grid·양축 제약·intrinsic·증분 캐시 | [Flex 결과](research/FLEX_LAYOUT_REPORT.md) · 18개 비계측 process | 편집·resize·글꼴 갱신·거부와 복구 및 1,836개 측정 event 검증 |
 | P2-09 | 완료 | 네 렌더링 경로의 픽셀·순서·clip·배치·부분 갱신·복구 검증. 독립 픽셀 대조 128개 frame 및 비용 표본 3,024건. [상세](ROADMAP_STATUS.md#p2-09) | scene graph/display list/즉시 실행/dirty tile | [결과 및 실행 증거](research/RENDERING_STRUCTURE_REPORT.md) | 동일 픽셀·실패 복구·CPU 비용 비교 완료 |
@@ -276,7 +276,7 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P3-01 | 미진행 | G2 미판정이며 일반 중첩 수명/통제 비용 coverage가 부족하다. 후보별 같은 변경·오류 과제 재실행이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | 후보별 동일 변경·오류 수정 과제 재실행 | before/after·성공률·원시 계측 | Settings/Dashboard 부분 과제의 기능 완성도 동등 |
+| P3-01 | 미진행 | G2 판정이 대기 중이다. 후보별 같은 변경·오류 과제를 재실행하고 실제 UI 비용과 생산성 근거를 연결해야 한다. [상세](ROADMAP_STATUS.md#not-started) | 후보별 동일 변경·오류 수정 과제 재실행 | before/after·성공률·원시 계측 | Settings/Dashboard 부분 과제의 기능 완성도 동등 |
 | P3-02 | 미진행 | 사전 가중치는 있으나 동등한 비용/생산성·결측 coverage가 부족하다. 근거가 갖춰진 뒤 점수/신뢰도를 계산한다. [상세](ROADMAP_STATUS.md#not-started) | 사전 가중치로 정량/정성 평가 | raw/normalized/confidence/source/missing 표 | 생산성 25%, API 20%, runtime 20%, 디자인 15%, 유지보수 10%, tooling 10% |
 | P3-03 | 미진행 | 실제 후보 평가 결과가 없어 가중치 ±5pp 민감도 분석을 실행하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | 민감도 분석과 불확실성 검토 | 가중치 ±5pp 결과·결측 coverage | 근소한 순위 변화를 압도적 승자로 해석하지 않음 |
 | P3-04 | 미진행 | 동등 과제·비용·플랫폼 근거가 부족해 최종 Architecture/Product/Performance/DX gate 심사를 시작하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | Architecture/Product/Performance/DX gate 심사 | 품질 gate 보고서 | 설계 수용 가능과 구현 검증을 별도 표시, 필수 실패 시 채택 불가 |
@@ -297,8 +297,8 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
 | P4-01 | 미진행 | G3 제품 설계 미확정. Research target은 제품 namespace/API·오류/메모리 계약 구현이 아니다. [상세](ROADMAP_STATUS.md#not-started) | 공개 namespace/target/version/error/memory 계약 | 독립 C++23 Core와 API 문서 | SDK/GPU 헤더 없는 Core, 기본 예외/오류 정책 일관성 |
-| P4-02 | 미진행 | 선택된 component/lifecycle 모델이 없어 제품 mount/update/unmount를 구현하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | 선택한 component/lifecycle/identity 모델 | mount/update/unmount 구현 | 부모/자식·reorder·삭제·callback 중 해제·수명 검사 |
-| P4-03 | 미진행 | 선택된 state/dispatch 계약이 없어 제품 subscription/computed/비동기 상태 엔진은 미구현이다. [상세](ROADMAP_STATUS.md#not-started) | State 및 subscription/computed/dispatch | 상태 엔진 | 변경 전파·해제·재진입·비동기 UI thread 전달 검사 |
+| P4-02 | 미진행 | P2-06의 공통 수명 실험 근거를 확보했다. 최종 모델 선택과 제품 mount/update/unmount·콜백 통합 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | 선택한 component/lifecycle/identity 모델 | mount/update/unmount 구현 | 부모/자식·reorder·삭제·callback 중 해제·수명 검사 |
+| P4-03 | 미진행 | P2-07 상태 모델 및 P2-06 작업자 효과 실험을 완료했다. 최종 상태 API와 제품 UI 스레드 전달·재진입 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | State 및 subscription/computed/dispatch | 상태 엔진 | 변경 전파·해제·재진입·비동기 UI thread 전달 검사 |
 | P4-04 | 미진행 | 제품 tree·event 수명 계약 미확정. 논리 handle 실험은 실제 routing/focus/capture dispatcher가 아니다. [상세](ROADMAP_STATUS.md#not-started) | event routing/focus/pointer capture/shortcut | 입력 dispatcher | 삭제된 대상 접근 금지, focus 이동·capture 해제 검사 |
 | P4-05 | 미진행 | 제품 layout 계약 미확정. 후보 고정 배치는 범용 Row/Column/intrinsic 엔진 완료가 아니다. [상세](ROADMAP_STATUS.md#not-started) | 기본 Row/Column/제약·intrinsic layout | Layout 엔진 첫 구현 | resize/hidden/조건부/repeated component의 결정적 배치 |
 | P4-06 | 미진행 | 최종 RenderCommand 계약 미확정. 실험 DTO/recording을 제품 Mock Renderer로 승격하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | RenderCommand와 Mock Renderer | headless render path | geometry/text/clip 순서·동일 입력 동일 recording |
@@ -309,7 +309,7 @@ Core tests가 통과하며 SDK 의존이 없어야 한다. 연구 fixture helper
 
 ## 10. Phase 5 — GraphicsSDK GPU Renderer
 
-**선행**: G4 및 고정 SDK 계약. **현재**: Quad feasibility만 검증, UI renderer 미착수.
+**선행**: G4 및 고정 SDK 계약. **현재**: P2-11에서 D3D12 offscreen UI 렌더러 실험을 완료했다. 제품 renderer와 실제 창 표시 통합은 미착수다.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
@@ -444,7 +444,7 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 7. **P1-12/14 R2 LIST 제한 범위 완료**: 두 크기×네 대상×세 process에서 36,000개 측정값과 48장 캡처. [근거·한계](research/RUNTIME_LIST_REPORT.md).
 8. **P1-12~14 R3 계측 구현·본 재측정 보류**: pilot 통과·실패 본 실행·중간 종료 방어를 보존했다. PC를 비울 수 있는 구간에 새 ID로 재측정한다. [상태·한계](research/RUNTIME_IDLE_REPORT.md).
 9. **P1-11/13/14 R4 후속 표시·입력 확인** — 숨긴 창 입력 검사, 미리보기 실행 기록, RmlUi 뷰포트 geometry 검사와 원본 픽셀·DOM 관찰 일치를 검증하고 세 회차의 반복 결과를 보존했다. 보관 자료의 오프라인 검증·552개 지표 전후 대조 도구도 추가했다. 실제 화면에서 단계 전환을 확인하고 프레임워크별 표시 경계를 고정해 별도 pilot을 진행한다. [예비 측정과 미리보기](research/RUNTIME_COMPONENTS_REPORT.md).
-10. **P2 연구 비교와 어댑터 검증.** P2-12 중첩6경로/456Frame·순수 layout/전체·캐시 대안·C2 12snapshot/60build/864Frame·9compile/3startup 거부/복구와 종합 비교를 완료했다. 해당 실행의 CTest124개/Python430개와 감사10개의2,418hash 항목을 검증했다. P2-07 상태 모델, P2-08 Flex·글꼴·증분 레이아웃, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성, P2-11 GraphicsSDK 렌더러 어댑터의 연구를 마쳤다. 다음 개발 포커스는 P2-06 컴포넌트 상태·수명이다. [종합 결과](research/P2_12_COMPARISON_REPORT.md) · [P2-07 완료 근거](ROADMAP_STATUS.md#p2-07) · [P2-06 다음 작업](ROADMAP_STATUS.md#p2-06).
+10. **P2 연구 비교와 어댑터 검증.** P2-12 중첩6경로/456Frame·순수 layout/전체·캐시 대안·C2 12snapshot/60build/864Frame·9compile/3startup 거부/복구와 종합 비교를 완료했다. 해당 실행의 CTest124개/Python430개와 감사10개의2,418hash 항목을 검증했다. P2-06 컴포넌트 수명, P2-07 상태 모델, P2-08 Flex·글꼴·증분 레이아웃, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성, P2-11 GraphicsSDK 렌더러 어댑터의 연구를 마쳤다. 다음 개발 포커스는 P1-09 코드 복잡도·진단 품질 비교다. [종합 결과](research/P2_12_COMPARISON_REPORT.md) · [P2-06 완료 근거](ROADMAP_STATUS.md#p2-06) · [P1-09 다음 작업](ROADMAP_STATUS.md#p1-09).
 11. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
 
 P0-03/04/08/09 보강 및 G0 검토는 [Phase 0 보고서](research/PHASE0_REPORT.md) 범위에서 완료했다.

@@ -108,3 +108,5 @@ P2-08은 이 bounded layout 연구로 **미진행→진행중**으로 정정했�
 `p2_12_complete:true`, `g2_complete:false`, `architecture_selected:false`, `ranking_allowed:false`다.
 단계별 이전 감사의 미완료 label은 그 기록 당시 상태이며 수정하지 않았다. 원시 기록은 source/버전별로
 보존했고 기존 데이터를 다시 실행하거나 새 표본으로 합산하지 않았다. GraphicsSDK/Sandbox는 수정하지 않았다.
+
+후속 P2-06에서 공통 컴포넌트 상태·구독·작업자 효과와 retained/immediate 구조 이벤트 비용을 각각 검증했다. [P2-06 후속 결과](LIFECYCLE_STUDY_REPORT.md)

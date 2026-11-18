@@ -1,3 +1,6 @@
+**2026-11-18 P2-06 컴포넌트 상태·수명 연구 완료** · retained/immediate 두 구조의 자동 상태·구독·작업자 효과와 17개 구조 이벤트를 검증했다. 계수 6개·비계측 18개 프로세스의 CPU 구간 표본 4,500개, CTest 133개·Python 430개 통과.
+[보고서](../../docs/research/LIFECYCLE_STUDY_REPORT.md) · [구간 집계 CSV](authoring-prototypes/2026-11-18/lifecycle-study-01/phase_stats.csv) · [감사와 원시 기록](authoring-prototypes/2026-11-18/lifecycle-study-audit-01.json)
+
 **2026-11-18 P2-07 상태 모델 비교 연구 완료** · explicit update, observable, computed, signal/slot의 출력·구독·작업자 FIFO를 검증했다. 계수 12개·비계측 36개 프로세스, 2,700개 시간 표본, CTest 132개·Python 430개 통과.
 [보고서](../../docs/research/STATE_MODEL_REPORT.md) · [집계 CSV](authoring-prototypes/2026-11-18/state-model-01/event_stats.csv) · [감사와 원시 기록](authoring-prototypes/2026-11-18/state-model-audit-01.json)
 

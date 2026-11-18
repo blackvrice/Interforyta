@@ -49,6 +49,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [P2-10 플랫폼 입력·접근성 의미 구조 연구 완료](docs/research/PLATFORM_INPUT_REPORT.md) · 독립 실행 3회, 공통 입력·IME 수명과 Windows 포커스·캡처·UI Automation 검증.
 - [P2-11 GraphicsSDK 렌더러 어댑터 연구 완료](docs/research/SDK_RENDERER_REPORT.md) · D3D12 UI geometry·한글·이미지 출력, 25프레임 전체 픽셀과 WARP 장치 복구 검증.
 - [P2-07 상태 모델 비교 연구 완료](docs/research/STATE_MODEL_REPORT.md) · 4개 상태 모델·3개 규모의 의존성, 알림, 구독 해제, 작업자 FIFO 및 비용 표본 2,700개.
+- [P2-06 컴포넌트 상태·수명 연구 완료](docs/research/LIFECYCLE_STUDY_REPORT.md) · retained/immediate와 자동 수명·구독·효과, 17개 구조 이벤트와 CPU 구간 표본 4,500개.
 - [초기 실행 결과와 한계](benchmarks/results/README.md)
 - [Settings 입력·포커스 검증 결과](docs/research/09-COMPETITOR-IMPLEMENTATIONS.md) — 네 대상 76개 검사, dark/light 8장, native skin 차이.
 - [Dashboard 검증 결과](docs/research/DASHBOARD_REPORT.md) — 네 대상 76개 검사, 100k bounded list, 두 크기·테마·오류 복구, 캡처 24장.

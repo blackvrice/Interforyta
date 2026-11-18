@@ -1,0 +1,80 @@
+{
+  "status": "passed",
+  "case_id": "p2-06-retained-immediate-lifecycle",
+  "source_commit": "f518f1ec6e2fe9c04978072ba2718a92d49d47fe",
+  "compiler_version": "19.44.35228.0",
+  "ctest_passed": 133,
+  "python_tests_passed": 430,
+  "counts_processes": 6,
+  "timing_processes": 18,
+  "phase_samples": 4500,
+  "stats_rows": 300,
+  "release_targets": {
+    "counts": {
+      "release_definitions": [
+        "%(PreprocessorDefinitions)",
+        "WIN32",
+        "_WINDOWS",
+        "NDEBUG",
+        "GUI_LIFECYCLE_COUNTS",
+        "NOMINMAX",
+        "WIN32_LEAN_AND_MEAN",
+        "CMAKE_INTDIR=\"Release\""
+      ],
+      "binary_sha256": "68b009e2e99e42ec9959047176a01840ce6c605811d21e6cb75f55ea6f296566"
+    },
+    "timing": {
+      "release_definitions": [
+        "%(PreprocessorDefinitions)",
+        "WIN32",
+        "_WINDOWS",
+        "NDEBUG",
+        "NOMINMAX",
+        "WIN32_LEAN_AND_MEAN",
+        "CMAKE_INTDIR=\"Release\""
+      ],
+      "binary_sha256": "7c4ace8dab4a7bfd695de5adf14cb7604f01d92d480c0487856c677edc239820"
+    }
+  },
+  "scope": "headless shared owner contract and two structural policies",
+  "source_sha256": {
+    "cmake/LifecycleStudy.cmake": "26fea9a24f92a7d18c00c31b952d7d34defe6c6978ffa3e97f74c6ac2e641609",
+    "CMakeLists.txt": "1e19b879c06877be4011ace9594cd87c789fc54dac1a97f110771de52fdf7ecc",
+    "prototypes/cpp-builder/engine.hpp": "43b7a90e1abc699a64419eddd4722283cff8cbeea946bf0f396064cc466f39fa",
+    "prototypes/lifecycle-study/lifecycle.hpp": "150877e2e2897f6d7a367638b02793420c9a2a566fa2885cb1a5030580ee42d4",
+    "prototypes/lifecycle-study/main.cpp": "13aa797deebf36670cf7f69dde05eec234a4a7e537a6ef86ad64dcba778798e3",
+    "tools/verify_lifecycle_study.py": "a548dc9e3b2a01d6999619a45bc668b147482169374550d11dc60bbdffa9e0c8"
+  },
+  "artifact_sha256": {
+    "lifecycle-study-01/counts-128-immediate-01.json": "bb6a9bee0ba0f2439aa74e0ef7f0cda7fce71f907a75f31ee4d41cb9435ca0b9",
+    "lifecycle-study-01/counts-128-retained-01.json": "0a472b1d2fc6d8de844e6bd3e93d68c59b7e00bc350642d2d0da92acd669bc03",
+    "lifecycle-study-01/counts-32-immediate-01.json": "b0e67e97895e921c820e234a2104b15d6acd98f3386cca344e94992490a4ea4b",
+    "lifecycle-study-01/counts-32-retained-01.json": "d6df3af70a668482949c2f444da5cd6ec08a6abf878ba9315dab75c5e6426743",
+    "lifecycle-study-01/counts-512-immediate-01.json": "de72648c90105a03e3ab99bffcd5ddc5a0e56dd34ff216f41972577efbd49105",
+    "lifecycle-study-01/counts-512-retained-01.json": "3d8c5956ef2e50330e4af406140fff97527aeade896f8962f5109f626d1b2fe6",
+    "lifecycle-study-01/phase_stats.csv": "55c42e4683a941b292f51d76c8f5b0fb3b2e3667ee923fc485bb851780b1d778",
+    "lifecycle-study-01/summary.json": "8ba94c1f780f73b35b206102baffe8cb8576c74f47dc396e45ed8fa55f34f37a",
+    "lifecycle-study-01/timing-128-immediate-01.json": "c3918f37f398972d3064d0a11e4f25e81787a8f53120da84600474a0dce3584b",
+    "lifecycle-study-01/timing-128-immediate-02.json": "0596d83c398952df6e6887dd4b74d5b3b35927ffb993020802de6a9f146bf774",
+    "lifecycle-study-01/timing-128-immediate-03.json": "e373c86ff131f190070d9bc4f42dee7952b25e06e14317d6f6bfbcb4fe345543",
+    "lifecycle-study-01/timing-128-retained-01.json": "91817656281a9e0fd3abbe69db3c6de45ec3c5006d9b537770337828642e058f",
+    "lifecycle-study-01/timing-128-retained-02.json": "0173ce09c4a6e318d8b273a3b2fbda6b414a7fa8cae69b14072d32fd676a10d6",
+    "lifecycle-study-01/timing-128-retained-03.json": "1472b31032239e9c08a40cfd07fe278f6d187794e412a26dc58b94dd6591f8ea",
+    "lifecycle-study-01/timing-32-immediate-01.json": "23321c73366004d2210c12da2975d8dd88d25eb56d0a586171d2c2b2761b269d",
+    "lifecycle-study-01/timing-32-immediate-02.json": "ac2b2fbd95fcdd05b000915c376089e48ae43b0dc511e0bf43d4b45a86180521",
+    "lifecycle-study-01/timing-32-immediate-03.json": "2ea127edeef024cea2ebd9fcda7467714ba5fd0ea2be4df33b6f1aef08dc9c9c",
+    "lifecycle-study-01/timing-32-retained-01.json": "747cc405794730ff46fa177818a40ab0bc17d1859be6b396ec35a692f0e74ac0",
+    "lifecycle-study-01/timing-32-retained-02.json": "fa2b8fcd07645e43c31472ee6c8a90bee71c4696be68a3faf49956e1b4e6f92f",
+    "lifecycle-study-01/timing-32-retained-03.json": "22a2e38586688fd60afe650f835414d7713b08856afabad1a3a2df8e62267ff0",
+    "lifecycle-study-01/timing-512-immediate-01.json": "b380ddcce4237efcf97d68e90c7514dd54c2646bb06946b199068bff64a5c4e9",
+    "lifecycle-study-01/timing-512-immediate-02.json": "de5a57af83db0f57da772a08b53390a0eb34b1a2ed3c8da5a6e590b545793064",
+    "lifecycle-study-01/timing-512-immediate-03.json": "36db0d6e35ae5536302c47ab7b3db17afa753c6442b6042d02449562f833f151",
+    "lifecycle-study-01/timing-512-retained-01.json": "563d45fb6acfac71e55352898583ac611b5d433d099cf5785d99325e372b8478",
+    "lifecycle-study-01/timing-512-retained-02.json": "4bc1ff5cca8f2ea9d52b7c3267567dc8dc7a15b34c330d61e313b6ca599abb77",
+    "lifecycle-study-01/timing-512-retained-03.json": "e544c3dc037904d2d174cf70826cc02dc8403b2f7a913eda0b34e99eaaf2adcc",
+    "lifecycle-study-build-01.json": "71d3741ed24afc5f33f7b7b08fe3cbda10b10ac88b9f1602520f301fd731a45a",
+    "lifecycle-study-configure-01.json": "000b309c9156a0a480602a93deca703daa41544708e22e0f89b46241e6200f27",
+    "lifecycle-study-contracts-01.json": "f02d0f73aab59b0db0d102f7e111b2b0fb0444c3f4588ec9ff9854662551a42f",
+    "lifecycle-study-matrix-01.json": "8971f58928323c94769ad8b1dc4a9330d5e5cdf38860ec7095613d8c9415033c"
+  }
+}

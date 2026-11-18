@@ -1,0 +1,1280 @@
+{
+  "status": "passed",
+  "source_commit": "f518f1ec6e2fe9c04978072ba2718a92d49d47fe",
+  "binary_sha256": {
+    "counts": "68b009e2e99e42ec9959047176a01840ce6c605811d21e6cb75f55ea6f296566",
+    "timing": "7c4ace8dab4a7bfd695de5adf14cb7604f01d92d480c0487856c677edc239820"
+  },
+  "receipts_sha256": {
+    "counts-32-retained-01.json": "d6df3af70a668482949c2f444da5cd6ec08a6abf878ba9315dab75c5e6426743",
+    "counts-32-immediate-01.json": "b0e67e97895e921c820e234a2104b15d6acd98f3386cca344e94992490a4ea4b",
+    "counts-128-retained-01.json": "0a472b1d2fc6d8de844e6bd3e93d68c59b7e00bc350642d2d0da92acd669bc03",
+    "counts-128-immediate-01.json": "bb6a9bee0ba0f2439aa74e0ef7f0cda7fce71f907a75f31ee4d41cb9435ca0b9",
+    "counts-512-retained-01.json": "3d8c5956ef2e50330e4af406140fff97527aeade896f8962f5109f626d1b2fe6",
+    "counts-512-immediate-01.json": "de72648c90105a03e3ab99bffcd5ddc5a0e56dd34ff216f41972577efbd49105",
+    "timing-32-retained-01.json": "747cc405794730ff46fa177818a40ab0bc17d1859be6b396ec35a692f0e74ac0",
+    "timing-32-immediate-01.json": "23321c73366004d2210c12da2975d8dd88d25eb56d0a586171d2c2b2761b269d",
+    "timing-128-retained-01.json": "91817656281a9e0fd3abbe69db3c6de45ec3c5006d9b537770337828642e058f",
+    "timing-128-immediate-01.json": "c3918f37f398972d3064d0a11e4f25e81787a8f53120da84600474a0dce3584b",
+    "timing-512-retained-01.json": "563d45fb6acfac71e55352898583ac611b5d433d099cf5785d99325e372b8478",
+    "timing-512-immediate-01.json": "b380ddcce4237efcf97d68e90c7514dd54c2646bb06946b199068bff64a5c4e9",
+    "timing-128-immediate-02.json": "0596d83c398952df6e6887dd4b74d5b3b35927ffb993020802de6a9f146bf774",
+    "timing-128-retained-02.json": "0173ce09c4a6e318d8b273a3b2fbda6b414a7fa8cae69b14072d32fd676a10d6",
+    "timing-512-immediate-02.json": "de5a57af83db0f57da772a08b53390a0eb34b1a2ed3c8da5a6e590b545793064",
+    "timing-512-retained-02.json": "4bc1ff5cca8f2ea9d52b7c3267567dc8dc7a15b34c330d61e313b6ca599abb77",
+    "timing-32-immediate-02.json": "ac2b2fbd95fcdd05b000915c376089e48ae43b0dc511e0bf43d4b45a86180521",
+    "timing-32-retained-02.json": "fa2b8fcd07645e43c31472ee6c8a90bee71c4696be68a3faf49956e1b4e6f92f",
+    "timing-512-retained-03.json": "e544c3dc037904d2d174cf70826cc02dc8403b2f7a913eda0b34e99eaaf2adcc",
+    "timing-512-immediate-03.json": "36db0d6e35ae5536302c47ab7b3db17afa753c6442b6042d02449562f833f151",
+    "timing-32-retained-03.json": "22a2e38586688fd60afe650f835414d7713b08856afabad1a3a2df8e62267ff0",
+    "timing-32-immediate-03.json": "2ea127edeef024cea2ebd9fcda7467714ba5fd0ea2be4df33b6f1aef08dc9c9c",
+    "timing-128-retained-03.json": "1472b31032239e9c08a40cfd07fe278f6d187794e412a26dc58b94dd6591f8ea",
+    "timing-128-immediate-03.json": "e373c86ff131f190070d9bc4f42dee7952b25e06e14317d6f6bfbcb4fe345543"
+  },
+  "counts_processes": 6,
+  "timing_processes": 18,
+  "warmup_cycles": 2,
+  "measured_cycles": 5,
+  "structural_events": 17,
+  "stats_rows": 300,
+  "counts": {
+    "32/retained": [
+      {
+        "event": "initial",
+        "mounted": 69,
+        "released": 0,
+        "visible": 69,
+        "live": 69,
+        "shape_work": [
+          69,
+          69,
+          0
+        ]
+      },
+      {
+        "event": "idle",
+        "mounted": 0,
+        "released": 0,
+        "visible": 69,
+        "live": 69,
+        "shape_work": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "event": "props",
+        "mounted": 0,
+        "released": 0,
+        "visible": 69,
+        "live": 69,
+        "shape_work": [
+          14,
+          3,
+          11
+        ]
+      },
+      {
+        "event": "hide",
+        "mounted": 0,
+        "released": 0,
+        "visible": 52,
+        "live": 69,
+        "shape_work": [
+          13,
+          2,
+          11
+        ]
+      },
+      {
+        "event": "show",
+        "mounted": 0,
+        "released": 0,
+        "visible": 69,
+        "live": 69,
+        "shape_work": [
+          13,
+          2,
+          11
+        ]
+      },
+      {
+        "event": "insert",
+        "mounted": 2,
+        "released": 0,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          15,
+          4,
+          11
+        ]
+      },
+      {
+        "event": "reorder",
+        "mounted": 0,
+        "released": 0,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          14,
+          2,
+          12
+        ]
+      },
+      {
+        "event": "remove",
+        "mounted": 0,
+        "released": 2,
+        "visible": 69,
+        "live": 69,
+        "shape_work": [
+          13,
+          2,
+          11
+        ]
+      },
+      {
+        "event": "reinsert",
+        "mounted": 2,
+        "released": 0,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          15,
+          4,
+          11
+        ]
+      },
+      {
+        "event": "reparent",
+        "mounted": 2,
+        "released": 2,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          22,
+          5,
+          17
+        ]
+      },
+      {
+        "event": "retype",
+        "mounted": 2,
+        "released": 2,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          14,
+          4,
+          10
+        ]
+      },
+      {
+        "event": "presence_off",
+        "mounted": 0,
+        "released": 15,
+        "visible": 56,
+        "live": 56,
+        "shape_work": [
+          4,
+          1,
+          3
+        ]
+      },
+      {
+        "event": "presence_on",
+        "mounted": 15,
+        "released": 0,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          19,
+          16,
+          3
+        ]
+      },
+      {
+        "event": "invalid",
+        "mounted": 0,
+        "released": 0,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "event": "rollback",
+        "mounted": 0,
+        "released": 0,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          15,
+          4,
+          11
+        ]
+      },
+      {
+        "event": "retry",
+        "mounted": 2,
+        "released": 0,
+        "visible": 73,
+        "live": 73,
+        "shape_work": [
+          15,
+          4,
+          11
+        ]
+      },
+      {
+        "event": "clear",
+        "mounted": 0,
+        "released": 73,
+        "visible": 0,
+        "live": 0,
+        "shape_work": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "32/immediate": [
+      {
+        "event": "initial",
+        "mounted": 69,
+        "released": 0,
+        "visible": 69,
+        "live": 69,
+        "shape_work": [
+          69,
+          69,
+          0
+        ]
+      },
+      {
+        "event": "idle",
+        "mounted": 0,
+        "released": 0,
+        "visible": 69,
+        "live": 69,
+        "shape_work": [
+          69,
+          69,
+          0
+        ]
+      },
+      {
+        "event": "props",
+        "mounted": 0,
+        "released": 0,
+        "visible": 69,
+        "live": 69,
+        "shape_work": [
+          69,
+          69,
+          0
+        ]
+      },
+      {
+        "event": "hide",
+        "mounted": 0,
+        "released": 0,
+        "visible": 52,
+        "live": 69,
+        "shape_work": [
+          69,
+          69,
+          0
+        ]
+      },
+      {
+        "event": "show",
+        "mounted": 0,
+        "released": 0,
+        "visible": 69,
+        "live": 69,
+        "shape_work": [
+          69,
+          69,
+          0
+        ]
+      },
+      {
+        "event": "insert",
+        "mounted": 2,
+        "released": 0,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          71,
+          71,
+          0
+        ]
+      },
+      {
+        "event": "reorder",
+        "mounted": 0,
+        "released": 0,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          71,
+          71,
+          0
+        ]
+      },
+      {
+        "event": "remove",
+        "mounted": 0,
+        "released": 2,
+        "visible": 69,
+        "live": 69,
+        "shape_work": [
+          69,
+          69,
+          0
+        ]
+      },
+      {
+        "event": "reinsert",
+        "mounted": 2,
+        "released": 0,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          71,
+          71,
+          0
+        ]
+      },
+      {
+        "event": "reparent",
+        "mounted": 2,
+        "released": 2,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          71,
+          71,
+          0
+        ]
+      },
+      {
+        "event": "retype",
+        "mounted": 2,
+        "released": 2,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          71,
+          71,
+          0
+        ]
+      },
+      {
+        "event": "presence_off",
+        "mounted": 0,
+        "released": 15,
+        "visible": 56,
+        "live": 56,
+        "shape_work": [
+          56,
+          56,
+          0
+        ]
+      },
+      {
+        "event": "presence_on",
+        "mounted": 15,
+        "released": 0,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          71,
+          71,
+          0
+        ]
+      },
+      {
+        "event": "invalid",
+        "mounted": 0,
+        "released": 0,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "event": "rollback",
+        "mounted": 0,
+        "released": 0,
+        "visible": 71,
+        "live": 71,
+        "shape_work": [
+          73,
+          73,
+          0
+        ]
+      },
+      {
+        "event": "retry",
+        "mounted": 2,
+        "released": 0,
+        "visible": 73,
+        "live": 73,
+        "shape_work": [
+          73,
+          73,
+          0
+        ]
+      },
+      {
+        "event": "clear",
+        "mounted": 0,
+        "released": 73,
+        "visible": 0,
+        "live": 0,
+        "shape_work": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "128/retained": [
+      {
+        "event": "initial",
+        "mounted": 261,
+        "released": 0,
+        "visible": 261,
+        "live": 261,
+        "shape_work": [
+          261,
+          261,
+          0
+        ]
+      },
+      {
+        "event": "idle",
+        "mounted": 0,
+        "released": 0,
+        "visible": 261,
+        "live": 261,
+        "shape_work": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "event": "props",
+        "mounted": 0,
+        "released": 0,
+        "visible": 261,
+        "live": 261,
+        "shape_work": [
+          38,
+          3,
+          35
+        ]
+      },
+      {
+        "event": "hide",
+        "mounted": 0,
+        "released": 0,
+        "visible": 196,
+        "live": 261,
+        "shape_work": [
+          37,
+          2,
+          35
+        ]
+      },
+      {
+        "event": "show",
+        "mounted": 0,
+        "released": 0,
+        "visible": 261,
+        "live": 261,
+        "shape_work": [
+          37,
+          2,
+          35
+        ]
+      },
+      {
+        "event": "insert",
+        "mounted": 2,
+        "released": 0,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          39,
+          4,
+          35
+        ]
+      },
+      {
+        "event": "reorder",
+        "mounted": 0,
+        "released": 0,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          38,
+          2,
+          36
+        ]
+      },
+      {
+        "event": "remove",
+        "mounted": 0,
+        "released": 2,
+        "visible": 261,
+        "live": 261,
+        "shape_work": [
+          37,
+          2,
+          35
+        ]
+      },
+      {
+        "event": "reinsert",
+        "mounted": 2,
+        "released": 0,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          39,
+          4,
+          35
+        ]
+      },
+      {
+        "event": "reparent",
+        "mounted": 2,
+        "released": 2,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          70,
+          5,
+          65
+        ]
+      },
+      {
+        "event": "retype",
+        "mounted": 2,
+        "released": 2,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          38,
+          4,
+          34
+        ]
+      },
+      {
+        "event": "presence_off",
+        "mounted": 0,
+        "released": 63,
+        "visible": 200,
+        "live": 200,
+        "shape_work": [
+          4,
+          1,
+          3
+        ]
+      },
+      {
+        "event": "presence_on",
+        "mounted": 63,
+        "released": 0,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          67,
+          64,
+          3
+        ]
+      },
+      {
+        "event": "invalid",
+        "mounted": 0,
+        "released": 0,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "event": "rollback",
+        "mounted": 0,
+        "released": 0,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          39,
+          4,
+          35
+        ]
+      },
+      {
+        "event": "retry",
+        "mounted": 2,
+        "released": 0,
+        "visible": 265,
+        "live": 265,
+        "shape_work": [
+          39,
+          4,
+          35
+        ]
+      },
+      {
+        "event": "clear",
+        "mounted": 0,
+        "released": 265,
+        "visible": 0,
+        "live": 0,
+        "shape_work": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "128/immediate": [
+      {
+        "event": "initial",
+        "mounted": 261,
+        "released": 0,
+        "visible": 261,
+        "live": 261,
+        "shape_work": [
+          261,
+          261,
+          0
+        ]
+      },
+      {
+        "event": "idle",
+        "mounted": 0,
+        "released": 0,
+        "visible": 261,
+        "live": 261,
+        "shape_work": [
+          261,
+          261,
+          0
+        ]
+      },
+      {
+        "event": "props",
+        "mounted": 0,
+        "released": 0,
+        "visible": 261,
+        "live": 261,
+        "shape_work": [
+          261,
+          261,
+          0
+        ]
+      },
+      {
+        "event": "hide",
+        "mounted": 0,
+        "released": 0,
+        "visible": 196,
+        "live": 261,
+        "shape_work": [
+          261,
+          261,
+          0
+        ]
+      },
+      {
+        "event": "show",
+        "mounted": 0,
+        "released": 0,
+        "visible": 261,
+        "live": 261,
+        "shape_work": [
+          261,
+          261,
+          0
+        ]
+      },
+      {
+        "event": "insert",
+        "mounted": 2,
+        "released": 0,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          263,
+          263,
+          0
+        ]
+      },
+      {
+        "event": "reorder",
+        "mounted": 0,
+        "released": 0,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          263,
+          263,
+          0
+        ]
+      },
+      {
+        "event": "remove",
+        "mounted": 0,
+        "released": 2,
+        "visible": 261,
+        "live": 261,
+        "shape_work": [
+          261,
+          261,
+          0
+        ]
+      },
+      {
+        "event": "reinsert",
+        "mounted": 2,
+        "released": 0,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          263,
+          263,
+          0
+        ]
+      },
+      {
+        "event": "reparent",
+        "mounted": 2,
+        "released": 2,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          263,
+          263,
+          0
+        ]
+      },
+      {
+        "event": "retype",
+        "mounted": 2,
+        "released": 2,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          263,
+          263,
+          0
+        ]
+      },
+      {
+        "event": "presence_off",
+        "mounted": 0,
+        "released": 63,
+        "visible": 200,
+        "live": 200,
+        "shape_work": [
+          200,
+          200,
+          0
+        ]
+      },
+      {
+        "event": "presence_on",
+        "mounted": 63,
+        "released": 0,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          263,
+          263,
+          0
+        ]
+      },
+      {
+        "event": "invalid",
+        "mounted": 0,
+        "released": 0,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "event": "rollback",
+        "mounted": 0,
+        "released": 0,
+        "visible": 263,
+        "live": 263,
+        "shape_work": [
+          265,
+          265,
+          0
+        ]
+      },
+      {
+        "event": "retry",
+        "mounted": 2,
+        "released": 0,
+        "visible": 265,
+        "live": 265,
+        "shape_work": [
+          265,
+          265,
+          0
+        ]
+      },
+      {
+        "event": "clear",
+        "mounted": 0,
+        "released": 265,
+        "visible": 0,
+        "live": 0,
+        "shape_work": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "512/retained": [
+      {
+        "event": "initial",
+        "mounted": 1029,
+        "released": 0,
+        "visible": 1029,
+        "live": 1029,
+        "shape_work": [
+          1029,
+          1029,
+          0
+        ]
+      },
+      {
+        "event": "idle",
+        "mounted": 0,
+        "released": 0,
+        "visible": 1029,
+        "live": 1029,
+        "shape_work": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "event": "props",
+        "mounted": 0,
+        "released": 0,
+        "visible": 1029,
+        "live": 1029,
+        "shape_work": [
+          134,
+          3,
+          131
+        ]
+      },
+      {
+        "event": "hide",
+        "mounted": 0,
+        "released": 0,
+        "visible": 772,
+        "live": 1029,
+        "shape_work": [
+          133,
+          2,
+          131
+        ]
+      },
+      {
+        "event": "show",
+        "mounted": 0,
+        "released": 0,
+        "visible": 1029,
+        "live": 1029,
+        "shape_work": [
+          133,
+          2,
+          131
+        ]
+      },
+      {
+        "event": "insert",
+        "mounted": 2,
+        "released": 0,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          135,
+          4,
+          131
+        ]
+      },
+      {
+        "event": "reorder",
+        "mounted": 0,
+        "released": 0,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          134,
+          2,
+          132
+        ]
+      },
+      {
+        "event": "remove",
+        "mounted": 0,
+        "released": 2,
+        "visible": 1029,
+        "live": 1029,
+        "shape_work": [
+          133,
+          2,
+          131
+        ]
+      },
+      {
+        "event": "reinsert",
+        "mounted": 2,
+        "released": 0,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          135,
+          4,
+          131
+        ]
+      },
+      {
+        "event": "reparent",
+        "mounted": 2,
+        "released": 2,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          262,
+          5,
+          257
+        ]
+      },
+      {
+        "event": "retype",
+        "mounted": 2,
+        "released": 2,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          134,
+          4,
+          130
+        ]
+      },
+      {
+        "event": "presence_off",
+        "mounted": 0,
+        "released": 255,
+        "visible": 776,
+        "live": 776,
+        "shape_work": [
+          4,
+          1,
+          3
+        ]
+      },
+      {
+        "event": "presence_on",
+        "mounted": 255,
+        "released": 0,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          259,
+          256,
+          3
+        ]
+      },
+      {
+        "event": "invalid",
+        "mounted": 0,
+        "released": 0,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "event": "rollback",
+        "mounted": 0,
+        "released": 0,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          135,
+          4,
+          131
+        ]
+      },
+      {
+        "event": "retry",
+        "mounted": 2,
+        "released": 0,
+        "visible": 1033,
+        "live": 1033,
+        "shape_work": [
+          135,
+          4,
+          131
+        ]
+      },
+      {
+        "event": "clear",
+        "mounted": 0,
+        "released": 1033,
+        "visible": 0,
+        "live": 0,
+        "shape_work": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "512/immediate": [
+      {
+        "event": "initial",
+        "mounted": 1029,
+        "released": 0,
+        "visible": 1029,
+        "live": 1029,
+        "shape_work": [
+          1029,
+          1029,
+          0
+        ]
+      },
+      {
+        "event": "idle",
+        "mounted": 0,
+        "released": 0,
+        "visible": 1029,
+        "live": 1029,
+        "shape_work": [
+          1029,
+          1029,
+          0
+        ]
+      },
+      {
+        "event": "props",
+        "mounted": 0,
+        "released": 0,
+        "visible": 1029,
+        "live": 1029,
+        "shape_work": [
+          1029,
+          1029,
+          0
+        ]
+      },
+      {
+        "event": "hide",
+        "mounted": 0,
+        "released": 0,
+        "visible": 772,
+        "live": 1029,
+        "shape_work": [
+          1029,
+          1029,
+          0
+        ]
+      },
+      {
+        "event": "show",
+        "mounted": 0,
+        "released": 0,
+        "visible": 1029,
+        "live": 1029,
+        "shape_work": [
+          1029,
+          1029,
+          0
+        ]
+      },
+      {
+        "event": "insert",
+        "mounted": 2,
+        "released": 0,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          1031,
+          1031,
+          0
+        ]
+      },
+      {
+        "event": "reorder",
+        "mounted": 0,
+        "released": 0,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          1031,
+          1031,
+          0
+        ]
+      },
+      {
+        "event": "remove",
+        "mounted": 0,
+        "released": 2,
+        "visible": 1029,
+        "live": 1029,
+        "shape_work": [
+          1029,
+          1029,
+          0
+        ]
+      },
+      {
+        "event": "reinsert",
+        "mounted": 2,
+        "released": 0,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          1031,
+          1031,
+          0
+        ]
+      },
+      {
+        "event": "reparent",
+        "mounted": 2,
+        "released": 2,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          1031,
+          1031,
+          0
+        ]
+      },
+      {
+        "event": "retype",
+        "mounted": 2,
+        "released": 2,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          1031,
+          1031,
+          0
+        ]
+      },
+      {
+        "event": "presence_off",
+        "mounted": 0,
+        "released": 255,
+        "visible": 776,
+        "live": 776,
+        "shape_work": [
+          776,
+          776,
+          0
+        ]
+      },
+      {
+        "event": "presence_on",
+        "mounted": 255,
+        "released": 0,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          1031,
+          1031,
+          0
+        ]
+      },
+      {
+        "event": "invalid",
+        "mounted": 0,
+        "released": 0,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "event": "rollback",
+        "mounted": 0,
+        "released": 0,
+        "visible": 1031,
+        "live": 1031,
+        "shape_work": [
+          1033,
+          1033,
+          0
+        ]
+      },
+      {
+        "event": "retry",
+        "mounted": 2,
+        "released": 0,
+        "visible": 1033,
+        "live": 1033,
+        "shape_work": [
+          1033,
+          1033,
+          0
+        ]
+      },
+      {
+        "event": "clear",
+        "mounted": 0,
+        "released": 1033,
+        "visible": 0,
+        "live": 0,
+        "shape_work": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "phase_samples": 4500,
+  "stats_sha256": "55c42e4683a941b292f51d76c8f5b0fb3b2e3667ee923fc485bb851780b1d778"
+}
