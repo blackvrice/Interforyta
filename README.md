@@ -41,6 +41,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [P2-12 메모리3회 pilot](docs/research/MODEL_MEMORY_PILOT_REPORT.md) — 72조건216process·수치/event/profile72조건 일치·최종0 수지·회차별 CSV. 전체 CTest101개/Python368개 통과.
 - [P2-12 중첩 state/lifecycle 규약](docs/research/AUTHORING_NESTED_STATE_REPORT.md) — 40checkpoint/76action·reference Frame76·도메인 C++ 입력·14검사. 전체 CTest103개/Python382개 통과. 새 native 중첩 후보는 후속.
 - [P2-12 Builder 중첩 native](docs/research/BUILDER_NESTED_STATE_REPORT.md) — 40checkpoint/76action·native76Frame·logical47/47/live0·실제 owner3 해제. 전체 CTest106개/Python390개 통과. 다음 DSL AST copy/shared.
+- [P2-12 중첩6경로 비교](docs/research/NESTED_STATE_COMPARISON_REPORT.md) — 독립 Builder/DSL/Hybrid6경로·456Frame·실제 callback/AST/AOT/copy/shared/수명. CTest117개/Python404개 통과. [완료까지 자동 진행](docs/research/P2_12_COMPLETION_PLAN.md).
 - [초기 실행 결과와 한계](benchmarks/results/README.md)
 - [Settings 입력·포커스 검증 결과](docs/research/09-COMPETITOR-IMPLEMENTATIONS.md) — 네 대상 76개 검사, dark/light 8장, native skin 차이.
 - [Dashboard 검증 결과](docs/research/DASHBOARD_REPORT.md) — 네 대상 76개 검사, 100k bounded list, 두 크기·테마·오류 복구, 캡처 24장.

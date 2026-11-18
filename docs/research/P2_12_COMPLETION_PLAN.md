@@ -1,0 +1,35 @@
+# P2-12 자동 진행과 완료 판정
+
+기준일: **2026-11-18 · Asia/Seoul**. 사용자 요청에 따라 아래 작업을 연속 진행한다.
+각 단계는 구현·실제 실행·독립 검증·원시 증거·로드맵·GitHub 반영까지 마쳐야 완료로 바꾼다.
+P2-12 완료가 Phase2/G2나 제품 Core 채택을 자동으로 뜻하지 않는다.
+
+| 순서 | 남은 작업 | 현재 상태 | 완료 증거 |
+|---|---|---|---|
+| 1 | DSL AST copy/shared 중첩 상태 | 완료 | 독립 Environment/schema·실제 AST98평가·40checkpoint/76Frame·rollback/owner 수명 |
+| 2 | DSL AOT copy/shared 중첩 상태 | 완료 | 생성 renderer/action 계약·frontend0/compiled98·동일 상태/Frame·과거 snapshot/owner 수명 |
+| 3 | Hybrid 중첩 상태 | 완료 | 독립 재귀 typed state·외부 style·snapshot98평가/Frame76·Owner/Styles 수명 |
+| 4 | 여섯 실행 경로의 통합 회귀·비교 | 완료 | 새 source6process/456Frame·CTest117개/Python404개·경로별 실행·수명 원시 증거 |
+| 5 | 순수 layout 경계와 대안 비교 | 진행중 — 규약 설계 | layout 전용 입력/관찰·독립 reference·전체/증분 대안·캐시 무효화/재계산 계수·비계측 반복 표본 |
+| 6 | 같은 변경·오류 과제의 통제 실행 | 미착수 | 과제/순서/성공 기준 사전 등록·격리된 후보 소스·변경 diff/실패/build/정확성·진단 비교 |
+| 7 | P2-12 종합 결과·완료 감사 | 미착수 | 기능/생성/갱신/layout/기록/메모리/빌드·변경 비교표·source/원시 표본/한계·로드맵 갱신 |
+
+## 이미 확보한 근거
+
+Builder·DSL·Hybrid 중첩6경로와 공통 규약/oracle을 완료했다. 기준17단계·C1 18단계·동적 목록14단계·
+host local state21단계의 세 후보 검증, 네 경로 규모별 비용, copy/shared 모델 대안과 보존 비용·
+요청 바이트 메모리3회 pilot은 기존 원시 증거를 재사용하며 새 실행과 섞어 표본 수를 늘리지 않는다.
+[상세 현황](../ROADMAP_STATUS.md#p2-12) · [Builder 결과](BUILDER_NESTED_STATE_REPORT.md)
+
+## 실행과 해석 경계
+
+개발·헤드리스 검증과 격리된 변경/진단 실험은 계속 자동 진행한다. 원래 코드·기대 과제를 아는
+AI가 수행한 변경/자동 오류 검출 시간은 독립 사람군의 생산성이나 blind TTD로 표시하지 않는다.
+자동 build/validation 경과, 실제 수정 작업 경과, 사전에 답을 알고 한 복구를 각각 구분한다.
+실험 순서·자원·warmup·계측 오버헤드와 실패 시도를 보존하며, PC의 다른 작업을 완전히 통제할 수
+없으면 그 한계를 비교표에 남기고 유의한 순위나 전체 사용 환경의 성능을 주장하지 않는다.
+
+사람 참여·PC 전경 유지가 필요한 P1-08~12의 잔여 조건은 자동 결과로 대신하지 않는다.
+현재 사용자 PC 사용을 유지하며 R3 foreground 본 측정을 시작하지 않는다. GraphicsSDK와 Sandbox는
+수정하지 않는다. 제품용 일반 state/effect/async·고급 layout·GPU·IME·접근성·설계 채택은 각 후속
+작업/Gate에서 계속 구분한다. P2-12의 비교 결과가 불충분하면 완료로 바꾸지 않고 추가 검증한다.

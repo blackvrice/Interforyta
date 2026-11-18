@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "mode": "hybrid",
+  "native_verified": true,
+  "verified_checkpoints": 40,
+  "verified_actions": 76,
+  "verified_frames": 76,
+  "logical_owners": 3,
+  "logical_created": 47,
+  "logical_released": 47,
+  "final_live": 0,
+  "execution": {
+    "prepare_calls": 98,
+    "checkpoint_frames": 76,
+    "callback_calls": 22,
+    "successful_callbacks": 20,
+    "native_evaluations": 98,
+    "style_load_attempts": 3,
+    "style_load_successes": 3,
+    "style_revisions": 3,
+    "expired_owner_witnesses": 3,
+    "expired_style_witnesses": 3,
+    "retained_frame_unchanged": true
+  },
+  "gpu_verified": false,
+  "ranking_allowed": false,
+  "architecture_selected": false,
+  "limitations": [
+    "Explicit recursive typed host state, not a selected product component API.",
+    "Snapshot-binding prepare/evaluation is separate from checkpoint Frame recording.",
+    "No heap-byte, timing, GPU or architecture-selection claim; source review remains required."
+  ]
+}

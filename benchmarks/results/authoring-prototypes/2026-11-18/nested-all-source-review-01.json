@@ -1,0 +1,27 @@
+{
+  "status": "reviewed-independent-native-boundaries",
+  "source_commit": "9e211b8c5a7fe29e22a1a370a29a29c632735010",
+  "source_sha256": {
+    "prototypes/common/nested_state_observation.hpp": "50a75fb62e4db84fa11fb2a28b80823b398e22043388ce336a03415332d05a19",
+    "prototypes/cpp-builder/nested_state.hpp": "9276d12a27de500dc012c194b327a48e1aff366b824c76a969aee239f1d3247d",
+    "prototypes/declarative-dsl/nested_state_domain.hpp": "0d57b36c5bfd9920d7ff5834092a139b4d0c2af794a636ddc47add3b0c428f36",
+    "prototypes/declarative-dsl/nested_state.hpp": "89022ff92eebd6736593e25a15016d8d7c421334948391e7b680d59b19c1d8ea",
+    "prototypes/declarative-dsl/nested_state.gui": "7e0792f8fd2e41175f830a35c2d9dc8e337d45db76ecc19c7a54b242d67d2d60",
+    "prototypes/declarative-dsl/codegen.cpp": "b708ea5ffb0d652c897d7ec8ef5bbba615f107a0aaa601235814d0531f197eff",
+    "prototypes/hybrid-cpp-style/nested_state.hpp": "5e7a9442810a7268d54fdd01a5faab6ca33ab0754d28dbd62c969422f9a0021f",
+    "prototypes/hybrid-cpp-style/nested_state.gstyle": "f664c66329de6f992dac6fd000e4bd7f4aba02860c7dee49e97c73cc7b4e1179",
+    "tools/verify_nested_state.py": "6014eb87259a5ee09402ead4541047b986bcf12a896aa1fe4a7f9b59064e51b3"
+  },
+  "shared_code": "domain inputs, observation DTO/writer and test oracle only",
+  "builder": "State<Model>, structured-path map, retained View callback",
+  "dsl": "flat private Environment rows, schema, actual AST/generated renderer and transactional Actions",
+  "hybrid": "recursive Branch-local typed cells, staged Model, external Styles and snapshot callback",
+  "forbidden_candidate_engine_state_binding_layout_sharing": false,
+  "logical_reconcile_outside_native_prepare": true,
+  "rejected_owner_hidden_stale_skip_native_prepare": true,
+  "native_handle_policies_unchanged": true,
+  "owner_lifetime_and_retained_frame_assertions": true,
+  "heap_bytes_measured": false,
+  "timing_measured": false,
+  "gpu_verified": false
+}

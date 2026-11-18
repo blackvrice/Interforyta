@@ -1,3 +1,6 @@
+**2026-11-18 P2-12 중첩 state/lifecycle6경로** — Builder·DSL AST/AOT copy/shared·Hybrid가40checkpoint/76action·76Frame씩, 총456Frame에서 oracle과 일치했다. 각 logical47/47/live0·실제 owner3 해제·과거 Frame 불변·독립 실행 경로와 외부 style 검증. 전체 CTest117개/Python404개 통과. P2-12의 layout·통제 변경/진단·종합 비교는 연속 진행 중이다.
+[감사](authoring-prototypes/2026-11-18/nested-all-audit-01.json) · [여섯 경로/실행](authoring-prototypes/2026-11-18/nested-all-execution-01.json) · [보고서](../../docs/research/NESTED_STATE_COMPARISON_REPORT.md)
+
 **2026-11-17 P2-12 Builder 중첩 state/lifecycle native** — 독립 typed state/structured path·commit reconcile·weak owner/generation lease를 실제 Builder callback에 연결했다.40checkpoint/76action·native76Frame·logical47/47/live0·owner3 해제·과거 Frame 불변을 검증했다. 전체 CTest106개/Python390개 통과. DSL/Hybrid5경로는 후속이며 heap/timing/GPU 검증은 추가하지 않았다.
 [감사](authoring-prototypes/2026-11-17/nested-builder-audit-01.json) · [native 기록](authoring-prototypes/2026-11-17/nested-builder-native-01/recording.json) · [보고서](../../docs/research/BUILDER_NESTED_STATE_REPORT.md)
 

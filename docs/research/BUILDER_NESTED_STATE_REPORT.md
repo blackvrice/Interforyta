@@ -1,5 +1,7 @@
 # P2-12 Builder 중첩 state/lifecycle 구현 결과
 
+> 최신 상태: [중첩6경로 native 비교](NESTED_STATE_COMPARISON_REPORT.md) 완료(456Frame·CTest117개/Python404개). 아래는 해당 단계 당시 결과다.
+
 실행일: **2026-11-17 · Asia/Seoul**. 소스 기준: `4d258eb`.
 **Builder 독립 native 구현이40checkpoint·76action·76Frame에서 공통 oracle과 일치**했다.
 전체 **CTest106개·Python390개**가 통과했다. 새 native 중첩 후보는 **Builder1경로**이며,

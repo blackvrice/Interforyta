@@ -1,6 +1,6 @@
 # GraphicsUI 작업별 상세 현황
 
-기준일: **2026-11-17 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
+기준일: **2026-11-18 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
 현재 90개 작업은 **완료20 · 진행중11 · 미진행59**다. 완료는 각 행에 명시한 실험 범위의 완료다.
 제품용 GraphicsUI Core·GPU UI·IME·접근성이 완성됐다는 뜻이 아니다.
@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·계수·값/구조 대안·비보존/보존 비용·메모리3회 pilot 완료, 중첩 규약/oracle·Builder native 완료·DSL/Hybrid 중첩·layout/대안·통제 비교 잔여 |
-| 이번 요청에서 수행한 작업 | Builder 중첩 state/lifecycle 구현·검증 | **완료**.40checkpoint/76action·native Frame76·logical47/47/live0·실제 owner3 해제·전체 CTest106개/Python390개 통과 |
-| 다음 구현 단위 | DSL AST 중첩 state/lifecycle 구현·검증(copy/shared) | **착수대기**. 독립 private state/schema·실제 AST 평가/현재 binding·전체 Frame/수명 대조 |
+| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·계수·값/구조 대안·비보존/보존 비용·메모리3회 pilot 완료, 중첩6경로 완료·순수 layout/대안·통제 비교 잔여 |
+| 이번 요청에서 수행한 작업 | [P2-12 완료까지 연속 진행](research/P2_12_COMPLETION_PLAN.md) | **진행중**.중첩6경로/456Frame·전체 CTest117개/Python404개 통과·다음 순수 layout/전체·증분 대안 |
+| 다음 구현 단위 | 순수 layout/전체·증분 대안 → 통제 변경·진단 → 종합 감사 | **순차 진행 중**.layout 규약 설계중. 실제 구현/측정과 후속 통제 비교 잔여 |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
 `▶`는 우선 관리 중인 상위 작업을 표시한다. 개별 후속 구현의 착수 여부는 반드시 별도로 적는다.
@@ -124,9 +124,9 @@
 <a id="p2-12"></a>
 ### ▶ P2-12 후보 정확성·비용·변경 비교 — 현재 개발 포커스
 
-- **끝난 부분:** 기준/local host·규모/계수·모델 대안·비용/메모리 반복, 일반 중첩 규약/oracle·도메인 입력을 검증했다. 이번에는 Builder 독립 native 중첩 state/lifecycle이40checkpoint/76action·전체76Frame에서 일치했다. 논리47/47/live0, 실제 owner3 해제·과거 Frame 불변과 기존6경로126Frame 회귀를 확인했다. 최신 전체 회귀는 CTest106개/Python390개다.
-- **완료하지 못한 이유:** 새 중첩 native는 Builder1경로만 완료했다. DSL AST/AOT copy/shared4경로와 Hybrid1경로의 독립 구현·실제 평가/prepare·Frame/owner 수명 대조가 없다. 순수 layout·일반 engine 대안·통제 작성/진단 비교도 남아 기본 정책/G2를 판정하지 않는다.
-- **이번 수행 — 완료:** Builder `State<Model>`의 structured path cells와 성공 commit reconciliation, weak owner/generation/visibility lease를 실제 `View::Handle.send`·typed callback에 연결했다. prepare98/실제 rebuild43과 checkpoint Frame76을 구분했다. callback22 중20성공·bool/overflow2거부, native View instance92/92/live0·owner witness3 만료를 검증했다. 한/두 commit·reparent/retype/remount·rollback·move/recreate와 제한/overflow 검사를 통과했다. 논리/화면 instance 수를 heap bytes로 취급하지 않는다.
+- **끝난 부분:** 기준/local host·규모/계수·모델 대안·비용/메모리 반복에 이어 중첩 state/lifecycle6경로를 검증했다. Builder·DSL AST/AOT copy/shared·Hybrid 각각40checkpoint/76action·76Frame, 총456Frame이 oracle과 일치했다. 모든 경로에서 logical47/47/live0·실제 owner3 해제·과거 Frame 불변을 확인했다. 최신 전체 회귀는 CTest117개/Python404개다.
+- **완료하지 못한 이유:** 중첩 후보 구현 부족은 해소했다. 순수 layout의 독립 구간/대안 비교, 사전 등록한 같은 변경·오류의 통제 trial과 전체 비교/해석 감사가 아직 없다. 그 자료가 확보되기 전 P2-12/G2를 완료로 처리하지 않는다.
+- **이번 수행 — 완료:** DSL 독립 Environment/schema·AST 및 생성 AOT renderer·copy/shared scope, Hybrid 재귀 typed local cell·외부 style·snapshot callback을 연결했다. 경로별 prepare98/Frame76·실제 AST/AOT 평가, callback/type/overflow 거부 경계와 owner/Styles 수명을 기록했다. 도메인 입력과 관찰 DTO/writer 이외에 후보 state/reconcile/binding/layout 엔진을 공유하지 않았다. 전체 CTest의 native6개 recording을 bytes 그대로 보관했다.
 
 | 하위 작업 | 상태 | 완료/미완료 이유 |
 |---|---|---|
@@ -147,17 +147,18 @@
 | 초기/보존 모델 메모리 pilot | 완료 | 72조건×3회216process·수치/event/profile72조건 일치·최종0 수지·원시/집계 CSV 보존 |
 | 일반 중첩 state/lifecycle 공통 규약 | 완료(규약/oracle) | 40checkpoint/76action·reference Frame76·도메인 C++ 입력/14검사. 이후 native 증거는 아래 분리 |
 | Builder 중첩 state/lifecycle 구현·검증 | 완료 | 독립 State/path·commit reconcile·실제 callback·40checkpoint/76Frame·logical47/47/live0·owner3 해제·과거 Frame 불변 |
-| DSL AST 중첩 state/lifecycle(copy/shared) | 착수대기 — 다음 구현 | 두 실행 경로의 독립 private state/schema·실제 AST 평가/현재 binding·Frame/수명 대조가 없음 |
-| DSL AOT 중첩 state/lifecycle(copy/shared) | 착수대기 | AST 이후 생성 renderer·action/schema에 독립 state를 연결하고 실제 compiled 경로·Frame/수명 대조 필요 |
-| Hybrid 중첩 state/lifecycle | 착수대기 | 독립 typed path/state와 snapshot binding refresh·generation/수명·전체 기록 대조가 없음 |
-| 일반 중첩 state/lifecycle | 진행중 | 규약/oracle·Builder1경로 native는 완료. DSL/Hybrid5경로와 일반 수명·대안 비교는 남음 |
-| 통제된 작성/진단/비용 비교 | 진행중 | 고정 history의 요청 바이트3회 pilot은 있지만 다른 PC 작업/affinity/cache·일반 layout/engine 대안·생산성 trial은 통제되지 않음 |
+| DSL AST 중첩 state/lifecycle(copy/shared) | 완료 | 두 경로의 독립 Environment/schema·AST98평가/Frame76·rollback·빈 rows/수명과 전체 회귀 검증 |
+| DSL AOT 중첩 state/lifecycle(copy/shared) | 완료 | 생성 renderer/action/schema·frontend0/compiled98·같은 상태/Frame·copy/shared·수명 검증 |
+| Hybrid 중첩 state/lifecycle | 완료 | 재귀 typed local cell·외부 style3회·snapshot98평가/Frame76·원본 Frame/Owner/Styles 해제 검증 |
+| 일반 중첩 state/lifecycle | 완료(등록 과제) | native6경로/456Frame·각 logical47/47/live0·실제 owner3 해제. 범용 자동 state/effect/async는 제품 후속 |
+| 순수 layout·전체/증분 대안 | 진행중 — 규약 설계 | 기존 prepare는 순수 layout이 아님. 별도 measure/place·reference·cache invalidation·비계측 반복이 필요 |
+| 통제된 작성/진단/비용 비교 | 진행중 | 고정 모델 비용/메모리 pilot은 있지만 같은 변경·오류 통제 trial과 종합 비교가 남음 |
 
-- **다음 구현 단위 — 착수대기:** DSL AST copy/shared의 독립 private state/schema·commit reconciliation을 구현한다. 실제 interpreter 평가/현재 native binding과 연구 lease를 연결하고40checkpoint의 props/cells/journal·전체 Frame·rollback/owner 수명을 두 경로에서 대조한다. 입력 header에 기대 결과를 넣지 않는다.
-- **그다음:** AOT copy/shared와 Hybrid를 독립 구현해 계획6경로456 checkpoint Frame과 실제 prepare/평가·수명을 비교한다. 현재 native는 Builder1경로76Frame이다. 범용 자동 state 문법·effect/async·pure layout·일반 engine 대안/통제 작성·진단은 별도 후속이다.
-- **완료 판정:** native 증거를 후보별로 구분한다. CTest106개나 logical47/47 수지를 heap bytes/실제 GPU·상위 비교/G2 완료로 바꾸지 않는다.
-- **지금 가능한 일:** 다음 DSL AST headless 구현과 상태/Frame/수명 검증은 전경 없이 진행할 수 있으며 아직 착수 전이다.
-- **근거:** [이번 Builder 중첩 native](research/BUILDER_NESTED_STATE_REPORT.md), [이전 규약/oracle](research/AUTHORING_NESTED_STATE_REPORT.md), [중첩 규약](research/AUTHORING_NESTED_STATE_PROTOCOL.md), [기존 local state](research/AUTHORING_LOCAL_STATE_REPORT.md), [메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md).
+- **다음 구현 단위 — 진행중(규약 설계):** 별도 순수 layout 과제에서 Column/Row/Grid·intrinsic·전체/immutable subtree cache 대안을 구현한다. 원본 tree와 모든 box를 독립 oracle에 대조하고 source staging/measure/place·cache 무효화/수명·계수와 비계측 반복 비용을 구분한다.
+- **그다음:** 같은 변경·오류 과제의 순서·성공 기준을 먼저 고정하고 격리 source의 실제 수정/build/검증·진단 자료를 기록한다. AI의 자동 작업과 독립 사람군/blind TTD를 구분한다. 종합 비교와 증거 감사를 마쳐야 P2-12 완료를 판정한다.
+- **완료 판정:** 사용자 요청에 따라 연속 진행한다. 새 후보 검증/계수를 heap bytes·시간/GPU·G2 완료로 바꾸지 않는다. 실제 사람/전경이 필요한 P1 잔여 조건은 자동 실행으로 대체하지 않는다.
+- **지금 수행 중:** 중첩6경로 완료 후 순수 layout 규약·기계 입력/oracle·native 대안 구현으로 전환한다. 전경 창은 사용하지 않는다.
+- **근거:** [중첩6경로 비교](research/NESTED_STATE_COMPARISON_REPORT.md), [자동 진행 계획](research/P2_12_COMPLETION_PLAN.md), [순수 layout 규약](research/PURE_LAYOUT_PROTOCOL.md), [Builder](research/BUILDER_NESTED_STATE_REPORT.md), [이전 규약/oracle](research/AUTHORING_NESTED_STATE_REPORT.md), [메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md).
 
 <a id="not-started"></a>
 ## 미진행59개 — 착수하지 않은 이유

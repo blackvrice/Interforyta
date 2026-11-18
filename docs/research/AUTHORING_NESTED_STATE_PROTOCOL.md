@@ -1,5 +1,7 @@
 # P2-12 일반 중첩 state/lifecycle 공통 규약
 
+> 최신 상태: [중첩6경로 native 비교](NESTED_STATE_COMPARISON_REPORT.md) 완료(456Frame·CTest117개/Python404개). 아래는 해당 단계 당시 결과다.
+
 > 후속 구현 상태: [Builder native 중첩 검증](BUILDER_NESTED_STATE_REPORT.md) 완료(40checkpoint/76Frame). 아래 내용은 공통 규약/reference 단계의 당시 결과이며, DSL/Hybrid는 후속이다.
 
 등록일: **2026-11-17 · Asia/Seoul**. [기계 규약](../../fixtures/authoring-nested-state.json) ·

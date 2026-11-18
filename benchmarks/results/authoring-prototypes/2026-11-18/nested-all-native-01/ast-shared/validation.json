@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "mode": "ast-shared",
+  "native_verified": true,
+  "verified_checkpoints": 40,
+  "verified_actions": 76,
+  "verified_frames": 76,
+  "logical_owners": 3,
+  "logical_created": 47,
+  "logical_released": 47,
+  "final_live": 0,
+  "execution": {
+    "prepare_calls": 98,
+    "checkpoint_frames": 76,
+    "binding_sends": 22,
+    "action_callbacks": 21,
+    "successful_callbacks": 20,
+    "frontend_calls": 3,
+    "interpreted_evaluations": 98,
+    "compiled_evaluations": 0,
+    "shared_scopes": true,
+    "scope_forks": 1829,
+    "deep_environment_copies": 0,
+    "collection_records_copied": 0,
+    "expired_owner_witnesses": 3,
+    "retained_frame_unchanged": true
+  },
+  "gpu_verified": false,
+  "ranking_allowed": false,
+  "architecture_selected": false,
+  "limitations": [
+    "Explicit host-owned private Environment rows, not automatic language state hooks.",
+    "Whole Environment transaction staging is separate from copy/shared evaluation scope counts.",
+    "No heap-byte, timing, GPU or architecture-selection claim; source review remains required."
+  ]
+}

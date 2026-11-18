@@ -1,0 +1,20 @@
+component NestedCounter(identity:string, caption:string, amount:int, depth:int, position:int) {
+  metric identity + ".counter" {
+    layout: fixed(24 + depth * 48, 80 + position * 64, 400, 40);
+    text: caption + ": " + string(amount);
+    value: amount;
+  }
+  button identity + ".increment" {
+    layout: fixed(440 + depth * 48, 80 + position * 64, 140, 32);
+    text: "Increment";
+    on: "increment_nested";
+    argument: identity;
+  }
+}
+view nested_state {
+  canvas "nested.root" { layout: fill(); }
+  label "nested.owner" { layout: fixed(24, 20, 1000, 32); text: "Owner: " + owner_slot; }
+  repeat row in cells {
+    when row.visible { use NestedCounter(row.path, row.title, row.count, row.depth, row.position); }
+  }
+}
