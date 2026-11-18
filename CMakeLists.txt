@@ -105,6 +105,8 @@ if(BUILD_TESTING)
   add_test(NAME model_memory_pilot_tool_contracts COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_model_memory_pilot.py")
   set_tests_properties(model_memory_pilot_tool_contracts PROPERTIES TIMEOUT 45)
   add_test(NAME nested_state_protocol_contracts COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_authoring_nested_state.py")
+  add_test(NAME controlled_change_tool_contracts COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_controlled_change.py")
+  set_tests_properties(controlled_change_tool_contracts PROPERTIES TIMEOUT 45)
   set_tests_properties(nested_state_protocol_contracts PROPERTIES TIMEOUT 45)
   set(nested_input_header "${PROJECT_BINARY_DIR}/generated/nested_state_input.hpp")
   add_custom_command(OUTPUT "${nested_input_header}"
