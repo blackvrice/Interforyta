@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·계수·값/구조 대안·비보존/보존 비용·메모리3회 pilot 완료, 중첩6경로 완료·순수 layout/대안·통제 비교 잔여 |
-| 이번 요청에서 수행한 작업 | [P2-12 완료까지 연속 진행](research/P2_12_COMPLETION_PLAN.md) | **진행중**.중첩6경로/456Frame·전체 CTest117개/Python404개 통과·다음 순수 layout/전체·증분 대안 |
-| 다음 구현 단위 | 순수 layout/전체·증분 대안 → 통제 변경·진단 → 종합 감사 | **순차 진행 중**.layout 규약 설계중. 실제 구현/측정과 후속 통제 비교 잔여 |
+| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·계수·값/구조 대안·비보존/보존 비용·메모리3회 pilot 완료, 중첩6경로·순수 layout/대안 완료·C2 통제 비교/종합 감사 잔여 |
+| 이번 요청에서 수행한 작업 | [P2-12 완료까지 연속 진행](research/P2_12_COMPLETION_PLAN.md) | **진행중**.중첩6경로·순수 layout 대안 완료·CTest123개/Python418개 통과·C2 사전 등록 |
+| 다음 구현 단위 | C2 같은 변경·진단 통제 trial → 종합 감사 | **사전 규약 등록·실행기 구현 예정**.격리 source·변경/build/거부/복구 원시 증거 필요 |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
 `▶`는 우선 관리 중인 상위 작업을 표시한다. 개별 후속 구현의 착수 여부는 반드시 별도로 적는다.
@@ -124,9 +124,9 @@
 <a id="p2-12"></a>
 ### ▶ P2-12 후보 정확성·비용·변경 비교 — 현재 개발 포커스
 
-- **끝난 부분:** 기준/local host·규모/계수·모델 대안·비용/메모리 반복에 이어 중첩 state/lifecycle6경로를 검증했다. Builder·DSL AST/AOT copy/shared·Hybrid 각각40checkpoint/76action·76Frame, 총456Frame이 oracle과 일치했다. 모든 경로에서 logical47/47/live0·실제 owner3 해제·과거 Frame 불변을 확인했다. 최신 전체 회귀는 CTest117개/Python404개다.
-- **완료하지 못한 이유:** 중첩 후보 구현 부족은 해소했다. 순수 layout의 독립 구간/대안 비교, 사전 등록한 같은 변경·오류의 통제 trial과 전체 비교/해석 감사가 아직 없다. 그 자료가 확보되기 전 P2-12/G2를 완료로 처리하지 않는다.
-- **이번 수행 — 완료:** DSL 독립 Environment/schema·AST 및 생성 AOT renderer·copy/shared scope, Hybrid 재귀 typed local cell·외부 style·snapshot callback을 연결했다. 경로별 prepare98/Frame76·실제 AST/AOT 평가, callback/type/overflow 거부 경계와 owner/Styles 수명을 기록했다. 도메인 입력과 관찰 DTO/writer 이외에 후보 state/reconcile/binding/layout 엔진을 공유하지 않았다. 전체 CTest의 native6개 recording을 bytes 그대로 보관했다.
+- **끝난 부분:** 기준/local host·규모/계수·모델 대안·비용/메모리 반복과 중첩6경로/456Frame을 검증했다. 이번에는 순수 layout·전체/immutable subtree cache를 독립 tree/box oracle·12process gate/168witness와 비계측18process/2,520 sample event로 비교했다. source/cache 수명·measure/place/무효화 계수·실제 affinity·CSV를 확인했다. 최신 전체 회귀는 CTest123개/Python418개다.
+- **완료하지 못한 이유:** layout 구간과 대안의 공백도 해소했다. 같은 변경·오류의 사전 통제 trial과 원시 수정량/build/진단/복구 자료, 종합 비교/해석 감사가 아직 없다. 이를 확보하기 전 P2-12/G2를 완료로 처리하지 않는다.
+- **이번 수행 — 완료:** 별도 immutable Column/Row/Grid/font-unit layout의 전체/캐시 전후를 구현했다. 14event에서 모든 원본 tree/version·box ID/순서/좌표와 계수가 일치했다. timing target에는 계수 flag가 없고 matching gate 후 순차3회 반복했다. source staging/검증·cache prune·measure·전체 place를 분리하고 통계/CSV를 재계산했다. 실제 font shaping/CSS 전체/heap bytes/GPU 검증으로 해석하지 않는다.
 
 | 하위 작업 | 상태 | 완료/미완료 이유 |
 |---|---|---|
@@ -151,14 +151,14 @@
 | DSL AOT 중첩 state/lifecycle(copy/shared) | 완료 | 생성 renderer/action/schema·frontend0/compiled98·같은 상태/Frame·copy/shared·수명 검증 |
 | Hybrid 중첩 state/lifecycle | 완료 | 재귀 typed local cell·외부 style3회·snapshot98평가/Frame76·원본 Frame/Owner/Styles 해제 검증 |
 | 일반 중첩 state/lifecycle | 완료(등록 과제) | native6경로/456Frame·각 logical47/47/live0·실제 owner3 해제. 범용 자동 state/effect/async는 제품 후속 |
-| 순수 layout·전체/증분 대안 | 진행중 — 규약 설계 | 기존 prepare는 순수 layout이 아님. 별도 measure/place·reference·cache invalidation·비계측 반복이 필요 |
-| 통제된 작성/진단/비용 비교 | 진행중 | 고정 모델 비용/메모리 pilot은 있지만 같은 변경·오류 통제 trial과 종합 비교가 남음 |
+| 순수 layout·전체/증분 대안 | 완료(등록 과제) | 독립 tree/box oracle·12process gate/168witness·비계측18process/2,520 sample event·계수/구간/수명/CSV |
+| 통제된 작성/진단/비용 비교 | 진행중 — C2 사전 등록 | 같은18Frame에 label/button 변경·missing field 거부/복구를12case로 비교할 실행기와 실제 결과가 필요 |
 
-- **다음 구현 단위 — 진행중(규약 설계):** 별도 순수 layout 과제에서 Column/Row/Grid·intrinsic·전체/immutable subtree cache 대안을 구현한다. 원본 tree와 모든 box를 독립 oracle에 대조하고 source staging/measure/place·cache 무효화/수명·계수와 비계측 반복 비용을 구분한다.
-- **그다음:** 같은 변경·오류 과제의 순서·성공 기준을 먼저 고정하고 격리 source의 실제 수정/build/검증·진단 자료를 기록한다. AI의 자동 작업과 독립 사람군/blind TTD를 구분한다. 종합 비교와 증거 감사를 마쳐야 P2-12 완료를 판정한다.
-- **완료 판정:** 사용자 요청에 따라 연속 진행한다. 새 후보 검증/계수를 heap bytes·시간/GPU·G2 완료로 바꾸지 않는다. 실제 사람/전경이 필요한 P1 잔여 조건은 자동 실행으로 대체하지 않는다.
-- **지금 수행 중:** 중첩6경로 완료 후 순수 layout 규약·기계 입력/oracle·native 대안 구현으로 전환한다. 전경 창은 사용하지 않는다.
-- **근거:** [중첩6경로 비교](research/NESTED_STATE_COMPARISON_REPORT.md), [자동 진행 계획](research/P2_12_COMPLETION_PLAN.md), [순수 layout 규약](research/PURE_LAYOUT_PROTOCOL.md), [Builder](research/BUILDER_NESTED_STATE_REPORT.md), [이전 규약/oracle](research/AUTHORING_NESTED_STATE_REPORT.md), [메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md).
+- **다음 구현 단위 — 사전 등록:** C2에서 세 후보의 같은 label/button 변경과 missing model field의 실제 거부/복구를 통제한다. AST/AOT는 같은 DSL 작성의 두 경로다. 세 회차/역순·격리 snapshot·source diff/manifest·실제 build/recording·진단 stage·원본 복구를 보관한다.
+- **그다음:** 기준/변경·정확성·초기 생성/갱신/layout/기록/메모리·빌드/수정량/진단을 종합하고 source/원시/해석을 감사해 P2-12 완료를 판정한다.
+- **완료 판정:** 사용자 요청에 따라 연속 진행한다. 사전에 답과 patch를 아는 scripted cycle을 사람군/blind TTD/새 작성 TTM으로 바꾸지 않는다. P1의 실제 사람·전경 조건과 G2/제품 채택은 별도다.
+- **지금 수행 중:** layout 완료 후 C2 사전 규약을 고정했고 실행기/독립 oracle·실제 격리 trial로 전환한다. 전경 창은 사용하지 않는다.
+- **근거:** [순수 layout 결과](research/PURE_LAYOUT_REPORT.md), [중첩6경로](research/NESTED_STATE_COMPARISON_REPORT.md), [C2 사전 규약](research/CONTROLLED_CHANGE_PROTOCOL.md), [진행 계획](research/P2_12_COMPLETION_PLAN.md), [메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md).
 
 <a id="not-started"></a>
 ## 미진행59개 — 착수하지 않은 이유

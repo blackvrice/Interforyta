@@ -10,8 +10,8 @@ P2-12 완료가 Phase2/G2나 제품 Core 채택을 자동으로 뜻하지 않는
 | 2 | DSL AOT copy/shared 중첩 상태 | 완료 | 생성 renderer/action 계약·frontend0/compiled98·동일 상태/Frame·과거 snapshot/owner 수명 |
 | 3 | Hybrid 중첩 상태 | 완료 | 독립 재귀 typed state·외부 style·snapshot98평가/Frame76·Owner/Styles 수명 |
 | 4 | 여섯 실행 경로의 통합 회귀·비교 | 완료 | 새 source6process/456Frame·CTest117개/Python404개·경로별 실행·수명 원시 증거 |
-| 5 | 순수 layout 경계와 대안 비교 | 진행중 — 규약 설계 | layout 전용 입력/관찰·독립 reference·전체/증분 대안·캐시 무효화/재계산 계수·비계측 반복 표본 |
-| 6 | 같은 변경·오류 과제의 통제 실행 | 미착수 | 과제/순서/성공 기준 사전 등록·격리된 후보 소스·변경 diff/실패/build/정확성·진단 비교 |
+| 5 | 순수 layout 경계와 대안 비교 | 완료(등록 과제) | 독립 tree/box·12process gate·비계측18process/2,520 sample event·계수/수명/CSV·CTest123/Python418 |
+| 6 | 같은 변경·오류 과제의 통제 실행 | 진행중 — C2 사전 등록 | 공통 label/button·missing field 거부/복구·12case/3회·격리 source·raw diff/build/정확성/진단 대조 필요 |
 | 7 | P2-12 종합 결과·완료 감사 | 미착수 | 기능/생성/갱신/layout/기록/메모리/빌드·변경 비교표·source/원시 표본/한계·로드맵 갱신 |
 
 ## 이미 확보한 근거

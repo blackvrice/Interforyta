@@ -1,3 +1,6 @@
+**2026-11-18 P2-12 순수 layout/전체·캐시 대안** — 독립 원본 tree/box·12process gate/168witness·비계측18process/252witness·warmup 제외2,520 sample event. source staging/prune/measure/전체 place·계측 분리/affinity/수명·CSV 감사. 전체 CTest123개/Python418개 통과. C2 통제 변경/진단·종합 비교는 연속 진행 중이다.
+[감사](authoring-prototypes/2026-11-18/pure-layout-audit-01.json) · [통계/원시](authoring-prototypes/2026-11-18/pure-layout-pilot-01/summary.json) · [보고서](../../docs/research/PURE_LAYOUT_REPORT.md)
+
 **2026-11-18 P2-12 중첩 state/lifecycle6경로** — Builder·DSL AST/AOT copy/shared·Hybrid가40checkpoint/76action·76Frame씩, 총456Frame에서 oracle과 일치했다. 각 logical47/47/live0·실제 owner3 해제·과거 Frame 불변·독립 실행 경로와 외부 style 검증. 전체 CTest117개/Python404개 통과. P2-12의 layout·통제 변경/진단·종합 비교는 연속 진행 중이다.
 [감사](authoring-prototypes/2026-11-18/nested-all-audit-01.json) · [여섯 경로/실행](authoring-prototypes/2026-11-18/nested-all-execution-01.json) · [보고서](../../docs/research/NESTED_STATE_COMPARISON_REPORT.md)
 

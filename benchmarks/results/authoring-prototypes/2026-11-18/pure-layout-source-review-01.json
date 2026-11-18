@@ -1,0 +1,28 @@
+{
+  "status": "reviewed-layout-partitions",
+  "source_commit": "b61f52d35af9ddeb847b770945eee1a29b3edbac",
+  "source_sha256": {
+    "prototypes/pure-layout/layout.hpp": "b26fe0f6e94691b98bdd2ab7d648eabe24bf500d81b835d04ba2ed095cb1925a",
+    "prototypes/pure-layout/main.cpp": "b5c1f8f3d58abae93c6546b9ce42533e68050dba1cefe3d9c8d71e0bfffca0b1",
+    "tools/pure_layout.py": "64b2b2b3294b8877a3dd3a7545844c44ee43d05428ba866f485e4509388af1ad",
+    "tools/verify_pure_layout.py": "5c5f9d3320fdeeede5aa5653449f8c403988813d0d52670bdaba74387256ee13",
+    "cmake/PureLayoutStudy.cmake": "bd007a8e6a4fb75be3a8ad8300b25933e41e7508735153f8febbbb3ed0f3de4e"
+  },
+  "candidate_engines_do_not_use_this_layout": true,
+  "only_domain_constants_and_DTO_writer_shared": true,
+  "reference_is_independent_Python": true,
+  "cache_key": "immutable source ID/version/available width plus weak owner equality",
+  "cache_does_not_retain_source": true,
+  "immutable_staging_validation_separate": true,
+  "cache_prune_separate": true,
+  "full_measure_and_cache_lookup_cost_in_measure": true,
+  "placement_visits_all_visible_boxes": true,
+  "counters_not_in_timing_definitions": true,
+  "serialization_fingerprint_witness_and_weak_checks_outside_timed_intervals": true,
+  "teardown_weak_control_block_release_outside_interval": true,
+  "limitations": [
+    "Bounded integer flow/grid/font-unit wrapping, no full CSS/Flex/intrinsic font engine",
+    "No heap bytes/GPU",
+    "Other PC workloads/OS caches/temperature remain uncontrolled"
+  ]
+}
