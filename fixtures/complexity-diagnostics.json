@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "case_id": "p1-09-metric-card-diagnostics-v1",
+  "baseline_commit": "0c86d6d1c1b83215a6cc948fb86964b04f3ce0b9",
+  "feature": "M1 reusable MetricCard and Latency label propagation from control through state to text",
+  "faults": ["missing-input", "wrong-type"],
+  "targets": [
+    {
+      "framework": "qt-quick", "short": "qt", "tool": "qmllint", "component": "MetricCard.qml",
+      "m1_commit": "8cfe92601b20f9aff8ef3e9213169ebccee010ea",
+      "before": "text:card.label;",
+      "mutations": {
+        "missing-input": {"after": "text:card.unboundP109Label;", "token": "unboundP109Label", "code": "missing-property"},
+        "wrong-type": {"after": "text:true;", "token": "true", "code": "incompatible-type"}
+      },
+      "spans": [
+        ["Dashboard.qml", 10, 10, "formatted-card-list"], ["Dashboard.qml", 30, 40, "card-instantiation"],
+        ["Dashboard.qml", 53, 53, "input-action"], ["dashboard_state.hpp", 6, 6, "model-meta-object"],
+        ["dashboard_state.hpp", 11, 11, "model-property"], ["dashboard_state.hpp", 16, 17, "getter-setter-notify"],
+        ["dashboard_state.hpp", 36, 37, "signal"], ["dashboard_state.hpp", 40, 40, "state-storage"],
+        ["main.cpp", 184, 184, "context-model"], ["main.cpp", 191, 193, "context-fixture"]
+      ],
+      "concepts": ["declarative-property", "native-text", "grid-repeater", "formatted-model-projection", "button-callback", "cpp-storage", "qt-meta-object-notify", "qml-context-bridge"]
+    },
+    {
+      "framework": "slint", "short": "slint", "tool": "slint-compiler", "component": "metric-card.slint", "entry": "app.slint",
+      "m1_commit": "aab566cf2dae4cfb08f7dacfe72c238d698b8837",
+      "before": "text:root.label;",
+      "mutations": {
+        "missing-input": {"after": "text:root.unbound-p109-label;", "token": "unbound-p109-label"},
+        "wrong-type": {"after": "text:true;", "token": "true"}
+      },
+      "spans": [
+        ["app.slint", 2, 2, "component-import"], ["app.slint", 60, 60, "model-property"],
+        ["app.slint", 67, 67, "callback-contract"], ["app.slint", 74, 79, "card-geometry"],
+        ["app.slint", 103, 107, "card-instantiation"], ["app.slint", 110, 110, "input-action"],
+        ["main.cpp", 75, 75, "state-storage"], ["main.cpp", 90, 90, "callback-model-row-update"],
+        ["main.cpp", 197, 200, "model-initialization"], ["main.cpp", 203, 203, "bridge-callback"]
+      ],
+      "concepts": ["declarative-property", "native-text", "repeater-layout-function", "formatted-model-projection", "button-callback", "cpp-storage", "vector-model-row-update", "generated-cpp-bridge"]
+    },
+    {
+      "framework": "dear-imgui", "short": "imgui", "tool": "msvc-release", "component": "metric_card.hpp", "target": "gui_competitor_imgui",
+      "m1_commit": "8c155095bdb94c811cfa62090cb197c2ae2d3030",
+      "before": "label.c_str()",
+      "mutations": {
+        "missing-input": {"after": "unbound_p109_label.c_str()", "token": "unbound_p109_label", "code": "C2065"},
+        "wrong-type": {"after": "true", "token": "true", "code": "C2665"}
+      },
+      "spans": [
+        ["dashboard.hpp", 12, 12, "state-storage"], ["dashboard.hpp", 14, 17, "button-helper"],
+        ["dashboard.hpp", 40, 46, "card-loop-format-and-observation"], ["dashboard.hpp", 52, 52, "input-action"]
+      ],
+      "concepts": ["cpp-parameter", "draw-list-text", "explicit-loop-geometry", "formatted-model-projection", "immediate-button-routing", "cpp-storage", "per-frame-state-read", "scoped-id-stack"]
+    },
+    {
+      "framework": "rmlui", "short": "rmlui", "tool": "msvc-release", "component": "metric_card.hpp", "target": "gui_competitor_rmlui",
+      "m1_commit": "51f9cacb3bc07428b75d1109c711711606469ceb",
+      "before": "SetInnerRML(label)",
+      "mutations": {
+        "missing-input": {"after": "SetInnerRML(unbound_p109_label)", "token": "unbound_p109_label", "code": "C2065"},
+        "wrong-type": {"after": "SetInnerRML(true)", "token": "true", "code": "C2664"}
+      },
+      "spans": [
+        ["dashboard.hpp", 17, 17, "state-storage"], ["dashboard.hpp", 19, 21, "element-lookup"],
+        ["dashboard.hpp", 40, 40, "card-markup"], ["dashboard.hpp", 44, 44, "button-markup"],
+        ["dashboard.hpp", 48, 49, "event-listener"], ["dashboard.hpp", 51, 51, "action-id"],
+        ["dashboard.hpp", 55, 55, "input-action"], ["dashboard.hpp", 61, 62, "box-positioning"],
+        ["dashboard.hpp", 76, 78, "card-geometry-and-label-sync"], ["dashboard.hpp", 81, 81, "input-layout"],
+        ["dashboard.hpp", 138, 138, "document-instantiation"], ["dashboard.hpp", 140, 141, "listener-and-sync"]
+      ],
+      "concepts": ["cpp-parameter", "rml-markup-and-text-write", "explicit-loop-geometry", "formatted-model-projection", "element-event-listener", "cpp-storage", "explicit-element-sync", "document-id-lookup"]
+    }
+  ]
+}
