@@ -1,3 +1,6 @@
+**2026-11-18 P2-10 플랫폼 입력·접근성 의미 구조 연구 완료** · 독립 실행 3회에서 공통 6개·Windows 7개 항목을 매번 통과했다. 실제 User32 포커스·캡처·UI Automation 조회, 재현 가능한 Win32 IME 메시지 경로와 Unicode 결과를 검증했다. CTest 127개·Python 430개 통과.
+[보고서](../../docs/research/PLATFORM_INPUT_REPORT.md) · [원시 실행과 SHA-256 감사](authoring-prototypes/2026-11-18/platform-input-01/audit.json)
+
 **2026-11-18 P2-09 렌더링 구조 연구 완료** · 네 렌더링 경로의 픽셀·순서·clip·배치·부분 갱신·복구 검증. 독립 픽셀 대조 128개 frame 및 비용 표본 3,024건. CTest 126개·Python 430개 통과.
 [보고서](../../docs/research/RENDERING_STRUCTURE_REPORT.md) · [원시 실행 및 통계](authoring-prototypes/2026-11-18/render-structure-01/summary.json) · [감사](authoring-prototypes/2026-11-18/render-structure-audit-01.json)
 

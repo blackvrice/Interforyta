@@ -10,9 +10,9 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P2-10 플랫폼 입력·의미 구조](ROADMAP_STATUS.md#p2-10) | **미진행 · 착수대기**. 입력·focus/capture·IME·접근성 의미 구조의 독립 과제 |
-| 이번 요청의 작업 | [P2-09 렌더링 구조 대안](research/RENDERING_STRUCTURE_REPORT.md) | **완료**. 네 렌더링 경로의 픽셀·순서·clip·배치·부분 갱신·복구 검증. 독립 픽셀 대조 128개 frame 및 비용 표본 3,024건 |
-| 현재 실행 / 다음 구현 | P2-09 검증 및 결과 정리 완료 / P2-10 후속 | CTest 126개·Python 430개 통과. P2-10 착수대기 |
+| ▶ 다음 개발 포커스 | [P2-11 GraphicsSDK 렌더러 어댑터](ROADMAP_STATUS.md#p2-11) | **진행중**. SDK quad·scissor·readback·fence 검증을 마쳤다. UI geometry·text·texture 연결과 자원 수명·복구 검증이 남았다. |
+| 이번 요청의 작업 | [P2-10 플랫폼 입력·접근성 의미 구조](research/PLATFORM_INPUT_REPORT.md) | **완료**. 입력 라우팅·포커스·캡처·IME 수명과 Windows UI Automation 조회를 검증했다. 독립 실행 3회에서 공통 6개·Windows 7개 항목이 매번 통과했다. |
+| 현재 실행 / 다음 구현 | P2-10 검증 완료 / P2-11 UI geometry 연결 | CTest 127개·Python 430개 통과. P2-11에는 SDK quad 기준선이 있고 UI command 변환 구현이 대기 중이다. |
 | 환경 대기 | [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | PC 전경 유지 가능한 구간 확보 후 재개; 현재 자동 실행하지 않음 |
 
 [진행중10개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
@@ -259,8 +259,8 @@ RmlUi 뷰포트 geometry 검사 변형은 기존 관찰·픽셀을 유지하며 
 | P2-07 | 미진행 | 현재 explicit update 구현만으로 대안 비교를 대신할 수 없다. observable/computed/signal/async 비교 과제 미착수다. [상세](ROADMAP_STATUS.md#not-started) | observable/computed/signal/explicit update | State 실험 | dependency 수·중복 통지·subscription 해제·async dispatch 검사 |
 | P2-08 | 완료 | Flex·양축 제약·DirectWrite·캐시 무효화 검증. 유리수 기준 516건과 전체 배치 204개 일치. [상세](ROADMAP_STATUS.md#p2-08) | Flex/Grid·양축 제약·intrinsic·증분 캐시 | [Flex 결과](research/FLEX_LAYOUT_REPORT.md) · 18개 비계측 process | 편집·resize·글꼴 갱신·거부와 복구 및 1,836개 측정 event 검증 |
 | P2-09 | 완료 | 네 렌더링 경로의 픽셀·순서·clip·배치·부분 갱신·복구 검증. 독립 픽셀 대조 128개 frame 및 비용 표본 3,024건. [상세](ROADMAP_STATUS.md#p2-09) | scene graph/display list/즉시 실행/dirty tile | [결과 및 실행 증거](research/RENDERING_STRUCTURE_REPORT.md) | 동일 픽셀·실패 복구·CPU 비용 비교 완료 |
-| P2-10 | 미진행 | UTF-8·논리 이벤트 기준선 확보. 실제 focus/capture·IME·semantics 경계 시험의 착수대기. [상세](ROADMAP_STATUS.md#p2-10) | **▶ 다음 개발 포커스** · input/focus/IME/semantics | Platform 실험·계약 | focus capture, composition 수명, role/name/value 구조 수용 가능성 |
-| P2-11 | 진행중 | SDK quad/scissor/readback/fence는 검증했다. UI geometry/text·texture·일반 resource 수명/복구 연결이 남았다. [상세](ROADMAP_STATUS.md#p2-11) | Mock → SDK adapter → quad → geometry/text | renderer-adapter 실험 | 실제 public API만 사용, readback, fence와 resource ownership 검증 |
+| P2-10 | 완료 | 입력 라우팅·포커스·캡처·IME 수명·의미 구조를 검증했다. 실제 사용자 IME 세션·후보창·스크린 리더와 제품 통합은 Phase 7 후속이다. [상세](ROADMAP_STATUS.md#p2-10) | Windows용 공통 입력 모델과 UI Automation 경계 실험 | 독립 실행 3회·공통 6개·Windows 7개 항목 | 실제 User32 포커스·캡처·UIA 조회, 재현 가능한 IME 조합·취소·중복 방지. CTest 127개·Python 430개 통과 |
+| P2-11 | 진행중 | SDK quad/scissor/readback/fence는 검증했다. UI geometry/text·texture·일반 resource 수명/복구 연결이 남았다. [상세](ROADMAP_STATUS.md#p2-11) | **▶ 다음 개발 포커스** · Mock → SDK adapter → quad → geometry/text | renderer-adapter 실험 | 실제 public API만 사용, readback, fence와 resource ownership 검증 |
 | P2-12 | 완료 | 세 후보의 등록 정확성·비용/메모리·중첩6경로·순수 layout·C2 변경/진단·종합 감사를 마쳤다. G2/제품·사람군 판단은 별도다. [상세](ROADMAP_STATUS.md#p2-12) | 후보 정확성·비용·같은 변경 **완료(등록 headless 연구 비교)** | 중첩456Frame·layout18process/2,520 sample event·C2 12snapshot/60build/864Frame·10감사 | CTest124개/Python430개·2,418hash 항목·source/CSV/거부/복구/수명 감사 통과; 최종 문법/Core 미선정 |
 
 **G2 통과 기준**: 최소 두 실행 후보, 같은 화면·이벤트·상태의 정확성, 실제 비용 자료,
@@ -350,9 +350,9 @@ Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않
 |---|---|---|---|---|---|
 | P7-01 | 미진행 | UTF-8 검사만으로 grapheme/shaping/fallback을 보증할 수 없다. text 의존성 선택·실험이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | Unicode·grapheme·shaping·fallback 정책 | text pipeline·의존성/폰트 license 표 | byte/codepoint/grapheme 경계 분리, HarfBuzz/FreeType 등 실제 선택 근거 |
 | P7-02 | 미진행 | 제품 TextInput 편집 엔진이 없다. caret/selection/clipboard/undo와 복합 문자 경계 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | caret/selection/edit/clipboard/undo | TextInput 편집 엔진 | 조합 문자·emoji·복합 스크립트·선택 삭제·복사/붙여넣기 검사 |
-| P7-03 | 미진행 | Windows composition bridge 미구현. 확정 한글 문자열 테스트는 실제 조합/caret/후보창 검증이 아니다. [상세](ROADMAP_STATUS.md#not-started) | Windows IME composition bridge | 한글/일본어/중국어 입력 예제 | 조합 시작/갱신/확정/취소, focus 이동, 후보창/caret 위치, DPI 검사 |
+| P7-03 | 미진행 | P2-10에서 Win32 조합 메시지와 IMM32 읽기 경계를 검증했다. 제품 입력 연결, 실제 한글·일본어·중국어 조합, caret·후보창·DPI 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | Windows IME composition bridge | 한글/일본어/중국어 입력 예제 | 조합 시작/갱신/확정/취소, focus 이동, 후보창/caret 위치, DPI 검사 |
 | P7-04 | 미진행 | Linux/macOS text-input bridge·실제 환경 검증이 없다. Windows 결과를 플랫폼 지원으로 확대하지 않는다. [상세](ROADMAP_STATUS.md#not-started) | Linux/macOS text-input bridge | 플랫폼별 입력 Adapter | 실제 환경의 composition/selection/focus 결과 기록 |
-| P7-05 | 미진행 | 제품 semantics tree·OS 접근성 bridge가 없다. screen reader/keyboard 실제 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | semantics tree·keyboard navigation·OS bridge | 접근성 Adapter | role/name/value/state/focus와 screen reader 실제 확인 |
+| P7-05 | 미진행 | P2-10에서 읽기 전용 UI Automation 조회를 검증했다. 제품 semantics tree 통합, 접근성 동작·알림 및 screen reader/keyboard 실제 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | semantics tree·keyboard navigation·OS bridge | 접근성 Adapter | role/name/value/state/focus와 screen reader 실제 확인 |
 | P7-06 | 미진행 | 제품 multi-window/DPI/국제화 경로가 없다. 모니터 이동·drag/drop·입력 수명 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | multi-DPI/multi-window·drag/drop·국제화 | 플랫폼 품질 예제 | monitor 이동·scale 변경·clipboard·입력 수명·문자 방향 검토 |
 
 **G7 통과 기준**: 한글 문자열이 보이는 수준을 넘어 실제 IME composition과 편집이 동작해야 한다.
@@ -444,7 +444,7 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 7. **P1-12/14 R2 LIST 제한 범위 완료**: 두 크기×네 대상×세 process에서 36,000개 측정값과 48장 캡처. [근거·한계](research/RUNTIME_LIST_REPORT.md).
 8. **P1-12~14 R3 계측 구현·본 재측정 보류**: pilot 통과·실패 본 실행·중간 종료 방어를 보존했다. PC를 비울 수 있는 구간에 새 ID로 재측정한다. [상태·한계](research/RUNTIME_IDLE_REPORT.md).
 9. **P1-11/13/14 R4 후속 표시·입력 확인** — 숨긴 창 입력 검사, 미리보기 실행 기록, RmlUi 뷰포트 geometry 검사와 원본 픽셀·DOM 관찰 일치를 검증하고 세 회차의 반복 결과를 보존했다. 보관 자료의 오프라인 검증·552개 지표 전후 대조 도구도 추가했다. 실제 화면에서 단계 전환을 확인하고 프레임워크별 표시 경계를 고정해 별도 pilot을 진행한다. [예비 측정과 미리보기](research/RUNTIME_COMPONENTS_REPORT.md).
-10. **P2-12 등록 연구 비교 완료**: 중첩6경로/456Frame·순수 layout/전체·캐시 대안·C2 12snapshot/60build/864Frame·9compile/3startup 거부/복구와 종합 비교를 완료했다. 전체 CTest124개/Python430개·감사10개의2,418hash 항목을 검증했다. 후속 P2-08의 Flex·글꼴·증분 레이아웃 비교도 완료했다. 후속 P2-09의 렌더링 구조 비교도 완료했다. 다음 과제는 P2-10 플랫폼 입력·의미 구조다. [종합 결과](research/P2_12_COMPARISON_REPORT.md) · [상세 완료 근거](ROADMAP_STATUS.md#p2-12).
+10. **P2-12 등록 연구 비교 완료.** 중첩6경로/456Frame·순수 layout/전체·캐시 대안·C2 12snapshot/60build/864Frame·9compile/3startup 거부/복구와 종합 비교를 완료했다. 전체 CTest124개/Python430개·감사10개의2,418hash 항목을 검증했다. P2-08 Flex·글꼴·증분 레이아웃, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성 의미 구조의 연구를 완료했다. 다음 개발 포커스는 P2-11의 SDK geometry/text 연결이다. [종합 결과](research/P2_12_COMPARISON_REPORT.md) · [P2-10 완료 근거](ROADMAP_STATUS.md#p2-10) · [P2-11 진행 상태](ROADMAP_STATUS.md#p2-11).
 11. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
 
 P0-03/04/08/09 보강 및 G0 검토는 [Phase 0 보고서](research/PHASE0_REPORT.md) 범위에서 완료했다.
