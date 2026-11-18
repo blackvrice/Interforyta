@@ -1,3 +1,6 @@
+**2026-11-18 P2-09 렌더링 구조 연구 완료** · 네 렌더링 경로의 픽셀·순서·clip·배치·부분 갱신·복구 검증. 독립 픽셀 대조 128개 frame 및 비용 표본 3,024건. CTest 126개·Python 430개 통과.
+[보고서](../../docs/research/RENDERING_STRUCTURE_REPORT.md) · [원시 실행 및 통계](authoring-prototypes/2026-11-18/render-structure-01/summary.json) · [감사](authoring-prototypes/2026-11-18/render-structure-audit-01.json)
+
 **2026-11-18 P2-08 Flex 레이아웃 연구 완료** · Flex·양축 제약·DirectWrite·캐시 무효화 검증. 유리수 기준 516건과 전체 배치 204개 일치. 비계측 18개 process의 1,836개 event와 CTest 125개·Python 430개 통과.
 [보고서](../../docs/research/FLEX_LAYOUT_REPORT.md) · [원시 실행 및 통계](authoring-prototypes/2026-11-18/flex-layout-01/summary.json) · [감사](authoring-prototypes/2026-11-18/flex-layout-audit-01.json)
 

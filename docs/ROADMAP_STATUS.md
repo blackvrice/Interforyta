@@ -2,7 +2,7 @@
 
 기준일: **2026-11-18 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 90개 작업은 **완료22 · 진행중10 · 미진행58**다. 완료는 각 행에 명시한 실험 범위의 완료다.
+현재 90개 작업은 **완료23 · 진행중10 · 미진행57**다. 완료는 각 행에 명시한 실험 범위의 완료다.
 제품용 GraphicsUI Core·GPU UI·IME·접근성이 완성됐다는 뜻이 아니다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P2-09 렌더링 구조 대안](#p2-09) | **미진행 · 착수대기**. painter order·clip·batch·dirty region과 CPU 비용 비교 |
-| 이번 요청에서 수행한 작업 | [P2-08 Flex·제약·캐시 무효화](research/FLEX_LAYOUT_REPORT.md) | **완료**. Flex·양축 제약·DirectWrite·캐시 무효화 검증. 유리수 기준 516건과 전체 배치 204개 일치 |
-| 현재 실행 / 다음 구현 | P2-08 검증 및 결과 정리 완료 / P2-09 후속 | CTest 125개·Python 430개 통과. P2-09 착수대기 |
+| ▶ 다음 개발 포커스 | [P2-10 플랫폼 입력·의미 구조](#p2-10) | **미진행 · 착수대기**. 입력·focus/capture·IME·접근성 의미 구조의 독립 과제 |
+| 이번 요청에서 수행한 작업 | [P2-09 렌더링 구조 대안](research/RENDERING_STRUCTURE_REPORT.md) | **완료**. 네 렌더링 경로의 픽셀·순서·clip·배치·부분 갱신·복구 검증. 독립 픽셀 대조 128개 frame 및 비용 표본 3,024건 |
+| 현재 실행 / 다음 구현 | P2-09 검증 및 결과 정리 완료 / P2-10 후속 | CTest 126개·Python 430개 통과. P2-10 착수대기 |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
 `▶`는 다음 우선 관리 과제1개다. 실제 실행과 후속 구현의 착수 여부는 반드시 별도로 적는다.
@@ -122,14 +122,14 @@
 - **근거:** [SDK 계약](GRAPHICSSDK_CONTRACT.md), [검증한 호환 범위](GRAPHICSSDK_COMPATIBILITY.md), [Phase0 실행 근거](research/PHASE0_REPORT.md).
 
 <a id="not-started"></a>
-## 미진행58개 — 착수하지 않은 이유
+## 미진행57개 — 착수하지 않은 이유
 
 각 작업의 고유한 구현 부족·다음 행동은 [로드맵의 사유 컬럼](ROADMAP.md)에 적었다. 공통 선행 조건은 다음과 같다.
 
 | 작업 | 선행 조건과 현재 이유 |
 |---|---|
 | P1-07 | 최초 설치/학습/첫 구현의 사전 시간 기록이 없어 과거 TTFA/TTFI/TFC는 null. 새 초기 과제와 시작 기록으로 측정해야 함 |
-| P2-07/09/10 | prototype의 explicit update/paint·논리 event가 있으나 일반 State/Rendering/Platform 대안 과제는 미착수. P2-08 레이아웃 연구는 완료 |
+| P2-07/10 | prototype의 explicit update·논리 이벤트는 확보했다. 일반 State와 플랫폼 입력·의미 구조는 독립 과제로 검증할 차례다. |
 | P3-01~08 | G2 미판정. 같은 변경 과제·비용·플랫폼 지원 자료를 보강하기 전 최종 점수/민감도/gate/ADR/API 선택을 시작하지 않음 |
 | P4-01~07 | G3의 제품 Core 설계 미확정. Research helper와 후보 엔진을 제품 Core로 간주하지 않음 |
 | P5-01~07 | 선택된 Core/RenderCommand 계약이 없음. SDK quad probe는 제품 UI renderer·텍스트·복구 구현을 대신하지 않음 |
@@ -142,15 +142,15 @@
 선행 gate 대기는 환경 오류나 사용자 승인 대기와 다르다. 독립 위험 실험은 진행할 수 있지만,
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
 
-<a id="p2-09"></a>
-### ▶ P2-09 렌더링 구조 대안
+<a id="p2-10"></a>
+### ▶ P2-10 플랫폼 입력·의미 구조
 
-- **상태:** 미진행 · 착수대기. 기존 후보의 paint recording을 공통 출력 기준으로 사용할 수 있다.
-- **다음 작업:** scene graph·display list·즉시 명령과 부분 갱신 후보에서 painter order·clip·batch·dirty region을 비교할 과제를 등록한다.
-- **완료 판정:** 같은 출력에 대한 정확성·실패 복구와 독립 CPU 비용 근거를 남긴다.
+- **상태:** 미진행 · 착수대기. 논리 이벤트와 UTF-8 fixture를 확보했다.
+- **다음 작업:** 입력 라우팅, focus·capture, IME composition 수명, role/name/value의 공통 계약과 플랫폼 차이를 검증한다.
+- **완료 판정:** 독립 실행 결과와 실제 플랫폼 지원 범위를 계약 및 원시 증거에 연결한다.
 
 <a id="completed"></a>
-## 완료22개 — 어디까지 완료인가
+## 완료23개 — 어디까지 완료인가
 
 | 작업 | 완료 근거 | 포함하지 않는 범위 |
 |---|---|---|
@@ -158,6 +158,7 @@
 | P1-01~06 | 네 경쟁 대상 설치/공통 Settings·Dashboard·고정 Editor·시각 기준·M1 과제의 제한 범위 검증 | 전체 native 기능·OS IME/a11y·docking·생산성 순위·모든 runtime 측정 |
 | P2-01~05 | 공통 headless 계약과 Builder/DSL/Hybrid 기준 과제, DSL AOT 제한 검증·진단·증분 계약 | 제품 Core·일반 local state·전체 State/Layout/Rendering 비교 |
 | P2-08 | [Flex·양축 제약·실제 글꼴·증분 캐시](research/FLEX_LAYOUT_REPORT.md) | 플랫폼 공통 글꼴·제품 레이아웃 API |
+| P2-09 | [네 렌더링 구조·정렬 배치·dirty replay·복구](research/RENDERING_STRUCTURE_REPORT.md) | GPU 제출·제품 렌더러 통합 |
 | P2-12 | [후보 정확성·비용·같은 변경 연구 비교](research/P2_12_COMPARISON_REPORT.md), 중첩6경로/순수 layout/C2와 source별 최종 감사 | G2/제품 Core·일반 State/Layout/Rendering/Platform 전체, GPU·독립 사람군/blind TTD |
 
 완료한 작은 과제가 많아져도 상위 비교·제품 gate의 필수 근거가 부족하면 그 상위 작업은 계속 진행중이다.
@@ -170,6 +171,15 @@
 - **완료 근거:** Flex·양축 제약·DirectWrite·캐시 무효화 검증. 유리수 기준 516건과 전체 배치 204개 일치. 18개 비계측 process의 1,836개 event와 전체 CTest 125개·Python 430개가 통과했다.
 - **적용 범위:** Windows DirectWrite와 독립 연구 레이아웃에서 검증했다. 플랫폼 공통 글꼴 어댑터와 제품 통합은 후속 제품 단계에 있다.
 - **근거:** [규약](research/FLEX_LAYOUT_PROTOCOL.md) · [Flex 결과](research/FLEX_LAYOUT_REPORT.md).
+
+<a id="p2-09"></a>
+### P2-09 렌더링 구조 대안 — 완료
+
+- **완료 범위:** 즉시 명령, display list, 유지형 장면 그래프, dirty tile 재생. painter order·중첩 clip·배치 분할·부분 갱신의 정확성과 CPU 비용을 비교했다.
+- **완료 근거:** 독립 전체 픽셀 128 frame, 32개 정확성 process, 비계측 36개 process의 3,024개 event, CTest 126개·Python 430개 통과.
+- **실패 복구:** 잘못된 입력을 게시 전에 거부하고 픽셀 처리 중 실패 후 이전 framebuffer를 복원했다. 같은 편집을 재시도해 기준 출력에 도달했다.
+- **적용 범위:** CPU headless 픽셀 합성과 순서를 보존하는 배치 준비. GPU 제출과 제품 렌더러 통합은 후속 단계에 있다.
+- **근거:** [규약](research/RENDERING_STRUCTURE_PROTOCOL.md) · [보고서와 원시 기록](research/RENDERING_STRUCTURE_REPORT.md).
 
 <a id="p2-12"></a>
 ### P2-12 후보 정확성·비용·변경 비교 — 완료(등록 연구 비교)
@@ -205,7 +215,7 @@
 | 통제된 작성/진단/비용 비교 | 완료(등록 C2) | 같은 label/button·missing field·12snapshot/60build/864Frame·예상 거부9+3/복구·20통계 group/CSV. TTM/blind TTD null |
 
 - **본 요청의 현재 상태 — 완료:** 등록 계획7단계를 모두 마쳤으며 남은 P2-12 등록 작업은 없다. 후속 과제를 이 완료 범위와 구분해 관리한다.
-- **후속 과제:** P2-08 Flex·양축 제약·글꼴·증분 연구를 완료했다. P2-09 렌더링 대안과 P2-06/07/10/11, P1 참여 조건은 각 작업에서 관리한다.
+- **후속 과제:** P2-08 Flex·제약·증분 연구와 P2-09 렌더링 구조 비교를 완료했다. P2-10 플랫폼 입력·의미 구조는 착수대기다.
 - **근거:** [P2-12 종합 완료](research/P2_12_COMPARISON_REPORT.md), [C2 통제 결과](research/CONTROLLED_CHANGE_REPORT.md), [순수 layout 결과](research/PURE_LAYOUT_REPORT.md), [중첩6경로](research/NESTED_STATE_COMPARISON_REPORT.md), [완료 계획](research/P2_12_COMPLETION_PLAN.md), [메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md).
 
 ## 상태 갱신 규칙
