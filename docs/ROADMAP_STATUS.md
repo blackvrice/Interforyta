@@ -2,7 +2,7 @@
 
 기준일: **2026-11-18 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 90개 작업은 **완료20 · 진행중11 · 미진행59**다. 완료는 각 행에 명시한 실험 범위의 완료다.
+현재 90개 작업은 **완료21 · 진행중11 · 미진행58**다. 완료는 각 행에 명시한 실험 범위의 완료다.
 제품용 GraphicsUI Core·GPU UI·IME·접근성이 완성됐다는 뜻이 아니다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -11,12 +11,12 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | [P2-12 후보 정확성·비용·변경 비교](#p2-12) | 상위 작업 진행중. 정확성·계수·값/구조 대안·비보존/보존 비용·메모리3회 pilot 완료, 중첩6경로·순수 layout/대안 완료·C2 통제 비교/종합 감사 잔여 |
-| 이번 요청에서 수행한 작업 | [P2-12 완료까지 연속 진행](research/P2_12_COMPLETION_PLAN.md) | **진행중**.중첩6경로·순수 layout 대안 완료·CTest123개/Python418개 통과·C2 사전 등록 |
-| 다음 구현 단위 | C2 같은 변경·진단 통제 trial → 종합 감사 | **사전 규약 등록·실행기 구현 예정**.격리 source·변경/build/거부/복구 원시 증거 필요 |
+| ▶ 다음 개발 포커스 | [P2-08 일반 layout·무효화 대안](#p2-08) | **진행중(선행 연구 완료)**.전체/캐시 bounded 연구는 완료·일반 Flex/실제 font/제약 후속 구현 착수대기 |
+| 이번 요청에서 수행한 작업 | [P2-12 완료까지 자동 진행](research/P2_12_COMPARISON_REPORT.md) | **완료(등록 연구 비교)**.124CTest/430Python·중첩/순수 layout/C2·10감사/2,418hash 항목 통과 |
+| 현재 실행 / 다음 구현 | 요청 완료 / P2-08 일반 layout 후속 | **추가 구현 미실행·착수대기**.G2/제품 Core·P1 사람군/전경은 별도 잔여 과제 |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
-`▶`는 우선 관리 중인 상위 작업을 표시한다. 개별 후속 구현의 착수 여부는 반드시 별도로 적는다.
+`▶`는 다음 우선 관리 과제1개다. 실제 실행과 후속 구현의 착수 여부는 반드시 별도로 적는다.
 작업을 시작·전환·완료할 때 이 표와 로드맵의 포커스 행을 함께 갱신한다.
 
 ## 진행중11개 — 끝난 부분과 미완료 이유
@@ -104,12 +104,22 @@
 <a id="p2-06"></a>
 ### P2-06 retained/immediate와 component 상태·수명
 
-- **끝난 부분:** 세 후보의 동적 목록14단계×4경로와 native host local state21단계×6경로를 검증했다. 재정렬·reset·삭제/재삽입·종료와 중간 render 없는 삭제/재삽입을 다뤘다.
-- **완료하지 못한 이유:** local state는 현재 세 후보의 고정 두 scope native host 실험이다. 임의 component 내부의 자동 상태, 중첩 path·숨김 유지/폐기·일반 수명 계약과 비용 비교가 아직 확정되지 않았다.
-- **남은 작업:** 중첩 component path/stable key, 조건부 숨김·재등장, 상태 초기화/폐기 정책을 고정해 후보별로 검증한다. retained/immediate가 같은 정확성을 유지하는지와 수명/복사 비용을 구분한다.
-- **완료 판정:** 등록한 공통 lifecycle/state 과제와 부정 검사·상태 유지/폐기·event 소유권·비용 근거가 있어야 한다. 일반 문법/제품 API는 별도 선택이다.
-- **지금 가능한 일:** 전경 없이 native 과제·구현·회귀 검사 가능.
-- **근거:** [동적 목록](research/AUTHORING_DYNAMIC_LIST_REPORT.md), [local state](research/AUTHORING_LOCAL_STATE_REPORT.md), [scope 경계](research/DSL_SCOPE_BOUNDARY_REPORT.md).
+- **끝난 부분:** 세 후보 동적14·local21단계와 중첩6경로/456Frame의 typed path/key·hide/presence·reset/remount·reparent/retype·owner 이동/종료·rollback을 검증했다. 실제 raw handle 정책을 유지한 연구 lease와 약한 owner/과거 Frame 수명 근거가 있다.
+- **완료하지 못한 이유:** 등록된 explicit host 실험을 일반 component 자동 상태/동시성/async 수명 계약 전체로 확장하지 않았다. 중첩 구조 event별 공통 retained/immediate 순수 비용과 일반 반복 mount/구독/효과 경계는 별도로 남는다.
+- **남은 작업:** 범용 owner/구독·비동기 dispatch/effect·무효화 경계를 등록하고, 일반 수명 및 중첩 구조 event의 비용을 engine별 같은 조건에서 분리 검증한다.
+- **완료 판정:** 일반 계약·부정 검사·실제 반복 수명/구독·비동기 및 등록 비용 근거를 확보해야 한다. P2-12의 bounded 비교 완료로 전체 일반 계약을 대신하지 않는다.
+- **지금 가능한 일:** 전경 없이 일반 계약과 headless native 검증 가능. 후속 구현은 아직 시작하지 않았다.
+- **근거:** [중첩6경로](research/NESTED_STATE_COMPARISON_REPORT.md), [P2-12 종합](research/P2_12_COMPARISON_REPORT.md), [local state](research/AUTHORING_LOCAL_STATE_REPORT.md).
+
+<a id="p2-08"></a>
+### P2-08 일반 layout·무효화 대안 — 다음 개발 포커스
+
+- **끝난 부분:** P2-12의 별도 Column/Row/Grid·font-unit/min-max·전체/immutable subtree cache 연구를 구현했다. 12process/168tree-box gate·비계측18process/2,520 sample event와 width/내용/숨김/순서/spacing/삽입·삭제·거부/수명·계수·CSV를 검증했다.
+- **완료하지 못한 이유:** bounded 균등 slot 배치는 전체 Flex/grow/shrink/baseline·실제 font intrinsic·일반 제약 그래프/양축 크기·overflow와 모든 incremental invalidation을 구현한 것이 아니다.
+- **남은 작업:** 실제로 필요한 Flex/constraint·font intrinsic 범위를 먼저 고정하고 독립 reference·중첩/최소·최대/폭·높이·부분 무효화 및 실패 복구 과제를 확장한다.
+- **완료 판정:** 등록한 일반 layout/constraint/font 및 캐시 무효화 과제의 실제 구현·정확성·비계측 구간/분산·수명 증거를 갖춰야 한다.
+- **실제 상태:** 선행 연구는 완료했고 일반 확장 구현은 착수대기다. 이번 P2-12 요청 이후 추가 구현은 실행하지 않았다.
+- **근거:** [순수 layout 결과](research/PURE_LAYOUT_REPORT.md), [등록 규약](research/PURE_LAYOUT_PROTOCOL.md), [P2-12의 분리 해석](research/P2_12_COMPARISON_REPORT.md).
 
 <a id="p2-11"></a>
 ### P2-11 Mock→SDK adapter→geometry/text
@@ -121,12 +131,46 @@
 - **지금 가능한 일:** 원본 SDK를 변경하지 않는 별도 snapshot 기반 adapter 설계/실험. GPU 검증은 해당 장비·backend가 필요하다.
 - **근거:** [SDK 계약](GRAPHICSSDK_CONTRACT.md), [검증한 호환 범위](GRAPHICSSDK_COMPATIBILITY.md), [Phase0 실행 근거](research/PHASE0_REPORT.md).
 
-<a id="p2-12"></a>
-### ▶ P2-12 후보 정확성·비용·변경 비교 — 현재 개발 포커스
+<a id="not-started"></a>
+## 미진행58개 — 착수하지 않은 이유
 
-- **끝난 부분:** 기준/local host·규모/계수·모델 대안·비용/메모리 반복과 중첩6경로/456Frame을 검증했다. 이번에는 순수 layout·전체/immutable subtree cache를 독립 tree/box oracle·12process gate/168witness와 비계측18process/2,520 sample event로 비교했다. source/cache 수명·measure/place/무효화 계수·실제 affinity·CSV를 확인했다. 최신 전체 회귀는 CTest123개/Python418개다.
-- **완료하지 못한 이유:** layout 구간과 대안의 공백도 해소했다. 같은 변경·오류의 사전 통제 trial과 원시 수정량/build/진단/복구 자료, 종합 비교/해석 감사가 아직 없다. 이를 확보하기 전 P2-12/G2를 완료로 처리하지 않는다.
-- **이번 수행 — 완료:** 별도 immutable Column/Row/Grid/font-unit layout의 전체/캐시 전후를 구현했다. 14event에서 모든 원본 tree/version·box ID/순서/좌표와 계수가 일치했다. timing target에는 계수 flag가 없고 matching gate 후 순차3회 반복했다. source staging/검증·cache prune·measure·전체 place를 분리하고 통계/CSV를 재계산했다. 실제 font shaping/CSS 전체/heap bytes/GPU 검증으로 해석하지 않는다.
+각 작업의 고유한 구현 부족·다음 행동은 [로드맵의 사유 컬럼](ROADMAP.md)에 적었다. 공통 선행 조건은 다음과 같다.
+
+| 작업 | 선행 조건과 현재 이유 |
+|---|---|
+| P1-07 | 최초 설치/학습/첫 구현의 사전 시간 기록이 없어 과거 TTFA/TTFI/TFC는 null. 새 초기 과제와 시작 기록으로 측정해야 함 |
+| P2-07/09/10 | prototype의 explicit update/paint·논리 event가 있으나 일반 State/Rendering/Platform 대안 과제는 미착수. P2-08은 별도 진행중으로 전환 |
+| P3-01~08 | G2 미판정. 같은 변경 과제·비용·플랫폼 지원 자료를 보강하기 전 최종 점수/민감도/gate/ADR/API 선택을 시작하지 않음 |
+| P4-01~07 | G3의 제품 Core 설계 미확정. Research helper와 후보 엔진을 제품 Core로 간주하지 않음 |
+| P5-01~07 | 선택된 Core/RenderCommand 계약이 없음. SDK quad probe는 제품 UI renderer·텍스트·복구 구현을 대신하지 않음 |
+| P6-01~07 | 제품 Core와 선택된 layout/style/state 계약이 없음. 후보/경쟁 화면을 제품 컴포넌트 구현으로 계산하지 않음 |
+| P7-01~06 | UTF-8 표시/검사 일부만 확보. 제품 text editing/shaping·OS IME·semantics/접근성 bridge 구현과 실제 장비 검증이 없음 |
+| P8-01~06 | 제품 tree/binding/layout/render 계약과 이를 관찰하는 devtools가 없음. CLI 검사 도구를 제품 Inspector/Profiler로 세지 않음 |
+| P9-01~06 | 제품 API·컴포넌트·플랫폼 품질 선행. 경쟁 Editor의 고정3-pane는 제품 docking/media/game 통합 데모가 아님 |
+| P10-01~07 | 제품 baseline·안정 API·출시 범위가 없음. Research install/helper·SDK pin 정책은 제품 배포/성능/장시간 gate 완료를 뜻하지 않음 |
+
+선행 gate 대기는 환경 오류나 사용자 승인 대기와 다르다. 독립 위험 실험은 진행할 수 있지만,
+그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
+
+<a id="completed"></a>
+## 완료21개 — 어디까지 완료인가
+
+| 작업 | 완료 근거 | 포함하지 않는 범위 |
+|---|---|---|
+| P0-01~09 | 조사·보호 경계·fixture·계측 규약·SDK 제한 probe와 [G0 검토](research/PHASE0_REPORT.md) | 제품 UI/GPU·플랫폼 기능·최종 설계 승인 |
+| P1-01~06 | 네 경쟁 대상 설치/공통 Settings·Dashboard·고정 Editor·시각 기준·M1 과제의 제한 범위 검증 | 전체 native 기능·OS IME/a11y·docking·생산성 순위·모든 runtime 측정 |
+| P2-01~05 | 공통 headless 계약과 Builder/DSL/Hybrid 기준 과제, DSL AOT 제한 검증·진단·증분 계약 | 제품 Core·일반 local state·전체 State/Layout/Rendering 비교 |
+| P2-12 | [후보 정확성·비용·같은 변경 연구 비교](research/P2_12_COMPARISON_REPORT.md), 중첩6경로/순수 layout/C2와 source별 최종 감사 | G2/제품 Core·일반 State/Layout/Rendering/Platform 전체, GPU·독립 사람군/blind TTD |
+
+완료한 작은 과제가 많아져도 상위 비교·제품 gate의 필수 근거가 부족하면 그 상위 작업은 계속 진행중이다.
+한편 완료 범위 밖의 후속 기능 때문에 이미 통과한 고정 과제를 다시 미완료로 바꾸지는 않는다.
+
+<a id="p2-12"></a>
+### P2-12 후보 정확성·비용·변경 비교 — 완료(등록 연구 비교)
+
+- **완료 범위:** 세 독립 작성 후보의 기준/C1/동적/local·중첩6경로 정확성/수명, 구간 비용·복사/모델/보존/메모리 대안, 별도 순수 layout·C2 같은 변경/진단의 등록 연구 비교를 완료했다. 최신 CTest124개/Python430개가 통과했다.
+- **완료 근거:** 중첩6process/456Frame·각 logical47/47/live0/owner3 해제, layout12process gate·비계측18process/2,520 sample event, C2 새12snapshot/60build/48recording/864Frame·예상 compile9/startup3거부/복구·원본 복귀를 확인했다. 독립 검증으로 source별 감사10개의2,418파일 hash 항목·최신 관련 source bytes·통계/CSV/진단을 대조했다.
+- **해석 경계:** 한 AI의 알려진 patch replay는 새 작성 TTM/blind TTD나 실제 사람군이 아니다. 해당 지표는 null이다. 이전 source의 모델/비용 자료는 재사용했고 새 표본과 합치지 않았다. G2/제품 Core/GPU·일반 state/lifecycle/layout/render/platform 전체 완료나 문법 채택은 선언하지 않았다.
 
 | 하위 작업 | 상태 | 완료/미완료 이유 |
 |---|---|---|
@@ -151,52 +195,17 @@
 | DSL AOT 중첩 state/lifecycle(copy/shared) | 완료 | 생성 renderer/action/schema·frontend0/compiled98·같은 상태/Frame·copy/shared·수명 검증 |
 | Hybrid 중첩 state/lifecycle | 완료 | 재귀 typed local cell·외부 style3회·snapshot98평가/Frame76·원본 Frame/Owner/Styles 해제 검증 |
 | 일반 중첩 state/lifecycle | 완료(등록 과제) | native6경로/456Frame·각 logical47/47/live0·실제 owner3 해제. 범용 자동 state/effect/async는 제품 후속 |
-| 순수 layout·전체/증분 대안 | 완료(등록 과제) | 독립 tree/box oracle·12process gate/168witness·비계측18process/2,520 sample event·계수/구간/수명/CSV |
-| 통제된 작성/진단/비용 비교 | 진행중 — C2 사전 등록 | 같은18Frame에 label/button 변경·missing field 거부/복구를12case로 비교할 실행기와 실제 결과가 필요 |
+| 순수 layout·전체/증분 대안 | 완료(등록 과제) | 독립 tree/box·12process gate/168witness·비계측18process/2,520 sample event·계수/구간/수명/CSV |
+| 통제된 작성/진단/비용 비교 | 완료(등록 C2) | 같은 label/button·missing field·12snapshot/60build/864Frame·예상 거부9+3/복구·20통계 group/CSV. TTM/blind TTD null |
 
-- **다음 구현 단위 — 사전 등록:** C2에서 세 후보의 같은 label/button 변경과 missing model field의 실제 거부/복구를 통제한다. AST/AOT는 같은 DSL 작성의 두 경로다. 세 회차/역순·격리 snapshot·source diff/manifest·실제 build/recording·진단 stage·원본 복구를 보관한다.
-- **그다음:** 기준/변경·정확성·초기 생성/갱신/layout/기록/메모리·빌드/수정량/진단을 종합하고 source/원시/해석을 감사해 P2-12 완료를 판정한다.
-- **완료 판정:** 사용자 요청에 따라 연속 진행한다. 사전에 답과 patch를 아는 scripted cycle을 사람군/blind TTD/새 작성 TTM으로 바꾸지 않는다. P1의 실제 사람·전경 조건과 G2/제품 채택은 별도다.
-- **지금 수행 중:** layout 완료 후 C2 사전 규약을 고정했고 실행기/독립 oracle·실제 격리 trial로 전환한다. 전경 창은 사용하지 않는다.
-- **근거:** [순수 layout 결과](research/PURE_LAYOUT_REPORT.md), [중첩6경로](research/NESTED_STATE_COMPARISON_REPORT.md), [C2 사전 규약](research/CONTROLLED_CHANGE_PROTOCOL.md), [진행 계획](research/P2_12_COMPLETION_PLAN.md), [메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md).
-
-<a id="not-started"></a>
-## 미진행59개 — 착수하지 않은 이유
-
-각 작업의 고유한 구현 부족·다음 행동은 [로드맵의 사유 컬럼](ROADMAP.md)에 적었다. 공통 선행 조건은 다음과 같다.
-
-| 작업 | 선행 조건과 현재 이유 |
-|---|---|
-| P1-07 | 최초 설치/학습/첫 구현의 사전 시간 기록이 없어 과거 TTFA/TTFI/TFC는 null. 새 초기 과제와 시작 기록으로 측정해야 함 |
-| P2-07~10 | prototype의 현재 explicit update/고정 layout/paint recording은 있으나 각 State/Layout/Rendering/Platform 대안을 독립 비교하는 과제는 아직 착수 전 |
-| P3-01~08 | G2 미판정. 같은 변경 과제·비용·플랫폼 지원 자료를 보강하기 전 최종 점수/민감도/gate/ADR/API 선택을 시작하지 않음 |
-| P4-01~07 | G3의 제품 Core 설계 미확정. Research helper와 후보 엔진을 제품 Core로 간주하지 않음 |
-| P5-01~07 | 선택된 Core/RenderCommand 계약이 없음. SDK quad probe는 제품 UI renderer·텍스트·복구 구현을 대신하지 않음 |
-| P6-01~07 | 제품 Core와 선택된 layout/style/state 계약이 없음. 후보/경쟁 화면을 제품 컴포넌트 구현으로 계산하지 않음 |
-| P7-01~06 | UTF-8 표시/검사 일부만 확보. 제품 text editing/shaping·OS IME·semantics/접근성 bridge 구현과 실제 장비 검증이 없음 |
-| P8-01~06 | 제품 tree/binding/layout/render 계약과 이를 관찰하는 devtools가 없음. CLI 검사 도구를 제품 Inspector/Profiler로 세지 않음 |
-| P9-01~06 | 제품 API·컴포넌트·플랫폼 품질 선행. 경쟁 Editor의 고정3-pane는 제품 docking/media/game 통합 데모가 아님 |
-| P10-01~07 | 제품 baseline·안정 API·출시 범위가 없음. Research install/helper·SDK pin 정책은 제품 배포/성능/장시간 gate 완료를 뜻하지 않음 |
-
-선행 gate 대기는 환경 오류나 사용자 승인 대기와 다르다. 독립 위험 실험은 진행할 수 있지만,
-그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
-
-<a id="completed"></a>
-## 완료20개 — 어디까지 완료인가
-
-| 작업 | 완료 근거 | 포함하지 않는 범위 |
-|---|---|---|
-| P0-01~09 | 조사·보호 경계·fixture·계측 규약·SDK 제한 probe와 [G0 검토](research/PHASE0_REPORT.md) | 제품 UI/GPU·플랫폼 기능·최종 설계 승인 |
-| P1-01~06 | 네 경쟁 대상 설치/공통 Settings·Dashboard·고정 Editor·시각 기준·M1 과제의 제한 범위 검증 | 전체 native 기능·OS IME/a11y·docking·생산성 순위·모든 runtime 측정 |
-| P2-01~05 | 공통 headless 계약과 Builder/DSL/Hybrid 기준 과제, DSL AOT 제한 검증·진단·증분 계약 | 제품 Core·일반 local state·전체 State/Layout/Rendering 비교 |
-
-완료한 작은 과제가 많아져도 상위 비교·제품 gate의 필수 근거가 부족하면 그 상위 작업은 계속 진행중이다.
-한편 완료 범위 밖의 후속 기능 때문에 이미 통과한 고정 과제를 다시 미완료로 바꾸지는 않는다.
+- **본 요청의 현재 상태 — 완료:** 등록 계획7단계를 모두 마쳤으며 남은 P2-12 등록 작업은 없다. 후속 과제를 이 완료 범위와 구분해 관리한다.
+- **다음 별도 과제:** P2-08은 bounded layout 연구로 미진행에서 진행중으로 정정했다. 일반 Flex/실제 font/제약 확장은 착수대기다. P2-06 일반 수명/동시성·중첩 event 비용, P2-07/09/10 대안·P2-11 SDK geometry/text와 P1 실제 사람/전경 조건도 별도다.
+- **근거:** [P2-12 종합 완료](research/P2_12_COMPARISON_REPORT.md), [C2 통제 결과](research/CONTROLLED_CHANGE_REPORT.md), [순수 layout 결과](research/PURE_LAYOUT_REPORT.md), [중첩6경로](research/NESTED_STATE_COMPARISON_REPORT.md), [완료 계획](research/P2_12_COMPLETION_PLAN.md), [메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md).
 
 ## 상태 갱신 규칙
 
 1. 진행중 작업은 **끝난 부분 → 미완료 이유 → 다음 작업 → 완료 판정 → 환경/참여 조건 → 근거**를 함께 갱신한다.
-2. `▶`는 현재 포커스1개에만 붙이고, 다음 구현의 착수/검증/완료 상태를 별도로 기록한다.
+2. `▶`는 다음 우선 관리 포커스1개에만 붙이고, 실제 실행/착수대기/검증/완료 상태를 별도로 기록한다.
 3. 새 보고서가 생기면 옛 보고서의 당시 상태를 덮어쓰지 않고 현재 현황에서 최신 근거로 연결한다.
 4. 새 구현/실험 없이 상태 설명만 보완한 경우 검증 수나 완료 작업 수를 늘리지 않는다.
 5. PC 전경이나 실제 참여/장비가 필요한 작업은 조건을 적고, 조건 충족 전 자동 실행하거나 완료 처리하지 않는다.

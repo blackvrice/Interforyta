@@ -1,5 +1,7 @@
 # P2-12 중첩 state/lifecycle 여섯 경로 비교
 
+> 후속 완료: [P2-12 종합 비교·최종 감사](P2_12_COMPARISON_REPORT.md)를 완료했다. 아래 다음 단계 설명은 이 실험 당시 상태다.
+
 실행일: **2026-11-18 · Asia/Seoul**. 소스 기준: `9e211b8`.
 **Builder·DSL AST/AOT copy/shared·Hybrid 여섯 native 경로의40checkpoint/76action·76Frame이 모두
 독립 oracle과 일치**했다. 새 process6개·전체456Frame이며, 모든 경로에서 논리적47개 생성/47개 해제·

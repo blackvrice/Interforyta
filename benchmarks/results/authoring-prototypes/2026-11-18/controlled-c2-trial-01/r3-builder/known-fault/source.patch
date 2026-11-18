@@ -1,0 +1,11 @@
+--- a/prototypes/cpp-builder/app.hpp
++++ b/prototypes/cpp-builder/app.hpp
+@@ -90,7 +90,7 @@
+ };
+ inline Element metric_card(const input::Card& card, int index, int columns) {
+     const auto separator = input::component_change ? std::string(input::change_label_separator) : std::string(": ");
+-    return element("dashboard.card." + card.id, "metric").label(std::string("Metric • ") + card.title + separator + std::to_string(card.value))
++    return element("dashboard.card." + card.id, "metric").label(std::string("Metric • ") + card.title + separator + std::to_string(card.missing_metric))
+         .bind(std::int64_t(card.value)).grid(index, columns, input::dashboard_margin, input::dashboard_card_top,
+                                           input::component_change ? input::change_gap : input::dashboard_gap, input::dashboard_card_height);
+ }

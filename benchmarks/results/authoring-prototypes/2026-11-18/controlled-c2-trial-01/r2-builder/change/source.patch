@@ -1,0 +1,22 @@
+--- a/prototypes/cpp-builder/app.hpp
++++ b/prototypes/cpp-builder/app.hpp
+@@ -90,7 +90,7 @@
+ };
+ inline Element metric_card(const input::Card& card, int index, int columns) {
+     const auto separator = input::component_change ? std::string(input::change_label_separator) : std::string(": ");
+-    return element("dashboard.card." + card.id, "metric").label(card.title + separator + std::to_string(card.value))
++    return element("dashboard.card." + card.id, "metric").label(std::string("Metric • ") + card.title + separator + std::to_string(card.value))
+         .bind(std::int64_t(card.value)).grid(index, columns, input::dashboard_margin, input::dashboard_card_top,
+                                           input::component_change ? input::change_gap : input::dashboard_gap, input::dashboard_card_height);
+ }
+@@ -109,8 +109,8 @@
+             return metric_card(card, index, model.width >= input::breakpoint ? wide : narrow);
+         }));
+         if (input::component_change && model.status == "ready") {
+-            root.add(element(std::string(input::change_button_id), "button").label(std::string(input::change_button_text))
+-                .at(input::change_button_x, input::change_button_y, input::change_button_width, input::change_button_height)
++            root.add(element(std::string(input::change_button_id), "button").label("Apply change")
++                .at(input::change_button_x, input::change_button_y, 192, 36)
+                 .event([state](const pc::Value& value) mutable {
+                     (void)event_value<std::monostate>(value);
+                     state.update([](Dashboard& model) {

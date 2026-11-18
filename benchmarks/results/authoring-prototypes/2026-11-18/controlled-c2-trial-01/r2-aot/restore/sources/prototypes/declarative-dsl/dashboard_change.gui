@@ -1,0 +1,21 @@
+component MetricCard(key: string, caption: string, amount: int, position: int, columns: int) {
+  metric key {
+    layout: grid(position, columns, margin, card_top, gap, card_height);
+    text: caption + " = " + string(amount);
+    value: amount;
+  }
+}
+view dashboard {
+  canvas "dashboard.root" { layout: fill(); value: dark; }
+  label "dashboard.status" { layout: stretch(margin, 24, 32); text: title(status); value: status; }
+  when status == "ready" {
+    repeat card in cards {
+      use MetricCard("dashboard.card." + card.id, card.title, card.value, index, select(width >= breakpoint, wide_columns, narrow_columns));
+    }
+    button "dashboard.update-latency" { layout: fixed(24, 500, 180, 32); text: "Update latency"; on: "update_latency"; }
+  }
+  when status == "error" {
+    error "dashboard.error" { layout: stretch(margin, 100, 32); text: connection_error; }
+    button "dashboard.retry" { layout: fixed(margin, 156, 160, 32); text: "Retry"; on: "retry"; }
+  }
+}

@@ -1,0 +1,11 @@
+--- a/prototypes/hybrid-cpp-style/app.hpp
++++ b/prototypes/hybrid-cpp-style/app.hpp
+@@ -72,7 +72,7 @@
+     const int margin = style.metric("margin"), gap = style.metric("dashboard_gap"), height = style.metric("dashboard_card_height");
+     const int cell = (width - 2 * margin - (columns - 1) * gap) / columns;
+     return widget<Dashboard>("dashboard.card." + card.id, "metric", {margin + index % columns * (cell + gap), style.metric("dashboard_card_y") + index / columns * (height + gap), cell, height},
+-        std::string("Metric • ") + card.title + (input::component_change ? std::string(input::change_label_separator) : ": ") + std::to_string(card.missing_metric), std::int64_t(card.value));
++        std::string("Metric • ") + card.title + (input::component_change ? std::string(input::change_label_separator) : ": ") + std::to_string(card.value), std::int64_t(card.value));
+ }
+ inline Description<Dashboard> dashboard_description(const Dashboard& model, const Sheet& style) {
+     const int margin = style.metric("margin"), line = style.metric("line_height");

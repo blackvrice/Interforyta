@@ -1,0 +1,20 @@
+--- a/prototypes/declarative-dsl/dashboard_change.gui
++++ b/prototypes/declarative-dsl/dashboard_change.gui
+@@ -1,7 +1,7 @@
+ component MetricCard(key: string, caption: string, amount: int, position: int, columns: int) {
+   metric key {
+     layout: grid(position, columns, margin, card_top, gap, card_height);
+-    text: caption + " = " + string(amount);
++    text: "Metric • " + caption + " = " + string(amount);
+     value: amount;
+   }
+ }
+@@ -12,7 +12,7 @@
+     repeat card in cards {
+       use MetricCard("dashboard.card." + card.id, card.title, card.value, index, select(width >= breakpoint, wide_columns, narrow_columns));
+     }
+-    button "dashboard.update-latency" { layout: fixed(24, 500, 180, 32); text: "Update latency"; on: "update_latency"; }
++    button "dashboard.update-latency" { layout: fixed(24, 500, 192, 36); text: "Apply change"; on: "update_latency"; }
+   }
+   when status == "error" {
+     error "dashboard.error" { layout: stretch(margin, 100, 32); text: connection_error; }

@@ -1,0 +1,11 @@
+--- a/prototypes/declarative-dsl/dashboard_change.gui
++++ b/prototypes/declarative-dsl/dashboard_change.gui
+@@ -10,7 +10,7 @@
+   label "dashboard.status" { layout: stretch(margin, 24, 32); text: title(status); value: status; }
+   when status == "ready" {
+     repeat card in cards {
+-      use MetricCard("dashboard.card." + card.id, card.title, card.missing_metric, index, select(width >= breakpoint, wide_columns, narrow_columns));
++      use MetricCard("dashboard.card." + card.id, card.title, card.value, index, select(width >= breakpoint, wide_columns, narrow_columns));
+     }
+     button "dashboard.update-latency" { layout: fixed(24, 500, 192, 36); text: "Apply change"; on: "update_latency"; }
+   }

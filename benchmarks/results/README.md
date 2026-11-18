@@ -1,3 +1,6 @@
+**2026-11-18 P2-12 등록 연구 비교 완료** — 중첩6경로/456Frame·순수 layout/전체·캐시·C2 새12snapshot/60build/864Frame·예상 compile9/startup3거부/복구·종합 비교를 완료했다. 최신124CTest/430Python, source별 감사10개의2,418파일 hash 항목을 검증했다. 과거 실행과 새 sample을 합산하지 않았으며 G2/제품·실제 사람군/blind TTD는 미완료다.
+[최종 완료 감사](authoring-prototypes/2026-11-18/p2-12-completion-audit-01.json) · [C2 감사](authoring-prototypes/2026-11-18/controlled-c2-audit-01.json) · [C2 raw/통계](authoring-prototypes/2026-11-18/controlled-c2-trial-01/summary.json) · [종합 보고서](../../docs/research/P2_12_COMPARISON_REPORT.md)
+
 **2026-11-18 P2-12 순수 layout/전체·캐시 대안** — 독립 원본 tree/box·12process gate/168witness·비계측18process/252witness·warmup 제외2,520 sample event. source staging/prune/measure/전체 place·계측 분리/affinity/수명·CSV 감사. 전체 CTest123개/Python418개 통과. C2 통제 변경/진단·종합 비교는 연속 진행 중이다.
 [감사](authoring-prototypes/2026-11-18/pure-layout-audit-01.json) · [통계/원시](authoring-prototypes/2026-11-18/pure-layout-pilot-01/summary.json) · [보고서](../../docs/research/PURE_LAYOUT_REPORT.md)
 

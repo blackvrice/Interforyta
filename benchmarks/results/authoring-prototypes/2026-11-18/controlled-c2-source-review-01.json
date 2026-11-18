@@ -1,0 +1,28 @@
+{
+  "status": "reviewed-controlled-source-surface",
+  "source_commit": "f8471ab660b2ffac45fbb9c70effc3b59aac7670",
+  "source_sha256": {
+    "tools/controlled_change.py": "046e944cf9a472826091d786fccd5f749f097c6fde74790ffd2971de59284f08",
+    "tools/run_controlled_change.py": "214ad28236ab6ee46e46e9091b487faa38cc700bc725f720d479de5adf078f62",
+    "tools/verify_controlled_change.py": "efd6973d9b2dd850640dd9649a201021b0cb958496cb5b003e28b6490cdd2130",
+    "prototypes/cpp-builder/app.hpp": "e563f70f3cde5c07061f4c17f8414d572f2c3ef6c3a962c6364339819357253d",
+    "prototypes/declarative-dsl/dashboard_change.gui": "e04e90c8c3335325ef9dba594f95b293dcac04ea7103fff29d18e6bca8e87e17",
+    "prototypes/hybrid-cpp-style/app.hpp": "360b2cb9f5687bbb4b56805632e1a51d6b318244d67074253a81776e00fbef90",
+    "prototypes/hybrid-cpp-style/component_change.gstyle": "2b0646a0fc9e38bb1c62f80b2a192ad36b6ca019a0953927eced06130a793e1c"
+  },
+  "only_isolated_source_snapshots_mutated": true,
+  "domain_fixture_validator_and_engine_not_modified_in_trial": true,
+  "manual_authored_patch_corpus_replayed": true,
+  "full_recording_oracle_independent_of_mutated_view_sources": true,
+  "real_model_callback_and_native_execution_checks_retained": true,
+  "AST_AOT_share_one_authoring_surface": true,
+  "failure_stages_distinguished": true,
+  "failed_build_binary_not_executed": true,
+  "source_diff_build_and_full_recording_recomputed": true,
+  "limitations": [
+    "Scripted patch/build/validation wall time is not authoring TTM or blind TTD",
+    "One AI-authored change; no independent human group",
+    "Historical exe hashes captured in before/after/process evidence; binaries not distributed",
+    "Other PC workloads/OS cache/power/temperature uncontrolled"
+  ]
+}

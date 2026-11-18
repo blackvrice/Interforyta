@@ -1,5 +1,7 @@
 # P2-12 순수 layout·전체/캐시 대안 비교 결과
 
+> 후속 완료: [P2-12 종합 비교·최종 감사](P2_12_COMPARISON_REPORT.md)를 완료했다. 아래 다음 단계 설명은 이 실험 당시 상태다.
+
 실행일: **2026-11-18 · Asia/Seoul**. 소스: `b61f52d`.
 독립 Python reference에 **두 대안×세 크기×계수/비계측 control=12process·168개 전체 tree/box witness**가
 일치했다. 동일 binary/source의 gate 후 **비계측18process·234cycle·252개 전체 witness**를 순차 실행했다.
