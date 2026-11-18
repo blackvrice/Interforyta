@@ -1,0 +1,23 @@
+{
+  "stage": "imgui-wrong-type",
+  "command": [
+    "cmake",
+    "--build",
+    "D:\\source\\GraphicsUI\\out\\p109-01\\build",
+    "--config",
+    "Release",
+    "--target",
+    "gui_competitor_imgui",
+    "--parallel",
+    "4"
+  ],
+  "cwd": "D:\\source\\GraphicsUI\\out\\p109-01\\source",
+  "exit_code": 1,
+  "wall_ms": 2636.5920000025653,
+  "stdout": "msbuild 버전 17.14.51+25f168cee(.NET Framework용)\r\n\r\n  1>Checking Build System\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  gui_imgui_core.vcxproj -> D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\Release\\gui_imgui_core.lib\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  gui_imgui.vcxproj -> D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\Release\\gui_imgui.lib\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  main.cpp\r\nD:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\dear-imgui\\metric_card.hpp(11,37): error C2665: 'ImDrawList::AddText': 모든 인수 형식을 변환할 수 있는 오버로드된 함수가 없습니다. [D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\gui_competitor_imgui.vcxproj]\r\n  (소스 파일 '../../../../source/benchmarks/competitors/dear-imgui/main.cpp'을(를) 컴파일하는 중)\r\n      D:\\source\\GraphicsUI\\.deps\\dear-imgui\\imgui.h(3257,21):\r\n      'void ImDrawList::AddText(const ImVec2 &,ImU32,const char *,const char *)'일 수 있습니다.\r\n          D:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\dear-imgui\\metric_card.hpp(11,37):\r\n          'void ImDrawList::AddText(const ImVec2 &,ImU32,const char *,const char *)': 인수 3을(를) 'bool'에서 'const char *'(으)로 변환할 수 없습니다.\r\n              D:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\dear-imgui\\metric_card.hpp(11,120):\r\n              정수 계열 형식에서 포인터 형식으로 변환하려면 reinterpret_cast, C 스타일 캐스트 또는 괄호가 있는 함수 스타일 캐스트가 필요합니다.\r\n      D:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\dear-imgui\\metric_card.hpp(11,37):\r\n      인수 목록 '(initializer list, ImU32, bool)'을(를) 일치시키는 동안\r\n  \r\nD:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\dear-imgui\\editor.hpp(44,140): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details. [D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\gui_competitor_imgui.vcxproj]\r\n  (소스 파일 '../../../../source/benchmarks/competitors/dear-imgui/main.cpp'을(를) 컴파일하는 중)\r\n  \r\nD:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\common\\runtime_idle.hpp(26,1): warning C4324: 'experiment::IdleCounterData': 맞춤 지정자 때문에 구조체가 채워졌습니다. [D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\gui_competitor_imgui.vcxproj]\r\n  (소스 파일 '../../../../source/benchmarks/competitors/dear-imgui/main.cpp'을(를) 컴파일하는 중)\r\n  \r\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "a939cc38b0bf1346b716198b35ccca4d70c493713cdb044208400e2aa5c43dd4",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

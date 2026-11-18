@@ -1,0 +1,23 @@
+{
+  "stage": "imgui-missing-input",
+  "command": [
+    "cmake",
+    "--build",
+    "D:\\source\\GraphicsUI\\out\\p109-01\\build",
+    "--config",
+    "Release",
+    "--target",
+    "gui_competitor_imgui",
+    "--parallel",
+    "4"
+  ],
+  "cwd": "D:\\source\\GraphicsUI\\out\\p109-01\\source",
+  "exit_code": 1,
+  "wall_ms": 2541.1803999995755,
+  "stdout": "msbuild 버전 17.14.51+25f168cee(.NET Framework용)\r\n\r\n  1>Checking Build System\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  gui_imgui_core.vcxproj -> D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\Release\\gui_imgui_core.lib\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  gui_imgui.vcxproj -> D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\Release\\gui_imgui.lib\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  main.cpp\r\nD:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\dear-imgui\\metric_card.hpp(11,120): error C2065: 'unbound_p109_label': 선언되지 않은 식별자입니다. [D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\gui_competitor_imgui.vcxproj]\r\n  (소스 파일 '../../../../source/benchmarks/competitors/dear-imgui/main.cpp'을(를) 컴파일하는 중)\r\n  \r\nD:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\dear-imgui\\metric_card.hpp(11,37): error C2661: 'ImDrawList::AddText': 오버로드된 함수에서 2개의 인수를 사용하지 않습니다. [D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\gui_competitor_imgui.vcxproj]\r\n  (소스 파일 '../../../../source/benchmarks/competitors/dear-imgui/main.cpp'을(를) 컴파일하는 중)\r\n      D:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\dear-imgui\\metric_card.hpp(11,37):\r\n      인수 목록 '(initializer list, ImU32)'을(를) 일치시키는 동안\r\n  \r\nD:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\dear-imgui\\editor.hpp(44,140): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details. [D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\gui_competitor_imgui.vcxproj]\r\n  (소스 파일 '../../../../source/benchmarks/competitors/dear-imgui/main.cpp'을(를) 컴파일하는 중)\r\n  \r\nD:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\common\\runtime_idle.hpp(26,1): warning C4324: 'experiment::IdleCounterData': 맞춤 지정자 때문에 구조체가 채워졌습니다. [D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\gui_competitor_imgui.vcxproj]\r\n  (소스 파일 '../../../../source/benchmarks/competitors/dear-imgui/main.cpp'을(를) 컴파일하는 중)\r\n  \r\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "bfba2116d179039bb6b80998e64a2c3b7b33d1e1ceef77b20971d0a09d353113",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

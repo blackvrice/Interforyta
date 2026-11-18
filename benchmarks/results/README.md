@@ -1,3 +1,6 @@
+**2026-11-18 P1-09 코드 복잡도·진단 품질 비교 완료** · 네 구현의 공통 카드와 Latency 경로, M1 변경 diff, 실제 도구 진단·복구 8건과 이전 D1 오류 기록 4건을 검증했다. CTest 134개·Python 439개 통과.
+[보고서](../../docs/research/COMPLEXITY_DIAGNOSTICS_REPORT.md) · [진단 원문 요약](authoring-prototypes/2026-11-18/complexity-diagnostics-01/summary.json) · [감사](authoring-prototypes/2026-11-18/complexity-diagnostics-audit-01.json)
+
 **2026-11-18 P2-06 컴포넌트 상태·수명 연구 완료** · retained/immediate 두 구조의 자동 상태·구독·작업자 효과와 17개 구조 이벤트를 검증했다. 계수 6개·비계측 18개 프로세스의 CPU 구간 표본 4,500개, CTest 133개·Python 430개 통과.
 [보고서](../../docs/research/LIFECYCLE_STUDY_REPORT.md) · [구간 집계 CSV](authoring-prototypes/2026-11-18/lifecycle-study-01/phase_stats.csv) · [감사와 원시 기록](authoring-prototypes/2026-11-18/lifecycle-study-audit-01.json)
 

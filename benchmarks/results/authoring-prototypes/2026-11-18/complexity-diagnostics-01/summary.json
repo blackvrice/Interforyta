@@ -1,0 +1,881 @@
+{
+  "status": "passed",
+  "case_id": "p1-09-metric-card-diagnostics-v1",
+  "baseline_commit": "0c86d6d1c1b83215a6cc948fb86964b04f3ce0b9",
+  "fixture_sha256": "9cc0f4ebc52b84a012d7a5d14ec4288ac6521b4a48c5fb73d9d60e6e2cca775f",
+  "tool_sha256": {
+    "qmllint": "5892b9f07847e8220b1d1315cd351edd2876977e0d6ef6d0e412399682f6322e",
+    "slint-compiler": "722009a2d3feb331d0c0f79dd06d17d66417c2001a7f0b8add0efc965cca51f8"
+  },
+  "msvc": {
+    "path": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+    "sha256": "88c8344236a27a6e727e0a8edc49aaa2690bdc7a9464b9d18cc7abe70a9f1c0d",
+    "version": "19.44.35228.0"
+  },
+  "target_count": 4,
+  "native_faults": 8,
+  "historical_runtime_faults": 4,
+  "targets": {
+    "qt-quick": {
+      "tool": "qmllint",
+      "surface": {
+        "component": {
+          "path": "benchmarks/competitors/qt-quick/MetricCard.qml",
+          "physical_lines": 15,
+          "code_lines": 13,
+          "lexical_items": 78
+        },
+        "registered_path_spans": [
+          {
+            "path": "benchmarks/competitors/qt-quick/Dashboard.qml",
+            "start": 10,
+            "end": 10,
+            "role": "formatted-card-list",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 43
+          },
+          {
+            "path": "benchmarks/competitors/qt-quick/Dashboard.qml",
+            "start": 30,
+            "end": 40,
+            "role": "card-instantiation",
+            "physical_lines": 11,
+            "code_lines": 11,
+            "lexical_items": 112
+          },
+          {
+            "path": "benchmarks/competitors/qt-quick/Dashboard.qml",
+            "start": 53,
+            "end": 53,
+            "role": "input-action",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 32
+          },
+          {
+            "path": "benchmarks/competitors/qt-quick/dashboard_state.hpp",
+            "start": 6,
+            "end": 6,
+            "role": "model-meta-object",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 1
+          },
+          {
+            "path": "benchmarks/competitors/qt-quick/dashboard_state.hpp",
+            "start": 11,
+            "end": 11,
+            "role": "model-property",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 9
+          },
+          {
+            "path": "benchmarks/competitors/qt-quick/dashboard_state.hpp",
+            "start": 16,
+            "end": 17,
+            "role": "getter-setter-notify",
+            "physical_lines": 2,
+            "code_lines": 2,
+            "lexical_items": 26
+          },
+          {
+            "path": "benchmarks/competitors/qt-quick/dashboard_state.hpp",
+            "start": 36,
+            "end": 37,
+            "role": "signal",
+            "physical_lines": 2,
+            "code_lines": 2,
+            "lexical_items": 7
+          },
+          {
+            "path": "benchmarks/competitors/qt-quick/dashboard_state.hpp",
+            "start": 40,
+            "end": 40,
+            "role": "state-storage",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 5
+          },
+          {
+            "path": "benchmarks/competitors/qt-quick/main.cpp",
+            "start": 184,
+            "end": 184,
+            "role": "context-model",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 15
+          },
+          {
+            "path": "benchmarks/competitors/qt-quick/main.cpp",
+            "start": 191,
+            "end": 193,
+            "role": "context-fixture",
+            "physical_lines": 3,
+            "code_lines": 3,
+            "lexical_items": 184
+          }
+        ],
+        "path_totals": {
+          "physical_lines": 24,
+          "code_lines": 24,
+          "lexical_items": 434
+        },
+        "files": 4,
+        "concepts": [
+          "declarative-property",
+          "native-text",
+          "grid-repeater",
+          "formatted-model-projection",
+          "button-callback",
+          "cpp-storage",
+          "qt-meta-object-notify",
+          "qml-context-bridge"
+        ],
+        "concept_count": 8,
+        "source_sha256": {
+          "benchmarks/competitors/qt-quick/MetricCard.qml": "7e155bf3dc3bb04193f966fb405fccfaee4ae3369ea0d223e4166aeaea9dcf94",
+          "benchmarks/competitors/qt-quick/Dashboard.qml": "4cec46d966755360fb5ae4a478c121eb997622dbedf1128e8902b0bec3945fba",
+          "benchmarks/competitors/qt-quick/dashboard_state.hpp": "a794be17ca2260b5a97c287ef7c4daf9923ec48c0add691e7c3ca5ea24e3376f",
+          "benchmarks/competitors/qt-quick/main.cpp": "7d1ad47f84bcef085a3355de220ad007de3c50dd33caeebc44a7520e3f52162a"
+        }
+      },
+      "historical": {
+        "m1_commit": "8cfe92601b20f9aff8ef3e9213169ebccee010ea",
+        "files": [
+          {
+            "path": "benchmarks/competitors/qt-quick/Dashboard.qml",
+            "added_lines": 12,
+            "removed_lines": 8
+          },
+          {
+            "path": "benchmarks/competitors/qt-quick/MetricCard.qml",
+            "added_lines": 15,
+            "removed_lines": 0
+          },
+          {
+            "path": "benchmarks/competitors/qt-quick/dashboard_state.hpp",
+            "added_lines": 4,
+            "removed_lines": 0
+          },
+          {
+            "path": "benchmarks/competitors/qt-quick/main.cpp",
+            "added_lines": 23,
+            "removed_lines": 7
+          }
+        ],
+        "added": 54,
+        "removed": 15,
+        "runtime": {
+          "detector": "shared M1 observation contract",
+          "failed": "M.render-update",
+          "model": 42,
+          "observed": "Latency: 24 ms",
+          "repaired_checks": 19,
+          "ttd_s": null
+        },
+        "references": {
+          "benchmarks/results/m1/2026-10-28/qt-01/event-0005.json": "8039c33aa9d5a993be19de0ce966d863b899c37adb81f4b5c522a33e5d7ad286",
+          "benchmarks/results/m1/2026-10-28/qt-01/acceptance-01/evidence.json": "3acb8850f913c0b186042f72dbaa2b0ac8e2d4abadd93231dfcea9d559cecf1e",
+          "benchmarks/results/debug-binding/2026-10-28/qt-01/summary.json": "36131cab7d8d85241d58abe98249a369ffe32f997e7a7f7a8b1b28512e2882a8",
+          "benchmarks/results/debug-binding/2026-10-28/qt-01/broken-ui/qt-checks.json": "2e1acd9a1b59c919c364cda4a29ec509db1f6baf515e3098c00186cf824eb06f",
+          "benchmarks/results/debug-binding/2026-10-28/qt-01/repaired-ui/evidence.json": "884ec182dde969d911af707fd68890353596cb72180f920088e64b9af45a59e2",
+          "benchmarks/results/debug-binding/2026-10-28/qt-01/repaired-ui/qt-checks.json": "927cee32a59740463d523271c8227427bbf59a4c7a715386b2019f6d21eaf913",
+          "benchmarks/results/debug-binding/2026-10-28/qt-01/mutated-build.json": "7d5108b8a5d6636fd8a77f70b83493aa9b8ede5f7e0b31844843e70908c4b894",
+          "benchmarks/results/debug-binding/2026-10-28/qt-01/broken-ui-process.json": "3d8d23e541c0929f52b2dcff675d1e9e6cef4b2a34c9ec5bb4c7e2aaa186c1d3"
+        }
+      },
+      "faults": {
+        "missing-input": {
+          "primary": {
+            "path": "D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/qt-quick/MetricCard.qml",
+            "code": "missing-property",
+            "line": 14,
+            "column": 108,
+            "message": "Member \"unboundP109Label\" not found on type \"Rectangle\"",
+            "level": "warning",
+            "suggestions": []
+          },
+          "diagnostic_count": 1,
+          "exact_token_span": true,
+          "injected_line": 14,
+          "injected_column": 108,
+          "injected_token": "unboundP109Label",
+          "type_pair_in_primary": false,
+          "type_pair_in_output": false,
+          "offers_fix_suggestion": false,
+          "before_sha256": "7e155bf3dc3bb04193f966fb405fccfaee4ae3369ea0d223e4166aeaea9dcf94",
+          "fault_sha256": "a3118a2ce7e2f76c70fd7ac75b4aab47d9991ba7066f9a1c848fa8a2efc22995",
+          "restored_sha256": "7e155bf3dc3bb04193f966fb405fccfaee4ae3369ea0d223e4166aeaea9dcf94",
+          "baseline_exit": 0,
+          "fault_exit": 4294967295,
+          "repaired_exit": 0
+        },
+        "wrong-type": {
+          "primary": {
+            "path": "D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/qt-quick/MetricCard.qml",
+            "code": "incompatible-type",
+            "line": 14,
+            "column": 103,
+            "message": "Cannot assign literal of type bool to QString",
+            "level": "warning",
+            "suggestions": []
+          },
+          "diagnostic_count": 1,
+          "exact_token_span": true,
+          "injected_line": 14,
+          "injected_column": 103,
+          "injected_token": "true",
+          "type_pair_in_primary": true,
+          "type_pair_in_output": true,
+          "offers_fix_suggestion": false,
+          "before_sha256": "7e155bf3dc3bb04193f966fb405fccfaee4ae3369ea0d223e4166aeaea9dcf94",
+          "fault_sha256": "6a7986c89efe70f0679aca6574acd616cc421520bf2b0b4fa656d6726ef66b95",
+          "restored_sha256": "7e155bf3dc3bb04193f966fb405fccfaee4ae3369ea0d223e4166aeaea9dcf94",
+          "baseline_exit": 0,
+          "fault_exit": 4294967295,
+          "repaired_exit": 0
+        }
+      }
+    },
+    "slint": {
+      "tool": "slint-compiler",
+      "surface": {
+        "component": {
+          "path": "benchmarks/competitors/slint/metric-card.slint",
+          "physical_lines": 9,
+          "code_lines": 8,
+          "lexical_items": 90
+        },
+        "registered_path_spans": [
+          {
+            "path": "benchmarks/competitors/slint/app.slint",
+            "start": 2,
+            "end": 2,
+            "role": "component-import",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 7
+          },
+          {
+            "path": "benchmarks/competitors/slint/app.slint",
+            "start": 60,
+            "end": 60,
+            "role": "model-property",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 11
+          },
+          {
+            "path": "benchmarks/competitors/slint/app.slint",
+            "start": 67,
+            "end": 67,
+            "role": "callback-contract",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 8
+          },
+          {
+            "path": "benchmarks/competitors/slint/app.slint",
+            "start": 74,
+            "end": 79,
+            "role": "card-geometry",
+            "physical_lines": 6,
+            "code_lines": 6,
+            "lexical_items": 133
+          },
+          {
+            "path": "benchmarks/competitors/slint/app.slint",
+            "start": 103,
+            "end": 107,
+            "role": "card-instantiation",
+            "physical_lines": 5,
+            "code_lines": 5,
+            "lexical_items": 110
+          },
+          {
+            "path": "benchmarks/competitors/slint/app.slint",
+            "start": 110,
+            "end": 110,
+            "role": "input-action",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 58
+          },
+          {
+            "path": "benchmarks/competitors/slint/main.cpp",
+            "start": 75,
+            "end": 75,
+            "role": "state-storage",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 25
+          },
+          {
+            "path": "benchmarks/competitors/slint/main.cpp",
+            "start": 90,
+            "end": 90,
+            "role": "callback-model-row-update",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 35
+          },
+          {
+            "path": "benchmarks/competitors/slint/main.cpp",
+            "start": 197,
+            "end": 200,
+            "role": "model-initialization",
+            "physical_lines": 4,
+            "code_lines": 4,
+            "lexical_items": 141
+          },
+          {
+            "path": "benchmarks/competitors/slint/main.cpp",
+            "start": 203,
+            "end": 203,
+            "role": "bridge-callback",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 30
+          }
+        ],
+        "path_totals": {
+          "physical_lines": 22,
+          "code_lines": 22,
+          "lexical_items": 558
+        },
+        "files": 3,
+        "concepts": [
+          "declarative-property",
+          "native-text",
+          "repeater-layout-function",
+          "formatted-model-projection",
+          "button-callback",
+          "cpp-storage",
+          "vector-model-row-update",
+          "generated-cpp-bridge"
+        ],
+        "concept_count": 8,
+        "source_sha256": {
+          "benchmarks/competitors/slint/metric-card.slint": "6c02d38c205a96728a0314b8c910cb56f6b37c8e5565821992573e78818aa64d",
+          "benchmarks/competitors/slint/app.slint": "23277c2c4f58a0a1ce118ed6bbff653628a8fa3f21d3cd4008baafaf8e83f54b",
+          "benchmarks/competitors/slint/main.cpp": "44d2b9c05aa48f0db61dce94e794d0295961dd5296cb4eb4cbdf516790ea5281"
+        }
+      },
+      "historical": {
+        "m1_commit": "aab566cf2dae4cfb08f7dacfe72c238d698b8837",
+        "files": [
+          {
+            "path": "benchmarks/competitors/slint/app.slint",
+            "added_lines": 24,
+            "removed_lines": 9
+          },
+          {
+            "path": "benchmarks/competitors/slint/main.cpp",
+            "added_lines": 23,
+            "removed_lines": 8
+          },
+          {
+            "path": "benchmarks/competitors/slint/metric-card.slint",
+            "added_lines": 9,
+            "removed_lines": 0
+          }
+        ],
+        "added": 56,
+        "removed": 17,
+        "runtime": {
+          "detector": "shared M1 observation contract",
+          "failed": "M.render-update",
+          "model": 42,
+          "observed": "Latency: 24 ms",
+          "repaired_checks": 19,
+          "ttd_s": null
+        },
+        "references": {
+          "benchmarks/results/m1/2026-10-28/slint-01/event-0007.json": "4b0452988f7da4a816f5a68812883909278118caf5c4001a13afaaa519401a57",
+          "benchmarks/results/m1/2026-10-28/slint-01/acceptance-01/evidence.json": "cdb87ad451e3d3ebe1dcc452fe419add5443d4a85e1f7d1411b6eac4db00c316",
+          "benchmarks/results/debug-binding/2026-10-28/slint-01/summary.json": "d54ce8414bc0b094c995464307054839da0f84f185c0d47a9a5ff8a25a4ec2d0",
+          "benchmarks/results/debug-binding/2026-10-28/slint-01/broken-ui/slint-checks.json": "56ef9e8076aa15d7244ac2a13bd53f149b1d0342d5ceb6991ae685e91ff6f289",
+          "benchmarks/results/debug-binding/2026-10-28/slint-01/repaired-ui/evidence.json": "8d627fa1d6f3c179c8957d96f2507f84df16b09d50095c9035d48cefd48d18e8",
+          "benchmarks/results/debug-binding/2026-10-28/slint-01/repaired-ui/slint-checks.json": "5fe206f49e9924301db48d9dcb394e51b088d70efd7cf3f10206a6512837a15a",
+          "benchmarks/results/debug-binding/2026-10-28/slint-01/mutated-build.json": "62199018b3ad797a0a355bbed51ec02d70f485dff0456d3d6eb03cac904005e0",
+          "benchmarks/results/debug-binding/2026-10-28/slint-01/broken-ui-process.json": "8ed8ab4da39e859fcef0b837abcc86911e8867b445ccad2c1c2100e6706ec778"
+        }
+      },
+      "faults": {
+        "missing-input": {
+          "primary": {
+            "path": "D:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\slint\\metric-card.slint",
+            "line": 8,
+            "column": 77,
+            "code": null,
+            "message": "Element 'Rectangle' does not have a property 'unbound-p109-label'",
+            "level": "error",
+            "suggestions": null
+          },
+          "diagnostic_count": 1,
+          "exact_token_span": true,
+          "injected_line": 8,
+          "injected_column": 77,
+          "injected_token": "unbound-p109-label",
+          "type_pair_in_primary": false,
+          "type_pair_in_output": false,
+          "offers_fix_suggestion": false,
+          "before_sha256": "6c02d38c205a96728a0314b8c910cb56f6b37c8e5565821992573e78818aa64d",
+          "fault_sha256": "6c254d66cd9449f13d63cd3c7b5e4824df51c2682a8d8005603e5f403d181933",
+          "restored_sha256": "6c02d38c205a96728a0314b8c910cb56f6b37c8e5565821992573e78818aa64d",
+          "baseline_exit": 0,
+          "fault_exit": 4294967295,
+          "repaired_exit": 0
+        },
+        "wrong-type": {
+          "primary": {
+            "path": "D:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\slint\\metric-card.slint",
+            "line": 8,
+            "column": 72,
+            "code": null,
+            "message": "Cannot convert bool to string",
+            "level": "error",
+            "suggestions": null
+          },
+          "diagnostic_count": 1,
+          "exact_token_span": true,
+          "injected_line": 8,
+          "injected_column": 72,
+          "injected_token": "true",
+          "type_pair_in_primary": true,
+          "type_pair_in_output": true,
+          "offers_fix_suggestion": false,
+          "before_sha256": "6c02d38c205a96728a0314b8c910cb56f6b37c8e5565821992573e78818aa64d",
+          "fault_sha256": "0430f0dd89c23286d8f75ad61104e5a21bbb38927229235eeaf6b6a662c9d8a6",
+          "restored_sha256": "6c02d38c205a96728a0314b8c910cb56f6b37c8e5565821992573e78818aa64d",
+          "baseline_exit": 0,
+          "fault_exit": 4294967295,
+          "repaired_exit": 0
+        }
+      }
+    },
+    "dear-imgui": {
+      "tool": "msvc-release",
+      "surface": {
+        "component": {
+          "path": "benchmarks/competitors/dear-imgui/metric_card.hpp",
+          "physical_lines": 14,
+          "code_lines": 12,
+          "lexical_items": 182
+        },
+        "registered_path_spans": [
+          {
+            "path": "benchmarks/competitors/dear-imgui/dashboard.hpp",
+            "start": 12,
+            "end": 12,
+            "role": "state-storage",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 5
+          },
+          {
+            "path": "benchmarks/competitors/dear-imgui/dashboard.hpp",
+            "start": 14,
+            "end": 17,
+            "role": "button-helper",
+            "physical_lines": 4,
+            "code_lines": 4,
+            "lexical_items": 121
+          },
+          {
+            "path": "benchmarks/competitors/dear-imgui/dashboard.hpp",
+            "start": 40,
+            "end": 46,
+            "role": "card-loop-format-and-observation",
+            "physical_lines": 7,
+            "code_lines": 7,
+            "lexical_items": 175
+          },
+          {
+            "path": "benchmarks/competitors/dear-imgui/dashboard.hpp",
+            "start": 52,
+            "end": 52,
+            "role": "input-action",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 26
+          }
+        ],
+        "path_totals": {
+          "physical_lines": 13,
+          "code_lines": 13,
+          "lexical_items": 327
+        },
+        "files": 2,
+        "concepts": [
+          "cpp-parameter",
+          "draw-list-text",
+          "explicit-loop-geometry",
+          "formatted-model-projection",
+          "immediate-button-routing",
+          "cpp-storage",
+          "per-frame-state-read",
+          "scoped-id-stack"
+        ],
+        "concept_count": 8,
+        "source_sha256": {
+          "benchmarks/competitors/dear-imgui/metric_card.hpp": "47479425b323d4bac3504b8740a3b03090665952bffef4d8f5fb90cf22958d87",
+          "benchmarks/competitors/dear-imgui/dashboard.hpp": "f92a6e4c38410d965053ca9bcd7cf0626344af1ed675abd44f210a434591df87"
+        }
+      },
+      "historical": {
+        "m1_commit": "8c155095bdb94c811cfa62090cb197c2ae2d3030",
+        "files": [
+          {
+            "path": "benchmarks/competitors/dear-imgui/dashboard.hpp",
+            "added_lines": 21,
+            "removed_lines": 7
+          },
+          {
+            "path": "benchmarks/competitors/dear-imgui/main.cpp",
+            "added_lines": 11,
+            "removed_lines": 3
+          },
+          {
+            "path": "benchmarks/competitors/dear-imgui/metric_card.hpp",
+            "added_lines": 14,
+            "removed_lines": 0
+          }
+        ],
+        "added": 46,
+        "removed": 10,
+        "runtime": {
+          "detector": "shared M1 observation contract",
+          "failed": "M.render-update",
+          "model": 42,
+          "observed": "Latency: 24 ms",
+          "repaired_checks": 19,
+          "ttd_s": null
+        },
+        "references": {
+          "benchmarks/results/m1/2026-10-28/imgui-01/event-0005.json": "ee6b9ba2f262143f62383f94730ec0270334bec05119d50be08515b242aaaeec",
+          "benchmarks/results/m1/2026-10-28/imgui-01/acceptance-01/evidence.json": "393214cc7f65f062fd9eaa98f97d428bce73b9ef9af0521c7a9e37c6525011d1",
+          "benchmarks/results/debug-binding/2026-10-28/imgui-01/summary.json": "b39fe044ed2e1de339a5ea09cde43ab9c5ed1305b0a3a0ea065b54cbe849e178",
+          "benchmarks/results/debug-binding/2026-10-28/imgui-01/broken-ui/imgui-checks.json": "ee8f6a3f45710dad83f3469be9b7352dd389da2a5ddaad28e2f223d741bc2e5b",
+          "benchmarks/results/debug-binding/2026-10-28/imgui-01/repaired-ui/evidence.json": "1316054250a4e1128d1d6810f36c18577ec750dbf110a81bfd2c1cc564328122",
+          "benchmarks/results/debug-binding/2026-10-28/imgui-01/repaired-ui/imgui-checks.json": "0cebb06a4b00e8637e8a4c71f8fc2ca51157c44e72c7f4cc7081355547f311f3",
+          "benchmarks/results/debug-binding/2026-10-28/imgui-01/mutated-build.json": "d18ccbc3258fa84857623567d5bad7294185faa7184473052419f9d3b57a54b3",
+          "benchmarks/results/debug-binding/2026-10-28/imgui-01/broken-ui-process.json": "99ecaa46d2def2603649ef62df9a01310bb47da4fdb72ca14af70e1ac7c7e5f8"
+        }
+      },
+      "faults": {
+        "missing-input": {
+          "primary": {
+            "path": "D:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\dear-imgui\\metric_card.hpp",
+            "line": 11,
+            "column": 120,
+            "code": "C2065",
+            "message": "'unbound_p109_label': 선언되지 않은 식별자입니다.",
+            "level": "error",
+            "suggestions": null
+          },
+          "diagnostic_count": 2,
+          "exact_token_span": true,
+          "injected_line": 11,
+          "injected_column": 120,
+          "injected_token": "unbound_p109_label",
+          "type_pair_in_primary": false,
+          "type_pair_in_output": false,
+          "offers_fix_suggestion": false,
+          "before_sha256": "47479425b323d4bac3504b8740a3b03090665952bffef4d8f5fb90cf22958d87",
+          "fault_sha256": "957f97fdf4897b1e894545bd09fe93eb949628d27f27b0e542e801bd7dbcd710",
+          "restored_sha256": "47479425b323d4bac3504b8740a3b03090665952bffef4d8f5fb90cf22958d87",
+          "baseline_exit": 0,
+          "fault_exit": 1,
+          "repaired_exit": 0
+        },
+        "wrong-type": {
+          "primary": {
+            "path": "D:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\dear-imgui\\metric_card.hpp",
+            "line": 11,
+            "column": 37,
+            "code": "C2665",
+            "message": "'ImDrawList::AddText': 모든 인수 형식을 변환할 수 있는 오버로드된 함수가 없습니다.",
+            "level": "error",
+            "suggestions": null
+          },
+          "diagnostic_count": 1,
+          "exact_token_span": false,
+          "injected_line": 11,
+          "injected_column": 120,
+          "injected_token": "true",
+          "type_pair_in_primary": false,
+          "type_pair_in_output": true,
+          "offers_fix_suggestion": false,
+          "before_sha256": "47479425b323d4bac3504b8740a3b03090665952bffef4d8f5fb90cf22958d87",
+          "fault_sha256": "b3fe7461a5f68782fc8ce3f051292a668edb81655148aea9fecd0317e6a2576a",
+          "restored_sha256": "47479425b323d4bac3504b8740a3b03090665952bffef4d8f5fb90cf22958d87",
+          "baseline_exit": 0,
+          "fault_exit": 1,
+          "repaired_exit": 0
+        }
+      }
+    },
+    "rmlui": {
+      "tool": "msvc-release",
+      "surface": {
+        "component": {
+          "path": "benchmarks/competitors/rmlui/metric_card.hpp",
+          "physical_lines": 16,
+          "code_lines": 14,
+          "lexical_items": 164
+        },
+        "registered_path_spans": [
+          {
+            "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+            "start": 17,
+            "end": 17,
+            "role": "state-storage",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 5
+          },
+          {
+            "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+            "start": 19,
+            "end": 21,
+            "role": "element-lookup",
+            "physical_lines": 3,
+            "code_lines": 3,
+            "lexical_items": 49
+          },
+          {
+            "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+            "start": 40,
+            "end": 40,
+            "role": "card-markup",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 52
+          },
+          {
+            "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+            "start": 44,
+            "end": 44,
+            "role": "button-markup",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 9
+          },
+          {
+            "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+            "start": 48,
+            "end": 49,
+            "role": "event-listener",
+            "physical_lines": 2,
+            "code_lines": 2,
+            "lexical_items": 32
+          },
+          {
+            "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+            "start": 51,
+            "end": 51,
+            "role": "action-id",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 10
+          },
+          {
+            "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+            "start": 55,
+            "end": 55,
+            "role": "input-action",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 12
+          },
+          {
+            "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+            "start": 61,
+            "end": 62,
+            "role": "box-positioning",
+            "physical_lines": 2,
+            "code_lines": 2,
+            "lexical_items": 6
+          },
+          {
+            "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+            "start": 76,
+            "end": 78,
+            "role": "card-geometry-and-label-sync",
+            "physical_lines": 3,
+            "code_lines": 3,
+            "lexical_items": 131
+          },
+          {
+            "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+            "start": 81,
+            "end": 81,
+            "role": "input-layout",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 45
+          },
+          {
+            "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+            "start": 138,
+            "end": 138,
+            "role": "document-instantiation",
+            "physical_lines": 1,
+            "code_lines": 1,
+            "lexical_items": 36
+          },
+          {
+            "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+            "start": 140,
+            "end": 141,
+            "role": "listener-and-sync",
+            "physical_lines": 2,
+            "code_lines": 2,
+            "lexical_items": 35
+          }
+        ],
+        "path_totals": {
+          "physical_lines": 19,
+          "code_lines": 19,
+          "lexical_items": 422
+        },
+        "files": 2,
+        "concepts": [
+          "cpp-parameter",
+          "rml-markup-and-text-write",
+          "explicit-loop-geometry",
+          "formatted-model-projection",
+          "element-event-listener",
+          "cpp-storage",
+          "explicit-element-sync",
+          "document-id-lookup"
+        ],
+        "concept_count": 8,
+        "source_sha256": {
+          "benchmarks/competitors/rmlui/metric_card.hpp": "ad8be22c2a1dc76c62e5ca3c03484ab69ed6b3971b68c099f7c06514bfb9ffb3",
+          "benchmarks/competitors/rmlui/dashboard.hpp": "3d706757a8dd1ee94753c128e7fd0deeacafdf266f0d8df3943c82a3f5eeb7f8"
+        }
+      },
+      "historical": {
+        "m1_commit": "51f9cacb3bc07428b75d1109c711711606469ceb",
+        "files": [
+          {
+            "path": "benchmarks/competitors/rmlui/dashboard.hpp",
+            "added_lines": 32,
+            "removed_lines": 9
+          },
+          {
+            "path": "benchmarks/competitors/rmlui/main.cpp",
+            "added_lines": 1,
+            "removed_lines": 1
+          },
+          {
+            "path": "benchmarks/competitors/rmlui/metric_card.hpp",
+            "added_lines": 16,
+            "removed_lines": 0
+          }
+        ],
+        "added": 49,
+        "removed": 10,
+        "runtime": {
+          "detector": "shared M1 observation contract",
+          "failed": "M.render-update",
+          "model": 42,
+          "observed": "Latency: 24 ms",
+          "repaired_checks": 19,
+          "ttd_s": null
+        },
+        "references": {
+          "benchmarks/results/m1/2026-10-28/rmlui-01/event-0005.json": "801d3d5eb02bd5a128b1f8131a88d9ede1da063f808fd72ef1e92bda6e4a236f",
+          "benchmarks/results/m1/2026-10-28/rmlui-01/acceptance-01/evidence.json": "7fd76ab9c19f24757d3518e50f49ee515eed2f3e93bb1367416f32bbfaa96fbf",
+          "benchmarks/results/debug-binding/2026-10-28/rmlui-01/summary.json": "86819e168093aa4221fecda91bb8953d510cd6985ec2acb4751ebd1f319e10df",
+          "benchmarks/results/debug-binding/2026-10-28/rmlui-01/broken-ui/rmlui-checks.json": "c274321a0848b300aaa11d057bf701a63a3c52c1ffe2b0ef5f6dc9b937b9d594",
+          "benchmarks/results/debug-binding/2026-10-28/rmlui-01/repaired-ui/evidence.json": "7948ac5a530017978d2c66f180099bdd94dbc64fcbd069bdc53a184467c309e2",
+          "benchmarks/results/debug-binding/2026-10-28/rmlui-01/repaired-ui/rmlui-checks.json": "3d96fdfe21c794def47a2d934e5931c68647c7a59ede16ee5ed09e65c9163423",
+          "benchmarks/results/debug-binding/2026-10-28/rmlui-01/mutated-build.json": "63e92a4583e81ee6d519eb5453d570c8bce1be1e3a69f5f4ee34078fb035a1e1",
+          "benchmarks/results/debug-binding/2026-10-28/rmlui-01/broken-ui-process.json": "4cfdce7e335f1e0553fb5d2ec4eeeb34bfdd6876c6040b95d4e3aa85334970ff"
+        }
+      },
+      "faults": {
+        "missing-input": {
+          "primary": {
+            "path": "D:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\rmlui\\metric_card.hpp",
+            "line": 10,
+            "column": 63,
+            "code": "C2065",
+            "message": "'unbound_p109_label': 선언되지 않은 식별자입니다.",
+            "level": "error",
+            "suggestions": null
+          },
+          "diagnostic_count": 1,
+          "exact_token_span": true,
+          "injected_line": 10,
+          "injected_column": 63,
+          "injected_token": "unbound_p109_label",
+          "type_pair_in_primary": false,
+          "type_pair_in_output": false,
+          "offers_fix_suggestion": false,
+          "before_sha256": "ad8be22c2a1dc76c62e5ca3c03484ab69ed6b3971b68c099f7c06514bfb9ffb3",
+          "fault_sha256": "703edf26d0e684a7d902de87c3d388eedcec74a423b77f3d5a3d2748c0acce17",
+          "restored_sha256": "ad8be22c2a1dc76c62e5ca3c03484ab69ed6b3971b68c099f7c06514bfb9ffb3",
+          "baseline_exit": 0,
+          "fault_exit": 1,
+          "repaired_exit": 0
+        },
+        "wrong-type": {
+          "primary": {
+            "path": "D:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\rmlui\\metric_card.hpp",
+            "line": 10,
+            "column": 51,
+            "code": "C2664",
+            "message": "'void Rml::Element::SetInnerRML(const Rml::String &)': 인수 1을(를) 'bool'에서 'const Rml::String &'(으)로 변환할 수 없습니다.",
+            "level": "error",
+            "suggestions": null
+          },
+          "diagnostic_count": 1,
+          "exact_token_span": false,
+          "injected_line": 10,
+          "injected_column": 63,
+          "injected_token": "true",
+          "type_pair_in_primary": true,
+          "type_pair_in_output": true,
+          "offers_fix_suggestion": false,
+          "before_sha256": "ad8be22c2a1dc76c62e5ca3c03484ab69ed6b3971b68c099f7c06514bfb9ffb3",
+          "fault_sha256": "b79eaf47150f4e168a50a70ef7fa4963c7c449bd8c1abece037a9fb191b05f9a",
+          "restored_sha256": "ad8be22c2a1dc76c62e5ca3c03484ab69ed6b3971b68c099f7c06514bfb9ffb3",
+          "baseline_exit": 0,
+          "fault_exit": 1,
+          "repaired_exit": 0
+        }
+      }
+    }
+  },
+  "receipt_sha256": {
+    "configure-msvc.json": "70605c8fef275ad2bb19b09572cf6f3fd66c191a7c71effefa82c23de6adf261",
+    "imgui-baseline.json": "e40ab29328b646bf06a5eba9178a083db258d75784c2f2c4ead11ebc48da68d0",
+    "imgui-missing-input-repaired.json": "85d730b975934d1faa65bfedf8eb478b2079d60ca338e6fcc5764ece288850c8",
+    "imgui-missing-input.json": "867b93146163c7f381dfda3ef3d32fd609c5c3f99cf22cf0983cd6f4f52b10c7",
+    "imgui-wrong-type-repaired.json": "1a571028bec307d61eb2cbc9e733422c12f127318f377cb51e7a40a41232184e",
+    "imgui-wrong-type.json": "47698dfd6147bea46ed91e126474a1d2f5876d46fc06cf87bde984ff67436af7",
+    "qt-baseline.json": "35b6d3d4d8b33f5ee9adef7648efb8fa01cfcdfccf0197e6e162e78c1b6c3379",
+    "qt-missing-input-repaired.json": "ff37a6f90d606957ca50c916a84d5182a4f68b92b69cfd68eba70c5beb8d68dd",
+    "qt-missing-input.json": "f97121e5b49f988e5f1d8560f07abd2b42f0773e594987cda9ebb61f932a29e8",
+    "qt-version.json": "4ae0d3237f868bfd4a76dc5474678c3034cea37c3c0afa9cd562c79029a6aae5",
+    "qt-wrong-type-repaired.json": "fb5a0ff319f74e7e1278759c9ba25be2600429c20b2ca85599e1d0cf0ad956dd",
+    "qt-wrong-type.json": "6a34787abf055e1ce38acc0586f4f6c601ac35bb88e9681f888dcd2e0af36423",
+    "rmlui-baseline.json": "6197ce4fb3c9c31534c92fd17d89a3ff28274338eb41aab61b7abfd2377fabd2",
+    "rmlui-missing-input-repaired.json": "a778c6d16be13cf436a961b4f57f7389d389a8d5cc708f9e5256e26a72672513",
+    "rmlui-missing-input.json": "16295df89afe90ddc40cb97a0c34de63f6e18f7c9d39b633050824226b41293d",
+    "rmlui-wrong-type-repaired.json": "475a752e3647bf6cf61b6383cf9691633c1d26432e772a11cf0732c074d034f7",
+    "rmlui-wrong-type.json": "8bcdad3d4e1b02b949d31c9681cf6f1a699eb256e12c7e7750f8aab2c5bef653",
+    "slint-baseline.json": "e933ef6657952afc31531705add03f00290c5b3950389f45499d0e467b083ac4",
+    "slint-missing-input-repaired.json": "55ef2ae8806c0c50fb3579cc6bdddedbdff38ac3440110ab157634e218b6fad2",
+    "slint-missing-input.json": "f0eac368cafa88e6105bb419f8586e51bfa820f1538f58c8643fa26c60b76110",
+    "slint-version.json": "e679d4e4ee055412da1a491becdfbedeae3f9461a7a6b476cd45e05169784bf4",
+    "slint-wrong-type-repaired.json": "a4870ac5d5644118608ee5f5f2b96bf8a98f6e06610de8348bd36e476dd98b0d",
+    "slint-wrong-type.json": "f23ab86fd9f8129e058ecd94a91838aa4ab2840e1f8dd17f2c2d22d2147af739"
+  }
+}

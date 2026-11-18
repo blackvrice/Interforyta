@@ -1,0 +1,23 @@
+{
+  "stage": "qt-missing-input",
+  "command": [
+    "D:\\source\\GraphicsUI\\.deps\\Qt\\6.8.3\\msvc2022_64\\bin\\qmllint.exe",
+    "--ignore-settings",
+    "-I",
+    "D:\\source\\GraphicsUI\\.deps\\Qt\\6.8.3\\msvc2022_64\\qml",
+    "-W",
+    "0",
+    "--json",
+    "-",
+    "D:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\qt-quick\\MetricCard.qml"
+  ],
+  "cwd": "D:\\source\\GraphicsUI\\out\\p109-01\\source",
+  "exit_code": 4294967295,
+  "wall_ms": 101.9631000017398,
+  "stdout": "{\"files\":[{\"filename\":\"D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/qt-quick/MetricCard.qml\",\"success\":false,\"warnings\":[{\"charOffset\":488,\"column\":108,\"id\":\"missing-property\",\"length\":16,\"line\":14,\"message\":\"Member \\\"unboundP109Label\\\" not found on type \\\"Rectangle\\\"\",\"suggestions\":[],\"type\":\"warning\"}]}],\"revision\":3}",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "87fe5f8b72af8d17d570665367e277a226c1d0dea029dea2b4e312fada7d39fa",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

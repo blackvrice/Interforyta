@@ -1,0 +1,23 @@
+{
+  "stage": "imgui-baseline",
+  "command": [
+    "cmake",
+    "--build",
+    "D:\\source\\GraphicsUI\\out\\p109-01\\build",
+    "--config",
+    "Release",
+    "--target",
+    "gui_competitor_imgui",
+    "--parallel",
+    "4"
+  ],
+  "cwd": "D:\\source\\GraphicsUI\\out\\p109-01\\source",
+  "exit_code": 0,
+  "wall_ms": 9391.787399999885,
+  "stdout": "msbuild 버전 17.14.51+25f168cee(.NET Framework용)\r\n\r\n  1>Checking Build System\r\n  Generating ../../../settings-generated/settings_style.hpp, ../../../settings-generated/settings.tokens.rcss, ../../../settings-generated/settings_fixture.hpp, ../../../settings-generated/dashboard_fixture.hpp, ../../../settings-generated/editor_fixture.hpp, ../../../settings-generated/m1_fixture.hpp\r\n  Four fixture schemas validated; Settings acceptance case generated from JSON\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  imgui.cpp\r\n  imgui_draw.cpp\r\n  imgui_tables.cpp\r\n  imgui_widgets.cpp\r\n  imgui_impl_win32.cpp\r\n  코드를 생성하고 있습니다...\r\n  gui_imgui_core.vcxproj -> D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\Release\\gui_imgui_core.lib\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  imgui_impl_opengl2.cpp\r\n  gui_imgui.vcxproj -> D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\Release\\gui_imgui.lib\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  main.cpp\r\nD:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\dear-imgui\\editor.hpp(44,140): warning C4996: 'strncpy': This function or variable may be unsafe. Consider using strncpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details. [D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\gui_competitor_imgui.vcxproj]\r\n  (소스 파일 '../../../../source/benchmarks/competitors/dear-imgui/main.cpp'을(를) 컴파일하는 중)\r\n  \r\nD:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\common\\runtime_idle.hpp(26,1): warning C4324: 'experiment::IdleCounterData': 맞춤 지정자 때문에 구조체가 채워졌습니다. [D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\gui_competitor_imgui.vcxproj]\r\n  (소스 파일 '../../../../source/benchmarks/competitors/dear-imgui/main.cpp'을(를) 컴파일하는 중)\r\n  \r\n  gui_competitor_imgui.vcxproj -> D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\dear-imgui\\Release\\gui_competitor_imgui.exe\r\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "01f6160d630f555c2959a3764b261217f42a0fba4151729770e356d2a65c4707",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

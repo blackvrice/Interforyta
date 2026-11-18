@@ -1,0 +1,30 @@
+{
+  "stage": "configure-msvc",
+  "command": [
+    "cmake",
+    "-S",
+    "D:\\source\\GraphicsUI\\out\\p109-01\\source",
+    "-B",
+    "D:\\source\\GraphicsUI\\out\\p109-01\\build",
+    "-G",
+    "Visual Studio 17 2022",
+    "-A",
+    "x64",
+    "-DBUILD_TESTING=OFF",
+    "-DGUI_BUILD_IMGUI=ON",
+    "-DGUI_BUILD_RMLUI=ON",
+    "-DCMAKE_CXX_FLAGS=/DWIN32 /D_WINDOWS /EHsc /diagnostics:column",
+    "-DIMGUI_SOURCE=D:\\source\\GraphicsUI\\.deps\\dear-imgui",
+    "-DRMLUI_SOURCE=D:\\source\\GraphicsUI\\.deps\\rmlui",
+    "-DFREETYPE_SOURCE=D:\\source\\GraphicsUI\\.deps\\freetype"
+  ],
+  "cwd": "D:\\source\\GraphicsUI\\out\\p109-01\\source",
+  "exit_code": 0,
+  "wall_ms": 7105.192800001532,
+  "stdout": "-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.\n-- The CXX compiler identification is MSVC 19.44.35228.0\n-- Detecting CXX compiler ABI info\n-- Detecting CXX compiler ABI info - done\n-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped\n-- Detecting CXX compile features\n-- Detecting CXX compile features - done\n-- Found Python3: C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe (found suitable version \"3.14.5\", minimum required is \"3.11\") found components: Interpreter\n-- The C compiler identification is MSVC 19.44.35228.0\n-- Detecting C compiler ABI info\n-- Detecting C compiler ABI info - done\n-- Check for working C compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped\n-- Detecting C compile features\n-- Detecting C compile features - done\n-- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE) \n-- Could NOT find Freetype (missing: FREETYPE_LIBRARY FREETYPE_INCLUDE_DIRS) \n-- Found Freetype::Freetype - Freetype font engine enabled\n-- Using RmlUi backend Win32_GL2 for samples\n-- Found OpenGL: opengl32 (Required is at least version \"2\")\n-- Found OpenGL::GL\n-- Configuring done (6.2s)\n-- Generating done (0.8s)\n-- Build files have been written to: D:/source/GraphicsUI/out/p109-01/build\n",
+  "stderr": "CMake Deprecation Warning at D:/source/GraphicsUI/.deps/freetype/CMakeLists.txt:113 (cmake_minimum_required):\n  Compatibility with CMake < 3.10 will be removed from a future version of\n  CMake.\n\n  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax\n  to tell CMake that the project requires at least <min> but has been updated\n  to work with policies introduced by <max> or earlier.\n\n\n",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "0585f425bb51b31fc61e51de7cf0ec41432d0c4b9b1b22e41329d63a068807e9",
+  "stderr_bytes_sha256": "7968bc5bf1813f31ec02f9de25d9bc3467d52db4c190a9bd8ffc7d6f5664268e"
+}

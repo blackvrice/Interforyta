@@ -115,3 +115,5 @@ python tools/verify_m1_matrix.py --build out/competitors --configuration Release
 사람군·반복/순서 교차·설치/최초 구현 milestone은 미실행으로 유지한다. 이어서 P1-11~15의
 측정 구간을 통일한 startup/list/idle 반복 실험을 준비한다. OS IME/접근성/DPI, Linux/macOS,
 제품용 GPU renderer와 최종 아키텍처는 이번 결과로 검증하지 않았다. GraphicsSDK 원본은 수정하지 않았다.
+
+후속 P1-09에서 당시 파일별 diff를 구현 커밋과 대조하고 MetricCard·Latency 전달의 수동 작성 범위를 비교했다. [P1-09 코드와 진단 비교](COMPLEXITY_DIAGNOSTICS_REPORT.md)

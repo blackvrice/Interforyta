@@ -111,3 +111,5 @@ ctest --test-dir out/competitors -C Release --output-on-failure
 warmup·반복·통계·결측 정책을 먼저 고정한다. native/custom 차이와 backend 구간이 다른 CPU samples를
 같은 성능 순위로 합치지 않는다. 제품용 Core/GPU renderer, OS IME/접근성, 최종 작성 방식과 G1은 계속 보류한다.
 GraphicsSDK 원본과 기존 사용자 수정은 보존했다.
+
+후속 P1-09에서 이 D1 기록을 다시 대조하고, 같은 MetricCard의 미정의 입력과 타입 오류를 네 도구에서 검증했다. [P1-09 코드와 진단 비교](COMPLEXITY_DIAGNOSTICS_REPORT.md)

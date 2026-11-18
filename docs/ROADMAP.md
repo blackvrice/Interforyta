@@ -10,12 +10,12 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P1-09 코드 복잡도·진단 품질](ROADMAP_STATUS.md#p1-09) | **진행중**. 실제 구현·변경·오류 기록이 있다. 동일 범위에서 수동 작성량, 개념 수, 오류 위치와 수정 가능성을 비교해야 한다. |
-| 이번 요청의 작업 | [P2-06 컴포넌트 상태·수명](research/LIFECYCLE_STUDY_REPORT.md) | **완료**. retained/immediate의 상태·구독·효과·작업자 FIFO와 17개 구조 이벤트를 검증하고 CPU 구간 표본 4,500개를 기록했다. |
-| 현재 실행 / 다음 구현 | P2-06 검증 완료 / P1-09 비교 기준 작성 대기 | CTest 133개·Python 430개 통과. P1-09는 대상별 수동·생성·외부 소스의 경계를 먼저 확정한다. |
+| ▶ 다음 개발 포커스 | [P1-08 변경·버그 수정·재사용 계측](ROADMAP_STATUS.md#p1-08) | **진행중**. M1과 D1의 변경·검출·복구 기록이 있다. 새 변경 과제의 반복 실행과 원인을 가린 진단 시간이 필요하다. |
+| 이번 요청의 작업 | [P1-09 코드 복잡도·진단 품질 비교](research/COMPLEXITY_DIAGNOSTICS_REPORT.md) | **완료**. 네 대상의 수동 코드·기술·M1 diff, 도구 오류 8건과 기존 런타임 D1 기록 4건을 검증했다. |
+| 현재 실행 / 다음 구현 | P1-09 검증 완료 / P1-08 새 trial 설계 대기 | CTest 134개·Python 439개 통과. P1-08은 새 오류와 기준선·순서·시작/종료 판정을 등록할 차례다. |
 | 환경 대기 | [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | PC 전경 유지 가능한 구간 확보 후 재개; 현재 자동 실행하지 않음 |
 
-[진행중8개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
+[진행중7개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
 `▶`는 다음 우선 관리 과제1개다. 실제 실행 여부와 착수대기/완료 상태는 위 표에서 별도로 표시한다.
 
 ## 1. 목표와 완료의 정의
@@ -180,14 +180,14 @@ Qt/ImGui native와 Slint/RmlUi custom bounded window는 별도 variant다.
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
 | P1-07 | 미진행 | 첫 구현 당시 시작 기록이 없어 TTFA/TTFI/TFC를 소급 계산할 수 없다. 새 초기 과제를 사전 등록해야 한다. [상세](ROADMAP_STATUS.md#not-started) | 환경 설치·학습·첫 구현 milestone 계측 | TTFA/TTFI/TFC 기록 | 시작·완료 관찰, 설치/학습 시간 분리; 과거 시간을 추정하지 않음 |
-| P1-08 | 진행중 | M1·D1 검출/복구는 끝났지만 blind 진단 TTD·반복 변경 trial이 없다. 새 과제를 사전 등록하고 계측해야 한다. [상세](ROADMAP_STATUS.md#p1-08) | 변경/버그 수정/재사용 과제 계측 | TTM/TTD, 수정 파일 수, build/preview latency | 같은 요구·주입 오류·완료 판정, 실패 시도 보존 |
-| P1-09 | 진행중 | 실제 코드·diff·진단 사례를 확보했다. 동일 범위에서 수동 작성량·개념 수·진단 품질의 비교가 남았다. [상세](ROADMAP_STATUS.md#p1-09) | **▶ 다음 개발 포커스** · 코드 복잡도와 진단 품질 비교 | LOC/개념 수/boilerplate/오류 보고서 | generated/vendor 코드 제외, LOC 단독 우열 금지 |
+| P1-08 | 진행중 | M1·D1 검출과 복구를 검증했다. 새 과제의 반복 변경과 원인을 가린 TTD를 사전 등록하고 계측해야 한다. [상세](ROADMAP_STATUS.md#p1-08) | **▶ 다음 개발 포커스** · 변경/버그 수정/재사용 과제 계측 | TTM/TTD, 수정 파일 수, build/preview latency | 같은 요구·주입 오류·완료 판정, 실패 시도 보존 |
+| P1-09 | 완료 | 네 대상에서 공통 MetricCard·Latency 경로의 수동 소스·기술·M1 diff와 실제 오류 진단을 대조했다. 블라인드 TTD는 P1-08 후속이다. [상세](ROADMAP_STATUS.md#p1-09) | 코드 복잡도와 진단 품질 비교 | [수동 코드·개념·오류 비교 보고서](research/COMPLEXITY_DIAGNOSTICS_REPORT.md) | 네 도구의 두 오류·복구와 기존 D1 기록 4건 재검증, CTest 134개·Python 439개 통과 |
 | P1-10 | 진행중 | 단일 AI·고정 순서 자료만 있다. 사람군·경험 수준·순서 교차·반복 조건을 갖춘 실제 trial이 없다. [상세](ROADMAP_STATUS.md#p1-10) | AI군과 사람군·순서 편향 통제 | 모델/도구/프롬프트/시도/경험 metadata | 미실행군은 미실행, 반복 부족은 탐색 결과 표시 |
 
 후속 [D1 binding 오류 보고서](research/DEBUG_BINDING_REPORT.md)에서 네 대상에 같은 관찰 실패를 주입하고,
 정상 build 후 M.render-update만 실패하는지 확인했다. 원본 source 바이트를 복구한 뒤 M1 19개씩을
 재통과했다. 주입 위치와 답을 알고 수행한 자동 검출/복구이며 TTD/사람의 진단 시간은 null이다.
-P1-08~10 전체나 생산성 우열을 완료로 보지 않는다.
+후속 P1-09에서 수동 작성 범위와 도구 진단 비교를 완료했다. 원인을 가린 TTD·반복 변경·사람군은 P1-08·P1-10에서 추적한다. [P1-09 결과](research/COMPLEXITY_DIAGNOSTICS_REPORT.md)
 
 ### 1-C. 런타임 측정과 해석
 
@@ -439,12 +439,12 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 2. **P1-03 Dashboard 완료**: 공통 실험 variant의 76개 검사, bounded list·반응형·오류 복구 통과. [근거](research/DASHBOARD_REPORT.md).
 3. **P1-04/05 Editor 공통 기준선 완료**: tree→Inspector 편집·Ctrl+S·실제 내부 drag/drop 76개 검사. [근거](research/EDITOR_REPORT.md).
 4. **P1-06 M1 변경 완료**: 네 대상 변경 검사 76개·캡처 24장·prospective 경과/실패 기록. [결과·한계](research/M1_REPORT.md).
-5. **P1-08~10 D1 제한 범위 완료**: stale Latency binding의 검출·원본 복구를 네 대상에서 확인했다. [근거·진단 한계](research/DEBUG_BINDING_REPORT.md). blind 진단/TTD·사람군·반복 비교는 미실행이다.
+5. **D1 검출과 P1-09 코드·진단 비교 완료.** stale Latency binding의 검출·복구를 네 대상에서 확인했고, 후속 P1-09에서 작성 범위와 두 정적 진단을 비교했다. 원인을 가린 진단·사람군·반복 변경은 후속이다. [D1 검출](research/DEBUG_BINDING_REPORT.md) · [P1-09 비교](research/COMPLEXITY_DIAGNOSTICS_REPORT.md).
 6. **P1-11/14 R1 제한 범위 완료**: 시작→값 갱신 관찰의 40개 표본과 분리된 pilot을 보존했다. [범위·통계](research/RUNTIME_STARTUP_REPORT.md).
 7. **P1-12/14 R2 LIST 제한 범위 완료**: 두 크기×네 대상×세 process에서 36,000개 측정값과 48장 캡처. [근거·한계](research/RUNTIME_LIST_REPORT.md).
 8. **P1-12~14 R3 계측 구현·본 재측정 보류**: pilot 통과·실패 본 실행·중간 종료 방어를 보존했다. PC를 비울 수 있는 구간에 새 ID로 재측정한다. [상태·한계](research/RUNTIME_IDLE_REPORT.md).
 9. **P1-11/13/14 R4 후속 표시·입력 확인** — 숨긴 창 입력 검사, 미리보기 실행 기록, RmlUi 뷰포트 geometry 검사와 원본 픽셀·DOM 관찰 일치를 검증하고 세 회차의 반복 결과를 보존했다. 보관 자료의 오프라인 검증·552개 지표 전후 대조 도구도 추가했다. 실제 화면에서 단계 전환을 확인하고 프레임워크별 표시 경계를 고정해 별도 pilot을 진행한다. [예비 측정과 미리보기](research/RUNTIME_COMPONENTS_REPORT.md).
-10. **P2 연구 비교와 어댑터 검증.** P2-12 중첩6경로/456Frame·순수 layout/전체·캐시 대안·C2 12snapshot/60build/864Frame·9compile/3startup 거부/복구와 종합 비교를 완료했다. 해당 실행의 CTest124개/Python430개와 감사10개의2,418hash 항목을 검증했다. P2-06 컴포넌트 수명, P2-07 상태 모델, P2-08 Flex·글꼴·증분 레이아웃, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성, P2-11 GraphicsSDK 렌더러 어댑터의 연구를 마쳤다. 다음 개발 포커스는 P1-09 코드 복잡도·진단 품질 비교다. [종합 결과](research/P2_12_COMPARISON_REPORT.md) · [P2-06 완료 근거](ROADMAP_STATUS.md#p2-06) · [P1-09 다음 작업](ROADMAP_STATUS.md#p1-09).
+10. **P2 연구 비교와 어댑터 검증.** P2-12 중첩6경로/456Frame·순수 layout/전체·캐시 대안·C2 12snapshot/60build/864Frame·9compile/3startup 거부/복구와 종합 비교를 완료했다. 해당 실행의 CTest124개/Python430개와 감사10개의2,418hash 항목을 검증했다. P2-06 컴포넌트 수명, P2-07 상태 모델, P2-08 Flex·글꼴·증분 레이아웃, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성, P2-11 GraphicsSDK 렌더러 어댑터의 연구를 마쳤다. P1-09 코드·진단 비교를 완료했고 다음 개발 포커스는 P1-08의 반복 변경·진단 계측이다. [종합 결과](research/P2_12_COMPARISON_REPORT.md) · [P1-09 완료 근거](ROADMAP_STATUS.md#p1-09) · [P1-08 다음 작업](ROADMAP_STATUS.md#p1-08).
 11. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
 
 P0-03/04/08/09 보강 및 G0 검토는 [Phase 0 보고서](research/PHASE0_REPORT.md) 범위에서 완료했다.

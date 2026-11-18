@@ -1,0 +1,23 @@
+{
+  "stage": "rmlui-missing-input-repaired",
+  "command": [
+    "cmake",
+    "--build",
+    "D:\\source\\GraphicsUI\\out\\p109-01\\build",
+    "--config",
+    "Release",
+    "--target",
+    "gui_competitor_rmlui",
+    "--parallel",
+    "4"
+  ],
+  "cwd": "D:\\source\\GraphicsUI\\out\\p109-01\\source",
+  "exit_code": 0,
+  "wall_ms": 6616.134699997929,
+  "stdout": "msbuild 버전 17.14.51+25f168cee(.NET Framework용)\r\n\r\n  1>Checking Build System\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  Building Custom Rule D:/source/GraphicsUI/.deps/freetype/CMakeLists.txt\r\n  freetype.vcxproj -> D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\rmlui\\freetype\\Release\\freetype.lib\r\n  rmlui_core.vcxproj -> D:\\source\\GraphicsUI\\out\\p109-01\\build\\Release\\rmlui.lib\r\n  rmlui_debugger.vcxproj -> D:\\source\\GraphicsUI\\out\\p109-01\\build\\Release\\rmlui_debugger.lib\r\n  Building Custom Rule D:/source/GraphicsUI/out/p109-01/source/benchmarks/competitors/rmlui/CMakeLists.txt\r\n  main.cpp\r\nD:\\source\\GraphicsUI\\out\\p109-01\\source\\benchmarks\\competitors\\common\\runtime_idle.hpp(26,1): warning C4324: 'experiment::IdleCounterData': 맞춤 지정자 때문에 구조체가 채워졌습니다. [D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\rmlui\\gui_competitor_rmlui.vcxproj]\r\n  (소스 파일 '../../../../source/benchmarks/competitors/rmlui/main.cpp'을(를) 컴파일하는 중)\r\n  \r\n  gui_competitor_rmlui.vcxproj -> D:\\source\\GraphicsUI\\out\\p109-01\\build\\benchmarks\\competitors\\rmlui\\Release\\gui_competitor_rmlui.exe\r\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "c911efe0df885a25e24bad55c64d99c1868a8d4c9254752527328a9170d98aa7",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
