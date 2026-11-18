@@ -42,6 +42,9 @@ inline const std::map<std::string, bool> dynamic_metric_names = {
 inline const std::map<std::string, bool> local_metric_names = {
     {"local_left_x", false}, {"local_right_x", false}, {"local_row_y", false}, {"local_row_pitch", true},
     {"local_counter_width", true}, {"local_counter_height", true}, {"local_button_offset", false}, {"local_button_width", true}};
+inline const std::map<std::string, bool> nested_metric_names = {
+    {"nested_owner_y", false}, {"nested_owner_width", true}, {"nested_first_y", false}, {"nested_pitch", true}, {"nested_indent", false},
+    {"nested_counter_width", true}, {"nested_counter_height", true}, {"nested_button_offset", false}, {"nested_button_width", true}};
 inline const std::set<std::string> color_names = {"background", "surface", "text", "accent", "error"};
 inline const std::set<std::string> widget_roles = {"canvas", "label", "slider", "toggle", "combo", "input", "button", "error", "metric"};
 
@@ -95,7 +98,7 @@ public:
                 layout_seen = true; literal("{");
                 while (!end_block()) {
                     auto key = take("name");
-                    if (!metric_names.contains(key.value) && !component_metric_names.contains(key.value) && !dynamic_metric_names.contains(key.value) && !local_metric_names.contains(key.value))
+                    if (!metric_names.contains(key.value) && !component_metric_names.contains(key.value) && !dynamic_metric_names.contains(key.value) && !local_metric_names.contains(key.value) && !nested_metric_names.contains(key.value))
                         fail(key.at, "E_STYLE_NAME", "unknown layout." + key.value);
                     if (result.layout.contains(key.value)) fail(key.at, "E_STYLE_DUP", "duplicate layout." + key.value);
                     literal(":"); auto number = take("integer"); int value{};
@@ -103,7 +106,8 @@ public:
                     const int maximum = key.value == "dashboard_columns" || key.value == "dashboard_narrow_columns" ? 64 : 1048576;
                     const bool positive = metric_names.contains(key.value) ? metric_names.at(key.value)
                         : component_metric_names.contains(key.value) ? component_metric_names.at(key.value)
-                        : dynamic_metric_names.contains(key.value) ? dynamic_metric_names.at(key.value) : local_metric_names.at(key.value);
+                        : dynamic_metric_names.contains(key.value) ? dynamic_metric_names.at(key.value)
+                        : local_metric_names.contains(key.value) ? local_metric_names.at(key.value) : nested_metric_names.at(key.value);
                     if (parsed.ec != std::errc{} || value > maximum || (positive && value == 0)) fail(number.at, "E_STYLE_RANGE", "invalid layout." + key.value);
                     literal(";"); result.layout.emplace(key.value, value);
                 }

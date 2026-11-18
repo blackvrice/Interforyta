@@ -1,6 +1,9 @@
 #include "app.hpp"
 #include "scope_boundary.hpp"
 #include "empty_schema.hpp"
+#ifdef GUI_DSL_NESTED_STATE
+#include "nested_state_domain.hpp"
+#endif
 #ifdef GUI_DSL_LOCAL_STATE
 #include "local_state_domain.hpp"
 #endif
@@ -163,16 +166,25 @@ int main(int argc, char** argv) try {
 #ifdef GUI_DSL_LOCAL_STATE
             : parsed.workload == "local_state" ? d::local_state_environment()
 #endif
+#ifdef GUI_DSL_NESTED_STATE
+            : parsed.workload == "nested_state" ? d::nested::environment()
+#endif
             : throw std::invalid_argument("unknown DSL workload");
         auto actions = parsed.workload == "settings" ? d::settings_actions() : parsed.workload == "scope_boundary" ? d::boundary_actions()
             : parsed.workload == "empty_schema" ? d::empty_schema_actions()
 #ifdef GUI_DSL_LOCAL_STATE
             : parsed.workload == "local_state" ? d::local_state_actions()
 #endif
+#ifdef GUI_DSL_NESTED_STATE
+            : parsed.workload == "nested_state" ? d::nested::actions()
+#endif
             : d::dashboard_actions();
         auto schema = parsed.workload == "empty_schema" ? d::empty_schema_declaration()
 #ifdef GUI_DSL_LOCAL_STATE
             : parsed.workload == "local_state" ? d::local_state_declaration()
+#endif
+#ifdef GUI_DSL_NESTED_STATE
+            : parsed.workload == "nested_state" ? d::nested::declaration()
 #endif
             : d::schema_of(env);
         d::validate_schema(schema, parsed.file); d::validate_environment(env, schema, parsed.file);
