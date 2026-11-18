@@ -10,9 +10,9 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P2-07 상태 모델 비교](ROADMAP_STATUS.md#p2-07) | **미진행 · 착수대기**. 기존 explicit update를 기준으로 observable·computed·signal의 정확성·구독 수명·비용을 비교할 실험이 남았다. |
-| 이번 요청의 작업 | [P2-11 GraphicsSDK 렌더러 어댑터](research/SDK_RENDERER_REPORT.md) | **완료**. 실제 D3D12 geometry·텍스처·한글 출력, 펜스·자원 해제·WARP 장치 복구를 검증했다. 25개 프레임의 2,962,721 RGBA 픽셀이 일치했다. |
-| 현재 실행 / 다음 구현 | P2-11 검증 완료 / P2-07 비교 규약 작성 대기 | CTest 131개·Python 430개 통과. P2-07 착수 시 동일 입력과 수명 시나리오를 먼저 등록한다. |
+| ▶ 다음 개발 포커스 | [P2-06 컴포넌트 상태·수명](ROADMAP_STATUS.md#p2-06) | **진행중**. 중첩 6경로는 검증했다. 일반 mount·구독·비동기 효과와 retained/immediate 구조 변경 비용을 검증해야 한다. |
+| 이번 요청의 작업 | [P2-07 상태 모델 비교](research/STATE_MODEL_REPORT.md) | **완료**. 4개 모델·3개 규모에서 출력 순서·구독 해제·작업자 FIFO를 검증하고 비용 표본 2,700개를 기록했다. |
+| 현재 실행 / 다음 구현 | P2-07 검증 완료 / P2-06 일반 수명 실험 대기 | CTest 132개·Python 430개 통과. P2-06은 일반 컴포넌트 수명과 구조 변경 입력을 등록할 차례다. |
 | 환경 대기 | [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | PC 전경 유지 가능한 구간 확보 후 재개; 현재 자동 실행하지 않음 |
 
 [진행중9개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
@@ -255,8 +255,8 @@ RmlUi 뷰포트 geometry 검사 변형은 기존 관찰·픽셀을 유지하며 
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 독립 실험 | 산출물 | 완료 조건 |
 |---|---|---|---|---|---|
-| P2-06 | 진행중 | 동적/local·중첩6경로 정확성은 통과했다. 일반 수명/동시성·중첩 구조 event별 공통 비용/계약 비교가 남았다. [상세](ROADMAP_STATUS.md#p2-06) | retained tree vs immediate generation **진행 중(등록 중첩 과제 검증 완료)** | stable path/key·hide/presence·reset/remount·reparent·owner 수명 | 중첩6경로456Frame·각 logical47/47/live0; 일반 수명/async·구조 event별 비용 후속 |
-| P2-07 | 미진행 | 기존 explicit update 기준을 확보했다. observable·computed·signal과 async dispatch를 비교할 동일 과제의 등록이 대기 중이다. [상세](ROADMAP_STATUS.md#p2-07) | **▶ 다음 개발 포커스** · observable/computed/signal/explicit update | State 실험 | dependency 수·중복 통지·subscription 해제·async dispatch 검사 |
+| P2-06 | 진행중 | 동적/local·중첩6경로 정확성은 통과했다. 범용 컴포넌트 수명·비동기 효과·중첩 구조 변경 비용을 같은 조건에서 비교해야 한다. [상세](ROADMAP_STATUS.md#p2-06) | **▶ 다음 개발 포커스** · retained tree vs immediate generation | stable path/key·hide/presence·reset/remount·reparent·owner 수명 | 중첩6경로456Frame·각 logical47/47/live0. 일반 수명·구조 변경 비용 후속 |
+| P2-07 | 완료 | 4개 모델·3개 규모의 변경·파생값·알림 순서·구독 수명과 작업자 FIFO를 검증했다. 제품 상태 API 선택은 Phase 3 후속이다. [상세](ROADMAP_STATUS.md#p2-07) | observable/computed/signal/explicit update | [상태 모델 결과와 증거](research/STATE_MODEL_REPORT.md) | 계수 12개·비계측 36개 독립 실행, 2,700개 비용 표본, CTest 132개·Python 430개 통과 |
 | P2-08 | 완료 | Flex·양축 제약·DirectWrite·캐시 무효화 검증. 유리수 기준 516건과 전체 배치 204개 일치. [상세](ROADMAP_STATUS.md#p2-08) | Flex/Grid·양축 제약·intrinsic·증분 캐시 | [Flex 결과](research/FLEX_LAYOUT_REPORT.md) · 18개 비계측 process | 편집·resize·글꼴 갱신·거부와 복구 및 1,836개 측정 event 검증 |
 | P2-09 | 완료 | 네 렌더링 경로의 픽셀·순서·clip·배치·부분 갱신·복구 검증. 독립 픽셀 대조 128개 frame 및 비용 표본 3,024건. [상세](ROADMAP_STATUS.md#p2-09) | scene graph/display list/즉시 실행/dirty tile | [결과 및 실행 증거](research/RENDERING_STRUCTURE_REPORT.md) | 동일 픽셀·실패 복구·CPU 비용 비교 완료 |
 | P2-10 | 완료 | 입력 라우팅·포커스·캡처·IME 수명·의미 구조를 검증했다. 실제 사용자 IME 세션·후보창·스크린 리더와 제품 통합은 Phase 7 후속이다. [상세](ROADMAP_STATUS.md#p2-10) | Windows용 공통 입력 모델과 UI Automation 경계 실험 | 독립 실행 3회·공통 6개·Windows 7개 항목 | 실제 User32 포커스·캡처·UIA 조회, 재현 가능한 IME 조합·취소·중복 방지. CTest 127개·Python 430개 통과 |
@@ -444,7 +444,7 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 7. **P1-12/14 R2 LIST 제한 범위 완료**: 두 크기×네 대상×세 process에서 36,000개 측정값과 48장 캡처. [근거·한계](research/RUNTIME_LIST_REPORT.md).
 8. **P1-12~14 R3 계측 구현·본 재측정 보류**: pilot 통과·실패 본 실행·중간 종료 방어를 보존했다. PC를 비울 수 있는 구간에 새 ID로 재측정한다. [상태·한계](research/RUNTIME_IDLE_REPORT.md).
 9. **P1-11/13/14 R4 후속 표시·입력 확인** — 숨긴 창 입력 검사, 미리보기 실행 기록, RmlUi 뷰포트 geometry 검사와 원본 픽셀·DOM 관찰 일치를 검증하고 세 회차의 반복 결과를 보존했다. 보관 자료의 오프라인 검증·552개 지표 전후 대조 도구도 추가했다. 실제 화면에서 단계 전환을 확인하고 프레임워크별 표시 경계를 고정해 별도 pilot을 진행한다. [예비 측정과 미리보기](research/RUNTIME_COMPONENTS_REPORT.md).
-10. **P2 연구 비교와 어댑터 검증.** P2-12 중첩6경로/456Frame·순수 layout/전체·캐시 대안·C2 12snapshot/60build/864Frame·9compile/3startup 거부/복구와 종합 비교를 완료했다. 해당 실행의 CTest124개/Python430개와 감사10개의2,418hash 항목을 검증했다. P2-08 Flex·글꼴·증분 레이아웃, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성, P2-11 GraphicsSDK 렌더러 어댑터의 연구를 마쳤다. 다음 개발 포커스는 P2-07 상태 모델 비교다. [종합 결과](research/P2_12_COMPARISON_REPORT.md) · [P2-11 완료 근거](ROADMAP_STATUS.md#p2-11) · [P2-07 다음 작업](ROADMAP_STATUS.md#p2-07).
+10. **P2 연구 비교와 어댑터 검증.** P2-12 중첩6경로/456Frame·순수 layout/전체·캐시 대안·C2 12snapshot/60build/864Frame·9compile/3startup 거부/복구와 종합 비교를 완료했다. 해당 실행의 CTest124개/Python430개와 감사10개의2,418hash 항목을 검증했다. P2-07 상태 모델, P2-08 Flex·글꼴·증분 레이아웃, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성, P2-11 GraphicsSDK 렌더러 어댑터의 연구를 마쳤다. 다음 개발 포커스는 P2-06 컴포넌트 상태·수명이다. [종합 결과](research/P2_12_COMPARISON_REPORT.md) · [P2-07 완료 근거](ROADMAP_STATUS.md#p2-07) · [P2-06 다음 작업](ROADMAP_STATUS.md#p2-06).
 11. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
 
 P0-03/04/08/09 보강 및 G0 검토는 [Phase 0 보고서](research/PHASE0_REPORT.md) 범위에서 완료했다.

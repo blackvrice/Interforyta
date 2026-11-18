@@ -2,7 +2,7 @@
 
 기준일: **2026-11-18 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 90개 작업은 **완료25 · 진행중9 · 미진행56**다. 완료는 각 행에 명시한 실험 범위의 완료다.
+현재 90개 작업은 **완료26 · 진행중9 · 미진행55**다. 완료는 각 행에 명시한 실험 범위의 완료다.
 제품용 GraphicsUI Core·GPU UI·IME·접근성이 완성됐다는 뜻이 아니다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P2-07 상태 모델 비교](#p2-07) | **미진행 · 착수대기**. explicit update를 기준으로 observable·computed·signal의 공통 비교 과제를 등록해야 한다. |
-| 이번 요청에서 수행한 작업 | [P2-11 GraphicsSDK 렌더러 어댑터](#p2-11) | **완료**. 4개 D3D12 실행의 25프레임, 2,962,721 RGBA 픽셀 전체가 CPU 기준과 일치했다. |
-| 현재 실행 / 다음 구현 | P2-11 검증 완료 / P2-07 비교 규약 작성 대기 | CTest 131개·Python 430개 통과. P2-07은 동일한 상태 변경·파생값·구독 수명 입력을 먼저 등록한다. |
+| ▶ 다음 개발 포커스 | [P2-06 컴포넌트 상태·수명](#p2-06) | **진행중**. 중첩 6경로는 검증했다. 일반 mount·구독·비동기 효과와 retained/immediate 구조 변경 비용을 검증해야 한다. |
+| 이번 요청에서 수행한 작업 | [P2-07 상태 모델 비교](#p2-07) | **완료**. 4개 모델의 상태·파생값·알림 순서와 구독 수명 검증, 비계측 표본 2,700개. |
+| 현재 실행 / 다음 구현 | P2-07 검증 완료 / P2-06 일반 수명 실험 대기 | CTest 132개·Python 430개 통과. P2-06 일반 수명·구조 변경 비교의 사전 등록이 대기 중이다. |
 | 별도 환경 대기 | P1-12의 R3 idle 본 재측정 | PC 사용을 계속한다는 사용자 선택을 유지. 전경 유지 가능한 구간을 확보한 뒤 재개 |
 
 `▶`는 다음 우선 관리 과제1개다. 실제 실행과 후속 구현의 착수 여부는 반드시 별도로 적는다.
@@ -102,7 +102,7 @@
 - **근거:** [Phase1 검토·G1 범위](research/PHASE1_REPORT.md).
 
 <a id="p2-06"></a>
-### P2-06 retained/immediate와 component 상태·수명
+### ▶ P2-06 retained/immediate와 component 상태·수명
 
 - **끝난 부분:** 세 후보 동적14·local21단계와 중첩6경로/456Frame의 typed path/key·hide/presence·reset/remount·reparent/retype·owner 이동/종료·rollback을 검증했다. 실제 raw handle 정책을 유지한 연구 lease와 약한 owner/과거 Frame 수명 근거가 있다.
 - **완료하지 못한 이유:** 등록된 explicit host 실험을 일반 component 자동 상태/동시성/async 수명 계약 전체로 확장하지 않았다. 중첩 구조 event별 공통 retained/immediate 순수 비용과 일반 반복 mount/구독/효과 경계는 별도로 남는다.
@@ -112,14 +112,13 @@
 - **근거:** [중첩6경로](research/NESTED_STATE_COMPARISON_REPORT.md), [P2-12 종합](research/P2_12_COMPARISON_REPORT.md), [local state](research/AUTHORING_LOCAL_STATE_REPORT.md).
 
 <a id="not-started"></a>
-## 미진행56개 — 착수하지 않은 이유
+## 미진행55개 — 착수하지 않은 이유
 
 각 작업의 고유한 구현 부족·다음 행동은 [로드맵의 사유 컬럼](ROADMAP.md)에 적었다. 공통 선행 조건은 다음과 같다.
 
 | 작업 | 선행 조건과 현재 이유 |
 |---|---|
 | P1-07 | 최초 설치/학습/첫 구현의 사전 시간 기록이 없어 과거 TTFA/TTFI/TFC는 null. 새 초기 과제와 시작 기록으로 측정해야 함 |
-| P2-07 | prototype의 explicit update를 확보했다. 상태 변경·파생값·binding 및 구독 수명의 [독립 비교](#p2-07)가 남았다. |
 | P3-01~08 | G2 미판정. 같은 변경 과제·비용·플랫폼 지원 자료를 보강하기 전 최종 점수/민감도/gate/ADR/API 선택을 시작하지 않음 |
 | P4-01~07 | G3의 제품 Core 설계 미확정. Research helper와 후보 엔진을 제품 Core로 간주하지 않음 |
 | P5-01~07 | P2-11 D3D12 offscreen 연결 근거가 있다. 제품 Core 계약·캐시·swapchain·표시 및 복구 정책을 적용하고 검증해야 함 |
@@ -132,21 +131,15 @@
 선행 gate 대기는 환경 오류나 사용자 승인 대기와 다르다. 독립 위험 실험은 진행할 수 있지만,
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
 
-<a id="p2-07"></a>
-### ▶ P2-07 상태 모델 비교
-
-- **현재 상태.** 미진행 · 다음 개발 포커스. 기존 프로토타입의 explicit update 구현과 출력 기준이 있다.
-- **남은 작업.** 동일한 상태 변경·파생값·binding·구독 해제·async dispatch 입력을 등록하고 observable·computed·signal·explicit update를 비교한다.
-- **완료 판정.** 실제 결과값·알림 순서·중복 통지·구독 수명과 계측 결과를 동일 조건에서 검증한 보고서와 원시 기록이 있어야 한다.
-
 <a id="completed"></a>
-## 완료25개 — 어디까지 완료인가
+## 완료26개 — 어디까지 완료인가
 
 | 작업 | 완료 근거 | 포함하지 않는 범위 |
 |---|---|---|
 | P0-01~09 | 조사·보호 경계·fixture·계측 규약·SDK 제한 probe와 [G0 검토](research/PHASE0_REPORT.md) | 제품 UI/GPU·플랫폼 기능·최종 설계 승인 |
 | P1-01~06 | 네 경쟁 대상 설치/공통 Settings·Dashboard·고정 Editor·시각 기준·M1 과제의 제한 범위 검증 | 전체 native 기능·OS IME/a11y·docking·생산성 순위·모든 runtime 측정 |
 | P2-01~05 | 공통 headless 계약과 Builder/DSL/Hybrid 기준 과제, DSL AOT 제한 검증·진단·증분 계약 | 제품 Core·일반 local state·전체 State/Layout/Rendering 비교 |
+| P2-07 | [4개 상태 모델의 의존성·알림·구독·작업자 FIFO·비용](research/STATE_MODEL_REPORT.md) | 최종 상태 API 선택, 실제 UI·사용자 지연, 일반 컴포넌트 효과 |
 | P2-08 | [Flex·양축 제약·실제 글꼴·증분 캐시](research/FLEX_LAYOUT_REPORT.md) | 플랫폼 공통 글꼴·제품 레이아웃 API |
 | P2-09 | [네 렌더링 구조·정렬 배치·dirty replay·복구](research/RENDERING_STRUCTURE_REPORT.md) | GPU 제출·제품 렌더러 통합 |
 | P2-10 | [공통 입력·IME 수명·Windows User32 및 UI Automation](research/PLATFORM_INPUT_REPORT.md) | 실제 사용자 IME 세션·후보창·TSF·스크린 리더·다른 OS 및 제품 통합 |
@@ -155,6 +148,14 @@
 
 완료한 작은 과제가 많아져도 상위 비교·제품 gate의 필수 근거가 부족하면 그 상위 작업은 계속 진행중이다.
 한편 완료 범위 밖의 후속 기능 때문에 이미 통과한 고정 과제를 다시 미완료로 바꾸지는 않는다.
+
+<a id="p2-07"></a>
+### P2-07 상태 모델 비교 완료
+
+- **완료 범위.** explicit update, observable, computed, signal/slot을 같은 모델·15개 이벤트·32/256/1,024행에서 비교했다. 상태와 파생값, 실제 알림 순서, 중복 제거, 재마운트와 구독 해제를 독립 Python 기준과 대조했다.
+- **완료 근거.** 12개 계수 실행과 36개 비계측 실행, 표본 2,700개를 검증했다. 작업자 FIFO, 이전 세대와 다른 소유자 작업 거부, drain 중 게시, 큐 포화·종료 후 구독 해제를 재현했다. CTest 132개와 Python 430개를 통과했다.
+- **적용 범위.** 등록된 모델의 변경부터 바인딩 전달까지의 단일 장비 CPU 비용이다. 제품 상태 API·일반 컴포넌트의 비동기 효과·실제 화면 지연은 후속에서 검증한다.
+- [규약](research/STATE_MODEL_PROTOCOL.md) · [보고서와 원시 기록](research/STATE_MODEL_REPORT.md).
 
 <a id="p2-08"></a>
 ### P2-08 Flex·크기 제약·캐시 무효화 — 완료
@@ -223,7 +224,7 @@
 | 통제된 작성/진단/비용 비교 | 완료(등록 C2) | 같은 label/button·missing field·12snapshot/60build/864Frame·예상 거부9+3/복구·20통계 group/CSV. TTM/blind TTD null |
 
 - **본 요청의 현재 상태 — 완료:** 등록 계획7단계를 모두 마쳤으며 남은 P2-12 등록 작업은 없다. 후속 과제를 이 완료 범위와 구분해 관리한다.
-- **후속 과제.** P2-08 Flex·제약·증분, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성, P2-11 GraphicsSDK 어댑터의 연구를 완료했다. 다음 개발 포커스는 P2-07 상태 모델 비교다.
+- **후속 과제.** P2-07 상태 모델, P2-08 Flex·제약·증분, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성, P2-11 GraphicsSDK 어댑터의 연구를 완료했다. 다음 개발 포커스는 P2-06 컴포넌트 상태·수명이다.
 - **근거:** [P2-12 종합 완료](research/P2_12_COMPARISON_REPORT.md), [C2 통제 결과](research/CONTROLLED_CHANGE_REPORT.md), [순수 layout 결과](research/PURE_LAYOUT_REPORT.md), [중첩6경로](research/NESTED_STATE_COMPARISON_REPORT.md), [완료 계획](research/P2_12_COMPLETION_PLAN.md), [메모리3회 pilot](research/MODEL_MEMORY_PILOT_REPORT.md).
 
 ## 상태 갱신 규칙

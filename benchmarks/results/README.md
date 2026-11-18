@@ -1,3 +1,6 @@
+**2026-11-18 P2-07 상태 모델 비교 연구 완료** · explicit update, observable, computed, signal/slot의 출력·구독·작업자 FIFO를 검증했다. 계수 12개·비계측 36개 프로세스, 2,700개 시간 표본, CTest 132개·Python 430개 통과.
+[보고서](../../docs/research/STATE_MODEL_REPORT.md) · [집계 CSV](authoring-prototypes/2026-11-18/state-model-01/event_stats.csv) · [감사와 원시 기록](authoring-prototypes/2026-11-18/state-model-audit-01.json)
+
 **2026-11-18 P2-11 GraphicsSDK 렌더러 어댑터 연구 완료** · D3D12 하드웨어·WARP·하드웨어 validation·WARP 복구의 25프레임에서 RGBA 픽셀 2,962,721개가 CPU 기준과 일치했다. 자원·pending 제출·validation 오류 0건. CTest 131개·Python 430개 통과.
 [보고서](../../docs/research/SDK_RENDERER_REPORT.md) · [실행 기록과 SHA-256 감사](authoring-prototypes/2026-11-18/sdk-renderer-01/audit.json)
 
