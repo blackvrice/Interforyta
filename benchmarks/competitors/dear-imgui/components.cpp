@@ -1,5 +1,6 @@
 #include "../common/runtime_components_host.hpp"
 #include "../common/runtime_components_gl_frame.hpp"
+#include "../common/runtime_animation.hpp"
 
 #include <imgui.h>
 #include <imgui_impl_opengl2.h>
@@ -56,6 +57,27 @@ public:
     void narrow() { width_ = r4::narrow_width; }
     void update(const r4::Unit& unit) { units_.at(unit.id) = unit; }
     void destroy() { units_.clear(); }
+
+    void animate(r4::animation::State state) {
+        namespace anim = r4::animation;
+        ImGui::GetIO().DisplaySize = {anim::width, r4::frame_height};
+        ImGui_ImplOpenGL2_NewFrame();
+        ImGui::NewFrame();
+        auto* list = ImGui::GetBackgroundDrawList();
+        list->PushClipRect({anim::view_left, anim::view_top},
+                           {anim::view_left + anim::view_width, anim::view_top + anim::view_height}, true);
+        for (int i = 0; i < anim::page_rows; ++i) {
+            const auto color = anim::row_color(state.first_row() + i);
+            const float y = static_cast<float>(anim::view_top + i * anim::row_height - state.inset());
+            list->AddRectFilled({anim::view_left, y}, {anim::view_left + anim::view_width, y + anim::row_height},
+                                IM_COL32(color[0], color[1], color[2], 255));
+        }
+        list->PopClipRect();
+        const auto x = static_cast<float>(state.x);
+        list->AddRectFilled({x, anim::marker_y}, {x + anim::marker_size, anim::marker_y + anim::marker_size},
+                            IM_COL32(255, 255, 255, state.alpha));
+        ImGui::Render();
+    }
 
     void observe(r4::Observation& observation) {
         const auto& spec = r4::grid;
@@ -117,5 +139,7 @@ public:
 
 int main(int argc, char** argv) {
     const auto entry = r4::PhaseClock::now();
+    if (r4::animation::requested(argc, argv))
+        return r4::animation::run<ImGuiGrid>(argc, argv, true);
     return r4::check<ImGuiGrid>(argc, argv, entry);
 }

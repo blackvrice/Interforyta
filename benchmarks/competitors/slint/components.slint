@@ -4,6 +4,41 @@ export struct R4Unit {
     label: string,
 }
 
+export component R4Animation inherits Window {
+    in property <int> first-row;
+    in property <length> scroll-inset;
+    in property <length> marker-x;
+    in property <float> marker-opacity;
+    width: 480px;
+    height: 900px;
+    background: #111827;
+
+    Rectangle {
+        x: 16px;
+        y: 16px;
+        width: 320px;
+        height: 400px;
+        clip: true;
+        for index in 11: Rectangle {
+            property <int> logical-row: root.first-row + index;
+            x: 0px;
+            y: index * 40px - root.scroll-inset;
+            width: 320px;
+            height: 40px;
+            background: rgb(64 + mod(self.logical-row, 96), 64 + mod(floor(self.logical-row / 96), 96),
+                            64 + floor(self.logical-row / 9216));
+        }
+    }
+    Rectangle {
+        x: root.marker-x;
+        y: 450px;
+        width: 24px;
+        height: 24px;
+        background: white;
+        opacity: root.marker-opacity;
+    }
+}
+
 export component R4Grid inherits Window {
     in property <[R4Unit]> units;
     in property <length> canvas-width;

@@ -88,6 +88,9 @@ if(BUILD_TESTING)
   add_test(NAME runtime_component_phases_contracts
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_runtime_component_phases.py")
   set_tests_properties(runtime_component_phases_contracts PROPERTIES TIMEOUT 30)
+  add_test(NAME runtime_animation_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_runtime_animation.py")
+  set_tests_properties(runtime_animation_contracts PROPERTIES TIMEOUT 30)
   add_executable(gui_authoring_recording_tests tests/authoring_recording_tests.cpp)
   target_include_directories(gui_authoring_recording_tests PRIVATE "${PROJECT_SOURCE_DIR}/prototypes/common")
   target_link_libraries(gui_authoring_recording_tests PRIVATE GraphicsUI::Research)

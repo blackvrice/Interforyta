@@ -1,0 +1,87 @@
+{
+  "round": 3,
+  "framework": "slint",
+  "logical_rows": 100000,
+  "path": "round-3-slint-100000",
+  "status": "passed",
+  "process_sha256": "c04f45fef7b7cc074b983c6a174128678fb8014a6b0d58379ec5d5f3dc877c86",
+  "samples": 720,
+  "images": {
+    "start": {
+      "frame": 120,
+      "ppm_sha256": "1f9436ec058e721f6e3b5e218ad59f2b40bc35e9b6562b24ceab7dcb9f0a9d33",
+      "width": 480,
+      "height": 900
+    },
+    "mid": {
+      "frame": 420,
+      "ppm_sha256": "6cc75df8068da7db30040474c2e5f107580885d8128ddbabebc34634a86450de",
+      "width": 480,
+      "height": 900
+    }
+  },
+  "statistics": {
+    "wake_late_ms": {
+      "n": 600,
+      "minimum": 0.02402,
+      "maximum": 16.780804,
+      "mean": 7.594911,
+      "sample_stdev": 4.599196432510415,
+      "p50_ms": 7.42612,
+      "p95_ms": 15.430758,
+      "p99_ms": 16.467246
+    },
+    "apply_ms": {
+      "n": 600,
+      "minimum": 0.001,
+      "maximum": 0.2326,
+      "mean": 0.019537,
+      "sample_stdev": 0.023327207190864976,
+      "p50_ms": 0.0141,
+      "p95_ms": 0.0584,
+      "p99_ms": 0.1383
+    },
+    "render_to_rgb_ms": {
+      "n": 600,
+      "minimum": 1.1355,
+      "maximum": 3.7001,
+      "mean": 1.8717428333333332,
+      "sample_stdev": 0.3298842956191344,
+      "p50_ms": 1.8322,
+      "p95_ms": 2.4232,
+      "p99_ms": 2.6698
+    },
+    "request_to_rgb_ms": {
+      "n": 600,
+      "minimum": 1.1383,
+      "maximum": 3.7227,
+      "mean": 1.8912798333333334,
+      "sample_stdev": 0.33198415812412074,
+      "p50_ms": 1.85,
+      "p95_ms": 2.4426,
+      "p99_ms": 2.6945
+    },
+    "proof_ms": {
+      "n": 600,
+      "minimum": 0.0024,
+      "maximum": 0.0371,
+      "mean": 0.0040546666666666665,
+      "sample_stdev": 0.0018066778989644409,
+      "p50_ms": 0.0037,
+      "p95_ms": 0.0059,
+      "p99_ms": 0.0096
+    },
+    "rgb_interval_ms": {
+      "n": 599,
+      "minimum": 1.1834,
+      "maximum": 32.2228,
+      "mean": 16.672792320534224,
+      "sample_stdev": 6.581022502964328,
+      "p50_ms": 15.5913,
+      "p95_ms": 31.1733,
+      "p99_ms": 31.6418
+    }
+  },
+  "start_after_next_due": 1,
+  "rgb_after_next_due": 42
+}

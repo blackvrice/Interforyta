@@ -1,4 +1,5 @@
 #include "../common/runtime_components_host.hpp"
+#include "../common/runtime_animation.hpp"
 
 #include <slint-platform.h>
 #include <exception>
@@ -146,10 +147,35 @@ public:
         return MemoryWindow::active->render_frame(width, marks);
     }
 };
+
+class SlintAnimation {
+    slint::ComponentHandle<R4Animation> scene_ = R4Animation::create();
+
+public:
+    static constexpr auto framework = SlintGrid::framework;
+    static constexpr auto capture_backend = SlintGrid::capture_backend;
+
+    SlintAnimation() { scene_->show(); }
+
+    void animate(r4::animation::State state) {
+        scene_->set_first_row(state.first_row());
+        scene_->set_scroll_inset(static_cast<float>(state.inset()));
+        scene_->set_marker_x(static_cast<float>(state.x));
+        scene_->set_marker_opacity(state.alpha / 255.f);
+    }
+
+    r4::RgbFrame render_frame(int width) {
+        if (!MemoryWindow::active)
+            throw std::runtime_error("ANIM Slint memory window unavailable");
+        return MemoryWindow::active->render_frame(width, nullptr);
+    }
+};
 }
 
 int main(int argc, char** argv) {
     const auto entry = r4::PhaseClock::now();
     slint::platform::set_platform(std::make_unique<MemoryPlatform>());
+    if (r4::animation::requested(argc, argv))
+        return r4::animation::run<SlintAnimation>(argc, argv);
     return r4::check<SlintGrid>(argc, argv, entry);
 }

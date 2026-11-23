@@ -1,3 +1,6 @@
+**2026-11-23 P1-12 화면 밖 연속 스크롤·애니메이션 검증** · 24개 새 프로세스, 준비 2,880개·측정 14,400개, CTest 138개·Python 474개 통과.
+[결과](../../docs/research/RUNTIME_ANIMATION_REPORT.md) · [프레임별 원자료](runtime-list/2026-11-23/anim-01/frames.csv) · [감사](runtime-list/2026-11-23/anim-audit-01.json)
+
 **2026-11-23 P1-11 화면 밖 단계별 계측 검증** · 네 대상의 새 프로세스 36개·요청 432개와 기존 모드 12개를 확인했다. CTest 137개·Python 466개 통과.
 [결과](../../docs/research/RUNTIME_COMPONENT_PHASES_REPORT.md) · [요청별 원자료](runtime-components/2026-11-23/phases-01/requests.csv) · [감사](runtime-components/2026-11-23/phases-audit-01.json)
 

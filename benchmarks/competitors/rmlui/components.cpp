@@ -1,5 +1,6 @@
 #include "../common/runtime_components_host.hpp"
 #include "../common/runtime_components_gl_frame.hpp"
+#include "../common/runtime_animation.hpp"
 
 #include <RmlUi/Core.h>
 #include <RmlUi_Renderer_GL2.h>
@@ -34,6 +35,8 @@ class RmlGrid {
     Runtime runtime_;
     Rml::Context* context_ = nullptr;
     Rml::Element* mount_ = nullptr;
+    Rml::Element* marker_ = nullptr;
+    int first_row_ = -1;
 
     static std::string document() {
         const auto& spec = r4::grid;
@@ -53,26 +56,64 @@ class RmlGrid {
         return html.str();
     }
 
+    static std::string animation_document() {
+        namespace anim = r4::animation;
+        std::ostringstream html;
+        html << "<rml><head><style>body{margin:0;}"
+             << "#clip{display:block;position:absolute;overflow:hidden;clip:always;left:" << anim::view_left << "px;top:"
+             << anim::view_top << "px;width:" << anim::view_width << "px;height:" << anim::view_height << "px;}"
+             << "#mount{display:block;position:absolute;top:0;left:0;width:100%;}"
+             << ".row{display:block;width:100%;height:" << anim::row_height << "px;}"
+             << "#marker{display:block;position:absolute;left:0;top:" << anim::marker_y << "px;width:"
+             << anim::marker_size << "px;height:" << anim::marker_size << "px;background-color:white;}"
+             << "</style></head><body><div id='clip'><div id='mount'>";
+        for (int i = 0; i < anim::page_rows; ++i)
+            html << "<div class='row'></div>";
+        html << "</div></div><div id='marker'></div></body></rml>";
+        return html.str();
+    }
+
 public:
     static constexpr std::string_view framework = "rmlui", scope = "live-elements",
                                       variant = "rcss-flex-wrap-viewport-culling",
                                       capture_backend = "rmlui-opengl2-framebuffer";
 
-    explicit RmlGrid(bool capture)
+    explicit RmlGrid(bool capture, bool animation = false)
         : capture_(capture ? std::make_unique<r4::GlCapture>() : nullptr),
           runtime_(capture ? static_cast<Rml::RenderInterface&>(render_) : layout_) {
-        if (!Rml::LoadFontFace(GUI_R4_RML_FONT))
+        if (!animation && !Rml::LoadFontFace(GUI_R4_RML_FONT))
             throw std::runtime_error("RmlUi pinned sample font unavailable");
-        context_ = Rml::CreateContext("r4", {r4::wide_width, 900});
+        context_ = Rml::CreateContext("r4", {animation ? r4::animation::width : r4::wide_width, r4::frame_height});
         if (!context_)
             throw std::runtime_error("RmlUi context initialization failed");
-        auto* doc = context_->LoadDocumentFromMemory(document());
+        auto* doc = context_->LoadDocumentFromMemory(animation ? animation_document() : document());
         if (!doc)
             throw std::runtime_error("RmlUi grid document failed");
         mount_ = doc->GetElementById("mount");
         if (!mount_)
             throw std::runtime_error("RmlUi grid mount missing");
+        if (animation) {
+            marker_ = doc->GetElementById("marker");
+            if (!marker_ || mount_->GetNumChildren() != r4::animation::page_rows)
+                throw std::runtime_error("ANIM RmlUi native scene differs");
+        }
         doc->Show();
+    }
+
+    void animate(r4::animation::State state) {
+        if (first_row_ != state.first_row()) {
+            first_row_ = state.first_row();
+            for (int i = 0; i < r4::animation::page_rows; ++i) {
+                const auto c = r4::animation::row_color(first_row_ + i);
+                const auto rgb = "rgb(" + std::to_string(c[0]) + "," + std::to_string(c[1]) + "," + std::to_string(c[2]) + ")";
+                if (!mount_->GetChild(i)->SetProperty("background-color", rgb))
+                    throw std::runtime_error("ANIM RmlUi row color rejected");
+            }
+        }
+        if (!mount_->SetProperty("top", std::to_string(-state.inset()) + "px") ||
+            !marker_->SetProperty("transform", "translateX(" + std::to_string(state.x) + "px)") ||
+            !marker_->SetProperty("opacity", std::to_string(state.alpha / 255.0)) || !context_->Update())
+            throw std::runtime_error("ANIM RmlUi scene update failed");
     }
 
     void create(const std::vector<r4::Unit>& units) {
@@ -149,5 +190,7 @@ public:
 
 int main(int argc, char** argv) {
     const auto entry = r4::PhaseClock::now();
+    if (r4::animation::requested(argc, argv))
+        return r4::animation::run<RmlGrid>(argc, argv, true, true);
     return r4::check<RmlGrid>(argc, argv, entry);
 }

@@ -1,4 +1,5 @@
 #include "../common/runtime_components_host.hpp"
+#include "../common/runtime_animation.hpp"
 
 #include <QAbstractListModel>
 #include <QGuiApplication>
@@ -62,7 +63,7 @@ public:
                                       variant = "qml-grid-repeater-no-window",
                                       capture_backend = "qt-quick-software-paint-device";
 
-    explicit QtGrid(bool capture) {
+    explicit QtGrid(bool capture, bool animation = false) {
         if (capture) {
             QQuickWindow::setSceneGraphBackend(QStringLiteral("software"));
             render_ = std::make_unique<QQuickRenderControl>();
@@ -70,8 +71,8 @@ public:
             window_->setColor(QColor(r4::canvas_color));
         }
         const auto& spec = r4::grid;
-        QQmlComponent component(&engine_, QUrl("qrc:/r4/components.qml"));
-        root_.reset(component.createWithInitialProperties({
+        QQmlComponent component(&engine_, QUrl(animation ? "qrc:/r4/animation.qml" : "qrc:/r4/components.qml"));
+        root_.reset(animation ? component.create() : component.createWithInitialProperties({
             {"units", QVariant::fromValue(&model_)}, {"width", r4::wide_width},
             {"breakpoint", spec.breakpoint}, {"wideColumns", spec.wide_columns},
             {"narrowColumns", spec.narrow_columns}, {"inset", spec.padding},
@@ -82,6 +83,13 @@ public:
             throw std::runtime_error(component.errorString().toStdString());
         if (window_)
             grid_->setParentItem(window_->contentItem());
+    }
+
+    void animate(r4::animation::State state) {
+        grid_->setProperty("firstRow", state.first_row());
+        grid_->setProperty("inset", state.inset());
+        grid_->setProperty("markerX", state.x);
+        grid_->setProperty("markerOpacity", state.alpha / 255.0);
     }
 
     void create(const std::vector<r4::Unit>& units) {
@@ -143,13 +151,16 @@ public:
 
 int main(int argc, char** argv) {
     const auto entry = r4::PhaseClock::now();
+    const bool animation = r4::animation::requested(argc, argv);
 #ifdef _WIN32
     // Use the Windows font database for the hidden render-control scene.
     const auto mode = r4::mode_for(argc, argv);
-    qputenv("QT_QPA_PLATFORM", mode == r4::Mode::headless || mode == r4::Mode::invalid ? "offscreen" : "windows");
+    qputenv("QT_QPA_PLATFORM", animation || (mode != r4::Mode::headless && mode != r4::Mode::invalid) ? "windows" : "offscreen");
 #else
     qputenv("QT_QPA_PLATFORM", "offscreen");
 #endif
     QGuiApplication app(argc, argv);
+    if (animation)
+        return r4::animation::run<QtGrid>(argc, argv, true, true);
     return r4::check<QtGrid>(argc, argv, entry);
 }

@@ -1,5 +1,7 @@
 # R2 목록 요청→상태·기하 관찰
 
+[P1-12 후속 ANIM](RUNTIME_ANIMATION_REPORT.md)에서 같은 논리 목록 크기의 연속 스크롤·표식 이동·투명도를 화면 밖에서 검증했다.
+
 실행일 **2026-10-28 · Asia/Seoul**. [사전 규약](RUNTIME_LIST_PROTOCOL.md)과
 [기계 판독 과제](../../fixtures/runtime-list.json)를 먼저 등록했다. 기능 기준선은 `1de5c66`,
 규약 최초 commit은 `3fd6395`, 초기 계측 구현은 `428dceb`, 준비 진단 보강 후 source는 `99d9b49`다.

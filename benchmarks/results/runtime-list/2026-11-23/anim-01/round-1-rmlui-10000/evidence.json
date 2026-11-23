@@ -1,0 +1,91 @@
+{
+  "round": 1,
+  "framework": "rmlui",
+  "logical_rows": 10000,
+  "path": "round-1-rmlui-10000",
+  "status": "passed",
+  "process_sha256": "19204143bc790ee80ba9499dcafd51715d7441641527df34271fc930c45f71bc",
+  "samples": 720,
+  "images": {
+    "start": {
+      "frame": 120,
+      "ppm_sha256": "32c35ac4984e69488aa54ef599d6941a5ae06f7488687db2a9d3a6490720d26a",
+      "width": 480,
+      "height": 900,
+      "published": "start.png",
+      "png_sha256": "d198dcac636ce81776448a03b3bb2079f9f6ed449349f07119cb6473b33177b0"
+    },
+    "mid": {
+      "frame": 420,
+      "ppm_sha256": "9ad0450b7e601670d8db3b5f51d055b044aa7d5e126faacc65702e42a1dfbe77",
+      "width": 480,
+      "height": 900,
+      "published": "mid.png",
+      "png_sha256": "7bacfae20918bcf6b2e12e26bacf2fd989017c4a95ff253c31bd499eb702bf06"
+    }
+  },
+  "statistics": {
+    "wake_late_ms": {
+      "n": 600,
+      "minimum": 0.006871,
+      "maximum": 16.353834,
+      "mean": 7.583921666666667,
+      "sample_stdev": 4.549057082953236,
+      "p50_ms": 7.449883,
+      "p95_ms": 15.142238,
+      "p99_ms": 15.886924
+    },
+    "apply_ms": {
+      "n": 600,
+      "minimum": 0.0152,
+      "maximum": 0.8829,
+      "mean": 0.08524566666666666,
+      "sample_stdev": 0.0600352296229641,
+      "p50_ms": 0.0693,
+      "p95_ms": 0.1797,
+      "p99_ms": 0.2727
+    },
+    "render_to_rgb_ms": {
+      "n": 600,
+      "minimum": 0.7379,
+      "maximum": 5.299,
+      "mean": 1.6153443333333333,
+      "sample_stdev": 0.5201644603176173,
+      "p50_ms": 1.5009,
+      "p95_ms": 2.6312,
+      "p99_ms": 3.3367
+    },
+    "request_to_rgb_ms": {
+      "n": 600,
+      "minimum": 0.7659,
+      "maximum": 5.8692,
+      "mean": 1.70059,
+      "sample_stdev": 0.5526300795662523,
+      "p50_ms": 1.5946,
+      "p95_ms": 2.7574,
+      "p99_ms": 3.5207
+    },
+    "proof_ms": {
+      "n": 600,
+      "minimum": 0.002,
+      "maximum": 0.0416,
+      "mean": 0.0035396666666666667,
+      "sample_stdev": 0.0024173261395594135,
+      "p50_ms": 0.003,
+      "p95_ms": 0.0059,
+      "p99_ms": 0.0119
+    },
+    "rgb_interval_ms": {
+      "n": 599,
+      "minimum": 0.8177,
+      "maximum": 32.2503,
+      "mean": 16.654309015025042,
+      "sample_stdev": 5.972728078733691,
+      "p50_ms": 15.6123,
+      "p95_ms": 30.8534,
+      "p99_ms": 31.6676
+    }
+  },
+  "start_after_next_due": 0,
+  "rgb_after_next_due": 28
+}

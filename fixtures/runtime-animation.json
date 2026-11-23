@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "case_id": "anim-offscreen-scroll-motion-v1",
+  "baseline_commit": "c85e189cec5f16a9918d1a35b0f09f0c7f1d0e0d",
+  "logical_rows": [10000, 100000],
+  "bounded_rows": 11,
+  "geometry": {"width": 480, "height": 900, "view_left": 16, "view_top": 16, "view_width": 320, "view_height": 400, "row_height": 40, "marker_y": 450, "marker_size": 24},
+  "motion_period_frames": 120,
+  "period_ns": 16666667,
+  "pacing": "absolute-deadlines-serial-no-skip",
+  "pilot": {"warmup": 12, "measured": 60, "rounds": 1, "counts": [10000]},
+  "formal": {"warmup": 120, "measured": 600, "rounds": 3, "counts": [10000, 100000]},
+  "window_presented": false,
+  "vsync": null,
+  "gpu_ms": null,
+  "display_ms": null,
+  "ranking_allowed": false
+}

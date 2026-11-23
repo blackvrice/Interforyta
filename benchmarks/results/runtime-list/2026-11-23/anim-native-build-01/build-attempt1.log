@@ -1,0 +1,27 @@
+msbuild 버전 17.14.51+25f168cee(.NET Framework용)
+
+  1>Checking Build System
+  Generating ../../../components-generated/runtime_components_fixture.hpp
+  Building Custom Rule D:/source/GraphicsUI/benchmarks/competitors/dear-imgui/CMakeLists.txt
+  Running qmlimportscanner for gui_components_qt
+  Building Custom Rule D:/source/GraphicsUI/benchmarks/competitors/qt-quick/CMakeLists.txt
+  Automatic MOC and UIC for target gui_components_qt
+  Running rcc for resource r4_components
+  Building Custom Rule D:/source/GraphicsUI/benchmarks/competitors/qt-quick/CMakeLists.txt
+  components.cpp
+  qrc_r4_components.cpp
+  mocs_compilation_Release.cpp
+  코드를 생성하고 있습니다...
+  gui_components_qt.vcxproj -> D:\source\GraphicsUI\out\p112-native\benchmarks\competitors\qt-quick\Release\gui_components_qt.exe
+msbuild 버전 17.14.51+25f168cee(.NET Framework용)
+
+  1>Checking Build System
+  Building Custom Rule D:/source/GraphicsUI/benchmarks/competitors/dear-imgui/CMakeLists.txt
+  Generating components.h
+  [0m[1m[38;5;9merror[0m[0m[1m[38;5;15m: Cannot override property 'row'[0m
+  [0m  [0m[0m[1m[38;5;14m--> [0m[0mD:/source/GraphicsUI/benchmarks/competitors/slint/components.slint:23:28[0m
+  [0m   [0m[0m[1m[38;5;14m|[0m
+  [0m[1m[38;5;14m23[0m[0m [0m[0m[1m[38;5;14m| [0m[0m            property <int> row: root.first-row + index;[0m
+  [0m   [0m[0m[1m[38;5;14m| [0m[0m                           [0m[0m[1m[38;5;9m^[0m
+  
+C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppCommon.targets(254,5): error MSB8066: 'D:\source\GraphicsUI\out\p112-native\CMakeFiles\cba0bdb2a3acde433af421080e30ddc1\components.h.rule;D:\source\GraphicsUI\benchmarks\competitors\slint\CMakeLists.txt'에 대한 사용자 지정 빌드가 종료되었습니다(코드 -1). [D:\source\GraphicsUI\out\p112-native\benchmarks\competitors\slint\gui_components_slint.vcxproj]

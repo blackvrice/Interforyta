@@ -10,11 +10,11 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P1-11 시작·생성·배치·상태 구간 계측](ROADMAP_STATUS.md#p1-11) | **진행중**. 화면 밖에서 시작과 요청별 구간을 기록한다. |
-| 이번 요청의 작업 | [P1-11 단계별 시간 표식과 검증](research/RUNTIME_COMPONENT_PHASES_PROTOCOL.md) | 네이티브 시작·관찰·그리기·RGB 구간을 구현했다. |
-| 현재 실행 / 다음 구현 | 화면 밖 계측 검증 완료 / 실제 창 표시 검증 대기 | 새 프로세스 36개·요청 432개와 CTest 137개·Python 466개 통과. [결과](research/RUNTIME_COMPONENT_PHASES_REPORT.md) |
+| ▶ 다음 개발 포커스 | [P1-12 목록·애니메이션·유휴 계측](ROADMAP_STATUS.md#p1-12) | **진행중**. 전경 없이 실행할 연속 스크롤·표식 이동·투명도 과제를 구현했다. |
+| 이번 요청의 작업 | [P1-12 ANIM 화면 밖 연속 계측](research/RUNTIME_ANIMATION_PROTOCOL.md) | 60Hz 목표 시각과 픽셀 검증, 기한 초과 집계를 구현했다. |
+| 현재 실행 / 다음 구현 | ANIM 반복 검증 완료 / R3 본 재측정 대기 | 24개 새 프로세스·17,280프레임, CTest 138개·Python 474개 통과. [결과](research/RUNTIME_ANIMATION_REPORT.md) |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
-| 환경 대기 | [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | PC 전경 유지 가능한 구간 확보 후 재개; 현재 자동 실행하지 않음 |
+| 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
 [진행중6개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
 `▶`는 다음 우선 관리 과제1개다. 실제 실행 여부와 착수대기/완료 상태는 위 표에서 별도로 표시한다.
@@ -53,7 +53,7 @@ Phase의 산출물 일부가 존재하는 것만으로 전체 Phase를 완료 �
 | 경쟁 Editor | 고정 3-pane 실험 범위 검증 완료 | 네 대상 76개 검사, Inspector 편집·Ctrl+S·취소/거부/반복 drop, 캡처 16장 | 가변 splitter/docking·구조 변경·파일 저장·실제 GPU viewport |
 | 생산성 비교 | M1 탐색 변경 1회씩 기록 | 사전 시작/종료·실패·diff·경과 시간, 네 대상 76개 검사 | 사람군·반복/순서 교차·blind 오류 진단·최초 구현은 미측정 |
 | 오류 검출/복구 | 알려진 binding 결함 탐색 검증 | 네 대상에서 C++ 42/card 24 검출·원본 복구·M1 재통과 | blind 진단/TTD·동일 내부 결함·반복군은 미실행 |
-| 런타임 비교 | R1/R2 측정, R3 계측, R4 화면 밖 RGB 예비 측정 | R1 40개, R2 36,000개, R3 pilot과 본 실패 기록, R4 새 프로세스 36개·측정 288개·중앙값 집계 552개, 숨긴 창 입력 검사 36개 | R3 본 재측정, R4 표시·입력 확인과 표시 성능 pilot, ANIM/GPU/display·backend/observer 통제 |
+| 런타임 비교 | R1/R2 측정, R3 계측, R4 화면 밖 RGB 예비 측정 | R1 40개, R2 36,000개, R3 pilot과 본 실패 기록, R4 새 프로세스 36개·측정 288개·중앙값 집계 552개, 숨긴 창 입력 검사 36개 | ANIM 화면 밖 24개 프로세스·17,280프레임 검증. R3 본 재측정, R4 표시·입력과 GPU·display 경로 검증 대기 |
 | SDK 선행 기술실험 | 제한 범위 검증 완료 | D3D12 hardware/WARP/validation quad + scissor + 4,096 pixels readback | UI renderer, text, texture atlas, presentation, recovery |
 | 후보 A/B/C | Builder/DSL/Hybrid headless 기준 과제 완료 | 기준/C1/동적 목록·host 상태·규모/계수·값/구조 모델 대안·비보존/보존 비용 pilot·메모리 규약/합성 수지·저수준 native 관측자·모델 메모리 연결·3회 pilot·중첩6경로/456Frame·순수 layout/전체·캐시·C2 12snapshot/60build·종합 비교 완료 | 일반 state/lifecycle/layout/render/platform·G2/제품 설계 |
 | 최종 아키텍처 | 보류 | 평가 모델만 사전 고정 | Phase 1~3 근거와 품질 gate |
@@ -194,10 +194,10 @@ P1-09에서 수동 작성 범위와 도구 진단을 비교했고 P1-08에서 �
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P1-11 | 진행중 | 화면 밖 시작·요청 구간의 네 대상·세 크기·세 회차를 검증했다. 실제 창의 GDI 완료 경계 검증이 남았다. [상세](ROADMAP_STATUS.md#p1-11) | **▶ 다음 개발 포커스** · startup·100/1k/10k 생성·layout/state 계측 | [단계별 검증과 원자료](research/RUNTIME_COMPONENT_PHASES_REPORT.md) | 단계별 원자료·정확성·반복 통계와 표시 경계 검증 |
-| P1-12 | 진행중 | R2 목록은 검증했다. R3 본 실행은 전경 이탈/중간 종료로 실패했고 PC 사용 선택으로 재측정 보류; ANIM도 남았다. [상세](ROADMAP_STATUS.md#p1-12) | 10k/100k list·animation·idle 측정 | scroll/update/animation/idle 기록 | native 가상화와 custom 구분, background/minimized 별도 |
+| P1-11 | 진행중 | 화면 밖 시작·요청 구간의 네 대상·세 크기·세 회차를 검증했다. 실제 창의 GDI 완료 경계 검증이 남았다. [상세](ROADMAP_STATUS.md#p1-11) | startup·100/1k/10k 생성·layout/state 계측 | [단계별 검증과 원자료](research/RUNTIME_COMPONENT_PHASES_REPORT.md) | 단계별 원자료·정확성·반복 통계와 표시 경계 검증 |
+| P1-12 | 진행중 | R2 목록과 ANIM 화면 밖 24개 프로세스·17,280프레임을 검증했다. R3 유휴 본 실행은 전경 환경을 기다린다. [상세](ROADMAP_STATUS.md#p1-12) | **▶ 다음 개발 포커스** · 10k/100k list·animation·idle 계측 | [애니메이션 반복 결과와 원자료](research/RUNTIME_ANIMATION_REPORT.md) | 논리 행과 렌더 단위·기한 초과·유휴 상태 구분 |
 | P1-13 | 진행중 | 일부 CPU/메모리/GL GPU·draw/upload는 있다. 대상별 backend 지원 차이·실제 표시/입력 지연의 필수 결측이 남았다. [상세](ROADMAP_STATUS.md#p1-13) | CPU/GPU/메모리/draw/upload/latency 측정 | 지원 지표와 결측 사유 | GPU query 구간 확인, input-to-display는 별도 관찰 장비/방법 |
-| P1-14 | 진행중 | R1/R2/R4 통계·재계산은 검증했다. 미실행 R3/ANIM/표시 과제의 유효 반복 coverage가 부족하다. [상세](ROADMAP_STATUS.md#p1-14) | 반복 run과 통계 자동 집계 | JSON/CSV, P50/P95/P99·분산 | warmup 제외, 환경·VSYNC·cap·driver 기록, 실패 sample 제외 근거 |
+| P1-14 | 진행중 | R1/R2/R4 통계·재계산은 검증했다. ANIM 화면 밖 반복과 집계를 검증했다. R3·표시 과제의 반복 자료가 남았다. [상세](ROADMAP_STATUS.md#p1-14) | 반복 run과 통계 자동 집계 | JSON/CSV, P50/P95/P99·분산 | warmup 제외, 환경·VSYNC·cap·driver 기록, 실패 sample 제외 근거 |
 | P1-15 | 진행중 | G1 진입 검토·가설은 정리했다. 남은 생산성/런타임 근거를 반영한 최종 종합 비교는 아직이다. [상세](ROADMAP_STATUS.md#p1-15) | 비교 결과와 설계 가설 정리 | 연구 문서 09~14, Phase 1 report | 생산성과 성능 분리, backend/기능 차이에 의한 혼란 요인 설명 |
 
 후속 [R1 시작 관찰 결과](research/RUNTIME_STARTUP_REPORT.md)에서 네 대상의 새 process 10회씩을
@@ -442,7 +442,7 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 4. **P1-06 M1 변경 완료**: 네 대상 변경 검사 76개·캡처 24장·prospective 경과/실패 기록. [결과·한계](research/M1_REPORT.md).
 5. **D1 검출과 P1-09 코드·진단 비교 완료.** stale Latency binding의 검출·복구를 네 대상에서 확인했고, 후속 P1-09에서 작성 범위와 두 정적 진단을 비교했다. P1-08에서 16회 반복 변경과 원인을 가린 자동 진단을 검증했다. [P1-08 반복 결과](research/REPEATED_CHANGE_REPORT.md) [D1 검출](research/DEBUG_BINDING_REPORT.md) · [P1-09 비교](research/COMPLEXITY_DIAGNOSTICS_REPORT.md).
 6. **P1-11/14 R1 제한 범위 완료**: 시작→값 갱신 관찰의 40개 표본과 분리된 pilot을 보존했다. [범위·통계](research/RUNTIME_STARTUP_REPORT.md).
-7. **P1-12/14 R2 LIST 제한 범위 완료**: 두 크기×네 대상×세 process에서 36,000개 측정값과 48장 캡처. [근거·한계](research/RUNTIME_LIST_REPORT.md).
+7. **P1-12/14 R2 LIST 제한 범위 완료**: 두 크기×네 대상×세 process에서 36,000개 측정값과 48장 캡처. [근거·한계](research/RUNTIME_LIST_REPORT.md). 화면 밖 ANIM 24개 프로세스·17,280프레임을 검증했다. [연속 계측](research/RUNTIME_ANIMATION_REPORT.md).
 8. **P1-12~14 R3 계측 구현·본 재측정 보류**: pilot 통과·실패 본 실행·중간 종료 방어를 보존했다. PC를 비울 수 있는 구간에 새 ID로 재측정한다. [상태·한계](research/RUNTIME_IDLE_REPORT.md).
 9. **P1-11/13/14 R4 후속 표시·입력 확인** — 숨긴 창 입력 검사, 미리보기 실행 기록, RmlUi 뷰포트 geometry 검사와 원본 픽셀·DOM 관찰 일치를 검증하고 세 회차의 반복 결과를 보존했다. 보관 자료의 오프라인 검증·552개 지표 전후 대조 도구도 추가했다. 실제 화면에서 단계 전환을 확인하고 프레임워크별 표시 경계를 고정해 별도 pilot을 진행한다. [예비 측정과 미리보기](research/RUNTIME_COMPONENTS_REPORT.md).
 10. **P2 연구 비교와 어댑터 검증.** P2-12 중첩6경로/456Frame·순수 layout/전체·캐시 대안·C2 12snapshot/60build/864Frame·9compile/3startup 거부/복구와 종합 비교를 완료했다. 해당 실행의 CTest124개/Python430개와 감사10개의2,418hash 항목을 검증했다. P2-06 컴포넌트 수명, P2-07 상태 모델, P2-08 Flex·글꼴·증분 레이아웃, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성, P2-11 GraphicsSDK 렌더러 어댑터의 연구를 마쳤다. P1-09 코드·진단 비교와 P1-08 반복 변경·진단 계측을 완료했다. P1-10은 독립 참여자 등록을 기다린다. P1-11은 화면 밖 반복 계측을 검증하고 실제 창 표시 실행을 기다린다. [종합 결과](research/P2_12_COMPARISON_REPORT.md) · [P1-10 상태](ROADMAP_STATUS.md#p1-10) · [P1-11 현재 작업](ROADMAP_STATUS.md#p1-11).

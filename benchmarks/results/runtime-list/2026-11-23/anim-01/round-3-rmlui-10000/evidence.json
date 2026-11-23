@@ -1,0 +1,87 @@
+{
+  "round": 3,
+  "framework": "rmlui",
+  "logical_rows": 10000,
+  "path": "round-3-rmlui-10000",
+  "status": "passed",
+  "process_sha256": "e76a93d0c474e3c60881d991d84d21c1a338699afbccca2ffa7ed9876f24a872",
+  "samples": 720,
+  "images": {
+    "start": {
+      "frame": 120,
+      "ppm_sha256": "32c35ac4984e69488aa54ef599d6941a5ae06f7488687db2a9d3a6490720d26a",
+      "width": 480,
+      "height": 900
+    },
+    "mid": {
+      "frame": 420,
+      "ppm_sha256": "9ad0450b7e601670d8db3b5f51d055b044aa7d5e126faacc65702e42a1dfbe77",
+      "width": 480,
+      "height": 900
+    }
+  },
+  "statistics": {
+    "wake_late_ms": {
+      "n": 600,
+      "minimum": 0.104432,
+      "maximum": 16.550431,
+      "mean": 7.382102333333333,
+      "sample_stdev": 4.569040963689482,
+      "p50_ms": 7.16183,
+      "p95_ms": 15.406859,
+      "p99_ms": 16.234311
+    },
+    "apply_ms": {
+      "n": 600,
+      "minimum": 0.0155,
+      "maximum": 0.3594,
+      "mean": 0.07811066666666666,
+      "sample_stdev": 0.04025060336617482,
+      "p50_ms": 0.0699,
+      "p95_ms": 0.1435,
+      "p99_ms": 0.238
+    },
+    "render_to_rgb_ms": {
+      "n": 600,
+      "minimum": 0.8336,
+      "maximum": 4.144,
+      "mean": 1.5790323333333334,
+      "sample_stdev": 0.46113596634143056,
+      "p50_ms": 1.5105,
+      "p95_ms": 2.4689,
+      "p99_ms": 3.061
+    },
+    "request_to_rgb_ms": {
+      "n": 600,
+      "minimum": 0.853,
+      "maximum": 4.3029,
+      "mean": 1.657143,
+      "sample_stdev": 0.47782237779905473,
+      "p50_ms": 1.5795,
+      "p95_ms": 2.5952,
+      "p99_ms": 3.1484
+    },
+    "proof_ms": {
+      "n": 600,
+      "minimum": 0.002,
+      "maximum": 0.0116,
+      "mean": 0.0031618333333333333,
+      "sample_stdev": 0.0010825339587476961,
+      "p50_ms": 0.0029,
+      "p95_ms": 0.0046,
+      "p99_ms": 0.0093
+    },
+    "rgb_interval_ms": {
+      "n": 599,
+      "minimum": 0.8969,
+      "maximum": 33.3633,
+      "mean": 16.66420166944908,
+      "sample_stdev": 6.9204815167570874,
+      "p50_ms": 15.597,
+      "p95_ms": 31.0748,
+      "p99_ms": 32.0266
+    }
+  },
+  "start_after_next_due": 0,
+  "rgb_after_next_due": 46
+}
