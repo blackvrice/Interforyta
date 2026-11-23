@@ -3,6 +3,7 @@
 #include "app.hpp"
 #endif
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <fstream>
 #include <iostream>
@@ -170,7 +171,55 @@ gfx::ResourceStatistics released(gfx::Device& device) {
     return stats;
 }
 
-int run(std::string_view mode, const std::string& rgba_path) {
+struct BudgetQuery {
+    gfx::Result<gfx::MemoryBudget> result;
+    std::int64_t host_ns;
+};
+
+struct BudgetSnapshot {
+    std::string_view stage;
+    gfx::ResourceStatistics resources;
+    BudgetQuery local, non_local;
+};
+
+BudgetQuery budget_query(gfx::Device& device, gfx::MemorySegment segment) {
+    const auto begin = std::chrono::steady_clock::now();
+    auto result = device.queryMemoryBudget(segment);
+    const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - begin);
+    check(!result || (result->adapterId == device.caps().adapterId && result->segment == segment),
+          "OS memory budget returned a different adapter or segment");
+    return {std::move(result), elapsed.count()};
+}
+
+void write_budget_query(std::ostream& out, const BudgetQuery& query) {
+    const auto& result = query.result;
+    out << "{\"query_host_ns\":" << query.host_ns << ",\"budget\":";
+    if (result) {
+        out << "{\"budget_bytes\":" << result->budgetBytes << ",\"usage_bytes\":" << result->usageBytes
+            << ",\"available_for_reservation_bytes\":" << result->availableForReservationBytes
+            << ",\"reservation_bytes\":" << result->reservationBytes << "},\"error\":null}";
+        return;
+    }
+    const auto& error = result.error();
+    out << "null,\"error\":{\"status\":\"" << (error.code == gfx::ErrorCode::Unsupported ? "unsupported" : "error")
+        << "\",\"native_code\":" << error.nativeCode << ",\"message\":";
+    json::string(out, error.message);
+    out << "}}";
+}
+
+void write_budget_snapshot(std::ostream& out, const BudgetSnapshot& snapshot) {
+    out << "{\"stage\":";
+    json::string(out, snapshot.stage);
+    out << ",\"sdk_allocation_bytes\":" << snapshot.resources.resourceAllocationBytes
+        << ",\"sdk_unique_resources\":" << snapshot.resources.uniqueResources
+        << ",\"sdk_pending_submissions\":" << snapshot.resources.pendingSubmissions << ",\"local\":";
+    write_budget_query(out, snapshot.local);
+    out << ",\"non_local\":";
+    write_budget_query(out, snapshot.non_local);
+    out << '}';
+}
+
+int run(std::string_view mode, const std::string& rgba_path, bool measure_budget) {
     const bool recovery = mode == "recover-warp";
     gfx::DeviceDesc choices{};
     choices.softwareAdapter = mode == "warp" || recovery;
@@ -182,6 +231,17 @@ int run(std::string_view mode, const std::string& rgba_path) {
     check(caps.backend == gfx::Backend::D3D12 && caps.softwareAdapter == choices.softwareAdapter, "Wrong SDK backend or adapter type");
     check(!recovery || (caps.deviceLossInjection && caps.deviceRecovery), "WARP device removal and recovery must be available");
 
+    std::vector<BudgetSnapshot> budgets;
+    const auto budget_at = [&](std::string_view stage, std::optional<gfx::ResourceStatistics> resources = std::nullopt) {
+        if (!measure_budget) return;
+        auto& device = renderer.device();
+        if (!resources)
+            resources = require(device.resourceStatistics(), "Inspect SDK resources for memory sample");
+        budgets.push_back({stage, *resources, budget_query(device, gfx::MemorySegment::Local),
+                           budget_query(device, gfx::MemorySegment::NonLocal)});
+    };
+    budget_at("device-ready");
+
     const auto initial = prepare(layers(131, 79), images);
     const auto resized = prepare(layers(113, 61), images);
     check_layers(initial);
@@ -192,6 +252,7 @@ int run(std::string_view mode, const std::string& rgba_path) {
         const auto first = renderer.submit(initial);
         const auto next = renderer.submit(resized);
         in_flight = 2;
+        budget_at("layered-submitted");
         check(first.fence.device == next.fence.device && first.fence.value < next.fence.value, "Independent ordered SDK fences");
         check(first.footprint.rowPitch > first.footprint.rowBytes && next.footprint.rowPitch > next.footprint.rowBytes,
               "Test exercises padded readback rows");
@@ -207,7 +268,7 @@ int run(std::string_view mode, const std::string& rgba_path) {
         if (!rgba_path.empty()) write_rgba(rgba_path, first_pixels);
         proofs.push_back(compare("resized", resized, next, renderer.finish(next)));
     }
-    released(renderer.device());
+    budget_at("layered-released", released(renderer.device()));
 
     const auto rejected = rejected_plans();
     {
@@ -229,6 +290,7 @@ int run(std::string_view mode, const std::string& rgba_path) {
         const auto builder = prepare(frame, {});
         check(builder.quads.size() >= 10 && builder.glyphs >= 10, "Live Builder frame has geometry and text");
         const auto submitted = renderer.submit(builder);
+        budget_at("builder-submitted");
         proofs.push_back(compare("builder-settings", builder, submitted, renderer.finish(submitted)));
     }
 #endif
@@ -257,6 +319,7 @@ int run(std::string_view mode, const std::string& rgba_path) {
         check(proofs.back().gpu_hash == proofs.front().gpu_hash, "Device recovery recreates identical UI pixels");
     }
     const auto final_stats = released(renderer.device());
+    budget_at("study-released", final_stats);
     std::optional<std::uint64_t> errors;
     if (choices.validation) {
         errors = require(renderer.device().validationErrorCount(), "Inspect D3D12 validation");
@@ -268,6 +331,8 @@ int run(std::string_view mode, const std::string& rgba_path) {
     json::string(out, mode);
     out << ",\"backend\":\"D3D12\",\"adapter\":";
     json::string(out, caps.adapterName);
+    out << ",\"adapter_id\":";
+    json::string(out, std::to_string(caps.adapterId.value));
     out << ",\"sdk_fingerprint\":";
     json::string(out, gfx::buildFingerprint());
     out << ",\"software\":" << (caps.softwareAdapter ? "true" : "false")
@@ -280,6 +345,11 @@ int run(std::string_view mode, const std::string& rgba_path) {
     if (gpu_render_ms) out << *gpu_render_ms; else out << "null";
     out << ",\"frames\":";
     json::array(out, proofs, write_frame);
+    if (measure_budget) {
+        out << ",\"memory_budget\":{\"scope\":\"d3d12-process-adapter-node0\",\"snapshots\":";
+        json::array(out, budgets, [&](const auto& snapshot) { write_budget_snapshot(out, snapshot); });
+        out << '}';
+    }
     out << "}\n";
     return out ? 0 : 1;
 }
@@ -287,9 +357,19 @@ int run(std::string_view mode, const std::string& rgba_path) {
 } // namespace graphics_ui::sdk_study
 
 int main(int argc, char** argv) try {
-    if (argc != 2 && argc != 4) throw std::invalid_argument("Usage: gui_sdk_renderer_study <mode> [--rgba <path>]");
-    if (argc == 4 && std::string_view(argv[2]) != "--rgba") throw std::invalid_argument("Expected --rgba <path>");
-    return graphics_ui::sdk_study::run(argv[1], argc == 4 ? argv[3] : "");
+    if (argc < 2) throw std::invalid_argument("Usage: gui_sdk_renderer_study <mode> [--rgba <path>] [--memory-budget]");
+    std::string rgba_path;
+    bool measure_budget = false;
+    for (int i = 2; i < argc; ++i) {
+        const std::string_view option = argv[i];
+        if (option == "--rgba" && rgba_path.empty() && i + 1 < argc)
+            rgba_path = argv[++i];
+        else if (option == "--memory-budget" && !measure_budget)
+            measure_budget = true;
+        else
+            throw std::invalid_argument("Unexpected SDK renderer study argument: " + std::string(option));
+    }
+    return graphics_ui::sdk_study::run(argv[1], rgba_path, measure_budget);
 } catch (const std::exception& error) {
     std::cerr << "SDK UI renderer study failed: " << error.what() << '\n';
     return 1;

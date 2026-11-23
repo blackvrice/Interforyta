@@ -17,6 +17,7 @@ import fixture_codegen as fixture
 import verify_settings as settings
 import verify_dashboard as dashboard
 import verify_editor as editor
+import verify_sdk_renderer as sdk_renderer
 import editor_assets
 
 
@@ -287,6 +288,43 @@ class ReceiptTests(WorkspaceTest):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             self.run_subject("raise RuntimeError('must not run')")
         self.assertEqual(self.output.read_text(), "preserve")
+
+
+class SdkMemoryBudgetTests(unittest.TestCase):
+    def memory(self):
+        return {"scope": "d3d12-process-adapter-node0", "snapshots": [
+            {"stage": stage, "sdk_allocation_bytes": allocation, "sdk_unique_resources": int(allocation > 0),
+             "sdk_pending_submissions": 0,
+             **{segment: {"query_host_ns": 0, "budget": dict.fromkeys(sdk_renderer.BUDGET_FIELDS, 0), "error": None}
+                for segment in ("local", "non_local")}}
+            for stage, allocation in (("device-ready", 0), ("layered-submitted", 65536),
+                                      ("layered-released", 0), ("study-released", 0))
+        ]}
+
+    def test_observed_zero_and_usage_larger_than_budget_are_valid(self):
+        memory = self.memory()
+        memory["snapshots"][1]["local"]["budget"]["usage_bytes"] = 65536
+        sdk_renderer.validate_memory_budget(memory, "18446744073709551615", False)
+        with self.assertRaisesRegex(ValueError, "adapter identity"):
+            sdk_renderer.validate_memory_budget(memory, "18446744073709551616", False)
+
+    def test_unsupported_is_nullable_and_native_failure_is_visible(self):
+        memory = self.memory()
+        query = memory["snapshots"][0]["non_local"]
+        query.update(budget=None, error={"status": "unsupported", "native_code": -1, "message": "Unavailable"})
+        sdk_renderer.validate_memory_budget(memory, "1", False)
+        query["error"]["status"] = "error"
+        with self.assertRaisesRegex(ValueError, "query failed"):
+            sdk_renderer.validate_memory_budget(memory, "1", False)
+        query.update(budget=dict.fromkeys(sdk_renderer.BUDGET_FIELDS, 0))
+        with self.assertRaisesRegex(ValueError, "observed memory budget"):
+            sdk_renderer.validate_memory_budget(memory, "1", False)
+
+    def test_retained_sdk_allocation_cannot_pass_release(self):
+        memory = self.memory()
+        memory["snapshots"][-1]["sdk_allocation_bytes"] = 1
+        with self.assertRaisesRegex(ValueError, "retained after release"):
+            sdk_renderer.validate_memory_budget(memory, "1", False)
 
 
 class SettingsEvidenceTests(WorkspaceTest):

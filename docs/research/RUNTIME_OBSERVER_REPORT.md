@@ -1,5 +1,7 @@
 # P1-13 화면 밖 계측 비용과 지표 지원
 
+[후속 D3D12 메모리 예산 검증](D3D12_MEMORY_BUDGET_REPORT.md)은 별도 GraphicsSDK 렌더러에서 OS 프로세스·어댑터 세그먼트 값을 수집했다.
+
 Qt Quick, Slint, Dear ImGui, RmlUi의 R4 호스트에서 선택 계측을 끈 기준과 리소스·GPU·draw/upload 설정을 각각 반복했다. 같은 구성 요소 수·대상·회차 내에서 이미지가 일치하는 조건만 비교했다. [계측 경계와 규약](RUNTIME_OBSERVER_PROTOCOL.md)
 
 파일럿 20개 프로세스와 요청 880개를 검증했다. 본 수집은 **120개 새 프로세스, 요청 5,280개**를 검증했다. 준비 1,440개를 분리하고 측정 3,840개를 집계했다. 24묶음에서 설정별 네 PPM 해시가 일치했고, 기준 설정과의 대응 차이 96건 및 CSV 5,280행을 원자료에서 다시 계산했다. 측정 중 GPU 쿼리 768건과 프로세스 CPU 차이 1,536건을 보존했다. 프로세스 CPU 표본 679건은 0으로 관찰됐다. [파일럿](../../benchmarks/results/runtime-components/2026-11-23/observer-pilot-01/summary.json) · [본 수집 원자료](../../benchmarks/results/runtime-components/2026-11-23/observer-01/summary.json) · [요청별 CSV](../../benchmarks/results/runtime-components/2026-11-23/observer-01/requests.csv) · [환경](../../benchmarks/results/runtime-components/2026-11-23/observer-environment-01.json)

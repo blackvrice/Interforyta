@@ -57,5 +57,9 @@ if(BUILD_TESTING AND WIN32)
         --mode "${mode}" ${builder_argument})
       set_tests_properties(sdk_renderer_${mode} PROPERTIES RUN_SERIAL TRUE TIMEOUT 90)
     endforeach()
+    add_test(NAME sdk_renderer_memory_budget_warp COMMAND "${Python3_EXECUTABLE}"
+      "${PROJECT_SOURCE_DIR}/tools/verify_sdk_renderer.py" --executable "$<TARGET_FILE:gui_sdk_renderer_study>"
+      --mode warp --memory-budget ${builder_argument})
+    set_tests_properties(sdk_renderer_memory_budget_warp PROPERTIES RUN_SERIAL TRUE TIMEOUT 90)
   endif()
 endif()

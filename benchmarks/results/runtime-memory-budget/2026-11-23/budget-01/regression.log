@@ -1,0 +1,64 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/p113-dxgi-budget-build-01/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/p113-dxgi-budget-build-01/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/p113-dxgi-budget-build-01
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 3
+    Start  3: research_tools_contracts
+
+3: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_research_tools.py"
+3: Working Directory: D:/source/GraphicsUI/out/p113-dxgi-budget-build-01
+3: Test timeout computed to be: 90
+3: .........................................
+3: ----------------------------------------------------------------------
+3: Ran 41 tests in 2.389s
+3: 
+3: OK
+1/5 Test  #3: research_tools_contracts ..........   Passed    2.60 sec
+test 43
+    Start 43: sdk_quad_warp
+
+43: Test command: D:\source\GraphicsUI\out\p113-dxgi-budget-build-01\prototypes\renderer-adapter\Release\gui_sdk_probe.exe "--warp" "D:/source/GraphicsUI/out/p113-dxgi-budget-build-01/prototypes/renderer-adapter/warp.ppm"
+43: Working Directory: D:/source/GraphicsUI/out/p113-dxgi-budget-build-01/prototypes/renderer-adapter
+43: Test timeout computed to be: 60
+43: {"adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","pixels_verified":4096,"gpu_ms":0.1458,"resources_after_release":0,"validation_errors":null}
+2/5 Test #43: sdk_quad_warp .....................   Passed    0.10 sec
+test 44
+    Start 44: sdk_renderer_warp
+
+44: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_sdk_renderer.py" "--executable" "D:/source/GraphicsUI/out/p113-dxgi-budget-build-01/prototypes/renderer-adapter/Release/gui_sdk_renderer_study.exe" "--mode" "warp" "--expect-builder"
+44: Working Directory: D:/source/GraphicsUI/out/p113-dxgi-budget-build-01/prototypes/renderer-adapter
+44: Test timeout computed to be: 90
+44: Verified 6 warp frames and 738093 RGBA pixels
+3/5 Test #44: sdk_renderer_warp .................   Passed    0.18 sec
+test 45
+    Start 45: sdk_renderer_recover-warp
+
+45: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_sdk_renderer.py" "--executable" "D:/source/GraphicsUI/out/p113-dxgi-budget-build-01/prototypes/renderer-adapter/Release/gui_sdk_renderer_study.exe" "--mode" "recover-warp" "--expect-builder"
+45: Working Directory: D:/source/GraphicsUI/out/p113-dxgi-budget-build-01/prototypes/renderer-adapter
+45: Test timeout computed to be: 90
+45: Verified 7 recover-warp frames and 748442 RGBA pixels
+4/5 Test #45: sdk_renderer_recover-warp .........   Passed    0.18 sec
+test 46
+    Start 46: sdk_renderer_memory_budget_warp
+
+46: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_sdk_renderer.py" "--executable" "D:/source/GraphicsUI/out/p113-dxgi-budget-build-01/prototypes/renderer-adapter/Release/gui_sdk_renderer_study.exe" "--mode" "warp" "--memory-budget" "--expect-builder"
+46: Working Directory: D:/source/GraphicsUI/out/p113-dxgi-budget-build-01/prototypes/renderer-adapter
+46: Test timeout computed to be: 90
+46: Verified 6 warp frames and 738093 RGBA pixels
+5/5 Test #46: sdk_renderer_memory_budget_warp ...   Passed    0.17 sec
+
+The following tests passed:
+	research_tools_contracts
+	sdk_quad_warp
+	sdk_renderer_warp
+	sdk_renderer_recover-warp
+	sdk_renderer_memory_budget_warp
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   3.25 sec

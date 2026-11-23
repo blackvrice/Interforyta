@@ -1,0 +1,141 @@
+{
+  "case_id": "sdk-renderer-d3d12-memory-budget-v1",
+  "status": "passed",
+  "os": "Windows-11-10.0.26300-SP0",
+  "source_base_commit": "affae76a30ddbba31873942c5ab22d329eccef00",
+  "executable_sha256": "24d64b05f5faff462216726b65ff964ddc1530524bc2e28a574cd464ccac8620",
+  "scope": "d3d12-process-adapter-node0",
+  "adapters": {
+    "hardware": {
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "adapter_id": "96462",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "software": false
+    },
+    "warp": {
+      "adapter": "Microsoft Basic Render Driver",
+      "adapter_id": "106812",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "software": true
+    }
+  },
+  "independent_processes": 12,
+  "observed_queries": 60,
+  "unsupported_queries": 0,
+  "pairs": [
+    {
+      "round": 1,
+      "mode": "hardware",
+      "execution_order": [
+        "control",
+        "observed"
+      ],
+      "capture_sha256": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+      "pixel_proofs_matched": 6,
+      "snapshots": 5,
+      "observed_queries": 10,
+      "control_receipt": "round-1-hardware-control/process.json",
+      "observed_receipt": "round-1-hardware-observed/process.json"
+    },
+    {
+      "round": 1,
+      "mode": "warp",
+      "execution_order": [
+        "observed",
+        "control"
+      ],
+      "capture_sha256": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+      "pixel_proofs_matched": 6,
+      "snapshots": 5,
+      "observed_queries": 10,
+      "control_receipt": "round-1-warp-control/process.json",
+      "observed_receipt": "round-1-warp-observed/process.json"
+    },
+    {
+      "round": 2,
+      "mode": "warp",
+      "execution_order": [
+        "control",
+        "observed"
+      ],
+      "capture_sha256": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+      "pixel_proofs_matched": 6,
+      "snapshots": 5,
+      "observed_queries": 10,
+      "control_receipt": "round-2-warp-control/process.json",
+      "observed_receipt": "round-2-warp-observed/process.json"
+    },
+    {
+      "round": 2,
+      "mode": "hardware",
+      "execution_order": [
+        "observed",
+        "control"
+      ],
+      "capture_sha256": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+      "pixel_proofs_matched": 6,
+      "snapshots": 5,
+      "observed_queries": 10,
+      "control_receipt": "round-2-hardware-control/process.json",
+      "observed_receipt": "round-2-hardware-observed/process.json"
+    },
+    {
+      "round": 3,
+      "mode": "hardware",
+      "execution_order": [
+        "control",
+        "observed"
+      ],
+      "capture_sha256": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+      "pixel_proofs_matched": 6,
+      "snapshots": 5,
+      "observed_queries": 10,
+      "control_receipt": "round-3-hardware-control/process.json",
+      "observed_receipt": "round-3-hardware-observed/process.json"
+    },
+    {
+      "round": 3,
+      "mode": "warp",
+      "execution_order": [
+        "observed",
+        "control"
+      ],
+      "capture_sha256": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+      "pixel_proofs_matched": 6,
+      "snapshots": 5,
+      "observed_queries": 10,
+      "control_receipt": "round-3-warp-control/process.json",
+      "observed_receipt": "round-3-warp-observed/process.json"
+    }
+  ],
+  "driver_transfer_bytes": null,
+  "total_vram_usage_bytes": null,
+  "input_to_display_ms": null,
+  "ranking_allowed": false,
+  "artifacts_sha256": {
+    "round-1-hardware-control/layered.rgba": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "round-1-hardware-control/process.json": "6dc9a79d619921d3f6e4ec483db0c2b8f5a6e6f8a1fc2388ce5be6716d052146",
+    "round-1-hardware-observed/layered.rgba": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "round-1-hardware-observed/process.json": "67d06872e67cb59e852ff8a02cb1178bc88bc5524aa0855408971e5ea156960f",
+    "round-1-warp-control/layered.rgba": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "round-1-warp-control/process.json": "1fd4f5e785bcd3d85d511e5faf6f18141585e62e3034e816245d53b6fc11dd69",
+    "round-1-warp-observed/layered.rgba": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "round-1-warp-observed/process.json": "57cde7e5fffc88185c295d91f39e40e9e36edb337c87c357f6d4948ed51e3978",
+    "round-2-hardware-control/layered.rgba": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "round-2-hardware-control/process.json": "ff151fed51aacd75a296f016ba01c5cb70d955e14d87dfd41489b8a054049211",
+    "round-2-hardware-observed/layered.rgba": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "round-2-hardware-observed/process.json": "c326902e8c912959df30e69ea4aecf6dce6517a475e268b0529eb7b8f92bf924",
+    "round-2-warp-control/layered.rgba": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "round-2-warp-control/process.json": "e41cce6503f2beee959748c869f6d765e40e174959c892c73bdda5d14c069739",
+    "round-2-warp-observed/layered.rgba": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "round-2-warp-observed/process.json": "b25fc3159bcf90e6021915c841876fe132a9a38e84d064b465e993b69eb4b924",
+    "round-3-hardware-control/layered.rgba": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "round-3-hardware-control/process.json": "ea63c9bbdfe2c9dd041e31f76833225828f27186f532e418244dd735d3cc2b03",
+    "round-3-hardware-observed/layered.rgba": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "round-3-hardware-observed/process.json": "76fcad4fbf1b1b38c0a770ae2358a7f505e8524ac1d69e03e2633cda5911837b",
+    "round-3-warp-control/layered.rgba": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "round-3-warp-control/process.json": "26e57c4f7c2eb4abcc1e6bf9fd0ae67f6c2358d6e484a88102ac7f9a6a68132b",
+    "round-3-warp-observed/layered.rgba": "15fa550d1d415fe68d28e5ee969b15767afbebcdee159749be6574aea96be14b",
+    "round-3-warp-observed/process.json": "5e2ebf69f802725aaa814e15ca3de6a2ef6de1250844c5219def345bf232d42f"
+  }
+}

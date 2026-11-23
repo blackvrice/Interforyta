@@ -1,3 +1,6 @@
+**2026-11-23 P1-13 D3D12 메모리 예산 검증** · 하드웨어와 WARP 대조·계측 12프로세스에서 세그먼트 조회 60개와 동일 픽셀 결과를 검증했다.
+[결과](../../docs/research/D3D12_MEMORY_BUDGET_REPORT.md) · [원자료 요약](runtime-memory-budget/2026-11-23/budget-01/summary.json)
+
 **2026-11-23 P1-14 격리 데스크톱 통계 통합** · GDI와 입력→GDI 보관본을 별도 파일럿으로 재검증했다. 전체 프로세스 기록은 320개다.
 [결과](../../docs/research/RUNTIME_COVERAGE_REPORT.md#격리-데스크톱-반복-집계) · [요약과 해시](runtime-coverage/2026-11-23/coverage-preview-01/summary.json) · [격리 반복 통계](runtime-coverage/2026-11-23/coverage-preview-01/preview-repeat-statistics.csv)
 

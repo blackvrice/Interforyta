@@ -9,6 +9,7 @@ import subprocess
 
 
 MODES = ("warp", "hardware", "validation", "recover-warp")
+BUDGET_FIELDS = {"budget_bytes", "usage_bytes", "available_for_reservation_bytes", "reservation_bytes"}
 
 
 def require(passed, reason):
@@ -16,7 +17,38 @@ def require(passed, reason):
         raise ValueError(reason)
 
 
-def validate(record, mode, expect_builder):
+def validate_memory_budget(memory, adapter, expect_builder):
+    require(memory["scope"] == "d3d12-process-adapter-node0", "Unexpected memory budget scope")
+    require(isinstance(adapter, str) and re.fullmatch(r"0|[1-9][0-9]{0,19}", adapter) is not None
+            and int(adapter) < 2**64, "Invalid memory budget adapter identity")
+    expected = ["device-ready", "layered-submitted", "layered-released"]
+    if expect_builder:
+        expected.append("builder-submitted")
+    expected.append("study-released")
+    require([sample["stage"] for sample in memory["snapshots"]] == expected, "Memory budget stage order differs")
+    for sample in memory["snapshots"]:
+        counts = [sample[key] for key in ("sdk_allocation_bytes", "sdk_unique_resources", "sdk_pending_submissions")]
+        require(all(type(value) is int and value >= 0 for value in counts), "Invalid SDK resource counters")
+        if sample["stage"].endswith("-released"):
+            require(counts == [0, 0, 0], "SDK resources retained after release")
+        if sample["stage"].endswith("-submitted"):
+            require(counts[0] > 0 and counts[1] > 0, "Missing SDK-owned resources during submission")
+        for segment in ("local", "non_local"):
+            query = sample[segment]
+            elapsed, budget, error = query["query_host_ns"], query["budget"], query["error"]
+            require(type(elapsed) is int and elapsed >= 0, "Invalid memory budget host time")
+            if budget is None:
+                require(isinstance(error, dict) and type(error.get("native_code")) is int
+                        and isinstance(error.get("message"), str) and bool(error["message"]),
+                        "Missing memory budget error details")
+                require(error.get("status") == "unsupported", f"Memory budget query failed: {sample['stage']} {segment}: {error}")
+            else:
+                require(error is None and isinstance(budget, dict) and budget.keys() == BUDGET_FIELDS
+                        and all(type(value) is int and 0 <= value < 2**64 for value in budget.values()),
+                        "Invalid observed memory budget counters")
+
+
+def validate(record, mode, expect_builder, *, expect_memory_budget=False):
     recovery = mode == "recover-warp"
     require(record["schema_version"] == 1 and record["mode"] == mode and record["backend"] == "D3D12",
             "Unexpected SDK renderer mode or backend")
@@ -77,6 +109,9 @@ def validate(record, mode, expect_builder):
         fresh = by_name["recovered"]
         require(first["gpu_fnv1a64"] == fresh["gpu_fnv1a64"] and first["mock_fnv1a64"] == fresh["mock_fnv1a64"],
                 "Recovered UI differs from pre-removal UI")
+    if expect_memory_budget or "memory_budget" in record:
+        require(isinstance(record.get("memory_budget"), dict), "Missing requested memory budget observations")
+        validate_memory_budget(record["memory_budget"], record.get("adapter_id"), expect_builder)
 
 
 def main():
@@ -84,12 +119,16 @@ def main():
     parser.add_argument("--executable", type=Path, required=True)
     parser.add_argument("--mode", choices=MODES, required=True)
     parser.add_argument("--expect-builder", action="store_true")
+    parser.add_argument("--memory-budget", action="store_true")
     args = parser.parse_args()
-    result = subprocess.run([str(args.executable.resolve(strict=True)), args.mode], capture_output=True, timeout=70)
+    command = [str(args.executable.resolve(strict=True)), args.mode]
+    if args.memory_budget:
+        command.append("--memory-budget")
+    result = subprocess.run(command, capture_output=True, timeout=70)
     if result.returncode != 0 or result.stderr:
         parser.exit(1, f"SDK UI renderer study exit {result.returncode}\n{result.stderr.decode('utf-8', 'replace')}\n")
     record = json.loads(result.stdout.decode("utf-8"))
-    validate(record, args.mode, args.expect_builder)
+    validate(record, args.mode, args.expect_builder, expect_memory_budget=args.memory_budget)
     frames = record["frames"]
     print(f"Verified {len(frames)} {args.mode} frames and {sum(f['width'] * f['height'] for f in frames)} RGBA pixels")
 
