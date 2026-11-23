@@ -1,0 +1,154 @@
+{
+  "status": "passed",
+  "previous_modes": [
+    {
+      "mode": "headless-correctness",
+      "framework": "qt-quick",
+      "observations": 12,
+      "process_sha256": "b2400aef186d320ece2665aeab9cb0a40c6c0785b7f5b3380cfc4edb6515fd69"
+    },
+    {
+      "mode": "headless-correctness",
+      "framework": "slint",
+      "observations": 12,
+      "process_sha256": "b09091947e3b25dc128debc205d17b82d24117f0d09ec1e9c72058fd39baa171"
+    },
+    {
+      "mode": "headless-correctness",
+      "framework": "dear-imgui",
+      "observations": 12,
+      "process_sha256": "1284f7bd21e37deeb27c5f01c342fa57c665e83119d751ed523811143879726a"
+    },
+    {
+      "mode": "headless-correctness",
+      "framework": "rmlui",
+      "observations": 12,
+      "process_sha256": "55d20ad2f2a997b6487eb3f3fd38215b9ee96e4c7efb59e6fad0ca8192b0e661"
+    },
+    {
+      "mode": "win32-preview-correctness",
+      "framework": "qt-quick",
+      "observations": 12,
+      "process_sha256": "2c82f0d036cdd2d0fed497bf5155896ad7a6a802b8abf24456d489edb0d12557"
+    },
+    {
+      "mode": "win32-preview-correctness",
+      "framework": "slint",
+      "observations": 12,
+      "process_sha256": "500ee4ddfa19aa5d6e66459307064646aab5dcdda1bc767b637fb948de94cf09"
+    },
+    {
+      "mode": "win32-preview-correctness",
+      "framework": "dear-imgui",
+      "observations": 12,
+      "process_sha256": "eed1266a5b49027c0f5026b2cdd49b84da0103b50f6c50ec91db5692c27b128b"
+    },
+    {
+      "mode": "win32-preview-correctness",
+      "framework": "rmlui",
+      "observations": 12,
+      "process_sha256": "8f7eb32fef435155829476264db4d58e10cb69ee986640258840da0f66109535"
+    },
+    {
+      "mode": "offscreen-pilot",
+      "framework": "qt-quick",
+      "observations": 12,
+      "process_sha256": "f129e02bb561241c5200a528141b78ddfea8ca05131400463e6870db218e3cb6"
+    },
+    {
+      "mode": "offscreen-pilot",
+      "framework": "slint",
+      "observations": 12,
+      "process_sha256": "4f9a5924f676b835f9903c2af439ec78556f2e3ea6ddc5e501862559761f656f"
+    },
+    {
+      "mode": "offscreen-pilot",
+      "framework": "dear-imgui",
+      "observations": 12,
+      "process_sha256": "7b305ce73e1473691729e535fd64232fcbdd7f7aaa88246e11b7184114d37497"
+    },
+    {
+      "mode": "offscreen-pilot",
+      "framework": "rmlui",
+      "observations": 12,
+      "process_sha256": "8e287408f6c2c56e397ea867e0b3fa94954f5dde90ee16d3a2dbf7ba873c85b8"
+    }
+  ],
+  "phase_pilot": {
+    "status": "passed",
+    "processes": 4,
+    "observations": 48,
+    "measured": 32,
+    "warmup": 16,
+    "statistics": 180
+  },
+  "anim_pilot": {
+    "status": "passed",
+    "processes": 4,
+    "observations": 288,
+    "measured": 240,
+    "warmup": 48
+  },
+  "processes": 20,
+  "window_presented": false,
+  "files": {
+    "anim-pilot/frames.csv": "651462c3b510567744a96e5522186812c1b4d7b772712843acceb8e0a6405185",
+    "anim-pilot/inputs.json": "adee4b9a0cbbfd0252ae54042a9816a6e59b4b3601648d483ac5c1684d05a3fa",
+    "anim-pilot/round-1-imgui-10000/evidence.json": "3bc9a8d862f33c5747d6a41ecbe07b4291f08bcc1b3a52d0f33380c9e6e0a684",
+    "anim-pilot/round-1-imgui-10000/mid.png": "b0eabc627b50d491e9f1962263a7e9e69242622e249b7b086649a924a120b957",
+    "anim-pilot/round-1-imgui-10000/process.json": "eb8d29eeef6ecd8c5590ad0fab9d4172bf0936f9c80c1725761e660edbb85ea5",
+    "anim-pilot/round-1-imgui-10000/start.png": "ae7f93408e5d6736692a8ba233d99ddd859c2a561e04c96b4cd75df326ea14d4",
+    "anim-pilot/round-1-qt-10000/evidence.json": "245dfd25d81dbf29e7b7c01f7d133c3ea856fe816c1774c1a695535291213ee7",
+    "anim-pilot/round-1-qt-10000/mid.png": "f8f5841d4f89c95b18345a8439992db334cdea2232646ec017469696fac88a13",
+    "anim-pilot/round-1-qt-10000/process.json": "00ac027a2258c816e0ab8ce58cd9b6e6f4eaf48bfeb14d365c8041b039a055e9",
+    "anim-pilot/round-1-qt-10000/start.png": "ae7f93408e5d6736692a8ba233d99ddd859c2a561e04c96b4cd75df326ea14d4",
+    "anim-pilot/round-1-rmlui-10000/evidence.json": "cd1fe931208e9b151c10ed449790288914d08f29ff666f74893c5f022bebd0f3",
+    "anim-pilot/round-1-rmlui-10000/mid.png": "f8f5841d4f89c95b18345a8439992db334cdea2232646ec017469696fac88a13",
+    "anim-pilot/round-1-rmlui-10000/process.json": "0a49a136b993df6c0a9a45751c5f9aa0813bdd8f4bebcdf817f5b1afe1271b29",
+    "anim-pilot/round-1-rmlui-10000/start.png": "81d4fba66a8119d56df4696596e4f3f3578a11a97f0ae18cc48127db602af28a",
+    "anim-pilot/round-1-slint-10000/evidence.json": "c5903a5953ef4d66f64506163f9ac610b862937d722331cc022dda9f58a4b69a",
+    "anim-pilot/round-1-slint-10000/mid.png": "b0eabc627b50d491e9f1962263a7e9e69242622e249b7b086649a924a120b957",
+    "anim-pilot/round-1-slint-10000/process.json": "ba0b120fdd2f69ca2bc2652c919e233e26aa1b11b4a2b9aba759575d914b3f5b",
+    "anim-pilot/round-1-slint-10000/start.png": "6f97948ba9c4a704f5fd68a77618125f7e93d797bd1b0c59654b8bd1f5a07a03",
+    "anim-pilot/summary.json": "1cbd16a9c41711e093084f5298cea60f0f1f4aef0b58d04190baf6de01282fcb",
+    "headless-correctness/imgui/evidence.json": "df10d1aee4ca4bc2d5e27d4a2b010120e778032cd3bb7a94e12571a083158359",
+    "headless-correctness/imgui/process.json": "1284f7bd21e37deeb27c5f01c342fa57c665e83119d751ed523811143879726a",
+    "headless-correctness/qt/evidence.json": "8f5edbceb3645f271d4a70b640e3f9ac929c2f91042d5b7be5e43ee2531b8ff0",
+    "headless-correctness/qt/process.json": "b2400aef186d320ece2665aeab9cb0a40c6c0785b7f5b3380cfc4edb6515fd69",
+    "headless-correctness/rmlui/evidence.json": "c801c250778cbed4004d1e1348fe179fcc6beb817b6aa19e0e5b3dd83b888508",
+    "headless-correctness/rmlui/process.json": "55d20ad2f2a997b6487eb3f3fd38215b9ee96e4c7efb59e6fad0ca8192b0e661",
+    "headless-correctness/slint/evidence.json": "5f92b777d9ccd90b4607e8e3782361355b0f6eb80f62ee26120d7f179c114938",
+    "headless-correctness/slint/process.json": "b09091947e3b25dc128debc205d17b82d24117f0d09ec1e9c72058fd39baa171",
+    "offscreen-pilot/imgui/evidence.json": "9e42aae95b489229bb1971ae1e4294e22560b8cda997214577ac84c00b8f2459",
+    "offscreen-pilot/imgui/process.json": "7b305ce73e1473691729e535fd64232fcbdd7f7aaa88246e11b7184114d37497",
+    "offscreen-pilot/qt/evidence.json": "1695b5a965966692d7af56c915f5335ee57d96c10e510f931e70517d26896dac",
+    "offscreen-pilot/qt/process.json": "f129e02bb561241c5200a528141b78ddfea8ca05131400463e6870db218e3cb6",
+    "offscreen-pilot/rmlui/evidence.json": "e7dd4aefc4da1a4d61dd53aab16eed54bf146785e15e02c739abe9395311569f",
+    "offscreen-pilot/rmlui/process.json": "8e287408f6c2c56e397ea867e0b3fa94954f5dde90ee16d3a2dbf7ba873c85b8",
+    "offscreen-pilot/slint/evidence.json": "8d945207d32e98d3abd994ee0f100ac1b470f72948eb83573ab9fc6279360c0a",
+    "offscreen-pilot/slint/process.json": "4f9a5924f676b835f9903c2af439ec78556f2e3ea6ddc5e501862559761f656f",
+    "phase-pilot/inputs.json": "48bb56de2a9a7d50093c12f5fdfe8ea20df2040e2a469a324fcaa4a7839118e9",
+    "phase-pilot/requests.csv": "83c55a71ef404ad0bc4f473783f133eb83b08f789629657b59e2ccc968de3e5b",
+    "phase-pilot/round-1-imgui-100/evidence.json": "b993238d60820c3671cfea9a2b102092ab36074ba22c1d5fb89d60dd73c2c25c",
+    "phase-pilot/round-1-imgui-100/process.json": "f53d0ee3c4ab3b53c55a96dffb97badfbb8469dd31dcdd11727e320576107ca2",
+    "phase-pilot/round-1-imgui-100/state_update.png": "304d08e0746162373d836247055519030a02d491f94bab785d36920f05cf7072",
+    "phase-pilot/round-1-qt-100/evidence.json": "269ce59a79957c32e4043c552a6b62b24e53864ccf5de74a1235461024daaa80",
+    "phase-pilot/round-1-qt-100/process.json": "791762dc6051d7296a53e39bae8d05b9538347056ec96fdf6ece4dc6dcfe3845",
+    "phase-pilot/round-1-qt-100/state_update.png": "53a5bfc4038d789381a39886a0e6014e2276f8e7358b61325d84465c106e6490",
+    "phase-pilot/round-1-rmlui-100/evidence.json": "f8523b1b2a33e4f09db94792db26f60dffd8aaf11d9b44d31ac1f597f03a5cef",
+    "phase-pilot/round-1-rmlui-100/process.json": "15a9fbd815f0780e80f1c1ecc41ac9fdb82ff41825b3532718fc26806c76f89c",
+    "phase-pilot/round-1-rmlui-100/state_update.png": "8d5d61e3ea42728d841b7272df9837c84e520bda8e1beaa9b06b4a066d76f154",
+    "phase-pilot/round-1-slint-100/evidence.json": "6ff680ef3cddf89643072d626b450a58e4e3077e9e43c81eb09f3e78c36fea5f",
+    "phase-pilot/round-1-slint-100/process.json": "173968924734aef7f10498cbff84448b068067a4d2f1024764b770d01280f7b4",
+    "phase-pilot/round-1-slint-100/state_update.png": "42caa608e42f98b02eb8bb8382b62a5240cabf466177d9dd6f826dabce31e49a",
+    "phase-pilot/summary.json": "1a86e6851759d13c88058c3c443a7ce446f158101331d2b7941f6d6c69b1ed2b",
+    "win32-preview-correctness/imgui/evidence.json": "114dc1dc803e9bc8b39e6c6d53c115e3862f37f2714285df00b0276551d7dd5b",
+    "win32-preview-correctness/imgui/process.json": "eed1266a5b49027c0f5026b2cdd49b84da0103b50f6c50ec91db5692c27b128b",
+    "win32-preview-correctness/qt/evidence.json": "b7f8d71d3b289fd9232b00a8d0c2df6f02a3f6246e3fbb0e7fbc87171ddca409",
+    "win32-preview-correctness/qt/process.json": "2c82f0d036cdd2d0fed497bf5155896ad7a6a802b8abf24456d489edb0d12557",
+    "win32-preview-correctness/rmlui/evidence.json": "c1d92e9f9bccb59980d486cb1c8493535b38bd301f98e174297cc017648c8965",
+    "win32-preview-correctness/rmlui/process.json": "8f7eb32fef435155829476264db4d58e10cb69ee986640258840da0f66109535",
+    "win32-preview-correctness/slint/evidence.json": "43ecc1bc88d2678d41617ab5a5c0df7e70f8dcfc9d21d1646c5956be7c344145",
+    "win32-preview-correctness/slint/process.json": "500ee4ddfa19aa5d6e66459307064646aab5dcdda1bc767b637fb948de94cf09"
+  }
+}

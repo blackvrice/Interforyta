@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "case_id": "r4-observer-ablation-v1",
+  "baseline_commit": "a58f420f1064659e11a9a79a5877c027fc056f29",
+  "counts": [100, 10000],
+  "pilot_counts": [100],
+  "process_rounds": 3,
+  "warmup_cycles": 3,
+  "measured_cycles": 8,
+  "profiles": ["none", "resources", "gpu", "work", "all"],
+  "schedule": "rotate-frameworks-reverse-counts-rotate-profiles-by-block",
+  "gpu_scope": "GL_TIME_ELAPSED after framebuffer clear and before RGB readback",
+  "query_result_scope": "blocking GL_QUERY_RESULT after RGB readback",
+  "counters_scope": "instrumented GL draw and non-null client upload payloads",
+  "window_presented": false,
+  "input_to_display_ms": null,
+  "driver_transfer_bytes": null,
+  "ranking_allowed": false
+}

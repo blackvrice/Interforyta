@@ -1,6 +1,7 @@
 #pragma once
 
 #include "runtime_components_frame.hpp"
+#include "runtime_components_observer.hpp"
 #include "win32_gl.hpp"
 #include <cstdint>
 #include <sstream>
@@ -113,7 +114,7 @@ public:
         delete_(1, &target_);
     }
 
-    void begin(int width, bool measure_gpu = false) {
+    void begin(int width, bool measure_gpu = false, GlObservedCalls* calls = nullptr) {
         if (query_active_)
             throw std::runtime_error("R4 GPU query is still active");
         bind_(framebuffer, target_);
@@ -135,6 +136,7 @@ public:
             if (!gpu_capability_)
                 initialize_timer();
             if (query_) {
+                const ObservedCall timer(calls ? &calls->begin : nullptr);
                 begin_query_(time_elapsed, query_);
                 if (glGetError() != GL_NO_ERROR)
                     throw std::runtime_error("R4 GPU query begin failed");
@@ -143,22 +145,29 @@ public:
         }
     }
 
-    RgbFrame readback(int width) {
+    RgbFrame readback(int width, GlObservedCalls* calls = nullptr) {
         if (query_active_) {
+            const ObservedCall timer(calls ? &calls->end : nullptr);
             end_query_(time_elapsed);
             query_active_ = false;
             if (glGetError() != GL_NO_ERROR)
                 throw std::runtime_error("R4 GPU query end failed");
         }
-        auto pixels = experiment::read_gl_rgb(width, frame_height);
+        auto pixels = [&] {
+            const ObservedCall timer(calls ? &calls->read_rgb : nullptr);
+            return experiment::read_gl_rgb(width, frame_height);
+        }();
         GpuTiming timing;
         if (timing_requested_) {
             timing = *gpu_capability_;
             if (query_) {
                 std::uint64_t elapsed = 0;
-                result_(query_, query_result, &elapsed);
-                if (glGetError() != GL_NO_ERROR)
-                    throw std::runtime_error("R4 GPU query result failed");
+                {
+                    const ObservedCall timer(calls ? &calls->result : nullptr);
+                    result_(query_, query_result, &elapsed);
+                    if (glGetError() != GL_NO_ERROR)
+                        throw std::runtime_error("R4 GPU query result failed");
+                }
                 timing.status = "measured";
                 timing.elapsed_ns = elapsed;
             }

@@ -1,0 +1,218 @@
+{
+  "round": 1,
+  "framework": "slint",
+  "count": 10000,
+  "profile": "gpu",
+  "path": "r1-slint-10000-gpu",
+  "status": "passed",
+  "process_sha256": "4dd3ce99c8a35fb8e3d26e1dae5f3a1dfc3effb3136d4c7585d360f13797ded4",
+  "samples": 44,
+  "gpu_capability": {
+    "status": "software-renderer",
+    "counter_bits": 0,
+    "gl_vendor": "",
+    "gl_renderer": "",
+    "gl_version": ""
+  },
+  "images": {
+    "create": {
+      "sha256": "f52f854849a77e8ab23a3788b5d508db991473698cb2315a8e9ed9974942ef5a",
+      "ppm_sha256": "91d99b21589f737b9ecad5d90e24375f5147b8db10f0b7058e97a32f47dec79c",
+      "width": 1440,
+      "height": 900,
+      "cards_with_visible_text": 40
+    },
+    "narrow_layout": {
+      "sha256": "5e5091d1e9969caa4aec7c001f1b0e6c968043e7df2e47ece1b4d290b9706dde",
+      "ppm_sha256": "27c3d69be2768dff500b091772aef8414af15434030851f52b2103a9679736d3",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "state_update": {
+      "sha256": "42caa608e42f98b02eb8bb8382b62a5240cabf466177d9dd6f826dabce31e49a",
+      "ppm_sha256": "8633b155a7bb2bbedb3aecde1db908213704047d4907881c03f50ec9bd86fa19",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "destroy": {
+      "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+      "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 0
+    }
+  },
+  "changed_state_pixels": 458,
+  "statistics": {
+    "create": {
+      "dispatch_ms": {
+        "n": 8,
+        "minimum": 0.3773,
+        "median": 0.49995,
+        "maximum": 1.0917
+      },
+      "observed_ms": {
+        "n": 8,
+        "minimum": 21.2433,
+        "median": 21.8062,
+        "maximum": 23.9631
+      },
+      "render_readback_ms": {
+        "n": 8,
+        "minimum": 75.7522,
+        "median": 82.32345000000001,
+        "maximum": 103.167
+      },
+      "request_to_rgb_ms": {
+        "n": 8,
+        "minimum": 98.3963,
+        "median": 104.68345,
+        "maximum": 124.4103
+      },
+      "resources_before_ns": null,
+      "resources_after_ns": null,
+      "begin_query_ns": null,
+      "end_query_ns": null,
+      "read_gl_rgb_ns": null,
+      "query_result_ns": null,
+      "draw_calls": null,
+      "submitted_indices": null,
+      "texture_upload_calls": null,
+      "texture_upload_bytes": null,
+      "gpu_elapsed_ns": null,
+      "process_cpu_ms": null,
+      "private_before_bytes": null,
+      "private_after_bytes": null,
+      "working_set_before_bytes": null,
+      "working_set_after_bytes": null
+    },
+    "narrow_layout": {
+      "dispatch_ms": {
+        "n": 8,
+        "minimum": 3.3534,
+        "median": 4.5286,
+        "maximum": 7.9444
+      },
+      "observed_ms": {
+        "n": 8,
+        "minimum": 13.8863,
+        "median": 15.7349,
+        "maximum": 20.538
+      },
+      "render_readback_ms": {
+        "n": 8,
+        "minimum": 45.9338,
+        "median": 48.2679,
+        "maximum": 123.7028
+      },
+      "request_to_rgb_ms": {
+        "n": 8,
+        "minimum": 60.4184,
+        "median": 64.4027,
+        "maximum": 144.2409
+      },
+      "resources_before_ns": null,
+      "resources_after_ns": null,
+      "begin_query_ns": null,
+      "end_query_ns": null,
+      "read_gl_rgb_ns": null,
+      "query_result_ns": null,
+      "draw_calls": null,
+      "submitted_indices": null,
+      "texture_upload_calls": null,
+      "texture_upload_bytes": null,
+      "gpu_elapsed_ns": null,
+      "process_cpu_ms": null,
+      "private_before_bytes": null,
+      "private_after_bytes": null,
+      "working_set_before_bytes": null,
+      "working_set_after_bytes": null
+    },
+    "state_update": {
+      "dispatch_ms": {
+        "n": 8,
+        "minimum": 0.0046,
+        "median": 0.00985,
+        "maximum": 0.0908
+      },
+      "observed_ms": {
+        "n": 8,
+        "minimum": 3.3284,
+        "median": 3.60955,
+        "maximum": 5.249
+      },
+      "render_readback_ms": {
+        "n": 8,
+        "minimum": 26.868,
+        "median": 28.087,
+        "maximum": 30.7002
+      },
+      "request_to_rgb_ms": {
+        "n": 8,
+        "minimum": 30.2719,
+        "median": 32.0999,
+        "maximum": 34.029
+      },
+      "resources_before_ns": null,
+      "resources_after_ns": null,
+      "begin_query_ns": null,
+      "end_query_ns": null,
+      "read_gl_rgb_ns": null,
+      "query_result_ns": null,
+      "draw_calls": null,
+      "submitted_indices": null,
+      "texture_upload_calls": null,
+      "texture_upload_bytes": null,
+      "gpu_elapsed_ns": null,
+      "process_cpu_ms": null,
+      "private_before_bytes": null,
+      "private_after_bytes": null,
+      "working_set_before_bytes": null,
+      "working_set_after_bytes": null
+    },
+    "destroy": {
+      "dispatch_ms": {
+        "n": 8,
+        "minimum": 0.0033,
+        "median": 0.00635,
+        "maximum": 0.0082
+      },
+      "observed_ms": {
+        "n": 8,
+        "minimum": 6.0015,
+        "median": 7.965350000000001,
+        "maximum": 10.7763
+      },
+      "render_readback_ms": {
+        "n": 8,
+        "minimum": 3.3642,
+        "median": 3.9268,
+        "maximum": 6.7391
+      },
+      "request_to_rgb_ms": {
+        "n": 8,
+        "minimum": 10.0336,
+        "median": 11.917850000000001,
+        "maximum": 17.5155
+      },
+      "resources_before_ns": null,
+      "resources_after_ns": null,
+      "begin_query_ns": null,
+      "end_query_ns": null,
+      "read_gl_rgb_ns": null,
+      "query_result_ns": null,
+      "draw_calls": null,
+      "submitted_indices": null,
+      "texture_upload_calls": null,
+      "texture_upload_bytes": null,
+      "gpu_elapsed_ns": null,
+      "process_cpu_ms": null,
+      "private_before_bytes": null,
+      "private_after_bytes": null,
+      "working_set_before_bytes": null,
+      "working_set_after_bytes": null
+    }
+  }
+}

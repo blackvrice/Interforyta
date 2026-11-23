@@ -1,3 +1,6 @@
+**2026-11-23 P1-13 화면 밖 계측 설정 비교** · 120개 프로세스·요청 5,280개, 96개 대응 차이와 CTest 139개·Python 483개를 검증했다.
+[결과](../../docs/research/RUNTIME_OBSERVER_REPORT.md) · [요청별 원자료](runtime-components/2026-11-23/observer-01/requests.csv) · [감사](runtime-components/2026-11-23/observer-audit-01.json)
+
 **2026-11-23 P1-12 화면 밖 연속 스크롤·애니메이션 검증** · 24개 새 프로세스, 준비 2,880개·측정 14,400개, CTest 138개·Python 474개 통과.
 [결과](../../docs/research/RUNTIME_ANIMATION_REPORT.md) · [프레임별 원자료](runtime-list/2026-11-23/anim-01/frames.csv) · [감사](runtime-list/2026-11-23/anim-audit-01.json)
 

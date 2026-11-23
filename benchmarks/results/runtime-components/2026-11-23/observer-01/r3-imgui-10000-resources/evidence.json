@@ -1,0 +1,372 @@
+{
+  "round": 3,
+  "framework": "dear-imgui",
+  "count": 10000,
+  "profile": "resources",
+  "path": "r3-imgui-10000-resources",
+  "status": "passed",
+  "process_sha256": "311f19c759110a28c8bf28bc901725036eddfca44ec4559336a793803e45a57c",
+  "samples": 44,
+  "gpu_capability": null,
+  "images": {
+    "create": {
+      "sha256": "2553d812ad00c87c0b29b5be51ad44a0f0e56fd973aa15089598d26af3e27a86",
+      "ppm_sha256": "cc70deba867dd67014851e602254a1faedea00288ce43b7774fded4a2a733673",
+      "width": 1440,
+      "height": 900,
+      "cards_with_visible_text": 40
+    },
+    "narrow_layout": {
+      "sha256": "b0491a60d2f6f1eaf5a6d5c0ce434753b53078560ed14712ff609693e7795530",
+      "ppm_sha256": "61ded8dcbdbed564e08e3823d4f01a886ff07ad0a6754b3048556f3da64d4658",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "state_update": {
+      "sha256": "304d08e0746162373d836247055519030a02d491f94bab785d36920f05cf7072",
+      "ppm_sha256": "88522e13eb82851192a92d42901842b2efe3bde9af1995bbd3d37e6f447bbd02",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "destroy": {
+      "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+      "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 0
+    }
+  },
+  "changed_state_pixels": 300,
+  "statistics": {
+    "create": {
+      "dispatch_ms": {
+        "n": 8,
+        "minimum": 0.0294,
+        "median": 0.040650000000000006,
+        "maximum": 0.0536
+      },
+      "observed_ms": {
+        "n": 8,
+        "minimum": 0.5165,
+        "median": 0.5526500000000001,
+        "maximum": 0.629
+      },
+      "render_readback_ms": {
+        "n": 8,
+        "minimum": 2.7919,
+        "median": 3.22085,
+        "maximum": 3.6113
+      },
+      "request_to_rgb_ms": {
+        "n": 8,
+        "minimum": 3.3153,
+        "median": 3.7794,
+        "maximum": 4.2403
+      },
+      "resources_before_ns": {
+        "n": 8,
+        "minimum": 1100,
+        "median": 1650.0,
+        "maximum": 2000
+      },
+      "resources_after_ns": {
+        "n": 8,
+        "minimum": 4600,
+        "median": 5450.0,
+        "maximum": 6100
+      },
+      "begin_query_ns": null,
+      "end_query_ns": null,
+      "read_gl_rgb_ns": {
+        "n": 8,
+        "minimum": 2321700,
+        "median": 2488100.0,
+        "maximum": 2900700
+      },
+      "query_result_ns": null,
+      "draw_calls": null,
+      "submitted_indices": null,
+      "texture_upload_calls": null,
+      "texture_upload_bytes": null,
+      "gpu_elapsed_ns": null,
+      "process_cpu_ms": {
+        "n": 8,
+        "minimum": 0,
+        "median": 0.0,
+        "maximum": 15.625
+      },
+      "private_before_bytes": {
+        "n": 8,
+        "minimum": 88461312,
+        "median": 89661440.0,
+        "maximum": 89698304
+      },
+      "private_after_bytes": {
+        "n": 8,
+        "minimum": 92884992,
+        "median": 93560832.0,
+        "maximum": 93597696
+      },
+      "working_set_before_bytes": {
+        "n": 8,
+        "minimum": 70963200,
+        "median": 71522304.0,
+        "maximum": 71553024
+      },
+      "working_set_after_bytes": {
+        "n": 8,
+        "minimum": 75378688,
+        "median": 75413504.0,
+        "maximum": 75444224
+      }
+    },
+    "narrow_layout": {
+      "dispatch_ms": {
+        "n": 8,
+        "minimum": 0,
+        "median": 0.0,
+        "maximum": 0
+      },
+      "observed_ms": {
+        "n": 8,
+        "minimum": 0.478,
+        "median": 0.5238,
+        "maximum": 0.6191
+      },
+      "render_readback_ms": {
+        "n": 8,
+        "minimum": 1.6046,
+        "median": 1.98095,
+        "maximum": 2.1946
+      },
+      "request_to_rgb_ms": {
+        "n": 8,
+        "minimum": 2.1179,
+        "median": 2.54575,
+        "maximum": 2.7347
+      },
+      "resources_before_ns": {
+        "n": 8,
+        "minimum": 500,
+        "median": 700.0,
+        "maximum": 700
+      },
+      "resources_after_ns": {
+        "n": 8,
+        "minimum": 2600,
+        "median": 3750.0,
+        "maximum": 31500
+      },
+      "begin_query_ns": null,
+      "end_query_ns": null,
+      "read_gl_rgb_ns": {
+        "n": 8,
+        "minimum": 1183400,
+        "median": 1470800.0,
+        "maximum": 1620000
+      },
+      "query_result_ns": null,
+      "draw_calls": null,
+      "submitted_indices": null,
+      "texture_upload_calls": null,
+      "texture_upload_bytes": null,
+      "gpu_elapsed_ns": null,
+      "process_cpu_ms": {
+        "n": 8,
+        "minimum": 0,
+        "median": 0.0,
+        "maximum": 15.625
+      },
+      "private_before_bytes": {
+        "n": 8,
+        "minimum": 88985600,
+        "median": 89661440.0,
+        "maximum": 89698304
+      },
+      "private_after_bytes": {
+        "n": 8,
+        "minimum": 91152384,
+        "median": 91828224.0,
+        "maximum": 91865088
+      },
+      "working_set_before_bytes": {
+        "n": 8,
+        "minimum": 71487488,
+        "median": 71522304.0,
+        "maximum": 71553024
+      },
+      "working_set_after_bytes": {
+        "n": 8,
+        "minimum": 73654272,
+        "median": 73684992.0,
+        "maximum": 73715712
+      }
+    },
+    "state_update": {
+      "dispatch_ms": {
+        "n": 8,
+        "minimum": 0.0001,
+        "median": 0.0003,
+        "maximum": 0.0007
+      },
+      "observed_ms": {
+        "n": 8,
+        "minimum": 0.4767,
+        "median": 0.5278,
+        "maximum": 0.8115
+      },
+      "render_readback_ms": {
+        "n": 8,
+        "minimum": 1.3377,
+        "median": 1.84055,
+        "maximum": 3.0323
+      },
+      "request_to_rgb_ms": {
+        "n": 8,
+        "minimum": 1.8144,
+        "median": 2.38635,
+        "maximum": 3.7557
+      },
+      "resources_before_ns": {
+        "n": 8,
+        "minimum": 500,
+        "median": 600.0,
+        "maximum": 900
+      },
+      "resources_after_ns": {
+        "n": 8,
+        "minimum": 1900,
+        "median": 5700.0,
+        "maximum": 7200
+      },
+      "begin_query_ns": null,
+      "end_query_ns": null,
+      "read_gl_rgb_ns": {
+        "n": 8,
+        "minimum": 1233500,
+        "median": 1691600.0,
+        "maximum": 2926600
+      },
+      "query_result_ns": null,
+      "draw_calls": null,
+      "submitted_indices": null,
+      "texture_upload_calls": null,
+      "texture_upload_bytes": null,
+      "gpu_elapsed_ns": null,
+      "process_cpu_ms": {
+        "n": 8,
+        "minimum": 0,
+        "median": 0.0,
+        "maximum": 31.25
+      },
+      "private_before_bytes": {
+        "n": 8,
+        "minimum": 88985600,
+        "median": 89661440.0,
+        "maximum": 89698304
+      },
+      "private_after_bytes": {
+        "n": 8,
+        "minimum": 91152384,
+        "median": 91828224.0,
+        "maximum": 91865088
+      },
+      "working_set_before_bytes": {
+        "n": 8,
+        "minimum": 71491584,
+        "median": 71522304.0,
+        "maximum": 71553024
+      },
+      "working_set_after_bytes": {
+        "n": 8,
+        "minimum": 73654272,
+        "median": 73684992.0,
+        "maximum": 73719808
+      }
+    },
+    "destroy": {
+      "dispatch_ms": {
+        "n": 8,
+        "minimum": 0.0215,
+        "median": 0.04485,
+        "maximum": 0.1627
+      },
+      "observed_ms": {
+        "n": 8,
+        "minimum": 0.0278,
+        "median": 0.06735000000000001,
+        "maximum": 0.2069
+      },
+      "render_readback_ms": {
+        "n": 8,
+        "minimum": 1.4524,
+        "median": 1.87045,
+        "maximum": 2.7397
+      },
+      "request_to_rgb_ms": {
+        "n": 8,
+        "minimum": 1.5147,
+        "median": 1.9303,
+        "maximum": 2.9466
+      },
+      "resources_before_ns": {
+        "n": 8,
+        "minimum": 600,
+        "median": 800.0,
+        "maximum": 4300
+      },
+      "resources_after_ns": {
+        "n": 8,
+        "minimum": 2500,
+        "median": 3000.0,
+        "maximum": 4000
+      },
+      "begin_query_ns": null,
+      "end_query_ns": null,
+      "read_gl_rgb_ns": {
+        "n": 8,
+        "minimum": 1366500,
+        "median": 1688900.0,
+        "maximum": 2216400
+      },
+      "query_result_ns": null,
+      "draw_calls": null,
+      "submitted_indices": null,
+      "texture_upload_calls": null,
+      "texture_upload_bytes": null,
+      "gpu_elapsed_ns": null,
+      "process_cpu_ms": {
+        "n": 8,
+        "minimum": 0,
+        "median": 0.0,
+        "maximum": 0
+      },
+      "private_before_bytes": {
+        "n": 8,
+        "minimum": 88985600,
+        "median": 89661440.0,
+        "maximum": 89698304
+      },
+      "private_after_bytes": {
+        "n": 8,
+        "minimum": 91152384,
+        "median": 91828224.0,
+        "maximum": 91865088
+      },
+      "working_set_before_bytes": {
+        "n": 8,
+        "minimum": 71491584,
+        "median": 71522304.0,
+        "maximum": 71557120
+      },
+      "working_set_after_bytes": {
+        "n": 8,
+        "minimum": 73654272,
+        "median": 73687040.0,
+        "maximum": 73719808
+      }
+    }
+  }
+}

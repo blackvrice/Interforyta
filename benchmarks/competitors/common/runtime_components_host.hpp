@@ -3,6 +3,7 @@
 #include "runtime_components_fixture.hpp"
 #include "runtime_components_frame.hpp"
 #include "runtime_components_phases.hpp"
+#include "runtime_components_observer.hpp"
 #ifdef _WIN32
 #include "runtime_components_preview.hpp"
 #include <psapi.h>
@@ -155,7 +156,7 @@ inline Unit input_unit(const ComponentWorkload& domain, int index) {
     return {index, static_cast<int>(probe.version), std::move(probe.label)};
 }
 
-enum class Mode { headless, capture, offscreen_pilot, offscreen_phases, preview_check, preview, invalid };
+enum class Mode { headless, capture, offscreen_pilot, offscreen_phases, offscreen_observer, preview_check, preview, invalid };
 
 inline Mode mode_for(int argc, char** argv) {
     if (argc == 2)
@@ -167,6 +168,8 @@ inline Mode mode_for(int argc, char** argv) {
     if (argc == 4 && std::string_view(argv[2]) == "--offscreen-phases")
         return Mode::offscreen_phases;
 #ifdef _WIN32
+    if (argc == 5 && std::string_view(argv[2]) == "--offscreen-observer")
+        return Mode::offscreen_observer;
     if (argc == 4 && std::string_view(argv[2]) == "--preview-check")
         return Mode::preview_check;
     if (argc == 3 && std::string_view(argv[2]) == "--preview")
@@ -228,10 +231,12 @@ int check(int argc, char** argv, PhaseClock::time_point entry) {
     const bool interactive = mode == Mode::preview;
     const bool rgb_pilot = mode == Mode::offscreen_pilot;
     const bool phases = mode == Mode::offscreen_phases;
-    const bool measured_rgb = rgb_pilot || phases;
+    const bool observer = mode == Mode::offscreen_observer;
+    const bool measured_rgb = rgb_pilot || phases || observer;
+    const std::string_view profile_name = observer ? argv[4] : "";
     Clock::time_point adapter_begin{}, adapter_ready{}, first_request{}, first_rgb{}, first_verified{};
-    const int warmups = interactive ? 0 : warmup_cycles;
-    const int measured = interactive ? 1 : sample_cycles;
+    const int warmups = observer ? 3 : interactive ? 0 : warmup_cycles;
+    const int measured = observer ? 8 : interactive ? 1 : sample_cycles;
     std::optional<std::filesystem::path> frames;
     try {
         if (mode == Mode::capture || mode == Mode::preview_check || measured_rgb)
@@ -239,7 +244,10 @@ int check(int argc, char** argv, PhaseClock::time_point entry) {
         else if (mode == Mode::invalid)
             throw std::runtime_error("Usage: gui_components_<framework> <100|1000|10000> "
                                      "[--capture new-directory | --offscreen-pilot new-directory | --offscreen-phases new-directory | "
-                                     "--preview-check new-directory | --preview]");
+                                     "--offscreen-observer new-directory <none|resources|gpu|work|all> | --preview-check new-directory | --preview]");
+        const auto profile = observer ? observer_profile(profile_name) : ObserverProfile{};
+        if (observer)
+            renderer_work_enabled = profile.work;
         count = read_integer(argv[1]);
         if (std::ranges::find(counts, count) == counts.end())
             throw std::runtime_error("R4 unregistered unit count");
@@ -270,11 +278,15 @@ int check(int argc, char** argv, PhaseClock::time_point entry) {
             auto sample = [&](std::string_view name, int width, std::vector<int> ids, auto request) {
                 operation = name;
                 Observation observation(domain.size(), std::move(ids));
-                renderer_work_counters = RendererWork{"measured"};
+                if (renderer_work_enabled)
+                    renderer_work_counters = RendererWork{"measured"};
 #ifdef _WIN32
                 std::optional<ProcessResources> resources_before, resources_after;
-                if (rgb_pilot)
+                std::optional<std::int64_t> resource_before_ns, resource_after_ns;
+                if (rgb_pilot || profile.resources) {
+                    const ObservedCall timer(observer ? &resource_before_ns : nullptr);
                     resources_before = ProcessResources::read();
+                }
 #endif
                 const auto start = Clock::now();
                 request();
@@ -298,16 +310,21 @@ int check(int argc, char** argv, PhaseClock::time_point entry) {
                 std::optional<RgbFrame> rgb;
                 std::optional<RgbProof> proof;
                 RenderMarks marks;
+                GlObservedCalls gl_calls;
                 Clock::time_point render_start{}, rgb_ready{}, verified{};
                 if (measured_rgb) {
                     render_start = Clock::now();
-                    rgb.emplace(adapter.render_frame(width, rgb_pilot, phases ? &marks : nullptr));
+                    rgb.emplace(adapter.render_frame(width, rgb_pilot || profile.gpu, phases ? &marks : nullptr,
+                                                     observer ? &gl_calls : nullptr));
                     rgb_ready = Clock::now();
                     render_ms = Milliseconds(rgb_ready - render_start).count();
                     request_to_rgb_ms = Milliseconds(rgb_ready - start).count();
 #ifdef _WIN32
-                    if (rgb_pilot) {
-                        resources_after = ProcessResources::read();
+                    if (rgb_pilot || profile.resources) {
+                        {
+                            const ObservedCall timer(observer ? &resource_after_ns : nullptr);
+                            resources_after = ProcessResources::read();
+                        }
                         if (resources_after->kernel_100ns < resources_before->kernel_100ns ||
                             resources_after->user_100ns < resources_before->user_100ns)
                             throw std::runtime_error("R4 process CPU counters decreased");
@@ -350,9 +367,11 @@ int check(int argc, char** argv, PhaseClock::time_point entry) {
                     color(proof->first_card);
                     samples << ",\"first_card_ink\":" << proof->first_card_ink << '}';
                 }
-                if (rgb_pilot) {
+                if (rgb_pilot || profile.gpu) {
                     samples << ",\"gpu_timing\":";
                     rgb->gpu_timing.write(samples);
+                }
+                if (rgb_pilot || profile.work) {
                     samples << ",\"renderer_work\":";
                     rgb->renderer_work.write(samples);
                 }
@@ -370,6 +389,15 @@ int check(int argc, char** argv, PhaseClock::time_point entry) {
                             << ",\"rgb_verified\":" << phase_ns(entry, verified) << '}';
                 }
 #ifdef _WIN32
+                if (observer) {
+                    samples << ",\"observer_calls_ns\":{\"resources_before_ns\":";
+                    write_call_ns(samples, resource_before_ns);
+                    samples << ",\"resources_after_ns\":";
+                    write_call_ns(samples, resource_after_ns);
+                    samples << ",\"gl\":";
+                    gl_calls.write(samples);
+                    samples << '}';
+                }
                 if (resources_before && resources_after) {
                     const double cpu_ms = static_cast<double>(
                         (resources_after->kernel_100ns - resources_before->kernel_100ns) +
@@ -439,6 +467,7 @@ int check(int argc, char** argv, PhaseClock::time_point entry) {
     const auto execution = mode == Mode::preview ? "window-preview" :
         mode == Mode::preview_check ? "win32-preview-correctness" :
         phases ? "offscreen-phases" :
+        observer ? "offscreen-observer" :
         rgb_pilot ? "offscreen-pilot" :
         mode == Mode::capture ? "offscreen-correctness" : "headless-correctness";
     std::cout << "{\"schema_version\":1,\"case_id\":\"r4-component-create-layout-state-v1\","
@@ -464,6 +493,8 @@ int check(int argc, char** argv, PhaseClock::time_point entry) {
         std::cout << ",\"offscreen_protocol_id\":\"r4-offscreen-rgb-pilot-v1\","
                      "\"gpu_protocol_id\":\"r4-opengl-time-elapsed-v1\","
                      "\"renderer_work_protocol_id\":\"r4-opengl-backend-work-v1\"";
+    if (observer)
+        std::cout << ",\"observer_protocol_id\":\"r4-observer-ablation-v1\",\"observer_profile\":" << std::quoted(profile_name);
     if (phases) {
         std::cout << ",\"phase_protocol_id\":\"r4-offscreen-phases-v1\",\"startup_phase_ns\":{"
                   << "\"adapter_begin\":";

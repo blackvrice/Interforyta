@@ -141,7 +141,7 @@ public:
         TreeObservation live_tree(grid_, observation);
     }
 
-    r4::RgbFrame render_frame(int width, bool = false, r4::RenderMarks* marks = nullptr) {
+    r4::RgbFrame render_frame(int width, bool = false, r4::RenderMarks* marks = nullptr, r4::GlObservedCalls* = nullptr) {
         if (!MemoryWindow::active)
             throw std::runtime_error("R4 Slint memory window unavailable");
         return MemoryWindow::active->render_frame(width, marks);

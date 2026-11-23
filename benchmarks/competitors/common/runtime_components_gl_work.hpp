@@ -6,15 +6,17 @@
 
 namespace r4 {
 inline void track_draw_elements(GLenum mode, GLsizei count, GLenum type, const GLvoid* indices) {
-    if (count < 0)
-        throw std::runtime_error("R4 backend submitted a negative index count");
-    ++renderer_work_counters.draw_calls;
-    renderer_work_counters.submitted_indices += static_cast<std::uint64_t>(count);
+    if (renderer_work_enabled) {
+        if (count < 0)
+            throw std::runtime_error("R4 backend submitted a negative index count");
+        ++renderer_work_counters.draw_calls;
+        renderer_work_counters.submitted_indices += static_cast<std::uint64_t>(count);
+    }
     glDrawElements(mode, count, type, indices);
 }
 
 inline void track_texture_payload(GLsizei width, GLsizei height, GLenum format, GLenum type, const GLvoid* pixels) {
-    if (!pixels)
+    if (!renderer_work_enabled || !pixels)
         return;
     if (width < 0 || height < 0 || format != GL_RGBA || type != GL_UNSIGNED_BYTE)
         throw std::runtime_error("R4 backend texture payload format differs from pinned RGBA8 contract");

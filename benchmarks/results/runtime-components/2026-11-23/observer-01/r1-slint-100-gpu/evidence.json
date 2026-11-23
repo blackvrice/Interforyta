@@ -1,0 +1,218 @@
+{
+  "round": 1,
+  "framework": "slint",
+  "count": 100,
+  "profile": "gpu",
+  "path": "r1-slint-100-gpu",
+  "status": "passed",
+  "process_sha256": "e49b0d8fa7fac641806c3816c5e0b84a749b525b3bd3ae8b583f0959233858a5",
+  "samples": 44,
+  "gpu_capability": {
+    "status": "software-renderer",
+    "counter_bits": 0,
+    "gl_vendor": "",
+    "gl_renderer": "",
+    "gl_version": ""
+  },
+  "images": {
+    "create": {
+      "sha256": "f52f854849a77e8ab23a3788b5d508db991473698cb2315a8e9ed9974942ef5a",
+      "ppm_sha256": "91d99b21589f737b9ecad5d90e24375f5147b8db10f0b7058e97a32f47dec79c",
+      "width": 1440,
+      "height": 900,
+      "cards_with_visible_text": 40
+    },
+    "narrow_layout": {
+      "sha256": "5e5091d1e9969caa4aec7c001f1b0e6c968043e7df2e47ece1b4d290b9706dde",
+      "ppm_sha256": "27c3d69be2768dff500b091772aef8414af15434030851f52b2103a9679736d3",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "state_update": {
+      "sha256": "42caa608e42f98b02eb8bb8382b62a5240cabf466177d9dd6f826dabce31e49a",
+      "ppm_sha256": "8633b155a7bb2bbedb3aecde1db908213704047d4907881c03f50ec9bd86fa19",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 20
+    },
+    "destroy": {
+      "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+      "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+      "width": 800,
+      "height": 900,
+      "cards_with_visible_text": 0
+    }
+  },
+  "changed_state_pixels": 458,
+  "statistics": {
+    "create": {
+      "dispatch_ms": {
+        "n": 8,
+        "minimum": 0.0066,
+        "median": 0.011349999999999999,
+        "maximum": 0.0158
+      },
+      "observed_ms": {
+        "n": 8,
+        "minimum": 0.1796,
+        "median": 0.20779999999999998,
+        "maximum": 0.2883
+      },
+      "render_readback_ms": {
+        "n": 8,
+        "minimum": 66.5276,
+        "median": 73.731,
+        "maximum": 122.9224
+      },
+      "request_to_rgb_ms": {
+        "n": 8,
+        "minimum": 66.7429,
+        "median": 73.92535,
+        "maximum": 123.1842
+      },
+      "resources_before_ns": null,
+      "resources_after_ns": null,
+      "begin_query_ns": null,
+      "end_query_ns": null,
+      "read_gl_rgb_ns": null,
+      "query_result_ns": null,
+      "draw_calls": null,
+      "submitted_indices": null,
+      "texture_upload_calls": null,
+      "texture_upload_bytes": null,
+      "gpu_elapsed_ns": null,
+      "process_cpu_ms": null,
+      "private_before_bytes": null,
+      "private_after_bytes": null,
+      "working_set_before_bytes": null,
+      "working_set_after_bytes": null
+    },
+    "narrow_layout": {
+      "dispatch_ms": {
+        "n": 8,
+        "minimum": 0.0627,
+        "median": 0.07615,
+        "maximum": 0.1944
+      },
+      "observed_ms": {
+        "n": 8,
+        "minimum": 0.1847,
+        "median": 0.2107,
+        "maximum": 0.4653
+      },
+      "render_readback_ms": {
+        "n": 8,
+        "minimum": 34.4159,
+        "median": 37.18435,
+        "maximum": 39.2658
+      },
+      "request_to_rgb_ms": {
+        "n": 8,
+        "minimum": 34.6006,
+        "median": 37.4099,
+        "maximum": 39.4629
+      },
+      "resources_before_ns": null,
+      "resources_after_ns": null,
+      "begin_query_ns": null,
+      "end_query_ns": null,
+      "read_gl_rgb_ns": null,
+      "query_result_ns": null,
+      "draw_calls": null,
+      "submitted_indices": null,
+      "texture_upload_calls": null,
+      "texture_upload_bytes": null,
+      "gpu_elapsed_ns": null,
+      "process_cpu_ms": null,
+      "private_before_bytes": null,
+      "private_after_bytes": null,
+      "working_set_before_bytes": null,
+      "working_set_after_bytes": null
+    },
+    "state_update": {
+      "dispatch_ms": {
+        "n": 8,
+        "minimum": 0.0033,
+        "median": 0.0076,
+        "maximum": 0.4809
+      },
+      "observed_ms": {
+        "n": 8,
+        "minimum": 0.0446,
+        "median": 0.10339999999999999,
+        "maximum": 0.5664
+      },
+      "render_readback_ms": {
+        "n": 8,
+        "minimum": 15.936,
+        "median": 20.12765,
+        "maximum": 47.6102
+      },
+      "request_to_rgb_ms": {
+        "n": 8,
+        "minimum": 15.9806,
+        "median": 20.199849999999998,
+        "maximum": 48.1768
+      },
+      "resources_before_ns": null,
+      "resources_after_ns": null,
+      "begin_query_ns": null,
+      "end_query_ns": null,
+      "read_gl_rgb_ns": null,
+      "query_result_ns": null,
+      "draw_calls": null,
+      "submitted_indices": null,
+      "texture_upload_calls": null,
+      "texture_upload_bytes": null,
+      "gpu_elapsed_ns": null,
+      "process_cpu_ms": null,
+      "private_before_bytes": null,
+      "private_after_bytes": null,
+      "working_set_before_bytes": null,
+      "working_set_after_bytes": null
+    },
+    "destroy": {
+      "dispatch_ms": {
+        "n": 8,
+        "minimum": 0.0015,
+        "median": 0.00345,
+        "maximum": 0.0078
+      },
+      "observed_ms": {
+        "n": 8,
+        "minimum": 0.0688,
+        "median": 0.14775,
+        "maximum": 0.3689
+      },
+      "render_readback_ms": {
+        "n": 8,
+        "minimum": 1.8134,
+        "median": 2.1372999999999998,
+        "maximum": 2.3416
+      },
+      "request_to_rgb_ms": {
+        "n": 8,
+        "minimum": 1.8822,
+        "median": 2.2758,
+        "maximum": 2.5451
+      },
+      "resources_before_ns": null,
+      "resources_after_ns": null,
+      "begin_query_ns": null,
+      "end_query_ns": null,
+      "read_gl_rgb_ns": null,
+      "query_result_ns": null,
+      "draw_calls": null,
+      "submitted_indices": null,
+      "texture_upload_calls": null,
+      "texture_upload_bytes": null,
+      "gpu_elapsed_ns": null,
+      "process_cpu_ms": null,
+      "private_before_bytes": null,
+      "private_after_bytes": null,
+      "working_set_before_bytes": null,
+      "working_set_after_bytes": null
+    }
+  }
+}

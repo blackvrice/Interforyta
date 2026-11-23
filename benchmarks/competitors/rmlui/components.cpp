@@ -142,8 +142,9 @@ public:
 
     void destroy() { mount_->SetInnerRML(""); }
 
-    r4::RgbFrame render_frame(int width, bool measure_gpu = false, r4::RenderMarks* marks = nullptr) {
-        capture_->begin(width, measure_gpu);
+    r4::RgbFrame render_frame(int width, bool measure_gpu = false, r4::RenderMarks* marks = nullptr,
+                              r4::GlObservedCalls* calls = nullptr) {
+        capture_->begin(width, measure_gpu, calls);
         render_.SetViewport(width, r4::frame_height);
         render_.BeginFrame();
         if (marks)
@@ -154,7 +155,7 @@ public:
             marks->drawn = r4::PhaseClock::now();
         if (!rendered)
             throw std::runtime_error("R4 RmlUi render failed");
-        auto frame = capture_->readback(width);
+        auto frame = capture_->readback(width, calls);
         frame.renderer_work = r4::renderer_work_counters;
         return frame;
     }

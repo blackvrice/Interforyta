@@ -36,6 +36,7 @@ struct RendererWork {
 };
 
 inline thread_local RendererWork renderer_work_counters{"measured"};
+inline thread_local bool renderer_work_enabled = true;
 
 struct GpuTiming {
     std::string status = "software-renderer";

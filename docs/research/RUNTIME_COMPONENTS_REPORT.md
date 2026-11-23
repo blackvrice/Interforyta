@@ -1,5 +1,7 @@
 # R4 구성 요소 검증과 성능 예비 측정
 
+[P1-13 계측 설정 대응 비교](RUNTIME_OBSERVER_REPORT.md)에서 리소스 조회, GPU 쿼리, draw/upload 계수를 각각 켜고 같은 장면의 경과를 대조했다.
+
 [P1-11 후속 화면 밖 단계별 계측](RUNTIME_COMPONENT_PHASES_REPORT.md)에서 어댑터 시작, 요청·관찰, 렌더 준비·그리기·RGB 반환을 별도 표식으로 검증했다.
 
 실행일 **2026-10-29 · Asia/Seoul**. 구현 source는 `04a8140`이다.

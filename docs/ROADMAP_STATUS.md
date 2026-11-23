@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P1-12 목록·애니메이션·유휴 계측](#p1-12) | **진행중**. 화면 밖 연속 스크롤·표식 이동·투명도 과제를 구현했다. |
-| 이번 요청에서 수행한 작업 | [P1-12 ANIM 절대 시각과 픽셀 검증](research/RUNTIME_ANIMATION_PROTOCOL.md) | 목표 시각·상태 적용·RGB 반환과 기한 초과 집계를 구현했다. |
-| 현재 실행 / 다음 구현 | ANIM 반복·회귀 검증 완료 / R3 본 재측정 대기 | 24개 프로세스·17,280프레임, CTest 138개·Python 474개 통과. [결과](research/RUNTIME_ANIMATION_REPORT.md) |
+| ▶ 다음 개발 포커스 | [P1-13 CPU·GPU·메모리·draw/upload·표시 지연](#p1-13) | **진행중**. 화면 밖에서 다섯 계측 설정을 대응 비교한다. |
+| 이번 요청에서 수행한 작업 | [P1-13 독립 계측 설정과 구간 검증](research/RUNTIME_OBSERVER_PROTOCOL.md) | Windows 리소스 조회와 OpenGL 쿼리·draw/upload 계수를 각각 제어하고 GL API 경과를 기록한다. |
+| 현재 실행 / 다음 구현 | 화면 밖 대응 계측·회귀 완료 / 실제 입력→표시 관찰 대기 | 120개 프로세스·요청 5,280개, CTest 139개·Python 483개 통과. [결과](research/RUNTIME_OBSERVER_REPORT.md) |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 별도 환경 대기 | [P1-11 실제 창 표시](#p1-11) · [P1-12 R3 idle 본 재측정](#p1-12) | 작업 PC 사용과 겹치지 않는 표시·전경 환경을 확보한 뒤 재개한다. |
 
@@ -41,7 +41,7 @@
 - **근거:** [화면 밖 단계별 규약](research/RUNTIME_COMPONENT_PHASES_PROTOCOL.md) · [실행 결과](research/RUNTIME_COMPONENT_PHASES_REPORT.md) · [R1 시작 관찰](research/RUNTIME_STARTUP_REPORT.md) · [R4](research/RUNTIME_COMPONENTS_REPORT.md).
 
 <a id="p1-12"></a>
-### ▶ P1-12 목록·animation·idle 측정
+### P1-12 목록·animation·idle 측정
 
 - **끝난 부분:** R2의 10k/100k 목록 요청 36,000개와 native/custom bounded row를 검증했다. R3 유휴 계측과 pilot-06의 창 12개 검증을 기록했다. ANIM의 60Hz 목표 시각, 연속 스크롤·이동·투명도와 RGB를 24개 새 프로세스에서 검증했다. 준비 2,880개와 측정 14,400개를 분리했다.
 - **완료하지 못한 이유:** R3 본 실행은 전경 이탈·중간 종료·gate timeout으로 실패해 세 회차를 갖춘 조합이 0개다. 작업 PC의 전경 환경을 기다린다.
@@ -51,14 +51,13 @@
 - **근거:** [R2](research/RUNTIME_LIST_REPORT.md) · [ANIM 화면 밖 반복](research/RUNTIME_ANIMATION_REPORT.md) · [R3 실패·재개 조건](research/RUNTIME_IDLE_REPORT.md).
 
 <a id="p1-13"></a>
-### P1-13 CPU·GPU·메모리·draw/upload·표시 지연
+### ▶ P1-13 CPU·GPU·메모리·draw/upload·표시 지연
 
-- **끝난 부분:** R3 CPU/메모리 계측과 R4 process CPU/private memory/working set 기록이 있다. ImGui/RmlUi OpenGL 경로의 GPU query·draw/texture upload와 지원 상태를 연결했다.
-- **완료하지 못한 이유:** 네 대상 모두 같은 GPU/표시 경로를 쓰지 않는다. 소프트웨어 경로의 미지원 GPU 값, 실제 input-to-display·driver 내부 전송량 등은 확보하지 못했다. 기존 값을 실제 표시 지연으로 해석할 수 없다.
-- **남은 작업:** 대상·backend·구간별 지표 지원표를 확정하고 실제 표시 경로의 계측/외부 관찰 방법을 준비한다. GPU query 범위와 observer 비용을 확인하고 필수 결측을 해결한다.
-- **완료 판정:** 같은 의미의 지표만 비교하며 raw query/지원 상태/환경과 결과가 연결돼야 한다. 미지원은 null과 이유로 유지하고, 필수 결측은 해결되기 전 완료로 바꾸지 않는다.
-- **지금 가능한 일:** 지원표·계측 경계·화면 밖 회귀. 실제 표시/입력 지연은 해당 장비·desktop 관찰이 필요하다.
-- **근거:** [R3 지표 한계](research/RUNTIME_IDLE_REPORT.md), [R4 GPU·upload·반복 결과](research/RUNTIME_COMPONENTS_REPORT.md).
+- **끝난 부분:** 기존 R3·R4 프로세스 CPU·메모리와 OpenGL 쿼리·draw/upload 자료에 더해 독립 on/off 설정과 API 경과를 구현했다. 지원 상태와 결측 이유를 경로별로 기록했다. 동일 픽셀에서 24개 묶음·96개 대응 차이를 검증했다.
+- **완료하지 못한 이유:** 실제 입력→표시는 별도 표시 환경과 외부 동기 관찰이 필요하다. 드라이버 내부 전송량·VRAM에 해당하는 관찰도 남았다.
+- **남은 작업:** 표시 환경에서 입력 수신→GDI 완료 및 외부 입력→광도 변화의 두 경계를 각각 검증한다. 드라이버 내부 전송량은 장치별 도구의 지원과 범위를 대조한다.
+- **완료 판정:** raw query·지원 상태·환경과 결과가 연결돼야 하고, 동일 의미의 값만 비교한다. 소프트웨어 GPU 값과 필수 관찰의 결측 이유를 기록한다.
+- **근거:** [계측 비용과 실제 표시 검증 규약](research/RUNTIME_OBSERVER_PROTOCOL.md) · [대응 결과와 원자료](research/RUNTIME_OBSERVER_REPORT.md) · [R3 지표 한계](research/RUNTIME_IDLE_REPORT.md) · [R4 GPU·upload·반복 결과](research/RUNTIME_COMPONENTS_REPORT.md).
 
 <a id="p1-14"></a>
 ### P1-14 반복 실행·통계 자동 집계
