@@ -1,0 +1,2891 @@
+{
+  "case_id": "r4-offscreen-phases-v1",
+  "pilot_only": true,
+  "complete": true,
+  "window_presented": false,
+  "ranking_allowed": false,
+  "visible_gdi_ms": null,
+  "display_scanout_ms": null,
+  "jobs": [
+    {
+      "round": 1,
+      "framework": "qt-quick",
+      "count": 100,
+      "path": "round-1-qt-100",
+      "status": "passed",
+      "observations": 12,
+      "process_sha256": "584bb1b027f5fcddd1605d964f51c8ca911183834595accc366caaf006965162",
+      "startup": {
+        "main_to_adapter_begin_ms": 35.0497,
+        "adapter_construction_ms": 9.879,
+        "adapter_to_first_request_ms": 0.0129,
+        "main_to_first_rgb_ms": 63.1437,
+        "main_to_first_verified_rgb_ms": 63.1865
+      },
+      "changed_state_pixels": 236,
+      "images": {
+        "create": {
+          "sha256": "e8e547d6c7f44173c71b0396856a71962a415376055145d940b5f8eeb8530093",
+          "ppm_sha256": "282c4c6c67a89de38ee1df1f490debff256b428814276a6a0a30379740af3547",
+          "width": 1440,
+          "height": 900,
+          "cards_with_visible_text": 40
+        },
+        "narrow_layout": {
+          "sha256": "dbe645d70e8afecfb949bc1b19c5c0ee5e691c7aba045252ceedd0a7d2133a6b",
+          "ppm_sha256": "32a60581408cedf3da71911f74d53f317058f9c39fb24a29829380ceeb82c785",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20
+        },
+        "state_update": {
+          "sha256": "53a5bfc4038d789381a39886a0e6014e2276f8e7358b61325d84465c106e6490",
+          "ppm_sha256": "d8145fe6be5deec4a37021f1a3fbb9132bad7d8183c377a637e49dcda27c72f2",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20,
+          "published_path": "state_update.png"
+        },
+        "destroy": {
+          "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+          "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 0
+        }
+      }
+    },
+    {
+      "round": 1,
+      "framework": "slint",
+      "count": 100,
+      "path": "round-1-slint-100",
+      "status": "passed",
+      "observations": 12,
+      "process_sha256": "75d99aae1b9174993beac4bcf88d8a55cf4947759c048447a45ac53e9f3325f2",
+      "startup": {
+        "main_to_adapter_begin_ms": 0.5187,
+        "adapter_construction_ms": 0.2315,
+        "adapter_to_first_request_ms": 0.0321,
+        "main_to_first_rgb_ms": 304.4002,
+        "main_to_first_verified_rgb_ms": 304.4606
+      },
+      "changed_state_pixels": 458,
+      "images": {
+        "create": {
+          "sha256": "f52f854849a77e8ab23a3788b5d508db991473698cb2315a8e9ed9974942ef5a",
+          "ppm_sha256": "91d99b21589f737b9ecad5d90e24375f5147b8db10f0b7058e97a32f47dec79c",
+          "width": 1440,
+          "height": 900,
+          "cards_with_visible_text": 40
+        },
+        "narrow_layout": {
+          "sha256": "5e5091d1e9969caa4aec7c001f1b0e6c968043e7df2e47ece1b4d290b9706dde",
+          "ppm_sha256": "27c3d69be2768dff500b091772aef8414af15434030851f52b2103a9679736d3",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20
+        },
+        "state_update": {
+          "sha256": "42caa608e42f98b02eb8bb8382b62a5240cabf466177d9dd6f826dabce31e49a",
+          "ppm_sha256": "8633b155a7bb2bbedb3aecde1db908213704047d4907881c03f50ec9bd86fa19",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20,
+          "published_path": "state_update.png"
+        },
+        "destroy": {
+          "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+          "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 0
+        }
+      }
+    },
+    {
+      "round": 1,
+      "framework": "dear-imgui",
+      "count": 100,
+      "path": "round-1-imgui-100",
+      "status": "passed",
+      "observations": 12,
+      "process_sha256": "220aea3843fb98f7f53c331671a06fee9cc25e63c4d9e1de22de8405fa3cd36b",
+      "startup": {
+        "main_to_adapter_begin_ms": 0.3117,
+        "adapter_construction_ms": 223.1048,
+        "adapter_to_first_request_ms": 0.0254,
+        "main_to_first_rgb_ms": 248.8395,
+        "main_to_first_verified_rgb_ms": 248.8603
+      },
+      "changed_state_pixels": 300,
+      "images": {
+        "create": {
+          "sha256": "2553d812ad00c87c0b29b5be51ad44a0f0e56fd973aa15089598d26af3e27a86",
+          "ppm_sha256": "cc70deba867dd67014851e602254a1faedea00288ce43b7774fded4a2a733673",
+          "width": 1440,
+          "height": 900,
+          "cards_with_visible_text": 40
+        },
+        "narrow_layout": {
+          "sha256": "b0491a60d2f6f1eaf5a6d5c0ce434753b53078560ed14712ff609693e7795530",
+          "ppm_sha256": "61ded8dcbdbed564e08e3823d4f01a886ff07ad0a6754b3048556f3da64d4658",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20
+        },
+        "state_update": {
+          "sha256": "304d08e0746162373d836247055519030a02d491f94bab785d36920f05cf7072",
+          "ppm_sha256": "88522e13eb82851192a92d42901842b2efe3bde9af1995bbd3d37e6f447bbd02",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20,
+          "published_path": "state_update.png"
+        },
+        "destroy": {
+          "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+          "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 0
+        }
+      }
+    },
+    {
+      "round": 1,
+      "framework": "rmlui",
+      "count": 100,
+      "path": "round-1-rmlui-100",
+      "status": "passed",
+      "observations": 12,
+      "process_sha256": "c905aa6cddfa25a143391b4b835940cbbadef94fd7d0026197ec7a38b9842dc6",
+      "startup": {
+        "main_to_adapter_begin_ms": 0.1865,
+        "adapter_construction_ms": 233.043,
+        "adapter_to_first_request_ms": 0.0071,
+        "main_to_first_rgb_ms": 256.0446,
+        "main_to_first_verified_rgb_ms": 256.0692
+      },
+      "changed_state_pixels": 406,
+      "images": {
+        "create": {
+          "sha256": "cac96e6607d5b6c39277e437322262045c176dbd3e731034e6b0ebfe83427a27",
+          "ppm_sha256": "9fb82b627741e0b382823b86767511c65e79877d0a646536d668da8a0276dc5c",
+          "width": 1440,
+          "height": 900,
+          "cards_with_visible_text": 40
+        },
+        "narrow_layout": {
+          "sha256": "827772c9ccbba3d0b56d1f83b487211942c4449e93ad338f9fb2399f05abf144",
+          "ppm_sha256": "e0205afd5284e0264c2d4168e4e599c5d54c6ad57e2f258c0d72ecd813abc0a6",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20
+        },
+        "state_update": {
+          "sha256": "8d5d61e3ea42728d841b7272df9837c84e520bda8e1beaa9b06b4a066d76f154",
+          "ppm_sha256": "3ad8e15d57f32f8261cc3337d1f85655e397792cc11b51475f67cac775daeff4",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 20,
+          "published_path": "state_update.png"
+        },
+        "destroy": {
+          "sha256": "4a308be1ae42d6a9c21618d6da6b7c943565dd5332693e6d8f448bf80f91eb14",
+          "ppm_sha256": "7ef5168d1f12b401bc55bfacac4f954a4ca986ff20ab389d9f7b4d5d48637974",
+          "width": 800,
+          "height": 900,
+          "cards_with_visible_text": 0
+        }
+      }
+    }
+  ],
+  "observation_hook": {
+    "qt-quick": "deferred-delete-and-grid-force-layout",
+    "slint": null,
+    "dear-imgui": null,
+    "rmlui": "context-update-including-style-and-layout"
+  },
+  "verified_processes": 4,
+  "verified_requests": 48,
+  "measured_requests": 32,
+  "warmup_requests": 16,
+  "statistics": [
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "create",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.04535
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.04535,
+        "median": 0.04535,
+        "maximum": 0.04535
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "create",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        0.21635000000000001
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.21635000000000001,
+        "median": 0.21635000000000001,
+        "maximum": 0.21635000000000001
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "create",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        3.1103
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 3.1103,
+        "median": 3.1103,
+        "maximum": 3.1103
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "create",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        null
+      ],
+      "distribution_ms": null
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "create",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        5e-05
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 5e-05,
+        "median": 5e-05,
+        "maximum": 5e-05
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "create",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.0012
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0012,
+        "median": 0.0012,
+        "maximum": 0.0012
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "create",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        0.8085499999999999
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.8085499999999999,
+        "median": 0.8085499999999999,
+        "maximum": 0.8085499999999999
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "create",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.00075
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.00075,
+        "median": 0.00075,
+        "maximum": 0.00075
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "create",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        4.18255
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 4.18255,
+        "median": 4.18255,
+        "maximum": 4.18255
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "create",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.029249999999999998
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.029249999999999998,
+        "median": 0.029249999999999998,
+        "maximum": 0.029249999999999998
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.0293
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0293,
+        "median": 0.0293,
+        "maximum": 0.0293
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        0.07635
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.07635,
+        "median": 0.07635,
+        "maximum": 0.07635
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        1.5708
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.5708,
+        "median": 1.5708,
+        "maximum": 1.5708
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        null
+      ],
+      "distribution_ms": null
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        0.0
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0,
+        "median": 0.0,
+        "maximum": 0.0
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.00075
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.00075,
+        "median": 0.00075,
+        "maximum": 0.00075
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        0.10345
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.10345,
+        "median": 0.10345,
+        "maximum": 0.10345
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.0012000000000000001
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0012000000000000001,
+        "median": 0.0012000000000000001,
+        "maximum": 0.0012000000000000001
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        1.78185
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.78185,
+        "median": 1.78185,
+        "maximum": 1.78185
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.43495
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.43495,
+        "median": 0.43495,
+        "maximum": 0.43495
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.08099999999999999
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.08099999999999999,
+        "median": 0.08099999999999999,
+        "maximum": 0.08099999999999999
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        0.14255
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.14255,
+        "median": 0.14255,
+        "maximum": 0.14255
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        1.79725
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.79725,
+        "median": 1.79725,
+        "maximum": 1.79725
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        null
+      ],
+      "distribution_ms": null
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        5e-05
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 5e-05,
+        "median": 5e-05,
+        "maximum": 5e-05
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.00255
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.00255,
+        "median": 0.00255,
+        "maximum": 0.00255
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        0.8338
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.8338,
+        "median": 0.8338,
+        "maximum": 0.8338
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.0
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0,
+        "median": 0.0,
+        "maximum": 0.0
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        2.8571999999999997
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 2.8571999999999997,
+        "median": 2.8571999999999997,
+        "maximum": 2.8571999999999997
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.0178
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0178,
+        "median": 0.0178,
+        "maximum": 0.0178
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "startup",
+      "metric": "adapter_construction_ms",
+      "process_values_ms": [
+        223.1048
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 223.1048,
+        "median": 223.1048,
+        "maximum": 223.1048
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "startup",
+      "metric": "adapter_to_first_request_ms",
+      "process_values_ms": [
+        0.0254
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0254,
+        "median": 0.0254,
+        "maximum": 0.0254
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "startup",
+      "metric": "main_to_adapter_begin_ms",
+      "process_values_ms": [
+        0.3117
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.3117,
+        "median": 0.3117,
+        "maximum": 0.3117
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "startup",
+      "metric": "main_to_first_rgb_ms",
+      "process_values_ms": [
+        248.8395
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 248.8395,
+        "median": 248.8395,
+        "maximum": 248.8395
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "startup",
+      "metric": "main_to_first_verified_rgb_ms",
+      "process_values_ms": [
+        248.8603
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 248.8603,
+        "median": 248.8603,
+        "maximum": 248.8603
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.04625
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.04625,
+        "median": 0.04625,
+        "maximum": 0.04625
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        0.0853
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0853,
+        "median": 0.0853,
+        "maximum": 0.0853
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        1.9314
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.9314,
+        "median": 1.9314,
+        "maximum": 1.9314
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        null
+      ],
+      "distribution_ms": null
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        5e-05
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 5e-05,
+        "median": 5e-05,
+        "maximum": 5e-05
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.0015999999999999999
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0015999999999999999,
+        "median": 0.0015999999999999999,
+        "maximum": 0.0015999999999999999
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        0.0965
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0965,
+        "median": 0.0965,
+        "maximum": 0.0965
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.00019999999999999998
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.00019999999999999998,
+        "median": 0.00019999999999999998,
+        "maximum": 0.00019999999999999998
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        2.1612999999999998
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 2.1612999999999998,
+        "median": 2.1612999999999998,
+        "maximum": 2.1612999999999998
+      }
+    },
+    {
+      "framework": "dear-imgui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.02685
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.02685,
+        "median": 0.02685,
+        "maximum": 0.02685
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "create",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.024849999999999997
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.024849999999999997,
+        "median": 0.024849999999999997,
+        "maximum": 0.024849999999999997
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "create",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        1.40265
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.40265,
+        "median": 1.40265,
+        "maximum": 1.40265
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "create",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        2.3603
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 2.3603,
+        "median": 2.3603,
+        "maximum": 2.3603
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "create",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        0.049749999999999996
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.049749999999999996,
+        "median": 0.049749999999999996,
+        "maximum": 0.049749999999999996
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "create",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        0.0
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0,
+        "median": 0.0,
+        "maximum": 0.0
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "create",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.0009
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0009,
+        "median": 0.0009,
+        "maximum": 0.0009
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "create",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        2.44355
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 2.44355,
+        "median": 2.44355,
+        "maximum": 2.44355
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "create",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        1.93695
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.93695,
+        "median": 1.93695,
+        "maximum": 1.93695
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "create",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        8.21895
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 8.21895,
+        "median": 8.21895,
+        "maximum": 8.21895
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "create",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.0189
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0189,
+        "median": 0.0189,
+        "maximum": 0.0189
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.00155
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.00155,
+        "median": 0.00155,
+        "maximum": 0.00155
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        0.14395
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.14395,
+        "median": 0.14395,
+        "maximum": 0.14395
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        1.24055
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.24055,
+        "median": 1.24055,
+        "maximum": 1.24055
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        0.2512
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.2512,
+        "median": 0.2512,
+        "maximum": 0.2512
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        0.0
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0,
+        "median": 0.0,
+        "maximum": 0.0
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.00055
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.00055,
+        "median": 0.00055,
+        "maximum": 0.00055
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        0.23145
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.23145,
+        "median": 0.23145,
+        "maximum": 0.23145
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.48105
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.48105,
+        "median": 0.48105,
+        "maximum": 0.48105
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        2.3503
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 2.3503,
+        "median": 2.3503,
+        "maximum": 2.3503
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.27205
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.27205,
+        "median": 0.27205,
+        "maximum": 0.27205
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.0536
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0536,
+        "median": 0.0536,
+        "maximum": 0.0536
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        0.75115
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.75115,
+        "median": 0.75115,
+        "maximum": 0.75115
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        1.1937
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.1937,
+        "median": 1.1937,
+        "maximum": 1.1937
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        0.02905
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.02905,
+        "median": 0.02905,
+        "maximum": 0.02905
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        0.0
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0,
+        "median": 0.0,
+        "maximum": 0.0
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.00185
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.00185,
+        "median": 0.00185,
+        "maximum": 0.00185
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        1.26165
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.26165,
+        "median": 1.26165,
+        "maximum": 1.26165
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.5482
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.5482,
+        "median": 0.5482,
+        "maximum": 0.5482
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        3.8392
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 3.8392,
+        "median": 3.8392,
+        "maximum": 3.8392
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.019299999999999998
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.019299999999999998,
+        "median": 0.019299999999999998,
+        "maximum": 0.019299999999999998
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "startup",
+      "metric": "adapter_construction_ms",
+      "process_values_ms": [
+        9.879
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 9.879,
+        "median": 9.879,
+        "maximum": 9.879
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "startup",
+      "metric": "adapter_to_first_request_ms",
+      "process_values_ms": [
+        0.0129
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0129,
+        "median": 0.0129,
+        "maximum": 0.0129
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "startup",
+      "metric": "main_to_adapter_begin_ms",
+      "process_values_ms": [
+        35.0497
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 35.0497,
+        "median": 35.0497,
+        "maximum": 35.0497
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "startup",
+      "metric": "main_to_first_rgb_ms",
+      "process_values_ms": [
+        63.1437
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 63.1437,
+        "median": 63.1437,
+        "maximum": 63.1437
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "startup",
+      "metric": "main_to_first_verified_rgb_ms",
+      "process_values_ms": [
+        63.1865
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 63.1865,
+        "median": 63.1865,
+        "maximum": 63.1865
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.061
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.061,
+        "median": 0.061,
+        "maximum": 0.061
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        0.0651
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0651,
+        "median": 0.0651,
+        "maximum": 0.0651
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        1.1043500000000002
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.1043500000000002,
+        "median": 1.1043500000000002,
+        "maximum": 1.1043500000000002
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        0.00695
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.00695,
+        "median": 0.00695,
+        "maximum": 0.00695
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        5e-05
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 5e-05,
+        "median": 5e-05,
+        "maximum": 5e-05
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.0009
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0009,
+        "median": 0.0009,
+        "maximum": 0.0009
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        0.0567
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0567,
+        "median": 0.0567,
+        "maximum": 0.0567
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.1618
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.1618,
+        "median": 0.1618,
+        "maximum": 0.1618
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        1.45685
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.45685,
+        "median": 1.45685,
+        "maximum": 1.45685
+      }
+    },
+    {
+      "framework": "qt-quick",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.015550000000000001
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.015550000000000001,
+        "median": 0.015550000000000001,
+        "maximum": 0.015550000000000001
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "create",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.01255
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.01255,
+        "median": 0.01255,
+        "maximum": 0.01255
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "create",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        0.2221
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.2221,
+        "median": 0.2221,
+        "maximum": 0.2221
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "create",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        3.29415
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 3.29415,
+        "median": 3.29415,
+        "maximum": 3.29415
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "create",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        0.31425000000000003
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.31425000000000003,
+        "median": 0.31425000000000003,
+        "maximum": 0.31425000000000003
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "create",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        0.0
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0,
+        "median": 0.0,
+        "maximum": 0.0
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "create",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.0009
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0009,
+        "median": 0.0009,
+        "maximum": 0.0009
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "create",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        0.72095
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.72095,
+        "median": 0.72095,
+        "maximum": 0.72095
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "create",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.19865
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.19865,
+        "median": 0.19865,
+        "maximum": 0.19865
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "create",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        4.76355
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 4.76355,
+        "median": 4.76355,
+        "maximum": 4.76355
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "create",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.02205
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.02205,
+        "median": 0.02205,
+        "maximum": 0.02205
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.0001
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0001,
+        "median": 0.0001,
+        "maximum": 0.0001
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        0.0064
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0064,
+        "median": 0.0064,
+        "maximum": 0.0064
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        2.23475
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 2.23475,
+        "median": 2.23475,
+        "maximum": 2.23475
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        0.02415
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.02415,
+        "median": 0.02415,
+        "maximum": 0.02415
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        5e-05
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 5e-05,
+        "median": 5e-05,
+        "maximum": 5e-05
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.0008500000000000001
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0008500000000000001,
+        "median": 0.0008500000000000001,
+        "maximum": 0.0008500000000000001
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        0.1152
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.1152,
+        "median": 0.1152,
+        "maximum": 0.1152
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.1839
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.1839,
+        "median": 0.1839,
+        "maximum": 0.1839
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        2.5654000000000003
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 2.5654000000000003,
+        "median": 2.5654000000000003,
+        "maximum": 2.5654000000000003
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.32994999999999997
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.32994999999999997,
+        "median": 0.32994999999999997,
+        "maximum": 0.32994999999999997
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.0202
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0202,
+        "median": 0.0202,
+        "maximum": 0.0202
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        0.15755
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.15755,
+        "median": 0.15755,
+        "maximum": 0.15755
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        1.67085
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.67085,
+        "median": 1.67085,
+        "maximum": 1.67085
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        0.44225
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.44225,
+        "median": 0.44225,
+        "maximum": 0.44225
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        5e-05
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 5e-05,
+        "median": 5e-05,
+        "maximum": 5e-05
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.00145
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.00145,
+        "median": 0.00145,
+        "maximum": 0.00145
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        0.6668499999999999
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.6668499999999999,
+        "median": 0.6668499999999999,
+        "maximum": 0.6668499999999999
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.08745
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.08745,
+        "median": 0.08745,
+        "maximum": 0.08745
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        3.04665
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 3.04665,
+        "median": 3.04665,
+        "maximum": 3.04665
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.0211
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0211,
+        "median": 0.0211,
+        "maximum": 0.0211
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "startup",
+      "metric": "adapter_construction_ms",
+      "process_values_ms": [
+        233.043
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 233.043,
+        "median": 233.043,
+        "maximum": 233.043
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "startup",
+      "metric": "adapter_to_first_request_ms",
+      "process_values_ms": [
+        0.0071
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0071,
+        "median": 0.0071,
+        "maximum": 0.0071
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "startup",
+      "metric": "main_to_adapter_begin_ms",
+      "process_values_ms": [
+        0.1865
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.1865,
+        "median": 0.1865,
+        "maximum": 0.1865
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "startup",
+      "metric": "main_to_first_rgb_ms",
+      "process_values_ms": [
+        256.0446
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 256.0446,
+        "median": 256.0446,
+        "maximum": 256.0446
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "startup",
+      "metric": "main_to_first_verified_rgb_ms",
+      "process_values_ms": [
+        256.0692
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 256.0692,
+        "median": 256.0692,
+        "maximum": 256.0692
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.015300000000000001
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.015300000000000001,
+        "median": 0.015300000000000001,
+        "maximum": 0.015300000000000001
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        0.1055
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.1055,
+        "median": 0.1055,
+        "maximum": 0.1055
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        1.91845
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.91845,
+        "median": 1.91845,
+        "maximum": 1.91845
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        0.3765
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.3765,
+        "median": 0.3765,
+        "maximum": 0.3765
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        5e-05
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 5e-05,
+        "median": 5e-05,
+        "maximum": 5e-05
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.0012
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0012,
+        "median": 0.0012,
+        "maximum": 0.0012
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        0.11710000000000001
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.11710000000000001,
+        "median": 0.11710000000000001,
+        "maximum": 0.11710000000000001
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.036199999999999996
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.036199999999999996,
+        "median": 0.036199999999999996,
+        "maximum": 0.036199999999999996
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        2.5703
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 2.5703,
+        "median": 2.5703,
+        "maximum": 2.5703
+      }
+    },
+    {
+      "framework": "rmlui",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.024
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.024,
+        "median": 0.024,
+        "maximum": 0.024
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "create",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.2802
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.2802,
+        "median": 0.2802,
+        "maximum": 0.2802
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "create",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        85.1749
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 85.1749,
+        "median": 85.1749,
+        "maximum": 85.1749
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "create",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        1.31345
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.31345,
+        "median": 1.31345,
+        "maximum": 1.31345
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "create",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        null
+      ],
+      "distribution_ms": null
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "create",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        5e-05
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 5e-05,
+        "median": 5e-05,
+        "maximum": 5e-05
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "create",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.0011
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0011,
+        "median": 0.0011,
+        "maximum": 0.0011
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "create",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        2.50415
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 2.50415,
+        "median": 2.50415,
+        "maximum": 2.50415
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "create",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.01065
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.01065,
+        "median": 0.01065,
+        "maximum": 0.01065
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "create",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        89.28450000000001
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 89.28450000000001,
+        "median": 89.28450000000001,
+        "maximum": 89.28450000000001
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "create",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.01595
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.01595,
+        "median": 0.01595,
+        "maximum": 0.01595
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.09055
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.09055,
+        "median": 0.09055,
+        "maximum": 0.09055
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        0.2366
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.2366,
+        "median": 0.2366,
+        "maximum": 0.2366
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        0.70425
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.70425,
+        "median": 0.70425,
+        "maximum": 0.70425
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        null
+      ],
+      "distribution_ms": null
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        0.0
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0,
+        "median": 0.0,
+        "maximum": 0.0
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.0008500000000000001
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0008500000000000001,
+        "median": 0.0008500000000000001,
+        "maximum": 0.0008500000000000001
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        1.14535
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.14535,
+        "median": 1.14535,
+        "maximum": 1.14535
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.0023
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0023,
+        "median": 0.0023,
+        "maximum": 0.0023
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        2.1799
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 2.1799,
+        "median": 2.1799,
+        "maximum": 2.1799
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "destroy",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.41435
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.41435,
+        "median": 0.41435,
+        "maximum": 0.41435
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.16145
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.16145,
+        "median": 0.16145,
+        "maximum": 0.16145
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        42.627750000000006
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 42.627750000000006,
+        "median": 42.627750000000006,
+        "maximum": 42.627750000000006
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        0.8176
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.8176,
+        "median": 0.8176,
+        "maximum": 0.8176
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        null
+      ],
+      "distribution_ms": null
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        0.0
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0,
+        "median": 0.0,
+        "maximum": 0.0
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.0027
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0027,
+        "median": 0.0027,
+        "maximum": 0.0027
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        1.23705
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.23705,
+        "median": 1.23705,
+        "maximum": 1.23705
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.1101
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.1101,
+        "median": 0.1101,
+        "maximum": 0.1101
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        44.956649999999996
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 44.956649999999996,
+        "median": 44.956649999999996,
+        "maximum": 44.956649999999996
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "narrow_layout",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.025849999999999998
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.025849999999999998,
+        "median": 0.025849999999999998,
+        "maximum": 0.025849999999999998
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "startup",
+      "metric": "adapter_construction_ms",
+      "process_values_ms": [
+        0.2315
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.2315,
+        "median": 0.2315,
+        "maximum": 0.2315
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "startup",
+      "metric": "adapter_to_first_request_ms",
+      "process_values_ms": [
+        0.0321
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0321,
+        "median": 0.0321,
+        "maximum": 0.0321
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "startup",
+      "metric": "main_to_adapter_begin_ms",
+      "process_values_ms": [
+        0.5187
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.5187,
+        "median": 0.5187,
+        "maximum": 0.5187
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "startup",
+      "metric": "main_to_first_rgb_ms",
+      "process_values_ms": [
+        304.4002
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 304.4002,
+        "median": 304.4002,
+        "maximum": 304.4002
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "startup",
+      "metric": "main_to_first_verified_rgb_ms",
+      "process_values_ms": [
+        304.4606
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 304.4606,
+        "median": 304.4606,
+        "maximum": 304.4606
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "adapter_query_ms",
+      "process_values_ms": [
+        0.0873
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0873,
+        "median": 0.0873,
+        "maximum": 0.0873
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "draw_call_ms",
+      "process_values_ms": [
+        21.844450000000002
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 21.844450000000002,
+        "median": 21.844450000000002,
+        "maximum": 21.844450000000002
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "draw_return_to_rgb_ms",
+      "process_values_ms": [
+        0.79695
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.79695,
+        "median": 0.79695,
+        "maximum": 0.79695
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "layout_hook_ms",
+      "process_values_ms": [
+        null
+      ],
+      "distribution_ms": null
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "observation_to_render_ms",
+      "process_values_ms": [
+        0.0
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0,
+        "median": 0.0,
+        "maximum": 0.0
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "oracle_verify_ms",
+      "process_values_ms": [
+        0.0016
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.0016,
+        "median": 0.0016,
+        "maximum": 0.0016
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "render_prepare_ms",
+      "process_values_ms": [
+        1.1378499999999998
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 1.1378499999999998,
+        "median": 1.1378499999999998,
+        "maximum": 1.1378499999999998
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "request_dispatch_ms",
+      "process_values_ms": [
+        0.00645
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.00645,
+        "median": 0.00645,
+        "maximum": 0.00645
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "request_to_rgb_ms",
+      "process_values_ms": [
+        23.8746
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 23.8746,
+        "median": 23.8746,
+        "maximum": 23.8746
+      }
+    },
+    {
+      "framework": "slint",
+      "count": 100,
+      "operation": "state_update",
+      "metric": "rgb_proof_ms",
+      "process_values_ms": [
+        0.018000000000000002
+      ],
+      "distribution_ms": {
+        "n": 1,
+        "minimum": 0.018000000000000002,
+        "median": 0.018000000000000002,
+        "maximum": 0.018000000000000002
+      }
+    }
+  ],
+  "artifacts": {
+    "inputs.json": "a6fdc7fa9a84857b4a268d4f7946f9f83e4e94f3b99b6b110c0744fc0d2f6ba6",
+    "requests.csv": "16b04d16618ebe65a73ca5bb33159c6b5857eec43818176172cf075a2c15fe29",
+    "round-1-imgui-100/evidence.json": "a1d4550acf69afc7208ff92511ce9f55720b315e2611de0fd56ff2a8973f30ab",
+    "round-1-imgui-100/process.json": "220aea3843fb98f7f53c331671a06fee9cc25e63c4d9e1de22de8405fa3cd36b",
+    "round-1-imgui-100/state_update.png": "304d08e0746162373d836247055519030a02d491f94bab785d36920f05cf7072",
+    "round-1-qt-100/evidence.json": "66c8d5379ebd4bbd1cec62cbbb5fb625c26ac4b195c8c1210e26f37452c00d9a",
+    "round-1-qt-100/process.json": "584bb1b027f5fcddd1605d964f51c8ca911183834595accc366caaf006965162",
+    "round-1-qt-100/state_update.png": "53a5bfc4038d789381a39886a0e6014e2276f8e7358b61325d84465c106e6490",
+    "round-1-rmlui-100/evidence.json": "64962db0a3a36de9c785b0dfbc7e2f03acc6f1fe6a4b80c227a33653109d4732",
+    "round-1-rmlui-100/process.json": "c905aa6cddfa25a143391b4b835940cbbadef94fd7d0026197ec7a38b9842dc6",
+    "round-1-rmlui-100/state_update.png": "8d5d61e3ea42728d841b7272df9837c84e520bda8e1beaa9b06b4a066d76f154",
+    "round-1-slint-100/evidence.json": "4775ed53106a7a0dd0d3e7458b9e8dec024e845010b69c963046014642b320ac",
+    "round-1-slint-100/process.json": "75d99aae1b9174993beac4bcf88d8a55cf4947759c048447a45ac53e9f3325f2",
+    "round-1-slint-100/state_update.png": "42caa608e42f98b02eb8bb8382b62a5240cabf466177d9dd6f826dabce31e49a"
+  }
+}

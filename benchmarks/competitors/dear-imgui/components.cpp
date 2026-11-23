@@ -101,9 +101,13 @@ public:
         ImGui::Render();
     }
 
-    r4::RgbFrame render_frame(int width, bool measure_gpu = false) {
+    r4::RgbFrame render_frame(int width, bool measure_gpu = false, r4::RenderMarks* marks = nullptr) {
         capture_->begin(width, measure_gpu);
+        if (marks)
+            marks->prepared = r4::PhaseClock::now();
         ImGui_ImplOpenGL2_RenderDrawData(ImGui::GetDrawData());
+        if (marks)
+            marks->drawn = r4::PhaseClock::now();
         auto frame = capture_->readback(width);
         frame.renderer_work = r4::renderer_work_counters;
         return frame;
@@ -112,5 +116,6 @@ public:
 }
 
 int main(int argc, char** argv) {
-    return r4::check<ImGuiGrid>(argc, argv);
+    const auto entry = r4::PhaseClock::now();
+    return r4::check<ImGuiGrid>(argc, argv, entry);
 }

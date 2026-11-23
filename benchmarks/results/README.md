@@ -1,3 +1,6 @@
+**2026-11-23 P1-11 화면 밖 단계별 계측 검증** · 네 대상의 새 프로세스 36개·요청 432개와 기존 모드 12개를 확인했다. CTest 137개·Python 466개 통과.
+[결과](../../docs/research/RUNTIME_COMPONENT_PHASES_REPORT.md) · [요청별 원자료](runtime-components/2026-11-23/phases-01/requests.csv) · [감사](runtime-components/2026-11-23/phases-audit-01.json)
+
 **2026-11-23 P1-10 참여군 운영 파일럿 검증** · 네 대상에서 8슬롯 통과와 실패 2건을 확인했다. 본 실험 실행은 0/96슬롯이다. CTest 136개·Python 457개 통과.
 [운영 결과](../../docs/research/COHORT_TRIAL_PILOT_REPORT.md) · [파일럿 요약](authoring-prototypes/2026-11-23/cohort-operator-pilot-01/summary.json) · [회귀 감사](authoring-prototypes/2026-11-23/cohort-contract-audit-02.json)
 

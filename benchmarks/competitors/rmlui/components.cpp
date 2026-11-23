@@ -101,12 +101,16 @@ public:
 
     void destroy() { mount_->SetInnerRML(""); }
 
-    r4::RgbFrame render_frame(int width, bool measure_gpu = false) {
+    r4::RgbFrame render_frame(int width, bool measure_gpu = false, r4::RenderMarks* marks = nullptr) {
         capture_->begin(width, measure_gpu);
         render_.SetViewport(width, r4::frame_height);
         render_.BeginFrame();
+        if (marks)
+            marks->prepared = r4::PhaseClock::now();
         const bool rendered = context_->Render();
         render_.EndFrame();
+        if (marks)
+            marks->drawn = r4::PhaseClock::now();
         if (!rendered)
             throw std::runtime_error("R4 RmlUi render failed");
         auto frame = capture_->readback(width);
@@ -114,9 +118,12 @@ public:
         return frame;
     }
 
-    void observe(r4::Observation& observation) {
+    void prepare_observation() {
         if (!context_->Update())
             throw std::runtime_error("RmlUi context update failed");
+    }
+
+    void observe(r4::Observation& observation) {
         observation.width = context_->GetDimensions().x;
         if (mount_->GetNumChildren() == 0)
             return;
@@ -141,5 +148,6 @@ public:
 }
 
 int main(int argc, char** argv) {
-    return r4::check<RmlGrid>(argc, argv);
+    const auto entry = r4::PhaseClock::now();
+    return r4::check<RmlGrid>(argc, argv, entry);
 }

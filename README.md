@@ -56,6 +56,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [Editor 검증 결과](docs/research/EDITOR_REPORT.md) — 네 대상 76개 검사, 고정 3-pane·Inspector 편집·Ctrl+S·내부 drag/drop, 캡처 16장.
 - [M1 변경 실험 결과](docs/research/M1_REPORT.md) — 네 대상 76개 검사, MetricCard·Latency binding·4열/2열, 사전 등록 경과/실패 기록.
 - [D1 binding 오류 검출·복구](docs/research/DEBUG_BINDING_REPORT.md) — 네 대상의 stale card 검출과 원본 복구; blind 진단 시간은 미측정.
+- [P1-11 화면 밖 단계별 계측](docs/research/RUNTIME_COMPONENT_PHASES_REPORT.md) · 36개 새 프로세스와 432개 요청 검증. 실제 창 표시 검증 대기.
 - [P1-10 참여군 운영 파일럿](docs/research/COHORT_TRIAL_PILOT_REPORT.md) · 96슬롯 배정과 8슬롯 운영 검증. 본 실험 참여자 등록 대기.
 - [P1-08 반복 변경·자동 진단 완료](docs/research/REPEATED_CHANGE_REPORT.md) · 네 대상에서 같은 카드 라벨 변경·주입 오류 진단·복구를 16회 검증.
 - [P1-09 코드 복잡도·진단 품질 비교 완료](docs/research/COMPLEXITY_DIAGNOSTICS_REPORT.md) · 공통 카드의 수동 작성량·M1 diff, 네 도구의 오류 8건과 D1 런타임 기록 4건.

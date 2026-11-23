@@ -10,9 +10,10 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | **진행중**. AI 4세션·사람 8명의 과제 96슬롯을 정의했다. |
-| 이번 요청의 작업 | [P1-10 경험군·과제 교차 배정과 검증 도구](research/COHORT_TRIAL_PROTOCOL.md) | 과제 발급·원인 보고·네이티브 검사·결과 집계를 구현했다. |
-| 현재 실행 / 다음 구현 | 운영 파일럿 검증 완료 / 본 실험 등록 대기 | 8슬롯과 CTest 136개·Python 457개 통과. 본 실험 0/96슬롯. [운영 결과](research/COHORT_TRIAL_PILOT_REPORT.md) |
+| ▶ 다음 개발 포커스 | [P1-11 시작·생성·배치·상태 구간 계측](ROADMAP_STATUS.md#p1-11) | **진행중**. 화면 밖에서 시작과 요청별 구간을 기록한다. |
+| 이번 요청의 작업 | [P1-11 단계별 시간 표식과 검증](research/RUNTIME_COMPONENT_PHASES_PROTOCOL.md) | 네이티브 시작·관찰·그리기·RGB 구간을 구현했다. |
+| 현재 실행 / 다음 구현 | 화면 밖 계측 검증 완료 / 실제 창 표시 검증 대기 | 새 프로세스 36개·요청 432개와 CTest 137개·Python 466개 통과. [결과](research/RUNTIME_COMPONENT_PHASES_REPORT.md) |
+| 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | PC 전경 유지 가능한 구간 확보 후 재개; 현재 자동 실행하지 않음 |
 
 [진행중6개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
@@ -182,7 +183,7 @@ Qt/ImGui native와 Slint/RmlUi custom bounded window는 별도 variant다.
 | P1-07 | 미진행 | 첫 구현 당시 시작 기록이 없어 TTFA/TTFI/TFC를 소급 계산할 수 없다. 새 초기 과제를 사전 등록해야 한다. [상세](ROADMAP_STATUS.md#not-started) | 환경 설치·학습·첫 구현 milestone 계측 | TTFA/TTFI/TFC 기록 | 시작·완료 관찰, 설치/학습 시간 분리; 과거 시간을 추정하지 않음 |
 | P1-08 | 완료 | 네 대상 × 네 라운드의 공통 변경 및 원인을 가린 자동 진단을 완료했다. 사람군 계측은 P1-10에서 관리한다. [상세](ROADMAP_STATUS.md#p1-08) | 변경/버그 수정/재사용 과제 계측 | [diff·증분 빌드·미리보기·자동 변경과 진단 경과](research/REPEATED_CHANGE_REPORT.md) | 16회 오류 검출·수정·원본 복귀, 실패 후보 및 원자료 보존 |
 | P1-09 | 완료 | 네 대상에서 공통 MetricCard·Latency 경로의 수동 소스·기술·M1 diff와 실제 오류 진단을 대조했다. 원인을 가린 자동 진단은 P1-08에서 별도로 수행했다. [상세](ROADMAP_STATUS.md#p1-09) | 코드 복잡도와 진단 품질 비교 | [수동 코드·개념·오류 비교 보고서](research/COMPLEXITY_DIAGNOSTICS_REPORT.md) | 네 도구의 두 오류·복구와 기존 D1 기록 4건 재검증, CTest 134개·Python 439개 통과 |
-| P1-10 | 진행중 | AI 4세션·사람 8명의 96슬롯 배정을 등록했고 운영 파일럿 8슬롯을 검증했다. 실제 참여자 등록·교차 반복·분석이 남았다. [상세](ROADMAP_STATUS.md#p1-10) | **▶ 다음 개발 포커스** · AI군과 사람군·순서 편향 통제 | [참여군 규약과 운영 절차](research/COHORT_TRIAL_PROTOCOL.md) | 실제 과제별 검증, 실패·중단·경험 차이 기록 |
+| P1-10 | 진행중 | AI 4세션·사람 8명의 96슬롯 배정을 등록했고 운영 파일럿 8슬롯을 검증했다. 실제 참여자 등록·교차 반복·분석이 남았다. [상세](ROADMAP_STATUS.md#p1-10) | AI군과 사람군·순서 편향 통제 | [참여군 규약과 운영 절차](research/COHORT_TRIAL_PROTOCOL.md) | 실제 과제별 검증, 실패·중단·경험 차이 기록 |
 
 후속 [D1 binding 오류 보고서](research/DEBUG_BINDING_REPORT.md)에서 네 대상에 같은 관찰 실패를 주입하고,
 정상 build 후 M.render-update만 실패하는지 확인했다. 원본 source 바이트를 복구한 뒤 M1 19개씩을
@@ -193,7 +194,7 @@ P1-09에서 수동 작성 범위와 도구 진단을 비교했고 P1-08에서 �
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P1-11 | 진행중 | R1/R4 관찰은 확보했다. 순수 생성/layout/state와 실제 표시 경계를 나눈 등록 구간·반복 검증이 남았다. [상세](ROADMAP_STATUS.md#p1-11) | startup·100/1k/10k 생성·layout/state 계측 | 단계별 raw samples | object creation/layout/render preparation 구간 분리 |
+| P1-11 | 진행중 | 화면 밖 시작·요청 구간의 네 대상·세 크기·세 회차를 검증했다. 실제 창의 GDI 완료 경계 검증이 남았다. [상세](ROADMAP_STATUS.md#p1-11) | **▶ 다음 개발 포커스** · startup·100/1k/10k 생성·layout/state 계측 | [단계별 검증과 원자료](research/RUNTIME_COMPONENT_PHASES_REPORT.md) | 단계별 원자료·정확성·반복 통계와 표시 경계 검증 |
 | P1-12 | 진행중 | R2 목록은 검증했다. R3 본 실행은 전경 이탈/중간 종료로 실패했고 PC 사용 선택으로 재측정 보류; ANIM도 남았다. [상세](ROADMAP_STATUS.md#p1-12) | 10k/100k list·animation·idle 측정 | scroll/update/animation/idle 기록 | native 가상화와 custom 구분, background/minimized 별도 |
 | P1-13 | 진행중 | 일부 CPU/메모리/GL GPU·draw/upload는 있다. 대상별 backend 지원 차이·실제 표시/입력 지연의 필수 결측이 남았다. [상세](ROADMAP_STATUS.md#p1-13) | CPU/GPU/메모리/draw/upload/latency 측정 | 지원 지표와 결측 사유 | GPU query 구간 확인, input-to-display는 별도 관찰 장비/방법 |
 | P1-14 | 진행중 | R1/R2/R4 통계·재계산은 검증했다. 미실행 R3/ANIM/표시 과제의 유효 반복 coverage가 부족하다. [상세](ROADMAP_STATUS.md#p1-14) | 반복 run과 통계 자동 집계 | JSON/CSV, P50/P95/P99·분산 | warmup 제외, 환경·VSYNC·cap·driver 기록, 실패 sample 제외 근거 |
@@ -444,7 +445,7 @@ ABI 비호환 상태에서 오래된 바이너리와 새 SDK를 섞지 않는다
 7. **P1-12/14 R2 LIST 제한 범위 완료**: 두 크기×네 대상×세 process에서 36,000개 측정값과 48장 캡처. [근거·한계](research/RUNTIME_LIST_REPORT.md).
 8. **P1-12~14 R3 계측 구현·본 재측정 보류**: pilot 통과·실패 본 실행·중간 종료 방어를 보존했다. PC를 비울 수 있는 구간에 새 ID로 재측정한다. [상태·한계](research/RUNTIME_IDLE_REPORT.md).
 9. **P1-11/13/14 R4 후속 표시·입력 확인** — 숨긴 창 입력 검사, 미리보기 실행 기록, RmlUi 뷰포트 geometry 검사와 원본 픽셀·DOM 관찰 일치를 검증하고 세 회차의 반복 결과를 보존했다. 보관 자료의 오프라인 검증·552개 지표 전후 대조 도구도 추가했다. 실제 화면에서 단계 전환을 확인하고 프레임워크별 표시 경계를 고정해 별도 pilot을 진행한다. [예비 측정과 미리보기](research/RUNTIME_COMPONENTS_REPORT.md).
-10. **P2 연구 비교와 어댑터 검증.** P2-12 중첩6경로/456Frame·순수 layout/전체·캐시 대안·C2 12snapshot/60build/864Frame·9compile/3startup 거부/복구와 종합 비교를 완료했다. 해당 실행의 CTest124개/Python430개와 감사10개의2,418hash 항목을 검증했다. P2-06 컴포넌트 수명, P2-07 상태 모델, P2-08 Flex·글꼴·증분 레이아웃, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성, P2-11 GraphicsSDK 렌더러 어댑터의 연구를 마쳤다. P1-09 코드·진단 비교와 P1-08 반복 변경·진단 계측을 완료했다. 다음 개발 포커스는 P1-10 참여군과 순서 편향 통제다. [종합 결과](research/P2_12_COMPARISON_REPORT.md) · [P1-08 완료 근거](ROADMAP_STATUS.md#p1-08) · [P1-10 다음 작업](ROADMAP_STATUS.md#p1-10).
+10. **P2 연구 비교와 어댑터 검증.** P2-12 중첩6경로/456Frame·순수 layout/전체·캐시 대안·C2 12snapshot/60build/864Frame·9compile/3startup 거부/복구와 종합 비교를 완료했다. 해당 실행의 CTest124개/Python430개와 감사10개의2,418hash 항목을 검증했다. P2-06 컴포넌트 수명, P2-07 상태 모델, P2-08 Flex·글꼴·증분 레이아웃, P2-09 렌더링 구조, P2-10 플랫폼 입력·접근성, P2-11 GraphicsSDK 렌더러 어댑터의 연구를 마쳤다. P1-09 코드·진단 비교와 P1-08 반복 변경·진단 계측을 완료했다. P1-10은 독립 참여자 등록을 기다린다. P1-11은 화면 밖 반복 계측을 검증하고 실제 창 표시 실행을 기다린다. [종합 결과](research/P2_12_COMPARISON_REPORT.md) · [P1-10 상태](ROADMAP_STATUS.md#p1-10) · [P1-11 현재 작업](ROADMAP_STATUS.md#p1-11).
 11. **G2/G3 통과 후 Phase 4**: 근거 있는 설계를 제품용 Core로 승격한다.
 
 P0-03/04/08/09 보강 및 G0 검토는 [Phase 0 보고서](research/PHASE0_REPORT.md) 범위에서 완료했다.

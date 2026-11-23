@@ -92,7 +92,7 @@ public:
     void update(const r4::Unit& unit) { model_.update(unit); }
     void destroy() { model_.replace({}); }
 
-    r4::RgbFrame render_frame(int width, bool = false) {
+    r4::RgbFrame render_frame(int width, bool = false, r4::RenderMarks* marks = nullptr) {
         if (window_->isVisible() || window_->rendererInterface()->graphicsApi() != QSGRendererInterface::Software)
             throw std::runtime_error("R4 Qt capture requires the hidden software scene graph");
         if (frame_.width() != width) {
@@ -103,15 +103,22 @@ public:
         }
         render_->polishItems();
         render_->sync();
+        if (marks)
+            marks->prepared = r4::PhaseClock::now();
         render_->render();
+        if (marks)
+            marks->drawn = r4::PhaseClock::now();
         const auto rgb = frame_.convertToFormat(QImage::Format_RGB888);
         return r4::copy_rgb_frame(width, rgb.constBits(), rgb.bytesPerLine());
     }
 
-    void observe(r4::Observation& observation) {
+    void prepare_observation() {
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
         if (!QMetaObject::invokeMethod(grid_, "forceLayout"))
             throw std::runtime_error("Qt Grid.forceLayout is unavailable");
+    }
+
+    void observe(r4::Observation& observation) {
         observation.width = grid_->width();
         observation.content_height = grid_->implicitHeight();
         for (auto* item : grid_->childItems()) {
@@ -135,6 +142,7 @@ public:
 }
 
 int main(int argc, char** argv) {
+    const auto entry = r4::PhaseClock::now();
 #ifdef _WIN32
     // Use the Windows font database for the hidden render-control scene.
     const auto mode = r4::mode_for(argc, argv);
@@ -143,5 +151,5 @@ int main(int argc, char** argv) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
 #endif
     QGuiApplication app(argc, argv);
-    return r4::check<QtGrid>(argc, argv);
+    return r4::check<QtGrid>(argc, argv, entry);
 }

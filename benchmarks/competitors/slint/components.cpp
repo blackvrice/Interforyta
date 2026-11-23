@@ -20,12 +20,16 @@ public:
     MemoryWindow() { active = this; }
     ~MemoryWindow() override { active = nullptr; }
 
-    r4::RgbFrame render_frame(int width) {
+    r4::RgbFrame render_frame(int width, r4::RenderMarks* marks) {
         size_ = slint::PhysicalSize({static_cast<std::uint32_t>(width), r4::frame_height});
         window().dispatch_resize_event(slint::LogicalSize({static_cast<float>(width), r4::frame_height}));
         std::vector<slint::Rgb8Pixel> pixels(static_cast<std::size_t>(width) * r4::frame_height,
                                             {255, 0, 255});
+        if (marks)
+            marks->prepared = r4::PhaseClock::now();
         renderer_.render(pixels, width);
+        if (marks)
+            marks->drawn = r4::PhaseClock::now();
         static_assert(sizeof(slint::Rgb8Pixel) == 3);
         return r4::copy_rgb_frame(width, reinterpret_cast<const unsigned char*>(pixels.data()), width * 3);
     }
@@ -136,15 +140,16 @@ public:
         TreeObservation live_tree(grid_, observation);
     }
 
-    r4::RgbFrame render_frame(int width, bool = false) {
+    r4::RgbFrame render_frame(int width, bool = false, r4::RenderMarks* marks = nullptr) {
         if (!MemoryWindow::active)
             throw std::runtime_error("R4 Slint memory window unavailable");
-        return MemoryWindow::active->render_frame(width);
+        return MemoryWindow::active->render_frame(width, marks);
     }
 };
 }
 
 int main(int argc, char** argv) {
+    const auto entry = r4::PhaseClock::now();
     slint::platform::set_platform(std::make_unique<MemoryPlatform>());
-    return r4::check<SlintGrid>(argc, argv);
+    return r4::check<SlintGrid>(argc, argv, entry);
 }

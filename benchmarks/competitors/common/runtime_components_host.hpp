@@ -2,6 +2,7 @@
 
 #include "runtime_components_fixture.hpp"
 #include "runtime_components_frame.hpp"
+#include "runtime_components_phases.hpp"
 #ifdef _WIN32
 #include "runtime_components_preview.hpp"
 #include <psapi.h>
@@ -154,7 +155,7 @@ inline Unit input_unit(const ComponentWorkload& domain, int index) {
     return {index, static_cast<int>(probe.version), std::move(probe.label)};
 }
 
-enum class Mode { headless, capture, offscreen_pilot, preview_check, preview, invalid };
+enum class Mode { headless, capture, offscreen_pilot, offscreen_phases, preview_check, preview, invalid };
 
 inline Mode mode_for(int argc, char** argv) {
     if (argc == 2)
@@ -163,6 +164,8 @@ inline Mode mode_for(int argc, char** argv) {
         return Mode::capture;
     if (argc == 4 && std::string_view(argv[2]) == "--offscreen-pilot")
         return Mode::offscreen_pilot;
+    if (argc == 4 && std::string_view(argv[2]) == "--offscreen-phases")
+        return Mode::offscreen_phases;
 #ifdef _WIN32
     if (argc == 4 && std::string_view(argv[2]) == "--preview-check")
         return Mode::preview_check;
@@ -209,8 +212,8 @@ inline RgbProof prove_rgb(const RgbFrame& frame, int width, bool destroyed) {
 }
 
 template<class Adapter>
-int check(int argc, char** argv) {
-    using Clock = std::chrono::steady_clock;
+int check(int argc, char** argv, PhaseClock::time_point entry) {
+    using Clock = PhaseClock;
     using Milliseconds = std::chrono::duration<double, std::milli>;
     int count = 0;
     int cycle = 0;
@@ -224,29 +227,36 @@ int check(int argc, char** argv) {
     const auto mode = mode_for(argc, argv);
     const bool interactive = mode == Mode::preview;
     const bool rgb_pilot = mode == Mode::offscreen_pilot;
+    const bool phases = mode == Mode::offscreen_phases;
+    const bool measured_rgb = rgb_pilot || phases;
+    Clock::time_point adapter_begin{}, adapter_ready{}, first_request{}, first_rgb{}, first_verified{};
     const int warmups = interactive ? 0 : warmup_cycles;
     const int measured = interactive ? 1 : sample_cycles;
     std::optional<std::filesystem::path> frames;
     try {
-        if (mode == Mode::capture || mode == Mode::preview_check || rgb_pilot)
+        if (mode == Mode::capture || mode == Mode::preview_check || measured_rgb)
             frames = argv[3];
         else if (mode == Mode::invalid)
             throw std::runtime_error("Usage: gui_components_<framework> <100|1000|10000> "
-                                     "[--capture new-directory | --offscreen-pilot new-directory | "
+                                     "[--capture new-directory | --offscreen-pilot new-directory | --offscreen-phases new-directory | "
                                      "--preview-check new-directory | --preview]");
         count = read_integer(argv[1]);
         if (std::ranges::find(counts, count) == counts.end())
             throw std::runtime_error("R4 unregistered unit count");
         if (frames && !std::filesystem::create_directory(*frames))
             throw std::runtime_error("R4 capture directory must be new");
+        if (phases)
+            adapter_begin = Clock::now();
         Adapter adapter(mode != Mode::headless);
+        if (phases)
+            adapter_ready = Clock::now();
 #ifdef _WIN32
         std::optional<PreviewWindow> preview;
         if (interactive || mode == Mode::preview_check)
             preview.emplace();
 #endif
         std::vector<std::pair<std::string_view, RgbFrame>> warmup_frames;
-        if (rgb_pilot)
+        if (measured_rgb)
             warmup_frames.reserve(4);
         bool first = true;
         for (; cycle < warmups + measured; ++cycle) {
@@ -269,7 +279,14 @@ int check(int argc, char** argv) {
                 const auto start = Clock::now();
                 request();
                 const auto dispatched = Clock::now();
+                Clock::time_point layout_hook_end{};
+                if constexpr (requires { adapter.prepare_observation(); }) {
+                    adapter.prepare_observation();
+                    if (phases)
+                        layout_hook_end = Clock::now();
+                }
                 adapter.observe(observation);
+                const auto queried_at = phases ? Clock::now() : Clock::time_point{};
                 observation.verify(width, domain);
                 const auto observed_at = Clock::now();
                 const double observed = Milliseconds(observed_at - start).count();
@@ -280,17 +297,21 @@ int check(int argc, char** argv) {
                 double request_to_rgb_ms = 0;
                 std::optional<RgbFrame> rgb;
                 std::optional<RgbProof> proof;
-                if (rgb_pilot) {
-                    const auto render_start = Clock::now();
-                    rgb.emplace(adapter.render_frame(width, true));
-                    const auto rgb_ready = Clock::now();
+                RenderMarks marks;
+                Clock::time_point render_start{}, rgb_ready{}, verified{};
+                if (measured_rgb) {
+                    render_start = Clock::now();
+                    rgb.emplace(adapter.render_frame(width, rgb_pilot, phases ? &marks : nullptr));
+                    rgb_ready = Clock::now();
                     render_ms = Milliseconds(rgb_ready - render_start).count();
                     request_to_rgb_ms = Milliseconds(rgb_ready - start).count();
 #ifdef _WIN32
-                    resources_after = ProcessResources::read();
-                    if (resources_after->kernel_100ns < resources_before->kernel_100ns ||
-                        resources_after->user_100ns < resources_before->user_100ns)
-                        throw std::runtime_error("R4 process CPU counters decreased");
+                    if (rgb_pilot) {
+                        resources_after = ProcessResources::read();
+                        if (resources_after->kernel_100ns < resources_before->kernel_100ns ||
+                            resources_after->user_100ns < resources_before->user_100ns)
+                            throw std::runtime_error("R4 process CPU counters decreased");
+                    }
 #endif
                     if (render_ms <= 0 || render_ms > timeout_ms || request_to_rgb_ms > 2 * timeout_ms) {
                         throw std::runtime_error("R4 RGB capture outside timing contract (observed_ms=" +
@@ -299,6 +320,14 @@ int check(int argc, char** argv) {
                                                  std::to_string(request_to_rgb_ms) + ")");
                     }
                     proof = prove_rgb(*rgb, width, name == "destroy");
+                    if (phases) {
+                        verified = Clock::now();
+                        if (first) {
+                            first_request = start;
+                            first_rgb = rgb_ready;
+                            first_verified = verified;
+                        }
+                    }
                 }
                 if (!first)
                     samples << ',';
@@ -319,11 +348,26 @@ int check(int argc, char** argv) {
                     color(proof->canvas);
                     samples << ",\"first_card\":";
                     color(proof->first_card);
-                    samples << ",\"first_card_ink\":" << proof->first_card_ink << '}'
-                            << ",\"gpu_timing\":";
+                    samples << ",\"first_card_ink\":" << proof->first_card_ink << '}';
+                }
+                if (rgb_pilot) {
+                    samples << ",\"gpu_timing\":";
                     rgb->gpu_timing.write(samples);
                     samples << ",\"renderer_work\":";
                     rgb->renderer_work.write(samples);
+                }
+                if (phases) {
+                    samples << ",\"phase_ns\":{\"request\":" << phase_ns(entry, start)
+                            << ",\"dispatch\":" << phase_ns(entry, dispatched)
+                            << ",\"layout_hook\":";
+                    write_phase(samples, entry, layout_hook_end);
+                    samples << ",\"query\":" << phase_ns(entry, queried_at)
+                            << ",\"observe\":" << phase_ns(entry, observed_at)
+                            << ",\"render_start\":" << phase_ns(entry, render_start)
+                            << ",\"render_prepared\":" << phase_ns(entry, marks.prepared)
+                            << ",\"draw_returned\":" << phase_ns(entry, marks.drawn)
+                            << ",\"rgb_returned\":" << phase_ns(entry, rgb_ready)
+                            << ",\"rgb_verified\":" << phase_ns(entry, verified) << '}';
                 }
 #ifdef _WIN32
                 if (resources_before && resources_after) {
@@ -338,7 +382,7 @@ int check(int argc, char** argv) {
                 }
 #endif
                 samples << '}';
-                if (rgb_pilot) {
+                if (measured_rgb) {
                     if (cycle == 0)
                         warmup_frames.emplace_back(name, std::move(*rgb));
                     return;
@@ -394,6 +438,7 @@ int check(int argc, char** argv) {
     }
     const auto execution = mode == Mode::preview ? "window-preview" :
         mode == Mode::preview_check ? "win32-preview-correctness" :
+        phases ? "offscreen-phases" :
         rgb_pilot ? "offscreen-pilot" :
         mode == Mode::capture ? "offscreen-correctness" : "headless-correctness";
     std::cout << "{\"schema_version\":1,\"case_id\":\"r4-component-create-layout-state-v1\","
@@ -419,6 +464,20 @@ int check(int argc, char** argv) {
         std::cout << ",\"offscreen_protocol_id\":\"r4-offscreen-rgb-pilot-v1\","
                      "\"gpu_protocol_id\":\"r4-opengl-time-elapsed-v1\","
                      "\"renderer_work_protocol_id\":\"r4-opengl-backend-work-v1\"";
+    if (phases) {
+        std::cout << ",\"phase_protocol_id\":\"r4-offscreen-phases-v1\",\"startup_phase_ns\":{"
+                  << "\"adapter_begin\":";
+        write_phase(std::cout, entry, adapter_begin);
+        std::cout << ",\"adapter_ready\":";
+        write_phase(std::cout, entry, adapter_ready);
+        std::cout << ",\"first_request\":";
+        write_phase(std::cout, entry, first_request);
+        std::cout << ",\"first_rgb\":";
+        write_phase(std::cout, entry, first_rgb);
+        std::cout << ",\"first_rgb_verified\":";
+        write_phase(std::cout, entry, first_verified);
+        std::cout << '}';
+    }
 #ifdef _WIN32
     if (rgb_pilot)
         std::cout << ",\"resource_protocol_id\":\"r4-win32-process-resources-v1\"";

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "case_id": "r4-offscreen-phases-v1",
+  "baseline_commit": "85f656e9bd51c3a45d7f17cde15cc194e6921fef",
+  "base_case_id": "r4-component-create-layout-state-v1",
+  "process_rounds": 3,
+  "pilot_count": 100,
+  "per_process_warmup_cycles": 1,
+  "per_process_sample_cycles": 2,
+  "schedule": "rotate-frameworks-reverse-counts",
+  "clock": "steady-clock-ns-since-main-entry",
+  "window_presented": false,
+  "gpu_query_enabled": false,
+  "ranking_allowed": false,
+  "observation_hook": {
+    "qt-quick": "deferred-delete-and-grid-force-layout",
+    "slint": null,
+    "dear-imgui": null,
+    "rmlui": "context-update-including-style-and-layout"
+  },
+  "visible_gdi_ms": null,
+  "display_scanout_ms": null
+}

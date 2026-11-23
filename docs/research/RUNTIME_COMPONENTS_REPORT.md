@@ -1,5 +1,7 @@
 # R4 구성 요소 검증과 성능 예비 측정
 
+[P1-11 후속 화면 밖 단계별 계측](RUNTIME_COMPONENT_PHASES_REPORT.md)에서 어댑터 시작, 요청·관찰, 렌더 준비·그리기·RGB 반환을 별도 표식으로 검증했다.
+
 실행일 **2026-10-29 · Asia/Seoul**. 구현 source는 `04a8140`이다.
 [사전 규약](RUNTIME_COMPONENTS_PROTOCOL.md)과 [JSON 과제](../../fixtures/runtime-components.json)를 고정했다.
 **공통 C++ 작업 모델과 관찰 기록 검사, 실행 계획 생성까지 구현·검증했다.**
