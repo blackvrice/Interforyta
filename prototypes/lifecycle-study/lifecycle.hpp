@@ -280,21 +280,28 @@ public:
         Registry next;
         std::vector<std::shared_ptr<Cell>> mounted;
         Path path;
-        walk(stage.tree_, path, true, [&](const Path& key, const Decl& item, bool) {
-            const auto previous = cells_.find(key);
-            if (previous != cells_.end()) {
-                next.emplace(key, previous->second);
-            } else {
-                if (generation == UINT64_MAX) throw std::overflow_error("Lifecycle generations exhausted");
-                auto cell = std::make_shared<Cell>();
-                cell->generation = ++generation;
-                cell->value = item.initial;
-                next.emplace(key, cell);
-                mounted.push_back(std::move(cell));
-            }
-        });
-        if (fail_after_staging) throw StagedFailure();
-        for (const auto& cell : mounted) subscribe(cell);
+        try {
+            walk(stage.tree_, path, true, [&](const Path& key, const Decl& item, bool) {
+                const auto previous = cells_.find(key);
+                if (previous != cells_.end()) {
+                    next.emplace(key, previous->second);
+                } else {
+                    if (generation == UINT64_MAX) throw std::overflow_error("Lifecycle generations exhausted");
+                    auto cell = std::make_shared<Cell>();
+                    cell->generation = ++generation;
+                    cell->value = item.initial;
+                    next.emplace(key, cell);
+                    mounted.push_back(std::move(cell));
+                }
+            });
+            if (fail_after_staging) throw StagedFailure();
+            for (const auto& cell : mounted) subscribe(cell);
+        } catch (...) {
+            // Release staged references and any new subscriptions before the caller resumes.
+            mounted.clear();
+            next.clear();
+            throw;
+        }
         changes.mounted = static_cast<unsigned>(mounted.size());
         auto removed = std::exchange(cells_, std::move(next));
         structure_ = stage.tree_;

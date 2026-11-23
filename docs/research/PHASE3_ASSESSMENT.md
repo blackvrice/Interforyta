@@ -41,14 +41,14 @@ P3-02의 등록 결과는 42개 항목 중 API·런타임 14개를 정규화했�
 
 ## P3-04 필수 품질 게이트
 
-| 게이트 | 설계 검토 | 실제 구현 판정 | 빠진 증거 |
+| 게이트 | 설계 검토 | 실험 구현 종합 | 제품 통합 판정과 필요한 증거 |
 |---|---|---|---|
-| Architecture | BLOCKED | PASS — 독립 수명·상태·레이아웃·SDK 경계, 시험 범위 | 선택한 공통 모델의 소유권·rollback·frontend 간 호환성 |
-| Product | BLOCKED | NOT TESTED — 제품 수준 Editor·다중 창·GPU Viewport | 실제 한국어 IME·접근성, 멀티윈도우·docking·호스트 브리지 |
-| Performance | BLOCKED | PASS — 등록한 CPU 증분·dirty rendering·D3D12 픽셀, 시험 범위 | 후보 통합 P95·GPU·메모리, 실제 입력→표시와 유휴 반복 |
-| Developer Experience | BLOCKED | PASS — C2 변경·진단·복구 및 최소 변환, 시험 범위 | 독립 작업자·IDE·Hot Reload·시각 편집 왕복 |
+| Architecture | BLOCKED | PASS — 독립 수명 ASan·상태·레이아웃·설치 패키지 | BLOCKED — 선택 Core의 재진입·스레드 종료·ABI·확장 계약 |
+| Product | BLOCKED | NOT TESTED — 세 화면·테마·고정 Editor·격리 IME/UIA는 통과 | BLOCKED — 실제 한국어 IME·스크린 리더, 다중 창·docking·외부 GPU Viewport |
+| Performance | BLOCKED | NOT TESTED — 독립 CPU 증분·D3D12 화면 밖·WARP 복구는 통과 | BLOCKED — 제품 경로의 대형 부하, 실제 입력→표시·유휴·통합 메모리 |
+| Developer Experience | BLOCKED | NOT TESTED — 공통 API·진단·고정 Designer/Preview는 통과 | BLOCKED — 독립 작성자·IDE·제품 Hot Reload·범용 Designer |
 
-현재 네 필수 품질 게이트의 최종 판정은 **BLOCKED**다. 선택과 채택 조건은 [ADR 초안 모음](../adr/README.md)에 기록했다. [설계 기준선 초안](../PHASE3_DESIGN_BASELINE_DRAFT.md)은 P3-07 최종 API 확인과 P3-08의 조건을 연결한다.
+P3-04의 23개 기준 심사를 완료했다. 수명 롤백 결함을 수정한 뒤 Release CTest 15개를 포함한 최종 검사 25개가 통과했다. 네 제품 게이트의 판정은 **BLOCKED**다. [품질 게이트 보고서와 최초 실패·최종 원자료](PHASE3_QUALITY_GATES.md) · [ADR 초안 모음](../adr/README.md) · [설계 기준선 초안](../PHASE3_DESIGN_BASELINE_DRAFT.md)
 
 ## 재현
 

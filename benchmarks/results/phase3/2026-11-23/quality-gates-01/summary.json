@@ -1,0 +1,528 @@
+{
+  "case_id": "p3-quality-gates-v1",
+  "review_completed": true,
+  "gates": {
+    "Architecture": {
+      "design": "BLOCKED",
+      "prototype_implementation": "FAIL",
+      "integrated_implementation": "FAIL",
+      "adoption": "FAIL",
+      "integration_pending": "채택된 공통 모델에서 소유권·재진입·스레드 종료·ABI를 함께 수용해야 한다.",
+      "criteria": [
+        {
+          "id": "ownership",
+          "design": "PASS",
+          "design_reason": "트리 소유자의 단일 커밋과 키·타입·부모·세대 경계가 명시됐다.",
+          "design_source": "docs/adr/0002-lifecycle.md",
+          "checks": [
+            "lifecycle_native_contracts",
+            "phase3_nested_editor_contracts"
+          ],
+          "scope": "독립 lifecycle과 후보 Preview의 소유자·스냅샷 교체",
+          "pending": "선택 Core의 소유권·재진입",
+          "implementation": "PASS"
+        },
+        {
+          "id": "memory-safety",
+          "design": "BLOCKED",
+          "design_reason": "제품 경로의 메모리 및 스레드 안전성 검증 범위가 필요하다.",
+          "design_source": "docs/PHASE3_DESIGN_BASELINE_DRAFT.md",
+          "checks": [
+            "asan-lifecycle"
+          ],
+          "scope": "독립 retained/immediate lifecycle의 MSVC ASan 실행",
+          "pending": "선택 Core, 콜백·스레드 종료와 통합 계측",
+          "implementation": "FAIL"
+        },
+        {
+          "id": "lifecycle",
+          "design": "PASS",
+          "design_reason": "소유자 세대의 변경에 구독·이벤트·효과의 폐기를 연결한다.",
+          "design_source": "docs/adr/0002-lifecycle.md",
+          "checks": [
+            "lifecycle_native_contracts",
+            "phase3_designer_contracts"
+          ],
+          "scope": "독립 retained/immediate 수명·효과와 만료 핸들",
+          "pending": "통합 트리와 외부 콜백 수용",
+          "implementation": "PASS"
+        },
+        {
+          "id": "state-layout",
+          "design": "PASS",
+          "design_reason": "상태 트랜잭션과 레이아웃 계산의 독립 경계가 있으며 출력 검증이 분리된다.",
+          "design_source": "docs/PHASE3_DESIGN_BASELINE_DRAFT.md",
+          "checks": [
+            "state_model_native_contracts",
+            "pure_layout_native_contracts",
+            "flex_layout_native_contracts"
+          ],
+          "scope": "독립 상태 모델, 순수·증분 레이아웃, DirectWrite Flex",
+          "pending": "통합 상태 무효화와 레이아웃 연쇄",
+          "implementation": "PASS"
+        },
+        {
+          "id": "sdk-isolation",
+          "design": "PASS",
+          "design_reason": "논리 렌더 명령과 OS·SDK 호스트 경계가 분리됐다.",
+          "design_source": "docs/adr/0008-sdk-adapter.md",
+          "checks": [
+            "sdk-pin-before",
+            "sdk-pin-after",
+            "sdk_pin_rejection",
+            "installed-consumer"
+          ],
+          "scope": "SDK를 켠 빌드의 GraphicsUIResearch 설치·독립 소비자",
+          "pending": "선택 Core와 공개 제품 패키지에서 재검증",
+          "implementation": "PASS"
+        },
+        {
+          "id": "extension-contract",
+          "design": "BLOCKED",
+          "design_reason": "공통 IR·사용자 컴포넌트·확장 호환 정책을 선택해야 한다.",
+          "design_source": "docs/adr/0001-authoring.md",
+          "checks": [
+            "dsl_named_component_contracts",
+            "phase3_authoring_matrix_contracts"
+          ],
+          "scope": "작성 방식별 공통 기록과 컴포넌트 타입·호출 검증",
+          "pending": "버전이 있는 최종 플러그인·ABI 계약",
+          "implementation": "PASS"
+        }
+      ]
+    },
+    "Product": {
+      "design": "BLOCKED",
+      "prototype_implementation": "NOT TESTED",
+      "integrated_implementation": "BLOCKED",
+      "adoption": "BLOCKED",
+      "integration_pending": "실제 Editor 호스트의 IME·접근성·docking·다중 OS Surface/Viewport를 통합 수용해야 한다.",
+      "criteria": [
+        {
+          "id": "expression",
+          "design": "PASS",
+          "design_reason": "선택 API를 검증할 세 화면과 공통 바인딩 계약이 정의됐다.",
+          "design_source": "docs/PHASE3_DESIGN_BASELINE_DRAFT.md",
+          "checks": [
+            "phase3_markup_contracts",
+            "phase3_authoring_matrix_contracts"
+          ],
+          "scope": "Settings·Dashboard·Editor의 공통 프레임과 오류 복구",
+          "pending": "선택 API 및 실제 제품 예제",
+          "implementation": "PASS"
+        },
+        {
+          "id": "styles-themes",
+          "design": "PASS",
+          "design_reason": "재정의 계층과 변경의 범위·우선순위가 초안에 명시됐다.",
+          "design_source": "docs/adr/0006-style.md",
+          "checks": [
+            "phase3_markup_contracts",
+            "phase3_nested_editor_contracts"
+          ],
+          "scope": "두 테마와 공통 레이아웃 클래스·중첩 공유 스타일",
+          "pending": "선택 모델의 다중 DPI·테마 전파",
+          "implementation": "PASS"
+        },
+        {
+          "id": "complex-editor",
+          "design": "BLOCKED",
+          "design_reason": "docking과 제품 뷰포트의 소유·입력 우선순위가 수용을 기다린다.",
+          "design_source": "docs/PHASE3_DESIGN_BASELINE_DRAFT.md",
+          "checks": [
+            "phase3_designer_contracts",
+            "phase3_nested_editor_contracts"
+          ],
+          "scope": "고정 Editor Shell과 중첩 Inspector",
+          "pending": "실제 docking과 장기 편집 세션",
+          "implementation": "PASS"
+        },
+        {
+          "id": "ime-accessibility",
+          "design": "BLOCKED",
+          "design_reason": "native 조합·caret·의미 구조의 제품 범위와 플랫폼 교차 수용이 남았다.",
+          "design_source": "docs/adr/0007-text-input.md",
+          "checks": [
+            "isolated-input"
+          ],
+          "scope": "격리 Windows desktop의 주입 IME·UTF-16과 UIA 클라이언트 조회",
+          "pending": "실제 한국어 조합·후보창·스크린 리더 및 다른 OS",
+          "implementation": "PASS"
+        },
+        {
+          "id": "multi-window",
+          "design": "BLOCKED",
+          "design_reason": "호스트의 다중 창·모니터·docking 소유권을 실제로 연결해야 한다.",
+          "design_source": "docs/PHASE3_DESIGN_BASELINE_DRAFT.md",
+          "checks": [],
+          "scope": "제품 다중 창·다중 DPI·docking",
+          "pending": "표시 가능한 다중 창 통합 예제",
+          "implementation": "NOT TESTED"
+        },
+        {
+          "id": "gpu-viewport",
+          "design": "BLOCKED",
+          "design_reason": "외부 Viewport의 장치·큐·Surface 세대와 펜스 계약을 검증해야 한다.",
+          "design_source": "docs/adr/0008-sdk-adapter.md",
+          "checks": [],
+          "scope": "외부 GPU Viewport와 제품 Surface 합성",
+          "pending": "실제 swapchain, 다중 backend, 외부 GPU 자원 합성",
+          "implementation": "NOT TESTED"
+        }
+      ]
+    },
+    "Performance": {
+      "design": "BLOCKED",
+      "prototype_implementation": "NOT TESTED",
+      "integrated_implementation": "BLOCKED",
+      "adoption": "BLOCKED",
+      "integration_pending": "선택된 제품 경로의 대형 화면, 실제 표시, 입력 지연·유휴·피크 메모리 기록이 필요하다.",
+      "criteria": [
+        {
+          "id": "incremental-updates",
+          "design": "PASS",
+          "design_reason": "독립 레이아웃 캐시와 불변 렌더 기록의 dirty 비교 원칙이 있다.",
+          "design_source": "docs/adr/0005-rendering.md",
+          "checks": [
+            "pure_layout_native_contracts",
+            "rendering_structure_native_contracts"
+          ],
+          "scope": "독립 CPU 레이아웃 캐시와 dirty 재생의 참조 비교",
+          "pending": "선택 모델과 렌더 백엔드 연쇄 무효화",
+          "implementation": "PASS"
+        },
+        {
+          "id": "cpu-gpu-cost",
+          "design": "PASS",
+          "design_reason": "CPU 준비와 GPU 제출·패스 비용을 구분할 경계가 명시됐다.",
+          "design_source": "docs/PHASE3_DESIGN_BASELINE_DRAFT.md",
+          "checks": [
+            "phase3_assessment_evidence_contracts",
+            "d3d12-hardware",
+            "d3d12-validation",
+            "d3d12-warp"
+          ],
+          "scope": "Editor CPU 갱신과 D3D12 화면 밖 GPU 패스·메모리 budget 질의",
+          "pending": "통합 P95와 실제 입력→표시·유휴",
+          "implementation": "PASS"
+        },
+        {
+          "id": "batching",
+          "design": "PASS",
+          "design_reason": "정렬과 clip·blend의 순서를 보존하는 병합을 후보로 명시했다.",
+          "design_source": "docs/adr/0005-rendering.md",
+          "checks": [
+            "rendering_structure_native_contracts",
+            "d3d12-hardware",
+            "d3d12-validation"
+          ],
+          "scope": "CPU 참조와 D3D12 중첩 clip·배치·텍스트·이미지",
+          "pending": "제품 UI의 배치 규모·병목",
+          "implementation": "PASS"
+        },
+        {
+          "id": "gpu-lifetime",
+          "design": "PASS",
+          "design_reason": "GPU 자원을 펜스까지 유지하고 장치 세대로 이전 자원을 구분한다.",
+          "design_source": "docs/adr/0008-sdk-adapter.md",
+          "checks": [
+            "d3d12-hardware",
+            "d3d12-recover-warp"
+          ],
+          "scope": "두 in-flight 제출의 자원 수명과 WARP 제거·세대 복구",
+          "pending": "하드웨어 손실, 제품 Surface와 소비자 자원 수명",
+          "implementation": "PASS"
+        },
+        {
+          "id": "large-product-scale",
+          "design": "BLOCKED",
+          "design_reason": "선택 UI 엔진·Surface·작업 부하의 데이터와 수용 기준을 함께 등록해야 한다.",
+          "design_source": "docs/PHASE3_DESIGN_BASELINE_DRAFT.md",
+          "checks": [],
+          "scope": "장시간 대규모 제품 UI 통합 부하",
+          "pending": "제품 갱신·피크 메모리·표시 분포",
+          "implementation": "NOT TESTED"
+        }
+      ]
+    },
+    "Developer Experience": {
+      "design": "BLOCKED",
+      "prototype_implementation": "NOT TESTED",
+      "integrated_implementation": "BLOCKED",
+      "adoption": "BLOCKED",
+      "integration_pending": "선택 API와 Designer·Hot Reload·IDE, 독립 참가자 작성 흐름의 제품 수용이 필요하다.",
+      "criteria": [
+        {
+          "id": "api-contract",
+          "design": "PASS",
+          "design_reason": "typed 명령·바인딩과 검증 경계가 공통 최소 과제로 등록됐다.",
+          "design_source": "docs/PHASE3_DESIGN_BASELINE_DRAFT.md",
+          "checks": [
+            "phase3_authoring_matrix_contracts",
+            "phase3_assessment_evidence_contracts"
+          ],
+          "scope": "A~G 공통 명령·바인딩·입력 및 복구",
+          "pending": "선택 제품 API의 작성·호환성",
+          "implementation": "PASS"
+        },
+        {
+          "id": "authoring-productivity",
+          "design": "BLOCKED",
+          "design_reason": "동일 과제의 독립 참가자 비교 조건이 채워져야 한다.",
+          "design_source": "docs/research/PHASE3_EVIDENCE_ASSESSMENT.md",
+          "checks": [],
+          "scope": "독립 작성자의 같은 변경·진단·복구",
+          "pending": "동일 조건의 참가자 세션",
+          "implementation": "NOT TESTED"
+        },
+        {
+          "id": "build-diagnostics",
+          "design": "PASS",
+          "design_reason": "증분 의존성과 생성 원본 위치 매핑을 검증 대상으로 삼는다.",
+          "design_source": "docs/adr/0009-tooling-designer.md",
+          "checks": [
+            "phase3_authoring_matrix_contracts",
+            "c2-archive"
+          ],
+          "scope": "현재 오류·소스 위치 검증과 과거 C2 빌드·복구 원자료 재생",
+          "pending": "선택 경로의 IDE 오류 연결과 전체 증분 빌드",
+          "implementation": "PASS"
+        },
+        {
+          "id": "hot-reload",
+          "design": "PASS",
+          "design_reason": "후보 검증 뒤 유효 Preview만 교체하는 롤백 경계가 있다.",
+          "design_source": "docs/adr/0009-tooling-designer.md",
+          "checks": [
+            "phase3_designer_contracts",
+            "phase3_nested_editor_contracts"
+          ],
+          "scope": "동일 프로세스의 후보 세션 교체·오류 거부",
+          "pending": "파일 감시, 변경 중 OS/GPU 자원, 제품 Hot Reload",
+          "implementation": "PASS"
+        },
+        {
+          "id": "designer",
+          "design": "BLOCKED",
+          "design_reason": "사용자 소스 소유권, 스키마 버전과 범용 왕복을 결정해야 한다.",
+          "design_source": "docs/adr/0009-tooling-designer.md",
+          "checks": [
+            "phase3_designer_contracts",
+            "phase3_nested_editor_contracts"
+          ],
+          "scope": "C++·XML 고정 문서 왕복·undo/redo와 중첩 Preview",
+          "pending": "Canvas 편집·중첩 소스 왕복·소비자 어댑터",
+          "implementation": "PASS"
+        },
+        {
+          "id": "ide",
+          "design": "BLOCKED",
+          "design_reason": "IDE 속성·자동완성·작성 흐름을 채택 스키마로 검증해야 한다.",
+          "design_source": "docs/adr/0009-tooling-designer.md",
+          "checks": [],
+          "scope": "선택 API 또는 사용자 문서의 실제 IDE 세션",
+          "pending": "트레이스 가능한 자동완성·오류 위치·수정 검증",
+          "implementation": "NOT TESTED"
+        }
+      ]
+    }
+  },
+  "quality_prerequisite": "FAIL",
+  "checklist_sha256": "1fc6d278fda96e516077df6950d7d998fa3dde22652257252a063f043041a962",
+  "parent_source_commit": "7c60a65e0fbca2885c014e3115b769d9d9317fb3",
+  "source_manifest_sha256": "6da59754915ca655d8a2d82b1b4e9b915577c2369c6210eca45f051df709c489",
+  "configuration": "Release",
+  "checks": {
+    "sdk-pin-before": {
+      "verified": true,
+      "commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+      "mode": "stable",
+      "manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+      "file_count": 30,
+      "receipt": "sdk-pin-before.json",
+      "status": "PASS"
+    },
+    "lifecycle_native_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 0.425347
+    },
+    "state_model_native_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 0.399432
+    },
+    "pure_layout_native_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 13.7433
+    },
+    "flex_layout_native_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 0.566087
+    },
+    "rendering_structure_native_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 0.562192
+    },
+    "dsl_named_component_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 0.0238481
+    },
+    "phase3_markup_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 0.822886
+    },
+    "phase3_assessment_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 0.169448
+    },
+    "phase3_sensitivity_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 0.162508
+    },
+    "phase3_quality_gates_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 0.0918555
+    },
+    "phase3_designer_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 0.196602
+    },
+    "phase3_nested_editor_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 0.255834
+    },
+    "phase3_assessment_evidence_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 1.71699
+    },
+    "phase3_authoring_matrix_contracts": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 1.7171
+    },
+    "sdk_pin_rejection": {
+      "status": "PASS",
+      "receipt": "ctest.xml",
+      "time_s": 1.64446
+    },
+    "installed-consumer": {
+      "files": [
+        "include/graphics-ui/research/fixtures.hpp",
+        "include/graphics-ui/research/runtime_components.hpp",
+        "lib/cmake/GraphicsUIResearch/GraphicsUIResearchConfig.cmake",
+        "lib/cmake/GraphicsUIResearch/GraphicsUIResearchConfigVersion.cmake",
+        "lib/cmake/GraphicsUIResearch/GraphicsUIResearchTargets.cmake"
+      ],
+      "receipt": "consumer-run.json",
+      "sdk_package_disabled": true,
+      "status": "PASS"
+    },
+    "isolated-input": {
+      "core_cases": 6,
+      "native_cases": 7,
+      "committed_value": "초기:한글🙂",
+      "receipt": "isolated-input.json",
+      "status": "PASS"
+    },
+    "asan-lifecycle": {
+      "status": "FAIL",
+      "reason": "Worker or lease witness differs: {'fifo': [['stale', 3], ['invalid', 3], ['applied', 8], ['stale', 8], ['stale', 8], ['applied', 12], ['stale', 0]], 'mounts': 21, 'queue_accepted': 32, 'queue_applied': 1, 'dropped': 1, 'old_generation': 3, 'restored_generation': 22, 'worker_stop': True, 'cross_owner': True, 'direct_denied': True, 'hidden_valid': True, 'injected_preserves': True, 'removal_stops': False, 'old_frame_stable': True, 'overflow_rejected': True, 'all_released': True, 'close_stops': True, 'expired_sender': True, 'stage_rejected': True, 'stop_observes_commit': True, 'destructor_releases': True}"
+    },
+    "d3d12-warp": {
+      "adapter": "Microsoft Basic Render Driver",
+      "device_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "frames": 6,
+      "rgba_pixels": 738093,
+      "max_rgb_delta": 0,
+      "gpu_render_pass_ms": 0.3027,
+      "validation_errors": null,
+      "recovery_verified": false,
+      "memory_budget_requested": true,
+      "receipt": "d3d12-warp.json",
+      "status": "PASS"
+    },
+    "d3d12-recover-warp": {
+      "adapter": "Microsoft Basic Render Driver",
+      "device_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "frames": 7,
+      "rgba_pixels": 748442,
+      "max_rgb_delta": 0,
+      "gpu_render_pass_ms": 0.4788,
+      "validation_errors": null,
+      "recovery_verified": true,
+      "memory_budget_requested": false,
+      "receipt": "d3d12-recover-warp.json",
+      "status": "PASS"
+    },
+    "d3d12-hardware": {
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "device_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "frames": 6,
+      "rgba_pixels": 738093,
+      "max_rgb_delta": 0,
+      "gpu_render_pass_ms": 0.008192,
+      "validation_errors": null,
+      "recovery_verified": false,
+      "memory_budget_requested": true,
+      "receipt": "d3d12-hardware.json",
+      "status": "PASS"
+    },
+    "d3d12-validation": {
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "device_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "frames": 6,
+      "rgba_pixels": 738093,
+      "max_rgb_delta": 0,
+      "gpu_render_pass_ms": 0.03968,
+      "validation_errors": 0,
+      "recovery_verified": false,
+      "memory_budget_requested": false,
+      "receipt": "d3d12-validation.json",
+      "status": "PASS"
+    },
+    "sdk-pin-after": {
+      "verified": true,
+      "commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+      "mode": "stable",
+      "manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+      "file_count": 30,
+      "receipt": "sdk-pin-after.json",
+      "status": "PASS"
+    },
+    "c2-archive": {
+      "builds": 60,
+      "verified_frames": 864,
+      "receipt": "c2-archive.json",
+      "status": "PASS"
+    }
+  },
+  "artifacts_sha256": {
+    "asan-retained-32.json": "8e94061954c06377d10d058f9a2529677b978fd2a31b1c1bb8722219717eb507",
+    "c2-archive.json": "cd3652ffeeef9cf26202b084612f3a58da2cbf0b35ef1e6e68c64b593860e77e",
+    "consumer-build.json": "1970d261cdf6d52c7407b62b777b9102a91abbff68730a72da43b8f41645a078",
+    "consumer-configure.json": "ff619046b311b5d2210e56135213e5a529d3da1d3387c62832117b37acbc9a6a",
+    "consumer-run.json": "56886984b1aab3393166b82fd66a2e0fc1a8662d5ada5f47b6e4fd1b93a05055",
+    "ctest-release.json": "a9b6a39d5c7ded8185cc072f19b46da357e3d33846e9d3a2b34c85e502256a3d",
+    "ctest.xml": "6f440b35f448526806a909ba07573454fbdc73a86f5a09f2ca2dc9d392036155",
+    "d3d12-hardware.json": "7f9fefa694ef1c006049e2c12ca480b4a093d9005bd3395f7d5e88f2da5fb47a",
+    "d3d12-recover-warp.json": "86f5200353fe9f4f3f4d5700704c015475c5a93bca50ecb0bf973d58546d96d5",
+    "d3d12-validation.json": "067163e2aeb31ad709834d77ef293f1ee16a72c05b99cca11bb6be68b40a4f0d",
+    "d3d12-warp.json": "a1ce77dba34199f53c07b24dcc2f73b8876bb6983a564b19a98a9a7b9ee48ec8",
+    "install.json": "79fd6b7aa6f743bbdbc6f2d1cf1cb6aa5493d97d2ea71b8bff97b99303ef4d95",
+    "isolated-input.json": "4164329e6b6f8d8303efccf1db2f57f3adfa1c98baa533e7be321b57d9dbc0e7",
+    "sdk-pin-after.json": "8bc1cd9129ccbbbd32b825d822f1970cc0ccf69137209edc3b06d7d804c5c867",
+    "sdk-pin-before.json": "151a25ea2f9d67e6ebbca81f4afa3246217fbf858c37d6a30958cc9dcaa73320"
+  }
+}
