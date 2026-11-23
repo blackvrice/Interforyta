@@ -226,7 +226,11 @@ int check(int argc, char** argv, PhaseClock::time_point entry) {
     bool complete = false;
     bool window_presented = false;
     std::vector<std::string_view> preview_checks;
-    std::vector<std::pair<std::string_view, std::string_view>> preview_stages;
+    struct PreviewStage {
+        std::string_view name, action;
+        Clock::time_point request, rgb_ready, gdi_complete;
+    };
+    std::vector<PreviewStage> preview_stages;
     const auto mode = mode_for(argc, argv);
     const bool interactive = mode == Mode::preview;
     const bool rgb_pilot = mode == Mode::offscreen_pilot;
@@ -426,10 +430,12 @@ int check(int argc, char** argv, PhaseClock::time_point entry) {
                     frame = std::move(painted);
                 }
                 if (interactive) {
-                    preview->show(frame, Adapter::framework, name, count);
+                    const auto ready = Clock::now();
+                    const auto painted = preview->show(frame, Adapter::framework, name, count);
+                    prove_rgb(frame, width, name == "destroy");
                     window_presented = true;
                     const auto action = preview->wait_for_action();
-                    preview_stages.emplace_back(name, action_name(action));
+                    preview_stages.push_back({name, action_name(action), start, ready, painted});
                     const bool closed = action == PreviewAction::escape || action == PreviewAction::close;
                     if (!advances(action) && !(closed && name == "destroy"))
                         throw std::runtime_error("R4 preview interrupted before completion");
@@ -519,11 +525,15 @@ int check(int argc, char** argv, PhaseClock::time_point entry) {
             std::cout << (i ? "," : "") << std::quoted(preview_checks[i]);
         std::cout << ']';
     } else if (interactive) {
-        std::cout << ",\"preview_input_source\":\"win32-window-message-queue\",\"preview_stages\":[";
+        std::cout << ",\"preview_input_source\":\"win32-window-message-queue\","
+                     "\"preview_timing_protocol_id\":\"r4-win32-preview-gdi-v1\",\"display_scanout_ms\":null,\"preview_stages\":[";
         for (std::size_t i = 0; i < preview_stages.size(); ++i) {
-            const auto& [name, action] = preview_stages[i];
-            std::cout << (i ? "," : "") << "{\"operation\":" << std::quoted(name)
-                      << ",\"gdi_paint_completed\":true,\"action\":" << std::quoted(action) << '}';
+            const auto& stage = preview_stages[i];
+            std::cout << (i ? "," : "") << "{\"operation\":" << std::quoted(stage.name)
+                      << ",\"gdi_paint_completed\":true,\"source_rgb_verified\":true,\"action\":" << std::quoted(stage.action)
+                      << ",\"phase_ns\":{\"request\":" << phase_ns(entry, stage.request)
+                      << ",\"rgb_ready\":" << phase_ns(entry, stage.rgb_ready)
+                      << ",\"gdi_complete\":" << phase_ns(entry, stage.gdi_complete) << "}}";
         }
         std::cout << ']';
     }

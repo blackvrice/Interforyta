@@ -209,6 +209,21 @@ class ComponentRuntimeTests(unittest.TestCase):
                         [{**stages[0], "gdi_paint_completed": False}, *stages[1:]]):
             with self.assertRaisesRegex(ValueError, "visible preview"):
                 frames.validate_window_preview({**data, "preview_stages": invalid}, "qt-quick", 100, protocol)
+        with self.assertRaisesRegex(ValueError, "GDI timing identity"):
+            frames.validate_window_preview(data, "qt-quick", 100, protocol, require_timing=True)
+        timed = [dict(stage, source_rgb_verified=True,
+                      phase_ns=dict(request=i * 10 + 1, rgb_ready=i * 10 + 2, gdi_complete=i * 10 + 3))
+                 for i, stage in enumerate(stages)]
+        record = {**data, "preview_timing_protocol_id": "r4-win32-preview-gdi-v1",
+                  "display_scanout_ms": None, "preview_stages": timed}
+        frames.validate_window_preview(record, "qt-quick", 100, protocol, require_timing=True)
+        for marks in (dict(request=1, rgb_ready=3, gdi_complete=2), dict(request=True, rgb_ready=2, gdi_complete=3),
+                      dict(request=0, rgb_ready=1, gdi_complete=2), dict(request=1, rgb_ready=2)):
+            invalid = [timed[0], {**timed[1], "phase_ns": marks}, *timed[2:]]
+            with self.assertRaisesRegex(ValueError, "GDI timing differs"):
+                frames.validate_window_preview({**record, "preview_stages": invalid}, "qt-quick", 100, protocol)
+        with self.assertRaisesRegex(ValueError, "GDI timing identity"):
+            frames.validate_window_preview({**record, "display_scanout_ms": 0}, "qt-quick", 100, protocol)
 
     def test_process_resources_validate_raw_counters_and_allow_zero_or_parallel_cpu(self):
         before = dict(kernel_100ns=100, user_100ns=200, private_bytes=8192, working_set_bytes=4096)

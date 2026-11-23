@@ -1,5 +1,7 @@
 # P1-11 화면 밖 시작·생성·배치·상태 계측
 
+[후속 GDI 검증](RUNTIME_PREVIEW_GDI_REPORT.md)은 격리 데스크톱의 창을 사용해 별도로 실행했다.
+
 Qt Quick, Slint, Dear ImGui, RmlUi의 실제 R4 구현에서 시작·어댑터 호출·관찰·그리기·RGB 반환의 경계를 기록했다. 100·1,000·10,000개 구성 요소를 각각 새 프로세스에서 실행했다. [등록 규약과 시간 경계](RUNTIME_COMPONENT_PHASES_PROTOCOL.md) · [본 계측 원자료](../../benchmarks/results/runtime-components/2026-11-23/phases-01/summary.json)
 
 파일럿 네 프로세스에서 요청 48개를 통과했다. 본 수집은 36개 새 프로세스와 요청 432개를 검증했다. 준비 144개와 측정 288개를 분리했고, 나노초 원자료에서 집계 540개와 CSV 432행을 재계산했다. 각 프로세스의 첫 cycle에서 캡처한 프레임 144장을 기존 R4 픽셀 검사로 확인했다. [파일럿 원자료](../../benchmarks/results/runtime-components/2026-11-23/phases-pilot-01/summary.json) · [요청별 CSV](../../benchmarks/results/runtime-components/2026-11-23/phases-01/requests.csv)

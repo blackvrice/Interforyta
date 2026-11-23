@@ -272,6 +272,9 @@ if(BUILD_TESTING AND TARGET gui_components_qt AND TARGET gui_components_slint
       --output "${PROJECT_BINARY_DIR}/component-frame-results/$<CONFIG>" --unique-run --frames)
   set_tests_properties(runtime_components_frame_contracts PROPERTIES TIMEOUT 240)
   if(WIN32)
+    add_executable(gui_r4_preview_isolated EXCLUDE_FROM_ALL tests/runtime_preview_isolated.cpp)
+    target_compile_features(gui_r4_preview_isolated PRIVATE cxx_std_23)
+    target_link_libraries(gui_r4_preview_isolated PRIVATE user32)
     add_test(NAME runtime_components_preview_contracts
       COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/verify_runtime_components.py"
         --build "${PROJECT_BINARY_DIR}" --configuration "$<CONFIG>" --qt-prefix "${Qt6_DIR}/../../.."

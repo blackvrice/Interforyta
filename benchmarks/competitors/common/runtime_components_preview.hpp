@@ -1,6 +1,7 @@
 #pragma once
 
 #include "runtime_components_frame.hpp"
+#include "runtime_components_phases.hpp"
 #include <windows.h>
 #include <optional>
 #include <string_view>
@@ -204,7 +205,7 @@ public:
         UnregisterClassW(class_name_, instance_);
     }
 
-    void show(const RgbFrame& frame, std::string_view framework, std::string_view operation, int count) {
+    PhaseClock::time_point show(const RgbFrame& frame, std::string_view framework, std::string_view operation, int count) {
         bitmap_.emplace(frame);
         painted_ = false;
         std::wstring title = L"GraphicsUI R4 | ";
@@ -220,9 +221,12 @@ public:
         } else {
             SetWindowTextW(window_, title.c_str());
         }
-        if (!InvalidateRect(window_, nullptr, FALSE) || !UpdateWindow(window_) || !painted_ ||
-            !GdiFlush() || !IsWindowVisible(window_) || IsIconic(window_))
+        if (!InvalidateRect(window_, nullptr, FALSE) || !UpdateWindow(window_) || !painted_ || !GdiFlush())
             throw std::runtime_error("R4 preview window paint failed");
+        const auto completed = PhaseClock::now();
+        if (!IsWindowVisible(window_) || IsIconic(window_))
+            throw std::runtime_error("R4 preview window is hidden or minimized");
+        return completed;
     }
 
     RgbFrame hidden_readback(const RgbFrame& frame) {

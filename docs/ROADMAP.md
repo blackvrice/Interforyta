@@ -10,9 +10,9 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P1-07 최초 설치·학습·구현 계측](ROADMAP_STATUS.md#p1-07) | **진행중**. 네 대상의 도구 체인 준비를 검증했다. 실제 작성과 창 관찰이 남았다. |
-| 이번 요청의 작업 | [P1-07 도구 체인 준비](research/FIRST_IMPLEMENTATION_PROTOCOL.md#도구-체인-준비-검증) | 네 대상의 독립 Release 구성·빌드·실행을 마치고 `install-ready`를 기록했다. |
-| 현재 실행 / 다음 구현 | 캐시 기반 리허설 완료 / 본 실험 착수 대기 | 새 초기 과제에서 실제 설치·학습·작성과 첫 표시·상호작용·기능 완료를 기록한다. |
+| ▶ 다음 개발 포커스 | [P1-11 시작·생성·배치·상태 구간 계측](ROADMAP_STATUS.md#p1-11) | **진행중**. 격리 GDI 경계를 검증했다. 실제 표시 환경의 반복 검증이 남았다. |
+| 이번 요청의 작업 | [P1-11 격리 데스크톱 GDI 계측](research/RUNTIME_PREVIEW_GDI_REPORT.md) | 네 대상의 새 프로세스 12개에서 GDI 완료 48개를 검증했다. |
+| 현재 실행 / 다음 구현 | 격리 GDI 검증 완료 / 실제 표시 실행 대기 | P1-07 본 실험도 새 초기 과제의 실제 작성과 창 관찰을 기다린다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
@@ -180,7 +180,7 @@ Qt/ImGui native와 Slint/RmlUi custom bounded window는 별도 variant다.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P1-07 | 진행중 | 기록 도구와 네 대상의 캐시 기반 `install-ready`를 검증했다. 실제 설치·학습·구현과 창 관찰이 남았다. [상세](ROADMAP_STATUS.md#p1-07) | **▶ 다음 개발 포커스** · 환경 설치·학습·첫 구현 milestone 계측 | [등록 과제와 준비 검증](research/FIRST_IMPLEMENTATION_PROTOCOL.md) | 시작·완료 관찰, 설치/학습 시간 분리; 과거 시간을 추정하지 않음 |
+| P1-07 | 진행중 | 기록 도구와 네 대상의 캐시 기반 `install-ready`를 검증했다. 실제 설치·학습·구현과 창 관찰이 남았다. [상세](ROADMAP_STATUS.md#p1-07) | 환경 설치·학습·첫 구현 milestone 계측 | [등록 과제와 준비 검증](research/FIRST_IMPLEMENTATION_PROTOCOL.md) | 시작·완료 관찰, 설치/학습 시간 분리; 과거 시간을 추정하지 않음 |
 | P1-08 | 완료 | 네 대상 × 네 라운드의 공통 변경 및 원인을 가린 자동 진단을 완료했다. 사람군 계측은 P1-10에서 관리한다. [상세](ROADMAP_STATUS.md#p1-08) | 변경/버그 수정/재사용 과제 계측 | [diff·증분 빌드·미리보기·자동 변경과 진단 경과](research/REPEATED_CHANGE_REPORT.md) | 16회 오류 검출·수정·원본 복귀, 실패 후보 및 원자료 보존 |
 | P1-09 | 완료 | 네 대상에서 공통 MetricCard·Latency 경로의 수동 소스·기술·M1 diff와 실제 오류 진단을 대조했다. 원인을 가린 자동 진단은 P1-08에서 별도로 수행했다. [상세](ROADMAP_STATUS.md#p1-09) | 코드 복잡도와 진단 품질 비교 | [수동 코드·개념·오류 비교 보고서](research/COMPLEXITY_DIAGNOSTICS_REPORT.md) | 네 도구의 두 오류·복구와 기존 D1 기록 4건 재검증, CTest 134개·Python 439개 통과 |
 | P1-10 | 진행중 | AI 4세션·사람 8명의 96슬롯 배정을 등록했고 운영 파일럿 8슬롯을 검증했다. 실제 참여자 등록·교차 반복·분석이 남았다. [상세](ROADMAP_STATUS.md#p1-10) | AI군과 사람군·순서 편향 통제 | [참여군 규약과 운영 절차](research/COHORT_TRIAL_PROTOCOL.md) | 실제 과제별 검증, 실패·중단·경험 차이 기록 |
@@ -194,7 +194,7 @@ P1-09에서 수동 작성 범위와 도구 진단을 비교했고 P1-08에서 �
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P1-11 | 진행중 | 화면 밖 시작·요청 구간의 네 대상·세 크기·세 회차를 검증했다. 실제 창의 GDI 완료 경계 검증이 남았다. [상세](ROADMAP_STATUS.md#p1-11) | startup·100/1k/10k 생성·layout/state 계측 | [단계별 검증과 원자료](research/RUNTIME_COMPONENT_PHASES_REPORT.md) | 단계별 원자료·정확성·반복 통계와 표시 경계 검증 |
+| P1-11 | 진행중 | 화면 밖 단계 계측과 격리 데스크톱의 GDI 완료 48개를 검증했다. 실제 표시 경로의 관찰과 반복 실행이 남았다. [상세](ROADMAP_STATUS.md#p1-11) | **▶ 다음 개발 포커스** · startup·100/1k/10k 생성·layout/state 계측 | [화면 밖 단계](research/RUNTIME_COMPONENT_PHASES_REPORT.md) · [격리 GDI](research/RUNTIME_PREVIEW_GDI_REPORT.md) | 단계별 원자료·정확성·반복 통계와 표시 경계 검증 |
 | P1-12 | 진행중 | R2 목록과 ANIM 화면 밖 24개 프로세스·17,280프레임을 검증했다. R3 유휴 본 실행은 전경 환경을 기다린다. [상세](ROADMAP_STATUS.md#p1-12) | 10k/100k list·animation·idle 계측 | [애니메이션 반복 결과와 원자료](research/RUNTIME_ANIMATION_REPORT.md) | 논리 행과 렌더 단위·기한 초과·유휴 상태 구분 |
 | P1-13 | 진행중 | 화면 밖 다섯 설정의 24개 묶음·96개 대응 차이를 검증했다. 실제 입력→표시와 드라이버 내부 전송량을 관찰해야 한다. [상세](ROADMAP_STATUS.md#p1-13) | CPU/GPU/메모리/draw/upload/latency 측정 | [경로별 지표와 계측 비용 결과](research/RUNTIME_OBSERVER_REPORT.md) | 같은 픽셀·지원 상태·원시 구간·실제 표시의 별도 관찰 |
 | P1-14 | 진행중 | 8개 보관본의 통합 집계를 검증했다. R3 본 실행의 검증 창은 5/36, 세 회차를 갖춘 조건은 0개다. 실제 표시·입력 관찰도 남았다. [상세](ROADMAP_STATUS.md#p1-14) | 반복 실행과 통계 자동 집계 | [프로세스·반복 통계와 실행 범위](research/RUNTIME_COVERAGE_REPORT.md) | 준비 제외, 기록된 환경·VSYNC·cap·실패/결측 근거 |

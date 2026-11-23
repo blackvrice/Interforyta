@@ -1,0 +1,369 @@
+{
+  "case_id": "r4-isolated-preview-gdi-v1",
+  "desktop": "private-unswitched",
+  "input": "posted-to-child-window",
+  "count": 100,
+  "configuration": "Release",
+  "processes_passed": 12,
+  "paint_stages_passed": 48,
+  "display_scanout_ms": null,
+  "input_to_display_ms": null,
+  "source_base_commit": "997793783a06dd71d94fee0d715a29cc50da337f",
+  "controller_sha256": "5e44ba5012987a16d1b547eebd3122951bba285b09494b6f556283bf105a5bc3",
+  "executables_sha256": {
+    "qt-quick": "58bdb4a3d189d456364f97ff697159b3d49fd277a000ffda4f0210fcf8f1f240",
+    "slint": "40caa02e27d246a7e50dbf044bedd23cf0fa9f489e0b5180082154ad085f1602",
+    "dear-imgui": "c8e002d3dab90575143278e9c1da96a6cfd388ba0924187307f9bc3279106963",
+    "rmlui": "f5900c82ccac93af7213ff9aa7a3c37680090577962b4a47c797d9a48e23c8af"
+  },
+  "jobs": [
+    {
+      "round": 1,
+      "framework": "qt-quick",
+      "trace": "round-1-qt-quick.json",
+      "stderr": "round-1-qt-quick.stderr.txt",
+      "trace_sha256": "ac3bee4d0ff5a8350cda71a9dcfa81b6dbb6878749e00df2a3554bcd2d9ed5bd",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 47083300,
+          "rgb_to_gdi": 6008600
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 6448700,
+          "rgb_to_gdi": 2357000
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 4707200,
+          "rgb_to_gdi": 2764200
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 6190400,
+          "rgb_to_gdi": 3470600
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "framework": "slint",
+      "trace": "round-1-slint.json",
+      "stderr": "round-1-slint.stderr.txt",
+      "trace_sha256": "1fe21bdfc62c0b21a250211c2cd32da67580c964d0442f4e3d36b916366cac60",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 855667800,
+          "rgb_to_gdi": 6982000
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 37382900,
+          "rgb_to_gdi": 1808200
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 17887600,
+          "rgb_to_gdi": 2333000
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 3880600,
+          "rgb_to_gdi": 1632800
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "framework": "dear-imgui",
+      "trace": "round-1-dear-imgui.json",
+      "stderr": "round-1-dear-imgui.stderr.txt",
+      "trace_sha256": "b47140ef8e37bced7203fbae3f98b1566533bb22458347170f2070f860ff5e9b",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 29650800,
+          "rgb_to_gdi": 5504200
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 5174000,
+          "rgb_to_gdi": 2360400
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 5015200,
+          "rgb_to_gdi": 2651000
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 4452700,
+          "rgb_to_gdi": 2260400
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "framework": "rmlui",
+      "trace": "round-1-rmlui.json",
+      "stderr": "round-1-rmlui.stderr.txt",
+      "trace_sha256": "69849c3016cddc080a6bcb7420c97a7cd51569c48d25ff3dbb64706f2901bd87",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 27216500,
+          "rgb_to_gdi": 5333100
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 5810300,
+          "rgb_to_gdi": 2365800
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 6475400,
+          "rgb_to_gdi": 2321000
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 4467400,
+          "rgb_to_gdi": 2241000
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "framework": "slint",
+      "trace": "round-2-slint.json",
+      "stderr": "round-2-slint.stderr.txt",
+      "trace_sha256": "bc51bb5588ece5015e1856869942ba6f313373724ad5527b3481741c12acba52",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 155813000,
+          "rgb_to_gdi": 7763000
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 36036200,
+          "rgb_to_gdi": 1938800
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 22617300,
+          "rgb_to_gdi": 1987300
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 5487900,
+          "rgb_to_gdi": 2163700
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "framework": "dear-imgui",
+      "trace": "round-2-dear-imgui.json",
+      "stderr": "round-2-dear-imgui.stderr.txt",
+      "trace_sha256": "7fc710fe718f6584340ab3fb841e670fb6125f7ab94ed98267260346224b31bb",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 23676700,
+          "rgb_to_gdi": 5977500
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 5559300,
+          "rgb_to_gdi": 2513400
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 4377300,
+          "rgb_to_gdi": 2075300
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 4441600,
+          "rgb_to_gdi": 2171200
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "framework": "rmlui",
+      "trace": "round-2-rmlui.json",
+      "stderr": "round-2-rmlui.stderr.txt",
+      "trace_sha256": "e300963eceac7590da7a8ba65a7a404e468ab5f1137dd94dbda4f6d58b959789",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 28259200,
+          "rgb_to_gdi": 7536900
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 6568300,
+          "rgb_to_gdi": 2253600
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 9921000,
+          "rgb_to_gdi": 3389100
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 3793400,
+          "rgb_to_gdi": 2010600
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "framework": "qt-quick",
+      "trace": "round-2-qt-quick.json",
+      "stderr": "round-2-qt-quick.stderr.txt",
+      "trace_sha256": "f2f5455c902d04d36398f650459c8b108bf3c9068e73c9f08efd115f3e30c504",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 21219400,
+          "rgb_to_gdi": 6697000
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 5294300,
+          "rgb_to_gdi": 1929900
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 3816800,
+          "rgb_to_gdi": 2061400
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 5073700,
+          "rgb_to_gdi": 3158100
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "framework": "dear-imgui",
+      "trace": "round-3-dear-imgui.json",
+      "stderr": "round-3-dear-imgui.stderr.txt",
+      "trace_sha256": "76adc3cbc29718cb183a7cb0a00dd9eecd8b3e0573b3fb0b38218a0171a98e6f",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 31939900,
+          "rgb_to_gdi": 7047800
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 4887300,
+          "rgb_to_gdi": 2511500
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 5377900,
+          "rgb_to_gdi": 2421800
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 7243500,
+          "rgb_to_gdi": 4128600
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "framework": "rmlui",
+      "trace": "round-3-rmlui.json",
+      "stderr": "round-3-rmlui.stderr.txt",
+      "trace_sha256": "7c2f244519c38b50df054dcddd095fbfd721867b9c78bb4355a7f67aa8492cfd",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 24280000,
+          "rgb_to_gdi": 6690700
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 5265900,
+          "rgb_to_gdi": 2435200
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 6095600,
+          "rgb_to_gdi": 2196300
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 4039700,
+          "rgb_to_gdi": 1951500
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "framework": "qt-quick",
+      "trace": "round-3-qt-quick.json",
+      "stderr": "round-3-qt-quick.stderr.txt",
+      "trace_sha256": "9bba9b46b09a1f50c7a47ef4959c5b694bf67fc26dabbcefbe0924103281d206",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 22391200,
+          "rgb_to_gdi": 5550400
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 6292300,
+          "rgb_to_gdi": 2021900
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 3663600,
+          "rgb_to_gdi": 2059700
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 5669000,
+          "rgb_to_gdi": 3166900
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "framework": "slint",
+      "trace": "round-3-slint.json",
+      "stderr": "round-3-slint.stderr.txt",
+      "trace_sha256": "a2876b2232fed69eeb6812766ddae9cc66791ca07e106ae26ae0d2b4aa2aacdc",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 167838600,
+          "rgb_to_gdi": 6977200
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 37597600,
+          "rgb_to_gdi": 1919500
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 20009100,
+          "rgb_to_gdi": 1715700
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 4079400,
+          "rgb_to_gdi": 1793500
+        }
+      ]
+    }
+  ]
+}

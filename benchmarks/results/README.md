@@ -1,3 +1,6 @@
+**2026-11-23 P1-11 격리 데스크톱 GDI 검증** · 새 프로세스 12개와 GDI 완료 48개를 검증했다. 실제 표시 장치의 시간은 결측이다.
+[보고서](../../docs/research/RUNTIME_PREVIEW_GDI_REPORT.md) · [원자료 요약](runtime-preview/2026-11-23/isolated-gdi-01/summary.json)
+
 **2026-11-23 P1-07 캐시 기반 도구 체인 준비 검증** · 네 대상의 독립 Release 구성·빌드·실행과 `install-ready` 기록을 확인했다. 실제 작성 실험은 착수 전이다.
 [검증 절차](../../docs/research/FIRST_IMPLEMENTATION_PROTOCOL.md#도구-체인-준비-검증) · [실행 요약과 CTest 원문](first-implementation/2026-11-23/readiness-01/summary.json)
 
