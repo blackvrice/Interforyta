@@ -1,0 +1,304 @@
+{
+  "protocol": "p3-nested-editor-style-v1",
+  "parent_source_commit": "d655c75c6cc17abb89fcf414f4f0c0afec25c4c4",
+  "input_sha256": {
+    "fixtures/phase3-nested-editor.json": "be613ed3c317c380c787007093980572f880ef0e6e06c4aff82b6b281578d030",
+    "prototypes/phase3-markup/editor_nested.xml": "d598735af1422c51aa74a63aa64748e348ff057416de0f087265a5dc424d7b98",
+    "prototypes/phase3-markup/editor_nested.css": "52cb804152973ce5bad932a8810ad9737d49c1dd8817e9a37fa7576ca74e75a4",
+    "prototypes/phase3-markup/nested_editor_properties.cpp": "a81c6bc21bb072b08f7a518edf328c7097a9d5eedd9a50e9c61423f1735dd487",
+    "prototypes/phase3-markup/nested_editor.cpp": "cde125547a42f1150742796d5d53d15e1ada051bc5e46b228c53e23db18c4158"
+  },
+  "verified_preview_frames": 14,
+  "stable_ids": [
+    "editor.root",
+    "editor.select-camera",
+    "editor.select-scene",
+    "editor.viewport",
+    "editor.scene.heading",
+    "editor.scene.selection",
+    "editor.preview.heading",
+    "editor.preview.selection"
+  ],
+  "changed_ids": {
+    "definition": [
+      "editor.scene.selection",
+      "editor.preview.selection"
+    ],
+    "style": [
+      "editor.scene.selection",
+      "editor.preview.selection"
+    ],
+    "combined": [
+      "editor.scene.selection",
+      "editor.preview.selection"
+    ]
+  },
+  "style_lowering_lines_changed": 1,
+  "diagnostics": {
+    "xml": {
+      "code": "E_LAYOUT",
+      "origin": "editor_nested.css:1",
+      "calls": [
+        {
+          "name": "InspectorCard",
+          "origin": "editor_nested.xml:14"
+        },
+        {
+          "name": "InspectorRow",
+          "origin": "editor_nested.xml:7"
+        }
+      ]
+    },
+    "cpp": {
+      "code": "E_LAYOUT",
+      "origin": "nested_editor.cpp:24",
+      "calls": [
+        {
+          "name": "InspectorCard",
+          "origin": "nested_editor.cpp:62"
+        },
+        {
+          "name": "InspectorRow",
+          "origin": "nested_editor.cpp:38"
+        }
+      ]
+    }
+  },
+  "retired_handles_rejected_per_frontend": 4,
+  "build_audit": {
+    "cases": [
+      {
+        "case": "xml-css-edit",
+        "steps": [],
+        "changed": [],
+        "before": {
+          "properties_object": {
+            "sha256": "14c7399126a0b8d92da959bd8db5e3b902ec044803d61357d6ef8c087d652da7",
+            "mtime_ns": 1795426509814523400,
+            "bytes": 29781
+          },
+          "preview_object": {
+            "sha256": "ccf327a144b83eebe196ab77405cf08a4d07d93f58dc6068f467ff985ffb7f25",
+            "mtime_ns": 1795426512915962400,
+            "bytes": 4927980
+          },
+          "executable": {
+            "sha256": "b8c31ed97f520c610163f9b6efc60b7ad8cecc2a0270ab5008e7d00b8b180d12",
+            "mtime_ns": 1795426513081367700,
+            "bytes": 236544
+          },
+          "shared_input": {
+            "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+            "mtime_ns": 1795426509491469200,
+            "bytes": 7694
+          }
+        },
+        "after": {
+          "properties_object": {
+            "sha256": "14c7399126a0b8d92da959bd8db5e3b902ec044803d61357d6ef8c087d652da7",
+            "mtime_ns": 1795426509814523400,
+            "bytes": 29781
+          },
+          "preview_object": {
+            "sha256": "ccf327a144b83eebe196ab77405cf08a4d07d93f58dc6068f467ff985ffb7f25",
+            "mtime_ns": 1795426512915962400,
+            "bytes": 4927980
+          },
+          "executable": {
+            "sha256": "b8c31ed97f520c610163f9b6efc60b7ad8cecc2a0270ab5008e7d00b8b180d12",
+            "mtime_ns": 1795426513081367700,
+            "bytes": 236544
+          },
+          "shared_input": {
+            "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+            "mtime_ns": 1795426509491469200,
+            "bytes": 7694
+          }
+        }
+      },
+      {
+        "case": "cpp-edit",
+        "steps": [
+          "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_nested_editor.dir\\Release\\nested_editor_properties.cpp.obj\r",
+          "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_nested_editor.exe\r"
+        ],
+        "changed": [
+          "executable",
+          "properties_object"
+        ],
+        "before": {
+          "properties_object": {
+            "sha256": "14c7399126a0b8d92da959bd8db5e3b902ec044803d61357d6ef8c087d652da7",
+            "mtime_ns": 1795426509814523400,
+            "bytes": 29781
+          },
+          "preview_object": {
+            "sha256": "ccf327a144b83eebe196ab77405cf08a4d07d93f58dc6068f467ff985ffb7f25",
+            "mtime_ns": 1795426512915962400,
+            "bytes": 4927980
+          },
+          "executable": {
+            "sha256": "b8c31ed97f520c610163f9b6efc60b7ad8cecc2a0270ab5008e7d00b8b180d12",
+            "mtime_ns": 1795426513081367700,
+            "bytes": 236544
+          },
+          "shared_input": {
+            "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+            "mtime_ns": 1795426509491469200,
+            "bytes": 7694
+          }
+        },
+        "after": {
+          "properties_object": {
+            "sha256": "480a3b4f3791ae43f7fd886dc75d7e552cee0d555184bd115644695085a968b9",
+            "mtime_ns": 1795426513615804200,
+            "bytes": 29777
+          },
+          "preview_object": {
+            "sha256": "ccf327a144b83eebe196ab77405cf08a4d07d93f58dc6068f467ff985ffb7f25",
+            "mtime_ns": 1795426512915962400,
+            "bytes": 4927980
+          },
+          "executable": {
+            "sha256": "61cd7f5bfda36ae33834d3142582f05c4d02bfce9612ca567ed63310ceed1d27",
+            "mtime_ns": 1795426513755898900,
+            "bytes": 236544
+          },
+          "shared_input": {
+            "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+            "mtime_ns": 1795426509491469200,
+            "bytes": 7694
+          }
+        }
+      },
+      {
+        "case": "cpp-restore",
+        "steps": [
+          "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_nested_editor.dir\\Release\\nested_editor_properties.cpp.obj\r",
+          "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_nested_editor.exe\r"
+        ],
+        "changed": [
+          "executable",
+          "properties_object"
+        ],
+        "before": {
+          "properties_object": {
+            "sha256": "480a3b4f3791ae43f7fd886dc75d7e552cee0d555184bd115644695085a968b9",
+            "mtime_ns": 1795426513615804200,
+            "bytes": 29777
+          },
+          "preview_object": {
+            "sha256": "ccf327a144b83eebe196ab77405cf08a4d07d93f58dc6068f467ff985ffb7f25",
+            "mtime_ns": 1795426512915962400,
+            "bytes": 4927980
+          },
+          "executable": {
+            "sha256": "61cd7f5bfda36ae33834d3142582f05c4d02bfce9612ca567ed63310ceed1d27",
+            "mtime_ns": 1795426513755898900,
+            "bytes": 236544
+          },
+          "shared_input": {
+            "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+            "mtime_ns": 1795426509491469200,
+            "bytes": 7694
+          }
+        },
+        "after": {
+          "properties_object": {
+            "sha256": "2fb67ed68db8bb6c2bf3e4561531b909d4f504838a987c954a9b7a4c0c1edba1",
+            "mtime_ns": 1795426514198841500,
+            "bytes": 29781
+          },
+          "preview_object": {
+            "sha256": "ccf327a144b83eebe196ab77405cf08a4d07d93f58dc6068f467ff985ffb7f25",
+            "mtime_ns": 1795426512915962400,
+            "bytes": 4927980
+          },
+          "executable": {
+            "sha256": "0ba62d51f7b560bd56d6d2dfcd683e10eaf90b23b20af79a9ccfaa39fc3ba4d3",
+            "mtime_ns": 1795426514352454000,
+            "bytes": 236544
+          },
+          "shared_input": {
+            "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+            "mtime_ns": 1795426509491469200,
+            "bytes": 7694
+          }
+        }
+      },
+      {
+        "case": "restored-no-op",
+        "steps": [],
+        "changed": [],
+        "before": {
+          "properties_object": {
+            "sha256": "2fb67ed68db8bb6c2bf3e4561531b909d4f504838a987c954a9b7a4c0c1edba1",
+            "mtime_ns": 1795426514198841500,
+            "bytes": 29781
+          },
+          "preview_object": {
+            "sha256": "ccf327a144b83eebe196ab77405cf08a4d07d93f58dc6068f467ff985ffb7f25",
+            "mtime_ns": 1795426512915962400,
+            "bytes": 4927980
+          },
+          "executable": {
+            "sha256": "0ba62d51f7b560bd56d6d2dfcd683e10eaf90b23b20af79a9ccfaa39fc3ba4d3",
+            "mtime_ns": 1795426514352454000,
+            "bytes": 236544
+          },
+          "shared_input": {
+            "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+            "mtime_ns": 1795426509491469200,
+            "bytes": 7694
+          }
+        },
+        "after": {
+          "properties_object": {
+            "sha256": "2fb67ed68db8bb6c2bf3e4561531b909d4f504838a987c954a9b7a4c0c1edba1",
+            "mtime_ns": 1795426514198841500,
+            "bytes": 29781
+          },
+          "preview_object": {
+            "sha256": "ccf327a144b83eebe196ab77405cf08a4d07d93f58dc6068f467ff985ffb7f25",
+            "mtime_ns": 1795426512915962400,
+            "bytes": 4927980
+          },
+          "executable": {
+            "sha256": "0ba62d51f7b560bd56d6d2dfcd683e10eaf90b23b20af79a9ccfaa39fc3ba4d3",
+            "mtime_ns": 1795426514352454000,
+            "bytes": 236544
+          },
+          "shared_input": {
+            "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+            "mtime_ns": 1795426509491469200,
+            "bytes": 7694
+          }
+        }
+      }
+    ],
+    "source_manifest_sha256": "c6d4aa7865aea93f51f49347fc42efec86e33cdce98c95e81af6b2b663dcfafa",
+    "verified_frames": 3
+  },
+  "artifacts_sha256": {
+    "base.gui": "174f48d9dbd9e9174c803097d7283207a746d94a8edde7af53cd8a6c8978e459",
+    "build/baseline-preview.json": "068bfabad374def4f71c8fb9521ac37225f97e831ac37a5ff27f9139b5c8ad6b",
+    "build/bootstrap.json": "796b91d01353becb00a3930d7335c39e59358cb8e2a014ec51cab3588a428ce8",
+    "build/configure.json": "be631cec669ae9a8836cadd1a1ae328c814f836d56ccda9c80b243cb5339f10b",
+    "build/cpp-edit.json": "ec6cb9d8fe152ecdb244adc009cf71ce5a564b3718d2e499bd89bf880689892e",
+    "build/cpp-restore.json": "6c7886212f4552aa504deffa10f12fe4a6d9f34d2180ed0144f38229bbb81c32",
+    "build/edited-preview.json": "b2451d9a0f8043e0b9dcb2c8a3230a39c323ebd24b8932bbf35d5b6ad055f267",
+    "build/nested_editor_properties.cpp": "b3f8cd1e9078c6983cf510614f46ae226fab3604ac6afa1c0c3272fcd066189d",
+    "build/restored-no-op.json": "c31e4ff7afddc2d3d10d3eaebdf2f51f43b41c075372012ee5e106b56be248ea",
+    "build/restored-preview.json": "24d20e32eab1b696a692acc14fabe1cd9a191c12ef40dbee127cb7783d69495a",
+    "build/xml-css-edit.json": "b2d09b78717463f5726151629a109d7509bbd032afb2cdc602af94e4ade60f94",
+    "combined.gui": "7c756acd070bd7091ede43020643f5f4ad4992c4b411708452fad043567750d7",
+    "cpp.json": "3a3926229a393f93e8a59669939183377f0ddef8333ebd9764d61234efe779c4",
+    "definition.gui": "56778555eb52b8d22d47888b45ee85169479e705f6160bd05b7825f4157b5000",
+    "editor_nested.css": "d07f0869609ee586469b732aaeac16fcc33f271ef72043023d7476b986a01c03",
+    "editor_nested.xml": "d675199817b794662d2254dcbe8e1f4b50ec08108fb0530053a4d085b47305cd",
+    "invalid.gui": "73d17f8a078523b4cc450b50d079c73b23b70f6b2cc11da9fc42eef3abbf77f3",
+    "recovered.gui": "56778555eb52b8d22d47888b45ee85169479e705f6160bd05b7825f4157b5000",
+    "style.gui": "8b85f13875aba471dc07ffec13054a09b4522c08a44fedf66cdefc86f8b8cc27",
+    "xml.json": "aefd1594155d47730381ac938341d810b3dffac81a614fba222ea6244ae65b81"
+  }
+}

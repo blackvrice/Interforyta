@@ -23,6 +23,6 @@ MSVC x64 개발자 셸에서 Ninja Multi-Config로 빌드한다. Phase 3와 공�
 ```powershell
 cmake -S . -B out/phase3-designer-new -G "Ninja Multi-Config" -DBUILD_TESTING=ON -DGUI_BUILD_P3_MARKUP_STUDY=ON
 cmake --build out/phase3-designer-new --config Release --target gui_phase3_markup gui_phase3_designer gui_dsl_component_tests gui_declarative_dsl_tests
-ctest --test-dir out/phase3-designer-new -C Release -R '^(phase3_|dsl_named_component_contracts$|declarative_dsl_)' --output-on-failure
+ctest --test-dir out/phase3-designer-new -C Release -R '^(phase3_(markup|assessment|designer)_contracts$|dsl_named_component_contracts$|declarative_dsl_)' --output-on-failure
 python tools/run_phase3_designer.py --executable out/phase3-designer-new/prototypes/phase3-markup/Release/gui_phase3_designer.exe --output out/phase3-designer-results-new
 ```

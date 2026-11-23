@@ -8,6 +8,9 @@ add_dependencies(gui_phase3_markup gui_dsl_domain_inputs)
 add_executable(gui_phase3_designer designer.cpp)
 target_link_libraries(gui_phase3_designer PRIVATE gui_phase3_editor)
 add_dependencies(gui_phase3_designer gui_dsl_domain_inputs)
+add_executable(gui_phase3_nested_editor nested_editor.cpp nested_editor_properties.cpp)
+target_link_libraries(gui_phase3_nested_editor PRIVATE gui_declarative_dsl)
+add_dependencies(gui_phase3_nested_editor gui_dsl_domain_inputs)
 if(BUILD_TESTING)
   add_test(NAME phase3_markup_contracts
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_phase3_markup.py"
@@ -19,4 +22,8 @@ if(BUILD_TESTING)
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_phase3_designer.py"
       --executable "$<TARGET_FILE:gui_phase3_designer>" --check)
   set_tests_properties(phase3_designer_contracts PROPERTIES TIMEOUT 60)
+  add_test(NAME phase3_nested_editor_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_phase3_nested_editor.py"
+      --executable "$<TARGET_FILE:gui_phase3_nested_editor>" --check)
+  set_tests_properties(phase3_nested_editor_contracts PROPERTIES TIMEOUT 60)
 endif()
