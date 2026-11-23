@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "case_id": "p107-counter-first-implementation",
+  "frameworks": ["qt-quick", "slint", "dear-imgui", "rmlui"],
+  "task": {
+    "title": "Counter",
+    "initial_value": 0,
+    "increment_label": "Increase",
+    "reset_label": "Reset",
+    "narrow_width_px": 320
+  },
+  "checkpoints": {
+    "install-ready": ["locked_dependency_ready", "toolchain_smoke_passed"],
+    "learning-ready": ["startup_reference_read", "input_and_state_reference_read"],
+    "first-display": ["live_window_observed", "registered_title_visible", "initial_value_visible"],
+    "first-interaction": ["increase_activated_by_pointer", "value_changed_from_zero_to_one"],
+    "feature-complete": ["two_increases_show_two", "reset_restores_zero", "keyboard_can_activate_both_controls", "both_controls_fit_narrow_window", "restart_restores_initial_value"]
+  }
+}

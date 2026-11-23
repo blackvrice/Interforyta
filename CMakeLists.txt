@@ -63,6 +63,9 @@ if(BUILD_TESTING)
   set_tests_properties(research_tools_contracts PROPERTIES TIMEOUT 90)
   add_test(NAME change_trial_contracts COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_change_trials.py")
   set_tests_properties(change_trial_contracts PROPERTIES TIMEOUT 30)
+  add_test(NAME first_implementation_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_first_implementation.py")
+  set_tests_properties(first_implementation_contracts PROPERTIES TIMEOUT 30)
   add_test(NAME complexity_diagnostics_contracts
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_complexity_diagnostics.py")
   set_tests_properties(complexity_diagnostics_contracts PROPERTIES TIMEOUT 30)
