@@ -49,7 +49,7 @@ def check_rejections(model, edit, move):
     return messages
 
 
-def check_frames(frames, edit, move):
+def editor_frames(edit, move):
     editor = read(MARKUP_FIXTURE)["editor"]
     surface = read(ROOT / "fixtures/tokens.json")["dark"]
     initial, selected = editor_reference(editor, surface["text"], surface)
@@ -65,6 +65,11 @@ def check_frames(frames, edit, move):
             paint["text"] = text
         if paint["node"] == move.id:
             paint["bounds"] = list(move.after)
+    return initial, selected, edited
+
+
+def check_frames(frames, edit, move):
+    initial, selected, edited = editor_frames(edit, move)
     steps = [
         ("initial", initial), ("select_camera", selected), ("xml_edit", edited), ("retained_input", edited),
         ("typed_undo", selected), ("xml_redo", edited), ("typed_roundtrip", edited),
@@ -74,12 +79,17 @@ def check_frames(frames, edit, move):
     return expected[2]
 
 
-def run(executable, output):
+def registered_edits():
     fixture = read(FIXTURE)
     require(fixture["protocol"] == "p3-designer-roundtrip-v1", "Unknown Designer protocol")
     text_edit, bounds_edit = fixture["edits"]
     edit = Edit(**text_edit)
     move = Edit(bounds_edit["id"], "bounds", tuple(bounds_edit["before"]), tuple(bounds_edit["after"]))
+    return fixture["protocol"], edit, move
+
+
+def run(executable, output):
+    protocol, edit, move = registered_edits()
     output.mkdir(parents=True, exist_ok=False)
 
     export = capture(output, "typed-export", [executable, "--export"], ROOT, None, timeout=15)
@@ -144,7 +154,7 @@ def run(executable, output):
         diagnostics.append(dict(code=code, source=origin, node_id=node_id))
 
     write(output / "summary.json", dict(
-        protocol=fixture["protocol"], fixture_sha256=sha(FIXTURE.read_bytes()),
+        protocol=protocol, fixture_sha256=sha(FIXTURE.read_bytes()),
         authored_xml_sha256=sha((SOURCES / "editor.xml").read_bytes()), stable_ids=[node.id for node in base],
         revisions=[0, edited_revision, undo_revision, model.revision], frames_verified=len(recording["frames"]),
         rejected_edits=model_rejections, rejected_previews=diagnostics,
@@ -154,7 +164,7 @@ def run(executable, output):
                           incremental_build_ms=None, integrated_preview_p95_ms=None),
         artifacts_sha256={path.name: sha(path.read_bytes()) for path in sorted(output.iterdir())},
     ))
-    print(f"{fixture['protocol']}: {len(recording['frames'])} frames, {len(model_rejections)} rejected edits, "
+    print(f"{protocol}: {len(recording['frames'])} frames, {len(model_rejections)} rejected edits, "
           f"{len(diagnostics)} rejected previews, {recording['retired_handles_rejected']} retired handles")
 
 

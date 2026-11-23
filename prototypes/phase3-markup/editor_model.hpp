@@ -1,6 +1,7 @@
 #pragma once
 
 #include "aot_runtime.hpp"
+#include "editor_document.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -9,24 +10,6 @@
 namespace editor_study {
 namespace dsl = graphics_ui::declarative_dsl;
 namespace pc = dsl::pc;
-
-struct Node {
-    std::string id, role;
-    std::optional<pc::Rect> bounds;
-    std::string binding, action, text;
-};
-
-using Document = std::vector<Node>;
-
-inline Document authored_editor() {
-    return {
-        {"editor.root", "canvas", {}, "", "", ""},
-        {"editor.explorer", "label", pc::Rect{16, 16, 180, 32}, "", "", "Explorer"},
-        {"editor.select-camera", "button", pc::Rect{16, 64, 180, 32}, "", "select_camera", "Camera"},
-        {"editor.viewport", "label", pc::Rect{212, 16, 504, 508}, "", "", "Viewport"},
-        {"editor.inspector", "label", pc::Rect{732, 16, 212, 32}, "selected", "", "Inspector: "},
-    };
-}
 
 inline std::string read_source(const char* path) {
     if (!std::filesystem::is_regular_file(path) || std::filesystem::file_size(path) > 65536)

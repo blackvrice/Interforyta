@@ -1,7 +1,25 @@
 #include "host.hpp"
 #include "editor_model.hpp"
 
+#include <chrono>
+
 namespace {
+void record_preview(const char* markup_path) {
+    using Clock = std::chrono::steady_clock;
+    const auto start = Clock::now();
+    auto environment = editor_study::initial_environment(dsl::settings_environment());
+    auto session = markup_path
+        ? dsl::Session(editor_study::read_source(markup_path), markup_path, std::move(environment), editor_study::actions())
+        : editor_study::from_typed(editor_study::authored_editor(), std::move(environment));
+    session.prepare(0, "initial");
+    require(session.handle("editor.select-camera").send(), "Editor selection action was not accepted");
+    session.prepare(1, "select_camera");
+    const auto ready_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - start).count();
+    std::cout << "{\"ready_ns\":" << ready_ns << ",\"frame\":";
+    pc::detail::frame(std::cout, session.record_prepared());
+    std::cout << "}\n";
+}
+
 void export_authored_editor() {
     for (const auto& node : editor_study::authored_editor()) {
         std::cout << node.id << '\t' << node.role << '\t';
@@ -96,8 +114,13 @@ int main(int argc, char** argv) try {
         export_authored_editor();
         return std::cout ? 0 : 1;
     }
+    if ((argc == 2 || argc == 3) && std::string_view(argv[1]) == "--preview") {
+        record_preview(argc == 3 ? argv[2] : nullptr);
+        return std::cout ? 0 : 1;
+    }
     if (argc != 7)
-        throw std::invalid_argument("Usage: gui_phase3_designer edited.gui invalid-name.gui invalid-layout.gui undo.tsv redo.gui edited.tsv");
+        throw std::invalid_argument("Usage: gui_phase3_designer --export | --preview [editor.gui] | "
+                                    "edited.gui invalid-name.gui invalid-layout.gui undo.tsv redo.gui edited.tsv");
 
     Preview preview;
     auto& live = preview.live;

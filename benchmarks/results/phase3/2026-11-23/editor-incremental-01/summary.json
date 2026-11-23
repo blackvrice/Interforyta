@@ -1,0 +1,2395 @@
+{
+  "protocol": "p3-editor-incremental-v1",
+  "parent_source_commit": "86019931db2eca609a4f9a9921cda833a6598554",
+  "source_manifest_sha256": "5ac58151da42ab1877b473395d3d1fcd63e6a332a9f156ec87e857f7aaeec40f",
+  "edit_fixture_sha256": "a8e19681476487ee8a491fa08d987cc362a50aca77752aad10cbe1ec27407992",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "build_configuration": "MSVC x64 Ninja Multi-Config Release",
+  "rounds": 6,
+  "verified_frames": 26,
+  "original_source_unchanged": true,
+  "ranking_allowed": false,
+  "controls": [
+    {
+      "name": "warm-no-op",
+      "wall_ms": 60.6368000007933
+    },
+    {
+      "name": "final-no-op",
+      "wall_ms": 59.259100002236664
+    }
+  ],
+  "statistics": {
+    "xml-edit": {
+      "save_to_preview_recording_ms": {
+        "samples": 6,
+        "min_ms": 15.8534,
+        "median_ms": 22.6344,
+        "max_ms": 26.4987
+      },
+      "xml_lower_and_stage_ms": {
+        "samples": 6,
+        "min_ms": 1.8775,
+        "median_ms": 2.2837,
+        "max_ms": 3.7014
+      },
+      "native_build_ms": null,
+      "preview_process_ms": {
+        "samples": 6,
+        "min_ms": 13.944899998023175,
+        "median_ms": 20.181800000500516,
+        "max_ms": 23.726399998849956
+      },
+      "native_preview_ms": {
+        "samples": 6,
+        "min_ms": 2.3704,
+        "median_ms": 2.7022500000000003,
+        "max_ms": 3.5404
+      }
+    },
+    "xml-restore": {
+      "save_to_preview_recording_ms": {
+        "samples": 6,
+        "min_ms": 18.6395,
+        "median_ms": 22.43,
+        "max_ms": 26.701
+      },
+      "xml_lower_and_stage_ms": {
+        "samples": 6,
+        "min_ms": 1.5829,
+        "median_ms": 2.15985,
+        "max_ms": 2.6453
+      },
+      "native_build_ms": null,
+      "preview_process_ms": {
+        "samples": 6,
+        "min_ms": 16.5567000003648,
+        "median_ms": 20.44949999981327,
+        "max_ms": 24.055900001258124
+      },
+      "native_preview_ms": {
+        "samples": 6,
+        "min_ms": 2.538,
+        "median_ms": 2.7429,
+        "max_ms": 4.3424
+      }
+    },
+    "cpp-edit": {
+      "save_to_preview_recording_ms": {
+        "samples": 6,
+        "min_ms": 1346.466,
+        "median_ms": 1387.90365,
+        "max_ms": 1520.412
+      },
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": {
+        "samples": 6,
+        "min_ms": 1305.6561999983387,
+        "median_ms": 1355.5013999994117,
+        "max_ms": 1488.707799999247
+      },
+      "preview_process_ms": {
+        "samples": 6,
+        "min_ms": 25.59779999864986,
+        "median_ms": 33.63110000100278,
+        "max_ms": 40.74430000036955
+      },
+      "native_preview_ms": {
+        "samples": 6,
+        "min_ms": 0.0716,
+        "median_ms": 0.07675,
+        "max_ms": 0.1481
+      }
+    },
+    "cpp-restore": {
+      "save_to_preview_recording_ms": {
+        "samples": 6,
+        "min_ms": 1312.5708,
+        "median_ms": 1427.5151,
+        "max_ms": 1627.8487
+      },
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": {
+        "samples": 6,
+        "min_ms": 1281.1901999994006,
+        "median_ms": 1397.6333999999042,
+        "max_ms": 1577.0179000028293
+      },
+      "preview_process_ms": {
+        "samples": 6,
+        "min_ms": 28.231500000401866,
+        "median_ms": 31.32949999962875,
+        "max_ms": 50.72890000155894
+      },
+      "native_preview_ms": {
+        "samples": 6,
+        "min_ms": 0.0716,
+        "median_ms": 0.0776,
+        "max_ms": 0.1189
+      }
+    }
+  },
+  "samples": [
+    {
+      "round": 1,
+      "mode": "xml",
+      "stage": "edit",
+      "saved_source_sha256": "b3605ec7d60fc98a4d5fe65fd785f4a667310c9aff92d6c45876b3e2af612fcb",
+      "xml_lower_and_stage_ms": 2.2747,
+      "native_build_ms": null,
+      "build_receipt": "r1-xml-edit-build-audit",
+      "build_steps": [],
+      "changed_artifacts": [],
+      "before": {
+        "document_object": {
+          "sha256": "4c24c839db807dbb4f054b295df2562b13cee23701cc75be1f46a18715102c7a",
+          "mtime_ns": 1795425953008608800,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "71e638e8e9377b1fde6b340c0f7f415c3c2cb63a3cdddc1aed75e30fbe662267",
+          "mtime_ns": 1795425953104410600,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "31a8721a5ad6a06d008e7d8642e2260de943f42d8a35758a8ab72c678762db81",
+          "mtime_ns": 1795425957447711400,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "f07482b720b5daf1d551bb832aef3712800203b269d3409d45b52264e423bf10",
+          "mtime_ns": 1795425956498489300,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "4c24c839db807dbb4f054b295df2562b13cee23701cc75be1f46a18715102c7a",
+          "mtime_ns": 1795425953008608800,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "71e638e8e9377b1fde6b340c0f7f415c3c2cb63a3cdddc1aed75e30fbe662267",
+          "mtime_ns": 1795425953104410600,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "31a8721a5ad6a06d008e7d8642e2260de943f42d8a35758a8ab72c678762db81",
+          "mtime_ns": 1795425957447711400,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "f07482b720b5daf1d551bb832aef3712800203b269d3409d45b52264e423bf10",
+          "mtime_ns": 1795425956498489300,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r1-xml-edit-preview",
+      "native_preview_ms": 2.6175,
+      "preview_process_ms": 21.14849999998114,
+      "save_to_preview_recording_ms": 23.4755
+    },
+    {
+      "round": 1,
+      "mode": "xml",
+      "stage": "restore",
+      "saved_source_sha256": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1",
+      "xml_lower_and_stage_ms": 2.2656,
+      "native_build_ms": null,
+      "build_receipt": "r1-xml-restore-build-audit",
+      "build_steps": [],
+      "changed_artifacts": [],
+      "before": {
+        "document_object": {
+          "sha256": "4c24c839db807dbb4f054b295df2562b13cee23701cc75be1f46a18715102c7a",
+          "mtime_ns": 1795425953008608800,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "71e638e8e9377b1fde6b340c0f7f415c3c2cb63a3cdddc1aed75e30fbe662267",
+          "mtime_ns": 1795425953104410600,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "31a8721a5ad6a06d008e7d8642e2260de943f42d8a35758a8ab72c678762db81",
+          "mtime_ns": 1795425957447711400,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "f07482b720b5daf1d551bb832aef3712800203b269d3409d45b52264e423bf10",
+          "mtime_ns": 1795425956498489300,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "4c24c839db807dbb4f054b295df2562b13cee23701cc75be1f46a18715102c7a",
+          "mtime_ns": 1795425953008608800,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "71e638e8e9377b1fde6b340c0f7f415c3c2cb63a3cdddc1aed75e30fbe662267",
+          "mtime_ns": 1795425953104410600,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "31a8721a5ad6a06d008e7d8642e2260de943f42d8a35758a8ab72c678762db81",
+          "mtime_ns": 1795425957447711400,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "f07482b720b5daf1d551bb832aef3712800203b269d3409d45b52264e423bf10",
+          "mtime_ns": 1795425956498489300,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r1-xml-restore-preview",
+      "native_preview_ms": 2.7267,
+      "preview_process_ms": 20.060700000612997,
+      "save_to_preview_recording_ms": 22.3832
+    },
+    {
+      "round": 1,
+      "mode": "cpp",
+      "stage": "edit",
+      "saved_source_sha256": "25f674048a1e5d18160e163393951cc1c95cad3c59b025192fce3a86c12171f9",
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": 1305.6561999983387,
+      "build_receipt": "r1-cpp-edit-build",
+      "build_steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_editor.dir\\Release\\editor_document.cpp.obj\r",
+        "Linking CXX static library prototypes\\phase3-markup\\Release\\gui_phase3_editor.lib\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_designer.exe\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_markup.exe\r"
+      ],
+      "changed_artifacts": [
+        "designer_executable",
+        "document_object",
+        "editor_library",
+        "markup_executable"
+      ],
+      "before": {
+        "document_object": {
+          "sha256": "4c24c839db807dbb4f054b295df2562b13cee23701cc75be1f46a18715102c7a",
+          "mtime_ns": 1795425953008608800,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "71e638e8e9377b1fde6b340c0f7f415c3c2cb63a3cdddc1aed75e30fbe662267",
+          "mtime_ns": 1795425953104410600,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "31a8721a5ad6a06d008e7d8642e2260de943f42d8a35758a8ab72c678762db81",
+          "mtime_ns": 1795425957447711400,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "f07482b720b5daf1d551bb832aef3712800203b269d3409d45b52264e423bf10",
+          "mtime_ns": 1795425956498489300,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "03979b71ca834ed49a77735220551d31614ed48383edfcc041d505b7654e283c",
+          "mtime_ns": 1795425958946849200,
+          "bytes": 95867
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "c79f0a85eaba6f18ae36934e05fe6401fc4253ba00a0f6f85aedc8eedc0091e0",
+          "mtime_ns": 1795425959021485900,
+          "bytes": 121948
+        },
+        "designer_executable": {
+          "sha256": "d1742889b8fa82ef47539566ea85662a328f5152fc821ccaee9a7aacfafc812f",
+          "mtime_ns": 1795425959202137300,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "0c333f36d806681b5d6586caf1934ef9f1f0a9f8e5887734ccbe3bb3638c0185",
+          "mtime_ns": 1795425959203137100,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r1-cpp-edit-preview",
+      "native_preview_ms": 0.0946,
+      "preview_process_ms": 40.71739999926649,
+      "save_to_preview_recording_ms": 1346.466
+    },
+    {
+      "round": 1,
+      "mode": "cpp",
+      "stage": "restore",
+      "saved_source_sha256": "b6e88f1815b1ffd45d28ce640386f2fbc555cbf38121cec3ced1377a795accf6",
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": 1348.443300001236,
+      "build_receipt": "r1-cpp-restore-build",
+      "build_steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_editor.dir\\Release\\editor_document.cpp.obj\r",
+        "Linking CXX static library prototypes\\phase3-markup\\Release\\gui_phase3_editor.lib\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_markup.exe\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_designer.exe\r"
+      ],
+      "changed_artifacts": [
+        "designer_executable",
+        "document_object",
+        "editor_library",
+        "markup_executable"
+      ],
+      "before": {
+        "document_object": {
+          "sha256": "03979b71ca834ed49a77735220551d31614ed48383edfcc041d505b7654e283c",
+          "mtime_ns": 1795425958946849200,
+          "bytes": 95867
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "c79f0a85eaba6f18ae36934e05fe6401fc4253ba00a0f6f85aedc8eedc0091e0",
+          "mtime_ns": 1795425959021485900,
+          "bytes": 121948
+        },
+        "designer_executable": {
+          "sha256": "d1742889b8fa82ef47539566ea85662a328f5152fc821ccaee9a7aacfafc812f",
+          "mtime_ns": 1795425959202137300,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "0c333f36d806681b5d6586caf1934ef9f1f0a9f8e5887734ccbe3bb3638c0185",
+          "mtime_ns": 1795425959203137100,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "9b68c7206fcd6cec3611187c67815b9a7f87e807bd58a33bf6060086fd2c829d",
+          "mtime_ns": 1795425960370414900,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "794b157c5ca9465a6dcb9b26919d33ff5950cb70f1f94e70d063eb97fcf370a2",
+          "mtime_ns": 1795425960448343500,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "c181336459313020b9e90a40f6e4caa5738195556d3805b2c864b2e4dd48f49a",
+          "mtime_ns": 1795425960623466300,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "781b07202b69994d689560ee9e2b9ca0c765f5ee6333903877c7a11252812cc8",
+          "mtime_ns": 1795425960623965700,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r1-cpp-restore-preview",
+      "native_preview_ms": 0.0779,
+      "preview_process_ms": 28.231500000401866,
+      "save_to_preview_recording_ms": 1376.769
+    },
+    {
+      "round": 2,
+      "mode": "cpp",
+      "stage": "edit",
+      "saved_source_sha256": "25f674048a1e5d18160e163393951cc1c95cad3c59b025192fce3a86c12171f9",
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": 1346.3711999975203,
+      "build_receipt": "r2-cpp-edit-build",
+      "build_steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_editor.dir\\Release\\editor_document.cpp.obj\r",
+        "Linking CXX static library prototypes\\phase3-markup\\Release\\gui_phase3_editor.lib\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_designer.exe\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_markup.exe\r"
+      ],
+      "changed_artifacts": [
+        "designer_executable",
+        "document_object",
+        "editor_library",
+        "markup_executable"
+      ],
+      "before": {
+        "document_object": {
+          "sha256": "9b68c7206fcd6cec3611187c67815b9a7f87e807bd58a33bf6060086fd2c829d",
+          "mtime_ns": 1795425960370414900,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "794b157c5ca9465a6dcb9b26919d33ff5950cb70f1f94e70d063eb97fcf370a2",
+          "mtime_ns": 1795425960448343500,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "c181336459313020b9e90a40f6e4caa5738195556d3805b2c864b2e4dd48f49a",
+          "mtime_ns": 1795425960623466300,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "781b07202b69994d689560ee9e2b9ca0c765f5ee6333903877c7a11252812cc8",
+          "mtime_ns": 1795425960623965700,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "3bbe898dabde55acb194b7b2d18f22fe6e5c514f0dbeeb33721006b991cf19eb",
+          "mtime_ns": 1795425961783739400,
+          "bytes": 95867
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "8359e6064324db04c3f55dfccd7cd73434ba23ba28b3e1e156c5e9368721cc32",
+          "mtime_ns": 1795425961854734500,
+          "bytes": 121948
+        },
+        "designer_executable": {
+          "sha256": "10125e1f20d182e5aa703484e75b4c4f47c94f329336256791fe92c526cf7a5e",
+          "mtime_ns": 1795425962036530600,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "21a36a84b3a97d8d079e97330bbfe889f03b43bf5d2cb95683c1bb777d542f04",
+          "mtime_ns": 1795425962036530600,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r2-cpp-edit-preview",
+      "native_preview_ms": 0.0716,
+      "preview_process_ms": 40.74430000036955,
+      "save_to_preview_recording_ms": 1387.2323
+    },
+    {
+      "round": 2,
+      "mode": "cpp",
+      "stage": "restore",
+      "saved_source_sha256": "b6e88f1815b1ffd45d28ce640386f2fbc555cbf38121cec3ced1377a795accf6",
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": 1577.0179000028293,
+      "build_receipt": "r2-cpp-restore-build",
+      "build_steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_editor.dir\\Release\\editor_document.cpp.obj\r",
+        "Linking CXX static library prototypes\\phase3-markup\\Release\\gui_phase3_editor.lib\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_markup.exe\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_designer.exe\r"
+      ],
+      "changed_artifacts": [
+        "designer_executable",
+        "document_object",
+        "editor_library",
+        "markup_executable"
+      ],
+      "before": {
+        "document_object": {
+          "sha256": "3bbe898dabde55acb194b7b2d18f22fe6e5c514f0dbeeb33721006b991cf19eb",
+          "mtime_ns": 1795425961783739400,
+          "bytes": 95867
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "8359e6064324db04c3f55dfccd7cd73434ba23ba28b3e1e156c5e9368721cc32",
+          "mtime_ns": 1795425961854734500,
+          "bytes": 121948
+        },
+        "designer_executable": {
+          "sha256": "10125e1f20d182e5aa703484e75b4c4f47c94f329336256791fe92c526cf7a5e",
+          "mtime_ns": 1795425962036530600,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "21a36a84b3a97d8d079e97330bbfe889f03b43bf5d2cb95683c1bb777d542f04",
+          "mtime_ns": 1795425962036530600,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "09fb0a6c98f1d42a85b6af22c207e85def73352add12b616f5856f3ba133c473",
+          "mtime_ns": 1795425963357348600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ab22c1abceca5e10d5df1c6351966e4f9808387c09d6b45151e0eaf1dca6d5c6",
+          "mtime_ns": 1795425963454816200,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "1ad6d6cf92f565c5a8a5c9046bd63ad3bc8c77eb88f1dfd34ed8279bc4f94903",
+          "mtime_ns": 1795425963689843200,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "3d4c3762c649d3ddbebe1274f58a0bc8f2217697e12cfec3c0b3b8ca7e2d8d01",
+          "mtime_ns": 1795425963685832000,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r2-cpp-restore-preview",
+      "native_preview_ms": 0.1189,
+      "preview_process_ms": 50.72890000155894,
+      "save_to_preview_recording_ms": 1627.8487
+    },
+    {
+      "round": 2,
+      "mode": "xml",
+      "stage": "edit",
+      "saved_source_sha256": "b3605ec7d60fc98a4d5fe65fd785f4a667310c9aff92d6c45876b3e2af612fcb",
+      "xml_lower_and_stage_ms": 2.7259,
+      "native_build_ms": null,
+      "build_receipt": "r2-xml-edit-build-audit",
+      "build_steps": [],
+      "changed_artifacts": [],
+      "before": {
+        "document_object": {
+          "sha256": "09fb0a6c98f1d42a85b6af22c207e85def73352add12b616f5856f3ba133c473",
+          "mtime_ns": 1795425963357348600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ab22c1abceca5e10d5df1c6351966e4f9808387c09d6b45151e0eaf1dca6d5c6",
+          "mtime_ns": 1795425963454816200,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "1ad6d6cf92f565c5a8a5c9046bd63ad3bc8c77eb88f1dfd34ed8279bc4f94903",
+          "mtime_ns": 1795425963689843200,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "3d4c3762c649d3ddbebe1274f58a0bc8f2217697e12cfec3c0b3b8ca7e2d8d01",
+          "mtime_ns": 1795425963685832000,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "09fb0a6c98f1d42a85b6af22c207e85def73352add12b616f5856f3ba133c473",
+          "mtime_ns": 1795425963357348600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ab22c1abceca5e10d5df1c6351966e4f9808387c09d6b45151e0eaf1dca6d5c6",
+          "mtime_ns": 1795425963454816200,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "1ad6d6cf92f565c5a8a5c9046bd63ad3bc8c77eb88f1dfd34ed8279bc4f94903",
+          "mtime_ns": 1795425963689843200,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "3d4c3762c649d3ddbebe1274f58a0bc8f2217697e12cfec3c0b3b8ca7e2d8d01",
+          "mtime_ns": 1795425963685832000,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r2-xml-edit-preview",
+      "native_preview_ms": 3.5404,
+      "preview_process_ms": 23.726399998849956,
+      "save_to_preview_recording_ms": 26.4987
+    },
+    {
+      "round": 2,
+      "mode": "xml",
+      "stage": "restore",
+      "saved_source_sha256": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1",
+      "xml_lower_and_stage_ms": 2.5954,
+      "native_build_ms": null,
+      "build_receipt": "r2-xml-restore-build-audit",
+      "build_steps": [],
+      "changed_artifacts": [],
+      "before": {
+        "document_object": {
+          "sha256": "09fb0a6c98f1d42a85b6af22c207e85def73352add12b616f5856f3ba133c473",
+          "mtime_ns": 1795425963357348600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ab22c1abceca5e10d5df1c6351966e4f9808387c09d6b45151e0eaf1dca6d5c6",
+          "mtime_ns": 1795425963454816200,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "1ad6d6cf92f565c5a8a5c9046bd63ad3bc8c77eb88f1dfd34ed8279bc4f94903",
+          "mtime_ns": 1795425963689843200,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "3d4c3762c649d3ddbebe1274f58a0bc8f2217697e12cfec3c0b3b8ca7e2d8d01",
+          "mtime_ns": 1795425963685832000,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "09fb0a6c98f1d42a85b6af22c207e85def73352add12b616f5856f3ba133c473",
+          "mtime_ns": 1795425963357348600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ab22c1abceca5e10d5df1c6351966e4f9808387c09d6b45151e0eaf1dca6d5c6",
+          "mtime_ns": 1795425963454816200,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "1ad6d6cf92f565c5a8a5c9046bd63ad3bc8c77eb88f1dfd34ed8279bc4f94903",
+          "mtime_ns": 1795425963689843200,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "3d4c3762c649d3ddbebe1274f58a0bc8f2217697e12cfec3c0b3b8ca7e2d8d01",
+          "mtime_ns": 1795425963685832000,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r2-xml-restore-preview",
+      "native_preview_ms": 2.8788,
+      "preview_process_ms": 24.055900001258124,
+      "save_to_preview_recording_ms": 26.701
+    },
+    {
+      "round": 3,
+      "mode": "xml",
+      "stage": "edit",
+      "saved_source_sha256": "b3605ec7d60fc98a4d5fe65fd785f4a667310c9aff92d6c45876b3e2af612fcb",
+      "xml_lower_and_stage_ms": 2.2927,
+      "native_build_ms": null,
+      "build_receipt": "r3-xml-edit-build-audit",
+      "build_steps": [],
+      "changed_artifacts": [],
+      "before": {
+        "document_object": {
+          "sha256": "09fb0a6c98f1d42a85b6af22c207e85def73352add12b616f5856f3ba133c473",
+          "mtime_ns": 1795425963357348600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ab22c1abceca5e10d5df1c6351966e4f9808387c09d6b45151e0eaf1dca6d5c6",
+          "mtime_ns": 1795425963454816200,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "1ad6d6cf92f565c5a8a5c9046bd63ad3bc8c77eb88f1dfd34ed8279bc4f94903",
+          "mtime_ns": 1795425963689843200,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "3d4c3762c649d3ddbebe1274f58a0bc8f2217697e12cfec3c0b3b8ca7e2d8d01",
+          "mtime_ns": 1795425963685832000,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "09fb0a6c98f1d42a85b6af22c207e85def73352add12b616f5856f3ba133c473",
+          "mtime_ns": 1795425963357348600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ab22c1abceca5e10d5df1c6351966e4f9808387c09d6b45151e0eaf1dca6d5c6",
+          "mtime_ns": 1795425963454816200,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "1ad6d6cf92f565c5a8a5c9046bd63ad3bc8c77eb88f1dfd34ed8279bc4f94903",
+          "mtime_ns": 1795425963689843200,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "3d4c3762c649d3ddbebe1274f58a0bc8f2217697e12cfec3c0b3b8ca7e2d8d01",
+          "mtime_ns": 1795425963685832000,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r3-xml-edit-preview",
+      "native_preview_ms": 2.7016,
+      "preview_process_ms": 19.456400001217844,
+      "save_to_preview_recording_ms": 21.7933
+    },
+    {
+      "round": 3,
+      "mode": "xml",
+      "stage": "restore",
+      "saved_source_sha256": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1",
+      "xml_lower_and_stage_ms": 2.6453,
+      "native_build_ms": null,
+      "build_receipt": "r3-xml-restore-build-audit",
+      "build_steps": [],
+      "changed_artifacts": [],
+      "before": {
+        "document_object": {
+          "sha256": "09fb0a6c98f1d42a85b6af22c207e85def73352add12b616f5856f3ba133c473",
+          "mtime_ns": 1795425963357348600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ab22c1abceca5e10d5df1c6351966e4f9808387c09d6b45151e0eaf1dca6d5c6",
+          "mtime_ns": 1795425963454816200,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "1ad6d6cf92f565c5a8a5c9046bd63ad3bc8c77eb88f1dfd34ed8279bc4f94903",
+          "mtime_ns": 1795425963689843200,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "3d4c3762c649d3ddbebe1274f58a0bc8f2217697e12cfec3c0b3b8ca7e2d8d01",
+          "mtime_ns": 1795425963685832000,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "09fb0a6c98f1d42a85b6af22c207e85def73352add12b616f5856f3ba133c473",
+          "mtime_ns": 1795425963357348600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ab22c1abceca5e10d5df1c6351966e4f9808387c09d6b45151e0eaf1dca6d5c6",
+          "mtime_ns": 1795425963454816200,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "1ad6d6cf92f565c5a8a5c9046bd63ad3bc8c77eb88f1dfd34ed8279bc4f94903",
+          "mtime_ns": 1795425963689843200,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "3d4c3762c649d3ddbebe1274f58a0bc8f2217697e12cfec3c0b3b8ca7e2d8d01",
+          "mtime_ns": 1795425963685832000,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r3-xml-restore-preview",
+      "native_preview_ms": 2.7028,
+      "preview_process_ms": 23.23700000124518,
+      "save_to_preview_recording_ms": 25.9205
+    },
+    {
+      "round": 3,
+      "mode": "cpp",
+      "stage": "edit",
+      "saved_source_sha256": "25f674048a1e5d18160e163393951cc1c95cad3c59b025192fce3a86c12171f9",
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": 1488.707799999247,
+      "build_receipt": "r3-cpp-edit-build",
+      "build_steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_editor.dir\\Release\\editor_document.cpp.obj\r",
+        "Linking CXX static library prototypes\\phase3-markup\\Release\\gui_phase3_editor.lib\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_markup.exe\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_designer.exe\r"
+      ],
+      "changed_artifacts": [
+        "designer_executable",
+        "document_object",
+        "editor_library",
+        "markup_executable"
+      ],
+      "before": {
+        "document_object": {
+          "sha256": "09fb0a6c98f1d42a85b6af22c207e85def73352add12b616f5856f3ba133c473",
+          "mtime_ns": 1795425963357348600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ab22c1abceca5e10d5df1c6351966e4f9808387c09d6b45151e0eaf1dca6d5c6",
+          "mtime_ns": 1795425963454816200,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "1ad6d6cf92f565c5a8a5c9046bd63ad3bc8c77eb88f1dfd34ed8279bc4f94903",
+          "mtime_ns": 1795425963689843200,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "3d4c3762c649d3ddbebe1274f58a0bc8f2217697e12cfec3c0b3b8ca7e2d8d01",
+          "mtime_ns": 1795425963685832000,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "40dc256e8197d8e5488fc1c68e7d136efe6f9c436a95d51d11c5747da39e5479",
+          "mtime_ns": 1795425965481364600,
+          "bytes": 95867
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "af44aa3610a3d3a05fc7a4d5bca7f74e11ad95ebaf82a1075815dfd3583aa0fb",
+          "mtime_ns": 1795425965591508500,
+          "bytes": 121948
+        },
+        "designer_executable": {
+          "sha256": "3a5469e6bfb8fb949d2e1d2ae36aff271baa6fbe1b4fc4219f57f5c9fe8b1c03",
+          "mtime_ns": 1795425965820757100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "b4074b130caf008b1af640dd955c9cc6ba87899c2c2689a323d95af7e4b60b03",
+          "mtime_ns": 1795425965810826300,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r3-cpp-edit-preview",
+      "native_preview_ms": 0.0729,
+      "preview_process_ms": 31.63979999953881,
+      "save_to_preview_recording_ms": 1520.412
+    },
+    {
+      "round": 3,
+      "mode": "cpp",
+      "stage": "restore",
+      "saved_source_sha256": "b6e88f1815b1ffd45d28ce640386f2fbc555cbf38121cec3ced1377a795accf6",
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": 1446.8234999985725,
+      "build_receipt": "r3-cpp-restore-build",
+      "build_steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_editor.dir\\Release\\editor_document.cpp.obj\r",
+        "Linking CXX static library prototypes\\phase3-markup\\Release\\gui_phase3_editor.lib\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_designer.exe\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_markup.exe\r"
+      ],
+      "changed_artifacts": [
+        "designer_executable",
+        "document_object",
+        "editor_library",
+        "markup_executable"
+      ],
+      "before": {
+        "document_object": {
+          "sha256": "40dc256e8197d8e5488fc1c68e7d136efe6f9c436a95d51d11c5747da39e5479",
+          "mtime_ns": 1795425965481364600,
+          "bytes": 95867
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "af44aa3610a3d3a05fc7a4d5bca7f74e11ad95ebaf82a1075815dfd3583aa0fb",
+          "mtime_ns": 1795425965591508500,
+          "bytes": 121948
+        },
+        "designer_executable": {
+          "sha256": "3a5469e6bfb8fb949d2e1d2ae36aff271baa6fbe1b4fc4219f57f5c9fe8b1c03",
+          "mtime_ns": 1795425965820757100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "b4074b130caf008b1af640dd955c9cc6ba87899c2c2689a323d95af7e4b60b03",
+          "mtime_ns": 1795425965810826300,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "38f5b535be1e3d16c42073298a91eebd7f252cb8b2db8f2c341057ac29ee597e",
+          "mtime_ns": 1795425966984261700,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "0581620a3434754d6bac6258020a0f6321bff4083618d377747ffe71386967dc",
+          "mtime_ns": 1795425967087513200,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "a53afa981f70e2e9be3f8e5cd11e44ea9eda29a6d245d08340b45fbbcefbc42d",
+          "mtime_ns": 1795425967327530500,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "551ff53bf03cfad5634a571d21881d075e8fbd1181fbf225a5b287dd56f08d82",
+          "mtime_ns": 1795425967329541600,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r3-cpp-restore-preview",
+      "native_preview_ms": 0.0716,
+      "preview_process_ms": 31.348199998319615,
+      "save_to_preview_recording_ms": 1478.2612
+    },
+    {
+      "round": 4,
+      "mode": "cpp",
+      "stage": "edit",
+      "saved_source_sha256": "25f674048a1e5d18160e163393951cc1c95cad3c59b025192fce3a86c12171f9",
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": 1357.91479999898,
+      "build_receipt": "r4-cpp-edit-build",
+      "build_steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_editor.dir\\Release\\editor_document.cpp.obj\r",
+        "Linking CXX static library prototypes\\phase3-markup\\Release\\gui_phase3_editor.lib\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_designer.exe\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_markup.exe\r"
+      ],
+      "changed_artifacts": [
+        "designer_executable",
+        "document_object",
+        "editor_library",
+        "markup_executable"
+      ],
+      "before": {
+        "document_object": {
+          "sha256": "38f5b535be1e3d16c42073298a91eebd7f252cb8b2db8f2c341057ac29ee597e",
+          "mtime_ns": 1795425966984261700,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "0581620a3434754d6bac6258020a0f6321bff4083618d377747ffe71386967dc",
+          "mtime_ns": 1795425967087513200,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "a53afa981f70e2e9be3f8e5cd11e44ea9eda29a6d245d08340b45fbbcefbc42d",
+          "mtime_ns": 1795425967327530500,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "551ff53bf03cfad5634a571d21881d075e8fbd1181fbf225a5b287dd56f08d82",
+          "mtime_ns": 1795425967329541600,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "8fc5a5ca8150b241d791b7ba2be657a6b015ee9094612d9e70268c224e926d70",
+          "mtime_ns": 1795425968514770100,
+          "bytes": 95867
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "f5c224676dd53a25dc4d352d94bb9f9d2807cea50775d19420321ca03c9e1764",
+          "mtime_ns": 1795425968592976000,
+          "bytes": 121948
+        },
+        "designer_executable": {
+          "sha256": "c1c0ec8da36d9a5f45a2b363466dff4bbc61c9f29f0e10d6cd004aee4f7562cf",
+          "mtime_ns": 1795425968757664500,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "d68b0bd8c22b574aa55cb6d5e4b88c35c40e5bb32dae5e08acb5a6c20e291526",
+          "mtime_ns": 1795425968760209300,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r4-cpp-edit-preview",
+      "native_preview_ms": 0.0788,
+      "preview_process_ms": 25.59779999864986,
+      "save_to_preview_recording_ms": 1383.5872
+    },
+    {
+      "round": 4,
+      "mode": "cpp",
+      "stage": "restore",
+      "saved_source_sha256": "b6e88f1815b1ffd45d28ce640386f2fbc555cbf38121cec3ced1377a795accf6",
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": 1281.1901999994006,
+      "build_receipt": "r4-cpp-restore-build",
+      "build_steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_editor.dir\\Release\\editor_document.cpp.obj\r",
+        "Linking CXX static library prototypes\\phase3-markup\\Release\\gui_phase3_editor.lib\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_designer.exe\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_markup.exe\r"
+      ],
+      "changed_artifacts": [
+        "designer_executable",
+        "document_object",
+        "editor_library",
+        "markup_executable"
+      ],
+      "before": {
+        "document_object": {
+          "sha256": "8fc5a5ca8150b241d791b7ba2be657a6b015ee9094612d9e70268c224e926d70",
+          "mtime_ns": 1795425968514770100,
+          "bytes": 95867
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "f5c224676dd53a25dc4d352d94bb9f9d2807cea50775d19420321ca03c9e1764",
+          "mtime_ns": 1795425968592976000,
+          "bytes": 121948
+        },
+        "designer_executable": {
+          "sha256": "c1c0ec8da36d9a5f45a2b363466dff4bbc61c9f29f0e10d6cd004aee4f7562cf",
+          "mtime_ns": 1795425968757664500,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "d68b0bd8c22b574aa55cb6d5e4b88c35c40e5bb32dae5e08acb5a6c20e291526",
+          "mtime_ns": 1795425968760209300,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "31b168c128f08dda9dd7b03b5973ee1937e9c3c9b222338552346285a6df3d7b",
+          "mtime_ns": 1795425969861839600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "bc550699a9094a5c752798fa89c1d34ad486725025cfe1ab6a07395b9007db87",
+          "mtime_ns": 1795425969932456900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "00b341842fea1717bf16ccd3d02c19e177e921ab544d2cc3e23d41bf16e0f76e",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "1413126b5766161584b4fc4f3863be902837c2f2304e9cd5dac1422134bfed3c",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r4-cpp-restore-preview",
+      "native_preview_ms": 0.0773,
+      "preview_process_ms": 31.31080000093789,
+      "save_to_preview_recording_ms": 1312.5708
+    },
+    {
+      "round": 4,
+      "mode": "xml",
+      "stage": "edit",
+      "saved_source_sha256": "b3605ec7d60fc98a4d5fe65fd785f4a667310c9aff92d6c45876b3e2af612fcb",
+      "xml_lower_and_stage_ms": 2.2053,
+      "native_build_ms": null,
+      "build_receipt": "r4-xml-edit-build-audit",
+      "build_steps": [],
+      "changed_artifacts": [],
+      "before": {
+        "document_object": {
+          "sha256": "31b168c128f08dda9dd7b03b5973ee1937e9c3c9b222338552346285a6df3d7b",
+          "mtime_ns": 1795425969861839600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "bc550699a9094a5c752798fa89c1d34ad486725025cfe1ab6a07395b9007db87",
+          "mtime_ns": 1795425969932456900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "00b341842fea1717bf16ccd3d02c19e177e921ab544d2cc3e23d41bf16e0f76e",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "1413126b5766161584b4fc4f3863be902837c2f2304e9cd5dac1422134bfed3c",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "31b168c128f08dda9dd7b03b5973ee1937e9c3c9b222338552346285a6df3d7b",
+          "mtime_ns": 1795425969861839600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "bc550699a9094a5c752798fa89c1d34ad486725025cfe1ab6a07395b9007db87",
+          "mtime_ns": 1795425969932456900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "00b341842fea1717bf16ccd3d02c19e177e921ab544d2cc3e23d41bf16e0f76e",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "1413126b5766161584b4fc4f3863be902837c2f2304e9cd5dac1422134bfed3c",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r4-xml-edit-preview",
+      "native_preview_ms": 2.7029,
+      "preview_process_ms": 17.102699999668403,
+      "save_to_preview_recording_ms": 19.3376
+    },
+    {
+      "round": 4,
+      "mode": "xml",
+      "stage": "restore",
+      "saved_source_sha256": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1",
+      "xml_lower_and_stage_ms": 1.5829,
+      "native_build_ms": null,
+      "build_receipt": "r4-xml-restore-build-audit",
+      "build_steps": [],
+      "changed_artifacts": [],
+      "before": {
+        "document_object": {
+          "sha256": "31b168c128f08dda9dd7b03b5973ee1937e9c3c9b222338552346285a6df3d7b",
+          "mtime_ns": 1795425969861839600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "bc550699a9094a5c752798fa89c1d34ad486725025cfe1ab6a07395b9007db87",
+          "mtime_ns": 1795425969932456900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "00b341842fea1717bf16ccd3d02c19e177e921ab544d2cc3e23d41bf16e0f76e",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "1413126b5766161584b4fc4f3863be902837c2f2304e9cd5dac1422134bfed3c",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "31b168c128f08dda9dd7b03b5973ee1937e9c3c9b222338552346285a6df3d7b",
+          "mtime_ns": 1795425969861839600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "bc550699a9094a5c752798fa89c1d34ad486725025cfe1ab6a07395b9007db87",
+          "mtime_ns": 1795425969932456900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "00b341842fea1717bf16ccd3d02c19e177e921ab544d2cc3e23d41bf16e0f76e",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "1413126b5766161584b4fc4f3863be902837c2f2304e9cd5dac1422134bfed3c",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r4-xml-restore-preview",
+      "native_preview_ms": 4.3424,
+      "preview_process_ms": 20.838299999013543,
+      "save_to_preview_recording_ms": 22.4768
+    },
+    {
+      "round": 5,
+      "mode": "xml",
+      "stage": "edit",
+      "saved_source_sha256": "b3605ec7d60fc98a4d5fe65fd785f4a667310c9aff92d6c45876b3e2af612fcb",
+      "xml_lower_and_stage_ms": 1.8775,
+      "native_build_ms": null,
+      "build_receipt": "r5-xml-edit-build-audit",
+      "build_steps": [],
+      "changed_artifacts": [],
+      "before": {
+        "document_object": {
+          "sha256": "31b168c128f08dda9dd7b03b5973ee1937e9c3c9b222338552346285a6df3d7b",
+          "mtime_ns": 1795425969861839600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "bc550699a9094a5c752798fa89c1d34ad486725025cfe1ab6a07395b9007db87",
+          "mtime_ns": 1795425969932456900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "00b341842fea1717bf16ccd3d02c19e177e921ab544d2cc3e23d41bf16e0f76e",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "1413126b5766161584b4fc4f3863be902837c2f2304e9cd5dac1422134bfed3c",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "31b168c128f08dda9dd7b03b5973ee1937e9c3c9b222338552346285a6df3d7b",
+          "mtime_ns": 1795425969861839600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "bc550699a9094a5c752798fa89c1d34ad486725025cfe1ab6a07395b9007db87",
+          "mtime_ns": 1795425969932456900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "00b341842fea1717bf16ccd3d02c19e177e921ab544d2cc3e23d41bf16e0f76e",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "1413126b5766161584b4fc4f3863be902837c2f2304e9cd5dac1422134bfed3c",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r5-xml-edit-preview",
+      "native_preview_ms": 2.3704,
+      "preview_process_ms": 13.944899998023175,
+      "save_to_preview_recording_ms": 15.8534
+    },
+    {
+      "round": 5,
+      "mode": "xml",
+      "stage": "restore",
+      "saved_source_sha256": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1",
+      "xml_lower_and_stage_ms": 2.0541,
+      "native_build_ms": null,
+      "build_receipt": "r5-xml-restore-build-audit",
+      "build_steps": [],
+      "changed_artifacts": [],
+      "before": {
+        "document_object": {
+          "sha256": "31b168c128f08dda9dd7b03b5973ee1937e9c3c9b222338552346285a6df3d7b",
+          "mtime_ns": 1795425969861839600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "bc550699a9094a5c752798fa89c1d34ad486725025cfe1ab6a07395b9007db87",
+          "mtime_ns": 1795425969932456900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "00b341842fea1717bf16ccd3d02c19e177e921ab544d2cc3e23d41bf16e0f76e",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "1413126b5766161584b4fc4f3863be902837c2f2304e9cd5dac1422134bfed3c",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "31b168c128f08dda9dd7b03b5973ee1937e9c3c9b222338552346285a6df3d7b",
+          "mtime_ns": 1795425969861839600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "bc550699a9094a5c752798fa89c1d34ad486725025cfe1ab6a07395b9007db87",
+          "mtime_ns": 1795425969932456900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "00b341842fea1717bf16ccd3d02c19e177e921ab544d2cc3e23d41bf16e0f76e",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "1413126b5766161584b4fc4f3863be902837c2f2304e9cd5dac1422134bfed3c",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r5-xml-restore-preview",
+      "native_preview_ms": 2.7591,
+      "preview_process_ms": 16.5567000003648,
+      "save_to_preview_recording_ms": 18.6395
+    },
+    {
+      "round": 5,
+      "mode": "cpp",
+      "stage": "edit",
+      "saved_source_sha256": "25f674048a1e5d18160e163393951cc1c95cad3c59b025192fce3a86c12171f9",
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": 1399.9662999995053,
+      "build_receipt": "r5-cpp-edit-build",
+      "build_steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_editor.dir\\Release\\editor_document.cpp.obj\r",
+        "Linking CXX static library prototypes\\phase3-markup\\Release\\gui_phase3_editor.lib\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_designer.exe\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_markup.exe\r"
+      ],
+      "changed_artifacts": [
+        "designer_executable",
+        "document_object",
+        "editor_library",
+        "markup_executable"
+      ],
+      "before": {
+        "document_object": {
+          "sha256": "31b168c128f08dda9dd7b03b5973ee1937e9c3c9b222338552346285a6df3d7b",
+          "mtime_ns": 1795425969861839600,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "bc550699a9094a5c752798fa89c1d34ad486725025cfe1ab6a07395b9007db87",
+          "mtime_ns": 1795425969932456900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "00b341842fea1717bf16ccd3d02c19e177e921ab544d2cc3e23d41bf16e0f76e",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "1413126b5766161584b4fc4f3863be902837c2f2304e9cd5dac1422134bfed3c",
+          "mtime_ns": 1795425970103277100,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "94c7b2e64eaadcc3dfef15d34926c2d31b3d35e2f8ac6f5dedabd040e067047b",
+          "mtime_ns": 1795425971689727600,
+          "bytes": 95867
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "e575c5ec03ca204fd78d3d04bed7c5bebfec10bca2f1a914a0dff4edc78becaf",
+          "mtime_ns": 1795425971775916700,
+          "bytes": 121948
+        },
+        "designer_executable": {
+          "sha256": "ec9ea94f4e8ccaf56218934e03ee3af1793b53e93ffb6d3dc778c1311a35f19a",
+          "mtime_ns": 1795425971983558800,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "ebc41ddc409747e9d6d13aa08f57698540e4585aa6c7d24e2983dbc7ecd5df98",
+          "mtime_ns": 1795425971982557800,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r5-cpp-edit-preview",
+      "native_preview_ms": 0.0747,
+      "preview_process_ms": 31.92020000278717,
+      "save_to_preview_recording_ms": 1432.0196
+    },
+    {
+      "round": 5,
+      "mode": "cpp",
+      "stage": "restore",
+      "saved_source_sha256": "b6e88f1815b1ffd45d28ce640386f2fbc555cbf38121cec3ced1377a795accf6",
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": 1527.0559999989928,
+      "build_receipt": "r5-cpp-restore-build",
+      "build_steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_editor.dir\\Release\\editor_document.cpp.obj\r",
+        "Linking CXX static library prototypes\\phase3-markup\\Release\\gui_phase3_editor.lib\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_markup.exe\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_designer.exe\r"
+      ],
+      "changed_artifacts": [
+        "designer_executable",
+        "document_object",
+        "editor_library",
+        "markup_executable"
+      ],
+      "before": {
+        "document_object": {
+          "sha256": "94c7b2e64eaadcc3dfef15d34926c2d31b3d35e2f8ac6f5dedabd040e067047b",
+          "mtime_ns": 1795425971689727600,
+          "bytes": 95867
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "e575c5ec03ca204fd78d3d04bed7c5bebfec10bca2f1a914a0dff4edc78becaf",
+          "mtime_ns": 1795425971775916700,
+          "bytes": 121948
+        },
+        "designer_executable": {
+          "sha256": "ec9ea94f4e8ccaf56218934e03ee3af1793b53e93ffb6d3dc778c1311a35f19a",
+          "mtime_ns": 1795425971983558800,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "ebc41ddc409747e9d6d13aa08f57698540e4585aa6c7d24e2983dbc7ecd5df98",
+          "mtime_ns": 1795425971982557800,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "c34968e5707139763daf81845e0c13f4362cca3ff07beb773ceaffc46594ad79",
+          "mtime_ns": 1795425973236852100,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "9913e239b575f3081cc648021edc8d7de8139504672de12c8f76c283d83c5777",
+          "mtime_ns": 1795425973341357000,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "76e5ead6743099366f97ce32fe6d9a8ebb46dc56490abcb27688537c62cceda6",
+          "mtime_ns": 1795425973554085400,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "dac501b86f89a4cfa75c410c16e6d79d9e659c7571aa0efdfc21efde9caae1c8",
+          "mtime_ns": 1795425973554085400,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r5-cpp-restore-preview",
+      "native_preview_ms": 0.0725,
+      "preview_process_ms": 30.681899999763118,
+      "save_to_preview_recording_ms": 1557.848
+    },
+    {
+      "round": 6,
+      "mode": "cpp",
+      "stage": "edit",
+      "saved_source_sha256": "25f674048a1e5d18160e163393951cc1c95cad3c59b025192fce3a86c12171f9",
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": 1353.0879999998433,
+      "build_receipt": "r6-cpp-edit-build",
+      "build_steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_editor.dir\\Release\\editor_document.cpp.obj\r",
+        "Linking CXX static library prototypes\\phase3-markup\\Release\\gui_phase3_editor.lib\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_markup.exe\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_designer.exe\r"
+      ],
+      "changed_artifacts": [
+        "designer_executable",
+        "document_object",
+        "editor_library",
+        "markup_executable"
+      ],
+      "before": {
+        "document_object": {
+          "sha256": "c34968e5707139763daf81845e0c13f4362cca3ff07beb773ceaffc46594ad79",
+          "mtime_ns": 1795425973236852100,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "9913e239b575f3081cc648021edc8d7de8139504672de12c8f76c283d83c5777",
+          "mtime_ns": 1795425973341357000,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "76e5ead6743099366f97ce32fe6d9a8ebb46dc56490abcb27688537c62cceda6",
+          "mtime_ns": 1795425973554085400,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "dac501b86f89a4cfa75c410c16e6d79d9e659c7571aa0efdfc21efde9caae1c8",
+          "mtime_ns": 1795425973554085400,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "146dc29a93c6e4b86358148bd56ae2fbc36d7675d1dcdb53b7c02fe69cb66f46",
+          "mtime_ns": 1795425974750382100,
+          "bytes": 95867
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "d2b3a51015c2e3afe3d6e956a74bd1b5300d4f49f99ed20660f876bf209fb6cc",
+          "mtime_ns": 1795425974831001500,
+          "bytes": 121948
+        },
+        "designer_executable": {
+          "sha256": "3d6d73c9fd14c8d741a404565cf9e46c6aa6796f9d26683a4f5a9573d26d0403",
+          "mtime_ns": 1795425975021513800,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "4776cbdccf913b37768d32593f400ded4195943471d3f4449a17394341de14c4",
+          "mtime_ns": 1795425975017499400,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r6-cpp-edit-preview",
+      "native_preview_ms": 0.1481,
+      "preview_process_ms": 35.34199999921839,
+      "save_to_preview_recording_ms": 1388.575
+    },
+    {
+      "round": 6,
+      "mode": "cpp",
+      "stage": "restore",
+      "saved_source_sha256": "b6e88f1815b1ffd45d28ce640386f2fbc555cbf38121cec3ced1377a795accf6",
+      "xml_lower_and_stage_ms": null,
+      "native_build_ms": 1329.3385000033595,
+      "build_receipt": "r6-cpp-restore-build",
+      "build_steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_editor.dir\\Release\\editor_document.cpp.obj\r",
+        "Linking CXX static library prototypes\\phase3-markup\\Release\\gui_phase3_editor.lib\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_designer.exe\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_markup.exe\r"
+      ],
+      "changed_artifacts": [
+        "designer_executable",
+        "document_object",
+        "editor_library",
+        "markup_executable"
+      ],
+      "before": {
+        "document_object": {
+          "sha256": "146dc29a93c6e4b86358148bd56ae2fbc36d7675d1dcdb53b7c02fe69cb66f46",
+          "mtime_ns": 1795425974750382100,
+          "bytes": 95867
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "d2b3a51015c2e3afe3d6e956a74bd1b5300d4f49f99ed20660f876bf209fb6cc",
+          "mtime_ns": 1795425974831001500,
+          "bytes": 121948
+        },
+        "designer_executable": {
+          "sha256": "3d6d73c9fd14c8d741a404565cf9e46c6aa6796f9d26683a4f5a9573d26d0403",
+          "mtime_ns": 1795425975021513800,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "4776cbdccf913b37768d32593f400ded4195943471d3f4449a17394341de14c4",
+          "mtime_ns": 1795425975017499400,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "7987ca9b8c92c37f8c537506107ee0431bbba8febd823517c28198c2b2cd6b02",
+          "mtime_ns": 1795425976170694400,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ca47d1d03ef8873684f38db2f98aa732d8e7a8e55d1c0ebfe1c32d6ab007a956",
+          "mtime_ns": 1795425976246327900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "4f1fa135887c71358fb263046e5efd543c7ca0db80b538dbe000025b5fa9b6da",
+          "mtime_ns": 1795425976425333100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "23ab481697b3b4441aa1d4221cf5eabc3c9e681cf02a150591aa2503fc9e3a9d",
+          "mtime_ns": 1795425976425833500,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r6-cpp-restore-preview",
+      "native_preview_ms": 0.0807,
+      "preview_process_ms": 33.44379999907687,
+      "save_to_preview_recording_ms": 1362.8593
+    },
+    {
+      "round": 6,
+      "mode": "xml",
+      "stage": "edit",
+      "saved_source_sha256": "b3605ec7d60fc98a4d5fe65fd785f4a667310c9aff92d6c45876b3e2af612fcb",
+      "xml_lower_and_stage_ms": 3.7014,
+      "native_build_ms": null,
+      "build_receipt": "r6-xml-edit-build-audit",
+      "build_steps": [],
+      "changed_artifacts": [],
+      "before": {
+        "document_object": {
+          "sha256": "7987ca9b8c92c37f8c537506107ee0431bbba8febd823517c28198c2b2cd6b02",
+          "mtime_ns": 1795425976170694400,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ca47d1d03ef8873684f38db2f98aa732d8e7a8e55d1c0ebfe1c32d6ab007a956",
+          "mtime_ns": 1795425976246327900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "4f1fa135887c71358fb263046e5efd543c7ca0db80b538dbe000025b5fa9b6da",
+          "mtime_ns": 1795425976425333100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "23ab481697b3b4441aa1d4221cf5eabc3c9e681cf02a150591aa2503fc9e3a9d",
+          "mtime_ns": 1795425976425833500,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "7987ca9b8c92c37f8c537506107ee0431bbba8febd823517c28198c2b2cd6b02",
+          "mtime_ns": 1795425976170694400,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ca47d1d03ef8873684f38db2f98aa732d8e7a8e55d1c0ebfe1c32d6ab007a956",
+          "mtime_ns": 1795425976246327900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "4f1fa135887c71358fb263046e5efd543c7ca0db80b538dbe000025b5fa9b6da",
+          "mtime_ns": 1795425976425333100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "23ab481697b3b4441aa1d4221cf5eabc3c9e681cf02a150591aa2503fc9e3a9d",
+          "mtime_ns": 1795425976425833500,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r6-xml-edit-preview",
+      "native_preview_ms": 2.9615,
+      "preview_process_ms": 20.907199999783188,
+      "save_to_preview_recording_ms": 24.6525
+    },
+    {
+      "round": 6,
+      "mode": "xml",
+      "stage": "restore",
+      "saved_source_sha256": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1",
+      "xml_lower_and_stage_ms": 1.822,
+      "native_build_ms": null,
+      "build_receipt": "r6-xml-restore-build-audit",
+      "build_steps": [],
+      "changed_artifacts": [],
+      "before": {
+        "document_object": {
+          "sha256": "7987ca9b8c92c37f8c537506107ee0431bbba8febd823517c28198c2b2cd6b02",
+          "mtime_ns": 1795425976170694400,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ca47d1d03ef8873684f38db2f98aa732d8e7a8e55d1c0ebfe1c32d6ab007a956",
+          "mtime_ns": 1795425976246327900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "4f1fa135887c71358fb263046e5efd543c7ca0db80b538dbe000025b5fa9b6da",
+          "mtime_ns": 1795425976425333100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "23ab481697b3b4441aa1d4221cf5eabc3c9e681cf02a150591aa2503fc9e3a9d",
+          "mtime_ns": 1795425976425833500,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "after": {
+        "document_object": {
+          "sha256": "7987ca9b8c92c37f8c537506107ee0431bbba8febd823517c28198c2b2cd6b02",
+          "mtime_ns": 1795425976170694400,
+          "bytes": 95770
+        },
+        "designer_object": {
+          "sha256": "868e99b4bcc02a0ec9617af52bfd2967d23d64a9c978a9af823f1c5fd199aa43",
+          "mtime_ns": 1795425957249165200,
+          "bytes": 4912188
+        },
+        "markup_object": {
+          "sha256": "9dd3e9b48bef0e4f65981d71175eb415509e5cc29601c66a8314900dfada90ac",
+          "mtime_ns": 1795425956230888300,
+          "bytes": 5889028
+        },
+        "editor_library": {
+          "sha256": "ca47d1d03ef8873684f38db2f98aa732d8e7a8e55d1c0ebfe1c32d6ab007a956",
+          "mtime_ns": 1795425976246327900,
+          "bytes": 121734
+        },
+        "designer_executable": {
+          "sha256": "4f1fa135887c71358fb263046e5efd543c7ca0db80b538dbe000025b5fa9b6da",
+          "mtime_ns": 1795425976425333100,
+          "bytes": 235008
+        },
+        "markup_executable": {
+          "sha256": "23ab481697b3b4441aa1d4221cf5eabc3c9e681cf02a150591aa2503fc9e3a9d",
+          "mtime_ns": 1795425976425833500,
+          "bytes": 262656
+        },
+        "shared_authoring_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795425952158231400,
+          "bytes": 7694
+        }
+      },
+      "preview_receipt": "r6-xml-restore-preview",
+      "native_preview_ms": 2.538,
+      "preview_process_ms": 19.567900002584793,
+      "save_to_preview_recording_ms": 21.4241
+    }
+  ],
+  "evidence_sha256": {
+    "editor.xml": "b3605ec7d60fc98a4d5fe65fd785f4a667310c9aff92d6c45876b3e2af612fcb",
+    "editor_document.cpp": "25f674048a1e5d18160e163393951cc1c95cad3c59b025192fce3a86c12171f9",
+    "receipts.json": "da250934bc39560785cd7c661587306280853c84a0dcfe1c63cb9aa2330293ce"
+  }
+}

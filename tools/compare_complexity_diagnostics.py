@@ -203,15 +203,19 @@ def historical(case):
                              old_d1 / "mutated-build.json", old_d1 / "broken-ui-process.json")})
 
 
-def capture(output, name, command, cwd, env, *, timeout=180):
+def capture_process(name, command, cwd, env, *, timeout=180):
     arguments = [str(item) for item in command]
     start = time.monotonic()
     run = subprocess.run(arguments, cwd=cwd, env=env, capture_output=True, timeout=timeout)
     stdout, stdout_encoding = decode_output(run.stdout)
     stderr, stderr_encoding = decode_output(run.stderr)
-    entry = dict(stage=name, command=arguments, cwd=str(cwd), exit_code=run.returncode, wall_ms=(time.monotonic() - start) * 1000,
+    return dict(stage=name, command=arguments, cwd=str(cwd), exit_code=run.returncode, wall_ms=(time.monotonic() - start) * 1000,
                  stdout=stdout, stderr=stderr, stdout_encoding=stdout_encoding, stderr_encoding=stderr_encoding,
                  stdout_bytes_sha256=sha(run.stdout), stderr_bytes_sha256=sha(run.stderr))
+
+
+def capture(output, name, command, cwd, env, *, timeout=180):
+    entry = capture_process(name, command, cwd, env, timeout=timeout)
     write(output / f"{name}.json", entry)
     return entry
 

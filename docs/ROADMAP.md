@@ -10,9 +10,9 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P3-01 동일 과제·변경·오류 검증](ROADMAP_STATUS.md#p3-01) | **진행중**. 같은 Editor Shell의 C++·XML 편집 왕복을 검증했다. 공통 증분 변경 비교가 남았다. |
-| 이번 요청의 작업 | [Designer 편집 왕복](research/PHASE3_DESIGNER_ROUNDTRIP.md) | 고정 Editor Shell의 7프레임, 편집 거부 5건, Preview 거부 2건, Stable ID·선택 상태·실행 취소/다시 실행을 확인했다. |
-| 현재 실행 / 다음 구현 | G3 BLOCKED / 증분 빌드·Preview 비용 등록 | 같은 편집에서 XML 로드와 typed C++ 증분 빌드의 시작점·종료점과 의존성을 맞춘다. |
+| ▶ 다음 개발 포커스 | [P3-01 동일 과제·변경·오류 검증](ROADMAP_STATUS.md#p3-01) | **진행중**. Editor Shell 편집 왕복과 증분 적용 비용을 검증했다. 중첩 문서와 후보 공통 과제가 남았다. |
+| 이번 요청의 작업 | [Editor Shell 증분 변경 비교](research/PHASE3_EDITOR_INCREMENTAL.md) | XML과 C++에서 각각 편집 6회·복원 6회를 실행했다. 두 경로의 프레임과 빌드 무효화 범위를 확인했다. |
+| 현재 실행 / 다음 구현 | G3 BLOCKED / 중첩 컴포넌트·스타일 편집 과제 | 중첩 재사용과 공유 스타일을 함께 바꾸는 과제의 의미·무효화 범위를 비교한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
@@ -279,12 +279,12 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P3-01 | 진행중 | A~C 공통 과제, D~F 280프레임, G 혼합 20프레임과 Editor Shell의 C++·XML 편집 왕복을 검증했다. 공통 증분 빌드·Preview 비용이 남았다. [상세](ROADMAP_STATUS.md#p3-01) | **▶ 다음 개발 포커스** · 후보별 동일 변경·오류 수정 과제 재실행 | [후보 비교](research/PHASE3_ASSESSMENT.md) · [Designer 왕복](research/PHASE3_DESIGNER_ROUNDTRIP.md) | Settings/Dashboard 부분 과제의 기능 완성도 동등 |
+| P3-01 | 진행중 | A~G의 공통 실행과 고정 Editor Shell의 C++·XML 편집 왕복·증분 비용을 검증했다. 중첩 컴포넌트와 후보 전체의 공통 편집·오류 과제가 남았다. [상세](ROADMAP_STATUS.md#p3-01) | **▶ 다음 개발 포커스** · 후보별 동일 변경·오류 수정 과제 재실행 | [후보 비교](research/PHASE3_ASSESSMENT.md) · [Editor 증분 변경](research/PHASE3_EDITOR_INCREMENTAL.md) | Settings/Dashboard 부분 과제의 기능 완성도 동등 |
 | P3-02 | 진행중 | 정량·정성 규칙을 등록했다. 같은 조건의 후보별 점수는 결측이다. [상세](ROADMAP_STATUS.md#p3-02) | 사전 가중치로 정량/정성 평가 | [평가 규칙·증거](research/PHASE3_ASSESSMENT.md#p3-0203-계측-및-민감도-규칙) | 생산성 25%, API 20%, runtime 20%, 디자인 15%, 유지보수 10%, tooling 10% |
 | P3-03 | 진행중 | 기본 및 ±5%p 이동 31가지에서 결측을 보존했다. 순위 민감도는 비교 가능한 표본이 필요하다. [상세](ROADMAP_STATUS.md#p3-03) | 민감도 분석과 불확실성 검토 | 가중치 시나리오·결측 coverage | 근소한 순위 변화를 압도적 승자로 해석하지 않음 |
 | P3-04 | 진행중 | 네 필수 게이트의 최종 판정이 BLOCKED다. 하위 실험 범위와 통합 구현 판정을 함께 기록했다. [상세](ROADMAP_STATUS.md#p3-04) | Architecture/Product/Performance/DX gate 심사 | [품질 게이트](research/PHASE3_ASSESSMENT.md#p3-04-필수-품질-게이트) | 설계 수용 가능과 구현 검증을 별도 표시, 필수 실패 시 채택 불가 |
 | P3-05 | 진행중 | 작성·수명·상태·레이아웃·렌더링·스타일 제안과 채택 조건을 기록했다. [상세](ROADMAP_STATUS.md#p3-05) | 작성·lifecycle·state·layout·render·style 선택 | [ADR 0001~0006 초안](adr/README.md) | 대안/측정 근거/선택/미채택 이유/비용/위험/재검토 조건 |
-| P3-06 | 진행중 | 텍스트·SDK·도구 방향 초안을 작성했고 Designer 편집·Preview 계약 일부를 고정 Editor Shell에 적용했다. 플랫폼, 중첩 문서·증분 적용 검증이 남았다. [상세](ROADMAP_STATUS.md#p3-06) | text/IME·SDK·개발 도구 방향 선택 | [ADR 0007~0009 초안](adr/README.md) · [Designer 실험](research/PHASE3_DESIGNER_ROUNDTRIP.md) | OS/SDK의 실제 한계와 후속 검증 경로 명시 |
+| P3-06 | 진행중 | 텍스트·SDK·도구 방향 초안과 고정 Editor Shell의 Designer 편집·증분 빌드를 검증했다. 플랫폼, 중첩 문서 의존성, IDE·소비자 연동이 남았다. [상세](ROADMAP_STATUS.md#p3-06) | text/IME·SDK·개발 도구 방향 선택 | [ADR 0007~0009 초안](adr/README.md) · [Editor 증분 변경](research/PHASE3_EDITOR_INCREMENTAL.md) | OS/SDK의 실제 한계와 후속 검증 경로 명시 |
 | P3-07 | 미진행 | 후보의 최소 세 화면은 실행했다. 최종 제품 API 채택과 그 API의 공통 실행 검증이 남았다. [상세](ROADMAP_STATUS.md#p3-07) | 선택 API로 Settings/Dashboard/Editor 최소 예제 검증 | 실행 예제·API usability review | binding/theme/component/viewport 확장·IDE 진단 확인 |
 | P3-08 | 진행중 | 모듈·Designer·호스트·배포·위험을 기준선 초안에 연결했다. G3 승인 증거가 남았다. [상세](ROADMAP_STATUS.md#p3-08) | 최종 기준선과 후속 구현 계획 확정 | [설계 기준선 초안](PHASE3_DESIGN_BASELINE_DRAFT.md) | threading/error/memory/build/distribution/API stability 포함 |
 

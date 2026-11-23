@@ -1,9 +1,12 @@
+add_library(gui_phase3_editor STATIC editor_document.cpp)
+target_link_libraries(gui_phase3_editor PUBLIC gui_declarative_dsl)
+
 add_executable(gui_phase3_markup main.cpp)
-target_link_libraries(gui_phase3_markup PRIVATE gui_declarative_dsl)
+target_link_libraries(gui_phase3_markup PRIVATE gui_phase3_editor)
 target_compile_definitions(gui_phase3_markup PRIVATE GUI_AUTHORING_COMPONENT_CHANGE)
 add_dependencies(gui_phase3_markup gui_dsl_domain_inputs)
 add_executable(gui_phase3_designer designer.cpp)
-target_link_libraries(gui_phase3_designer PRIVATE gui_declarative_dsl)
+target_link_libraries(gui_phase3_designer PRIVATE gui_phase3_editor)
 add_dependencies(gui_phase3_designer gui_dsl_domain_inputs)
 if(BUILD_TESTING)
   add_test(NAME phase3_markup_contracts

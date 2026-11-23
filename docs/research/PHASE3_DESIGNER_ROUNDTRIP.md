@@ -14,7 +14,7 @@ P3-01과 P3-06에서 같은 Editor Shell의 typed C++ 정의를 XML로 내보내
 
 단일 실행에서 기준 문서 대조·XML 왕복은 0.612 ms, 편집된 문서의 XML 왕복 및 typed 입력 생성은 0.195 ms, 편집 XML의 DSL 변환은 0.170 ms였다. 네이티브 프로세스 경과 26.130 ms에는 프로세스 시작·입력 읽기·검증·전체 프레임 기록·종료가 포함된다. 두 프런트엔드 각각의 증분 빌드와 반복 Preview 갱신 비용은 `null`이다. [변환 및 프로세스 경과](../../benchmarks/results/phase3/2026-11-23/designer-roundtrip-01/summary.json)
 
-G2는 **CONDITIONAL**, G3는 **BLOCKED**다. P3-01은 같은 변경으로 증분 무효화 범위와 Preview 준비까지의 반복 비용을 비교하고 여러 후보에 공통 편집 과제를 적용해야 한다. P3-06은 중첩 컴포넌트·스타일 소유권, 문서와 Preview를 함께 커밋하는 제품 경로, 사용자 C++ 소스 편집 경계, IDE 및 소비자 어댑터 검증이 남아 있다. [작업별 잔여 조건](../ROADMAP_STATUS.md#p3-01)
+G2는 **CONDITIONAL**, G3는 **BLOCKED**다. 후속 실행은 고정 Editor Shell의 같은 변경에서 두 경로의 증분 무효화 범위와 Preview 기록 반환 비용을 비교했다. P3-01은 중첩 컴포넌트와 여러 후보의 공통 편집 과제가 남았다. P3-06은 중첩 컴포넌트·스타일 소유권, 문서와 Preview를 함께 커밋하는 제품 경로, 사용자 C++ 소스 편집 경계, IDE 및 소비자 어댑터 검증이 남아 있다. [증분 변경 결과](PHASE3_EDITOR_INCREMENTAL.md) · [작업별 잔여 조건](../ROADMAP_STATUS.md#p3-01)
 
 ## 재현
 
