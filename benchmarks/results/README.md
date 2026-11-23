@@ -1,3 +1,6 @@
+**2026-11-23 P1-13 격리 데스크톱 입력→GDI 검증** · 새 프로세스 12개·단계 전환 36개에서 앱 내부 입력 경계를 확인했다. 실제 입력→표시는 결측이다.
+[보고서](../../docs/research/RUNTIME_PREVIEW_INPUT_REPORT.md) · [원자료 요약](runtime-preview/2026-11-23/isolated-input-gdi-01/summary.json)
+
 **2026-11-23 P1-11 격리 데스크톱 GDI 검증** · 새 프로세스 12개와 GDI 완료 48개를 검증했다. 실제 표시 장치의 시간은 결측이다.
 [보고서](../../docs/research/RUNTIME_PREVIEW_GDI_REPORT.md) · [원자료 요약](runtime-preview/2026-11-23/isolated-gdi-01/summary.json)
 

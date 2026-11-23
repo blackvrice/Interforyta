@@ -1,0 +1,646 @@
+{
+  "case_id": "r4-isolated-preview-input-gdi-v2",
+  "desktop": "private-unswitched",
+  "input": "posted-to-child-window",
+  "count": 100,
+  "configuration": "Release",
+  "processes_passed": 12,
+  "paint_stages_passed": 48,
+  "input_transitions_passed": 36,
+  "display_scanout_ms": null,
+  "input_to_display_ms": null,
+  "source_base_commit": "368d31352c811e4dd1ae29cdaa6d04d49f560f40",
+  "controller_sha256": "064b3ff1ecf5a432828d57b4b4bf797b75c8ab8f003e6e770f6033e70c33e2ac",
+  "executables_sha256": {
+    "qt-quick": "788f6168757b2c11e5634e363cea3c63cc65878f5504460cdc9f68ab4248b078",
+    "slint": "d55f64bd0769576496e0b2d57ec24e175055f72c04b9d66739b115de35cba064",
+    "dear-imgui": "569cbc1a6e31ed0270993aad59e9ea890e537e0bdde068d63205595578e7ffb5",
+    "rmlui": "3c8388d8e186973801e3f4f7b5925e1d68b74fb12a625edb8c747c227b09dbe8"
+  },
+  "jobs": [
+    {
+      "round": 1,
+      "framework": "qt-quick",
+      "trace": "round-1-qt-quick.json",
+      "stderr": "round-1-qt-quick.stderr.txt",
+      "input_intervals_ns": [
+        {
+          "from_operation": "create",
+          "to_operation": "narrow_layout",
+          "action": "space",
+          "input_to_request_ns": 117500,
+          "input_to_gdi_ns": 6140000
+        },
+        {
+          "from_operation": "narrow_layout",
+          "to_operation": "state_update",
+          "action": "enter",
+          "input_to_request_ns": 139200,
+          "input_to_gdi_ns": 3931500
+        },
+        {
+          "from_operation": "state_update",
+          "to_operation": "destroy",
+          "action": "right",
+          "input_to_request_ns": 125900,
+          "input_to_gdi_ns": 5588900
+        }
+      ],
+      "trace_sha256": "7c8ad815e1910091fbe5d51e600f9398c8016f0e337de1b0c2585fa4db86ea5e",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 20733000,
+          "rgb_to_gdi": 4766100
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 6022500,
+          "rgb_to_gdi": 2761500
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 3792300,
+          "rgb_to_gdi": 1975900
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 5463000,
+          "rgb_to_gdi": 2616700
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "framework": "slint",
+      "trace": "round-1-slint.json",
+      "stderr": "round-1-slint.stderr.txt",
+      "input_intervals_ns": [
+        {
+          "from_operation": "create",
+          "to_operation": "narrow_layout",
+          "action": "space",
+          "input_to_request_ns": 130700,
+          "input_to_gdi_ns": 27476600
+        },
+        {
+          "from_operation": "narrow_layout",
+          "to_operation": "state_update",
+          "action": "enter",
+          "input_to_request_ns": 132900,
+          "input_to_gdi_ns": 18565400
+        },
+        {
+          "from_operation": "state_update",
+          "to_operation": "destroy",
+          "action": "right",
+          "input_to_request_ns": 124100,
+          "input_to_gdi_ns": 4158100
+        }
+      ],
+      "trace_sha256": "09e19487bc4a11f7e7fca81b7f348763a6a019763ddb9fe9791ca5f25df37731",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 142136400,
+          "rgb_to_gdi": 6523300
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 27345900,
+          "rgb_to_gdi": 1815900
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 18432500,
+          "rgb_to_gdi": 1816100
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 4034000,
+          "rgb_to_gdi": 1919600
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "framework": "dear-imgui",
+      "trace": "round-1-dear-imgui.json",
+      "stderr": "round-1-dear-imgui.stderr.txt",
+      "input_intervals_ns": [
+        {
+          "from_operation": "create",
+          "to_operation": "narrow_layout",
+          "action": "space",
+          "input_to_request_ns": 164500,
+          "input_to_gdi_ns": 3922800
+        },
+        {
+          "from_operation": "narrow_layout",
+          "to_operation": "state_update",
+          "action": "enter",
+          "input_to_request_ns": 152900,
+          "input_to_gdi_ns": 3703400
+        },
+        {
+          "from_operation": "state_update",
+          "to_operation": "destroy",
+          "action": "right",
+          "input_to_request_ns": 100300,
+          "input_to_gdi_ns": 4252500
+        }
+      ],
+      "trace_sha256": "482b58574c3224847015a6e9f62e7e2c93d2ecd4d22b099633ae71d47de96cb4",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 23798300,
+          "rgb_to_gdi": 5629300
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 3758300,
+          "rgb_to_gdi": 1829300
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 3550500,
+          "rgb_to_gdi": 1705100
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 4152200,
+          "rgb_to_gdi": 2245000
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "framework": "rmlui",
+      "trace": "round-1-rmlui.json",
+      "stderr": "round-1-rmlui.stderr.txt",
+      "input_intervals_ns": [
+        {
+          "from_operation": "create",
+          "to_operation": "narrow_layout",
+          "action": "space",
+          "input_to_request_ns": 151400,
+          "input_to_gdi_ns": 4435100
+        },
+        {
+          "from_operation": "narrow_layout",
+          "to_operation": "state_update",
+          "action": "enter",
+          "input_to_request_ns": 112200,
+          "input_to_gdi_ns": 4289400
+        },
+        {
+          "from_operation": "state_update",
+          "to_operation": "destroy",
+          "action": "right",
+          "input_to_request_ns": 98600,
+          "input_to_gdi_ns": 3256300
+        }
+      ],
+      "trace_sha256": "fc81716f1e82eb2cfb03e5f122b38580245e3a4cd3dfcdecfdc896ca2403750f",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 22337100,
+          "rgb_to_gdi": 6077500
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 4283700,
+          "rgb_to_gdi": 2120400
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 4177200,
+          "rgb_to_gdi": 1845000
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 3157700,
+          "rgb_to_gdi": 1695100
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "framework": "slint",
+      "trace": "round-2-slint.json",
+      "stderr": "round-2-slint.stderr.txt",
+      "input_intervals_ns": [
+        {
+          "from_operation": "create",
+          "to_operation": "narrow_layout",
+          "action": "space",
+          "input_to_request_ns": 414100,
+          "input_to_gdi_ns": 29246300
+        },
+        {
+          "from_operation": "narrow_layout",
+          "to_operation": "state_update",
+          "action": "enter",
+          "input_to_request_ns": 75500,
+          "input_to_gdi_ns": 17358300
+        },
+        {
+          "from_operation": "state_update",
+          "to_operation": "destroy",
+          "action": "right",
+          "input_to_request_ns": 97100,
+          "input_to_gdi_ns": 4072200
+        }
+      ],
+      "trace_sha256": "38758f0e772071d1b9f57f139b8a1bdfc55aff4d65e39660d5a7e5f40601795d",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 137092900,
+          "rgb_to_gdi": 6484300
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 28832200,
+          "rgb_to_gdi": 2090100
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 17282800,
+          "rgb_to_gdi": 2185200
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 3975100,
+          "rgb_to_gdi": 1930200
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "framework": "dear-imgui",
+      "trace": "round-2-dear-imgui.json",
+      "stderr": "round-2-dear-imgui.stderr.txt",
+      "input_intervals_ns": [
+        {
+          "from_operation": "create",
+          "to_operation": "narrow_layout",
+          "action": "space",
+          "input_to_request_ns": 158800,
+          "input_to_gdi_ns": 4857500
+        },
+        {
+          "from_operation": "narrow_layout",
+          "to_operation": "state_update",
+          "action": "enter",
+          "input_to_request_ns": 95800,
+          "input_to_gdi_ns": 4586100
+        },
+        {
+          "from_operation": "state_update",
+          "to_operation": "destroy",
+          "action": "right",
+          "input_to_request_ns": 98100,
+          "input_to_gdi_ns": 4298400
+        }
+      ],
+      "trace_sha256": "a85a84217f112131861169898c9d8fee97b13904166fe09fda4bd55fb7f43783",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 22987100,
+          "rgb_to_gdi": 6328000
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 4698700,
+          "rgb_to_gdi": 2066900
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 4490300,
+          "rgb_to_gdi": 2155900
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 4200300,
+          "rgb_to_gdi": 1834800
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "framework": "rmlui",
+      "trace": "round-2-rmlui.json",
+      "stderr": "round-2-rmlui.stderr.txt",
+      "input_intervals_ns": [
+        {
+          "from_operation": "create",
+          "to_operation": "narrow_layout",
+          "action": "space",
+          "input_to_request_ns": 158100,
+          "input_to_gdi_ns": 4645400
+        },
+        {
+          "from_operation": "narrow_layout",
+          "to_operation": "state_update",
+          "action": "enter",
+          "input_to_request_ns": 110000,
+          "input_to_gdi_ns": 4207900
+        },
+        {
+          "from_operation": "state_update",
+          "to_operation": "destroy",
+          "action": "right",
+          "input_to_request_ns": 108500,
+          "input_to_gdi_ns": 3630900
+        }
+      ],
+      "trace_sha256": "a3d529d268adc296c72423eb115358c266b9a58e5c5635aa390bd64357f19f1a",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 23295100,
+          "rgb_to_gdi": 6108600
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 4487300,
+          "rgb_to_gdi": 1949300
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 4097900,
+          "rgb_to_gdi": 1931700
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 3522400,
+          "rgb_to_gdi": 1952900
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "framework": "qt-quick",
+      "trace": "round-2-qt-quick.json",
+      "stderr": "round-2-qt-quick.stderr.txt",
+      "input_intervals_ns": [
+        {
+          "from_operation": "create",
+          "to_operation": "narrow_layout",
+          "action": "space",
+          "input_to_request_ns": 173200,
+          "input_to_gdi_ns": 5767800
+        },
+        {
+          "from_operation": "narrow_layout",
+          "to_operation": "state_update",
+          "action": "enter",
+          "input_to_request_ns": 85500,
+          "input_to_gdi_ns": 3192600
+        },
+        {
+          "from_operation": "state_update",
+          "to_operation": "destroy",
+          "action": "right",
+          "input_to_request_ns": 127500,
+          "input_to_gdi_ns": 4407000
+        }
+      ],
+      "trace_sha256": "8385456e5e3573f17245c03ff504fe8ad1c7a626458c303cffc3848cbf535e90",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 18864500,
+          "rgb_to_gdi": 6258200
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 5594600,
+          "rgb_to_gdi": 2027600
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 3107100,
+          "rgb_to_gdi": 1778200
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 4279500,
+          "rgb_to_gdi": 1862700
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "framework": "dear-imgui",
+      "trace": "round-3-dear-imgui.json",
+      "stderr": "round-3-dear-imgui.stderr.txt",
+      "input_intervals_ns": [
+        {
+          "from_operation": "create",
+          "to_operation": "narrow_layout",
+          "action": "space",
+          "input_to_request_ns": 383900,
+          "input_to_gdi_ns": 6928700
+        },
+        {
+          "from_operation": "narrow_layout",
+          "to_operation": "state_update",
+          "action": "enter",
+          "input_to_request_ns": 102800,
+          "input_to_gdi_ns": 5341100
+        },
+        {
+          "from_operation": "state_update",
+          "to_operation": "destroy",
+          "action": "right",
+          "input_to_request_ns": 258400,
+          "input_to_gdi_ns": 5116800
+        }
+      ],
+      "trace_sha256": "a092c081cef6dc6573bab51c45230af8ccde4423316e6e87b50e4f8c9ca79881",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 20526400,
+          "rgb_to_gdi": 4692200
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 6544800,
+          "rgb_to_gdi": 2424900
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 5238300,
+          "rgb_to_gdi": 1863300
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 4858400,
+          "rgb_to_gdi": 2423300
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "framework": "rmlui",
+      "trace": "round-3-rmlui.json",
+      "stderr": "round-3-rmlui.stderr.txt",
+      "input_intervals_ns": [
+        {
+          "from_operation": "create",
+          "to_operation": "narrow_layout",
+          "action": "space",
+          "input_to_request_ns": 190000,
+          "input_to_gdi_ns": 6056600
+        },
+        {
+          "from_operation": "narrow_layout",
+          "to_operation": "state_update",
+          "action": "enter",
+          "input_to_request_ns": 129400,
+          "input_to_gdi_ns": 5046700
+        },
+        {
+          "from_operation": "state_update",
+          "to_operation": "destroy",
+          "action": "right",
+          "input_to_request_ns": 112200,
+          "input_to_gdi_ns": 6345500
+        }
+      ],
+      "trace_sha256": "e528c9632cdd764af5a20cb9a848f552c50d2350f6703ac62279a8a031aa0219",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 29420600,
+          "rgb_to_gdi": 6391000
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 5866600,
+          "rgb_to_gdi": 2457600
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 4917300,
+          "rgb_to_gdi": 2423700
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 6233300,
+          "rgb_to_gdi": 3090400
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "framework": "qt-quick",
+      "trace": "round-3-qt-quick.json",
+      "stderr": "round-3-qt-quick.stderr.txt",
+      "input_intervals_ns": [
+        {
+          "from_operation": "create",
+          "to_operation": "narrow_layout",
+          "action": "space",
+          "input_to_request_ns": 150900,
+          "input_to_gdi_ns": 5544000
+        },
+        {
+          "from_operation": "narrow_layout",
+          "to_operation": "state_update",
+          "action": "enter",
+          "input_to_request_ns": 143500,
+          "input_to_gdi_ns": 3803300
+        },
+        {
+          "from_operation": "state_update",
+          "to_operation": "destroy",
+          "action": "right",
+          "input_to_request_ns": 177700,
+          "input_to_gdi_ns": 6031000
+        }
+      ],
+      "trace_sha256": "a7be2e8914f00c108ddb7f98e3cc617fc0813d7f8f05d575ce6dbaeb04139eab",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 19788900,
+          "rgb_to_gdi": 4555100
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 5393100,
+          "rgb_to_gdi": 2021200
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 3659800,
+          "rgb_to_gdi": 2060700
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 5853300,
+          "rgb_to_gdi": 2940200
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "framework": "slint",
+      "trace": "round-3-slint.json",
+      "stderr": "round-3-slint.stderr.txt",
+      "input_intervals_ns": [
+        {
+          "from_operation": "create",
+          "to_operation": "narrow_layout",
+          "action": "space",
+          "input_to_request_ns": 174300,
+          "input_to_gdi_ns": 29740100
+        },
+        {
+          "from_operation": "narrow_layout",
+          "to_operation": "state_update",
+          "action": "enter",
+          "input_to_request_ns": 102400,
+          "input_to_gdi_ns": 21444300
+        },
+        {
+          "from_operation": "state_update",
+          "to_operation": "destroy",
+          "action": "right",
+          "input_to_request_ns": 390700,
+          "input_to_gdi_ns": 4857400
+        }
+      ],
+      "trace_sha256": "1e3e1578976fe867842e4f1a903becbc6cf4ec5c3ffa173517e144d4c5125ef3",
+      "gdi_intervals_ns": [
+        {
+          "operation": "create",
+          "request_to_gdi": 132722900,
+          "rgb_to_gdi": 7978200
+        },
+        {
+          "operation": "narrow_layout",
+          "request_to_gdi": 29565800,
+          "rgb_to_gdi": 2182700
+        },
+        {
+          "operation": "state_update",
+          "request_to_gdi": 21341900,
+          "rgb_to_gdi": 2720800
+        },
+        {
+          "operation": "destroy",
+          "request_to_gdi": 4466700,
+          "rgb_to_gdi": 2054800
+        }
+      ]
+    }
+  ]
+}

@@ -45,6 +45,8 @@ RESOURCE_FIELDS = ("process_cpu_ms", "private_before_bytes", "private_after_byte
 WORK_FIELDS = ("draw_calls", "submitted_indices", "texture_upload_calls", "texture_upload_bytes")
 PREVIEW_INPUT_CHECKS = ["unrelated-key", "repeat-space", "repeat-enter", "repeat-right",
                         "space", "enter", "right", "escape", "close"]
+PREVIEW_ADVANCE_ACTIONS = ("space", "enter", "right")
+PREVIEW_GDI_PROTOCOLS = ("r4-win32-preview-gdi-v1", "r4-win32-preview-gdi-v2")
 
 
 def write_json(path, data):
@@ -370,7 +372,7 @@ def check_frames(directory, protocol, *, text_half_width=TEXT_HALF_WIDTH):
     return images, changed
 
 
-def validate_window_preview(data, framework, count, protocol, *, require_timing=False):
+def validate_window_preview(data, framework, count, protocol, *, require_timing=False, require_input_timing=False):
     contract.validate_trace(data, framework, count, protocol=protocol, preview=True)
     _, variant = HOSTS[framework]
     if (data.get("execution_mode") != "window-preview" or data.get("window_presented") is not True
@@ -382,12 +384,16 @@ def validate_window_preview(data, framework, count, protocol, *, require_timing=
     if not isinstance(stages, list) or len(stages) != len(contract.OPERATIONS):
         raise ValueError("R4 visible preview stages missing")
     timed = "preview_timing_protocol_id" in data
-    if (require_timing or timed) and (data.get("preview_timing_protocol_id") != "r4-win32-preview-gdi-v1"
+    timing_protocol = data.get("preview_timing_protocol_id")
+    includes_input = timing_protocol == PREVIEW_GDI_PROTOCOLS[1]
+    if (require_timing or timed) and (timing_protocol not in PREVIEW_GDI_PROTOCOLS
                                      or "display_scanout_ms" not in data or data["display_scanout_ms"] is not None):
         raise ValueError("R4 visible preview GDI timing identity differs")
+    if require_input_timing and not includes_input:
+        raise ValueError("R4 visible preview input timing is required")
     previous = 0
     for operation, stage in zip(contract.OPERATIONS, stages):
-        actions = ("space", "enter", "right")
+        actions = PREVIEW_ADVANCE_ACTIONS
         if operation == "destroy":
             actions += ("escape", "close")
         if (not isinstance(stage, dict) or stage.get("operation") != operation
@@ -395,12 +401,21 @@ def validate_window_preview(data, framework, count, protocol, *, require_timing=
             raise ValueError(f"R4 visible preview evidence differs at {operation}")
         if timed:
             keys = ("request", "rgb_ready", "gdi_complete")
+            expected_keys = {*keys, "advance_accepted"} if includes_input else set(keys)
             marks = stage.get("phase_ns")
             if (stage.get("source_rgb_verified") is not True or not isinstance(marks, dict)
-                    or marks.keys() != set(keys) or any(type(marks[key]) is not int for key in keys)
+                    or marks.keys() != expected_keys or any(type(marks[key]) is not int for key in keys)
                     or not previous <= marks["request"] <= marks["rgb_ready"] <= marks["gdi_complete"]):
                 raise ValueError(f"R4 visible preview GDI timing differs at {operation}")
             previous = marks["gdi_complete"]
+            if includes_input:
+                accepted = marks["advance_accepted"]
+                if stage["action"] in PREVIEW_ADVANCE_ACTIONS:
+                    if type(accepted) is not int or accepted < previous:
+                        raise ValueError(f"R4 visible preview input timing differs at {operation}")
+                    previous = accepted
+                elif accepted is not None:
+                    raise ValueError(f"R4 visible preview close recorded an advance at {operation}")
 
 
 def check_job(build, configuration, output, framework, count, protocol, source, mode, pilot=None, round_index=None):
@@ -543,7 +558,7 @@ def main(argv=None):
                 return status
             try:
                 record = json.loads(receipt.read_text(encoding="utf-8"))
-                validate_window_preview(json.loads(record["stdout"]), args.preview, count, protocol, require_timing=True)
+                validate_window_preview(json.loads(record["stdout"]), args.preview, count, protocol, require_input_timing=True)
             except (ValueError, KeyError, TypeError, OSError) as error:
                 print(str(error), file=sys.stderr)
                 return 1

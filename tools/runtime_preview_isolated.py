@@ -1,4 +1,4 @@
-"""Verify R4 WM_PAINT and GDI timing on a private, unswitched Windows desktop."""
+"""Verify accepted R4 preview input and GDI timing on a private Windows desktop."""
 import argparse
 import json
 import os
@@ -9,6 +9,22 @@ import sys
 import run_experiment as runner
 import runtime_components as contract
 import verify_runtime_components as preview
+
+
+EXPECTED_ACTIONS = ("space", "enter", "right", "escape")
+
+
+def input_intervals(stages):
+    if tuple(stage["action"] for stage in stages) != EXPECTED_ACTIONS:
+        raise ValueError("Isolated preview accepted a different key sequence")
+    transitions = []
+    for before, after in zip(stages, stages[1:]):
+        accepted = before["phase_ns"]["advance_accepted"]
+        phase = after["phase_ns"]
+        transitions.append({"from_operation": before["operation"], "to_operation": after["operation"],
+                            "action": before["action"], "input_to_request_ns": phase["request"] - accepted,
+                            "input_to_gdi_ns": phase["gdi_complete"] - accepted})
+    return transitions
 
 
 def run(build, configuration, qt, output):
@@ -36,26 +52,29 @@ def run(build, configuration, qt, output):
                 if process.returncode:
                     raise ValueError(process.stderr.strip() or f"Controller returned {process.returncode}")
                 data = json.loads(trace.read_text(encoding="utf-8"))
-                preview.validate_window_preview(data, framework, count, protocol, require_timing=True)
+                preview.validate_window_preview(data, framework, count, protocol, require_input_timing=True)
+                stages = data["preview_stages"]
+                job["input_intervals_ns"] = input_intervals(stages)
                 job["trace_sha256"] = runner.sha256(trace)
                 job["gdi_intervals_ns"] = [{
                     "operation": stage["operation"],
                     "request_to_gdi": stage["phase_ns"]["gdi_complete"] - stage["phase_ns"]["request"],
                     "rgb_to_gdi": stage["phase_ns"]["gdi_complete"] - stage["phase_ns"]["rgb_ready"],
-                } for stage in data["preview_stages"]]
+                } for stage in stages]
             except (subprocess.TimeoutExpired, OSError, ValueError, KeyError, TypeError) as error:
                 job["failure"] = str(error)
             jobs.append(job)
     passed = [job for job in jobs if "failure" not in job]
-    summary = {"case_id": "r4-isolated-preview-gdi-v1", "desktop": "private-unswitched", "input": "posted-to-child-window",
+    summary = {"case_id": "r4-isolated-preview-input-gdi-v2", "desktop": "private-unswitched", "input": "posted-to-child-window",
                "count": count, "configuration": configuration, "processes_passed": len(passed),
                "paint_stages_passed": sum(len(job["gdi_intervals_ns"]) for job in passed),
+               "input_transitions_passed": sum(len(job["input_intervals_ns"]) for job in passed),
                "display_scanout_ms": None, "input_to_display_ms": None,
                "source_base_commit": runner.git(preview.ROOT, "rev-parse", "HEAD"),
                "controller_sha256": runner.sha256(controller),
                "executables_sha256": {name: runner.sha256(binary) for name, binary in binaries.items()}, "jobs": jobs}
     preview.write_json(output / "summary.json", summary)
-    print(json.dumps({key: summary[key] for key in ("processes_passed", "paint_stages_passed")}))
+    print(json.dumps({key: summary[key] for key in ("processes_passed", "paint_stages_passed", "input_transitions_passed")}))
     return 0 if len(passed) == len(jobs) else 1
 
 

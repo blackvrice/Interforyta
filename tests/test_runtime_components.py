@@ -13,6 +13,7 @@ sys.path.insert(0,str(ROOT/'tools'))
 import runtime_components as r4
 import verify_runtime_components as frames
 import compare_runtime_components as archives
+import runtime_preview_isolated as isolated_preview
 
 
 def trace(framework='qt-quick',count=100):
@@ -224,6 +225,26 @@ class ComponentRuntimeTests(unittest.TestCase):
                 frames.validate_window_preview({**record, "preview_stages": invalid}, "qt-quick", 100, protocol)
         with self.assertRaisesRegex(ValueError, "GDI timing identity"):
             frames.validate_window_preview({**record, "display_scanout_ms": 0}, "qt-quick", 100, protocol)
+        with self.assertRaisesRegex(ValueError, "input timing is required"):
+            frames.validate_window_preview(record, "qt-quick", 100, protocol, require_input_timing=True)
+
+        input_stages = [dict(stage, phase_ns=dict(stage["phase_ns"], advance_accepted=i * 10 + 4 if i < 3 else None))
+                        for i, stage in enumerate(timed)]
+        input_record = {**record, "preview_timing_protocol_id": frames.PREVIEW_GDI_PROTOCOLS[1],
+                        "preview_stages": input_stages}
+        frames.validate_window_preview(input_record, "qt-quick", 100, protocol, require_input_timing=True)
+        self.assertEqual(isolated_preview.input_intervals(input_stages), [
+            dict(from_operation=before, to_operation=after, action=action, input_to_request_ns=7, input_to_gdi_ns=9)
+            for before, after, action in zip(r4.OPERATIONS, r4.OPERATIONS[1:], ("space", "enter", "right"))
+        ])
+        for index, accepted in ((0, None), (0, True), (0, 2), (0, 12), (3, 35)):
+            with self.subTest(stage=index, accepted=accepted):
+                invalid = copy.deepcopy(input_stages)
+                invalid[index]["phase_ns"]["advance_accepted"] = accepted
+                with self.assertRaisesRegex(ValueError, "GDI timing|input timing|close recorded an advance"):
+                    frames.validate_window_preview({**input_record, "preview_stages": invalid}, "qt-quick", 100, protocol)
+        with self.assertRaisesRegex(ValueError, "different key sequence"):
+            isolated_preview.input_intervals([{**input_stages[0], "action": "enter"}, *input_stages[1:]])
 
     def test_process_resources_validate_raw_counters_and_allow_zero_or_parallel_cpu(self):
         before = dict(kernel_100ns=100, user_100ns=200, private_bytes=8192, working_set_bytes=4096)

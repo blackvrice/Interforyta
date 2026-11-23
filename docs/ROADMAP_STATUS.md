@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P1-11 시작·생성·배치·상태 구간 계측](#p1-11) | **진행중**. 격리 GDI 경계를 검증했다. 실제 표시 환경의 반복 검증이 남았다. |
-| 이번 요청에서 수행한 작업 | [P1-11 격리 데스크톱 GDI 계측](research/RUNTIME_PREVIEW_GDI_REPORT.md) | 네 대상의 새 프로세스 12개에서 GDI 완료 48개를 확인했다. |
-| 현재 실행 / 다음 구현 | 격리 GDI 검증 완료 / 실제 표시 실행 대기 | [P1-07 본 실험](#p1-07)도 새 초기 과제의 실제 작성과 창 관찰을 기다린다. |
+| ▶ 다음 개발 포커스 | [P1-13 CPU·GPU·메모리·draw/upload·표시 지연](#p1-13) | **진행중**. 앱 내부 입력→GDI를 검증했다. 실제 표시 환경의 표본이 남았다. |
+| 이번 요청에서 수행한 작업 | [P1-13 격리 데스크톱 입력→GDI 계측](research/RUNTIME_PREVIEW_INPUT_REPORT.md) | 새 프로세스 12개의 단계 전환 36개와 GDI 완료 48개를 확인했다. |
+| 현재 실행 / 다음 구현 | 격리 입력→GDI 검증 완료 / 실제 표시 실행 대기 | [P1-07 본 실험](#p1-07)도 새 초기 과제의 실제 작성과 창 관찰을 기다린다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 별도 환경 대기 | [P1-11 실제 창 표시](#p1-11) · [P1-12 R3 idle 본 재측정](#p1-12) | 작업 PC 사용과 겹치지 않는 표시·전경 환경을 확보한 뒤 재개한다. |
 
@@ -41,7 +41,7 @@
 - **근거:** [독립 참여군 규약](research/COHORT_TRIAL_PROTOCOL.md) · [운영 파일럿 결과](research/COHORT_TRIAL_PILOT_REPORT.md) · [공정성 규약](research/07-FAIRNESS-AND-MEASUREMENT.md) · [P1-08 실행 결과](research/REPEATED_CHANGE_REPORT.md).
 
 <a id="p1-11"></a>
-### ▶ P1-11 시작·생성·배치·상태 구간 계측
+### P1-11 시작·생성·배치·상태 구간 계측
 
 - **끝난 부분.** R1 시작 관찰 40개, R4 화면 밖 프로세스 36개·측정 288개와 어댑터 단계 표식을 검증했다. 격리 데스크톱의 미리보기에서 요청·RGB 준비·GDI 완료 표식을 추가하고 새 프로세스 12개와 48개 원본 RGB·GDI 완료 기록을 확인했다.
 - **완료하지 못한 이유.** 격리 데스크톱에서 앱의 GDI 호출을 확인했다. 실제 표시 환경의 창 관찰과 반복 표본이 남아 있다.
@@ -60,13 +60,13 @@
 - **근거:** [R2](research/RUNTIME_LIST_REPORT.md) · [ANIM 화면 밖 반복](research/RUNTIME_ANIMATION_REPORT.md) · [R3 실패·재개 조건](research/RUNTIME_IDLE_REPORT.md).
 
 <a id="p1-13"></a>
-### P1-13 CPU·GPU·메모리·draw/upload·표시 지연
+### ▶ P1-13 CPU·GPU·메모리·draw/upload·표시 지연
 
-- **끝난 부분:** 기존 R3·R4 프로세스 CPU·메모리와 OpenGL 쿼리·draw/upload 자료에 더해 독립 on/off 설정과 API 경과를 구현했다. 지원 상태와 결측 이유를 경로별로 기록했다. 동일 픽셀에서 24개 묶음·96개 대응 차이를 검증했다.
-- **완료하지 못한 이유:** 실제 입력→표시는 별도 표시 환경과 외부 동기 관찰이 필요하다. 드라이버 내부 전송량·VRAM에 해당하는 관찰도 남았다.
-- **남은 작업:** 표시 환경에서 입력 수신→GDI 완료 및 외부 입력→광도 변화의 두 경계를 각각 검증한다. 드라이버 내부 전송량은 장치별 도구의 지원과 범위를 대조한다.
+- **끝난 부분.** 프로세스 CPU·메모리와 OpenGL 쿼리·draw/upload 계측의 24개 묶음·96개 대응 차이를 검증했다. 격리 데스크톱의 새 프로세스 12개에서 수락한 단계 전환 키와 다음 GDI 완료를 연결한 전환 36개를 확인했다.
+- **완료하지 못한 이유.** 격리 데스크톱에서 게시한 키와 앱 내부 경계까지 검증했다. 실제 표시 환경의 반복과 외부 입력→화면 관찰, 드라이버 내부 전송량·VRAM 자료가 남았다.
+- **남은 작업.** 실제 표시 환경에서 입력→GDI를 반복하고 외부 입력→광도 변화를 동기 관찰한다. 드라이버 내부 지표는 장치별 지원 범위를 대조한다.
 - **완료 판정:** raw query·지원 상태·환경과 결과가 연결돼야 하고, 동일 의미의 값만 비교한다. 소프트웨어 GPU 값과 필수 관찰의 결측 이유를 기록한다.
-- **근거:** [계측 비용과 실제 표시 검증 규약](research/RUNTIME_OBSERVER_PROTOCOL.md) · [대응 결과와 원자료](research/RUNTIME_OBSERVER_REPORT.md) · [R3 지표 한계](research/RUNTIME_IDLE_REPORT.md) · [R4 GPU·upload·반복 결과](research/RUNTIME_COMPONENTS_REPORT.md).
+- **근거.** [격리 입력→GDI](research/RUNTIME_PREVIEW_INPUT_REPORT.md) · [표시 검증 규약](research/RUNTIME_OBSERVER_PROTOCOL.md) · [화면 밖 계측 결과](research/RUNTIME_OBSERVER_REPORT.md).
 
 <a id="p1-14"></a>
 ### P1-14 반복 실행·통계 자동 집계

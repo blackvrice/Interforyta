@@ -52,6 +52,11 @@ struct Search {
     HWND found = nullptr;
 };
 
+struct Step {
+    const wchar_t* operation;
+    WPARAM key;
+};
+
 BOOL CALLBACK find_preview(HWND window, LPARAM data) {
     auto& search = *reinterpret_cast<Search*>(data);
     DWORD owner = 0;
@@ -98,8 +103,11 @@ int wmain(int argc, wchar_t** argv) {
                              &startup, &child.process) != FALSE, "Start R4 preview on isolated desktop");
         check(SetThreadDesktop(desktop.value) != FALSE, "Attach controller to isolated preview desktop");
 
-        for (const auto operation : std::array{L"create", L"narrow_layout", L"state_update", L"destroy"}) {
-            Search search{child.process.dwProcessId, L" | " + std::wstring(operation) + L" | 100 cards"};
+        constexpr std::array steps{Step{L"create", VK_SPACE}, Step{L"narrow_layout", VK_RETURN},
+                                   Step{L"state_update", VK_RIGHT}, Step{L"destroy", VK_ESCAPE}};
+        constexpr LPARAM previous_key_down = LPARAM{1} << 30;
+        for (const auto& step : steps) {
+            Search search{child.process.dwProcessId, L" | " + std::wstring(step.operation) + L" | 100 cards"};
             const auto deadline = GetTickCount64() + 15000;
             while (!search.found && GetTickCount64() < deadline) {
                 if (WaitForSingleObject(child.process.hProcess, 0) != WAIT_TIMEOUT)
@@ -110,7 +118,10 @@ int wmain(int argc, wchar_t** argv) {
             }
             if (!search.found)
                 throw std::runtime_error("R4 isolated preview stage timed out");
-            check(PostMessageW(search.found, WM_KEYDOWN, VK_SPACE, 1) != FALSE, "Advance R4 preview");
+            const auto repeated_key = step.key == VK_SPACE ? VK_RETURN : VK_SPACE;
+            check(PostMessageW(search.found, WM_KEYDOWN, 'A', 1) != FALSE &&
+                  PostMessageW(search.found, WM_KEYDOWN, repeated_key, previous_key_down | 1) != FALSE &&
+                  PostMessageW(search.found, WM_KEYDOWN, step.key, 1) != FALSE, "Send isolated preview key sequence");
         }
         if (WaitForSingleObject(child.process.hProcess, 15000) != WAIT_OBJECT_0)
             throw std::runtime_error("R4 isolated preview exit timed out");

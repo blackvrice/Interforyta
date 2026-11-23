@@ -10,6 +10,11 @@
 namespace r4 {
 enum class PreviewAction { none, space, enter, right, escape, close, quit };
 
+struct PreviewInput {
+    PreviewAction action = PreviewAction::none;
+    PhaseClock::time_point accepted{};
+};
+
 inline std::string_view action_name(PreviewAction action) {
     switch (action) {
     case PreviewAction::space: return "space";
@@ -102,7 +107,7 @@ class PreviewWindow {
     HINSTANCE instance_ = GetModuleHandleW(nullptr);
     HWND window_ = nullptr;
     std::optional<PreviewBitmap> bitmap_;
-    PreviewAction action_ = PreviewAction::none;
+    PreviewInput input_;
     bool painted_ = false;
 
     static PreviewAction advance_key(WPARAM key) {
@@ -136,21 +141,21 @@ class PreviewWindow {
             return self->paint_client(hwnd, reinterpret_cast<HDC>(key));
         case WM_KEYDOWN: {
             if (key == VK_ESCAPE) {
-                self->action_ = PreviewAction::escape;
+                self->input_ = {PreviewAction::escape};
                 DestroyWindow(hwnd);
                 return 0;
             }
             const auto advance = advance_key(key);
             if (advance != PreviewAction::none) {
-                if ((data & previous_key_down_) == 0 && self->action_ == PreviewAction::none)
-                    self->action_ = advance;
+                if ((data & previous_key_down_) == 0 && self->input_.action == PreviewAction::none)
+                    self->input_ = {advance, PhaseClock::now()};
                 return 0;
             }
             break;
         }
         case WM_DESTROY:
-            if (self->action_ != PreviewAction::escape)
-                self->action_ = PreviewAction::close;
+            if (self->input_.action != PreviewAction::escape)
+                self->input_ = {PreviewAction::close};
             self->window_ = nullptr;
             return 0;
         }
@@ -255,7 +260,8 @@ public:
                 posted.hwnd != window_ || posted.message != message || posted.wParam != key || posted.lParam != flags)
                 throw std::runtime_error("R4 hidden input delivery failed: " + std::string(name));
             dispatch(posted);
-            if (std::exchange(action_, PreviewAction::none) != expected ||
+            const auto input = std::exchange(input_, PreviewInput{});
+            if (input.action != expected || advances(expected) != (input.accepted != PhaseClock::time_point{}) ||
                 ((expected == PreviewAction::escape || expected == PreviewAction::close) != (window_ == nullptr)))
                 throw std::runtime_error("R4 hidden input behavior differs: " + std::string(name));
             checks.push_back(name);
@@ -273,17 +279,17 @@ public:
         return checks;
     }
 
-    PreviewAction wait_for_action() {
+    PreviewInput wait_for_action() {
         MSG message{};
-        while (window_ && action_ == PreviewAction::none) {
+        while (window_ && input_.action == PreviewAction::none) {
             const int status = GetMessageW(&message, nullptr, 0, 0);
             if (status < 0)
                 throw std::runtime_error("R4 preview message retrieval failed");
             if (status == 0)
-                return PreviewAction::quit;
+                return {PreviewAction::quit};
             dispatch(message);
         }
-        return std::exchange(action_, PreviewAction::none);
+        return std::exchange(input_, PreviewInput{});
     }
 };
 }
