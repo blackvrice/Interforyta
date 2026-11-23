@@ -1,0 +1,17 @@
+<ui>
+  <component name=InspectorRow params="key: string, row_x: int">
+    <label key='key + ".selection"' class=inspector-row text='"Selected: " + selected' value=selected></label>
+  </component>
+  <component name=InspectorCard params="key: string, row_x: int, heading: string">
+    <label key='key + ".heading"' layout="fixed(row_x, 54, 224, 28)" text=heading></label>
+    <use name=InspectorRow args="key, row_x"></use>
+  </component>
+  <view name=editor>
+    <canvas id=editor.root layout="fill()"></canvas>
+    <button id=editor.select-camera layout="fixed(16, 54, 176, 30)" text='"Camera"' on='"select_camera"'></button>
+    <button id=editor.select-scene layout="fixed(16, 96, 176, 30)" text='"Scene"' on='"select_scene"'></button>
+    <label id=editor.viewport layout="fixed(244, 180, 600, 300)" text='"Viewport"'></label>
+    <use name=InspectorCard args='"editor.scene", 244, "Scene Inspector"'></use>
+    <use name=InspectorCard args='"editor.preview", 568, "Preview Inspector"'></use>
+  </view>
+</ui>

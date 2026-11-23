@@ -44,6 +44,22 @@ def reference(surface, sequence, event, selected, prefix, row_size):
     return dict(workload="editor", sequence=sequence, event=event, viewport=[960, 540], nodes=nodes, paint=paint)
 
 
+def expected_frames(spec):
+    definition, style = spec["definition"], spec["shared_style"]
+    surface = read(ROOT / "fixtures/tokens.json")["dark"]
+    stages = [
+        ("initial", "Scene", "before", "before"),
+        ("select_camera", "Camera", "before", "before"),
+        ("definition", "Camera", "after", "before"),
+        ("style", "Camera", "before", "after"),
+        ("combined", "Camera", "after", "after"),
+        ("select_scene", "Scene", "after", "after"),
+        ("recovered", "Scene", "after", "before"),
+    ]
+    return [reference(surface, index, event, selected, definition[prefix], style[size])
+            for index, (event, selected, prefix, size) in enumerate(stages)]
+
+
 def check_diagnostic(recorded, lines, origins=None):
     equal(recorded["code"], "E_LAYOUT", "Shared layout failure code differs")
     calls = recorded["calls"]
@@ -185,14 +201,7 @@ def run(executable, output, build_workspace=None, cmake=None, ninja=None):
         zip(generated["base"].splitlines(), generated["style"].splitlines(), strict=True)) if before != after]
     equal([maps["style"][index] for index in style_edits], [f"{CSS.name}:1"], "Style edit changed unrelated lowered lines")
 
-    surface = read(ROOT / "fixtures/tokens.json")["dark"]
-    stages = [
-        ("initial", "Scene", original_prefix, original_size), ("select_camera", "Camera", original_prefix, original_size),
-        ("definition", "Camera", edited_prefix, original_size), ("style", "Camera", original_prefix, edited_size),
-        ("combined", "Camera", edited_prefix, edited_size), ("select_scene", "Scene", edited_prefix, edited_size),
-        ("recovered", "Scene", edited_prefix, original_size),
-    ]
-    frames = [reference(surface, index, *stage) for index, stage in enumerate(stages)]
+    frames = expected_frames(spec)
     diagnostics, changed_ids = {}, {}
     for mode, command in (("xml", [executable, *paths]), ("cpp", [executable, "--typed"])):
         receipt = capture(output, mode, command, ROOT, None, timeout=15)

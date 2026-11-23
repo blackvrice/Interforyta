@@ -11,7 +11,7 @@ P3-01과 P3-06의 `p3-nested-editor-style-v1`은 같은 Inspector 행을 재사�
 
 XML은 기존 DSL 컴포넌트·공유 클래스 변환 경로를 쓰고 C++은 typed 행 스타일과 중첩 함수로 같은 프레임을 만든다. Preview는 후보 세션을 평가하고 ID·역할을 검증한 뒤 교체한다. 변경 영향은 전체 노드·paint 기록의 차이와 Ninja 작업으로 검증했다. 프레임 전체를 재평가하는 실험이며, 세부 레이아웃 캐시, 사용자 소스 왕복, 테마·에셋 전파와 성능 분포는 후속 범위다. [XML 문서](../../prototypes/phase3-markup/editor_nested.xml) · [C++ Preview](../../prototypes/phase3-markup/nested_editor.cpp)
 
-P3-01은 같은 변경과 오류 복구를 나머지 후보에 적용하고, P3-06은 테마·에셋과 IDE·소비자 어댑터 증거를 확보해야 한다. G3는 **BLOCKED**다. [로드맵 상세](../ROADMAP_STATUS.md#p3-01)
+후속 공통 실험은 같은 변경과 오류 복구를 A~G에 적용해 P3-01을 완료했다. P3-06은 테마·에셋과 IDE·소비자 어댑터 증거가 남아 있다. G3는 **BLOCKED**다. [P3-01 완료 근거](PHASE3_AUTHORING_MATRIX.md)
 
 ## 재현
 

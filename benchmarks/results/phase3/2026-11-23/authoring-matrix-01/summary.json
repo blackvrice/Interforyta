@@ -1,0 +1,1204 @@
+{
+  "protocol": "p3-authoring-matrix-v1",
+  "parent_source_commit": "ecfc3da58d3ab146fac1f854049236dfb7310998",
+  "source_manifest_sha256": "37b5cee7d85351b025d3c75544222bce8b120002f4de395b06dbc2fb79fd95db",
+  "fixture_sha256": "c773701d90e997a17472d1dfab19fe1d30616191850f47db5cd8e38f30de7c87",
+  "nested_fixture_sha256": "be613ed3c317c380c787007093980572f880ef0e6e06c4aff82b6b281578d030",
+  "ranking_allowed": false,
+  "editor": {
+    "A": {
+      "runs": [
+        {
+          "round": 1,
+          "stage_ns": {
+            "combined": 11600,
+            "definition": 46800,
+            "invalid": 55300,
+            "recovered": 17900,
+            "style": 24700
+          },
+          "process_wall_ms": 14.713399999891408
+        },
+        {
+          "round": 2,
+          "stage_ns": {
+            "combined": 10600,
+            "definition": 19400,
+            "invalid": 41800,
+            "recovered": 13800,
+            "style": 16700
+          },
+          "process_wall_ms": 9.720400001242524
+        },
+        {
+          "round": 3,
+          "stage_ns": {
+            "combined": 12700,
+            "definition": 20700,
+            "invalid": 39100,
+            "recovered": 12500,
+            "style": 15700
+          },
+          "process_wall_ms": 11.05689999894821
+        }
+      ],
+      "diagnostics": {
+        "code": "E_LAYOUT",
+        "source": null,
+        "calls": [],
+        "message": "Invalid builder bounds"
+      },
+      "lowering_ns": null,
+      "median_stage_us": {
+        "definition": 20.7,
+        "style": 16.7,
+        "combined": 11.6,
+        "invalid": 41.8,
+        "recovered": 13.8
+      }
+    },
+    "B": {
+      "runs": [
+        {
+          "round": 1,
+          "stage_ns": {
+            "combined": 2451300,
+            "definition": 2379900,
+            "invalid": 2392500,
+            "recovered": 2528000,
+            "style": 2489300
+          },
+          "process_wall_ms": 29.441500002576504
+        },
+        {
+          "round": 2,
+          "stage_ns": {
+            "combined": 133100,
+            "definition": 193900,
+            "invalid": 168200,
+            "recovered": 166600,
+            "style": 146900
+          },
+          "process_wall_ms": 13.14769999953569
+        },
+        {
+          "round": 3,
+          "stage_ns": {
+            "combined": 172700,
+            "definition": 166000,
+            "invalid": 189600,
+            "recovered": 149000,
+            "style": 144000
+          },
+          "process_wall_ms": 11.24359999812441
+        }
+      ],
+      "diagnostics": {
+        "code": "E_LAYOUT",
+        "source": "editor_nested.gui:3",
+        "calls": [
+          "editor_nested.gui:31",
+          "editor_nested.gui:13"
+        ],
+        "message": "invalid resulting bounds"
+      },
+      "lowering_ns": null,
+      "median_stage_us": {
+        "definition": 193.9,
+        "style": 146.9,
+        "combined": 172.7,
+        "invalid": 189.6,
+        "recovered": 166.6
+      }
+    },
+    "C": {
+      "runs": [
+        {
+          "round": 1,
+          "stage_ns": {
+            "combined": 1376400,
+            "definition": 1447600,
+            "invalid": 1730900,
+            "recovered": 1534300,
+            "style": 1369800
+          },
+          "process_wall_ms": 24.591199999122182
+        },
+        {
+          "round": 2,
+          "stage_ns": {
+            "combined": 124300,
+            "definition": 151700,
+            "invalid": 123900,
+            "recovered": 100800,
+            "style": 126300
+          },
+          "process_wall_ms": 10.68969999687397
+        },
+        {
+          "round": 3,
+          "stage_ns": {
+            "combined": 149600,
+            "definition": 163800,
+            "invalid": 148900,
+            "recovered": 117300,
+            "style": 152900
+          },
+          "process_wall_ms": 10.816699999850243
+        }
+      ],
+      "diagnostics": {
+        "code": "E_STYLE_RANGE",
+        "source": "invalid.gstyle:21",
+        "calls": [],
+        "message": "invalid layout.nested_counter_width"
+      },
+      "lowering_ns": null,
+      "median_stage_us": {
+        "definition": 163.8,
+        "style": 152.9,
+        "combined": 149.6,
+        "invalid": 148.9,
+        "recovered": 117.3
+      }
+    },
+    "D": {
+      "runs": [
+        {
+          "round": 1,
+          "stage_ns": {
+            "combined": 2092100,
+            "definition": 2167200,
+            "invalid": 2139800,
+            "recovered": 1773900,
+            "style": 2219500
+          },
+          "process_wall_ms": 27.46389999811072
+        },
+        {
+          "round": 2,
+          "stage_ns": {
+            "combined": 132200,
+            "definition": 176000,
+            "invalid": 172300,
+            "recovered": 137000,
+            "style": 143700
+          },
+          "process_wall_ms": 12.54010000047856
+        },
+        {
+          "round": 3,
+          "stage_ns": {
+            "combined": 139500,
+            "definition": 173400,
+            "invalid": 177100,
+            "recovered": 131400,
+            "style": 142900
+          },
+          "process_wall_ms": 11.202800000319257
+        }
+      ],
+      "diagnostics": {
+        "code": "E_LAYOUT",
+        "source": "editor_nested_inline.xml:3",
+        "calls": [
+          "editor_nested_inline.xml:14",
+          "editor_nested_inline.xml:7"
+        ],
+        "message": "invalid resulting bounds"
+      },
+      "lowering_ns": {
+        "base": 298000,
+        "definition": 132300,
+        "style": 118600,
+        "combined": 165200,
+        "invalid": 141300,
+        "recovered": 103800
+      },
+      "median_stage_us": {
+        "definition": 176.0,
+        "style": 143.7,
+        "combined": 139.5,
+        "invalid": 177.1,
+        "recovered": 137.0
+      }
+    },
+    "E": {
+      "runs": [
+        {
+          "round": 1,
+          "stage_ns": {
+            "combined": 1963300,
+            "definition": 2055400,
+            "invalid": 2002100,
+            "recovered": 1834500,
+            "style": 2022500
+          },
+          "process_wall_ms": 23.62830000129179
+        },
+        {
+          "round": 2,
+          "stage_ns": {
+            "combined": 302000,
+            "definition": 377200,
+            "invalid": 422000,
+            "recovered": 343400,
+            "style": 326000
+          },
+          "process_wall_ms": 21.05409999785479
+        },
+        {
+          "round": 3,
+          "stage_ns": {
+            "combined": 137400,
+            "definition": 196600,
+            "invalid": 241300,
+            "recovered": 155000,
+            "style": 149900
+          },
+          "process_wall_ms": 12.732199997117277
+        }
+      ],
+      "diagnostics": {
+        "code": "E_LAYOUT",
+        "source": "editor_nested.css:1",
+        "calls": [
+          "editor_nested.xml:14",
+          "editor_nested.xml:7"
+        ],
+        "message": "invalid resulting bounds"
+      },
+      "lowering_ns": {
+        "base": 267100,
+        "definition": 112700,
+        "style": 115600,
+        "combined": 154900,
+        "invalid": 170900,
+        "recovered": 134000
+      },
+      "median_stage_us": {
+        "definition": 377.2,
+        "style": 326.0,
+        "combined": 302.0,
+        "invalid": 422.0,
+        "recovered": 343.4
+      }
+    },
+    "F": {
+      "runs": [
+        {
+          "round": 1,
+          "stage_ns": {
+            "combined": 1506400,
+            "definition": 1995800,
+            "invalid": 1556100,
+            "recovered": 1515600,
+            "style": 2296600
+          },
+          "process_wall_ms": 21.982300000672694
+        },
+        {
+          "round": 2,
+          "stage_ns": {
+            "combined": 135900,
+            "definition": 172400,
+            "invalid": 179200,
+            "recovered": 162500,
+            "style": 156000
+          },
+          "process_wall_ms": 15.16510000146809
+        },
+        {
+          "round": 3,
+          "stage_ns": {
+            "combined": 131600,
+            "definition": 175100,
+            "invalid": 174200,
+            "recovered": 152900,
+            "style": 142700
+          },
+          "process_wall_ms": 12.03939999686554
+        }
+      ],
+      "diagnostics": {
+        "code": "E_LAYOUT",
+        "source": "editor_nested.css:1",
+        "calls": [
+          "editor_nested.html:14",
+          "editor_nested.html:7"
+        ],
+        "message": "invalid resulting bounds"
+      },
+      "lowering_ns": {
+        "base": 302600,
+        "definition": 252200,
+        "style": 506100,
+        "combined": 171400,
+        "invalid": 164600,
+        "recovered": 175400
+      },
+      "median_stage_us": {
+        "definition": 175.1,
+        "style": 156.0,
+        "combined": 135.9,
+        "invalid": 179.2,
+        "recovered": 162.5
+      }
+    },
+    "G": {
+      "runs": [
+        {
+          "round": 1,
+          "stage_ns": {
+            "combined": 15900,
+            "definition": 25100,
+            "invalid": 200900,
+            "recovered": 12900,
+            "style": 169100
+          },
+          "process_wall_ms": 11.711800001648953
+        },
+        {
+          "round": 2,
+          "stage_ns": {
+            "combined": 16800,
+            "definition": 45200,
+            "invalid": 186300,
+            "recovered": 14300,
+            "style": 181300
+          },
+          "process_wall_ms": 11.607199998252327
+        },
+        {
+          "round": 3,
+          "stage_ns": {
+            "combined": 15300,
+            "definition": 23200,
+            "invalid": 187300,
+            "recovered": 13000,
+            "style": 168100
+          },
+          "process_wall_ms": 11.48770000145305
+        }
+      ],
+      "diagnostics": {
+        "code": "E_LAYOUT",
+        "source": "editor_nested.css:1",
+        "calls": [
+          "editor_nested.xml:14",
+          "editor_nested.xml:7"
+        ],
+        "message": "invalid resulting bounds"
+      },
+      "lowering_ns": {
+        "base": 267100,
+        "definition": 112700,
+        "style": 115600,
+        "combined": 154900,
+        "invalid": 170900,
+        "recovered": 134000
+      },
+      "median_stage_us": {
+        "definition": 25.1,
+        "style": 169.1,
+        "combined": 15.9,
+        "invalid": 187.3,
+        "recovered": 13.0
+      }
+    }
+  },
+  "dashboards": {
+    "A": {
+      "verified_frames": 18,
+      "flat_editor_frames": 0,
+      "list_ids": {
+        "loading_to_ready": [
+          "dashboard.card.projects",
+          "dashboard.card.active-jobs",
+          "dashboard.card.completed",
+          "dashboard.card.latency"
+        ],
+        "reverse_cards": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ],
+        "connection_error": [],
+        "retry": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ]
+      }
+    },
+    "B": {
+      "verified_frames": 18,
+      "flat_editor_frames": 0,
+      "list_ids": {
+        "loading_to_ready": [
+          "dashboard.card.projects",
+          "dashboard.card.active-jobs",
+          "dashboard.card.completed",
+          "dashboard.card.latency"
+        ],
+        "reverse_cards": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ],
+        "connection_error": [],
+        "retry": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ]
+      }
+    },
+    "C": {
+      "verified_frames": 18,
+      "flat_editor_frames": 0,
+      "list_ids": {
+        "loading_to_ready": [
+          "dashboard.card.projects",
+          "dashboard.card.active-jobs",
+          "dashboard.card.completed",
+          "dashboard.card.latency"
+        ],
+        "reverse_cards": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ],
+        "connection_error": [],
+        "retry": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ]
+      }
+    },
+    "D": {
+      "verified_frames": 72,
+      "flat_editor_frames": 8,
+      "list_ids": {
+        "loading_to_ready": [
+          "dashboard.card.projects",
+          "dashboard.card.active-jobs",
+          "dashboard.card.completed",
+          "dashboard.card.latency"
+        ],
+        "reverse_cards": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ],
+        "connection_error": [],
+        "retry": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ]
+      },
+      "edit_failure": "dashboard.xml:3",
+      "stages": {
+        "baseline": {
+          "stage": "baseline",
+          "lowering_ns": 306600,
+          "process_wall_ms": 18.43449999796576,
+          "authored_bytes": 2931,
+          "generated_bytes": 2938,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard.xml": "ac82b6c9f64c5e8be8f3466559fef081bc98e410febc9e2c986ae7491521bffb",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": null,
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "process_sha256": "59967cb3f72b1f92a2aefa96801dcf8ec980f060773c6e8e3858baaab2542cd5",
+          "verified_frames": 20,
+          "recording_sha256": "6a9dc2db82b19263559be221e95161f4862e52a1c340c812af8a3f7a6e674757"
+        },
+        "change": {
+          "stage": "change",
+          "lowering_ns": 315800,
+          "process_wall_ms": 19.349799997144146,
+          "authored_bytes": 2945,
+          "generated_bytes": 2952,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard.xml": "2991c5a5136ea07bdb7cb16df77caef72d59ac514893c8f5fed2259efb26711b",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": null,
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "process_sha256": "54c4786230f0bf458b50db0712fbef0aa2b62dc8eea0d0130f4f900d39e9c297",
+          "verified_frames": 20,
+          "recording_sha256": "ab4dd77742e51de7859759df80595e82c8f8042116d4393278c0f917bfbf4575"
+        },
+        "known-fault": {
+          "stage": "known-fault",
+          "lowering_ns": 304500,
+          "process_wall_ms": 12.699599999905331,
+          "authored_bytes": 2953,
+          "generated_bytes": 2960,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard.xml": "5b0257245dc6c02c36d8792a59e846bded6e21dde9cb49426e34a4e99a7e1a1b",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": null,
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "c4ef313dffa581caa4b606b931f45199b2d127e4396c4dc07e134b6e92ee8249",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "process_sha256": "24b5e362510f314f356ab41f36d24f71a3d73ae74b22265b9fd0001fb7ec8af5",
+          "verified_frames": 0,
+          "diagnostic_origin": "dashboard.xml:3",
+          "native_diagnostic": "dashboard.gui:4:52: E_NAME: unknown binding 'missing_metric"
+        },
+        "recovery": {
+          "stage": "recovery",
+          "lowering_ns": 316800,
+          "process_wall_ms": 20.27979999911622,
+          "authored_bytes": 2945,
+          "generated_bytes": 2952,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard.xml": "2991c5a5136ea07bdb7cb16df77caef72d59ac514893c8f5fed2259efb26711b",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": null,
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "process_sha256": "6c161a50884cab9989dd32a7cad7eb6f5c89ae9dc9f4ca45a721757970ec2415",
+          "verified_frames": 20,
+          "recording_sha256": "ab4dd77742e51de7859759df80595e82c8f8042116d4393278c0f917bfbf4575"
+        },
+        "restore": {
+          "stage": "restore",
+          "lowering_ns": 283100,
+          "process_wall_ms": 19.467800000711577,
+          "authored_bytes": 2931,
+          "generated_bytes": 2938,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard.xml": "ac82b6c9f64c5e8be8f3466559fef081bc98e410febc9e2c986ae7491521bffb",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": null,
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "process_sha256": "501cf96716def5b608643e45b731d3ae9b29a6627539839c9e979e6312af27f6",
+          "verified_frames": 20,
+          "recording_sha256": "6a9dc2db82b19263559be221e95161f4862e52a1c340c812af8a3f7a6e674757"
+        }
+      }
+    },
+    "E": {
+      "verified_frames": 72,
+      "flat_editor_frames": 8,
+      "list_ids": {
+        "loading_to_ready": [
+          "dashboard.card.projects",
+          "dashboard.card.active-jobs",
+          "dashboard.card.completed",
+          "dashboard.card.latency"
+        ],
+        "reverse_cards": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ],
+        "connection_error": [],
+        "retry": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ]
+      },
+      "edit_failure": "dashboard-style.xml:3",
+      "stages": {
+        "baseline": {
+          "stage": "baseline",
+          "lowering_ns": 297600,
+          "process_wall_ms": 20.79980000053183,
+          "authored_bytes": 3015,
+          "generated_bytes": 2965,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard-style.xml": "677d92a32e54e0f980321173f449c103c857927a95ebb938b8c61188d708598d",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": "aa1630b6a57a0f3b63061ac24892dfa372fd2b34324ec9bd7763583d9a07d94a",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "902747f00503fff094442d254abf70974ef23698c1bc8622ae28c6b85c83cfd0",
+          "verified_frames": 20,
+          "recording_sha256": "6a9dc2db82b19263559be221e95161f4862e52a1c340c812af8a3f7a6e674757"
+        },
+        "change": {
+          "stage": "change",
+          "lowering_ns": 291500,
+          "process_wall_ms": 22.291799999948125,
+          "authored_bytes": 3029,
+          "generated_bytes": 2979,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard-style.xml": "aedeee6da33f5d3d5068a141c9929cc1ee02380a2eed2b22d4e6d178b72e95bb",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": "30cf69bfb160304ca2205db97e192b8b97e0c42ce0389c7392a3ca130256f217",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "4dd047632dd966523bdaa515729f6ad57b2e990d3dbb021173c12f91d06e9a48",
+          "verified_frames": 20,
+          "recording_sha256": "ab4dd77742e51de7859759df80595e82c8f8042116d4393278c0f917bfbf4575"
+        },
+        "known-fault": {
+          "stage": "known-fault",
+          "lowering_ns": 309900,
+          "process_wall_ms": 14.486599997326266,
+          "authored_bytes": 3037,
+          "generated_bytes": 2987,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard-style.xml": "abdf01cd1d7d4ad7ac174d46939f1e1990d50141d0d11cf6cf5cef7ac9e23b57",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": "30cf69bfb160304ca2205db97e192b8b97e0c42ce0389c7392a3ca130256f217",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "c4ef313dffa581caa4b606b931f45199b2d127e4396c4dc07e134b6e92ee8249",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "e4eaefe5c1cd9548e52cf52042431c6d7ca3b69839f0ccd03c607e91804a137b",
+          "verified_frames": 0,
+          "diagnostic_origin": "dashboard-style.xml:3",
+          "native_diagnostic": "dashboard.gui:4:52: E_NAME: unknown binding 'missing_metric"
+        },
+        "recovery": {
+          "stage": "recovery",
+          "lowering_ns": 335600,
+          "process_wall_ms": 18.635600001289276,
+          "authored_bytes": 3029,
+          "generated_bytes": 2979,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard-style.xml": "aedeee6da33f5d3d5068a141c9929cc1ee02380a2eed2b22d4e6d178b72e95bb",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": "30cf69bfb160304ca2205db97e192b8b97e0c42ce0389c7392a3ca130256f217",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "11461df6d804b2ab9643f1ec5c18034b67d2a79a6f62f0016edfe5b229027d37",
+          "verified_frames": 20,
+          "recording_sha256": "ab4dd77742e51de7859759df80595e82c8f8042116d4393278c0f917bfbf4575"
+        },
+        "restore": {
+          "stage": "restore",
+          "lowering_ns": 288800,
+          "process_wall_ms": 19.71869999761111,
+          "authored_bytes": 3015,
+          "generated_bytes": 2965,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard-style.xml": "677d92a32e54e0f980321173f449c103c857927a95ebb938b8c61188d708598d",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": "aa1630b6a57a0f3b63061ac24892dfa372fd2b34324ec9bd7763583d9a07d94a",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "7532ac9d003391a1640fe9ece3063e5ab999ba7079992d2761e0482a61cbf9d5",
+          "verified_frames": 20,
+          "recording_sha256": "6a9dc2db82b19263559be221e95161f4862e52a1c340c812af8a3f7a6e674757"
+        }
+      }
+    },
+    "F": {
+      "verified_frames": 72,
+      "flat_editor_frames": 8,
+      "list_ids": {
+        "loading_to_ready": [
+          "dashboard.card.projects",
+          "dashboard.card.active-jobs",
+          "dashboard.card.completed",
+          "dashboard.card.latency"
+        ],
+        "reverse_cards": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ],
+        "connection_error": [],
+        "retry": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ]
+      },
+      "edit_failure": "dashboard.html:3",
+      "stages": {
+        "baseline": {
+          "stage": "baseline",
+          "lowering_ns": 456600,
+          "process_wall_ms": 19.703100002516294,
+          "authored_bytes": 3109,
+          "generated_bytes": 2965,
+          "input_sha256": {
+            "settings.html": "c4ea80274b0a6a097f66f4189ab899414b547c358d217bec44fe7de6b879e968",
+            "dashboard.html": "fc0763f402a526d2990e77b58530eb187cb499d725ab82cd8b77a55b429a2433",
+            "editor.html": "65e14c6d3e95c70eeccf6afb2d4c574f5e111ba7c25e87a5bc7ee4a8980f4202"
+          },
+          "style_sha256": "aa1630b6a57a0f3b63061ac24892dfa372fd2b34324ec9bd7763583d9a07d94a",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "230da601d1c58f9bd7eccb34acb04e79c508a579af9c324c45ca93f1d3bf92a7",
+          "verified_frames": 20,
+          "recording_sha256": "6a9dc2db82b19263559be221e95161f4862e52a1c340c812af8a3f7a6e674757"
+        },
+        "change": {
+          "stage": "change",
+          "lowering_ns": 494100,
+          "process_wall_ms": 22.280199998931494,
+          "authored_bytes": 3123,
+          "generated_bytes": 2979,
+          "input_sha256": {
+            "settings.html": "c4ea80274b0a6a097f66f4189ab899414b547c358d217bec44fe7de6b879e968",
+            "dashboard.html": "9eb8b4662c8d799c9bdc84ae13bbe548aa2dee93f091ff9b074289ce3210a6ee",
+            "editor.html": "65e14c6d3e95c70eeccf6afb2d4c574f5e111ba7c25e87a5bc7ee4a8980f4202"
+          },
+          "style_sha256": "30cf69bfb160304ca2205db97e192b8b97e0c42ce0389c7392a3ca130256f217",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "40146c34c817d6447f3bb78785c9d36cf446aa65cf927a50ff67022b78726e60",
+          "verified_frames": 20,
+          "recording_sha256": "ab4dd77742e51de7859759df80595e82c8f8042116d4393278c0f917bfbf4575"
+        },
+        "known-fault": {
+          "stage": "known-fault",
+          "lowering_ns": 498000,
+          "process_wall_ms": 16.23190000100294,
+          "authored_bytes": 3131,
+          "generated_bytes": 2987,
+          "input_sha256": {
+            "settings.html": "c4ea80274b0a6a097f66f4189ab899414b547c358d217bec44fe7de6b879e968",
+            "dashboard.html": "b7c42df537da1e3b8cce1e4354e2be5cb24c81f5a5d7cc5696b28b7bd565a597",
+            "editor.html": "65e14c6d3e95c70eeccf6afb2d4c574f5e111ba7c25e87a5bc7ee4a8980f4202"
+          },
+          "style_sha256": "30cf69bfb160304ca2205db97e192b8b97e0c42ce0389c7392a3ca130256f217",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "c4ef313dffa581caa4b606b931f45199b2d127e4396c4dc07e134b6e92ee8249",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "74971e3fac9a84a1fd4cf2ac45bd6f7c49dcc775ac4d178c91bb860ff3c3244b",
+          "verified_frames": 0,
+          "diagnostic_origin": "dashboard.html:3",
+          "native_diagnostic": "dashboard.gui:4:52: E_NAME: unknown binding 'missing_metric"
+        },
+        "recovery": {
+          "stage": "recovery",
+          "lowering_ns": 556900,
+          "process_wall_ms": 22.083100000600098,
+          "authored_bytes": 3123,
+          "generated_bytes": 2979,
+          "input_sha256": {
+            "settings.html": "c4ea80274b0a6a097f66f4189ab899414b547c358d217bec44fe7de6b879e968",
+            "dashboard.html": "9eb8b4662c8d799c9bdc84ae13bbe548aa2dee93f091ff9b074289ce3210a6ee",
+            "editor.html": "65e14c6d3e95c70eeccf6afb2d4c574f5e111ba7c25e87a5bc7ee4a8980f4202"
+          },
+          "style_sha256": "30cf69bfb160304ca2205db97e192b8b97e0c42ce0389c7392a3ca130256f217",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "235a965d49fafd31002cff8f5ddf10063d244c398d6dae51f74171c392def6d2",
+          "verified_frames": 20,
+          "recording_sha256": "ab4dd77742e51de7859759df80595e82c8f8042116d4393278c0f917bfbf4575"
+        },
+        "restore": {
+          "stage": "restore",
+          "lowering_ns": 484000,
+          "process_wall_ms": 25.210000003426103,
+          "authored_bytes": 3109,
+          "generated_bytes": 2965,
+          "input_sha256": {
+            "settings.html": "c4ea80274b0a6a097f66f4189ab899414b547c358d217bec44fe7de6b879e968",
+            "dashboard.html": "fc0763f402a526d2990e77b58530eb187cb499d725ab82cd8b77a55b429a2433",
+            "editor.html": "65e14c6d3e95c70eeccf6afb2d4c574f5e111ba7c25e87a5bc7ee4a8980f4202"
+          },
+          "style_sha256": "aa1630b6a57a0f3b63061ac24892dfa372fd2b34324ec9bd7763583d9a07d94a",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "9fb42f0c12e0eb77f2b1e7eb0edccfc08e7150d7e534831b549255d6ee8551e0",
+          "verified_frames": 20,
+          "recording_sha256": "6a9dc2db82b19263559be221e95161f4862e52a1c340c812af8a3f7a6e674757"
+        }
+      }
+    },
+    "G": {
+      "verified_frames": 72,
+      "flat_editor_frames": 8,
+      "list_ids": {
+        "loading_to_ready": [
+          "dashboard.card.projects",
+          "dashboard.card.active-jobs",
+          "dashboard.card.completed",
+          "dashboard.card.latency"
+        ],
+        "reverse_cards": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ],
+        "connection_error": [],
+        "retry": [
+          "dashboard.card.latency",
+          "dashboard.card.completed",
+          "dashboard.card.active-jobs",
+          "dashboard.card.projects"
+        ]
+      },
+      "edit_failure": "dashboard-style.xml:3",
+      "stages": {
+        "baseline": {
+          "stage": "baseline",
+          "lowering_ns": 419100,
+          "process_wall_ms": 20.51959999880637,
+          "authored_bytes": 3015,
+          "generated_bytes": 2965,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard-style.xml": "677d92a32e54e0f980321173f449c103c857927a95ebb938b8c61188d708598d",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": "aa1630b6a57a0f3b63061ac24892dfa372fd2b34324ec9bd7763583d9a07d94a",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "e879e76946095388329c0b9c463604f88d1508d646550f9b4f9ebd0813635b3e",
+          "verified_frames": 20,
+          "recording_sha256": "f3f25abba4bd836ce138afa9552afa3203ff13b7307103d6f33eeaee3f7b9473"
+        },
+        "change": {
+          "stage": "change",
+          "lowering_ns": 378600,
+          "process_wall_ms": 19.34169999731239,
+          "authored_bytes": 3029,
+          "generated_bytes": 2979,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard-style.xml": "aedeee6da33f5d3d5068a141c9929cc1ee02380a2eed2b22d4e6d178b72e95bb",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": "30cf69bfb160304ca2205db97e192b8b97e0c42ce0389c7392a3ca130256f217",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "e611db13d476808a40bfb390f41240aa52dbdfa88597970c2b724257d79671a8",
+          "verified_frames": 20,
+          "recording_sha256": "d8a48256ae11fdff8314bad5c9ad5bf3c9d46313e1d0ebc6be9ff47e72fe7a29"
+        },
+        "known-fault": {
+          "stage": "known-fault",
+          "lowering_ns": 371400,
+          "process_wall_ms": 15.063999999256339,
+          "authored_bytes": 3037,
+          "generated_bytes": 2987,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard-style.xml": "abdf01cd1d7d4ad7ac174d46939f1e1990d50141d0d11cf6cf5cef7ac9e23b57",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": "30cf69bfb160304ca2205db97e192b8b97e0c42ce0389c7392a3ca130256f217",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "c4ef313dffa581caa4b606b931f45199b2d127e4396c4dc07e134b6e92ee8249",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "07ddefab107210a5d685ce86b23a6b3f77439dbefdf4c64861665d0528bb274a",
+          "verified_frames": 0,
+          "diagnostic_origin": "dashboard-style.xml:3",
+          "native_diagnostic": "dashboard.gui:4:52: E_NAME: unknown binding 'missing_metric"
+        },
+        "recovery": {
+          "stage": "recovery",
+          "lowering_ns": 310200,
+          "process_wall_ms": 19.35800000137533,
+          "authored_bytes": 3029,
+          "generated_bytes": 2979,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard-style.xml": "aedeee6da33f5d3d5068a141c9929cc1ee02380a2eed2b22d4e6d178b72e95bb",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": "30cf69bfb160304ca2205db97e192b8b97e0c42ce0389c7392a3ca130256f217",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "9d3e9487db569eed71e1ff7d4e50f1db0c8fdbbd53c05d433e7cece01f29bd4d",
+          "verified_frames": 20,
+          "recording_sha256": "d8a48256ae11fdff8314bad5c9ad5bf3c9d46313e1d0ebc6be9ff47e72fe7a29"
+        },
+        "restore": {
+          "stage": "restore",
+          "lowering_ns": 322100,
+          "process_wall_ms": 21.093700001074467,
+          "authored_bytes": 3015,
+          "generated_bytes": 2965,
+          "input_sha256": {
+            "settings.xml": "850ebce646a92a5271fb7683f99000429302df0d14e8d008702abc8eeedc20ec",
+            "dashboard-style.xml": "677d92a32e54e0f980321173f449c103c857927a95ebb938b8c61188d708598d",
+            "editor.xml": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1"
+          },
+          "style_sha256": "aa1630b6a57a0f3b63061ac24892dfa372fd2b34324ec9bd7763583d9a07d94a",
+          "generated_sha256": {
+            "settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+            "dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+            "editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+            "text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+          },
+          "process_sha256": "3768475314091164c9acd795a0c8494ce4829b2b32aedd2551d2047923f6a9bf",
+          "verified_frames": 20,
+          "recording_sha256": "f3f25abba4bd836ce138afa9552afa3203ff13b7307103d6f33eeaee3f7b9473"
+        }
+      }
+    }
+  },
+  "editor_frames": 147,
+  "settings_dashboard_frames": 342,
+  "supplemental_flat_editor_frames": 32,
+  "nested_rejections": 21,
+  "markup_rejections": 4,
+  "artifacts_sha256": {
+    "A-c2.json": "f0795dce9908b09cfd4d45649363f36ffcc2991a6fc131b287e824d60603d070",
+    "B-c2.json": "9daf8523f9863cab4b0d3e23e3f034f8868e494a1b51bae1e9a7788794f883ab",
+    "C-c2.json": "156ee77d18bf8c773c89e9b909aac50b96b7985e9b5a2978379ba83e5140c846",
+    "D-c2/baseline/dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "D-c2/baseline/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "D-c2/baseline/process.json": "59967cb3f72b1f92a2aefa96801dcf8ec980f060773c6e8e3858baaab2542cd5",
+    "D-c2/baseline/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "D-c2/baseline/text-colors.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "D-c2/change/dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+    "D-c2/change/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "D-c2/change/process.json": "54c4786230f0bf458b50db0712fbef0aa2b62dc8eea0d0130f4f900d39e9c297",
+    "D-c2/change/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "D-c2/change/text-colors.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "D-c2/known-fault/dashboard.gui": "c4ef313dffa581caa4b606b931f45199b2d127e4396c4dc07e134b6e92ee8249",
+    "D-c2/known-fault/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "D-c2/known-fault/process.json": "24b5e362510f314f356ab41f36d24f71a3d73ae74b22265b9fd0001fb7ec8af5",
+    "D-c2/known-fault/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "D-c2/known-fault/text-colors.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "D-c2/recovery/dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+    "D-c2/recovery/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "D-c2/recovery/process.json": "6c161a50884cab9989dd32a7cad7eb6f5c89ae9dc9f4ca45a721757970ec2415",
+    "D-c2/recovery/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "D-c2/recovery/text-colors.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "D-c2/restore/dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "D-c2/restore/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "D-c2/restore/process.json": "501cf96716def5b608643e45b731d3ae9b29a6627539839c9e979e6312af27f6",
+    "D-c2/restore/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "D-c2/restore/text-colors.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "E-c2/baseline/dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "E-c2/baseline/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "E-c2/baseline/process.json": "902747f00503fff094442d254abf70974ef23698c1bc8622ae28c6b85c83cfd0",
+    "E-c2/baseline/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "E-c2/baseline/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "E-c2/change/dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+    "E-c2/change/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "E-c2/change/process.json": "4dd047632dd966523bdaa515729f6ad57b2e990d3dbb021173c12f91d06e9a48",
+    "E-c2/change/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "E-c2/change/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "E-c2/known-fault/dashboard.gui": "c4ef313dffa581caa4b606b931f45199b2d127e4396c4dc07e134b6e92ee8249",
+    "E-c2/known-fault/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "E-c2/known-fault/process.json": "e4eaefe5c1cd9548e52cf52042431c6d7ca3b69839f0ccd03c607e91804a137b",
+    "E-c2/known-fault/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "E-c2/known-fault/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "E-c2/recovery/dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+    "E-c2/recovery/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "E-c2/recovery/process.json": "11461df6d804b2ab9643f1ec5c18034b67d2a79a6f62f0016edfe5b229027d37",
+    "E-c2/recovery/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "E-c2/recovery/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "E-c2/restore/dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "E-c2/restore/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "E-c2/restore/process.json": "7532ac9d003391a1640fe9ece3063e5ab999ba7079992d2761e0482a61cbf9d5",
+    "E-c2/restore/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "E-c2/restore/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "editor-inputs/B/base.gui": "c3e458fb0a0fb4cb00024120cafda276e5ac54b65463d66c009bb4362fec9986",
+    "editor-inputs/B/combined.gui": "0998f08c397afe3846d706d87cb6d30f5f842a893a209b7e84edbe148b052c30",
+    "editor-inputs/B/definition.gui": "a01c2ae8f2ff211a129a731fece2b7bd6d966c9d5cedbb85d40de7393ed6b078",
+    "editor-inputs/B/invalid.gui": "cf803e6d775abac5c4af5da743a57cc47257c9bcf4d2f06ada6e1c7e32119d62",
+    "editor-inputs/B/recovered.gui": "a01c2ae8f2ff211a129a731fece2b7bd6d966c9d5cedbb85d40de7393ed6b078",
+    "editor-inputs/B/style.gui": "6a0a8cab133d99454d316398e3d836b990ed8e774c9dc76a7c952901327811d7",
+    "editor-inputs/C/base.gstyle": "549defb03427a67e449657602978e5b95d429024c5364e945b7356d3c1240e2e",
+    "editor-inputs/C/combined.gstyle": "4429fc6edcbeb32256f033e9b66ed651552581ad35e88ba71fdab142af7528d5",
+    "editor-inputs/C/definition.gstyle": "549defb03427a67e449657602978e5b95d429024c5364e945b7356d3c1240e2e",
+    "editor-inputs/C/invalid.gstyle": "fc29f8910ddd0554072ce8babe1f8a1af284e3ba911d82edd97f27f92ef8ffca",
+    "editor-inputs/C/recovered.gstyle": "549defb03427a67e449657602978e5b95d429024c5364e945b7356d3c1240e2e",
+    "editor-inputs/C/style.gstyle": "4429fc6edcbeb32256f033e9b66ed651552581ad35e88ba71fdab142af7528d5",
+    "editor-inputs/D/base.gui": "174f48d9dbd9e9174c803097d7283207a746d94a8edde7af53cd8a6c8978e459",
+    "editor-inputs/D/combined.gui": "7c756acd070bd7091ede43020643f5f4ad4992c4b411708452fad043567750d7",
+    "editor-inputs/D/definition.gui": "56778555eb52b8d22d47888b45ee85169479e705f6160bd05b7825f4157b5000",
+    "editor-inputs/D/invalid.gui": "73d17f8a078523b4cc450b50d079c73b23b70f6b2cc11da9fc42eef3abbf77f3",
+    "editor-inputs/D/recovered.gui": "56778555eb52b8d22d47888b45ee85169479e705f6160bd05b7825f4157b5000",
+    "editor-inputs/D/style.gui": "8b85f13875aba471dc07ffec13054a09b4522c08a44fedf66cdefc86f8b8cc27",
+    "editor-inputs/E/base.gui": "174f48d9dbd9e9174c803097d7283207a746d94a8edde7af53cd8a6c8978e459",
+    "editor-inputs/E/combined.gui": "7c756acd070bd7091ede43020643f5f4ad4992c4b411708452fad043567750d7",
+    "editor-inputs/E/definition.gui": "56778555eb52b8d22d47888b45ee85169479e705f6160bd05b7825f4157b5000",
+    "editor-inputs/E/invalid.gui": "73d17f8a078523b4cc450b50d079c73b23b70f6b2cc11da9fc42eef3abbf77f3",
+    "editor-inputs/E/recovered.gui": "56778555eb52b8d22d47888b45ee85169479e705f6160bd05b7825f4157b5000",
+    "editor-inputs/E/style.gui": "8b85f13875aba471dc07ffec13054a09b4522c08a44fedf66cdefc86f8b8cc27",
+    "editor-inputs/F/base.gui": "174f48d9dbd9e9174c803097d7283207a746d94a8edde7af53cd8a6c8978e459",
+    "editor-inputs/F/combined.gui": "7c756acd070bd7091ede43020643f5f4ad4992c4b411708452fad043567750d7",
+    "editor-inputs/F/definition.gui": "56778555eb52b8d22d47888b45ee85169479e705f6160bd05b7825f4157b5000",
+    "editor-inputs/F/invalid.gui": "73d17f8a078523b4cc450b50d079c73b23b70f6b2cc11da9fc42eef3abbf77f3",
+    "editor-inputs/F/recovered.gui": "56778555eb52b8d22d47888b45ee85169479e705f6160bd05b7825f4157b5000",
+    "editor-inputs/F/style.gui": "8b85f13875aba471dc07ffec13054a09b4522c08a44fedf66cdefc86f8b8cc27",
+    "editor-round-1/A.json": "db979146032cad6553895af2156371a569ee799594356de1c2ae0c89275209d1",
+    "editor-round-1/B.json": "535ee096c971308b14f6bd14cda58931dc70f9ee709521ad515d5710c03351e8",
+    "editor-round-1/C.json": "4a7611db2065a674f5b609554f549494e3a2d5cedf1673d6dbb1d48b9922319d",
+    "editor-round-1/D.json": "bd1838f6be37e670ccd90de60bec772685ea9c53c492ff7a78be2cdfa3cea21c",
+    "editor-round-1/E.json": "2801acdb1c14bd4d1863ac22b65d67027b76c735e5951b1d72b66933e6849def",
+    "editor-round-1/F.json": "cc4580854d5a44be985702e67cf45dfcdbae414688a2cb1d859c9aecb0d363eb",
+    "editor-round-1/G.json": "2614d3a31b49c530b6661a942fdf4acf9780f44865736bb4935354f343fd6266",
+    "editor-round-2/A.json": "bf6390b806b5706ad2a21d23b2fd4a19d11af192578d6f578c8128e8da26c935",
+    "editor-round-2/B.json": "fda857b10ad32e0215d5306570b535c82b74852b9472ce6588c93e757a36fce4",
+    "editor-round-2/C.json": "39252c3a87b96749378a234487e25a97018857dc972311e16bc0d4bc443cdcff",
+    "editor-round-2/D.json": "4c49cee6d14c43a3b8f7f68fd6fa559c71b16c8022623ea9a4d07c1a527d1e55",
+    "editor-round-2/E.json": "af40ab0afabf474fb37cc4817668d7767d0d383de21431f64de540e5a9e542be",
+    "editor-round-2/F.json": "9f7114828f2617eb8805fc9a7f299e14cef58b918d35e54aed0e147a6d1a7889",
+    "editor-round-2/G.json": "c182dff1dcc7e36f3ac735cd364a1d2576de59c91dae370971d71ab190af56f8",
+    "editor-round-3/A.json": "75a1037f95f26b06469feee70fd8f7eb3ed74c87875d4bee4ce36a552a7a7d52",
+    "editor-round-3/B.json": "e9bd216599b1ac0cf17300a0ffcc118da3befff9b864ba09218462977bfaf0c7",
+    "editor-round-3/C.json": "39c0863862c103c3de54f10c4fe1aa805375c04431481d41f5f9242c15d06d37",
+    "editor-round-3/D.json": "8c134cb4c543866b2100d1ce0c131f101b1f8dd08b6bbc705cd5cc4f7a9f9da8",
+    "editor-round-3/E.json": "7d4ca12ebfb541e01534eda757e12f7ffd2f5f9ceb4df52c68a96d1f11a0edc6",
+    "editor-round-3/F.json": "ea40a2410058196f18cf5222180b1939920433d0e70cd70da716db3352da0797",
+    "editor-round-3/G.json": "f9b255fc6e131c7af027afffdda0c4b6e419888602bcd16b14b8027c737c59eb",
+    "F-c2/baseline/dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "F-c2/baseline/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "F-c2/baseline/process.json": "230da601d1c58f9bd7eccb34acb04e79c508a579af9c324c45ca93f1d3bf92a7",
+    "F-c2/baseline/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "F-c2/baseline/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "F-c2/change/dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+    "F-c2/change/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "F-c2/change/process.json": "40146c34c817d6447f3bb78785c9d36cf446aa65cf927a50ff67022b78726e60",
+    "F-c2/change/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "F-c2/change/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "F-c2/known-fault/dashboard.gui": "c4ef313dffa581caa4b606b931f45199b2d127e4396c4dc07e134b6e92ee8249",
+    "F-c2/known-fault/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "F-c2/known-fault/process.json": "74971e3fac9a84a1fd4cf2ac45bd6f7c49dcc775ac4d178c91bb860ff3c3244b",
+    "F-c2/known-fault/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "F-c2/known-fault/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "F-c2/recovery/dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+    "F-c2/recovery/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "F-c2/recovery/process.json": "235a965d49fafd31002cff8f5ddf10063d244c398d6dae51f74171c392def6d2",
+    "F-c2/recovery/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "F-c2/recovery/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "F-c2/restore/dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "F-c2/restore/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "F-c2/restore/process.json": "9fb42f0c12e0eb77f2b1e7eb0edccfc08e7150d7e534831b549255d6ee8551e0",
+    "F-c2/restore/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "F-c2/restore/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "G-c2/baseline/dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "G-c2/baseline/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "G-c2/baseline/process.json": "e879e76946095388329c0b9c463604f88d1508d646550f9b4f9ebd0813635b3e",
+    "G-c2/baseline/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "G-c2/baseline/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "G-c2/change/dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+    "G-c2/change/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "G-c2/change/process.json": "e611db13d476808a40bfb390f41240aa52dbdfa88597970c2b724257d79671a8",
+    "G-c2/change/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "G-c2/change/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "G-c2/known-fault/dashboard.gui": "c4ef313dffa581caa4b606b931f45199b2d127e4396c4dc07e134b6e92ee8249",
+    "G-c2/known-fault/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "G-c2/known-fault/process.json": "07ddefab107210a5d685ce86b23a6b3f77439dbefdf4c64861665d0528bb274a",
+    "G-c2/known-fault/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "G-c2/known-fault/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "G-c2/recovery/dashboard.gui": "ee9290ea94d045ab47f9d71c96fced8540f9e2fe5eb1afbe131cc53af14b733e",
+    "G-c2/recovery/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "G-c2/recovery/process.json": "9d3e9487db569eed71e1ff7d4e50f1db0c8fdbbd53c05d433e7cece01f29bd4d",
+    "G-c2/recovery/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "G-c2/recovery/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1",
+    "G-c2/restore/dashboard.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "G-c2/restore/editor.gui": "ce062ad7d500d06a1e7014cac64113adf2d083e10463eac1ec918474174aecea",
+    "G-c2/restore/process.json": "3768475314091164c9acd795a0c8494ce4829b2b32aedd2551d2047923f6a9bf",
+    "G-c2/restore/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "G-c2/restore/text-colors.txt": "c8ec6c6f0372978456f9eb4d5cd7ce6e848cf7e410e666a8c6125459d973ade1"
+  }
+}

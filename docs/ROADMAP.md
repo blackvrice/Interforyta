@@ -10,13 +10,13 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P3-01 동일 과제·변경·오류 검증](ROADMAP_STATUS.md#p3-01) | **진행중**. 고정 Editor Shell과 중첩 Inspector의 편집·복구 및 빌드 영향을 검증했다. 후보 공통 과제가 남았다. |
-| 이번 요청의 작업 | [중첩 Editor와 공유 스타일](research/PHASE3_NESTED_EDITOR_STYLE.md) | 두 경로의 영향 노드 2개, Preview 거부·복구, 격리 빌드 영향을 확인했다. |
-| 현재 실행 / 다음 구현 | G3 BLOCKED / 후보 공통 변경·오류 과제 확대 | 중첩 재사용·스타일의 동일 변경과 오류 복구를 다른 후보에도 적용한다. |
+| ▶ 다음 개발 포커스 | [P3-02 정량·정성 평가](ROADMAP_STATUS.md#p3-02) | **진행중**. 평가 규칙을 등록했다. A~G 원시 지표와 결측 근거를 연결하는 작업이 남았다. |
+| 이번 요청의 작업 | [P3-01 후보 공통 검증 완료](research/PHASE3_AUTHORING_MATRIX.md) | A~G의 Editor 147프레임, Settings·Dashboard 342프레임 및 오류 거부 25건을 확인했다. |
+| 현재 실행 / 다음 구현 | G3 BLOCKED / 공통 평가의 원시 지표 등록 | 비교 조건이 맞는 관찰값과 추가 수집이 필요한 근거를 P3-02 평가에 등록한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
-[진행중14개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
+[진행중13개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
 `▶`는 다음 우선 관리 과제1개다. 실제 실행 여부와 착수대기/완료 상태는 위 표에서 별도로 표시한다.
 
 ## 1. 목표와 완료의 정의
@@ -279,8 +279,8 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P3-01 | 진행중 | A~G 공통 실행, 고정 Editor Shell의 편집 왕복·증분 비용, XML·C++ 중첩 Inspector의 공유 스타일 편집과 복구를 검증했다. 후보 전체의 공통 편집·오류 과제가 남았다. [상세](ROADMAP_STATUS.md#p3-01) | **▶ 다음 개발 포커스** · 후보별 동일 변경·오류 수정 과제 재실행 | [후보 비교](research/PHASE3_ASSESSMENT.md) · [중첩 Editor](research/PHASE3_NESTED_EDITOR_STYLE.md) | Settings/Dashboard 부분 과제의 기능 완성도 동등 |
-| P3-02 | 진행중 | 정량·정성 규칙을 등록했다. 같은 조건의 후보별 점수는 결측이다. [상세](ROADMAP_STATUS.md#p3-02) | 사전 가중치로 정량/정성 평가 | [평가 규칙·증거](research/PHASE3_ASSESSMENT.md#p3-0203-계측-및-민감도-규칙) | 생산성 25%, API 20%, runtime 20%, 디자인 15%, 유지보수 10%, tooling 10% |
+| P3-01 | 완료 | A~G에서 같은 중첩 편집, 오류와 복구 및 Settings·Dashboard 목록을 검증했다. 적용 경과·별도 빌드 비용·미측정 범위를 기록했다. [상세](ROADMAP_STATUS.md#p3-01) | 후보별 동일 변경·오류 수정 과제 재실행 | [A~G 실행 결과](research/PHASE3_AUTHORING_MATRIX.md) | 동일 입력과 성공 조건의 기능 결과 및 비용 근거 확보 |
+| P3-02 | 진행중 | 정량·정성 규칙을 등록했다. A~G 실행의 원시 지표와 결측 근거를 연결하는 작업이 남았다. [상세](ROADMAP_STATUS.md#p3-02) | **▶ 다음 개발 포커스** · 사전 가중치로 정량/정성 평가 | [평가 규칙·증거](research/PHASE3_ASSESSMENT.md#p3-0203-계측-및-민감도-규칙) | 생산성 25%, API 20%, runtime 20%, 디자인 15%, 유지보수 10%, tooling 10% |
 | P3-03 | 진행중 | 기본 및 ±5%p 이동 31가지에서 결측을 보존했다. 순위 민감도는 비교 가능한 표본이 필요하다. [상세](ROADMAP_STATUS.md#p3-03) | 민감도 분석과 불확실성 검토 | 가중치 시나리오·결측 coverage | 근소한 순위 변화를 압도적 승자로 해석하지 않음 |
 | P3-04 | 진행중 | 네 필수 게이트의 최종 판정이 BLOCKED다. 하위 실험 범위와 통합 구현 판정을 함께 기록했다. [상세](ROADMAP_STATUS.md#p3-04) | Architecture/Product/Performance/DX gate 심사 | [품질 게이트](research/PHASE3_ASSESSMENT.md#p3-04-필수-품질-게이트) | 설계 수용 가능과 구현 검증을 별도 표시, 필수 실패 시 채택 불가 |
 | P3-05 | 진행중 | 작성·수명·상태·레이아웃·렌더링·스타일 제안과 채택 조건을 기록했다. [상세](ROADMAP_STATUS.md#p3-05) | 작성·lifecycle·state·layout·render·style 선택 | [ADR 0001~0006 초안](adr/README.md) | 대안/측정 근거/선택/미채택 이유/비용/위험/재검토 조건 |

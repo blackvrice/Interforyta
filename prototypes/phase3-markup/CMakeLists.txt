@@ -11,6 +11,14 @@ add_dependencies(gui_phase3_designer gui_dsl_domain_inputs)
 add_executable(gui_phase3_nested_editor nested_editor.cpp nested_editor_properties.cpp)
 target_link_libraries(gui_phase3_nested_editor PRIVATE gui_declarative_dsl)
 add_dependencies(gui_phase3_nested_editor gui_dsl_domain_inputs)
+if(TARGET gui_cpp_builder AND TARGET gui_hybrid)
+  add_executable(gui_phase3_nested_builder nested_editor_builder.cpp nested_editor_properties.cpp)
+  target_link_libraries(gui_phase3_nested_builder PRIVATE gui_cpp_builder)
+  add_dependencies(gui_phase3_nested_builder gui_authoring_cpp_builder)
+
+  add_executable(gui_phase3_nested_hybrid nested_editor_hybrid.cpp nested_editor_properties.cpp)
+  target_link_libraries(gui_phase3_nested_hybrid PRIVATE gui_hybrid)
+endif()
 if(BUILD_TESTING)
   add_test(NAME phase3_markup_contracts
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_phase3_markup.py"
@@ -26,4 +34,13 @@ if(BUILD_TESTING)
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_phase3_nested_editor.py"
       --executable "$<TARGET_FILE:gui_phase3_nested_editor>" --check)
   set_tests_properties(phase3_nested_editor_contracts PROPERTIES TIMEOUT 60)
+  if(TARGET gui_phase3_nested_builder AND TARGET gui_component_change_ast)
+    add_test(NAME phase3_authoring_matrix_contracts
+      COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_phase3_authoring_matrix.py"
+        --builder "$<TARGET_FILE:gui_phase3_nested_builder>" --hybrid "$<TARGET_FILE:gui_phase3_nested_hybrid>"
+        --nested "$<TARGET_FILE:gui_phase3_nested_editor>" --markup "$<TARGET_FILE:gui_phase3_markup>"
+        --c2-builder "$<TARGET_FILE:gui_component_change_builder>" --c2-dsl "$<TARGET_FILE:gui_component_change_ast>"
+        --c2-hybrid "$<TARGET_FILE:gui_component_change_hybrid>" --check)
+    set_tests_properties(phase3_authoring_matrix_contracts PROPERTIES TIMEOUT 60)
+  endif()
 endif()

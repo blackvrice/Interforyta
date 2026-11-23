@@ -1,0 +1,33 @@
+component InspectorRow(key: string, row_x: int) {
+  label key + ".selection" {
+    layout: fixed(row_x, 96, 224, 32);
+    text: "Inspect: " + selected;
+    value: selected;
+  }
+}
+component InspectorCard(key: string, row_x: int, heading: string) {
+  label key + ".heading" {
+    layout: fixed(row_x, 54, 224, 28);
+    text: heading;
+  }
+  use InspectorRow(key, row_x);
+}
+view editor {
+  canvas "editor.root" { layout: fill(); }
+  button "editor.select-camera" {
+    layout: fixed(16, 54, 176, 30);
+    text: "Camera";
+    on: "select_camera";
+  }
+  button "editor.select-scene" {
+    layout: fixed(16, 96, 176, 30);
+    text: "Scene";
+    on: "select_scene";
+  }
+  label "editor.viewport" {
+    layout: fixed(244, 180, 600, 300);
+    text: "Viewport";
+  }
+  use InspectorCard("editor.scene", 244, "Scene Inspector");
+  use InspectorCard("editor.preview", 568, "Preview Inspector");
+}
