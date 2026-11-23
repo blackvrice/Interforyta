@@ -1,6 +1,7 @@
 from pathlib import Path
 import copy
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -109,16 +110,70 @@ class RuntimeCoverageTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Coverage output differs"):
                 coverage.main(args + ["--audit"])
 
+    def test_preview_catalog_requires_pilot_scope_and_pinned_base(self):
+        with tempfile.TemporaryDirectory() as directory:
+            catalog = Path(directory) / "catalog.json"
+            spec = json.loads(coverage.FIXTURE.read_text(encoding="utf-8"))
+            spec["base_catalog_sha256"] = "0" * 64
+            catalog.write_text(json.dumps(spec), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Pinned base coverage catalog differs"):
+                coverage.registration(catalog)
+
+            spec["base_catalog_sha256"] = coverage.runner.sha256(coverage.BASE_FIXTURE)
+            spec["archives"][0]["purpose"] = "formal"
+            catalog.write_text(json.dumps(spec), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Invalid archive purpose"):
+                coverage.registration(catalog)
+
+    def test_preview_rejects_duplicate_schedule_and_physical_claim(self):
+        entry = coverage.registration(coverage.FIXTURE)["archives"][-1]
+        directory = coverage.ROOT / entry["path"]
+        summary = coverage.read(directory / "summary.json")
+        duplicate = copy.deepcopy(summary)
+        duplicate["jobs"][1] = duplicate["jobs"][0]
+        with self.assertRaisesRegex(ValueError, "preview schedule differs"):
+            coverage.replay_preview(entry, directory, duplicate)
+        with self.assertRaisesRegex(ValueError, "Unexpected isolated preview scope"):
+            coverage.replay_preview(entry, directory, {**summary, "input_to_display_ms": 0})
+
+    def test_preview_recomputes_input_intervals_even_with_matching_summary_hash(self):
+        entry = coverage.registration(coverage.FIXTURE)["archives"][-1]
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "archive"
+            shutil.copytree(coverage.ROOT / entry["path"], archive)
+            summary_path, audit_path = archive / "summary.json", archive / "audit.json"
+            summary, audit = coverage.read(summary_path), coverage.read(audit_path)
+            summary["jobs"][0]["input_intervals_ns"][0]["input_to_gdi_ns"] += 1
+            summary_path.write_text(json.dumps(summary), encoding="utf-8")
+            audit["artifacts_sha256"]["summary.json"] = coverage.runner.sha256(summary_path)
+            audit_path.write_text(json.dumps(audit), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "preview input intervals differ"):
+                coverage.replay_preview(entry, archive, summary)
+
     def test_registered_source_archives_replay_real_coverage(self):
-        _, rows, processes, windows, raw_stats, aggregates = coverage.run_catalog(coverage.FIXTURE)
-        self.assertEqual((len(processes), len(raw_stats), len(aggregates), len(windows)), (296, 13772, 4620, 48))
+        sources, rows, processes, windows, raw_stats, aggregates = coverage.run_catalog(coverage.FIXTURE)
+        self.assertEqual((len(sources), sum(row["file_count"] for row in sources)), (10, 973))
+        self.assertEqual((len(processes), len(raw_stats), len(aggregates), len(windows)), (320, 14036, 4708, 48))
         summary = {row["archive"]: row for row in rows}
         self.assertEqual(summary["r2-list"]["observations_used"], 36000)
         self.assertEqual(summary["r4-observer"]["observations_used"], 3840)
         self.assertEqual((summary["r3-idle"]["verified_idle_windows"], summary["r3-idle"]["planned_idle_windows"]), (5, 36))
         self.assertEqual(summary["r3-idle"]["observations_used"], 0)
         self.assertEqual(summary["r3-idle-pilot"]["observations_used"], 12)
-        self.assertIsNone(summary["physical-input-to-display"]["observations_used"])
+        for archive in ("r4-isolated-gdi", "r4-isolated-input-gdi"):
+            self.assertEqual((summary[archive]["observations_used"], summary[archive]["passed_processes"]), (48, 12))
+            self.assertEqual(summary[archive]["purpose"], "pilot")
+        isolated = [run for run, _, _ in processes if run["execution_path"] == "isolated-desktop"]
+        self.assertEqual(len(isolated), 24)
+        self.assertTrue(all(run["observation_unit"] == "paint-stages" and run["measured"] == 4 for run in isolated))
+        inputs = [row for row in aggregates if row["metric"] == "input_to_gdi_ns"]
+        self.assertEqual(len(inputs), 12)
+        self.assertEqual(sum(row["measured_samples"] for row in inputs), 36)
+        self.assertTrue(all(row["archive"] == "r4-isolated-input-gdi" and row["contributing_processes"] == 3
+                            for row in inputs))
+        for archive in ("r4-visible-gdi", "physical-input-to-display"):
+            self.assertEqual(summary[archive]["status"], "pending-environment")
+            self.assertIsNone(summary[archive]["observations_used"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,123 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/p113-input-gdi-build-01/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/p113-input-gdi-build-01/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/p113-input-gdi-build-01
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 14
+    Start 14: runtime_components_tool_contracts
+
+14: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_components.py"
+14: Working Directory: D:/source/GraphicsUI/out/p113-input-gdi-build-01
+14: Test timeout computed to be: 30
+test 10
+    Start 10: runtime_startup_tool_contracts
+
+10: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_startup.py"
+10: Working Directory: D:/source/GraphicsUI/out/p113-input-gdi-build-01
+10: Test timeout computed to be: 30
+10: ..........
+10: ----------------------------------------------------------------------
+10: Ran 10 tests in 0.343s
+10: 
+10: OK
+1/8 Test #10: runtime_startup_tool_contracts .......   Passed    0.51 sec
+test 11
+    Start 11: runtime_list_tool_contracts
+
+11: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_list.py"
+11: Working Directory: D:/source/GraphicsUI/out/p113-input-gdi-build-01
+11: Test timeout computed to be: 30
+11: ..........
+11: ----------------------------------------------------------------------
+11: Ran 10 tests in 0.006s
+11: 
+11: OK
+2/8 Test #11: runtime_list_tool_contracts ..........   Passed    0.18 sec
+test 12
+    Start 12: runtime_idle_tool_contracts
+
+12: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_idle.py"
+12: Working Directory: D:/source/GraphicsUI/out/p113-input-gdi-build-01
+12: Test timeout computed to be: 30
+12: .....{"state": "foreground", "status": "failed", "cpu_one_core_percent": 0.0, "failure": "ValueError: R3 target exited during idle window"}
+12: {"state": "foreground", "status": "failed", "cpu_one_core_percent": null, "failure": "ValueError: R3 target exited during idle window"}
+12: ..........
+12: ----------------------------------------------------------------------
+12: Ran 15 tests in 0.043s
+12: 
+12: OK
+3/8 Test #12: runtime_idle_tool_contracts ..........   Passed    0.29 sec
+test 15
+    Start 15: runtime_component_phases_contracts
+
+15: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_component_phases.py"
+15: Working Directory: D:/source/GraphicsUI/out/p113-input-gdi-build-01
+15: Test timeout computed to be: 30
+15: .........
+15: ----------------------------------------------------------------------
+15: Ran 9 tests in 0.014s
+15: 
+15: OK
+4/8 Test #15: runtime_component_phases_contracts ...   Passed    0.23 sec
+test 16
+    Start 16: runtime_animation_contracts
+
+16: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_animation.py"
+16: Working Directory: D:/source/GraphicsUI/out/p113-input-gdi-build-01
+16: Test timeout computed to be: 30
+16: ........
+16: ----------------------------------------------------------------------
+16: Ran 8 tests in 0.034s
+16: 
+16: OK
+5/8 Test #16: runtime_animation_contracts ..........   Passed    0.24 sec
+test 17
+    Start 17: runtime_observer_contracts
+
+17: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_observer.py"
+17: Working Directory: D:/source/GraphicsUI/out/p113-input-gdi-build-01
+17: Test timeout computed to be: 30
+17: .........
+17: ----------------------------------------------------------------------
+17: Ran 9 tests in 0.018s
+17: 
+17: OK
+6/8 Test #17: runtime_observer_contracts ...........   Passed    0.26 sec
+test 18
+    Start 18: runtime_coverage_contracts
+
+18: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_coverage.py"
+18: Working Directory: D:/source/GraphicsUI/out/p113-input-gdi-build-01
+18: Test timeout computed to be: 60
+18: ..............
+18: ----------------------------------------------------------------------
+18: Ran 14 tests in 7.099s
+18: 
+18: OK
+18: {"status": "passed", "registered_processes": 0, "process_statistics_rows": 0, "repeated_statistics_rows": 0, "idle_windows": 0}
+18: {"status": "passed", "registered_processes": 0, "process_statistics_rows": 0, "repeated_statistics_rows": 0, "idle_windows": 0}
+7/8 Test #18: runtime_coverage_contracts ...........   Passed    7.44 sec
+14: .......................................
+14: ----------------------------------------------------------------------
+14: Ran 39 tests in 18.445s
+14: 
+14: OK
+8/8 Test #14: runtime_components_tool_contracts ....   Passed   18.64 sec
+
+The following tests passed:
+	runtime_startup_tool_contracts
+	runtime_list_tool_contracts
+	runtime_idle_tool_contracts
+	runtime_component_phases_contracts
+	runtime_animation_contracts
+	runtime_observer_contracts
+	runtime_coverage_contracts
+	runtime_components_tool_contracts
+
+100% tests passed, 0 tests failed out of 8
+
+Total Test time (real) =  18.66 sec

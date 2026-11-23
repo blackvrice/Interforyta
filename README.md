@@ -58,7 +58,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - [Editor 검증 결과](docs/research/EDITOR_REPORT.md) — 네 대상 76개 검사, 고정 3-pane·Inspector 편집·Ctrl+S·내부 drag/drop, 캡처 16장.
 - [M1 변경 실험 결과](docs/research/M1_REPORT.md) — 네 대상 76개 검사, MetricCard·Latency binding·4열/2열, 사전 등록 경과/실패 기록.
 - [D1 binding 오류 검출·복구](docs/research/DEBUG_BINDING_REPORT.md) — 네 대상의 stale card 검출과 원본 복구; blind 진단 시간은 미측정.
-- [P1-14 통합 반복 통계](docs/research/RUNTIME_COVERAGE_REPORT.md) · 8개 보관본·296개 프로세스 기록 재검증. R3·표시 반복 대기.
+- [P1-14 통합 반복 통계](docs/research/RUNTIME_COVERAGE_REPORT.md) · 격리 GDI·입력 자료를 포함해 10개 보관본·320개 프로세스 기록 재검증. R3·실제 표시 반복 대기.
 - [P1-13 화면 밖 계측 설정 비교](docs/research/RUNTIME_OBSERVER_REPORT.md) · 24개 묶음·120개 프로세스 검증. 실제 입력→표시 관찰 대기.
 - [P1-12 연속 스크롤·애니메이션](docs/research/RUNTIME_ANIMATION_REPORT.md) · 새 프로세스 24개·17,280프레임 검증. R3 유휴 본 재측정은 전경 환경 대기.
 - [P1-11 화면 밖 단계별 계측](docs/research/RUNTIME_COMPONENT_PHASES_REPORT.md) · 36개 새 프로세스와 432개 요청 검증. 실제 창 표시 검증 대기.

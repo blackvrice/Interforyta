@@ -17,11 +17,13 @@ import runtime_component_phases as phases
 import runtime_idle as idle
 import runtime_list as lists
 import runtime_observer as observer
+import runtime_preview_isolated as preview
 import runtime_startup as startup
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = ROOT / "fixtures/runtime-coverage.json"
+BASE_FIXTURE = ROOT / "fixtures/runtime-coverage.json"
+FIXTURE = ROOT / "fixtures/runtime-coverage-with-preview.json"
 FRAMEWORKS = tuple(r4.contract.FRAMEWORKS)
 START_METRICS = ("launch_to_observed_marker_ms", "host_entry_to_observed_ms")
 LIST_METRICS = ("dispatch_ms", "observed_ms")
@@ -61,17 +63,24 @@ def inventory(directory):
 
 def registration(path):
     spec = read(path)
-    families = {"startup", "list", "idle", "r4", "phases", "animation", "observer"}
+    families = {"startup", "list", "idle", "r4", "phases", "animation", "observer", "preview"}
     require(spec["schema_version"] == 1 and spec["case_id"] == "p1-14-runtime-coverage-v1"
             and isinstance(spec["baseline_commit"], str) and len(spec["baseline_commit"]) == 40,
             "Unrecognized coverage registration")
+    if "base_catalog_sha256" in spec:
+        base_hash = spec.pop("base_catalog_sha256")
+        require(r4.digest(base_hash) and runner.sha256(BASE_FIXTURE) == base_hash, "Pinned base coverage catalog differs")
+        base = read(BASE_FIXTURE)
+        spec["archives"] = [*base["archives"], *spec["archives"]]
+        spec["pending"] = [*base["pending"], *spec["pending"]]
     entries = spec["archives"]
     require(entries and {i["family"] for i in entries} <= families, "Unsupported coverage archive family")
     all_ids = [i["id"] for i in entries] + [i["id"] for i in spec["pending"]]
     require(all(isinstance(key, str) and key for key in all_ids) and len(set(all_ids)) == len(all_ids),
             "Duplicate or empty coverage ID")
     require(len({i["path"] for i in entries}) == len(entries), "An archive may only appear once in the coverage catalog")
-    require(all(i["purpose"] in ("formal", "pilot") and (i["family"] == "idle" or i["purpose"] == "formal")
+    purposes = {"idle": ("formal", "pilot"), "preview": ("pilot",)}
+    require(all(i["purpose"] in purposes.get(i["family"], ("formal",))
                 and r4.digest(i["inventory_sha256"]) and r4.contract.integer(i["file_count"], 1) for i in entries),
             "Invalid archive purpose or inventory")
     require(all(isinstance(i["reason"], str) and i["reason"].strip() for i in spec["pending"]),
@@ -368,6 +377,74 @@ def replay_modern(entry, directory, summary):
     return reports, [], len(jobs), 0
 
 
+def replay_preview(entry, directory, summary):
+    case = summary["case_id"]
+    with_input = case == "r4-isolated-preview-input-gdi-v2"
+    require(case in ("r4-isolated-preview-gdi-v1", "r4-isolated-preview-input-gdi-v2")
+            and summary["desktop"] == "private-unswitched" and summary["input"] == "posted-to-child-window"
+            and summary["display_scanout_ms"] is None and summary["input_to_display_ms"] is None
+            and r4.contract.same_typed(summary["count"], 100), "Unexpected isolated preview scope")
+    protocol = r4.contract.load_protocol()
+    frameworks = protocol["frameworks"]
+    expected = [(round_index + 1, name) for round_index in range(3)
+                for name in frameworks[round_index:] + frameworks[:round_index]]
+    jobs = summary["jobs"]
+    require([(job["round"], job["framework"]) for job in jobs] == expected
+            and all(type(job["round"]) is int and "failure" not in job for job in jobs), "Isolated preview schedule differs")
+    commit = summary["source_base_commit"]
+    audit = read(directory / "audit.json")
+    artifacts = audit["artifacts_sha256"]
+    manifest = audit["source_sha256"]
+    require(audit["status"] == "passed" and isinstance(commit, str) and len(commit) == 40
+            and manifest and all(r4.digest(value) for value in manifest.values())
+            and r4.digest(summary["controller_sha256"]), "Isolated preview source identity missing")
+    require(set(summary["executables_sha256"]) == set(frameworks), "Isolated preview executable inventory differs")
+    checked(directory, "summary.json", artifacts["summary.json"])
+    checked(directory, "regression.log", artifacts["regression.log"])
+    receipt = {"source_commit": commit, "source_sha256": manifest, "executable_sha256": summary["executables_sha256"],
+               "configuration": summary["configuration"]}
+    reports = []
+    paints, transitions = 0, 0
+    for job in jobs:
+        framework = job["framework"]
+        tag = f"round-{job['round']}-{framework}"
+        name, stderr = f"{tag}.json", f"{tag}.stderr.txt"
+        require(job["trace"] == name and job["stderr"] == stderr and artifacts[name] == job["trace_sha256"],
+                "Isolated preview artifact identity differs")
+        path = checked(directory, name, job["trace_sha256"])
+        checked(directory, stderr, artifacts[stderr])
+        trace = read(path)
+        r4.verify.validate_window_preview(trace, framework, summary["count"], protocol, require_timing=True,
+                                         require_input_timing=with_input)
+        require(trace["preview_timing_protocol_id"] == r4.verify.PREVIEW_GDI_PROTOCOLS[int(with_input)],
+                "Isolated preview timing protocol differs")
+        stages = trace["preview_stages"]
+        gdi = preview.gdi_intervals(stages)
+        require(r4.contract.same_typed(gdi, job["gdi_intervals_ns"]), "Isolated preview GDI intervals differ")
+        stats = {(row["operation"], f"{metric}_ns"): distribution([row[metric]])
+                 for row in gdi for metric in ("request_to_gdi", "rgb_to_gdi")}
+        paints += len(gdi)
+        if with_input:
+            inputs = preview.input_intervals(stages)
+            require(r4.contract.same_typed(inputs, job["input_intervals_ns"]), "Isolated preview input intervals differ")
+            stats.update({(row["to_operation"], metric): distribution([row[metric]])
+                          for row in inputs for metric in ("input_to_request_ns", "input_to_gdi_ns")})
+            transitions += len(inputs)
+        else:
+            require(all(stage["action"] == "space" for stage in stages) and "input_intervals_ns" not in job,
+                    "Unexpected input timing in the GDI-only archive")
+        run = run_record(entry, directory, path, {**job, "count": summary["count"]}, receipt,
+                         measured=len(gdi), warmup=0, backend=trace["render_backend"], unit_name="paint-stages")
+        run["execution_path"] = "isolated-desktop"
+        reports.append((run, stats, None))
+    counts = {"processes_passed": len(expected), "paint_stages_passed": paints}
+    if with_input:
+        counts["input_transitions_passed"] = transitions
+    require(all(r4.contract.same_typed(record[key], value) for record in (summary, audit) for key, value in counts.items()),
+            "Isolated preview observation counts differ")
+    return reports, [], len(expected), 0
+
+
 def ensure_uniform(runs):
     by_framework = defaultdict(set)
     for run, _, _ in runs:
@@ -449,7 +526,7 @@ def as_csv(rows):
 def run_catalog(catalog, root=ROOT):
     spec = registration(catalog)
     coverage_rows, all_runs, all_windows, sources = [], [], [], []
-    replay = {"startup": replay_startup, "list": replay_list, "idle": replay_idle}
+    replay = {"startup": replay_startup, "list": replay_list, "idle": replay_idle, "preview": replay_preview}
     for entry in spec["archives"]:
         directory = relative_path(root, entry["path"])
         inventory_hash = inventory(directory)

@@ -14,6 +14,14 @@ import verify_runtime_components as preview
 EXPECTED_ACTIONS = ("space", "enter", "right", "escape")
 
 
+def gdi_intervals(stages):
+    return [{
+        "operation": stage["operation"],
+        "request_to_gdi": stage["phase_ns"]["gdi_complete"] - stage["phase_ns"]["request"],
+        "rgb_to_gdi": stage["phase_ns"]["gdi_complete"] - stage["phase_ns"]["rgb_ready"],
+    } for stage in stages]
+
+
 def input_intervals(stages):
     if tuple(stage["action"] for stage in stages) != EXPECTED_ACTIONS:
         raise ValueError("Isolated preview accepted a different key sequence")
@@ -56,11 +64,7 @@ def run(build, configuration, qt, output):
                 stages = data["preview_stages"]
                 job["input_intervals_ns"] = input_intervals(stages)
                 job["trace_sha256"] = runner.sha256(trace)
-                job["gdi_intervals_ns"] = [{
-                    "operation": stage["operation"],
-                    "request_to_gdi": stage["phase_ns"]["gdi_complete"] - stage["phase_ns"]["request"],
-                    "rgb_to_gdi": stage["phase_ns"]["gdi_complete"] - stage["phase_ns"]["rgb_ready"],
-                } for stage in stages]
+                job["gdi_intervals_ns"] = gdi_intervals(stages)
             except (subprocess.TimeoutExpired, OSError, ValueError, KeyError, TypeError) as error:
                 job["failure"] = str(error)
             jobs.append(job)

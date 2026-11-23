@@ -53,7 +53,7 @@ G2의 후보별 실행·공통 기능·비용 근거에는 P2-12의 headless 비
 보관본 기준과 리포트의 프로세스·표본 수를 대조했다. 아래 명령은 기존 원자료와 집계에서 반복 검증을 재수행한다.
 
 ```powershell
-python tools/runtime_coverage.py --output benchmarks/results/runtime-coverage/2026-11-23/coverage-01 --audit
+python tools/runtime_coverage.py --catalog fixtures/runtime-coverage.json --output benchmarks/results/runtime-coverage/2026-11-23/coverage-01 --audit
 ```
 
 감사에서 프로세스 기록 296개, 프로세스별 통계 13,772행, 반복 집계 4,620행, R3 창 상태 48개를 확인했다. 이 종합에는 새 화면 표시나 참여자 실험이 없으므로 그 결과는 결측으로 유지한다. [보관본 감사 방법](RUNTIME_COVERAGE_REPORT.md#재실행)
