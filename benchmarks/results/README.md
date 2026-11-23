@@ -1,3 +1,6 @@
+**2026-11-23 P1-07 캐시 기반 도구 체인 준비 검증** · 네 대상의 독립 Release 구성·빌드·실행과 `install-ready` 기록을 확인했다. 실제 작성 실험은 착수 전이다.
+[검증 절차](../../docs/research/FIRST_IMPLEMENTATION_PROTOCOL.md#도구-체인-준비-검증) · [실행 요약과 CTest 원문](first-implementation/2026-11-23/readiness-01/summary.json)
+
 **2026-11-23 P1-14 런타임 보관본 통합 검증** · 원자료 8개 보관본·296개 프로세스 기록과 CTest 140개·Python 494개를 검증했다.
 [보고서](../../docs/research/RUNTIME_COVERAGE_REPORT.md) · [실행 범위](runtime-coverage/2026-11-23/coverage-01/coverage.csv) · [감사](runtime-coverage/2026-11-23/coverage-audit-01.json)
 

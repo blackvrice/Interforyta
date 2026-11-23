@@ -53,3 +53,32 @@ ctest --test-dir out/authoring-contract -C Release -R '^(first_implementation_co
 기존 Release C++ 바이너리와 현재 Python 소스의 전체 회귀에서 CTest 141개 중 140개가 통과했고 Python 검사 501개가 통과했다. 나머지 한 항목은 제한된 환경에서 Windows 격리 데스크톱 생성이 거부된 입력 검사였다. 해당 항목을 격리 데스크톱 생성이 허용된 환경에서 실행해 코어 6개와 Windows 입력 시나리오 7개를 검증했다. CMake 구성에는 성공했고, 전체 재빌드는 파일 목록 확인 단계에서 멈춰 중단했다.
 
 새 카운터의 실제 설치·작성·창 관찰은 아직 실행하지 않았다. 실제 시작부터 기능 증거까지 기록한 뒤 P1-07 결과를 작성한다.
+
+## 도구 체인 준비 검증
+
+Windows x64에서 MSVC 19.44.35228.0·CMake 4.3.1·Ninja 1.13.2로 대상마다 새 Release 빌드를 구성했다. 네 대상에서 실제 빌드와 CTest 한 건씩 통과했다. 각 리허설 기록은 `install-ready`에서 마쳤고 `summary`로 첨부 해시를 재검증했다. [실행 요약과 CTest 원문](../../benchmarks/results/first-implementation/2026-11-23/readiness-01/summary.json)
+
+| 대상 | 새 실행에서 확인한 동작 |
+|---|---|
+| Qt Quick 6.8.3 | 화면 밖 플랫폼에서 QML 모듈을 불러와 `Item`을 만들고 속성 값을 읽었다. 실행 시 Qt 버전도 확인했다. |
+| Slint 1.13.1 | CMake의 정확한 버전 패키지로 `.slint`를 C++로 생성하고 컴포넌트를 만들어 속성 값을 읽었다. |
+| Dear ImGui 1.92.1 | 잠금 커밋의 소스로 빌드하고 버전·자료구조 검사를 거쳐 컨텍스트를 만들고 해제했다. |
+| RmlUi 6.1 | 잠금 커밋의 FreeType과 RmlUi를 빌드하고 기본 폰트 엔진과 함께 초기화·종료했다. |
+
+앞선 실행은 제한된 환경에서 MSVC ABI 탐지 단계가 진행되지 않아 중단했다. MSVC 실행이 허용된 환경에서 새 폴더로 검증을 수행했다. 공용 의존성 검사 경로를 바꾼 뒤 기존 상위 프로젝트에서 Dear ImGui·RmlUi 옵션을 함께 켜 CMake 구성을 확인했고, 잘못된 커밋은 거부됐다. 기록 도구의 Python 검사 7개도 통과했다.
+
+MSVC x64 개발자 셸에서 Ninja가 실행 가능해야 한다. 독립 프로젝트는 기본으로 저장소의 `.deps`를 사용한다. 동일 구조의 별도 의존성 경로는 `GUI_READINESS_DEPS`로 지정할 수 있다. 빌드 경로는 대상별로 새 이름을 사용한다. [도구 체인 검사 소스](../../prototypes/first-implementation-readiness/CMakeLists.txt)
+
+```powershell
+foreach ($framework in 'qt-quick', 'slint', 'dear-imgui', 'rmlui') {
+    $build = "out/p107-readiness-new-$framework"
+    cmake -S prototypes/first-implementation-readiness -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DGUI_READINESS_FRAMEWORK=$framework"
+    if ($LASTEXITCODE) { throw "Configure failed for $framework" }
+    cmake --build $build --parallel 4
+    if ($LASTEXITCODE) { throw "Build failed for $framework" }
+    ctest --test-dir $build -V --output-on-failure
+    if ($LASTEXITCODE) { throw "Readiness check failed for $framework" }
+}
+```
+
+검증 대상은 기존 의존성을 사용한 환경 준비다. 새 설치 시간과 실제 카운터의 TTFA·TTFI·TFC는 `null`이다. 새 과제는 별도 실행 디렉터리에서 사전 시작 마커를 기록하고, 실제 창 관찰이 가능한 조건에서 진행한다.

@@ -1,0 +1,130 @@
+{
+  "case_id": "p107-toolchain-readiness",
+  "status": "passed",
+  "evidence_date": "2026-11-23",
+  "source_base_commit": "5aea434bd2db4c45917d47ae01e9413226e8399d",
+  "os": "Windows-11-10.0.26300-SP0",
+  "compiler": "MSVC 19.44.35228.0",
+  "cmake": "4.3.1",
+  "ninja": "1.13.2",
+  "build_configuration": "Release",
+  "mode": "rehearsal",
+  "setup": "cached",
+  "window_presented": false,
+  "formal_trials_started": 0,
+  "clean_install_s": null,
+  "ttfa_s": null,
+  "ttfi_s": null,
+  "tfc_s": null,
+  "ranking_allowed": false,
+  "earlier_attempt": "unprivileged compiler ABI detection stopped without a readiness result",
+  "first_implementation_unit_tests_passed": 7,
+  "top_level_imgui_rmlui_configure_passed": true,
+  "mismatched_commit_rejected": true,
+  "source_sha256": {
+    "cmake/VerifyDependency.cmake": "eecc24d5c8d16e3937d92e08c82e9fa5edf1489bc0ab47184e7c08288886c931",
+    "dependencies.lock.json": "040247fcd3d21015d4ded77333c338f09e93ac5bfa85687e3c13775bdd1e4ec1",
+    "fixtures/first-implementation.json": "8b5a546ff2f939160a18caf7c05d30ea98a59941d4d718f8816d7ff73f43193a",
+    "prototypes/first-implementation-readiness/CMakeLists.txt": "1042c49fb7fd494286931c0cb421872d83304800647715b07caf812e314d88e2",
+    "prototypes/first-implementation-readiness/dear-imgui.cpp": "864eabd1dd71dce5872851c04e148128b0787068bc6561d3226646ecd76982f9",
+    "prototypes/first-implementation-readiness/probe.slint": "2197420b9a3677841ef53898905a00699648a887756f6e846e9760fef3fe9625",
+    "prototypes/first-implementation-readiness/qt-quick.cpp": "a3a77b16c2fc72acb9f57530571638143b4446fdc002a16b0003a4be4717004a",
+    "prototypes/first-implementation-readiness/rmlui.cpp": "a350efa15c75623c49acec4c63e52ebd66245e8de701e6314e5c50d2f9881046",
+    "prototypes/first-implementation-readiness/slint.cpp": "d0411882f5b558b6a2fff9dbc6b7c8c1054c3c57e400da403d62f3340f1d5414"
+  },
+  "results": [
+    {
+      "framework": "qt-quick",
+      "dependency": {
+        "repository": "https://github.com/qt/qtdeclarative.git",
+        "commit": "2ec235a2235a119887683e55787b93f99dc5f12f",
+        "tag": "v6.8.3",
+        "version": "6.8.3",
+        "role": "competitor only"
+      },
+      "checkpoints": [
+        "install-ready"
+      ],
+      "trial_end": "Readiness rehearsal ended before learning and manual UI observation",
+      "stage_passed": {
+        "configure": true,
+        "build": true,
+        "run": true
+      },
+      "proof": "Qt Quick 6.8.3 loaded a QtQuick Item without a window",
+      "binary_sha256": "d506f99e021eb6757b9b0532a2ead503a8e180ce0526e9546c879bebaea4e910",
+      "ctest_log": "qt-quick-ctest.log",
+      "ctest_log_sha256": "d17afb37435a0b817caf1d7221d3d899caadda8bf4d673b18c886759da751228"
+    },
+    {
+      "framework": "slint",
+      "dependency": {
+        "repository": "https://github.com/slint-ui/slint.git",
+        "commit": "70ad5e38344ed600c2fc763da9787f2e7ef3db7f",
+        "tag": "v1.13.1",
+        "version": "1.13.1",
+        "role": "competitor only"
+      },
+      "checkpoints": [
+        "install-ready"
+      ],
+      "trial_end": "Readiness rehearsal ended before learning and manual UI observation",
+      "stage_passed": {
+        "configure": true,
+        "build": true,
+        "run": true
+      },
+      "proof": "Slint 1.13.1 compiled and instantiated a component without showing it",
+      "binary_sha256": "7eb9b6ad70d022c6c7a8eb80070d3eb4afd4f9c0b4ae859f6225b21b2715087f",
+      "ctest_log": "slint-ctest.log",
+      "ctest_log_sha256": "f8089a9898980810f093ad996940aa419031c7d70d06f6be8afd79c9cb6bf1d1"
+    },
+    {
+      "framework": "dear-imgui",
+      "dependency": {
+        "repository": "https://github.com/ocornut/imgui.git",
+        "commit": "5d4126876bc10396d4c6511853ff10964414c776",
+        "tag": "v1.92.1",
+        "version": "1.92.1",
+        "role": "competitor only; master release, docking excluded"
+      },
+      "checkpoints": [
+        "install-ready"
+      ],
+      "trial_end": "Readiness rehearsal ended before learning and manual UI observation",
+      "stage_passed": {
+        "configure": true,
+        "build": true,
+        "run": true
+      },
+      "proof": "Dear ImGui 1.92.1 created and destroyed a context",
+      "binary_sha256": "a0d79b0b48b0a97106541ade3ee796ef5482484c368e79fd07b7da6102d027ce",
+      "ctest_log": "dear-imgui-ctest.log",
+      "ctest_log_sha256": "57df4b7bc9b4fed730a3db2d4392e72014d2afdf9032b2a0814a397671b57d4d"
+    },
+    {
+      "framework": "rmlui",
+      "dependency": {
+        "repository": "https://github.com/mikke89/RmlUi.git",
+        "commit": "58c751531f4c1a1eb2dc56f409b8e8a323a0c9ad",
+        "tag": "6.1",
+        "tag_object": "613b206bb313808fc45924b3e6ecfbcf35b91438",
+        "version": "6.1",
+        "role": "competitor only"
+      },
+      "checkpoints": [
+        "install-ready"
+      ],
+      "trial_end": "Readiness rehearsal ended before learning and manual UI observation",
+      "stage_passed": {
+        "configure": true,
+        "build": true,
+        "run": true
+      },
+      "proof": "RmlUi 6.1 initialized and shut down with the FreeType engine",
+      "binary_sha256": "8014507137bfb886320d85785d99cb2567753ad6cbca173facbb18fc001937bd",
+      "ctest_log": "rmlui-ctest.log",
+      "ctest_log_sha256": "d667bffdbeace2d943e242e6e8fe37bf825f24dd1539e1c602ff00e84aefe045"
+    }
+  ]
+}

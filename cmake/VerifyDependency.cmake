@@ -1,5 +1,5 @@
 function(gui_verify_dependency name path)
-  file(READ "${PROJECT_SOURCE_DIR}/dependencies.lock.json" lock)
+  file(READ "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../dependencies.lock.json" lock)
   string(JSON expected GET "${lock}" "${name}" commit)
   execute_process(COMMAND git -C "${path}" rev-parse HEAD OUTPUT_VARIABLE actual OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE rc)
   if(NOT rc EQUAL 0 OR NOT actual STREQUAL expected)
