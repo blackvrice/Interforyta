@@ -11,9 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P1-13 CPU·GPU·메모리·draw/upload·표시 지연](#p1-13) | **진행중**. 화면 밖에서 다섯 계측 설정을 대응 비교한다. |
-| 이번 요청에서 수행한 작업 | [P1-13 독립 계측 설정과 구간 검증](research/RUNTIME_OBSERVER_PROTOCOL.md) | Windows 리소스 조회와 OpenGL 쿼리·draw/upload 계수를 각각 제어하고 GL API 경과를 기록한다. |
-| 현재 실행 / 다음 구현 | 화면 밖 대응 계측·회귀 완료 / 실제 입력→표시 관찰 대기 | 120개 프로세스·요청 5,280개, CTest 139개·Python 483개 통과. [결과](research/RUNTIME_OBSERVER_REPORT.md) |
+| ▶ 다음 개발 포커스 | [P1-14 반복 실행·통계 자동 집계](#p1-14) | **진행중**. 기존 원자료에서 반복 범위와 결측을 판정한다. |
+| 이번 요청에서 수행한 작업 | [P1-14 통합 오프라인 재검증](research/RUNTIME_COVERAGE_REPORT.md) | 프로세스별·반복 통계, 기록된 실행 환경, R3 창 상태를 연결했다. |
+| 현재 실행 / 다음 구현 | 오프라인 집계·회귀 완료 / R3·표시 반복 대기 | 8개 보관본과 296개 프로세스 기록, CTest 140개·Python 494개를 검증했다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 별도 환경 대기 | [P1-11 실제 창 표시](#p1-11) · [P1-12 R3 idle 본 재측정](#p1-12) | 작업 PC 사용과 겹치지 않는 표시·전경 환경을 확보한 뒤 재개한다. |
 
@@ -51,7 +51,7 @@
 - **근거:** [R2](research/RUNTIME_LIST_REPORT.md) · [ANIM 화면 밖 반복](research/RUNTIME_ANIMATION_REPORT.md) · [R3 실패·재개 조건](research/RUNTIME_IDLE_REPORT.md).
 
 <a id="p1-13"></a>
-### ▶ P1-13 CPU·GPU·메모리·draw/upload·표시 지연
+### P1-13 CPU·GPU·메모리·draw/upload·표시 지연
 
 - **끝난 부분:** 기존 R3·R4 프로세스 CPU·메모리와 OpenGL 쿼리·draw/upload 자료에 더해 독립 on/off 설정과 API 경과를 구현했다. 지원 상태와 결측 이유를 경로별로 기록했다. 동일 픽셀에서 24개 묶음·96개 대응 차이를 검증했다.
 - **완료하지 못한 이유:** 실제 입력→표시는 별도 표시 환경과 외부 동기 관찰이 필요하다. 드라이버 내부 전송량·VRAM에 해당하는 관찰도 남았다.
@@ -60,14 +60,13 @@
 - **근거:** [계측 비용과 실제 표시 검증 규약](research/RUNTIME_OBSERVER_PROTOCOL.md) · [대응 결과와 원자료](research/RUNTIME_OBSERVER_REPORT.md) · [R3 지표 한계](research/RUNTIME_IDLE_REPORT.md) · [R4 GPU·upload·반복 결과](research/RUNTIME_COMPONENTS_REPORT.md).
 
 <a id="p1-14"></a>
-### P1-14 반복 실행·통계 자동 집계
+### ▶ P1-14 반복 실행·통계 자동 집계
 
-- **끝난 부분:** R1/R2 반복과 warmup 제외·분위수·분산 집계가 있다. R4 새 process36개와552개 집계의 오프라인 재계산·해시 대조도 검증했다.
-- **완료하지 못한 이유:** 통계 도구가 완성된 구간과 전체 실험 완료는 다르다. ANIM 화면 밖 반복에서 원자료와 기한 초과 횟수를 재검증했다. R3 본 실행과 표시·입력 경로의 유효 반복 자료가 부족하다. 경로·부하가 다른 자료를 하나의 순위로 합칠 수 없다.
-- **남은 작업:** 미완료 workload별 반복 계획·환경/VSYNC/cap 기록을 고정하고 유효 표본을 수집한다. 실패·제외 근거를 보존하고 process별/전체 통계를 다시 대조한다.
-- **완료 판정:** 대상 workload의 계획된 반복 coverage와 검증된 통계·원시 자료가 일치해야 한다. 실패/결측을 숨기거나 n=3을 요청 표본 수와 혼동하지 않는다.
-- **지금 가능한 일:** 집계·coverage 도구와 보관 자료 검증. 새 자료 수집은 각 workload의 환경 조건에 따른다.
-- **근거:** [R2 통계](research/RUNTIME_LIST_REPORT.md), [R4 반복·오프라인 대조](research/RUNTIME_COMPONENTS_REPORT.md), [R3](research/RUNTIME_IDLE_REPORT.md).
+- **끝난 부분:** R1·R2·R3·R4·ANIM의 8개 보관본과 환경 지문을 등록했다. 프로세스 기록 296개와 프로세스별 통계 13,772행·반복 통계 4,620행을 검증했다. R3 본 실행의 검증 창은 5/36이며 세 회차를 갖춘 조건은 0개다.
+- **완료하지 못한 이유:** R3 본 실행의 대상·상태별 3회차와 실제 표시·입력 경로의 반복 표본이 남았다.
+- **남은 작업:** 표시·전경 환경을 확보해 R3·표시 경로의 반복 원자료를 수집한다. 새 보관본을 등록하고 원자료와 집계를 다시 대조한다.
+- **완료 판정:** 계획된 반복 범위와 원자료·통계가 일치하며, 실제 반복 수와 개별 요청 수를 함께 보존한다.
+- **근거:** [통합 재검증](research/RUNTIME_COVERAGE_REPORT.md) · [R2 통계](research/RUNTIME_LIST_REPORT.md) · [R4 반복](research/RUNTIME_COMPONENTS_REPORT.md) · [R3 실패와 재개](research/RUNTIME_IDLE_REPORT.md).
 
 <a id="p1-15"></a>
 ### P1-15 비교 결과·설계 가설 종합

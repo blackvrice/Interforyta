@@ -1,3 +1,6 @@
+**2026-11-23 P1-14 런타임 보관본 통합 검증** · 원자료 8개 보관본·296개 프로세스 기록과 CTest 140개·Python 494개를 검증했다.
+[보고서](../../docs/research/RUNTIME_COVERAGE_REPORT.md) · [실행 범위](runtime-coverage/2026-11-23/coverage-01/coverage.csv) · [감사](runtime-coverage/2026-11-23/coverage-audit-01.json)
+
 **2026-11-23 P1-13 화면 밖 계측 설정 비교** · 120개 프로세스·요청 5,280개, 96개 대응 차이와 CTest 139개·Python 483개를 검증했다.
 [결과](../../docs/research/RUNTIME_OBSERVER_REPORT.md) · [요청별 원자료](runtime-components/2026-11-23/observer-01/requests.csv) · [감사](runtime-components/2026-11-23/observer-audit-01.json)
 

@@ -1,0 +1,11 @@
+archive,purpose,status,planned_processes,attempted_processes,passed_processes,excluded_processes,failed_processes,missing_processes,planned_idle_windows,verified_idle_windows,full_idle_conditions,observations_used,warmup_observations,failure
+r1-startup,formal,complete,40,40,40,0,0,0,,,,40,0,
+r2-list,formal,complete,24,24,24,0,0,0,,,,36000,3600,
+r3-idle,formal,partial,12,12,1,12,11,0,36,5,0,0,0,Incomplete registered repetitions
+r3-idle-pilot,pilot,complete,4,4,4,0,0,0,12,12,12,12,0,
+r4-components,formal,complete,36,36,36,0,0,0,,,,288,144,
+r4-phases,formal,complete,36,36,36,0,0,0,,,,288,144,
+anim-offscreen,formal,complete,24,24,24,0,0,0,,,,14400,2880,
+r4-observer,formal,complete,120,120,120,0,0,0,,,,3840,1440,
+r4-visible-gdi,formal,pending-environment,,,,,,,,,,,,Requires a visible Windows preview and a separate repeated display-path run.
+physical-input-to-display,formal,pending-environment,,,,,,,,,,,,Requires a shared-clock external input trigger and display observation.

@@ -10,9 +10,9 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P1-13 CPU·GPU·메모리·draw/upload·표시 지연](ROADMAP_STATUS.md#p1-13) | **진행중**. 다섯 설정으로 나눠 화면 밖 계측 비용을 검증한다. |
-| 이번 요청의 작업 | [P1-13 계측 설정과 지표 지원 검증](research/RUNTIME_OBSERVER_PROTOCOL.md) | Windows 리소스 조회와 OpenGL 쿼리·draw/upload 계수를 각각 제어한다. |
-| 현재 실행 / 다음 구현 | 화면 밖 대응 비교·회귀 완료 / 실제 입력→표시 관찰 대기 | 120개 새 프로세스·요청 5,280개, CTest 139개·Python 483개 통과. [결과](research/RUNTIME_OBSERVER_REPORT.md) |
+| ▶ 다음 개발 포커스 | [P1-14 반복 실행·통계 자동 집계](ROADMAP_STATUS.md#p1-14) | **진행중**. 보관본의 반복 범위·통계·결측을 함께 검증한다. |
+| 이번 요청의 작업 | [P1-14 통합 오프라인 재검증](research/RUNTIME_COVERAGE_REPORT.md) | 원자료와 집계를 연결하고 프로세스별·반복 통계를 출력한다. |
+| 현재 실행 / 다음 구현 | 오프라인 집계·회귀 완료 / R3·표시 반복 대기 | 8개 보관본과 296개 프로세스 기록, CTest 140개·Python 494개를 검증했다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
@@ -196,8 +196,8 @@ P1-09에서 수동 작성 범위와 도구 진단을 비교했고 P1-08에서 �
 |---|---|---|---|---|---|
 | P1-11 | 진행중 | 화면 밖 시작·요청 구간의 네 대상·세 크기·세 회차를 검증했다. 실제 창의 GDI 완료 경계 검증이 남았다. [상세](ROADMAP_STATUS.md#p1-11) | startup·100/1k/10k 생성·layout/state 계측 | [단계별 검증과 원자료](research/RUNTIME_COMPONENT_PHASES_REPORT.md) | 단계별 원자료·정확성·반복 통계와 표시 경계 검증 |
 | P1-12 | 진행중 | R2 목록과 ANIM 화면 밖 24개 프로세스·17,280프레임을 검증했다. R3 유휴 본 실행은 전경 환경을 기다린다. [상세](ROADMAP_STATUS.md#p1-12) | 10k/100k list·animation·idle 계측 | [애니메이션 반복 결과와 원자료](research/RUNTIME_ANIMATION_REPORT.md) | 논리 행과 렌더 단위·기한 초과·유휴 상태 구분 |
-| P1-13 | 진행중 | 화면 밖 다섯 설정의 24개 묶음·96개 대응 차이를 검증했다. 실제 입력→표시와 드라이버 내부 전송량을 관찰해야 한다. [상세](ROADMAP_STATUS.md#p1-13) | **▶ 다음 개발 포커스** · CPU/GPU/메모리/draw/upload/latency 측정 | [경로별 지표와 계측 비용 결과](research/RUNTIME_OBSERVER_REPORT.md) | 같은 픽셀·지원 상태·원시 구간·실제 표시의 별도 관찰 |
-| P1-14 | 진행중 | R1/R2/R4 통계·재계산은 검증했다. ANIM 화면 밖 반복과 집계를 검증했다. R3·표시 과제의 반복 자료가 남았다. [상세](ROADMAP_STATUS.md#p1-14) | 반복 run과 통계 자동 집계 | JSON/CSV, P50/P95/P99·분산 | warmup 제외, 환경·VSYNC·cap·driver 기록, 실패 sample 제외 근거 |
+| P1-13 | 진행중 | 화면 밖 다섯 설정의 24개 묶음·96개 대응 차이를 검증했다. 실제 입력→표시와 드라이버 내부 전송량을 관찰해야 한다. [상세](ROADMAP_STATUS.md#p1-13) | CPU/GPU/메모리/draw/upload/latency 측정 | [경로별 지표와 계측 비용 결과](research/RUNTIME_OBSERVER_REPORT.md) | 같은 픽셀·지원 상태·원시 구간·실제 표시의 별도 관찰 |
+| P1-14 | 진행중 | 8개 보관본의 통합 집계를 검증했다. R3 본 실행의 검증 창은 5/36, 세 회차를 갖춘 조건은 0개다. 실제 표시·입력 관찰도 남았다. [상세](ROADMAP_STATUS.md#p1-14) | **▶ 다음 개발 포커스** · 반복 실행과 통계 자동 집계 | [프로세스·반복 통계와 실행 범위](research/RUNTIME_COVERAGE_REPORT.md) | 준비 제외, 기록된 환경·VSYNC·cap·실패/결측 근거 |
 | P1-15 | 진행중 | G1 진입 검토·가설은 정리했다. 남은 생산성/런타임 근거를 반영한 최종 종합 비교는 아직이다. [상세](ROADMAP_STATUS.md#p1-15) | 비교 결과와 설계 가설 정리 | 연구 문서 09~14, Phase 1 report | 생산성과 성능 분리, backend/기능 차이에 의한 혼란 요인 설명 |
 
 후속 [R1 시작 관찰 결과](research/RUNTIME_STARTUP_REPORT.md)에서 네 대상의 새 process 10회씩을

@@ -94,6 +94,9 @@ if(BUILD_TESTING)
   add_test(NAME runtime_observer_contracts
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_runtime_observer.py")
   set_tests_properties(runtime_observer_contracts PROPERTIES TIMEOUT 30)
+  add_test(NAME runtime_coverage_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_runtime_coverage.py")
+  set_tests_properties(runtime_coverage_contracts PROPERTIES TIMEOUT 60)
   add_executable(gui_authoring_recording_tests tests/authoring_recording_tests.cpp)
   target_include_directories(gui_authoring_recording_tests PRIVATE "${PROJECT_SOURCE_DIR}/prototypes/common")
   target_link_libraries(gui_authoring_recording_tests PRIVATE GraphicsUI::Research)

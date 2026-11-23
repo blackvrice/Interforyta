@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "case_id": "p1-14-runtime-coverage-v1",
+  "baseline_commit": "a7ef5c1b8e2ef5146a1450de6a4368b4d9de6191",
+  "archives": [
+    {
+      "id": "r1-startup",
+      "family": "startup",
+      "purpose": "formal",
+      "path": "benchmarks/results/runtime-startup/2026-10-28/matrix-01",
+      "file_count": 122,
+      "inventory_sha256": "61121e21ed68ab140c96153e069444d006b2aab25e672d64e5118fe587998c45",
+      "environment_path": "benchmarks/results/environments/windows-2026-10-27-hardware.json",
+      "environment_sha256": "eba32286f5907befcd1bb336031e4eb5dfa075a8e661a145b6b8b09e8480305f"
+    },
+    {
+      "id": "r2-list",
+      "family": "list",
+      "purpose": "formal",
+      "path": "benchmarks/results/runtime-list/2026-10-28/matrix-01",
+      "file_count": 146,
+      "inventory_sha256": "d94e19b627df7f0d064fb686880c62d354a97e29312ef12b3db69e99ba15854a",
+      "environment_path": "benchmarks/results/environments/windows-2026-10-27-hardware.json",
+      "environment_sha256": "eba32286f5907befcd1bb336031e4eb5dfa075a8e661a145b6b8b09e8480305f"
+    },
+    {
+      "id": "r3-idle",
+      "family": "idle",
+      "purpose": "formal",
+      "path": "benchmarks/results/runtime-idle/2026-10-28/matrix-01",
+      "file_count": 31,
+      "inventory_sha256": "8ed4317fad5c62475aa51101aef09609124edbece01f0967daf7524ac5d409ab",
+      "environment_path": "benchmarks/results/environments/windows-2026-10-27-hardware.json",
+      "environment_sha256": "eba32286f5907befcd1bb336031e4eb5dfa075a8e661a145b6b8b09e8480305f"
+    },
+    {
+      "id": "r3-idle-pilot",
+      "family": "idle",
+      "purpose": "pilot",
+      "path": "benchmarks/results/runtime-idle/2026-10-28/pilot-06",
+      "file_count": 17,
+      "inventory_sha256": "b59c5e40b49feac1398940f7736d560f0d31aa5e39b9f9ac95b372865f97e32e",
+      "environment_path": "benchmarks/results/environments/windows-2026-10-27-hardware.json",
+      "environment_sha256": "eba32286f5907befcd1bb336031e4eb5dfa075a8e661a145b6b8b09e8480305f"
+    },
+    {
+      "id": "r4-components",
+      "family": "r4",
+      "purpose": "formal",
+      "path": "benchmarks/results/runtime-components/2026-11-11/offscreen-rml-viewport-01",
+      "file_count": 218,
+      "inventory_sha256": "c22ab6fe01638fb21f2b10be78eb989cf9a4c32fe3dfd7ad1693d3c4e7464197",
+      "environment_path": null,
+      "environment_sha256": null
+    },
+    {
+      "id": "r4-phases",
+      "family": "phases",
+      "purpose": "formal",
+      "path": "benchmarks/results/runtime-components/2026-11-23/phases-01",
+      "file_count": 79,
+      "inventory_sha256": "cfff9160379ce2111ff5a93158db2dc9397dfd54b8b78a08bc20a88b44bfe0c0",
+      "environment_path": null,
+      "environment_sha256": null
+    },
+    {
+      "id": "anim-offscreen",
+      "family": "animation",
+      "purpose": "formal",
+      "path": "benchmarks/results/runtime-list/2026-11-23/anim-01",
+      "file_count": 59,
+      "inventory_sha256": "89ea5e862b8d99234a87619ea50ff784de5154073d1ad72b34f919c22835ea97",
+      "environment_path": "benchmarks/results/runtime-list/2026-11-23/anim-environment-01.json",
+      "environment_sha256": "d583140b5ef7bfb3c6c65169d14b01a1744a5ab913284259a12bdaf86ac28e05"
+    },
+    {
+      "id": "r4-observer",
+      "family": "observer",
+      "purpose": "formal",
+      "path": "benchmarks/results/runtime-components/2026-11-23/observer-01",
+      "file_count": 247,
+      "inventory_sha256": "962124806081d864d0fd50229ed811f4df45a95e3a417b8e548b85f728272d85",
+      "environment_path": "benchmarks/results/runtime-components/2026-11-23/observer-environment-01.json",
+      "environment_sha256": "d583140b5ef7bfb3c6c65169d14b01a1744a5ab913284259a12bdaf86ac28e05"
+    }
+  ],
+  "pending": [
+    {
+      "id": "r4-visible-gdi",
+      "reason": "Requires a visible Windows preview and a separate repeated display-path run."
+    },
+    {
+      "id": "physical-input-to-display",
+      "reason": "Requires a shared-clock external input trigger and display observation."
+    }
+  ]
+}
