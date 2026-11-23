@@ -12,11 +12,13 @@ G2는 **CONDITIONAL**이다. P3의 실제 후보 비교, 평가 규칙 검증, �
 | D XML + C++ | 같은 실행기의 설정·대시보드·최소 Editor Shell, C2·오류·복구 | 구조와 고정 ID가 명시적이다. XML 속성의 DSL 표현과 네이티브 타입 진단을 연결해야 한다. | 독립 엔진과 최종 소비자 API, AOT·증분 |
 | E XML + CSS + C++ | D 범위와 외부 배치·두 테마 텍스트 색 적용 | 스타일 파일만 바꿔 출력에 반영할 수 있다. 선택자·우선순위와 위치 매핑 비용은 등록한 CSS 부분집합을 넘어 확대된다. | 다중 클래스·특이성·상태 스타일·Designer 왕복 |
 | F HTML-like + CSS | HTML 파서의 속성·void input, E와 같은 렌더 기록 | 익숙한 태그 문법으로 같은 호스트에 진입한다. 지원 범위와 DOM·웹 CSS의 기대 차이를 다뤄야 한다. | 웹 호환성·브라우저 엔진 없는 확장 비용 |
-| G 선택적 Builder + 선언형 | XML+CSS Settings/Dashboard와 수동 C++ Editor의 혼합 실행 20프레임 | 같은 세션·기록·명령 계약으로 같이 실행했다. 소유권·키·진단·재로드 규칙의 공통 구현이 필요하다. | 같은 UI의 양방향 편집, 두 프런트엔드의 비교 가능한 변경 비용 |
+| G 선택적 Builder + 선언형 | XML+CSS Settings/Dashboard와 수동 C++ Editor의 혼합 실행 20프레임, 고정 Editor Shell 편집 왕복 7프레임 | 같은 세션·기록·명령 계약으로 실행했다. 편집 후 Stable ID·선택 상태를 보존하고 Preview 오류를 거부했다. | 중첩 문서와 소스 소유권, 두 프런트엔드의 비교 가능한 변경 비용 |
 
 A~C의 독립 엔진 비교는 기존 기록과 새 CTest를 사용했다. D~F는 같은 네이티브 C++ DSL 실행기로 내리는 프런트엔드 연구다. 세 마크업 경로에서 기존 C2 Settings/Dashboard 18프레임과 고정 3-pane Editor Shell 2프레임을 공통으로 확인했다. C2는 동일한 버튼·카드 변경, 재사용 컴포넌트, 상태 바인딩, Stable ID 재정렬, 테마, 실패·복구를 포함한다. Editor는 실제 선택 명령과 Inspector 바인딩을 실행했다. D~F의 14개 성공 실행에서 **280프레임**, G의 혼합 실행에서 **20프레임**을 대조했다. 알려진 잘못된 바인딩 3회와 프런트엔드 부정 입력 5건을 거부했다. E·F의 별도 색 변경은 C++ 출력에 반영됐다. [등록 입력](../../fixtures/phase3-markup.json) · [정상·오류 실행과 비용](../../benchmarks/results/phase3/2026-11-23/review-01/markup-summary.json)
 
 원자료에는 입력·생성 바이트, 변환 경과와 네이티브 프로세스 전체 경과가 있다. 변환 시계는 입력 편집·프로세스 시작과 분리된다. 프로세스 경과에는 DSL 읽기·파싱·검사·렌더 기록·종료가 포함된다. 사람이 작성·진단한 시간과 프레임별 런타임·메모리 비용은 이 비교에서 `null`이다. 서로 다른 실행 엔진이나 AOT 여부에 따라 달라지는 비용은 별도 실험에서 대조한다. [A~C의 빌드·진단](CONTROLLED_CHANGE_REPORT.md)
+
+후속 Designer 실험에서 C++와 XML의 같은 Editor Shell을 편집하고 7프레임을 검증했다. 실패한 편집 5건은 개정·문서·이력을 보존했고, 실패한 Preview 후보 2건은 마지막 유효 프레임과 입력을 보존했다. 증분 변경과 후보 공통 디자인 과제에 대한 관찰값을 수집한 뒤 평가에 반영한다. [Designer 실행 결과](PHASE3_DESIGNER_ROUNDTRIP.md)
 
 ## P3-02·03 계측 및 민감도 규칙
 
@@ -27,7 +29,7 @@ A~C의 독립 엔진 비교는 기존 기록과 새 CTest를 사용했다. D~F�
 | 생산성 | 25% | 같은 변경에서 독립 작업자의 유효 수정·복구 시간 중앙값. A~F 자동 경과와 작성량은 있으나 같은 참가자 규약의 값은 `null`이다. | 자동 기록은 검증됨, 사람군 비교 미실행 |
 | API | 20% | 같은 패널에서 타입이 맞는 명령·이벤트·속성·오류 복구 체크 통과 수. 최종 공통 과제와 후보 G가 `null`이다. | 공통 fixture에 한정 |
 | 런타임 | 20% | 같은 백엔드와 준비 조건의 업데이트 P95. 메모리·GPU·빌드 경과는 별도 원시 지표로 보존한다. 통합 공통 갱신 비용은 `null`이다. | 개별 연구의 범위에서 검증됨 |
-| 디자인 | 15% | 같은 요구의 배치·토큰·반응형·Designer 편집·테마 체크 통과 수. CSS 부분집합은 확인했고 Designer 왕복은 `null`이다. | 렌더 기록에 한정 |
+| 디자인 | 15% | 같은 요구의 배치·토큰·반응형·Designer 편집·테마 체크 통과 수. CSS 부분집합과 고정 Editor Shell의 Designer 왕복을 확인했다. 전체 후보 공통 점수는 `null`이다. | 등록한 렌더 기록과 Designer 문서에 한정 |
 | 유지보수 | 10% | 공통 복구·안정 ID·증분 의존성·호환성 체크 통과 수. 후보 전체 같은 루브릭 실행은 `null`이다. | 독립 하위 연구 |
 | 도구 | 10% | 진단 위치·자동완성·IDE·Preview·협업 편집 체크 통과 수. 등록 오류의 위치는 확인했고 도구 전체 과제는 `null`이다. | 자동 진단에 한정 |
 
@@ -50,7 +52,7 @@ MSVC x64 개발자 셸과 Ninja에서 새 Release 폴더를 준비한다. 선택
 
 ```powershell
 cmake -S . -B out/phase3-review-new -G "Ninja Multi-Config" -DBUILD_TESTING=ON -DGUI_BUILD_P3_MARKUP_STUDY=ON
-cmake --build out/phase3-review-new --config Release --target gui_phase3_markup
+cmake --build out/phase3-review-new --config Release --target gui_phase3_markup gui_phase3_designer
 ctest --test-dir out/phase3-review-new -C Release -R '^phase3_' --output-on-failure
 python tools/run_phase3_markup.py --executable out/phase3-review-new/prototypes/phase3-markup/Release/gui_phase3_markup.exe --output out/phase3-markup-new
 python tools/phase3_assessment.py --output out/phase3-assessment-new.json

@@ -30,6 +30,8 @@ flowchart LR
 
 문서 초안은 `schema_version`, `document_id`, `revision`, 컴포넌트 선언, 루트 노드, 스타일 참조, 에셋 참조를 포함한다. 노드는 안정 ID, 등록 타입, typed 속성, 슬롯과 정렬된 자식, `Binding`·`Command` 참조를 갖는다. 소스 위치와 Designer 전용 선택·가이드 상태를 별도 메타데이터로 유지한다. 런타임과 Designer가 같은 사용자 동작과 identity 계약을 검증한다. 문서 형식은 XML·DSL·별도의 공통 모델 직렬화 대안을 비교한 뒤 고른다.
 
+고정 Editor Shell에서 typed C++ 정의와 XML의 의미 왕복, 텍스트·배치 편집, undo/redo와 Preview rollback을 검증했다. 새 세션에는 기존 상태 값을 전달하고 교체 전 핸들은 만료시켰다. 범용 문서 형식, 중첩 문서와 증분 적용에는 추가 검증이 필요하다. [Designer 편집 실험](research/PHASE3_DESIGNER_ROUNDTRIP.md)
+
 | Designer 기능 | 편집 모델과 실행 경계 |
 |---|---|
 | Canvas 및 반응형 Preview | 실제 layout/렌더 기록에서 뷰포트·DPI·테마별 결과를 받는다. 선택, anchor·크기 조절, 정렬 가이드는 같은 ID로 적용한다. |
@@ -51,6 +53,6 @@ Designer 순서는 Core·기본 컴포넌트, 최소 Canvas/Inspector, 기존 �
 |---|---|---|
 | Settings | 사용자 입력·오류·상태·테마·Save 기록을 재사용한다. | 선택 API로 typed 양방향 상태와 Designer 속성 노출 및 오류 메시지를 검증한다. |
 | Dashboard | 같은 C2 변경, MetricCard·동적 행·Stable ID·역순·테마를 재사용한다. | 모델 재사용·이벤트·변경 시 증분 빌드 및 동일 조건 런타임 비용을 기록한다. |
-| Editor Shell | 세 패널과 C++ 명령, 선택의 Inspector 전파를 마크업·혼합 C++에서 실행했다. | 선택 API에서 동일 명령, docking·Viewport 어댑터, Preview/Designer 왕복 경로를 검증한다. |
+| Editor Shell | 세 패널과 C++ 명령, Inspector 선택 전파, 고정 문서의 C++·XML 편집 왕복과 Preview rollback을 검증했다. | 선택 API의 동일 명령과 중첩 Designer 문서, docking·Viewport 어댑터를 검증한다. |
 
-최종 API 수용은 P3-01~06의 선택 의존성이 충족되면 시작한다. **P3-08 기준선은 초안**이다. 실제 제품 통합, 독립 사용자군, 표시·유휴·입력, 한국어 IME·접근성·다른 OS, 후보 통합 비용과 Designer 왕복이 남았다. G3 승인을 받은 뒤 Core·수명/State, SDK Surface 렌더러, Layout/Theme/Components, 텍스트·IME·접근성 순으로 제품 릴리스 작업을 시작한다.
+최종 API 수용은 P3-01~06의 선택 의존성이 충족되면 시작한다. **P3-08 기준선은 초안**이다. 실제 제품 통합, 독립 사용자군, 표시·유휴·입력, 한국어 IME·접근성·다른 OS, 후보 통합 비용과 범용 Designer 검증이 남았다. G3 승인을 받은 뒤 Core·수명/State, SDK Surface 렌더러, Layout/Theme/Components, 텍스트·IME·접근성 순으로 제품 릴리스 작업을 시작한다.

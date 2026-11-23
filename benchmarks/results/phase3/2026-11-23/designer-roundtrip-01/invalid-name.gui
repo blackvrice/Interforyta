@@ -1,0 +1,23 @@
+view editor {
+  canvas "editor.root" {
+    layout: fill();
+  }
+  label "editor.explorer" {
+    layout: fixed(16, 16, 180, 32);
+    text: "Explorer";
+  }
+  button "editor.select-camera" {
+    layout: fixed(16, 64, 180, 32);
+    text: "Camera";
+    on: "select_camera";
+  }
+  label "editor.viewport" {
+    layout: fixed(228, 24, 480, 488);
+    text: "Viewport";
+  }
+  label "editor.inspector" {
+    layout: fixed(732, 16, 212, 32);
+    text: "검사기 & \"선택\": " + missing_selected;
+    value: selected;
+  }
+}

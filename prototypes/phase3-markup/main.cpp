@@ -1,20 +1,8 @@
 #include "host.hpp"
-#include "aot_runtime.hpp"
-
-#include <filesystem>
-#include <fstream>
-#include <sstream>
+#include "editor_model.hpp"
 
 namespace {
-std::string read_source(const char* path) {
-    if (!std::filesystem::is_regular_file(path) || std::filesystem::file_size(path) > 65536)
-        throw std::runtime_error("Invalid markup study source file");
-    std::ifstream stream(path, std::ios::binary);
-    if (!stream) throw std::runtime_error("Cannot open markup study source file");
-    std::ostringstream contents;
-    contents << stream.rdbuf();
-    return contents.str();
-}
+using editor_study::read_source;
 
 void apply_colors(dsl::Environment& environment, const char* path) {
     std::istringstream colors(read_source(path));
@@ -27,34 +15,11 @@ void apply_colors(dsl::Environment& environment, const char* path) {
     }
 }
 
-dsl::Interpreter::Result typed_editor(const dsl::Environment& environment, int sequence, std::string event) {
-    dsl::aot::Output output("typed-editor", "editor", environment, sequence, std::move(event));
-    const auto add = [&](pc::Node node) {
-        output.reserve(node.id, {});
-        output.finish(environment, std::move(node));
-    };
-    const auto& selected = std::get<std::string>(environment.values.at("selected"));
-    const auto& viewport = output.result.frame;
-    add({"editor.root", "canvas", {0, 0, viewport.width, viewport.height}, "", {}});
-    add({"editor.explorer", "label", {16, 16, 180, 32}, "Explorer", {}});
-    add({"editor.select-camera", "button", {16, 64, 180, 32}, "Camera", {}});
-    output.result.events.emplace("editor.select-camera", "select_camera");
-    add({"editor.viewport", "label", {212, 16, 504, 508}, "Viewport", {}});
-    add({"editor.inspector", "label", {732, 16, 212, 32}, "Inspector: " + selected, selected});
-    return std::move(output.result);
-}
-
 std::vector<pc::Frame> run_editor(const char* path, dsl::Environment environment, bool use_typed_editor) {
-    environment.values["width"] = std::int64_t{960};
-    environment.values["height"] = std::int64_t{540};
-    environment.values["selected"] = std::string("Scene");
-    dsl::Actions actions;
-    actions.emplace("select_camera", dsl::Action{dsl::Type::null_value, [](dsl::Environment& env, const pc::Value&) {
-        env.values.at("selected") = std::string("Camera");
-    }});
+    environment = editor_study::initial_environment(std::move(environment));
     auto editor = use_typed_editor
-        ? dsl::Session("typed-editor", "editor", std::move(environment), std::move(actions), typed_editor)
-        : dsl::Session(read_source(path), path, std::move(environment), std::move(actions));
+        ? editor_study::from_typed(editor_study::authored_editor(), std::move(environment))
+        : dsl::Session(read_source(path), path, std::move(environment), editor_study::actions());
     std::vector<pc::Frame> frames;
     frames.push_back(editor.frame(0, "initial"));
     require(editor.handle("editor.select-camera").send(), "Editor selection action was not accepted");
