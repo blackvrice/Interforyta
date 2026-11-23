@@ -3,6 +3,7 @@
 #include "recording.hpp"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <iostream>
 #include <optional>
@@ -27,6 +28,45 @@ struct Diagnostic {
 
 inline void ensure(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
+}
+
+template<class View>
+void run_selection_samples(View live) {
+    using Clock = std::chrono::steady_clock;
+    constexpr int warmup = 64;
+    constexpr int sample_count = 256;
+    std::array<std::int64_t, sample_count> durations{};
+    std::array<pc::Frame, 2> checkpoints;
+    live.prepare(0, "initial");
+    for (int index = 0; index < warmup + sample_count; ++index) {
+        const bool camera = index % 2 == 0;
+        const auto* button = camera ? camera_button : scene_button;
+        const auto* event = camera ? "select_camera" : "select_scene";
+        const auto* selected = camera ? "Camera" : "Scene";
+        const auto start = Clock::now();
+        ensure(live.handle(button).send(), "Runtime command was not accepted");
+        live.prepare(index + 1, event);
+        const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now() - start).count();
+
+        auto frame = live.record_prepared();
+        for (const std::string_view row : {"editor.scene.selection", "editor.preview.selection"}) {
+            const auto node = std::find_if(frame.nodes.begin(), frame.nodes.end(), [&](const auto& item) {
+                return item.id == row;
+            });
+            ensure(node != frame.nodes.end() && node->value == pc::Value{std::string(selected)},
+                   "Runtime update did not reach both selection bindings");
+        }
+        if (index >= warmup) {
+            const auto sample = static_cast<std::size_t>(index - warmup);
+            durations[sample] = elapsed;
+            if (sample < checkpoints.size()) checkpoints[sample] = std::move(frame);
+        }
+    }
+    std::cout << "{\"warmup_updates\":" << warmup << ",\"samples_ns\":";
+    pc::detail::array(std::cout, durations, [](auto value) { std::cout << value; });
+    std::cout << ",\"checkpoints\":";
+    pc::detail::array(std::cout, checkpoints, [](const auto& frame) { pc::detail::frame(std::cout, frame); });
+    std::cout << "}\n";
 }
 
 template<class Error, class View, class MakeSession, class Describe>

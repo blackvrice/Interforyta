@@ -79,6 +79,13 @@ nested_editor::Diagnostic describe(const dsl::Diagnostic& error) {
 
 int main(int argc, char** argv) try {
     const auto base = nested_editor::authored_properties();
+    if ((argc == 2 || argc == 3) && std::string_view(argv[1]) == "--runtime") {
+        auto session = argc == 2
+            ? typed_session(nested_editor::typed_revisions(base).at(nested_editor::combined), initial_environment())
+            : dsl::Session(editor_study::read_source(argv[2]), argv[2], initial_environment(), selection_actions());
+        nested_editor::run_selection_samples(std::move(session));
+        return std::cout ? 0 : 1;
+    }
     if (argc == 2 && std::string_view(argv[1]) == "--authored") {
         auto session = typed_session(base, initial_environment());
         session.prepare(0, "initial");
@@ -89,7 +96,8 @@ int main(int argc, char** argv) try {
         const bool typed = argc == 2 && std::string_view(argv[1]) == "--typed";
         const bool mixed = argc == 8 && std::string_view(argv[1]) == "--mixed";
         require(typed || mixed || argc == 7,
-                "Usage: gui_phase3_nested_editor --authored | --typed | [--mixed] base.gui definition.gui style.gui combined.gui invalid.gui recovered.gui");
+                "Usage: gui_phase3_nested_editor --authored | --typed | --runtime [combined.gui] | "
+                "[--mixed] base.gui definition.gui style.gui combined.gui invalid.gui recovered.gui");
         const auto revisions = nested_editor::typed_revisions(base);
         const auto make = [&](nested_editor::Revision revision, dsl::Environment env) {
             if (typed || (mixed && (revision == nested_editor::definition || revision == nested_editor::combined ||

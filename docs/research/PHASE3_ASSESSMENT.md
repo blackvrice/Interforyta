@@ -22,22 +22,22 @@ A~C의 독립 엔진 비교는 기존 기록과 새 CTest를 사용했다. D~F�
 
 중첩 Inspector에서는 두 인스턴스의 공유 레이아웃과 정의 편집, Stable ID·선택 유지, 중첩 호출 위치 진단 및 복구를 검증했다. 격리 빌드에서는 XML/CSS와 C++ 문서 속성의 변경 범위를 확인했다. [중첩 Editor 실행](PHASE3_NESTED_EDITOR_STYLE.md)
 
-완료 실행은 A~G에 같은 중첩 Editor와 공통 목록 계약을 적용했다. 중첩 Editor 147프레임, Settings·Dashboard 342프레임, 오류 거부 25건, Release CTest 15개를 확인했다. 자동 편집 적용 원자료를 확보했으며 후보 점수·순위를 위한 관찰값 등록은 P3-02에서 진행한다. [완료 기준과 원자료](PHASE3_AUTHORING_MATRIX.md)
+완료 실행은 A~G에 같은 중첩 Editor와 공통 목록 계약을 적용했다. 중첩 Editor 147프레임, Settings·Dashboard 342프레임, 오류 거부 25건, Release CTest 15개를 확인했다. P3-02에서 공통 API 동작과 자동 편집 적용 원자료를 재검증했다. [완료 기준과 원자료](PHASE3_AUTHORING_MATRIX.md) · [정량·정성 평가](PHASE3_EVIDENCE_ASSESSMENT.md)
 
 ## P3-02·03 계측 및 민감도 규칙
 
-같은 과제·환경·실행 계약에 해당하는 원시 값과 근거·신뢰도·결측 사유를 먼저 확인한다. 전체 후보에서 비교 가능한 축에만 높은 값 우선 또는 낮은 값 우선의 min-max 정규화를 적용한다. 전체 값이 같으면 동일 점수로 기록한다. 차원에 결측이나 다른 조건이 있으면 그 축은 `null`이다. 합계 및 순위는 모든 축이 비교 가능한 경우 계산한다. [등록 관찰](../../fixtures/phase3-assessment.json) · [계산 도구](../../tools/phase3_assessment.py)
+같은 과제·환경·실행 계약에 해당하는 원시 값과 근거·신뢰도·결측 사유를 먼저 확인한다. 전체 후보에서 비교 가능한 축에만 높은 값 우선 또는 낮은 값 우선의 min-max 정규화를 적용한다. 전체 값이 같으면 동일 점수로 기록한다. 차원에 결측이나 다른 조건이 있으면 그 축은 `null`이다. 합계 및 순위는 모든 축이 비교 가능한 경우 계산한다. [평가 사전 등록](../../fixtures/phase3-assessment-protocol.json) · [계산 도구](../../tools/phase3_assessment.py)
 
 | 평가 축 | 비중 | 등록할 원시 증거와 현재 결측 | 신뢰도 |
 |---|---:|---|---|
-| 생산성 | 25% | 같은 변경에서 독립 작업자의 유효 수정·복구 시간 중앙값. A~F 자동 경과와 작성량은 있으나 같은 참가자 규약의 값은 `null`이다. | 자동 기록은 검증됨, 사람군 비교 미실행 |
-| API | 20% | 같은 패널에서 타입이 맞는 명령·이벤트·속성·오류 복구 체크 통과 수. 최종 공통 과제와 후보 G가 `null`이다. | 공통 fixture에 한정 |
-| 런타임 | 20% | 같은 백엔드와 준비 조건의 업데이트 P95. 메모리·GPU·빌드 경과는 별도 원시 지표로 보존한다. 통합 공통 갱신 비용은 `null`이다. | 개별 연구의 범위에서 검증됨 |
-| 디자인 | 15% | 같은 요구의 배치·토큰·반응형·Designer 편집·테마 체크 통과 수. CSS 부분집합과 고정 Editor Shell의 Designer 왕복을 확인했다. 전체 후보 공통 점수는 `null`이다. | 등록한 렌더 기록과 Designer 문서에 한정 |
-| 유지보수 | 10% | 공통 복구·안정 ID·증분 의존성·호환성 체크 통과 수. 후보 전체 같은 루브릭 실행은 `null`이다. | 독립 하위 연구 |
-| 도구 | 10% | 진단 위치·자동완성·IDE·Preview·협업 편집 체크 통과 수. 등록 오류의 위치는 확인했고 도구 전체 과제는 `null`이다. | 자동 진단에 한정 |
+| 생산성 | 25% | A~G 자동 변경·복구 시간은 보조 근거다. 독립 참가자 공통 작업 시간은 `null`이다. | 자동 기록은 검증됨, 참가자 비교 미실행 |
+| API | 20% | 입력·명령·바인딩·거부 후 복구의 공통 동작 검사 5/5씩. | 등록한 headless 동작 범위 |
+| 런타임 | 20% | 동일 화면 밖 Editor의 선택 명령 이후 CPU 갱신 P95. 후보별 1,280표본. | 단일 호스트·고정 8노드 |
+| 디자인 | 15% | 공통 배치·크기 변경·테마 기록과 일부 Designer 왕복을 확인했다. 전체 후보 주 지표는 `null`이다. | 등록한 렌더 기록과 Designer 문서 범위 |
+| 유지보수 | 10% | 공통 복구·안정 ID를 확인했다. 전체 후보의 증분 의존성·호환성 주 지표는 `null`이다. | 공통 기능 검증과 독립 하위 연구 |
+| 도구 | 10% | 진단과 Preview 복구는 측정했다. 전체 후보의 자동완성·IDE·작성 흐름 지표는 `null`이다. | 등록 진단·Preview에 한정 |
 
-기본 가중치와 두 축 사이 ±5%p 이동 30가지를 실행했다. 생산성↔런타임과 디자인↔도구 케이스가 포함된다. 모든 시나리오의 합계는 100%다. 비교 가능한 관찰값이 모이기 전까지 31가지 시나리오의 점수·순위가 `null`이며, 순위 안정성도 판정하지 않는다. 합성 가중치 검사는 도구의 동점·결측 동작만 검사한다. [민감도 실행 결과](../../benchmarks/results/phase3/2026-11-23/review-01/assessment.json)
+P3-02의 등록 결과는 42개 항목 중 API·런타임 14개를 정규화했고 나머지 28개에 결측 사유를 기록했다. 기본과 ±5%p 이동 30가지의 가중치 합은 각각 100%이며 전체 점수와 순위는 `null`이다. P3-03은 관측과 결측이 섞인 상태에서 변형의 영향과 해석 범위를 확인한다. [평가 결과와 판단 근거](PHASE3_EVIDENCE_ASSESSMENT.md) · [현재 계산 출력](../../benchmarks/results/phase3/2026-11-23/assessment-evidence-01/assessment.json)
 
 ## P3-04 필수 품질 게이트
 
@@ -59,5 +59,5 @@ cmake -S . -B out/phase3-review-new -G "Ninja Multi-Config" -DBUILD_TESTING=ON -
 cmake --build out/phase3-review-new --config Release --target gui_phase3_markup gui_phase3_designer gui_phase3_nested_editor
 ctest --test-dir out/phase3-review-new -C Release -R '^phase3_' --output-on-failure
 python tools/run_phase3_markup.py --executable out/phase3-review-new/prototypes/phase3-markup/Release/gui_phase3_markup.exe --output out/phase3-markup-new
-python tools/phase3_assessment.py --output out/phase3-assessment-new.json
+python tools/phase3_assessment.py --input benchmarks/results/phase3/2026-11-23/assessment-evidence-01/observations.json --output out/phase3-assessment-new.json
 ```

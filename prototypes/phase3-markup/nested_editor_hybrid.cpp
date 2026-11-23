@@ -54,8 +54,12 @@ hybrid::View<Model> make_view(std::string selected, std::string prefix, const ch
 }
 
 int main(int argc, char** argv) try {
-    ensure(argc == 7, "Usage: gui_phase3_nested_hybrid base.gstyle definition.gstyle style.gstyle combined.gstyle invalid.gstyle recovered.gstyle");
     const auto revisions = typed_revisions(authored_properties());
+    if (argc == 3 && std::string_view(argv[1]) == "--runtime") {
+        run_selection_samples(make_view("Scene", revisions[combined].prefix, argv[2]));
+        return std::cout ? 0 : 1;
+    }
+    ensure(argc == 7, "Usage: gui_phase3_nested_hybrid --runtime combined.gstyle | base.gstyle definition.gstyle style.gstyle combined.gstyle invalid.gstyle recovered.gstyle");
     run_preview<hybrid::StyleError>(make_view("Scene", revisions[base].prefix, argv[1]),
         [&](Revision revision, const auto& live) {
             return make_view(live.model().selected, revisions[revision].prefix, argv[revision + 1]);

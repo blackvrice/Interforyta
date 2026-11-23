@@ -41,10 +41,13 @@ public:
 
     const std::string& selected() const { return selection_.get(); }
     builder::View::Handle handle(const char* id) const { return view_.handle(id); }
-    pc::Frame frame(int sequence, const std::string& event) {
+    void prepare(int sequence, const std::string& event) {
         view_.prepare(960, 540);
         sequence_ = sequence;
         event_ = event;
+    }
+    pc::Frame frame(int sequence, const std::string& event) {
+        prepare(sequence, event);
         return record_prepared();
     }
     pc::Frame record_prepared() const { return view_.record_prepared("editor", sequence_, event_); }
@@ -57,8 +60,13 @@ private:
 };
 }
 
-int main() try {
+int main(int argc, char** argv) try {
     const auto revisions = typed_revisions(authored_properties());
+    if (argc == 2 && std::string_view(argv[1]) == "--runtime") {
+        run_selection_samples(Preview(revisions[combined], "Scene"));
+        return std::cout ? 0 : 1;
+    }
+    ensure(argc == 1, "Usage: gui_phase3_nested_builder [--runtime]");
     run_preview<std::invalid_argument>(Preview(revisions[base], "Scene"),
         [&](Revision revision, const Preview& live) { return Preview(revisions[revision], live.selected()); },
         [](const std::invalid_argument& error) {

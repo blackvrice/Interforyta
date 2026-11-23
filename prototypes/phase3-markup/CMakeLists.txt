@@ -34,6 +34,13 @@ if(BUILD_TESTING)
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_phase3_nested_editor.py"
       --executable "$<TARGET_FILE:gui_phase3_nested_editor>" --check)
   set_tests_properties(phase3_nested_editor_contracts PROPERTIES TIMEOUT 60)
+  if(TARGET gui_phase3_nested_builder)
+    add_test(NAME phase3_assessment_evidence_contracts
+      COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_phase3_assessment_evidence.py"
+        --builder "$<TARGET_FILE:gui_phase3_nested_builder>" --hybrid "$<TARGET_FILE:gui_phase3_nested_hybrid>"
+        --nested "$<TARGET_FILE:gui_phase3_nested_editor>" --check)
+    set_tests_properties(phase3_assessment_evidence_contracts PROPERTIES TIMEOUT 60)
+  endif()
   if(TARGET gui_phase3_nested_builder AND TARGET gui_component_change_ast)
     add_test(NAME phase3_authoring_matrix_contracts
       COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_phase3_authoring_matrix.py"

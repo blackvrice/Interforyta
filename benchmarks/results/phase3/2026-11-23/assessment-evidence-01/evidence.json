@@ -1,0 +1,1477 @@
+{
+  "protocol": "p3-assessment-evidence-v1",
+  "registration_sha256": "eebf1f41465c514bbb597f494020b7cc82a768a993abd97a9192bbae51fcd2e0",
+  "parent_source_commit": "c57bb84f5f8570179785e2525e3341a28d72ba5a",
+  "source_manifest_sha256": "141bb1e7d74f5540679891fff2556ab34015fb5637bcfedec231ecbe52e64ea9",
+  "matrix": {
+    "path": "benchmarks/results/phase3/2026-11-23/authoring-matrix-01/summary.json",
+    "sha256": "af1d61927b9f74c49eb0b64cd2ad5d415f98f5b4ce70b33072076c76c09ef7d2",
+    "verified_artifacts": 154
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "architecture": "AMD64"
+  },
+  "executables": {
+    "builder": {
+      "name": "gui_phase3_nested_builder.exe",
+      "sha256": "83866674b827b773b4ab966b5ef1cd0eff2dcf4a77b07a1d8fa5f68e578dd572"
+    },
+    "hybrid": {
+      "name": "gui_phase3_nested_hybrid.exe",
+      "sha256": "7e3c2e70a086d1a37cdabebfaf1f2454a501c6a3b637833632569d9eb2db9204"
+    },
+    "nested": {
+      "name": "gui_phase3_nested_editor.exe",
+      "sha256": "f96c77fd324cd4636bcbddbd4ac0433af32a8f865b2b83525de8b3f4b2b42ab4"
+    }
+  },
+  "runtime_condition": {
+    "condition": "p3-editor-selection-cpu-v1",
+    "workload": "nested-editor-combined",
+    "process_rounds": 5,
+    "warmup_updates": 64,
+    "samples_per_process": 256,
+    "metric": "pooled-nearest-rank-p95-ns",
+    "start": "before-live-handle-lookup",
+    "stop": "prepared-frame-before-copy"
+  },
+  "qualifications": {
+    "A": {
+      "productivity": {
+        "support": "unknown",
+        "confidence": "no-participant-measurement",
+        "reason": "No independent participant has completed the same timed edit and repair on all seven paths.",
+        "supplemental": "edit_application"
+      },
+      "api": {
+        "support": "verified-in-scope",
+        "confidence": "verified-five-headless-behavior-checks",
+        "supplemental": "checks",
+        "remaining": "Independent API authoring and IDE usability."
+      },
+      "runtime": {
+        "support": "verified-in-scope",
+        "confidence": "verified-single-host-headless-sample",
+        "supplemental": "runtime",
+        "remaining": "GPU, input-to-display and product workloads."
+      },
+      "design": {
+        "support": "partial",
+        "confidence": "verified-common-frame-contract",
+        "reason": "The common layout and theme checks ran; all-candidate Designer source round-trip and responsiveness beyond the registered resize are absent.",
+        "supplemental": "design"
+      },
+      "maintenance": {
+        "support": "partial",
+        "confidence": "verified-lifecycle-and-rollback",
+        "reason": "The common ID and recovery checks ran; all-candidate incremental dependencies and compatibility have no common run.",
+        "supplemental": "maintenance"
+      },
+      "tooling": {
+        "support": "partial",
+        "confidence": "verified-registered-diagnostic",
+        "reason": "Native diagnostic and Preview results exist; uniform IDE, autocomplete and authoring workflow trials are absent.",
+        "supplemental": "tooling"
+      }
+    },
+    "B": {
+      "productivity": {
+        "support": "unknown",
+        "confidence": "no-participant-measurement",
+        "reason": "No independent participant has completed the same timed edit and repair on all seven paths.",
+        "supplemental": "edit_application"
+      },
+      "api": {
+        "support": "verified-in-scope",
+        "confidence": "verified-five-headless-behavior-checks",
+        "supplemental": "checks",
+        "remaining": "Independent API authoring and IDE usability."
+      },
+      "runtime": {
+        "support": "verified-in-scope",
+        "confidence": "verified-single-host-headless-sample",
+        "supplemental": "runtime",
+        "remaining": "GPU, input-to-display and product workloads."
+      },
+      "design": {
+        "support": "partial",
+        "confidence": "verified-common-frame-contract",
+        "reason": "The common layout and theme checks ran; all-candidate Designer source round-trip and responsiveness beyond the registered resize are absent.",
+        "supplemental": "design"
+      },
+      "maintenance": {
+        "support": "partial",
+        "confidence": "verified-lifecycle-and-rollback",
+        "reason": "The common ID and recovery checks ran; all-candidate incremental dependencies and compatibility have no common run.",
+        "supplemental": "maintenance"
+      },
+      "tooling": {
+        "support": "partial",
+        "confidence": "verified-registered-diagnostic",
+        "reason": "Native diagnostic and Preview results exist; uniform IDE, autocomplete and authoring workflow trials are absent.",
+        "supplemental": "tooling"
+      }
+    },
+    "C": {
+      "productivity": {
+        "support": "unknown",
+        "confidence": "no-participant-measurement",
+        "reason": "No independent participant has completed the same timed edit and repair on all seven paths.",
+        "supplemental": "edit_application"
+      },
+      "api": {
+        "support": "verified-in-scope",
+        "confidence": "verified-five-headless-behavior-checks",
+        "supplemental": "checks",
+        "remaining": "Independent API authoring and IDE usability."
+      },
+      "runtime": {
+        "support": "verified-in-scope",
+        "confidence": "verified-single-host-headless-sample",
+        "supplemental": "runtime",
+        "remaining": "GPU, input-to-display and product workloads."
+      },
+      "design": {
+        "support": "partial",
+        "confidence": "verified-common-frame-contract",
+        "reason": "The common layout and theme checks ran; all-candidate Designer source round-trip and responsiveness beyond the registered resize are absent.",
+        "supplemental": "design"
+      },
+      "maintenance": {
+        "support": "partial",
+        "confidence": "verified-lifecycle-and-rollback",
+        "reason": "The common ID and recovery checks ran; all-candidate incremental dependencies and compatibility have no common run.",
+        "supplemental": "maintenance"
+      },
+      "tooling": {
+        "support": "partial",
+        "confidence": "verified-registered-diagnostic",
+        "reason": "Native diagnostic and Preview results exist; uniform IDE, autocomplete and authoring workflow trials are absent.",
+        "supplemental": "tooling"
+      }
+    },
+    "D": {
+      "productivity": {
+        "support": "unknown",
+        "confidence": "no-participant-measurement",
+        "reason": "No independent participant has completed the same timed edit and repair on all seven paths.",
+        "supplemental": "edit_application"
+      },
+      "api": {
+        "support": "verified-in-scope",
+        "confidence": "verified-five-headless-behavior-checks",
+        "supplemental": "checks",
+        "remaining": "Independent API authoring and IDE usability."
+      },
+      "runtime": {
+        "support": "verified-in-scope",
+        "confidence": "verified-single-host-headless-sample",
+        "supplemental": "runtime",
+        "remaining": "GPU, input-to-display and product workloads."
+      },
+      "design": {
+        "support": "partial",
+        "confidence": "verified-common-frame-contract",
+        "reason": "The common layout and theme checks ran; all-candidate Designer source round-trip and responsiveness beyond the registered resize are absent.",
+        "supplemental": "design"
+      },
+      "maintenance": {
+        "support": "partial",
+        "confidence": "verified-lifecycle-and-rollback",
+        "reason": "The common ID and recovery checks ran; all-candidate incremental dependencies and compatibility have no common run.",
+        "supplemental": "maintenance"
+      },
+      "tooling": {
+        "support": "partial",
+        "confidence": "verified-registered-diagnostic",
+        "reason": "Native diagnostic and Preview results exist; uniform IDE, autocomplete and authoring workflow trials are absent.",
+        "supplemental": "tooling"
+      }
+    },
+    "E": {
+      "productivity": {
+        "support": "unknown",
+        "confidence": "no-participant-measurement",
+        "reason": "No independent participant has completed the same timed edit and repair on all seven paths.",
+        "supplemental": "edit_application"
+      },
+      "api": {
+        "support": "verified-in-scope",
+        "confidence": "verified-five-headless-behavior-checks",
+        "supplemental": "checks",
+        "remaining": "Independent API authoring and IDE usability."
+      },
+      "runtime": {
+        "support": "verified-in-scope",
+        "confidence": "verified-single-host-headless-sample",
+        "supplemental": "runtime",
+        "remaining": "GPU, input-to-display and product workloads."
+      },
+      "design": {
+        "support": "partial",
+        "confidence": "verified-common-frame-contract",
+        "reason": "The common layout and theme checks ran; all-candidate Designer source round-trip and responsiveness beyond the registered resize are absent.",
+        "supplemental": "design"
+      },
+      "maintenance": {
+        "support": "partial",
+        "confidence": "verified-lifecycle-and-rollback",
+        "reason": "The common ID and recovery checks ran; all-candidate incremental dependencies and compatibility have no common run.",
+        "supplemental": "maintenance"
+      },
+      "tooling": {
+        "support": "partial",
+        "confidence": "verified-registered-diagnostic",
+        "reason": "Native diagnostic and Preview results exist; uniform IDE, autocomplete and authoring workflow trials are absent.",
+        "supplemental": "tooling"
+      }
+    },
+    "F": {
+      "productivity": {
+        "support": "unknown",
+        "confidence": "no-participant-measurement",
+        "reason": "No independent participant has completed the same timed edit and repair on all seven paths.",
+        "supplemental": "edit_application"
+      },
+      "api": {
+        "support": "verified-in-scope",
+        "confidence": "verified-five-headless-behavior-checks",
+        "supplemental": "checks",
+        "remaining": "Independent API authoring and IDE usability."
+      },
+      "runtime": {
+        "support": "verified-in-scope",
+        "confidence": "verified-single-host-headless-sample",
+        "supplemental": "runtime",
+        "remaining": "GPU, input-to-display and product workloads."
+      },
+      "design": {
+        "support": "partial",
+        "confidence": "verified-common-frame-contract",
+        "reason": "The common layout and theme checks ran; all-candidate Designer source round-trip and responsiveness beyond the registered resize are absent.",
+        "supplemental": "design"
+      },
+      "maintenance": {
+        "support": "partial",
+        "confidence": "verified-lifecycle-and-rollback",
+        "reason": "The common ID and recovery checks ran; all-candidate incremental dependencies and compatibility have no common run.",
+        "supplemental": "maintenance"
+      },
+      "tooling": {
+        "support": "partial",
+        "confidence": "verified-registered-diagnostic",
+        "reason": "Native diagnostic and Preview results exist; uniform IDE, autocomplete and authoring workflow trials are absent.",
+        "supplemental": "tooling"
+      }
+    },
+    "G": {
+      "productivity": {
+        "support": "unknown",
+        "confidence": "no-participant-measurement",
+        "reason": "No independent participant has completed the same timed edit and repair on all seven paths.",
+        "supplemental": "edit_application"
+      },
+      "api": {
+        "support": "verified-in-scope",
+        "confidence": "verified-five-headless-behavior-checks",
+        "supplemental": "checks",
+        "remaining": "Independent API authoring and IDE usability."
+      },
+      "runtime": {
+        "support": "verified-in-scope",
+        "confidence": "verified-single-host-headless-sample",
+        "supplemental": "runtime",
+        "remaining": "GPU, input-to-display and product workloads."
+      },
+      "design": {
+        "support": "partial",
+        "confidence": "verified-common-frame-contract",
+        "reason": "The common layout and theme checks ran; all-candidate Designer source round-trip and responsiveness beyond the registered resize are absent.",
+        "supplemental": "design"
+      },
+      "maintenance": {
+        "support": "partial",
+        "confidence": "verified-lifecycle-and-rollback",
+        "reason": "The common ID and recovery checks ran; all-candidate incremental dependencies and compatibility have no common run.",
+        "supplemental": "maintenance"
+      },
+      "tooling": {
+        "support": "partial",
+        "confidence": "verified-registered-diagnostic",
+        "reason": "Native diagnostic and Preview results exist; uniform IDE, autocomplete and authoring workflow trials are absent.",
+        "supplemental": "tooling"
+      }
+    }
+  },
+  "candidates": {
+    "A": {
+      "sources": [
+        "A-c2.json",
+        "editor-round-1/A.json",
+        "editor-round-2/A.json",
+        "editor-round-3/A.json"
+      ],
+      "checks": {
+        "settings_input_and_save": true,
+        "nested_selection_command": true,
+        "nested_typed_binding": true,
+        "retained_input_after_rejection": true,
+        "dashboard_retry": true
+      },
+      "save_outcomes": [
+        0,
+        1
+      ],
+      "design": {
+        "changed_rows": [
+          "editor.scene.selection",
+          "editor.preview.selection"
+        ],
+        "original_viewport": [
+          1440,
+          900
+        ],
+        "resized_viewport": [
+          800,
+          900
+        ],
+        "theme_switch_event": "switch_light"
+      },
+      "maintenance": {
+        "stable_ids": [
+          "editor.root",
+          "editor.select-camera",
+          "editor.select-scene",
+          "editor.viewport",
+          "editor.scene.heading",
+          "editor.scene.selection",
+          "editor.preview.heading",
+          "editor.preview.selection"
+        ],
+        "dashboard_list_ids": {
+          "loading_to_ready": [
+            "dashboard.card.projects",
+            "dashboard.card.active-jobs",
+            "dashboard.card.completed",
+            "dashboard.card.latency"
+          ],
+          "reverse_cards": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ],
+          "connection_error": [],
+          "retry": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ]
+        },
+        "retired_handles_rejected_per_round": [
+          4,
+          4,
+          4
+        ]
+      },
+      "tooling": {
+        "diagnostic": {
+          "code": "E_LAYOUT",
+          "source": null,
+          "calls": [],
+          "message": "Invalid builder bounds"
+        },
+        "source_location_emitted": false,
+        "retained_preview_verified": true
+      },
+      "edit_application": {
+        "samples": [
+          {
+            "round": 1,
+            "stage_ns": {
+              "combined": 11600,
+              "definition": 46800,
+              "invalid": 55300,
+              "recovered": 17900,
+              "style": 24700
+            },
+            "process_wall_ms": 14.713399999891408
+          },
+          {
+            "round": 2,
+            "stage_ns": {
+              "combined": 10600,
+              "definition": 19400,
+              "invalid": 41800,
+              "recovered": 13800,
+              "style": 16700
+            },
+            "process_wall_ms": 9.720400001242524
+          },
+          {
+            "round": 3,
+            "stage_ns": {
+              "combined": 12700,
+              "definition": 20700,
+              "invalid": 39100,
+              "recovered": 12500,
+              "style": 15700
+            },
+            "process_wall_ms": 11.05689999894821
+          }
+        ],
+        "median_stage_us": {
+          "definition": 20.7,
+          "style": 16.7,
+          "combined": 11.6,
+          "invalid": 41.8,
+          "recovered": 13.8
+        }
+      },
+      "runtime": {
+        "samples": 1280,
+        "p95_ns": 5200,
+        "min_ns": 4600,
+        "max_ns": 34300,
+        "runs": [
+          {
+            "round": 1,
+            "receipt": "runtime/A-1.json",
+            "p95_ns": 5100
+          },
+          {
+            "round": 2,
+            "receipt": "runtime/A-2.json",
+            "p95_ns": 5300
+          },
+          {
+            "round": 3,
+            "receipt": "runtime/A-3.json",
+            "p95_ns": 8500
+          },
+          {
+            "round": 4,
+            "receipt": "runtime/A-4.json",
+            "p95_ns": 5000
+          },
+          {
+            "round": 5,
+            "receipt": "runtime/A-5.json",
+            "p95_ns": 5000
+          }
+        ]
+      }
+    },
+    "B": {
+      "sources": [
+        "B-c2.json",
+        "editor-round-1/B.json",
+        "editor-round-2/B.json",
+        "editor-round-3/B.json"
+      ],
+      "checks": {
+        "settings_input_and_save": true,
+        "nested_selection_command": true,
+        "nested_typed_binding": true,
+        "retained_input_after_rejection": true,
+        "dashboard_retry": true
+      },
+      "save_outcomes": [
+        0,
+        1
+      ],
+      "design": {
+        "changed_rows": [
+          "editor.scene.selection",
+          "editor.preview.selection"
+        ],
+        "original_viewport": [
+          1440,
+          900
+        ],
+        "resized_viewport": [
+          800,
+          900
+        ],
+        "theme_switch_event": "switch_light"
+      },
+      "maintenance": {
+        "stable_ids": [
+          "editor.root",
+          "editor.select-camera",
+          "editor.select-scene",
+          "editor.viewport",
+          "editor.scene.heading",
+          "editor.scene.selection",
+          "editor.preview.heading",
+          "editor.preview.selection"
+        ],
+        "dashboard_list_ids": {
+          "loading_to_ready": [
+            "dashboard.card.projects",
+            "dashboard.card.active-jobs",
+            "dashboard.card.completed",
+            "dashboard.card.latency"
+          ],
+          "reverse_cards": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ],
+          "connection_error": [],
+          "retry": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ]
+        },
+        "retired_handles_rejected_per_round": [
+          4,
+          4,
+          4
+        ]
+      },
+      "tooling": {
+        "diagnostic": {
+          "code": "E_LAYOUT",
+          "source": "editor_nested.gui:3",
+          "calls": [
+            "editor_nested.gui:31",
+            "editor_nested.gui:13"
+          ],
+          "message": "invalid resulting bounds"
+        },
+        "source_location_emitted": true,
+        "retained_preview_verified": true
+      },
+      "edit_application": {
+        "samples": [
+          {
+            "round": 1,
+            "stage_ns": {
+              "combined": 2451300,
+              "definition": 2379900,
+              "invalid": 2392500,
+              "recovered": 2528000,
+              "style": 2489300
+            },
+            "process_wall_ms": 29.441500002576504
+          },
+          {
+            "round": 2,
+            "stage_ns": {
+              "combined": 133100,
+              "definition": 193900,
+              "invalid": 168200,
+              "recovered": 166600,
+              "style": 146900
+            },
+            "process_wall_ms": 13.14769999953569
+          },
+          {
+            "round": 3,
+            "stage_ns": {
+              "combined": 172700,
+              "definition": 166000,
+              "invalid": 189600,
+              "recovered": 149000,
+              "style": 144000
+            },
+            "process_wall_ms": 11.24359999812441
+          }
+        ],
+        "median_stage_us": {
+          "definition": 193.9,
+          "style": 146.9,
+          "combined": 172.7,
+          "invalid": 189.6,
+          "recovered": 166.6
+        }
+      },
+      "runtime": {
+        "samples": 1280,
+        "p95_ns": 10400,
+        "min_ns": 8700,
+        "max_ns": 40500,
+        "runs": [
+          {
+            "round": 1,
+            "receipt": "runtime/B-1.json",
+            "p95_ns": 10500
+          },
+          {
+            "round": 2,
+            "receipt": "runtime/B-2.json",
+            "p95_ns": 11000
+          },
+          {
+            "round": 3,
+            "receipt": "runtime/B-3.json",
+            "p95_ns": 9900
+          },
+          {
+            "round": 4,
+            "receipt": "runtime/B-4.json",
+            "p95_ns": 10300
+          },
+          {
+            "round": 5,
+            "receipt": "runtime/B-5.json",
+            "p95_ns": 9500
+          }
+        ]
+      }
+    },
+    "C": {
+      "sources": [
+        "C-c2.json",
+        "editor-round-1/C.json",
+        "editor-round-2/C.json",
+        "editor-round-3/C.json"
+      ],
+      "checks": {
+        "settings_input_and_save": true,
+        "nested_selection_command": true,
+        "nested_typed_binding": true,
+        "retained_input_after_rejection": true,
+        "dashboard_retry": true
+      },
+      "save_outcomes": [
+        0,
+        1
+      ],
+      "design": {
+        "changed_rows": [
+          "editor.scene.selection",
+          "editor.preview.selection"
+        ],
+        "original_viewport": [
+          1440,
+          900
+        ],
+        "resized_viewport": [
+          800,
+          900
+        ],
+        "theme_switch_event": "switch_light"
+      },
+      "maintenance": {
+        "stable_ids": [
+          "editor.root",
+          "editor.select-camera",
+          "editor.select-scene",
+          "editor.viewport",
+          "editor.scene.heading",
+          "editor.scene.selection",
+          "editor.preview.heading",
+          "editor.preview.selection"
+        ],
+        "dashboard_list_ids": {
+          "loading_to_ready": [
+            "dashboard.card.projects",
+            "dashboard.card.active-jobs",
+            "dashboard.card.completed",
+            "dashboard.card.latency"
+          ],
+          "reverse_cards": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ],
+          "connection_error": [],
+          "retry": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ]
+        },
+        "retired_handles_rejected_per_round": [
+          4,
+          4,
+          4
+        ]
+      },
+      "tooling": {
+        "diagnostic": {
+          "code": "E_STYLE_RANGE",
+          "source": "invalid.gstyle:21",
+          "calls": [],
+          "message": "invalid layout.nested_counter_width"
+        },
+        "source_location_emitted": true,
+        "retained_preview_verified": true
+      },
+      "edit_application": {
+        "samples": [
+          {
+            "round": 1,
+            "stage_ns": {
+              "combined": 1376400,
+              "definition": 1447600,
+              "invalid": 1730900,
+              "recovered": 1534300,
+              "style": 1369800
+            },
+            "process_wall_ms": 24.591199999122182
+          },
+          {
+            "round": 2,
+            "stage_ns": {
+              "combined": 124300,
+              "definition": 151700,
+              "invalid": 123900,
+              "recovered": 100800,
+              "style": 126300
+            },
+            "process_wall_ms": 10.68969999687397
+          },
+          {
+            "round": 3,
+            "stage_ns": {
+              "combined": 149600,
+              "definition": 163800,
+              "invalid": 148900,
+              "recovered": 117300,
+              "style": 152900
+            },
+            "process_wall_ms": 10.816699999850243
+          }
+        ],
+        "median_stage_us": {
+          "definition": 163.8,
+          "style": 152.9,
+          "combined": 149.6,
+          "invalid": 148.9,
+          "recovered": 117.3
+        }
+      },
+      "runtime": {
+        "samples": 1280,
+        "p95_ns": 6500,
+        "min_ns": 4700,
+        "max_ns": 76200,
+        "runs": [
+          {
+            "round": 1,
+            "receipt": "runtime/C-1.json",
+            "p95_ns": 8300
+          },
+          {
+            "round": 2,
+            "receipt": "runtime/C-2.json",
+            "p95_ns": 5500
+          },
+          {
+            "round": 3,
+            "receipt": "runtime/C-3.json",
+            "p95_ns": 5500
+          },
+          {
+            "round": 4,
+            "receipt": "runtime/C-4.json",
+            "p95_ns": 5800
+          },
+          {
+            "round": 5,
+            "receipt": "runtime/C-5.json",
+            "p95_ns": 5100
+          }
+        ]
+      }
+    },
+    "D": {
+      "sources": [
+        "D-c2/baseline/process.json",
+        "editor-round-1/D.json",
+        "editor-round-2/D.json",
+        "editor-round-3/D.json"
+      ],
+      "checks": {
+        "settings_input_and_save": true,
+        "nested_selection_command": true,
+        "nested_typed_binding": true,
+        "retained_input_after_rejection": true,
+        "dashboard_retry": true
+      },
+      "save_outcomes": [
+        0,
+        1
+      ],
+      "design": {
+        "changed_rows": [
+          "editor.scene.selection",
+          "editor.preview.selection"
+        ],
+        "original_viewport": [
+          1440,
+          900
+        ],
+        "resized_viewport": [
+          800,
+          900
+        ],
+        "theme_switch_event": "switch_light"
+      },
+      "maintenance": {
+        "stable_ids": [
+          "editor.root",
+          "editor.select-camera",
+          "editor.select-scene",
+          "editor.viewport",
+          "editor.scene.heading",
+          "editor.scene.selection",
+          "editor.preview.heading",
+          "editor.preview.selection"
+        ],
+        "dashboard_list_ids": {
+          "loading_to_ready": [
+            "dashboard.card.projects",
+            "dashboard.card.active-jobs",
+            "dashboard.card.completed",
+            "dashboard.card.latency"
+          ],
+          "reverse_cards": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ],
+          "connection_error": [],
+          "retry": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ]
+        },
+        "retired_handles_rejected_per_round": [
+          4,
+          4,
+          4
+        ]
+      },
+      "tooling": {
+        "diagnostic": {
+          "code": "E_LAYOUT",
+          "source": "editor_nested_inline.xml:3",
+          "calls": [
+            "editor_nested_inline.xml:14",
+            "editor_nested_inline.xml:7"
+          ],
+          "message": "invalid resulting bounds"
+        },
+        "source_location_emitted": true,
+        "retained_preview_verified": true
+      },
+      "edit_application": {
+        "samples": [
+          {
+            "round": 1,
+            "stage_ns": {
+              "combined": 2092100,
+              "definition": 2167200,
+              "invalid": 2139800,
+              "recovered": 1773900,
+              "style": 2219500
+            },
+            "process_wall_ms": 27.46389999811072
+          },
+          {
+            "round": 2,
+            "stage_ns": {
+              "combined": 132200,
+              "definition": 176000,
+              "invalid": 172300,
+              "recovered": 137000,
+              "style": 143700
+            },
+            "process_wall_ms": 12.54010000047856
+          },
+          {
+            "round": 3,
+            "stage_ns": {
+              "combined": 139500,
+              "definition": 173400,
+              "invalid": 177100,
+              "recovered": 131400,
+              "style": 142900
+            },
+            "process_wall_ms": 11.202800000319257
+          }
+        ],
+        "median_stage_us": {
+          "definition": 176.0,
+          "style": 143.7,
+          "combined": 139.5,
+          "invalid": 177.1,
+          "recovered": 137.0
+        }
+      },
+      "runtime": {
+        "samples": 1280,
+        "p95_ns": 9900,
+        "min_ns": 8900,
+        "max_ns": 20200,
+        "runs": [
+          {
+            "round": 1,
+            "receipt": "runtime/D-1.json",
+            "p95_ns": 10000
+          },
+          {
+            "round": 2,
+            "receipt": "runtime/D-2.json",
+            "p95_ns": 9900
+          },
+          {
+            "round": 3,
+            "receipt": "runtime/D-3.json",
+            "p95_ns": 10100
+          },
+          {
+            "round": 4,
+            "receipt": "runtime/D-4.json",
+            "p95_ns": 9600
+          },
+          {
+            "round": 5,
+            "receipt": "runtime/D-5.json",
+            "p95_ns": 9900
+          }
+        ]
+      }
+    },
+    "E": {
+      "sources": [
+        "E-c2/baseline/process.json",
+        "editor-round-1/E.json",
+        "editor-round-2/E.json",
+        "editor-round-3/E.json"
+      ],
+      "checks": {
+        "settings_input_and_save": true,
+        "nested_selection_command": true,
+        "nested_typed_binding": true,
+        "retained_input_after_rejection": true,
+        "dashboard_retry": true
+      },
+      "save_outcomes": [
+        0,
+        1
+      ],
+      "design": {
+        "changed_rows": [
+          "editor.scene.selection",
+          "editor.preview.selection"
+        ],
+        "original_viewport": [
+          1440,
+          900
+        ],
+        "resized_viewport": [
+          800,
+          900
+        ],
+        "theme_switch_event": "switch_light"
+      },
+      "maintenance": {
+        "stable_ids": [
+          "editor.root",
+          "editor.select-camera",
+          "editor.select-scene",
+          "editor.viewport",
+          "editor.scene.heading",
+          "editor.scene.selection",
+          "editor.preview.heading",
+          "editor.preview.selection"
+        ],
+        "dashboard_list_ids": {
+          "loading_to_ready": [
+            "dashboard.card.projects",
+            "dashboard.card.active-jobs",
+            "dashboard.card.completed",
+            "dashboard.card.latency"
+          ],
+          "reverse_cards": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ],
+          "connection_error": [],
+          "retry": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ]
+        },
+        "retired_handles_rejected_per_round": [
+          4,
+          4,
+          4
+        ]
+      },
+      "tooling": {
+        "diagnostic": {
+          "code": "E_LAYOUT",
+          "source": "editor_nested.css:1",
+          "calls": [
+            "editor_nested.xml:14",
+            "editor_nested.xml:7"
+          ],
+          "message": "invalid resulting bounds"
+        },
+        "source_location_emitted": true,
+        "retained_preview_verified": true
+      },
+      "edit_application": {
+        "samples": [
+          {
+            "round": 1,
+            "stage_ns": {
+              "combined": 1963300,
+              "definition": 2055400,
+              "invalid": 2002100,
+              "recovered": 1834500,
+              "style": 2022500
+            },
+            "process_wall_ms": 23.62830000129179
+          },
+          {
+            "round": 2,
+            "stage_ns": {
+              "combined": 302000,
+              "definition": 377200,
+              "invalid": 422000,
+              "recovered": 343400,
+              "style": 326000
+            },
+            "process_wall_ms": 21.05409999785479
+          },
+          {
+            "round": 3,
+            "stage_ns": {
+              "combined": 137400,
+              "definition": 196600,
+              "invalid": 241300,
+              "recovered": 155000,
+              "style": 149900
+            },
+            "process_wall_ms": 12.732199997117277
+          }
+        ],
+        "median_stage_us": {
+          "definition": 377.2,
+          "style": 326.0,
+          "combined": 302.0,
+          "invalid": 422.0,
+          "recovered": 343.4
+        }
+      },
+      "runtime": {
+        "samples": 1280,
+        "p95_ns": 10600,
+        "min_ns": 8700,
+        "max_ns": 141200,
+        "runs": [
+          {
+            "round": 1,
+            "receipt": "runtime/E-1.json",
+            "p95_ns": 10500
+          },
+          {
+            "round": 2,
+            "receipt": "runtime/E-2.json",
+            "p95_ns": 10400
+          },
+          {
+            "round": 3,
+            "receipt": "runtime/E-3.json",
+            "p95_ns": 10300
+          },
+          {
+            "round": 4,
+            "receipt": "runtime/E-4.json",
+            "p95_ns": 10700
+          },
+          {
+            "round": 5,
+            "receipt": "runtime/E-5.json",
+            "p95_ns": 10700
+          }
+        ]
+      }
+    },
+    "F": {
+      "sources": [
+        "F-c2/baseline/process.json",
+        "editor-round-1/F.json",
+        "editor-round-2/F.json",
+        "editor-round-3/F.json"
+      ],
+      "checks": {
+        "settings_input_and_save": true,
+        "nested_selection_command": true,
+        "nested_typed_binding": true,
+        "retained_input_after_rejection": true,
+        "dashboard_retry": true
+      },
+      "save_outcomes": [
+        0,
+        1
+      ],
+      "design": {
+        "changed_rows": [
+          "editor.scene.selection",
+          "editor.preview.selection"
+        ],
+        "original_viewport": [
+          1440,
+          900
+        ],
+        "resized_viewport": [
+          800,
+          900
+        ],
+        "theme_switch_event": "switch_light"
+      },
+      "maintenance": {
+        "stable_ids": [
+          "editor.root",
+          "editor.select-camera",
+          "editor.select-scene",
+          "editor.viewport",
+          "editor.scene.heading",
+          "editor.scene.selection",
+          "editor.preview.heading",
+          "editor.preview.selection"
+        ],
+        "dashboard_list_ids": {
+          "loading_to_ready": [
+            "dashboard.card.projects",
+            "dashboard.card.active-jobs",
+            "dashboard.card.completed",
+            "dashboard.card.latency"
+          ],
+          "reverse_cards": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ],
+          "connection_error": [],
+          "retry": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ]
+        },
+        "retired_handles_rejected_per_round": [
+          4,
+          4,
+          4
+        ]
+      },
+      "tooling": {
+        "diagnostic": {
+          "code": "E_LAYOUT",
+          "source": "editor_nested.css:1",
+          "calls": [
+            "editor_nested.html:14",
+            "editor_nested.html:7"
+          ],
+          "message": "invalid resulting bounds"
+        },
+        "source_location_emitted": true,
+        "retained_preview_verified": true
+      },
+      "edit_application": {
+        "samples": [
+          {
+            "round": 1,
+            "stage_ns": {
+              "combined": 1506400,
+              "definition": 1995800,
+              "invalid": 1556100,
+              "recovered": 1515600,
+              "style": 2296600
+            },
+            "process_wall_ms": 21.982300000672694
+          },
+          {
+            "round": 2,
+            "stage_ns": {
+              "combined": 135900,
+              "definition": 172400,
+              "invalid": 179200,
+              "recovered": 162500,
+              "style": 156000
+            },
+            "process_wall_ms": 15.16510000146809
+          },
+          {
+            "round": 3,
+            "stage_ns": {
+              "combined": 131600,
+              "definition": 175100,
+              "invalid": 174200,
+              "recovered": 152900,
+              "style": 142700
+            },
+            "process_wall_ms": 12.03939999686554
+          }
+        ],
+        "median_stage_us": {
+          "definition": 175.1,
+          "style": 156.0,
+          "combined": 135.9,
+          "invalid": 179.2,
+          "recovered": 162.5
+        }
+      },
+      "runtime": {
+        "samples": 1280,
+        "p95_ns": 10900,
+        "min_ns": 8800,
+        "max_ns": 41600,
+        "runs": [
+          {
+            "round": 1,
+            "receipt": "runtime/F-1.json",
+            "p95_ns": 10500
+          },
+          {
+            "round": 2,
+            "receipt": "runtime/F-2.json",
+            "p95_ns": 9700
+          },
+          {
+            "round": 3,
+            "receipt": "runtime/F-3.json",
+            "p95_ns": 11400
+          },
+          {
+            "round": 4,
+            "receipt": "runtime/F-4.json",
+            "p95_ns": 11400
+          },
+          {
+            "round": 5,
+            "receipt": "runtime/F-5.json",
+            "p95_ns": 10000
+          }
+        ]
+      }
+    },
+    "G": {
+      "sources": [
+        "G-c2/baseline/process.json",
+        "editor-round-1/G.json",
+        "editor-round-2/G.json",
+        "editor-round-3/G.json"
+      ],
+      "checks": {
+        "settings_input_and_save": true,
+        "nested_selection_command": true,
+        "nested_typed_binding": true,
+        "retained_input_after_rejection": true,
+        "dashboard_retry": true
+      },
+      "save_outcomes": [
+        0,
+        1
+      ],
+      "design": {
+        "changed_rows": [
+          "editor.scene.selection",
+          "editor.preview.selection"
+        ],
+        "original_viewport": [
+          1440,
+          900
+        ],
+        "resized_viewport": [
+          800,
+          900
+        ],
+        "theme_switch_event": "switch_light"
+      },
+      "maintenance": {
+        "stable_ids": [
+          "editor.root",
+          "editor.select-camera",
+          "editor.select-scene",
+          "editor.viewport",
+          "editor.scene.heading",
+          "editor.scene.selection",
+          "editor.preview.heading",
+          "editor.preview.selection"
+        ],
+        "dashboard_list_ids": {
+          "loading_to_ready": [
+            "dashboard.card.projects",
+            "dashboard.card.active-jobs",
+            "dashboard.card.completed",
+            "dashboard.card.latency"
+          ],
+          "reverse_cards": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ],
+          "connection_error": [],
+          "retry": [
+            "dashboard.card.latency",
+            "dashboard.card.completed",
+            "dashboard.card.active-jobs",
+            "dashboard.card.projects"
+          ]
+        },
+        "retired_handles_rejected_per_round": [
+          4,
+          4,
+          4
+        ]
+      },
+      "tooling": {
+        "diagnostic": {
+          "code": "E_LAYOUT",
+          "source": "editor_nested.css:1",
+          "calls": [
+            "editor_nested.xml:14",
+            "editor_nested.xml:7"
+          ],
+          "message": "invalid resulting bounds"
+        },
+        "source_location_emitted": true,
+        "retained_preview_verified": true
+      },
+      "edit_application": {
+        "samples": [
+          {
+            "round": 1,
+            "stage_ns": {
+              "combined": 15900,
+              "definition": 25100,
+              "invalid": 200900,
+              "recovered": 12900,
+              "style": 169100
+            },
+            "process_wall_ms": 11.711800001648953
+          },
+          {
+            "round": 2,
+            "stage_ns": {
+              "combined": 16800,
+              "definition": 45200,
+              "invalid": 186300,
+              "recovered": 14300,
+              "style": 181300
+            },
+            "process_wall_ms": 11.607199998252327
+          },
+          {
+            "round": 3,
+            "stage_ns": {
+              "combined": 15300,
+              "definition": 23200,
+              "invalid": 187300,
+              "recovered": 13000,
+              "style": 168100
+            },
+            "process_wall_ms": 11.48770000145305
+          }
+        ],
+        "median_stage_us": {
+          "definition": 25.1,
+          "style": 169.1,
+          "combined": 15.9,
+          "invalid": 187.3,
+          "recovered": 13.0
+        }
+      },
+      "runtime": {
+        "samples": 1280,
+        "p95_ns": 7800,
+        "min_ns": 6700,
+        "max_ns": 102900,
+        "runs": [
+          {
+            "round": 1,
+            "receipt": "runtime/G-1.json",
+            "p95_ns": 7700
+          },
+          {
+            "round": 2,
+            "receipt": "runtime/G-2.json",
+            "p95_ns": 7800
+          },
+          {
+            "round": 3,
+            "receipt": "runtime/G-3.json",
+            "p95_ns": 7600
+          },
+          {
+            "round": 4,
+            "receipt": "runtime/G-4.json",
+            "p95_ns": 7700
+          },
+          {
+            "round": 5,
+            "receipt": "runtime/G-5.json",
+            "p95_ns": 8100
+          }
+        ]
+      }
+    }
+  },
+  "artifacts_sha256": {
+    "assessment.json": "fb872fbab98402d8e728798b28c5ffca4079f81e793c6d830b4a2cff758e4d06",
+    "observations.json": "be67ceb215904e14a025d62d18f58f4e8ae017d98f72aa9c438dac79d7818f88",
+    "runtime/A-1.json": "a8be44c1eb81d83ac7e48318fb35ecf5371cfc39cd39c21431d0dcb3f20d6e22",
+    "runtime/A-2.json": "5269aa6375fa9148be203e2dfb83082945ed10a1dd1a6af114681c906ead9aab",
+    "runtime/A-3.json": "1f2d80a9c3f8139f3f932b2469b57097afd30f657565d84023a2ee0d2bd3b938",
+    "runtime/A-4.json": "566636d795ac2eb6852de056def0c9e2db1a83f625f9daaafebd2eceaa99a833",
+    "runtime/A-5.json": "f9ff21bc93e7ede4861a93409ddeefbf8ad01e711ad486e063e43295ddc17cec",
+    "runtime/B-1.json": "7a2c33ec0c942776138e1cf449c77fc0b3003aa75263b7c7d4868317a5be732d",
+    "runtime/B-2.json": "8d57af2221b925df32269cb007a927b507b709e0e2fc4dd32700a769df905020",
+    "runtime/B-3.json": "0a6cacc32a4c0ad1b9b26b98e7725c3955763f7e60813cac8be722190729cc84",
+    "runtime/B-4.json": "d18783dcdf65d8a1f24fdac443eb6010aae68d1d728603134ad0048b8ab13590",
+    "runtime/B-5.json": "4af662641adebce3ccd5e175c0dc113ac77151702bc36824234adba0ede55367",
+    "runtime/C-1.json": "8e1d99f6ca6b9d969e2b13849da6c61bb30c9146f25f3fa96b9b8a426572cc26",
+    "runtime/C-2.json": "900ea22e5419aa0f0fbbb74735d1dd497aeb643b57427ea1e899930d93000920",
+    "runtime/C-3.json": "fab1e36df639a8de26a77fb09fc9b70318e40abb083c87488b7d06fa9d1d80d0",
+    "runtime/C-4.json": "98e45722a95714d1c3099659cf7d2ca32e0cb6adc7e24c080af92c911d7c4901",
+    "runtime/C-5.json": "73bb29cda2184a02aca1a2e099de7e156f4005c53605457f48d441a4b4b69e3a",
+    "runtime/D-1.json": "1259cd5d47b633ac2aa7c9851296f91ab5b511e5c1b9aba689e0a3c5165b6a25",
+    "runtime/D-2.json": "bfaf6defb5736f0f0aba1f01795a3a78a8bf8b45d23ac570c859c95d6187a201",
+    "runtime/D-3.json": "c55a5d46766f0bda3da6b4bf677c281f6735b74dfeb8f580a3d79d490432e252",
+    "runtime/D-4.json": "037c88eb380c1610ace440a09638eada986583fa8f30d0144bc03a258d0ac36a",
+    "runtime/D-5.json": "7ba4cbb0b42ee1bb964502ee9168972bd0147cd3f4d76fc5148c9f8510904dd5",
+    "runtime/E-1.json": "377280273fa05fe4a396682644fec92e0c95a4d46d0582fc17b2f6dd945c3406",
+    "runtime/E-2.json": "9d18f1906dde67454cce3593bb4ca629ea7c118196c8356e9d9c5c7bfe9396bf",
+    "runtime/E-3.json": "977a3a48d41bb1f32095309e407596bab8b6e577dbb273df072815153ea743ed",
+    "runtime/E-4.json": "b51eb0f59f48a112b98aa71aeca7f7aaaf7942f486e04f4434e02003484410fa",
+    "runtime/E-5.json": "8b9efc670d73a45e999759d62393e775b839775f06921d364b242acb3b38f6a8",
+    "runtime/F-1.json": "5edf9cec1fc78dbe35524c55ad8255a851dc2c0b2adc1fa781d05aceac34266a",
+    "runtime/F-2.json": "028cc7cb3dbd22a7188cb67eae1677f11b4b6b3eb410138c0bc3b7d815d27d2a",
+    "runtime/F-3.json": "2b080c9c56d45f3cd70939fa0448792d8590cafb67f41383b25db5839164d5bc",
+    "runtime/F-4.json": "2f496c5f79471e66fd31f343140093fbf8d194cd27253d22644fc2fc0847ad3f",
+    "runtime/F-5.json": "22748a206ef531eb7884c23faa69a420f10d0a351a7cd720a7f935cfbf31a8dc",
+    "runtime/G-1.json": "fd1e021ca98391ef1b32e5935559e751d77f81040244ecbf0efd0efd04ec34bb",
+    "runtime/G-2.json": "fe89dfb4677aecf4e7b57ecd8e617d287ec9ade35525715797bb8294fbfdd635",
+    "runtime/G-3.json": "ca09424c4205fec150e8d3a2f8def59a6f137cce3cf6902ada7888a67e5a988d",
+    "runtime/G-4.json": "c415a27ebf2e04c0417ab63123073bff05fde2f207b330e0f229724ea0e0e57b",
+    "runtime/G-5.json": "7c2228e889f21a32f1c95e70e75b2fb8c2a1e5e3f70d4efba04ecdd9445c648e"
+  }
+}

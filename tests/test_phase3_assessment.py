@@ -5,6 +5,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import phase3_assessment as assessment
+from run_phase3_assessment_evidence import p95
 
 
 class AssessmentTests(unittest.TestCase):
@@ -41,6 +42,27 @@ class AssessmentTests(unittest.TestCase):
         data["observations"]["A"]["runtime"]["value"] = True
         with self.assertRaisesRegex(ValueError, "Invalid measured observation"):
             assessment.evaluate(data)
+
+    def test_partial_comparability_does_not_redistribute_missing_weights(self):
+        data = self.fixture()
+        for number, cells in enumerate(data["observations"].values()):
+            cells["api"] = dict(value=5, condition="common-checks", source="test.json", confidence="test")
+            cells["runtime"] = dict(value=number + 1, condition="common-runtime", source="test.json", confidence="test")
+        result = assessment.evaluate(data)
+        self.assertTrue(result["axes"]["api"]["comparable"])
+        self.assertTrue(result["axes"]["runtime"]["comparable"])
+        self.assertEqual(result["normalized"]["A"]["runtime"], 100)
+        self.assertEqual(result["normalized"]["G"]["runtime"], 0)
+        self.assertEqual({row["api"] for row in result["normalized"].values()}, {100})
+        self.assertFalse(result["ranking_available"])
+        self.assertIsNone(result["scenarios"][0]["scores"])
+        self.assertEqual(result["scenarios"][0]["weights"]["productivity"], 25)
+
+    def test_observed_runtime_percentile_uses_nearest_rank(self):
+        self.assertEqual(p95(list(range(100, 0, -1))), 95)
+        self.assertEqual(p95(list(range(1, 257))), 244)
+        with self.assertRaisesRegex(ValueError, "P95 needs samples"):
+            p95([])
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ Windows x64 MSVC 19.44 Release에서 후보 A~G에 같은 입력, 화면 기록 
 
 표는 후보 준비부터 유효 프레임 교체 또는 오류 반환까지의 세 표본 중앙값이다. B·D·E·F는 준비된 DSL 읽기·파싱·평가를 포함하고, C는 외부 스타일 파일 로드를 포함한다. typed 경로는 빌드된 변경 값을 사용한다. XML·HTML-like의 하향 변환 경과와 전체 프로세스 경과는 원자료에 있다. 소스 재빌드·저장 경로의 실제 비용은 C2와 별도 Editor 실험에 보관했다. 이 실행으로 확인한 값은 편집 적용 경과이며, 독립 작성자의 작업 시간·실제 GPU/표시 지연·최종 순위는 후속 작업 범위다. [저장부터 Preview까지의 증분 비교](PHASE3_EDITOR_INCREMENTAL.md) · [중첩 실험의 빌드 영향](PHASE3_NESTED_EDITOR_STYLE.md)
 
-**P3-01 완료.** 다음 P3-02에서는 같은 조건의 원시 지표와 결측 근거를 평가 규칙에 등록한다. G2는 **CONDITIONAL**, G3는 **BLOCKED**다. [로드맵 상세](../ROADMAP_STATUS.md#p3-01)
+**P3-01 완료.** P3-02에서는 이 실행의 공통 API·편집 근거를 인용했고, 새 CPU 갱신 측정과 결측 사유를 등록했다. G2는 **CONDITIONAL**, G3는 **BLOCKED**다. [P3-02 평가](PHASE3_EVIDENCE_ASSESSMENT.md) · [로드맵 상세](../ROADMAP_STATUS.md#p3-01)
 
 ## 재현
 

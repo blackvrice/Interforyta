@@ -1,0 +1,27 @@
+{
+  "protocol": "p3-assessment-evidence-v1",
+  "candidates": ["A", "B", "C", "D", "E", "F", "G"],
+  "runtime": {
+    "condition": "p3-editor-selection-cpu-v1",
+    "workload": "nested-editor-combined",
+    "process_rounds": 5,
+    "warmup_updates": 64,
+    "samples_per_process": 256,
+    "metric": "pooled-nearest-rank-p95-ns",
+    "start": "before-live-handle-lookup",
+    "stop": "prepared-frame-before-copy"
+  },
+  "api": {
+    "condition": "p3-authoring-matrix-v1-common-api",
+    "metric": "verified-capabilities-of-five",
+    "checks": ["settings_input_and_save", "nested_selection_command", "nested_typed_binding", "retained_input_after_rejection", "dashboard_retry"]
+  },
+  "required_primary_evidence": {
+    "productivity": "Independent participants complete the same edit and repair under the same timed protocol.",
+    "api": "All candidates run the same five input, binding and recovery checks.",
+    "runtime": "All candidates use the registered headless workload and timing boundary on one host.",
+    "design": "Common layout, theme, responsive and Designer round-trip rubric across all candidates.",
+    "maintenance": "Common recovery, stable identity, incremental dependency and compatibility rubric across all candidates.",
+    "tooling": "Common source diagnostics, preview, autocomplete and IDE/authoring workflow rubric across all candidates."
+  }
+}
