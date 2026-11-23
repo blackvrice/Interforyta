@@ -1,6 +1,6 @@
 # GraphicsUI 개발 로드맵
 
-기준일: **2026-11-18 · Asia/Seoul**
+기준일: **2026-11-23 · Asia/Seoul**
 
 작업 저장소: `D:\source\GraphicsUI` · GitHub: `blackvrice/GraphicsUI`
 
@@ -10,9 +10,9 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | **진행중**. 독립 실행자와 사람 참여군의 조건·배정·반복 기록이 필요하다. |
-| 이번 요청의 작업 | [P1-08 변경·버그 수정·재사용 계측](research/REPEATED_CHANGE_REPORT.md) | **완료**. 네 대상에서 16회 변경·오류 검출·원인을 가린 자동 진단·복구를 검증했다. |
-| 현재 실행 / 다음 구현 | P1-08 검증 완료 / P1-10 독립 실행 설계 대기 | CTest 135개·Python 448개 통과. P1-10은 실행자 조건과 과제 순서 등록이 남았다. |
+| ▶ 다음 개발 포커스 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | **진행중**. AI 4세션·사람 8명의 과제 96슬롯을 정의했다. |
+| 이번 요청의 작업 | [P1-10 경험군·과제 교차 배정과 검증 도구](research/COHORT_TRIAL_PROTOCOL.md) | 과제 발급·원인 보고·네이티브 검사·결과 집계를 구현했다. |
+| 현재 실행 / 다음 구현 | 운영 파일럿 검증 완료 / 본 실험 등록 대기 | 8슬롯과 CTest 136개·Python 457개 통과. 본 실험 0/96슬롯. [운영 결과](research/COHORT_TRIAL_PILOT_REPORT.md) |
 | 환경 대기 | [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | PC 전경 유지 가능한 구간 확보 후 재개; 현재 자동 실행하지 않음 |
 
 [진행중6개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
@@ -182,7 +182,7 @@ Qt/ImGui native와 Slint/RmlUi custom bounded window는 별도 variant다.
 | P1-07 | 미진행 | 첫 구현 당시 시작 기록이 없어 TTFA/TTFI/TFC를 소급 계산할 수 없다. 새 초기 과제를 사전 등록해야 한다. [상세](ROADMAP_STATUS.md#not-started) | 환경 설치·학습·첫 구현 milestone 계측 | TTFA/TTFI/TFC 기록 | 시작·완료 관찰, 설치/학습 시간 분리; 과거 시간을 추정하지 않음 |
 | P1-08 | 완료 | 네 대상 × 네 라운드의 공통 변경 및 원인을 가린 자동 진단을 완료했다. 사람군 계측은 P1-10에서 관리한다. [상세](ROADMAP_STATUS.md#p1-08) | 변경/버그 수정/재사용 과제 계측 | [diff·증분 빌드·미리보기·자동 변경과 진단 경과](research/REPEATED_CHANGE_REPORT.md) | 16회 오류 검출·수정·원본 복귀, 실패 후보 및 원자료 보존 |
 | P1-09 | 완료 | 네 대상에서 공통 MetricCard·Latency 경로의 수동 소스·기술·M1 diff와 실제 오류 진단을 대조했다. 원인을 가린 자동 진단은 P1-08에서 별도로 수행했다. [상세](ROADMAP_STATUS.md#p1-09) | 코드 복잡도와 진단 품질 비교 | [수동 코드·개념·오류 비교 보고서](research/COMPLEXITY_DIAGNOSTICS_REPORT.md) | 네 도구의 두 오류·복구와 기존 D1 기록 4건 재검증, CTest 134개·Python 439개 통과 |
-| P1-10 | 진행중 | 기존 단일 AI 기록과 P1-08의 자동 교차 실행이 있다. 독립 AI·사람군에 대한 교차 반복, 경험 수준과 실행 조건 통제가 남았다. [상세](ROADMAP_STATUS.md#p1-10) | **▶ 다음 개발 포커스** · AI군과 사람군·순서 편향 통제 | 모델/도구/프롬프트/시도/경험 metadata | 미실행군은 미실행, 반복 부족은 탐색 결과 표시 |
+| P1-10 | 진행중 | AI 4세션·사람 8명의 96슬롯 배정을 등록했고 운영 파일럿 8슬롯을 검증했다. 실제 참여자 등록·교차 반복·분석이 남았다. [상세](ROADMAP_STATUS.md#p1-10) | **▶ 다음 개발 포커스** · AI군과 사람군·순서 편향 통제 | [참여군 규약과 운영 절차](research/COHORT_TRIAL_PROTOCOL.md) | 실제 과제별 검증, 실패·중단·경험 차이 기록 |
 
 후속 [D1 binding 오류 보고서](research/DEBUG_BINDING_REPORT.md)에서 네 대상에 같은 관찰 실패를 주입하고,
 정상 build 후 M.render-update만 실패하는지 확인했다. 원본 source 바이트를 복구한 뒤 M1 19개씩을

@@ -1,3 +1,6 @@
+**2026-11-23 P1-10 참여군 운영 파일럿 검증** · 네 대상에서 8슬롯 통과와 실패 2건을 확인했다. 본 실험 실행은 0/96슬롯이다. CTest 136개·Python 457개 통과.
+[운영 결과](../../docs/research/COHORT_TRIAL_PILOT_REPORT.md) · [파일럿 요약](authoring-prototypes/2026-11-23/cohort-operator-pilot-01/summary.json) · [회귀 감사](authoring-prototypes/2026-11-23/cohort-contract-audit-02.json)
+
 **2026-11-18 P1-08 반복 변경·원인을 가린 자동 진단 완료** · 네 대상 × 네 라운드에서 동일 변경·오류 검출·복구와 원본 복귀를 검증했다. CTest 135개·Python 448개 통과.
 [보고서](../../docs/research/REPEATED_CHANGE_REPORT.md) · [실행 요약](authoring-prototypes/2026-11-18/repeated-change-01/summary.json) · [감사](authoring-prototypes/2026-11-18/repeated-change-audit-01.json)
 

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "case_id": "p1-10-cohort-v1",
+  "baseline_commit": "a2803245bc4534dc5c2120ff1ee8ebfc3ed8c436",
+  "supervisor_fixture": "repeated-change-trial.json",
+  "count": 100,
+  "state_update_text_half_width": 120,
+  "prefixes": {"change": "Stack: ", "diagnose": "Panel: ", "diagnostic_fault": "View: "},
+  "change_first_positions": [[1, 3], [2, 4], [1, 3], [2, 4]],
+  "groups": {
+    "ai": {"participants": 4, "experience_condition": "one fixed model, prompt and tool configuration"},
+    "human-under-two": {"participants": 4, "experience_condition": "under two years of professional UI development"},
+    "human-two-plus": {"participants": 4, "experience_condition": "at least two years of professional UI development"}
+  },
+  "common_prompt_revision": "p110-packet-v1",
+  "required_independent_samples": 12,
+  "assistance_policy": {
+    "human": "editor, shell, project packet and official framework documentation; no AI assistance",
+    "ai": "one fresh context per participant; editor, shell, project packet and official framework documentation"
+  }
+}

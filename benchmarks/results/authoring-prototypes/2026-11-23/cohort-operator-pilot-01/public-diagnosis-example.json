@@ -1,0 +1,21 @@
+{
+  "framework": "qt-quick",
+  "task": "diagnose",
+  "required_prefix": "Panel: ",
+  "requirements": [
+    "Preserve the 100-card grid, resizing, state updates and destruction.",
+    "Edit the existing source files under source/ and request the same supervisor check.",
+    "Before repairing, report the suspected file, one-based line and actual/expected text fragments."
+  ],
+  "symptom": {
+    "actual": "View: Item 0",
+    "expected": "Panel: Item 0",
+    "model": "Item 0"
+  },
+  "finding_format": [
+    "actual_fragment",
+    "expected_fragment",
+    "file",
+    "line"
+  ]
+}
