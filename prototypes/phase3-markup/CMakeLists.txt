@@ -26,6 +26,8 @@ if(BUILD_TESTING)
   set_tests_properties(phase3_markup_contracts PROPERTIES TIMEOUT 60)
   add_test(NAME phase3_assessment_contracts
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_phase3_assessment.py")
+  add_test(NAME phase3_sensitivity_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_phase3_sensitivity.py")
   add_test(NAME phase3_designer_contracts
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_phase3_designer.py"
       --executable "$<TARGET_FILE:gui_phase3_designer>" --check)

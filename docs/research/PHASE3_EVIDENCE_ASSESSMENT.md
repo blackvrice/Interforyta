@@ -25,6 +25,8 @@ CPU 시계는 라이브 버튼 핸들 조회 전에 시작하고 입력 처리�
 
 API는 높을수록, CPU P95는 낮을수록 유리한 min-max 정규화를 사용했다. API는 전 후보가 동률이라 같은 점수로 처리했다. CPU P95는 프로세스별 전체 원시 표본을 합쳐 nearest-rank로 산출했으며 B·D·E·F의 프로세스별 결과 범위는 일부 겹친다. 이 수치는 해당 CPU 과제의 증거로 유지한다. 결측 축의 가중치 60%는 재배분하지 않았다. 기본 및 ±5%p 변형 31가지 모두 종합 점수와 순위가 `null`이다. 제품 아키텍처 선택은 P3-05에서 수행하며 G2는 **CONDITIONAL**, G3는 **BLOCKED**다. [정규화 입력](../../benchmarks/results/phase3/2026-11-23/assessment-evidence-01/observations.json) · [평가 출력](../../benchmarks/results/phase3/2026-11-23/assessment-evidence-01/assessment.json)
 
+후속 P3-03에서는 가중치 변화에 따른 관측 기여분, 결측 경계와 프로세스 편차를 별도로 분석했다. [가중치 민감도 분석](PHASE3_WEIGHT_SENSITIVITY.md)
+
 ## 재현
 
 [P3-01 빌드 절차](PHASE3_AUTHORING_MATRIX.md#재현)로 MSVC Release 실행 파일을 준비한다. 이번 실행은 기존 작성 후보 매트릭스를 포함한 Release CTest 10개와 P3-01 보관본 154개 파일의 해시 검증을 통과했다.
