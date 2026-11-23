@@ -1,0 +1,13 @@
+{
+  "case_id": "p3-markup-shared-runtime-v1",
+  "variants": {
+    "xml-cpp": {"format": "xml", "views": ["settings.xml", "dashboard.xml", "editor.xml"], "style": null},
+    "xml-css-cpp": {"format": "xml", "views": ["settings.xml", "dashboard-style.xml", "editor.xml"], "style": "theme.css"},
+    "html-css-like": {"format": "html", "views": ["settings.html", "dashboard.html", "editor.html"], "style": "theme.css"}
+  },
+  "registered_stages": ["baseline", "change", "known-fault", "recovery", "restore"],
+  "mixed_typed_editor": "xml-css-cpp",
+  "style_experiment": {"from": "#eef2f9", "to": "#79cfdf"},
+  "editor": {"size": [960, 540], "selected_before": "Scene", "selected_after": "Camera"},
+  "ranking_allowed": false
+}

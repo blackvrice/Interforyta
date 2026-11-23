@@ -1,0 +1,117 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/phase3-g2-build-01/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/phase3-g2-build-01/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/phase3-g2-build-01
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 49
+      Start 49: dynamic_list_ast_acceptance
+
+49: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_authoring_candidate.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/Release/gui_dynamic_list_ast.exe" "--candidate" "declarative-dsl" "--variant" "ast-interpreter" "--dynamic-list" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/dynamic-list-ast/Release" "--unique-run"
+49: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+49: Test timeout computed to be: 45
+test 48
+      Start 48: dynamic_list_builder_acceptance
+
+48: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_authoring_candidate.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/Release/gui_dynamic_list_builder.exe" "--candidate" "cpp-builder" "--dynamic-list" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/dynamic-list-builder/Release" "--unique-run"
+48: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+48: Test timeout computed to be: 45
+49: {"status": "passed", "process_wall_ms": 13.584799999080133, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\dynamic-list-ast\\Release\\20261123T090009-7fc9bda1b5fb\\process.json"}
+49: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\dynamic-list-ast\\Release\\20261123T090009-7fc9bda1b5fb\\summary.json"}
+48: {"status": "passed", "process_wall_ms": 15.054999999847496, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\dynamic-list-builder\\Release\\20261123T090009-1d64ac36e05d\\process.json"}
+48: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\dynamic-list-builder\\Release\\20261123T090009-1d64ac36e05d\\summary.json"}
+ 1/10 Test #49: dynamic_list_ast_acceptance ...........   Passed    1.79 sec
+test 56
+      Start 56: component_change_builder_acceptance
+
+56: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_authoring_candidate.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/cpp-builder/Release/gui_component_change_builder.exe" "--candidate" "cpp-builder" "--component-change" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/component-change-builder/Release" "--unique-run"
+56: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+56: Test timeout computed to be: 45
+ 2/10 Test #48: dynamic_list_builder_acceptance .......   Passed    1.79 sec
+test 58
+      Start 58: component_change_ast_acceptance
+
+58: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_authoring_candidate.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl/Release/gui_component_change_ast.exe" "--candidate" "declarative-dsl" "--variant" "ast-interpreter" "--component-change" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/component-change-ast/Release" "--unique-run"
+58: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+58: Test timeout computed to be: 45
+56: {"status": "passed", "process_wall_ms": 14.805599999817787, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\component-change-builder\\Release\\20261123T090011-5dab7b44bd4b\\process.json"}
+56: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\component-change-builder\\Release\\20261123T090011-5dab7b44bd4b\\summary.json"}
+58: {"status": "passed", "process_wall_ms": 14.604399999370798, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\component-change-ast\\Release\\20261123T090011-600638f52e3c\\process.json"}
+58: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\component-change-ast\\Release\\20261123T090011-600638f52e3c\\summary.json"}
+ 3/10 Test #56: component_change_builder_acceptance ...   Passed    1.73 sec
+test 60
+      Start 60: component_change_aot_acceptance
+
+60: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_authoring_candidate.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl/Release/gui_component_change_aot.exe" "--candidate" "declarative-dsl" "--variant" "cpp-aot" "--component-change" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/component-change-aot/Release" "--unique-run"
+60: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+60: Test timeout computed to be: 45
+ 4/10 Test #58: component_change_ast_acceptance .......   Passed    1.74 sec
+test 50
+      Start 50: dynamic_list_aot_acceptance
+
+50: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_authoring_candidate.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/Release/gui_dynamic_list_aot.exe" "--candidate" "declarative-dsl" "--variant" "cpp-aot" "--dynamic-list" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/dynamic-list-aot/Release" "--unique-run"
+50: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+50: Test timeout computed to be: 45
+50: {"status": "passed", "process_wall_ms": 16.085600000224076, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\dynamic-list-aot\\Release\\20261123T090013-1c6c09cbd68e\\process.json"}
+50: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\dynamic-list-aot\\Release\\20261123T090013-1c6c09cbd68e\\summary.json"}
+ 5/10 Test #50: dynamic_list_aot_acceptance ...........   Passed    1.80 sec
+test 62
+      Start 62: component_change_hybrid_acceptance
+
+62: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_authoring_candidate.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/hybrid-cpp-style/Release/gui_component_change_hybrid.exe" "--candidate" "hybrid-cpp-style" "--component-change" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/component-change-hybrid/Release" "--unique-run"
+62: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+62: Test timeout computed to be: 45
+60: {"status": "passed", "process_wall_ms": 16.085699997347547, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\component-change-aot\\Release\\20261123T090013-c17d2b7111a8\\process.json"}
+60: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\component-change-aot\\Release\\20261123T090013-c17d2b7111a8\\summary.json"}
+ 6/10 Test #60: component_change_aot_acceptance .......   Passed    1.84 sec
+test 52
+      Start 52: dynamic_list_hybrid_acceptance
+
+52: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_authoring_candidate.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/Release/gui_dynamic_list_hybrid.exe" "--candidate" "hybrid-cpp-style" "--dynamic-list" "--unique-run" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/dynamic-list-hybrid/Release"
+52: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+52: Test timeout computed to be: 45
+62: {"status": "passed", "process_wall_ms": 18.621500003064284, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\component-change-hybrid\\Release\\20261123T090015-cfe58754ef20\\process.json"}
+62: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\component-change-hybrid\\Release\\20261123T090015-cfe58754ef20\\summary.json"}
+52: {"status": "passed", "process_wall_ms": 17.832600002293475, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\dynamic-list-hybrid\\Release\\20261123T090015-68d6117c1cfd\\process.json"}
+52: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\dynamic-list-hybrid\\Release\\20261123T090015-68d6117c1cfd\\summary.json"}
+ 7/10 Test #62: component_change_hybrid_acceptance ....   Passed    1.68 sec
+test 93
+      Start 93: phase3_markup_contracts
+
+93: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/run_phase3_markup.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/phase3-markup/Release/gui_phase3_markup.exe" "--check"
+93: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/phase3-markup
+93: Test timeout computed to be: 60
+ 8/10 Test #52: dynamic_list_hybrid_acceptance ........   Passed    1.67 sec
+test 94
+      Start 94: phase3_assessment_contracts
+
+94: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_phase3_assessment.py"
+94: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/phase3-markup
+94: Test timeout computed to be: 1500
+94: ...
+94: ----------------------------------------------------------------------
+94: Ran 3 tests in 0.002s
+94: 
+94: OK
+ 9/10 Test #94: phase3_assessment_contracts ...........   Passed    0.11 sec
+93: 3 markup paths, 280 markup frames, 20 mixed-path frames, 5 frontend rejection checks
+10/10 Test #93: phase3_markup_contracts ...............   Passed    0.83 sec
+
+The following tests passed:
+	dynamic_list_ast_acceptance
+	dynamic_list_builder_acceptance
+	component_change_builder_acceptance
+	component_change_ast_acceptance
+	dynamic_list_aot_acceptance
+	component_change_aot_acceptance
+	component_change_hybrid_acceptance
+	dynamic_list_hybrid_acceptance
+	phase3_assessment_contracts
+	phase3_markup_contracts
+
+100% tests passed, 0 tests failed out of 10
+
+Total Test time (real) =   7.87 sec

@@ -1,0 +1,19 @@
+<ui>
+  <component name="MetricCard" params="key: string, caption: string, amount: int, position: int, columns: int">
+    <metric key="key" layout="grid(position, columns, margin, card_top, gap, card_height)" text='caption + " = " + string(amount)' value="amount"/>
+  </component>
+  <view name="dashboard">
+    <canvas id="dashboard.root" layout="fill()" value="dark"/>
+    <label id="dashboard.status" layout="stretch(margin, 24, 32)" text="title(status)" value="status"/>
+    <when test='status == "ready"'>
+      <repeat item="card" items="cards">
+        <use name="MetricCard" args='"dashboard.card." + card.id, card.title, card.value, index, select(width >= breakpoint, wide_columns, narrow_columns)'/>
+      </repeat>
+      <button id="dashboard.update-latency" layout="fixed(24, 500, 180, 32)" text='"Update latency"' on='"update_latency"'/>
+    </when>
+    <when test='status == "error"'>
+      <error id="dashboard.error" layout="stretch(margin, 100, 32)" text="connection_error"/>
+      <button id="dashboard.retry" layout="fixed(margin, 156, 160, 32)" text='"Retry"' on='"retry"'/>
+    </when>
+  </view>
+</ui>

@@ -1,0 +1,230 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/phase3-g2-build-01/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/phase3-g2-build-01/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/phase3-g2-build-01
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 35
+      Start 35: controlled_change_tool_contracts
+
+35: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_controlled_change.py"
+35: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+35: Test timeout computed to be: 45
+test 42
+      Start 42: pure_layout_native_contracts
+
+42: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_pure_layout.py" "--build" "D:/source/GraphicsUI/out/phase3-g2-build-01" "--configuration" "Release" "--check" "--unique-run" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/pure-layout-results/Release"
+42: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+42: Test timeout computed to be: 90
+35: ............
+35: ----------------------------------------------------------------------
+35: Ran 12 tests in 0.548s
+35: 
+35: OK
+ 1/21 Test #35: controlled_change_tool_contracts ............   Passed    0.74 sec
+test 43
+      Start 43: flex_layout_native_contracts
+
+43: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_flex_layout.py" "--counts" "D:/source/GraphicsUI/out/phase3-g2-build-01/Release/gui_flex_layout_counts.exe" "--timing" "D:/source/GraphicsUI/out/phase3-g2-build-01/Release/gui_flex_layout_timing.exe"
+43: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+43: Test timeout computed to be: 90
+43: Flex layout, DirectWrite and invalidation contracts passed with 516 rational track cases
+ 2/21 Test #43: flex_layout_native_contracts ................   Passed    0.72 sec
+test 44
+      Start 44: rendering_structure_native_contracts
+
+44: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_rendering_study.py" "--counts" "D:/source/GraphicsUI/out/phase3-g2-build-01/Release/gui_rendering_study_counts.exe" "--timing" "D:/source/GraphicsUI/out/phase3-g2-build-01/Release/gui_rendering_study_timing.exe"
+44: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+44: Test timeout computed to be: 90
+44: Rendering contracts passed: exact bitmap, painter/clip, batching, dirty replay, rollback and source lifetime
+ 3/21 Test #44: rendering_structure_native_contracts ........   Passed    0.76 sec
+test 45
+      Start 45: platform_input_native_contracts
+
+45: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_platform_input.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/Release/gui_platform_input_study.exe"
+45: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+45: Test timeout computed to be: 75
+45: Verified 6 core and 7 Windows platform input cases
+ 4/21 Test #45: platform_input_native_contracts .............   Passed    0.28 sec
+test 46
+      Start 46: state_model_native_contracts
+
+46: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_state_model.py" "--counts" "D:/source/GraphicsUI/out/phase3-g2-build-01/Release/gui_state_model_counts.exe" "--timing" "D:/source/GraphicsUI/out/phase3-g2-build-01/Release/gui_state_model_timing.exe"
+46: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+46: Test timeout computed to be: 90
+46: Verified four state models, exact output order, dependency counts and worker FIFO
+ 5/21 Test #46: state_model_native_contracts ................   Passed    0.50 sec
+test 47
+      Start 47: lifecycle_native_contracts
+
+47: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_lifecycle_study.py" "--counts" "D:/source/GraphicsUI/out/phase3-g2-build-01/Release/gui_lifecycle_counts.exe" "--timing" "D:/source/GraphicsUI/out/phase3-g2-build-01/Release/gui_lifecycle_timing.exe"
+47: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01
+47: Test timeout computed to be: 90
+47: Verified retained/immediate state, frame order, subscriptions, effects and worker FIFO
+ 6/21 Test #47: lifecycle_native_contracts ..................   Passed    1.16 sec
+test 65
+      Start 65: nested_state_builder_recording_acceptance
+
+65: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_nested_state_builder.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/cpp-builder/Release/gui_nested_state_builder.exe" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/nested-builder-results/Release" "--unique-run"
+65: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/cpp-builder
+65: Test timeout computed to be: 45
+65: {"status": "passed", "process_wall_ms": 56.55580000166083, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\nested-builder-results\\Release\\20261123T084938-fa0e25285035\\process.json"}
+65: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\nested-builder-results\\Release\\20261123T084938-fa0e25285035\\summary.json"}
+ 7/21 Test #65: nested_state_builder_recording_acceptance ...   Passed    2.14 sec
+test 67
+      Start 67: cpp_builder_recording_acceptance
+
+67: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_authoring_candidate.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/cpp-builder/Release/gui_authoring_cpp_builder.exe" "--candidate" "cpp-builder" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/cpp-builder-results/Release" "--unique-run"
+67: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/cpp-builder
+67: Test timeout computed to be: 45
+67: {"status": "passed", "process_wall_ms": 19.432000000961125, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\cpp-builder-results\\Release\\20261123T084940-3a514bc4db75\\process.json"}
+67: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\cpp-builder-results\\Release\\20261123T084940-3a514bc4db75\\summary.json"}
+ 8/21 Test #67: cpp_builder_recording_acceptance ............   Passed    1.78 sec
+test 69
+      Start 69: nested_hybrid_recording_acceptance
+
+69: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_nested_state.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/hybrid-cpp-style/Release/gui_nested_state_hybrid.exe" "--mode" "hybrid" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/nested-hybrid-results/Release" "--unique-run"
+69: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/hybrid-cpp-style
+69: Test timeout computed to be: 45
+69: {"status": "passed", "process_wall_ms": 46.66940000242903, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\nested-hybrid-results\\Release\\20261123T084942-a8184b527265\\process.json"}
+69: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\nested-hybrid-results\\Release\\20261123T084942-a8184b527265\\summary.json"}
+ 9/21 Test #69: nested_hybrid_recording_acceptance ..........   Passed    2.16 sec
+test 73
+      Start 73: hybrid_recording_acceptance
+
+73: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_authoring_candidate.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/hybrid-cpp-style/Release/gui_authoring_hybrid_cpp_style.exe" "--candidate" "hybrid-cpp-style" "--unique-run" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/hybrid-results/Release"
+73: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/hybrid-cpp-style
+73: Test timeout computed to be: 45
+73: {"status": "passed", "process_wall_ms": 19.935799999075243, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\hybrid-results\\Release\\20261123T084944-51dc6bafbbfb\\process.json"}
+73: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\hybrid-results\\Release\\20261123T084944-51dc6bafbbfb\\summary.json"}
+10/21 Test #73: hybrid_recording_acceptance .................   Passed    1.76 sec
+test 80
+      Start 80: dsl_aot_recording_acceptance
+
+80: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_authoring_candidate.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl/Release/gui_authoring_dsl_aot.exe" "--candidate" "declarative-dsl" "--variant" "cpp-aot" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/aot-results/Release" "--unique-run"
+80: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl
+80: Test timeout computed to be: 45
+80: {"status": "passed", "process_wall_ms": 19.630699996923795, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\aot-results\\Release\\20261123T084946-6ea62b303a47\\process.json"}
+80: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\aot-results\\Release\\20261123T084946-6ea62b303a47\\summary.json"}
+11/21 Test #80: dsl_aot_recording_acceptance ................   Passed    1.75 sec
+test 83
+      Start 83: nested_ast_copy_recording_acceptance
+
+83: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_nested_state.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl/Release/gui_nested_state_ast_copy.exe" "--mode" "ast-copy" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/nested-ast-copy-results/Release" "--unique-run"
+83: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl
+83: Test timeout computed to be: 45
+83: {"status": "passed", "process_wall_ms": 69.95290000122623, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\nested-ast-copy-results\\Release\\20261123T084948-30569010cbe0\\process.json"}
+83: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\nested-ast-copy-results\\Release\\20261123T084948-30569010cbe0\\summary.json"}
+12/21 Test #83: nested_ast_copy_recording_acceptance ........   Passed    1.82 sec
+test 85
+      Start 85: nested_ast_shared_recording_acceptance
+
+85: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_nested_state.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl/Release/gui_nested_state_ast_shared.exe" "--mode" "ast-shared" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/nested-ast-shared-results/Release" "--unique-run"
+85: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl
+85: Test timeout computed to be: 45
+42: {"status": "passed", "process_wall_ms": 40.29409999930067, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\pure-layout-results\\Release\\20261123T084934-99d57c8e377d\\r1-8-full-counts\\process.json"}
+42: {"status": "passed", "process_wall_ms": 355.7213000021875, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\pure-layout-results\\Release\\20261123T084934-99d57c8e377d\\r1-8-full-timing\\process.json"}
+42: {"status": "passed", "process_wall_ms": 27.839599999424536, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\pure-layout-results\\Release\\20261123T084934-99d57c8e377d\\r1-8-cached-counts\\process.json"}
+42: {"status": "passed", "process_wall_ms": 39.065700002538506, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\pure-layout-results\\Release\\20261123T084934-99d57c8e377d\\r1-8-cached-timing\\process.json"}
+42: {"status": "passed", "process_wall_ms": 27.563799998461036, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\pure-layout-results\\Release\\20261123T084934-99d57c8e377d\\r1-32-full-counts\\process.json"}
+42: {"status": "passed", "process_wall_ms": 365.4594999970868, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\pure-layout-results\\Release\\20261123T084934-99d57c8e377d\\r1-32-full-timing\\process.json"}
+42: {"status": "passed", "process_wall_ms": 32.86649999790825, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\pure-layout-results\\Release\\20261123T084934-99d57c8e377d\\r1-32-cached-counts\\process.json"}
+42: {"status": "passed", "process_wall_ms": 35.94789999988279, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\pure-layout-results\\Release\\20261123T084934-99d57c8e377d\\r1-32-cached-timing\\process.json"}
+42: {"status": "passed", "process_wall_ms": 59.23599999732687, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\pure-layout-results\\Release\\20261123T084934-99d57c8e377d\\r1-128-full-counts\\process.json"}
+42: {"status": "passed", "process_wall_ms": 422.5211999983003, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\pure-layout-results\\Release\\20261123T084934-99d57c8e377d\\r1-128-full-timing\\process.json"}
+42: {"status": "passed", "process_wall_ms": 70.9476000010909, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\pure-layout-results\\Release\\20261123T084934-99d57c8e377d\\r1-128-cached-counts\\process.json"}
+42: {"status": "passed", "process_wall_ms": 71.39570000072126, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\pure-layout-results\\Release\\20261123T084934-99d57c8e377d\\r1-128-cached-timing\\process.json"}
+42: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\pure-layout-results\\Release\\20261123T084934-99d57c8e377d\\summary.json"}
+85: {"status": "passed", "process_wall_ms": 60.050399999454385, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\nested-ast-shared-results\\Release\\20261123T084950-c05bae2ec325\\process.json"}
+85: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\nested-ast-shared-results\\Release\\20261123T084950-c05bae2ec325\\summary.json"}
+13/21 Test #42: pure_layout_native_contracts ................   Passed   17.52 sec
+test 87
+      Start 87: nested_aot_copy_recording_acceptance
+
+87: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_nested_state.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl/Release/gui_nested_state_aot_copy.exe" "--mode" "aot-copy" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/nested-aot-copy-results/Release" "--unique-run"
+87: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl
+87: Test timeout computed to be: 45
+14/21 Test #85: nested_ast_shared_recording_acceptance ......   Passed    1.95 sec
+test 89
+      Start 89: nested_aot_shared_recording_acceptance
+
+89: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_nested_state.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl/Release/gui_nested_state_aot_shared.exe" "--mode" "aot-shared" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/nested-aot-shared-results/Release" "--unique-run"
+89: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl
+89: Test timeout computed to be: 45
+89: {"status": "passed", "process_wall_ms": 59.486300000571646, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\nested-aot-shared-results\\Release\\20261123T084951-2e574878c8fe\\process.json"}
+89: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\nested-aot-shared-results\\Release\\20261123T084951-2e574878c8fe\\summary.json"}
+87: {"status": "passed", "process_wall_ms": 75.15019999846118, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\nested-aot-copy-results\\Release\\20261123T084951-e849963b3db7\\process.json"}
+87: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\nested-aot-copy-results\\Release\\20261123T084951-e849963b3db7\\summary.json"}
+15/21 Test #89: nested_aot_shared_recording_acceptance ......   Passed    2.02 sec
+test 92
+      Start 92: declarative_dsl_recording_acceptance
+
+92: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_authoring_candidate.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl/Release/gui_authoring_declarative_dsl.exe" "--candidate" "declarative-dsl" "--output" "D:/source/GraphicsUI/out/phase3-g2-build-01/dsl-results/Release" "--unique-run"
+92: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/declarative-dsl
+92: Test timeout computed to be: 45
+16/21 Test #87: nested_aot_copy_recording_acceptance ........   Passed    2.05 sec
+test 94
+      Start 94: sdk_quad_warp
+
+94: Test command: D:\source\GraphicsUI\out\phase3-g2-build-01\prototypes\renderer-adapter\Release\gui_sdk_probe.exe "--warp" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/renderer-adapter/warp.ppm"
+94: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/renderer-adapter
+94: Test timeout computed to be: 60
+94: {"adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","pixels_verified":4096,"gpu_ms":0.1769,"resources_after_release":0,"validation_errors":null}
+17/21 Test #94: sdk_quad_warp ...............................   Passed    0.16 sec
+92: {"status": "passed", "process_wall_ms": 25.055500002054032, "output": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\dsl-results\\Release\\20261123T084953-e6de5275f901\\process.json"}
+92: {"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\phase3-g2-build-01\\dsl-results\\Release\\20261123T084953-e6de5275f901\\summary.json"}
+18/21 Test #92: declarative_dsl_recording_acceptance ........   Passed    1.68 sec
+test 95
+      Start 95: sdk_renderer_warp
+
+95: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_sdk_renderer.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/renderer-adapter/Release/gui_sdk_renderer_study.exe" "--mode" "warp" "--expect-builder"
+95: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/renderer-adapter
+95: Test timeout computed to be: 90
+95: Verified 6 warp frames and 738093 RGBA pixels
+19/21 Test #95: sdk_renderer_warp ...........................   Passed    0.26 sec
+test 96
+      Start 96: sdk_renderer_recover-warp
+
+96: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_sdk_renderer.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/renderer-adapter/Release/gui_sdk_renderer_study.exe" "--mode" "recover-warp" "--expect-builder"
+96: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/renderer-adapter
+96: Test timeout computed to be: 90
+96: Verified 7 recover-warp frames and 748442 RGBA pixels
+20/21 Test #96: sdk_renderer_recover-warp ...................   Passed    0.28 sec
+test 97
+      Start 97: sdk_renderer_memory_budget_warp
+
+97: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/verify_sdk_renderer.py" "--executable" "D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/renderer-adapter/Release/gui_sdk_renderer_study.exe" "--mode" "warp" "--memory-budget" "--expect-builder"
+97: Working Directory: D:/source/GraphicsUI/out/phase3-g2-build-01/prototypes/renderer-adapter
+97: Test timeout computed to be: 90
+97: Verified 6 warp frames and 738093 RGBA pixels
+21/21 Test #97: sdk_renderer_memory_budget_warp .............   Passed    0.24 sec
+
+The following tests passed:
+	controlled_change_tool_contracts
+	flex_layout_native_contracts
+	rendering_structure_native_contracts
+	platform_input_native_contracts
+	state_model_native_contracts
+	lifecycle_native_contracts
+	nested_state_builder_recording_acceptance
+	cpp_builder_recording_acceptance
+	nested_hybrid_recording_acceptance
+	hybrid_recording_acceptance
+	dsl_aot_recording_acceptance
+	nested_ast_copy_recording_acceptance
+	pure_layout_native_contracts
+	nested_ast_shared_recording_acceptance
+	nested_aot_shared_recording_acceptance
+	nested_aot_copy_recording_acceptance
+	sdk_quad_warp
+	declarative_dsl_recording_acceptance
+	sdk_renderer_warp
+	sdk_renderer_recover-warp
+	sdk_renderer_memory_budget_warp
+
+100% tests passed, 0 tests failed out of 21
+
+Total Test time (real) =  22.06 sec

@@ -1,5 +1,7 @@
 # P1-15 비교 결과와 설계 가설 — 중간 종합
 
+[후속 G2 검토](G2_REVIEW.md)는 후보와 연구 근거를 새로 대조해 CONDITIONAL로 판정했다.
+
 2026-11-23까지 보관된 경쟁 프레임워크 실험과 독립 후보 실험을 대조했다. Qt Quick·Slint·Dear ImGui·RmlUi는 같은 사용자 과제의 구현과 런타임 경계를 비교하는 데 쓰고, Builder·DSL·Hybrid는 GraphicsUI의 작성 방식과 실행 구조에 대한 가설을 검증하는 데 쓴다. 2026-11-11의 G1 통과 판정은 독립 후보 실험 착수에 적용된다. P1-15의 최종 종합과 G2 판정은 보류 중이다. [G1 검토](PHASE1_REPORT.md) · [전체 요구사항](../PROJECT_BRIEF.ko.md) · [P1-15 상태](../ROADMAP_STATUS.md#p1-15)
 
 ## 작성·변경·진단 근거

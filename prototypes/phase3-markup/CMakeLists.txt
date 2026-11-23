@@ -1,0 +1,12 @@
+add_executable(gui_phase3_markup main.cpp)
+target_link_libraries(gui_phase3_markup PRIVATE gui_declarative_dsl)
+target_compile_definitions(gui_phase3_markup PRIVATE GUI_AUTHORING_COMPONENT_CHANGE)
+add_dependencies(gui_phase3_markup gui_dsl_domain_inputs)
+if(BUILD_TESTING)
+  add_test(NAME phase3_markup_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_phase3_markup.py"
+      --executable "$<TARGET_FILE:gui_phase3_markup>" --check)
+  set_tests_properties(phase3_markup_contracts PROPERTIES TIMEOUT 60)
+  add_test(NAME phase3_assessment_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_phase3_assessment.py")
+endif()

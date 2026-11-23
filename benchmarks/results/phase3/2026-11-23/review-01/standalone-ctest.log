@@ -1,0 +1,37 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/phase3-standalone-01/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/phase3-standalone-01/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/phase3-standalone-01
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 45
+    Start 45: phase3_markup_contracts
+
+45: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/run_phase3_markup.py" "--executable" "D:/source/GraphicsUI/out/phase3-standalone-01/prototypes/phase3-markup/Release/gui_phase3_markup.exe" "--check"
+45: Working Directory: D:/source/GraphicsUI/out/phase3-standalone-01/prototypes/phase3-markup
+45: Test timeout computed to be: 60
+45: 3 markup paths, 280 markup frames, 20 mixed-path frames, 5 frontend rejection checks
+1/2 Test #45: phase3_markup_contracts ..........   Passed    0.89 sec
+test 46
+    Start 46: phase3_assessment_contracts
+
+46: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_phase3_assessment.py"
+46: Working Directory: D:/source/GraphicsUI/out/phase3-standalone-01/prototypes/phase3-markup
+46: Test timeout computed to be: 1500
+46: ...
+46: ----------------------------------------------------------------------
+46: Ran 3 tests in 0.002s
+46: 
+46: OK
+2/2 Test #46: phase3_assessment_contracts ......   Passed    0.10 sec
+
+The following tests passed:
+	phase3_markup_contracts
+	phase3_assessment_contracts
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   1.02 sec

@@ -1,3 +1,6 @@
+**2026-11-23 G2 CONDITIONAL 및 Phase 3 독립 검증** · A~C를 재검증하고 마크업·혼합 경로 300프레임을 비교했다. 민감도 31개 시나리오의 순위는 결측이다.
+[G2 판정](../../docs/research/G2_REVIEW.md) · [Phase 3 평가](../../docs/research/PHASE3_ASSESSMENT.md) · [감사와 해시](phase3/2026-11-23/review-01/audit.json)
+
 **2026-11-23 P1-13 D3D12 메모리 예산 검증** · 하드웨어와 WARP 대조·계측 12프로세스에서 세그먼트 조회 60개와 동일 픽셀 결과를 검증했다.
 [결과](../../docs/research/D3D12_MEMORY_BUDGET_REPORT.md) · [원자료 요약](runtime-memory-budget/2026-11-23/budget-01/summary.json)
 

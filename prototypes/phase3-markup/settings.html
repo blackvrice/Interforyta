@@ -1,0 +1,15 @@
+<ui>
+  <view name=settings>
+    <canvas id=settings.root layout="fill()"></canvas>
+    <label id=settings.title layout="stretch(margin, 24, 32)" text='"Settings"'></label>
+    <slider id=settings.volume layout="stretch(margin, control_y, control_height)" text='"Volume: " + string(volume)' value="volume" on='"set_volume"'></slider>
+    <toggle id=settings.notifications layout="stretch(margin, control_y + pitch, control_height)" text='"Notifications: " + string(notifications)' value="notifications" on='"set_notifications"'></toggle>
+    <combo id=settings.language layout="stretch(margin, control_y + pitch * 2, control_height)" text='"Language: " + language' value="language" on='"set_language"'></combo>
+    <input id=settings.username layout="stretch(margin, control_y + pitch * 3, control_height)" text='"Username: " + username' value="username" on='"set_username"'>
+    <toggle id=settings.dark layout="stretch(margin, control_y + pitch * 4, control_height)" text='"Dark theme: " + string(dark)' value="dark" on='"set_dark"'></toggle>
+    <button id=settings.save layout="fixed(margin, 360, 160, 32)" text='"Save"' value="save_count" enabled="valid" on='"save"'></button>
+    <when test="!valid">
+      <error id=settings.validation layout="stretch(margin, 416, 32)" text='"Username must contain 1 to 32 characters"'></error>
+    </when>
+  </view>
+</ui>
