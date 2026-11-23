@@ -1,0 +1,11 @@
+--- a/benchmarks/competitors/slint/app.slint
++++ b/benchmarks/competitors/slint/app.slint
+@@ -122,7 +122,7 @@
+                 }
+               }
+             }
+-            Text { x:dashboard.main-x; y:dashboard.list-y+416px; text:"Selected: "+root.dashboard-selected; color:root.theme.text; }
++            Text { x:dashboard.main-x; y:dashboard.list-y+416px; text:"Metric: "+root.dashboard-selected; color:root.theme.text; }
+         }
+     }
+     public function volume-rect() -> ControlRect { return { x: volume-input.x/1px, y: volume-input.y/1px, w: volume-input.width/1px, h: volume-input.height/1px }; }

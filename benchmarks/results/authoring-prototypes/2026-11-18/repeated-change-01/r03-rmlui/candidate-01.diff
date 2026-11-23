@@ -1,0 +1,11 @@
+--- a/benchmarks/competitors/rmlui/dashboard.hpp
++++ b/benchmarks/competitors/rmlui/dashboard.hpp
+@@ -75,7 +75,7 @@
+         element("action-retry")->SetProperty("display",state.state=="error"?"block":"none");
+         int columns=wide?(m1?4:3):(m1?2:1);
+         for(int i=0;i<(m1?4:3);++i) {float cw=(w-(columns-1)*8)/columns;place("card"+std::to_string(i),x+(i%columns)*(cw+8),112.f+(i/columns)*56,cw,48);}
+-        if(m1)MetricCard::bind(element("card3"),"Latency: "+std::to_string(latency)+" ms");
++        if(m1)MetricCard::bind(element("card3"),"Metric: "+std::to_string(latency)+" ms");
+         for(int i=0;i<8;++i) place("point"+std::to_string(i),x+i*w/8,chart_y+80-df::chart[i]*1.5f,w/8-8,df::chart[i]*1.5f);
+         for(int i=0;i<3;++i) { auto id=std::string("action-")+(i==0?"top":i==1?"end":"update"); place(id,x+i*88,chart_y+96,i==2?160.f:80.f,32); element(id)->SetProperty("display",state.state=="ready"?"block":"none"); }
+         if(m1){place("action-latency",x+344,chart_y+96,160,32);element("action-latency")->SetProperty("display",state.state=="ready"?"block":"none");}

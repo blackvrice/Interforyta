@@ -1,0 +1,28 @@
+--- a/benchmarks/competitors/rmlui/components.cpp
++++ b/benchmarks/competitors/rmlui/components.cpp
+@@ -75,13 +75,15 @@
+         doc->Show();
+     }
+ 
++    static std::string label_for(const r4::Unit& unit) { return "Metric: " + unit.label; }
++
+     void create(const std::vector<r4::Unit>& units) {
+         context_->SetDimensions({r4::wide_width, 900});
+         std::ostringstream html;
+         html << "<div id='grid'>";
+         for (const auto& unit : units)
+             html << "<div class='unit' unit-id='" << unit.id << "' revision='" << unit.version
+-                 << "'>" << unit.label << "</div>";
++                 << "'>" << label_for(unit) << "</div>";
+         html << "</div>";
+         mount_->SetInnerRML(html.str());
+     }
+@@ -96,7 +98,7 @@
+         if (!element || element->GetAttribute<int>("unit-id", -1) != unit.id)
+             throw std::runtime_error("RmlUi target unit missing");
+         element->SetAttribute("revision", unit.version);
+-        element->SetInnerRML(unit.label);
++        element->SetInnerRML(label_for(unit));
+     }
+ 
+     void destroy() { mount_->SetInnerRML(""); }

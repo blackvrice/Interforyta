@@ -1,0 +1,38 @@
+{
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-I",
+    "D:\\source\\GraphicsUI\\tools\\diagnose_component_labels.py"
+  ],
+  "cwd": "D:\\source\\GraphicsUI\\out\\p108-native-02\\blind",
+  "payload_sha256": "2b6f9d7410a13b5dd9f5b7a590da378421136f657101027af9decf891d2abe7a",
+  "input_keys": [
+    "actual",
+    "expected",
+    "files",
+    "model",
+    "order"
+  ],
+  "observation": {
+    "actual": "Selected: Item 0",
+    "expected": "Metric: Item 0",
+    "model": "Item 0"
+  },
+  "candidate_order": "descending",
+  "files": {
+    "components.cpp": "52c8dfea0839da33db58d4b8c9755f7e7b57eb5b50799caf947c0fb3a239dadc",
+    "components.qml": "5b2ae24478c84a4072a2afeaed76a3d3f0200decfbac66e7a73aaa280700d6bb",
+    "Dashboard.qml": "4cec46d966755360fb5ae4a478c121eb997622dbedf1128e8902b0bec3945fba",
+    "dashboard_state.hpp": "a794be17ca2260b5a97c287ef7c4daf9923ec48c0add691e7c3ca5ea24e3376f",
+    "Editor.qml": "fa7892962cf1b0ed8060a3ec9a6340c332ba30ed2bed7ed23d0c2f156814771a",
+    "editor_state.hpp": "ab741d811dd00528d717322a2f99ad7771679c4e734aba7b82d37fe8d47d4ccc",
+    "main.cpp": "7d1ad47f84bcef085a3355de220ad007de3c50dd33caeebc44a7520e3f52162a",
+    "Main.qml": "31daf81a2c5468bf5c6e7dec70902bfe26e62ef98822aa6217e533b12fef5527",
+    "MetricCard.qml": "7e155bf3dc3bb04193f966fb405fccfaee4ae3369ea0d223e4166aeaea9dcf94",
+    "settings_state.hpp": "6b7deabfeedc1ba5214c15f5509f399b00a6e9f663850b515b91c5ad0f68e2ca"
+  },
+  "stdout": "{\"candidates\": [{\"file\": \"Dashboard.qml\", \"offset\": 5125, \"before\": \"Selected: \", \"after\": \"Metric: \"}, {\"file\": \"components.qml\", \"offset\": 1056, \"before\": \"Selected: \", \"after\": \"Metric: \"}]}\r\n",
+  "stderr": "",
+  "exit_code": 0,
+  "wall_ms": 70.4888
+}

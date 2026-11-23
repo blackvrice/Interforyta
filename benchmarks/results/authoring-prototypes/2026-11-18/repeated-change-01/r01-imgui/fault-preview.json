@@ -1,0 +1,18 @@
+{
+  "stage": "fault-preview",
+  "command": [
+    "D:\\source\\GraphicsUI\\out\\p108-native-02\\build\\benchmarks\\competitors\\dear-imgui\\Release\\gui_components_imgui.exe",
+    "100",
+    "--offscreen-pilot",
+    "D:\\source\\GraphicsUI\\out\\p108-native-02\\frames\\r01-imgui-fault"
+  ],
+  "cwd": "D:\\source\\GraphicsUI\\out\\p108-native-02\\source",
+  "exit_code": 1,
+  "wall_ms": 316.7637000005925,
+  "stdout": "{\"schema_version\":1,\"case_id\":\"r4-component-create-layout-state-v1\",\"framework\":\"dear-imgui\",\"count\":100,\"pilot\":true,\"complete\":false,\"warmup_cycles\":1,\"sample_cycles\":2,\"virtualized\":false,\"observed_unit_scope\":\"frame-submissions\",\"execution_mode\":\"offscreen-pilot\",\"window_presented\":false,\"variant\":\"manual-grid-imgui-item-submission\",\"render_backend\":\"imgui-opengl2-framebuffer\",\"presentation_path\":null,\"offscreen_protocol_id\":\"r4-offscreen-rgb-pilot-v1\",\"gpu_protocol_id\":\"r4-opengl-time-elapsed-v1\",\"renderer_work_protocol_id\":\"r4-opengl-backend-work-v1\",\"resource_protocol_id\":\"r4-win32-process-resources-v1\",\"layout_cpu_ms\":null,\"gpu_ms\":null,\"input_to_display_ms\":null,\"samples\":[]}\r\n",
+  "stderr": "R4 dear-imgui cycle 0 create: M2_label actual \"Latency: Item 0\" expected \"Metric: Item 0\" model \"Item 0\"\r\n",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "9c5aed93cd112cd0641bb7c0bed94a6fae2a03af06c4ebe7423bbb9ade4c47e3",
+  "stderr_bytes_sha256": "83ba22bec76f1e2df036d3ea267d8ff4e031fcddfceeae6f2ecbef93588dd247"
+}

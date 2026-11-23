@@ -1,0 +1,23 @@
+--- a/benchmarks/competitors/dear-imgui/components.cpp
++++ b/benchmarks/competitors/dear-imgui/components.cpp
+@@ -80,8 +80,9 @@
+                     static_cast<float>(spec.padding + (unit.id / columns) * (spec.cell_height + spec.gap)),
+                 });
+                 ImGui::PushID(unit.id);
+-                const auto id = ImGui::GetID(unit.label.c_str());
+-                ImGui::Button(unit.label.c_str(), {cell_width, static_cast<float>(spec.cell_height)});
++                const auto displayed = "Metric: " + unit.label;
++                const auto id = ImGui::GetID(displayed.c_str());
++                ImGui::Button(displayed.c_str(), {cell_width, static_cast<float>(spec.cell_height)});
+                 ImGui::PopID();
+                 if (id == 0 || ImGui::GetItemID() != id)
+                     throw std::runtime_error("ImGui button was not submitted");
+@@ -90,7 +91,7 @@
+                 observation.content_height = std::max(observation.content_height,
+                     static_cast<double>(max.y - origin.y + spec.padding));
+                 observation.item(unit.id, {min.x - origin.x, min.y - origin.y, max.x - min.x, max.y - min.y},
+-                                 [&] { return unit; });
++                                 [&] { return r4::Unit{unit.id, unit.version, displayed}; });
+             }
+         } catch (...) {
+             ImGui::End();

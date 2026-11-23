@@ -315,7 +315,7 @@ def inspect_frame(pixels, width, spec, columns):
     return text_cards
 
 
-def state_pixel_change(before, after, width, spec):
+def state_pixel_change(before, after, width, spec, *, text_half_width=TEXT_HALF_WIDTH):
     padding, gap, height = (spec[key] for key in ("padding", "gap", "cell_height"))
     cell_width = (width - 2 * padding - (spec["narrow_columns"] - 1) * gap) // spec["narrow_columns"]
     stride = width * 3
@@ -328,8 +328,8 @@ def state_pixel_change(before, after, width, spec):
             if before[start:end] != after[start:end]:
                 raise ValueError("R4 state update changed pixels outside the card 0 text region")
             continue
-        left = start + (center - TEXT_HALF_WIDTH) * 3
-        right = start + (center + TEXT_HALF_WIDTH) * 3
+        left = start + (center - text_half_width) * 3
+        right = start + (center + text_half_width) * 3
         if before[start:left] != after[start:left] or before[right:end] != after[right:end]:
             raise ValueError("R4 state update changed pixels outside the card 0 text region")
         for i in range(left, right, 3):
@@ -341,7 +341,7 @@ def state_pixel_change(before, after, width, spec):
     return changes
 
 
-def check_frames(directory, protocol):
+def check_frames(directory, protocol, *, text_half_width=TEXT_HALF_WIDTH):
     spec = protocol["grid"]
     images = {}
     readback = {}
@@ -365,7 +365,8 @@ def check_frames(directory, protocol):
                                  cards_with_visible_text=text_cards)
         if operation in ("narrow_layout", "state_update"):
             readback[operation] = pixels
-    changed = state_pixel_change(readback["narrow_layout"], readback["state_update"], spec["narrow_width"], spec)
+    changed = state_pixel_change(readback["narrow_layout"], readback["state_update"], spec["narrow_width"], spec,
+                                 text_half_width=text_half_width)
     return images, changed
 
 

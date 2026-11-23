@@ -1,0 +1,11 @@
+--- a/benchmarks/competitors/slint/main.cpp
++++ b/benchmarks/competitors/slint/main.cpp
+@@ -87,7 +87,7 @@
+         if(name=="end") app->set_dashboard_scroll(-float(state.logical_count*experiment::df::row_height-experiment::df::viewport_height));
+         else if(name=="top") app->set_dashboard_scroll(0);
+         else if(name=="update") { state.update(); refresh(); }
+-        else if(name=="latency") { latency=42; app->get_dashboard_cards()->set_row_data(3,slint::SharedString("Latency: 42 ms")); }
++        else if(name=="latency") { latency=42; app->get_dashboard_cards()->set_row_data(3,slint::SharedString("Metric: 42 ms")); }
+         else if(name=="theme") { state.dark=!state.dark; app->set_dark(state.dark); }
+         else { state.state=name=="retry"?"ready":name; app->set_load_state(slint::SharedString(state.state)); }
+         refresh();

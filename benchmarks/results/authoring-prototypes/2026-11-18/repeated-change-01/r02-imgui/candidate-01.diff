@@ -1,0 +1,11 @@
+--- a/benchmarks/competitors/dear-imgui/dashboard.hpp
++++ b/benchmarks/competitors/dear-imgui/dashboard.hpp
+@@ -68,7 +68,7 @@
+         } ImGui::EndChild();
+         {auto a=ImGui::GetItemRectMin(),b=ImGui::GetItemRectMax();view.list_rect={a.x,a.y,b.x-a.x,b.y-a.y};}
+         ImGui::PopStyleColor(); ImGui::PopStyleVar();
+-        view.selected=state.selected; ImGui::SetCursorPos({x,list_y+416}); ImGui::Text("Selected: %d",state.selected);
++        view.selected=state.selected; ImGui::SetCursorPos({x,list_y+416}); ImGui::Text("Metric: %d",state.selected);
+         view.update_version=state.update_version;
+         ImGui::PopFont();
+     }

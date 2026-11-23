@@ -1,0 +1,23 @@
+{
+  "stage": "restored-build",
+  "command": [
+    "cmake",
+    "--build",
+    "D:\\source\\GraphicsUI\\out\\p108-native-02\\build",
+    "--config",
+    "Release",
+    "--target",
+    "gui_components_rmlui",
+    "--parallel",
+    "4"
+  ],
+  "cwd": "D:\\source\\GraphicsUI\\out\\p108-native-02\\source",
+  "exit_code": 0,
+  "wall_ms": 5259.397699999681,
+  "stdout": "msbuild 버전 17.14.51+25f168cee(.NET Framework용)\r\n\r\n  1>Checking Build System\r\n  Building Custom Rule D:/source/GraphicsUI/out/p108-native-02/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  Building Custom Rule D:/source/GraphicsUI/.deps/freetype/CMakeLists.txt\r\n  freetype.vcxproj -> D:\\source\\GraphicsUI\\out\\p108-native-02\\build\\benchmarks\\competitors\\rmlui\\freetype\\Release\\freetype.lib\r\n  rmlui_core.vcxproj -> D:\\source\\GraphicsUI\\out\\p108-native-02\\build\\Release\\rmlui.lib\r\n  rmlui_debugger.vcxproj -> D:\\source\\GraphicsUI\\out\\p108-native-02\\build\\Release\\rmlui_debugger.lib\r\n  Building Custom Rule D:/source/GraphicsUI/out/p108-native-02/source/benchmarks/competitors/rmlui/CMakeLists.txt\r\n  components.cpp\r\nC:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\include\\chrono(2359,9): warning C4530: C++ 예외 처리기가 사용되었지만 해제 의미 체계가 활성화되지 않았습니다. /EHsc를 지정하십시오. [D:\\source\\GraphicsUI\\out\\p108-native-02\\build\\benchmarks\\competitors\\rmlui\\gui_components_rmlui.vcxproj]\r\n  (소스 파일 '../../../../source/benchmarks/competitors/rmlui/components.cpp'을(를) 컴파일하는 중)\r\n  \r\n  gui_components_rmlui.vcxproj -> D:\\source\\GraphicsUI\\out\\p108-native-02\\build\\benchmarks\\competitors\\rmlui\\Release\\gui_components_rmlui.exe\r\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "2067d9bc205cc52e6bcdbd065347041d0601f5bef02801a8dbe66258d0d0144e",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

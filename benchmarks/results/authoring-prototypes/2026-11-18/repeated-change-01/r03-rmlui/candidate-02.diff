@@ -1,0 +1,11 @@
+--- a/benchmarks/competitors/rmlui/dashboard.hpp
++++ b/benchmarks/competitors/rmlui/dashboard.hpp
+@@ -37,7 +37,7 @@
+         }
+         s<<"</style></head><body><div id='title' class='placed'>Dashboard</div><div id='sidebar' class='placed'>Overview</div>";
+         s<<"<div id='loading-label' class='placed'>Loading...</div><div id='error-label' class='placed'>"<<df::error<<"</div><div id='ready'>";
+-        for(int i=0;i<(m1?4:3);++i)s<<MetricCard::markup(i,i<3?std::string(df::cards[i]):"Latency: 24 ms");
++        for(int i=0;i<(m1?4:3);++i)s<<MetricCard::markup(i,i<3?std::string(df::cards[i]):"Metric: 24 ms");
+         for(int i=0;i<8;++i) s<<"<div class='placed point' id='point"<<i<<"' sample='"<<df::chart[i]<<"'/>";
+         s<<"<div class='placed' id='list'><div id='spacer'><div id='rows'/></div></div><div class='placed' id='selection'/></div>";
+         for(auto action:{"theme","loading","ready","error","retry","top","end","update"}) s<<"<input class='placed' type='button' id='action-"<<action<<"'>"<<(std::string(action)=="theme"?"Toggle theme":std::string(action)=="update"?"Update selected":action)<<"</input>";

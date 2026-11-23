@@ -66,6 +66,9 @@ if(BUILD_TESTING)
   add_test(NAME complexity_diagnostics_contracts
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_complexity_diagnostics.py")
   set_tests_properties(complexity_diagnostics_contracts PROPERTIES TIMEOUT 30)
+  add_test(NAME repeated_change_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_repeated_change.py")
+  set_tests_properties(repeated_change_contracts PROPERTIES TIMEOUT 30)
   add_test(NAME debug_binding_tool_contracts COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_debug_binding.py")
   set_tests_properties(debug_binding_tool_contracts PROPERTIES TIMEOUT 30)
   add_test(NAME runtime_startup_tool_contracts COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_runtime_startup.py")

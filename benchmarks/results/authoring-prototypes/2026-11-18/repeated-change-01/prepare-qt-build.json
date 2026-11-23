@@ -1,0 +1,23 @@
+{
+  "stage": "prepare-qt-build",
+  "command": [
+    "cmake",
+    "--build",
+    "D:\\source\\GraphicsUI\\out\\p108-native-02\\build",
+    "--config",
+    "Release",
+    "--target",
+    "gui_components_qt",
+    "--parallel",
+    "4"
+  ],
+  "cwd": "D:\\source\\GraphicsUI\\out\\p108-native-02\\source",
+  "exit_code": 0,
+  "wall_ms": 6460.342899998068,
+  "stdout": "msbuild 버전 17.14.51+25f168cee(.NET Framework용)\r\n\r\n  1>Checking Build System\r\n  Generating ../../../components-generated/runtime_components_fixture.hpp\r\n  Running qmlimportscanner for gui_components_qt\r\n  Building Custom Rule D:/source/GraphicsUI/out/p108-native-02/source/benchmarks/competitors/dear-imgui/CMakeLists.txt\r\n  Building Custom Rule D:/source/GraphicsUI/out/p108-native-02/source/benchmarks/competitors/qt-quick/CMakeLists.txt\r\n  Automatic MOC and UIC for target gui_components_qt\r\n  Running rcc for resource r4_components\r\n  Building Custom Rule D:/source/GraphicsUI/out/p108-native-02/source/benchmarks/competitors/qt-quick/CMakeLists.txt\r\n  components.cpp\r\nC:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.44.35207\\include\\chrono(2359,9): warning C4530: C++ 예외 처리기가 사용되었지만 해제 의미 체계가 활성화되지 않았습니다. /EHsc를 지정하십시오. [D:\\source\\GraphicsUI\\out\\p108-native-02\\build\\benchmarks\\competitors\\qt-quick\\gui_components_qt.vcxproj]\r\n  (소스 파일 '../../../../source/benchmarks/competitors/qt-quick/components.cpp'을(를) 컴파일하는 중)\r\n  \r\n  qrc_r4_components.cpp\r\n  mocs_compilation_Release.cpp\r\n  코드를 생성하고 있습니다...\r\n  gui_components_qt.vcxproj -> D:\\source\\GraphicsUI\\out\\p108-native-02\\build\\benchmarks\\competitors\\qt-quick\\Release\\gui_components_qt.exe\r\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "1187484974c9c94a6aca2c14ff98ed538a0f3ff0fc34d74b19d392f80d41ec90",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

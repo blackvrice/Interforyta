@@ -1,0 +1,11 @@
+--- a/benchmarks/competitors/qt-quick/Dashboard.qml
++++ b/benchmarks/competitors/qt-quick/Dashboard.qml
+@@ -7,7 +7,7 @@
+     readonly property real mainX: wide ? dashboardFixture.sidebarWidth + 2*dashboardFixture.medium + 8 : 24
+     readonly property real mainWidth: width - mainX - 24
+     readonly property int cardColumns: wide ? (dashboardFixture.m1?4:3) : (dashboardFixture.m1?2:1)
+-    readonly property var cardLabels: dashboardFixture.m1 ? [dashboardFixture.cards[0],dashboardFixture.cards[1],dashboardFixture.cards[2],"Latency: "+dashboardModel.latencyMs+" ms"] : dashboardFixture.cards
++    readonly property var cardLabels: dashboardFixture.m1 ? [dashboardFixture.cards[0],dashboardFixture.cards[1],dashboardFixture.cards[2],"Metric: "+dashboardModel.latencyMs+" ms"] : dashboardFixture.cards
+     readonly property int cardRows: Math.ceil(cardLabels.length/cardColumns)
+     readonly property real chartY: 112+cardRows*48+(cardRows-1)*8+dashboardFixture.medium
+     readonly property var theme: dashboardModel.dark ? fixtureStyle.dark : fixtureStyle.light

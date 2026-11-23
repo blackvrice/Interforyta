@@ -1,0 +1,11 @@
+--- a/benchmarks/competitors/slint/main.cpp
++++ b/benchmarks/competitors/slint/main.cpp
+@@ -195,7 +195,7 @@
+     app->on_editor_drop([&](int id,float x,float y){auto r=editor_driver.rect("scene");if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h){editor_driver.state.drop(id,"Scene");app->set_editor_drops(editor_driver.state.drops);}});
+     editor_driver.refresh();
+     auto cards=std::make_shared<slint::VectorModel<slint::SharedString>>(); for(auto s:experiment::df::cards) cards->push_back(slint::SharedString(std::string(s)));
+-    if(m1_mode)cards->push_back(slint::SharedString("Latency: 24 ms"));
++    if(m1_mode)cards->push_back(slint::SharedString("Metric: 24 ms"));
+     auto chart=std::make_shared<slint::VectorModel<int>>(); for(int p:experiment::df::chart) chart->push_back(p);
+     app->set_dashboard_cards(cards); app->set_dashboard_chart(chart); app->set_dashboard_count(dashboard_driver.state.logical_count);
+     app->set_dashboard_row_height(experiment::df::row_height); app->set_dashboard_viewport_height(experiment::df::viewport_height);

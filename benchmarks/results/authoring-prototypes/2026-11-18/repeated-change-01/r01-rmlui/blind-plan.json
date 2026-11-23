@@ -1,0 +1,36 @@
+{
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-I",
+    "D:\\source\\GraphicsUI\\tools\\diagnose_component_labels.py"
+  ],
+  "cwd": "D:\\source\\GraphicsUI\\out\\p108-native-02\\blind",
+  "payload_sha256": "60f72a9e0f84fcd14c43e240872a719b275cb3cc9b06a749d19d98c7e279cf61",
+  "input_keys": [
+    "actual",
+    "expected",
+    "files",
+    "model",
+    "order"
+  ],
+  "observation": {
+    "actual": "Latency: Item 0",
+    "expected": "Metric: Item 0",
+    "model": "Item 0"
+  },
+  "candidate_order": "ascending",
+  "files": {
+    "components.cpp": "b9838e11d4a5ff48c8a4dc4b1e55d404df059a6c9aaf7ac32a2757e4c9ace6d9",
+    "components_renderer.cpp": "ed0db025b2197ec1e9dfbd7313128a47dfc82c3633278520033da432a1f4f632",
+    "components_viewport_renderer.hpp": "67229a450d2421958f9b9094bdc21a7203edfb42b4823c95babfd304e22426a6",
+    "dashboard.hpp": "3d706757a8dd1ee94753c128e7fd0deeacafdf266f0d8df3943c82a3f5eeb7f8",
+    "editor.hpp": "e0c0a84f8f982c78a903019203ae0bd5fd5571443679663c388a90f099ab6b52",
+    "main.cpp": "403ac24927c93431fcef54416af5fc301d043bc563f8d5636e222dc56b2cbbf3",
+    "metric_card.hpp": "ad8be22c2a1dc76c62e5ca3c03484ab69ed6b3971b68c099f7c06514bfb9ffb3",
+    "settings.rml": "5fdf48215d6dbc80ff9903ec106519c2ec3b7c97ae6e730a892bc8728923d833"
+  },
+  "stdout": "{\"candidates\": [{\"file\": \"components.cpp\", \"offset\": 3606, \"before\": \"Latency: \", \"after\": \"Metric: \"}, {\"file\": \"dashboard.hpp\", \"offset\": 2961, \"before\": \"Latency: \", \"after\": \"Metric: \"}, {\"file\": \"dashboard.hpp\", \"offset\": 5889, \"before\": \"Latency: \", \"after\": \"Metric: \"}]}\r\n",
+  "stderr": "",
+  "exit_code": 0,
+  "wall_ms": 59.9671
+}

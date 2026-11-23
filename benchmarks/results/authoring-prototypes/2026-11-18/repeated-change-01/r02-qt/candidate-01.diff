@@ -1,0 +1,10 @@
+--- a/benchmarks/competitors/qt-quick/Dashboard.qml
++++ b/benchmarks/competitors/qt-quick/Dashboard.qml
+@@ -64,6 +64,6 @@
+             }
+             ScrollBar.vertical: ScrollBar {}
+         }
+-        Label { x: dash.mainX; y: dash.chartY+552; text: "Selected: "+dashboardModel.selected; color: dash.theme.text }
++        Label { x: dash.mainX; y: dash.chartY+552; text: "Metric: "+dashboardModel.selected; color: dash.theme.text }
+     }
+ }

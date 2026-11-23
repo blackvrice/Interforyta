@@ -1,0 +1,29 @@
+--- a/benchmarks/competitors/common/runtime_components_host.hpp
++++ b/benchmarks/competitors/common/runtime_components_host.hpp
+@@ -8,6 +8,7 @@
+ #endif
+ #include <array>
+ #include <cstdint>
++#include <cstdlib>
+ #include <charconv>
+ #include <chrono>
+ #include <iomanip>
+@@ -120,8 +121,17 @@
+         for (std::size_t i = 0; i < probes_.size(); ++i) {
+             const auto& [unit, box] = probes_[i];
+             const auto expected = domain.probe(probe_ids_[i]);
++            const auto* requested = std::getenv("GUI_M2_EXPECT_PREFIX");
++            const auto expected_label = std::string(requested ? requested : "") + expected.label;
++            if (unit.label != expected_label) {
++                std::ostringstream diagnostic;
++                diagnostic << "M2_label actual " << std::quoted(unit.label)
++                           << " expected " << std::quoted(expected_label)
++                           << " model " << std::quoted(expected.label);
++                throw std::runtime_error(diagnostic.str());
++            }
+             if (unit.id != probe_ids_[i] || unit.version != static_cast<int>(expected.version) ||
+-                unit.label != expected.label || !close(box.x, expected.x) || !close(box.y, expected.y) ||
++                !close(box.x, expected.x) || !close(box.y, expected.y) ||
+                 !close(box.width, expected.width) || !close(box.height, expected.height)) {
+                 std::ostringstream details;
+                 details << "R4 probe " << probe_ids_[i] << " observed id/version/label/bounds "

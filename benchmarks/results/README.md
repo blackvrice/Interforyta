@@ -1,3 +1,6 @@
+**2026-11-18 P1-08 반복 변경·원인을 가린 자동 진단 완료** · 네 대상 × 네 라운드에서 동일 변경·오류 검출·복구와 원본 복귀를 검증했다. CTest 135개·Python 448개 통과.
+[보고서](../../docs/research/REPEATED_CHANGE_REPORT.md) · [실행 요약](authoring-prototypes/2026-11-18/repeated-change-01/summary.json) · [감사](authoring-prototypes/2026-11-18/repeated-change-audit-01.json)
+
 **2026-11-18 P1-09 코드 복잡도·진단 품질 비교 완료** · 네 구현의 공통 카드와 Latency 경로, M1 변경 diff, 실제 도구 진단·복구 8건과 이전 D1 오류 기록 4건을 검증했다. CTest 134개·Python 439개 통과.
 [보고서](../../docs/research/COMPLEXITY_DIAGNOSTICS_REPORT.md) · [진단 원문 요약](authoring-prototypes/2026-11-18/complexity-diagnostics-01/summary.json) · [감사](authoring-prototypes/2026-11-18/complexity-diagnostics-audit-01.json)
 

@@ -1,0 +1,11 @@
+--- a/benchmarks/competitors/dear-imgui/components.cpp
++++ b/benchmarks/competitors/dear-imgui/components.cpp
+@@ -80,7 +80,7 @@
+                     static_cast<float>(spec.padding + (unit.id / columns) * (spec.cell_height + spec.gap)),
+                 });
+                 ImGui::PushID(unit.id);
+-                const auto displayed = "Metric: " + unit.label;
++                const auto displayed = "Latency: " + unit.label;
+                 const auto id = ImGui::GetID(displayed.c_str());
+                 ImGui::Button(displayed.c_str(), {cell_width, static_cast<float>(spec.cell_height)});
+                 ImGui::PopID();

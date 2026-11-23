@@ -1,0 +1,11 @@
+--- a/benchmarks/competitors/rmlui/dashboard.hpp
++++ b/benchmarks/competitors/rmlui/dashboard.hpp
+@@ -79,7 +79,7 @@
+         for(int i=0;i<8;++i) place("point"+std::to_string(i),x+i*w/8,chart_y+80-df::chart[i]*1.5f,w/8-8,df::chart[i]*1.5f);
+         for(int i=0;i<3;++i) { auto id=std::string("action-")+(i==0?"top":i==1?"end":"update"); place(id,x+i*88,chart_y+96,i==2?160.f:80.f,32); element(id)->SetProperty("display",state.state=="ready"?"block":"none"); }
+         if(m1){place("action-latency",x+344,chart_y+96,160,32);element("action-latency")->SetProperty("display",state.state=="ready"?"block":"none");}
+-        place("list",x,list_y,w,float(df::viewport_height)); place("selection",x,list_y+416,w,24); element("selection")->SetInnerRML("Selected: "+std::to_string(state.selected));
++        place("list",x,list_y,w,float(df::viewport_height)); place("selection",x,list_y+416,w,24); element("selection")->SetInnerRML("Metric: "+std::to_string(state.selected));
+         // Give the virtual canvas a definite containing size for percentage-width rows.
+         place("spacer",0,0,w-16,float(state.logical_count*df::row_height));
+         place("rows",0,0,w-16,float(state.logical_count*df::row_height));

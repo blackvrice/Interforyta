@@ -1,0 +1,11 @@
+--- a/benchmarks/competitors/rmlui/components.cpp
++++ b/benchmarks/competitors/rmlui/components.cpp
+@@ -75,7 +75,7 @@
+         doc->Show();
+     }
+ 
+-    static std::string label_for(const r4::Unit& unit) { return "Metric: " + unit.label; }
++    static std::string label_for(const r4::Unit& unit) { return "Latency: " + unit.label; }
+ 
+     void create(const std::vector<r4::Unit>& units) {
+         context_->SetDimensions({r4::wide_width, 900});

@@ -1,0 +1,20 @@
+--- a/benchmarks/competitors/slint/components.slint
++++ b/benchmarks/competitors/slint/components.slint
+@@ -30,14 +30,15 @@
+         accessible-role: button;
+         accessible-description: "r4-unit:\{unit.id}";
+         accessible-value: "\{unit.version}";
+-        accessible-label: unit.label;
++        property <string> displayed-label: "Metric: " + unit.label;
++        accessible-label: self.displayed-label;
+         // Keep the card live while avoiding text measurement below the viewport.
+         if self.y < root.height: Text {
+             width: parent.width;
+             height: parent.height;
+             color: white;
+             font-size: 16px;
+-            text: unit.label;
++            text: parent.displayed-label;
+             horizontal-alignment: center;
+             vertical-alignment: center;
+         }

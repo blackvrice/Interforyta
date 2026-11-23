@@ -1,0 +1,34 @@
+{
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-I",
+    "D:\\source\\GraphicsUI\\tools\\diagnose_component_labels.py"
+  ],
+  "cwd": "D:\\source\\GraphicsUI\\out\\p108-native-02\\blind",
+  "payload_sha256": "ed2bf1b6ee9ef9837d49e8fb4ce266886fb68dab32d5beb55e3148df7531e077",
+  "input_keys": [
+    "actual",
+    "expected",
+    "files",
+    "model",
+    "order"
+  ],
+  "observation": {
+    "actual": "Selected: Item 0",
+    "expected": "Metric: Item 0",
+    "model": "Item 0"
+  },
+  "candidate_order": "descending",
+  "files": {
+    "app.slint": "23277c2c4f58a0a1ce118ed6bbff653628a8fa3f21d3cd4008baafaf8e83f54b",
+    "components.cpp": "8590a4891f296eeedd136532781ba2cfca4f154a25a753603768cc9ac0e769b7",
+    "components.slint": "9f70871a6423de2966b896cb1ecfc02c98d83749761e58c9ac9f6b282b54a02f",
+    "editor.slint": "3cdf04f90a2dd1edb322da30b6680469de00f20196f96c1aff0e1d8e5752d347",
+    "main.cpp": "44d2b9c05aa48f0db61dce94e794d0295961dd5296cb4eb4cbdf516790ea5281",
+    "metric-card.slint": "6c02d38c205a96728a0314b8c910cb56f6b37c8e5565821992573e78818aa64d"
+  },
+  "stdout": "{\"candidates\": [{\"file\": \"components.slint\", \"offset\": 1260, \"before\": \"Selected: \", \"after\": \"Metric: \"}, {\"file\": \"app.slint\", \"offset\": 8691, \"before\": \"Selected: \", \"after\": \"Metric: \"}]}\r\n",
+  "stderr": "",
+  "exit_code": 0,
+  "wall_ms": 56.1221
+}

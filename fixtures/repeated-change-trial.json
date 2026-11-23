@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "case_id": "p1-08-m2-d2-repeat-v1",
+  "baseline_commit": "7dcfc0716e16a87531de00aac230543e0c7bf64e",
+  "prefix": "Metric: ",
+  "count": 100,
+  "state_update_text_half_width": 120,
+  "rounds": [
+    {"order": ["qt-quick", "slint", "rmlui", "dear-imgui"], "fault_prefix": "Latency: ", "candidate_order": "ascending"},
+    {"order": ["slint", "dear-imgui", "qt-quick", "rmlui"], "fault_prefix": "Selected: ", "candidate_order": "descending"},
+    {"order": ["dear-imgui", "rmlui", "slint", "qt-quick"], "fault_prefix": "Latency: ", "candidate_order": "descending"},
+    {"order": ["rmlui", "qt-quick", "dear-imgui", "slint"], "fault_prefix": "Selected: ", "candidate_order": "ascending"}
+  ],
+  "changes": {
+    "qt-quick": {
+      "file": "components.qml",
+      "replacements": [["text: parent.unitLabel", "text: \"Metric: \" + parent.unitLabel"]]
+    },
+    "slint": {
+      "file": "components.slint",
+      "replacements": [["        accessible-label: unit.label;", "        property <string> displayed-label: \"Metric: \" + unit.label;\n        accessible-label: self.displayed-label;"], ["            text: unit.label;", "            text: parent.displayed-label;"]]
+    },
+    "dear-imgui": {
+      "file": "components.cpp",
+      "replacements": [["                const auto id = ImGui::GetID(unit.label.c_str());\n                ImGui::Button(unit.label.c_str(),", "                const auto displayed = \"Metric: \" + unit.label;\n                const auto id = ImGui::GetID(displayed.c_str());\n                ImGui::Button(displayed.c_str(),"], ["[&] { return unit; });", "[&] { return r4::Unit{unit.id, unit.version, displayed}; });"]]
+    },
+    "rmlui": {
+      "file": "components.cpp",
+      "replacements": [["    void create(const std::vector<r4::Unit>& units) {", "    static std::string label_for(const r4::Unit& unit) { return \"Metric: \" + unit.label; }\n\n    void create(const std::vector<r4::Unit>& units) {"], ["<< \"'>\" << unit.label << \"</div>\";", "<< \"'>\" << label_for(unit) << \"</div>\";"], ["element->SetInnerRML(unit.label);", "element->SetInnerRML(label_for(unit));"]]
+    }
+  }
+}

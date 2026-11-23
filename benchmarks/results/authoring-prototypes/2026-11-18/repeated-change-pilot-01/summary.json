@@ -1,0 +1,39 @@
+{
+  "status": "stopped-before-complete",
+  "case_id": "p1-08-m2-d2-repeat-v1",
+  "formal_results_exclude_attempt": true,
+  "verified_before_stop": [
+    "qt-quick",
+    "slint",
+    "rmlui"
+  ],
+  "stopped_at": "round-1/dear-imgui/changed/frame-check",
+  "native_exit": 0,
+  "validated_observations": 12,
+  "original_frame_check_failure": "R4 state update changed pixels outside the card 0 text region",
+  "pixel_bounds_inclusive": {
+    "x": {
+      "min": 92,
+      "max": 315
+    },
+    "y": {
+      "min": 45,
+      "max": 60
+    }
+  },
+  "differing_pixels": 1348,
+  "revised_ink_pixels": 457,
+  "old_text_half_width": 110,
+  "revised_text_half_width": 120,
+  "raw_frame_sha256": {
+    "narrow_layout.ppm": "9acfb014c43d50eb5f3603d9f0aa0e599c4940d5a5d8d6dfabcaa887febac1a9",
+    "state_update.ppm": "7911d4d25ec45b27ff74298fee139bf5e49a75c7db239a089f4b7d149c5a6563"
+  },
+  "artifacts": {
+    "registered-inputs.json": "8f65feb67fcba9ea3110743d480d0a6b73278764eaa09a1824ff2ec822f0070c",
+    "imgui-changed-build.json": "90299fb4ef8721520928f07ab533da9237301cf467ef441939a23d7ac91e6611",
+    "imgui-changed-preview.json": "e8dcdf310d32b2e53fbd1f836593a492b304f45b086ebaa68bfb92c63137755a",
+    "imgui-before-update.png": "f7acd93899be5624598d6d8d0a92094d46379efd5baf648a2e2e3a2cc11d0b26",
+    "imgui-after-update.png": "6313dc66541059c8106df0b5d0f87d4f0792f9a788c2b34a40b7efc5a892d06a"
+  }
+}
