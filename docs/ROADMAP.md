@@ -10,9 +10,9 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P1-14 반복 실행·통계 자동 집계](ROADMAP_STATUS.md#p1-14) | **진행중**. 보관본의 반복 범위·통계·결측을 함께 검증한다. |
-| 이번 요청의 작업 | [P1-14 통합 오프라인 재검증](research/RUNTIME_COVERAGE_REPORT.md) | 원자료와 집계를 연결하고 프로세스별·반복 통계를 출력한다. |
-| 현재 실행 / 다음 구현 | 오프라인 집계·회귀 완료 / R3·표시 반복 대기 | 8개 보관본과 296개 프로세스 기록, CTest 140개·Python 494개를 검증했다. |
+| ▶ 다음 개발 포커스 | [P1-07 최초 설치·학습·구현 계측](ROADMAP_STATUS.md#p1-07) | **미진행**. 새 초기 과제와 시간 기록 절차를 사전 등록할 차례다. |
+| 이번 요청의 작업 | [P1-15 비교 결과와 설계 가설](research/PHASE1_SYNTHESIS_REPORT.md) | P1-08~14의 비교 범위·결측과 네 가설의 지지 근거·반례를 연결했다. |
+| 현재 실행 / 다음 구현 | P1-15 중간 종합·오프라인 감사 완료 / P1-07 착수 전 | 296개 프로세스 기록, 프로세스별 통계 13,772행과 반복 집계 4,620행을 재검증했다. 최종 종합은 독립 참여군·표시 자료를 기다린다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
@@ -180,7 +180,7 @@ Qt/ImGui native와 Slint/RmlUi custom bounded window는 별도 variant다.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 작업 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P1-07 | 미진행 | 첫 구현 당시 시작 기록이 없어 TTFA/TTFI/TFC를 소급 계산할 수 없다. 새 초기 과제를 사전 등록해야 한다. [상세](ROADMAP_STATUS.md#not-started) | 환경 설치·학습·첫 구현 milestone 계측 | TTFA/TTFI/TFC 기록 | 시작·완료 관찰, 설치/학습 시간 분리; 과거 시간을 추정하지 않음 |
+| P1-07 | 미진행 | 첫 구현 당시 시작 기록이 없어 TTFA/TTFI/TFC를 소급 계산할 수 없다. 새 초기 과제를 사전 등록해야 한다. [상세](ROADMAP_STATUS.md#p1-07) | **▶ 다음 개발 포커스** · 환경 설치·학습·첫 구현 milestone 계측 | TTFA/TTFI/TFC 기록 | 시작·완료 관찰, 설치/학습 시간 분리; 과거 시간을 추정하지 않음 |
 | P1-08 | 완료 | 네 대상 × 네 라운드의 공통 변경 및 원인을 가린 자동 진단을 완료했다. 사람군 계측은 P1-10에서 관리한다. [상세](ROADMAP_STATUS.md#p1-08) | 변경/버그 수정/재사용 과제 계측 | [diff·증분 빌드·미리보기·자동 변경과 진단 경과](research/REPEATED_CHANGE_REPORT.md) | 16회 오류 검출·수정·원본 복귀, 실패 후보 및 원자료 보존 |
 | P1-09 | 완료 | 네 대상에서 공통 MetricCard·Latency 경로의 수동 소스·기술·M1 diff와 실제 오류 진단을 대조했다. 원인을 가린 자동 진단은 P1-08에서 별도로 수행했다. [상세](ROADMAP_STATUS.md#p1-09) | 코드 복잡도와 진단 품질 비교 | [수동 코드·개념·오류 비교 보고서](research/COMPLEXITY_DIAGNOSTICS_REPORT.md) | 네 도구의 두 오류·복구와 기존 D1 기록 4건 재검증, CTest 134개·Python 439개 통과 |
 | P1-10 | 진행중 | AI 4세션·사람 8명의 96슬롯 배정을 등록했고 운영 파일럿 8슬롯을 검증했다. 실제 참여자 등록·교차 반복·분석이 남았다. [상세](ROADMAP_STATUS.md#p1-10) | AI군과 사람군·순서 편향 통제 | [참여군 규약과 운영 절차](research/COHORT_TRIAL_PROTOCOL.md) | 실제 과제별 검증, 실패·중단·경험 차이 기록 |
@@ -197,8 +197,8 @@ P1-09에서 수동 작성 범위와 도구 진단을 비교했고 P1-08에서 �
 | P1-11 | 진행중 | 화면 밖 시작·요청 구간의 네 대상·세 크기·세 회차를 검증했다. 실제 창의 GDI 완료 경계 검증이 남았다. [상세](ROADMAP_STATUS.md#p1-11) | startup·100/1k/10k 생성·layout/state 계측 | [단계별 검증과 원자료](research/RUNTIME_COMPONENT_PHASES_REPORT.md) | 단계별 원자료·정확성·반복 통계와 표시 경계 검증 |
 | P1-12 | 진행중 | R2 목록과 ANIM 화면 밖 24개 프로세스·17,280프레임을 검증했다. R3 유휴 본 실행은 전경 환경을 기다린다. [상세](ROADMAP_STATUS.md#p1-12) | 10k/100k list·animation·idle 계측 | [애니메이션 반복 결과와 원자료](research/RUNTIME_ANIMATION_REPORT.md) | 논리 행과 렌더 단위·기한 초과·유휴 상태 구분 |
 | P1-13 | 진행중 | 화면 밖 다섯 설정의 24개 묶음·96개 대응 차이를 검증했다. 실제 입력→표시와 드라이버 내부 전송량을 관찰해야 한다. [상세](ROADMAP_STATUS.md#p1-13) | CPU/GPU/메모리/draw/upload/latency 측정 | [경로별 지표와 계측 비용 결과](research/RUNTIME_OBSERVER_REPORT.md) | 같은 픽셀·지원 상태·원시 구간·실제 표시의 별도 관찰 |
-| P1-14 | 진행중 | 8개 보관본의 통합 집계를 검증했다. R3 본 실행의 검증 창은 5/36, 세 회차를 갖춘 조건은 0개다. 실제 표시·입력 관찰도 남았다. [상세](ROADMAP_STATUS.md#p1-14) | **▶ 다음 개발 포커스** · 반복 실행과 통계 자동 집계 | [프로세스·반복 통계와 실행 범위](research/RUNTIME_COVERAGE_REPORT.md) | 준비 제외, 기록된 환경·VSYNC·cap·실패/결측 근거 |
-| P1-15 | 진행중 | G1 진입 검토·가설은 정리했다. 남은 생산성/런타임 근거를 반영한 최종 종합 비교는 아직이다. [상세](ROADMAP_STATUS.md#p1-15) | 비교 결과와 설계 가설 정리 | 연구 문서 09~14, Phase 1 report | 생산성과 성능 분리, backend/기능 차이에 의한 혼란 요인 설명 |
+| P1-14 | 진행중 | 8개 보관본의 통합 집계를 검증했다. R3 본 실행의 검증 창은 5/36, 세 회차를 갖춘 조건은 0개다. 실제 표시·입력 관찰도 남았다. [상세](ROADMAP_STATUS.md#p1-14) | 반복 실행과 통계 자동 집계 | [프로세스·반복 통계와 실행 범위](research/RUNTIME_COVERAGE_REPORT.md) | 준비 제외, 기록된 환경·VSYNC·cap·실패/결측 근거 |
+| P1-15 | 진행중 | 비교 범위·결측과 네 가설의 중간 종합을 마쳤다. 최종 종합은 독립 참여군·R3 본 반복·실제 표시 자료를 기다린다. [상세](ROADMAP_STATUS.md#p1-15) | 비교 결과와 설계 가설 정리 | [중간 종합과 재개 조건](research/PHASE1_SYNTHESIS_REPORT.md) | 생산성과 성능 분리, backend/기능 차이에 의한 혼란 요인 설명 |
 
 후속 [R1 시작 관찰 결과](research/RUNTIME_STARTUP_REPORT.md)에서 네 대상의 새 process 10회씩을
 측정했다. launch→관찰 marker와 main entry→관찰 완료를 분리하며 source/binary/capture가 검증된
