@@ -24,11 +24,12 @@ bool valid(const LayoutLimits& limits) noexcept {
 bool valid(const LayoutConstraints& limits) noexcept { return valid(limits.width) && valid(limits.height); }
 
 bool valid(const LayoutStyle& style) noexcept {
-    return style.kind >= LayoutKind::leaf && style.kind <= LayoutKind::column && valid(style.limits) &&
+    return style.kind >= LayoutKind::leaf && style.kind <= LayoutKind::grid && valid(style.limits) &&
         (!style.preferred_width || nonnegative(*style.preferred_width)) &&
         (!style.preferred_height || nonnegative(*style.preferred_height)) &&
         nonnegative(style.padding.left) && nonnegative(style.padding.top) &&
-        nonnegative(style.padding.right) && nonnegative(style.padding.bottom) && nonnegative(style.gap);
+        nonnegative(style.padding.right) && nonnegative(style.padding.bottom) && nonnegative(style.gap) &&
+        (style.kind != LayoutKind::grid || style.grid_columns != 0);
 }
 
 LayoutLimits intersectLimits(const LayoutLimits& offered, const LayoutLimits& local, std::optional<double> preferred) noexcept {
@@ -75,15 +76,64 @@ struct LayoutPass {
         LayoutConstraints box;
         LayoutConstraints content;
         LayoutSize padding;
+        double grid_gaps{};
     };
 
+    static LayoutSize measureGrid(std::vector<LayoutMeasurement::Node>& nodes, LayoutMeasurement::Node& grid,
+                                  const WorkNode& work) {
+        if (grid.first_child == no_index) return {};
+        const auto columns = work.descriptor->style.grid_columns;
+        const auto inner_minimum = std::max(0.0, work.box.width.minimum - work.padding.width);
+        double track_width = std::max(0.0, inner_minimum - work.grid_gaps) / columns;
+        for (auto index = grid.first_child; index != no_index; index = nodes[index].next_sibling)
+            track_width = std::max(track_width, nodes[index].size.width);
+
+        std::uint32_t column{};
+        double row_top{}, row_height{};
+        for (auto index = grid.first_child; index != no_index; index = nodes[index].next_sibling) {
+            auto& child = nodes[index];
+            child.grid_offset = {column * track_width + column * grid.gap, row_top};
+            row_height = std::max(row_height, child.size.height);
+            if (++column == columns && child.next_sibling != no_index) {
+                row_top += row_height + grid.gap;
+                column = 0;
+                row_height = 0;
+            }
+        }
+        return {columns * track_width + work.grid_gaps, row_top + row_height};
+    }
+
+    static Result<LayoutSize> measureLeaf(const WorkNode& work, const ComponentInfo& component, LayoutCache* cache,
+                                         std::vector<LayoutCache::IntrinsicEntry>& next) {
+        const auto& descriptor = *work.descriptor;
+        if (!cache || !descriptor.intrinsic || !descriptor.intrinsic_revision)
+            return intrinsicSize(descriptor, work.content);
+
+        const auto generation = component.handle.generation();
+        const auto saved = std::ranges::lower_bound(cache->entries_, generation, {},
+            [](const auto& entry) { return entry.component.generation(); });
+        if (saved != cache->entries_.end() && saved->component == component.handle &&
+            saved->visibility_revision == component.visibility_revision &&
+            saved->revision == *descriptor.intrinsic_revision && saved->offer == work.content) {
+            next.push_back(*saved);
+            return saved->size;
+        }
+        auto size = intrinsicSize(descriptor, work.content);
+        if (size)
+            next.push_back({component.handle, component.visibility_revision, *descriptor.intrinsic_revision, work.content, *size});
+        return size;
+    }
+
     static Result<LayoutMeasurement> measure(const ComponentSnapshot& tree, std::span<const LayoutNode> descriptors,
-                                             const LayoutConstraints& viewport) {
+                                             const LayoutConstraints& viewport, LayoutCache* cache = nullptr) {
         if (!valid(viewport) || tree.components.size() != descriptors.size())
             return std::unexpected(ErrorCode::invalid_argument);
         LayoutMeasurement result;
         result.tree_revision_ = tree.revision;
-        if (descriptors.empty()) return result;
+        if (descriptors.empty()) {
+            if (cache) cache->entries_.clear();
+            return result;
+        }
 
         const auto& components = tree.components;
         const auto owner = components.front().handle.owner_;
@@ -114,7 +164,8 @@ struct LayoutPass {
                 return std::unexpected(ErrorCode::stale_handle);
             auto& node = work[found->second];
             const auto& style = descriptor.style;
-            if (node.descriptor || !valid(style) || (style.kind != LayoutKind::leaf && descriptor.intrinsic))
+            if (node.descriptor || !valid(style) ||
+                (style.kind != LayoutKind::leaf && (descriptor.intrinsic || descriptor.intrinsic_revision)))
                 return std::unexpected(ErrorCode::invalid_argument);
             node.descriptor = &descriptor;
             node.padding = {style.padding.left + style.padding.right, style.padding.top + style.padding.bottom};
@@ -122,8 +173,7 @@ struct LayoutPass {
                 return std::unexpected(ErrorCode::limit_exceeded);
         }
 
-        // Offers flow from parents to children. Parent capacity is shared as an offer;
-        // sibling widths/heights are not redistributed by the basic stack layout.
+        // Grid cells divide the available width before leaves evaluate width-dependent content.
         result.nodes_.reserve(visible_count);
         for (std::size_t index = 0; index < components.size(); ++index) {
             auto& node = work[index];
@@ -131,13 +181,20 @@ struct LayoutPass {
             if (parent && parent->descriptor->style.kind == LayoutKind::leaf) return std::unexpected(ErrorCode::invalid_argument);
             if (!components[index].effectively_visible) continue;
             const auto& style = node.descriptor->style;
-            const auto& offer = parent ? parent->content : viewport;
+            auto offer = parent ? parent->content : viewport;
+            if (parent && parent->descriptor->style.kind == LayoutKind::grid && offer.width.maximum)
+                offer.width.maximum = std::max(0.0, *offer.width.maximum - parent->grid_gaps) /
+                    parent->descriptor->style.grid_columns;
             node.box = {intersectLimits(offer.width, style.limits.width, style.preferred_width),
                         intersectLimits(offer.height, style.limits.height, style.preferred_height)};
             node.content = {contentLimit(node.box.width, node.padding.width), contentLimit(node.box.height, node.padding.height)};
+            if (style.kind == LayoutKind::grid) {
+                node.grid_gaps = style.gap * (style.grid_columns - 1);
+                if (!std::isfinite(node.grid_gaps)) return std::unexpected(ErrorCode::limit_exceeded);
+            }
             node.output = result.nodes_.size();
             result.nodes_.push_back({components[index].handle, parent ? parent->output : no_index, no_index, no_index,
-                                     style.kind, style.padding, style.gap, {}, {}});
+                                     style.kind, style.padding, style.gap, {}, {}, {}});
             if (parent) {
                 if (parent->last_child == no_index) result.nodes_[parent->output].first_child = node.output;
                 else result.nodes_[parent->last_child].next_sibling = node.output;
@@ -147,14 +204,19 @@ struct LayoutPass {
 
         // Every child's size is available before its parent is measured. Sum siblings in
         // the same order as arrangement so positions and reported extents agree.
-        for (auto work_node = work.rbegin(); work_node != work.rend(); ++work_node) {
-            if (work_node->output == no_index) continue;
-            auto& node = result.nodes_[work_node->output];
+        std::vector<LayoutCache::IntrinsicEntry> next;
+        if (cache) next.reserve(std::min(cache->entries_.size(), visible_count));
+        for (std::size_t work_index = work.size(); work_index-- > 0;) {
+            const auto& work_node = work[work_index];
+            if (work_node.output == no_index) continue;
+            auto& node = result.nodes_[work_node.output];
             LayoutSize content;
             if (node.kind == LayoutKind::leaf) {
-                const auto size = intrinsicSize(*work_node->descriptor, work_node->content);
+                const auto size = measureLeaf(work_node, components[work_index], cache, next);
                 if (!size) return std::unexpected(size.error());
                 content = *size;
+            } else if (node.kind == LayoutKind::grid) {
+                content = measureGrid(result.nodes_, node, work_node);
             } else {
                 const bool row = node.kind == LayoutKind::row;
                 double major{}, cross{};
@@ -170,7 +232,11 @@ struct LayoutPass {
                             (node.padding.top + content.height) + node.padding.bottom};
             if (!std::isfinite(node.natural.width) || !std::isfinite(node.natural.height))
                 return std::unexpected(ErrorCode::limit_exceeded);
-            node.size = {fit(node.natural.width, work_node->box.width), fit(node.natural.height, work_node->box.height)};
+            node.size = {fit(node.natural.width, work_node.box.width), fit(node.natural.height, work_node.box.height)};
+        }
+        if (cache) {
+            std::ranges::sort(next, {}, [](const auto& entry) { return entry.component.generation(); });
+            cache->entries_.swap(next);
         }
         return result;
     }
@@ -197,11 +263,16 @@ struct LayoutPass {
                 auto& parent_placement = placed[node.parent];
                 parent_index = parent_placement.box_index;
                 offset = {parent.padding.left, parent.padding.top};
-                const bool row = parent.kind == LayoutKind::row;
-                (row ? offset.x : offset.y) += parent_placement.cursor;
-                if (node.next_sibling != no_index) {
-                    parent_placement.cursor += row ? node.size.width : node.size.height;
-                    parent_placement.cursor += parent.gap;
+                if (parent.kind == LayoutKind::grid) {
+                    offset.x += node.grid_offset.x;
+                    offset.y += node.grid_offset.y;
+                } else {
+                    const bool row = parent.kind == LayoutKind::row;
+                    (row ? offset.x : offset.y) += parent_placement.cursor;
+                    if (node.next_sibling != no_index) {
+                        parent_placement.cursor += row ? node.size.width : node.size.height;
+                        parent_placement.cursor += parent.gap;
+                    }
                 }
                 const auto& parent_rect = frame.boxes_[*parent_index].bounds;
                 position = {parent_rect.x + offset.x, parent_rect.y + offset.y};
@@ -265,6 +336,23 @@ Result<LayoutMeasurement> measureLayout(const ComponentSnapshot& tree, std::span
 Result<LayoutFrame> arrangeLayout(const LayoutMeasurement& measurement, LayoutPoint origin) {
     try {
         return detail::LayoutPass::arrange(measurement, origin);
+    } catch (const std::bad_alloc&) {
+        return std::unexpected(ErrorCode::out_of_memory);
+    } catch (const std::length_error&) {
+        return std::unexpected(ErrorCode::limit_exceeded);
+    }
+}
+
+Result<LayoutMeasurement> LayoutCache::measure(const ComponentSnapshot& tree, std::span<const LayoutNode> nodes,
+                                               LayoutConstraints viewport) {
+    if (measuring_) return std::unexpected(ErrorCode::busy);
+    measuring_ = true;
+    struct Reset {
+        bool& measuring;
+        ~Reset() { measuring = false; }
+    } reset{measuring_};
+    try {
+        return detail::LayoutPass::measure(tree, nodes, viewport, this);
     } catch (const std::bad_alloc&) {
         return std::unexpected(ErrorCode::out_of_memory);
     } catch (const std::length_error&) {

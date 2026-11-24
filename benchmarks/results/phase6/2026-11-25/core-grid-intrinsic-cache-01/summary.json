@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "task_id": "P6-01",
+  "date_seoul": "2026-11-25",
+  "status": "grid_and_intrinsic_cache_passed_flex_pending",
+  "configuration": "Windows x64, MSVC 19.44, Release and AddressSanitizer, GraphicsSDK disabled",
+  "parent_source_commit": "e5ebdadf3684b260d0a73d42e15553231b1180c8",
+  "verified": [
+    "nested equal-width grid and responsive content constraints",
+    "minimum and maximum sizing",
+    "overflow and ancestor hit clipping",
+    "per-leaf intrinsic invalidation",
+    "full measurement equivalence",
+    "transactional failure and reentrancy",
+    "owner and visibility isolation"
+  ],
+  "source_files_sha256": {
+    "include/graphics-ui/core/layout.hpp": "1fa0266216fe6e801fb1991e3371b08ab34d882305f18db6025e00f801726d21",
+    "src/core/layout.cpp": "505718f8086c9d4128a7d528451bdf9662bd28ca9c2d08b66c5fbb68c3e41c9e",
+    "tests/core_layout_tests.cpp": "405f39ad05c4cd61f5a1460961037746d35d83764630202a2144652181485ed5",
+    "tests/core-consumer/main.cpp": "dcc6457fd38fe035c9301f97e2523eeb7d21cdd400492b8cdad67694df4313a4"
+  },
+  "files_sha256": {
+    "asan.xml": "15826c6f765387d4d849f62807f18c60073cd61bbcd19dfc7da9423fb218e638",
+    "installed-consumer.xml": "cc1a2f2ca2b480e4115a96d48c8301a768492392b5177111911c717e9e2361ef",
+    "installed-examples.xml": "1b8f776ce58fb4dfe0ddc44a1257ebc98fc583cc5efc66ace73b9a7489571a2d",
+    "release.xml": "7744e3b2043bcee44eb818662bfe476fa1a8dd0bab11d72a4aba860677b7dc09"
+  },
+  "tests_passed": {
+    "release": 45,
+    "installed-consumer": 1,
+    "installed-examples": 3,
+    "asan": 2
+  }
+}

@@ -99,7 +99,7 @@ if (!result || !result->handled) return 1;
 ```
 
 <a id="layout"></a>
-## 기본 레이아웃
+## 레이아웃
 
 `graphics-ui/core/layout.hpp`의 `measureLayout()`은 `ComponentSnapshot`과 컴포넌트별 `LayoutNode`를 받아 논리 단위로 크기를 계산한다. 마운트된 각 컴포넌트의 세대 핸들에 설명을 하나씩 연결한다. 설명을 제공하는 순서는 자유다. 유효 가시성이 꺼진 하위 트리는 내용 측정·배치·hit-test에서 빠진다.
 
@@ -117,9 +117,19 @@ if (!routed) return 1;
 ```
 
 - 축 제약은 유한한 최소값과 선택 최대값을 받는다. 선택 선호 크기는 제약 안에서 고정한다. 부모가 허용한 범위와 노드 자체의 제약이 겹치지 않으면 부모 범위를 따른다. 입력과 공급자가 반환하는 크기는 유한한 0 이상이어야 한다.
-- Row/Column은 게시된 형제 순서로 자식 크기를 주축에 더하고 교차축 최대값을 사용한다. 각 자식은 padding을 뺀 부모 최대 크기를 제안받는다. 넘치는 크기는 오른쪽·아래 overflow로 기록한다. Flex의 grow/shrink 배분, Grid와 정렬 확장은 후속 단계에서 다룬다.
+- Row/Column은 게시된 형제 순서로 자식 크기를 주축에 더하고 교차축 최대값을 사용한다. 각 자식은 padding을 뺀 부모 최대 크기를 제안받는다. 넘치는 크기는 오른쪽·아래 overflow로 기록한다. Flex의 grow/shrink 배분은 P6-01의 후속 작업이다.
 - 내용 측정 함수는 보이는 leaf마다 한 번 호출된다. 여백을 제외한 양축 제약을 받아 텍스트 줄바꿈처럼 제약에 따라 달라지는 크기를 돌려줄 수 있다. 측정하는 동안 입력과 설명을 변경하지 않는다. 공급자의 `Result` 오류를 전달하고 `std::bad_alloc`과 그 밖의 예외는 각각 `out_of_memory`, `evaluation_failed`로 변환한다. 좌표·크기 합이 표현 범위를 초과하면 `limit_exceeded`를 반환한다.
 - `arrangeLayout()`은 측정값에서 원점을 옮겨 배치한다. 크기 제약이나 내용이 바뀌면 다시 측정한다. `LayoutFrame`은 부모 우선 깊이 순회 순서의 상자와 부모 인덱스, overflow, 조상 경계로 제한한 hit 영역을 소유한다. `hitTest()`는 뒤쪽 상자부터 왼쪽·위쪽을 포함하고 오른쪽·아래쪽을 제외하는 영역을 검사한다. 프레임에 기록한 `treeRevision()`을 사용해 현재 트리와 같은 개정의 geometry를 선택한다. [레이아웃 결정](adr/0004-layout.md)
+
+### 균등 열 Grid
+
+`LayoutKind::grid`에 양의 `grid_columns`를 지정한다. 표시되는 자식이 형제 순서대로 왼쪽에서 오른쪽으로 셀을 채운다. 부모 폭 제약에서 padding과 모든 열 간격을 뺀 뒤 한 열의 최대 너비를 구한다. 실제 열 너비는 가장 넓은 자식의 측정 폭과 부모 최소 폭을 충족하는 균등 너비 중 큰 값이다. 행 높이는 그 행에서 가장 큰 자식 높이를 따른다. 자식은 셀의 왼쪽 위에 자신의 측정 크기로 배치된다. `gap`은 양축에 적용하며, 마지막 행이 일부만 차도 열 폭은 동일하다. 표시되는 자식이 하나도 없는 Grid의 내용 크기는 0이다.
+
+### 부분 intrinsic 측정
+
+연속 프레임에서 같은 `LayoutCache`를 보유하고 `cache.measure(snapshot, layout_nodes, viewport)`를 호출한다. 캐시를 적용할 leaf에 `LayoutNode::intrinsic_revision`을 지정하고, 측정 함수 또는 글자·DPI·글꼴처럼 출력에 영향을 주는 입력이 바뀔 때 값을 갱신한다. 동일 핸들·가시성 개정·내용 개정·양축 내용 제안의 intrinsic 크기를 재사용한다. 개정값이 없는 leaf는 계속 매번 측정한다.
+
+컨테이너와 최종 배치 좌표는 매번 계산한다. 캐시는 마지막 성공한 측정의 보이는 leaf만 보유하며, 측정 오류 뒤에는 기존 캐시를 재사용할 수 있다. 캐시는 하나의 스레드에서 사용한다. 같은 캐시로 콜백 중 재진입하면 `busy`를 반환한다. [Grid·캐시 검증 원자료](../benchmarks/results/phase6/2026-11-25/core-grid-intrinsic-cache-01/summary.json)
 
 <a id="rendering"></a>
 ## 렌더 명령과 Mock Renderer

@@ -120,6 +120,139 @@ void resizeConstraintsAndOverflow() {
     check(empty_offer.size() == LayoutSize{} && !empty_frame.hitTest({0, 0}), "Zero-size viewport accepted a hit");
 }
 
+void gridLayoutAndResize() {
+    auto tree = ComponentTree::create().value();
+    const std::array<ComponentSpec, 6> specs{{
+        {std::nullopt, 1, 1}, {0, 2, 2}, {0, 3, 3, false}, {0, 3, 4}, {0, 3, 5}, {1, 3, 6},
+    }};
+    check(tree->commit(specs) == 1, "Grid fixture could not mount");
+    const auto snapshot = tree->snapshot().value();
+    const auto& mounted = snapshot.components;
+    auto grid = container(mounted[0].handle, LayoutKind::grid, {2, 3, 2, 1}, 4);
+    grid.style.grid_columns = 2;
+    auto side = leaf(mounted[3].handle, {10, 7});
+    side.style.limits.width.minimum = 12;
+    const auto hidden = LayoutNode{mounted[2].handle, {}, [](const LayoutConstraints&) -> Result<LayoutSize> {
+        return std::unexpected(ErrorCode::evaluation_failed);
+    }};
+    LayoutLimits text_offer;
+    const auto text = LayoutNode{mounted[5].handle, {}, [&](const LayoutConstraints& offer) -> Result<LayoutSize> {
+        text_offer = offer.width;
+        return LayoutSize{50, *offer.width.maximum >= 32 ? 10.0 : 18.0};
+    }};
+    std::array descriptors{grid, container(mounted[1].handle, LayoutKind::column, {1, 2, 1, 1}),
+                           hidden, side, leaf(mounted[4].handle, {9, 20}), text};
+    const auto wide = arrangeLayout(measureLayout(snapshot, descriptors, {{80, 80}, {0, 30}}).value()).value();
+    const std::array<LayoutBox, 5> expected{{
+        {mounted[0].handle, std::nullopt, {0, 0, 80, 30}, {0, 11}, {0, 0, 80, 30}},
+        {mounted[1].handle, 0, {2, 3, 36, 13}, {15, 0}, {2, 3, 36, 13}},
+        {mounted[5].handle, 1, {3, 5, 34, 10}, {16, 0}, {3, 5, 34, 10}},
+        {mounted[3].handle, 0, {42, 3, 12, 7}, {}, {42, 3, 12, 7}},
+        {mounted[4].handle, 0, {2, 20, 9, 20}, {}, {2, 20, 9, 10}},
+    }};
+    check(text_offer == LayoutLimits{0, 34} && std::ranges::equal(wide.boxes(), expected),
+          "Grid sizing, nested offers, ordering or overflow differed from the reference");
+    check(wide.hitTest({44, 5}) == mounted[3].handle && wide.hitTest({3, 29}) == mounted[4].handle &&
+          !wide.hitTest({3, 30}), "Grid used an unclipped or incorrectly ordered hit region");
+
+    const auto narrow = arrangeLayout(measureLayout(snapshot, descriptors, {{48, 48}, {0, 30}}).value()).value();
+    check(text_offer == LayoutLimits{0, 18} && narrow.boxes()[0].overflow == LayoutSize{5, 19} &&
+          narrow.boxes()[2].bounds == LayoutRect{3, 5, 18, 18} &&
+          narrow.boxes()[3].bounds == LayoutRect{26, 3, 12, 7} &&
+          narrow.boxes()[4].hit_bounds == LayoutRect{2, 28, 9, 2},
+          "A narrower grid failed to reflow text or move the next track and row");
+    descriptors[0].style.grid_columns = 0;
+    check(measureLayout(snapshot, descriptors) == std::unexpected(ErrorCode::invalid_argument),
+          "A grid accepted zero columns");
+    descriptors[0].style.grid_columns = 3;
+    descriptors[0].style.gap = std::numeric_limits<double>::max();
+    check(measureLayout(snapshot, descriptors) == std::unexpected(ErrorCode::limit_exceeded),
+          "A grid accepted unrepresentable spacing");
+}
+
+void incrementalIntrinsicMeasurement() {
+    auto tree = ComponentTree::create().value();
+    std::array<ComponentSpec, 4> specs{{{std::nullopt, 1, 1}, {0, 2, 2}, {0, 2, 3}, {0, 2, 4}}};
+    check(tree->commit(specs) == 1, "Cache fixture could not mount");
+    auto snapshot = tree->snapshot().value();
+    auto makeDescriptors = [&] {
+        return std::array{container(snapshot.components[0].handle, LayoutKind::column),
+                          leaf(snapshot.components[1].handle, {}), leaf(snapshot.components[2].handle, {}),
+                          leaf(snapshot.components[3].handle, {})};
+    };
+    auto descriptors = makeDescriptors();
+    LayoutCache cache;
+    std::array<unsigned, 3> calls{};
+    bool reject_first{};
+    bool reentered{};
+    bool probe_recursion{};
+    double second_height = 5;
+    descriptors[1].intrinsic_revision = 0;
+    descriptors[1].intrinsic = [&](const LayoutConstraints& offer) -> Result<LayoutSize> {
+        ++calls[0];
+        if (reject_first) return std::unexpected(ErrorCode::evaluation_failed);
+        return LayoutSize{40, offer.width.maximum.value_or(80) >= 70 ? 6.0 : 12.0};
+    };
+    descriptors[2].style.preferred_width = 12;
+    descriptors[2].intrinsic_revision = 0;
+    descriptors[2].intrinsic = [&](const LayoutConstraints&) -> Result<LayoutSize> {
+        ++calls[1];
+        if (probe_recursion) reentered = cache.measure(snapshot, descriptors) == std::unexpected(ErrorCode::busy);
+        return LayoutSize{8, second_height};
+    };
+    descriptors[3].intrinsic = [&](const LayoutConstraints&) -> Result<LayoutSize> {
+        ++calls[2];
+        return LayoutSize{2, 2};
+    };
+    const LayoutConstraints wide{{0, 80}, {}};
+    const LayoutConstraints narrow{{0, 60}, {}};
+    const auto assertFrame = [&](LayoutConstraints limits, std::array<unsigned, 3> expected_calls) {
+        probe_recursion = true;
+        const auto incremental = arrangeLayout(cache.measure(snapshot, descriptors, limits).value()).value();
+        probe_recursion = false;
+        check(calls == expected_calls, "Unexpected intrinsic callback invalidation");
+        const auto full = arrangeLayout(measureLayout(snapshot, descriptors, limits).value()).value();
+        check(incremental.treeRevision() == full.treeRevision() && std::ranges::equal(incremental.boxes(), full.boxes()),
+              "Incremental layout did not match full measurement");
+        calls = expected_calls;
+    };
+    assertFrame(wide, {1, 1, 1});
+    assertFrame(wide, {1, 1, 2});
+    second_height = 9;
+    descriptors[2].intrinsic_revision = 1;
+    assertFrame(wide, {1, 2, 3});
+    assertFrame(narrow, {2, 2, 4});
+
+    descriptors[1].intrinsic_revision = 1;
+    descriptors[2].intrinsic_revision = 2;
+    reject_first = true;
+    reentered = false;
+    probe_recursion = true;
+    check(cache.measure(snapshot, descriptors, narrow) == std::unexpected(ErrorCode::evaluation_failed) && reentered &&
+          calls == std::array{3u, 3u, 5u}, "Cache failure or same-cache recursion changed the contract");
+    probe_recursion = false;
+    reject_first = false;
+    descriptors[1].intrinsic_revision = 0;
+    descriptors[2].intrinsic_revision = 1;
+    assertFrame(narrow, {3, 3, 6});
+
+    specs[2].visible = false;
+    check(tree->commit(specs) == 2, "Cache fixture could not hide the child");
+    snapshot = tree->snapshot().value();
+    assertFrame(narrow, {3, 3, 7});
+    specs[2].visible = true;
+    check(tree->commit(specs) == 3, "Cache fixture could not show the child");
+    snapshot = tree->snapshot().value();
+    assertFrame(narrow, {3, 4, 8});
+
+    auto other = ComponentTree::create().value();
+    check(other->commit(specs) == 1, "Second cache fixture could not mount");
+    snapshot = other->snapshot().value();
+    for (std::size_t index = 0; index < descriptors.size(); ++index)
+        descriptors[index].component = snapshot.components[index].handle;
+    assertFrame(narrow, {4, 5, 9});
+}
+
 void conditionalAndRepeatedNodes() {
     auto tree = ComponentTree::create().value();
     const ComponentSpec root{std::nullopt, 1, 1};
@@ -236,6 +369,8 @@ int main() {
     try {
         nestedGeometryAndHitOrder();
         resizeConstraintsAndOverflow();
+        gridLayoutAndResize();
+        incrementalIntrinsicMeasurement();
         conditionalAndRepeatedNodes();
         invalidInputsAndRetry();
         deepAndEmptyTrees();

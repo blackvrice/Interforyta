@@ -34,7 +34,7 @@ struct LayoutInsets {
     double left{}, top{}, right{}, bottom{};
 };
 
-enum class LayoutKind { leaf, row, column };
+enum class LayoutKind { leaf, row, column, grid };
 
 struct LayoutStyle {
     LayoutKind kind = LayoutKind::leaf;
@@ -42,6 +42,7 @@ struct LayoutStyle {
     std::optional<double> preferred_width, preferred_height;
     LayoutInsets padding;
     double gap{};
+    std::uint32_t grid_columns = 1; // Equal-width columns. Visible children fill rows in order.
 };
 
 struct LayoutNode {
@@ -49,8 +50,10 @@ struct LayoutNode {
 
     ComponentHandle component;
     LayoutStyle style;
-    // Called once per visible leaf per measurement. Can report content larger than its offer.
+    // Can report content larger than its offer.
     Intrinsic intrinsic;
+    // Opt in to LayoutCache. Change this value when the intrinsic function or its inputs change.
+    std::optional<std::uint64_t> intrinsic_revision;
 };
 
 class LayoutMeasurement {
@@ -67,10 +70,33 @@ private:
         LayoutInsets padding;
         double gap;
         LayoutSize size, natural;
+        LayoutPoint grid_offset;
     };
 
     std::uint64_t tree_revision_{};
     std::vector<Node> nodes_;
+};
+
+class LayoutCache {
+public:
+    LayoutCache() = default;
+    LayoutCache(const LayoutCache&) = delete;
+    LayoutCache& operator=(const LayoutCache&) = delete;
+
+    // Use on a single thread. The cache retains dimensions from the last successful measurement.
+    [[nodiscard]] Result<LayoutMeasurement> measure(const ComponentSnapshot& tree,
+        std::span<const LayoutNode> nodes, LayoutConstraints viewport = {});
+
+private:
+    friend struct detail::LayoutPass;
+    struct IntrinsicEntry {
+        ComponentHandle component;
+        std::uint64_t visibility_revision, revision;
+        LayoutConstraints offer;
+        LayoutSize size;
+    };
+    std::vector<IntrinsicEntry> entries_;
+    bool measuring_{};
 };
 
 struct LayoutBox {

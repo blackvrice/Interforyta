@@ -48,13 +48,19 @@ int main() {
     })) return 1;
     const auto dispatched = (*input)->dispatchKey({KeyAction::down, shortcut});
     if (!dispatched || !dispatched->handled || (*store)->read(*computed) != StateValue{std::int64_t{7}}) return 1;
-    LayoutStyle row;
-    row.kind = LayoutKind::row;
-    row.padding = {2, 1, 3, 2};
-    const std::array layout{LayoutNode{mounted->components[0].handle, row, {}},
-        LayoutNode{child, {}, [](const LayoutConstraints&) -> Result<LayoutSize> { return LayoutSize{24, 10}; }}};
-    const auto measured = measureLayout(*mounted, layout);
-    if (!measured || measured->size() != LayoutSize{29, 13}) return 1;
+    LayoutStyle grid;
+    grid.kind = LayoutKind::grid;
+    grid.padding = {2, 1, 3, 2};
+    unsigned intrinsic_calls{};
+    const std::array layout{LayoutNode{mounted->components[0].handle, grid, {}},
+        LayoutNode{child, {}, [&](const LayoutConstraints&) -> Result<LayoutSize> {
+            ++intrinsic_calls;
+            return LayoutSize{24, 10};
+        }, 0}};
+    LayoutCache layout_cache;
+    if (!layout_cache.measure(*mounted, layout)) return 1;
+    const auto measured = layout_cache.measure(*mounted, layout);
+    if (!measured || measured->size() != LayoutSize{29, 13} || intrinsic_calls != 1) return 1;
     const auto frame = arrangeLayout(*measured, {-2, 4});
     if (!frame || frame->boxes().size() != 2 || frame->boxes()[1].bounds != LayoutRect{0, 5, 24, 10}) return 1;
     const std::array<DrawCommand, 1> background{FillRect{{0, 0, 29, 13}, {16, 24, 32}}};

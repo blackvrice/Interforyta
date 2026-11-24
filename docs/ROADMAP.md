@@ -10,13 +10,13 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 현재 작업 | [P5-07 실제 표시·Viewport·계측](ROADMAP_STATUS.md#p5-07) | **진행중**. Windows D3D12 합성·Present 호출·GPU 계측을 검증했다. 표시 지연은 실제 데스크톱 픽셀 관측을 기다린다. |
-| 다음 작업 | P6-01 고급 Layout | **미진행**. G5 표시 검증 뒤 Phase 6을 시작한다. |
+| ▶ 현재 작업 | [P6-01 고급 Layout](ROADMAP_STATUS.md#p6-01) | **진행중**. 균등 열 Grid와 부분 intrinsic 측정을 검증했다. Flex 크기 배분이 남았다. |
+| 표시 환경 대기 | [P5-07 실제 표시·Viewport·계측](ROADMAP_STATUS.md#p5-07) | **진행중**. Windows D3D12 합성·Present 호출·GPU 계측을 검증했다. 데스크톱 픽셀과 표시 지연 관측이 남았다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](ROADMAP_STATUS.md#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**이며 게이트별 제품 검증을 계속 추적한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
-[진행중8개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
+[진행중9개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
 `▶`는 다음 우선 관리 과제1개다. 실제 실행 여부와 착수대기/완료 상태는 위 표에서 별도로 표시한다.
 
 ## 1. 목표와 완료의 정의
@@ -349,7 +349,7 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 | P5-04 | 완료 | WARP·GTX·validation의 DirectWrite 기준 2,688픽셀씩 일치. 한글 대체, COLR v0, 누락 표시, 아틀라스 1→3페이지 확장과 초기화 후 동일 출력을 검증했다. [상세](ROADMAP_STATUS.md#p5-04) | font atlas/text quad 및 resource cache | [글꼴 등록과 글리프 아틀라스](SDK_RENDERER.md#글꼴-등록과-글리프-아틀라스) | glyph upload·atlas 확장·참조 보존·누락 glyph 처리 |
 | P5-05 | 완료 | 기준과 최적화 경로의 8,183,808픽셀이 바이트 단위로 일치했다. 다시 그린 프레임은 드로우 37→2회, 동일 프레임은 제출과 GPU 전송 0을 확인했다. [상세](ROADMAP_STATUS.md#p5-05) | batching/scene graph·offscreen cache | [렌더 계측과 완료 프레임 캐시](SDK_RENDERER.md#렌더-계측과-완료-프레임-캐시) | 최적화 전후 전체 이미지 일치, call/upload/cache 지표 확보 |
 | P5-06 | 완료 | UI 해제 뒤 역순 완료, 숨긴 Win32 swapchain 리사이즈·이전 티켓 거부, WARP 2회·GTX 1회 장치 복구를 확인했다. [상세](ROADMAP_STATUS.md#p5-06) | fence·in-flight 자원·resize/device loss | [프레임 티켓과 복구](SDK_RENDERER.md#프레임-티켓과-win32-표면-수명) | submit 후 UI 삭제·resize·복구·실패 정리와 종료 자원 0 검증 |
-| P5-07 | 진행중 | WARP와 GTX에서 Settings 합성·클립·장치 복구, 픽셀 읽기 없는 Present, GPU 구간 계측을 확인했다. 표시 관측 창이 데스크톱 검사 지점을 덮지 못했다. [상세](ROADMAP_STATUS.md#p5-07) | **▶ 현재 작업** · CPU/GPU timing·외부 viewport·presentation | [Win32 Settings/Viewport 예제](SDK_RENDERER.md#win32-settings와-viewport) | 실제 픽셀 관측과 표시 지연, 화면 밖 검증, GPU 질의 범위·결측 기록 |
+| P5-07 | 진행중 | WARP와 GTX에서 Settings 합성·클립·장치 복구, 픽셀 읽기 없는 Present, GPU 구간 계측을 확인했다. 표시 관측 창이 데스크톱 검사 지점을 덮지 못했다. [상세](ROADMAP_STATUS.md#p5-07) | CPU/GPU timing·외부 viewport·presentation | [Win32 Settings/Viewport 예제](SDK_RENDERER.md#win32-settings와-viewport) | 실제 픽셀 관측과 표시 지연, 화면 밖 검증, GPU 질의 범위·결측 기록 |
 
 **G5 통과 기준**: 실제 UI geometry와 text, clip, upload, ownership, resize/loss 경로가 검증되어야 한다.
 지원 backend는 실제 성공한 환경만 표기한다. Metal이나 미검증 Vulkan 경로를 지원 완료로 표시하지 않는다.
@@ -357,11 +357,11 @@ SDK 기능 부족이 발견되면 `GRAPHICSSDK_REQUIREMENTS.md`에 기록하고 
 
 ## 11. Phase 6 — Layout·Theme·기본/데이터 컴포넌트
 
-**선행**: G4의 Core/layout 계약. GPU 시각 검증은 G5 필요. **현재**: 미착수.
+**선행**: G4의 Core/layout 계약. GPU 시각 검증은 G5 필요. **현재**: P6-01의 CPU 레이아웃을 진행한다.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P6-01 | 미진행 | 제품 layout 미구현. flex/grid/intrinsic/min-max/overflow·부분 invalidation이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | flex/grid/intrinsic/min-max/overflow | 고급 Layout | nested 제약·부분 invalidation·resize reference 검사 |
+| P6-01 | 진행중 | 균등 열 Grid, 중첩 제약·overflow, intrinsic 측정 캐시를 검증했다. Flex의 grow/shrink와 배분 후 내재 크기 재측정이 남았다. [상세](ROADMAP_STATUS.md#p6-01) | **▶ 현재 작업** · flex/grid/intrinsic/min-max/overflow | [고급 레이아웃](CORE_API.md#layout) | nested 제약·부분 invalidation·resize reference 검사 |
 | P6-02 | 미진행 | 제품 state/style 계약 미확정. Hybrid style pilot은 제품 responsive/font/theme engine 전체가 아니다. [상세](ROADMAP_STATUS.md#not-started) | responsive rules·spacing/font/color tokens | theme/style engine | light/dark/폭 변경·style reload에 맞는 invalidation |
 | P6-03 | 미진행 | Core 입력과 Settings 예제를 확보했다. 재사용 입력 컴포넌트와 제품 텍스트 경로가 남았다. [상세](ROADMAP_STATUS.md#not-started) | Text/Button/Toggle/Slider/ComboBox/TextInput | 기본 입력 컴포넌트 | enabled/disabled/hover/focus/keyboard/validation 일관성 |
 | P6-04 | 미진행 | 제품 scroll/virtualization 미구현. 경쟁 대상의 bounded list 검증은 자체 ListView 구현이 아니다. [상세](ROADMAP_STATUS.md#not-started) | ScrollView/ListView와 stable selection | 가상화 UI | 10k/100k에서 realized rows 제한·스크롤/선택/모델 갱신 |
