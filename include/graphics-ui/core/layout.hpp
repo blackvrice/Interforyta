@@ -32,6 +32,7 @@ struct LayoutConstraints {
 
 struct LayoutInsets {
     double left{}, top{}, right{}, bottom{};
+    bool operator==(const LayoutInsets&) const = default;
 };
 
 enum class LayoutKind { leaf, row, column, grid, flex_row, flex_column };

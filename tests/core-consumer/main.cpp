@@ -1,6 +1,7 @@
 #include <graphics-ui/core/input_dispatcher.hpp>
 #include <graphics-ui/core/render.hpp>
 #include <graphics-ui/core/state_store.hpp>
+#include <graphics-ui/core/style.hpp>
 
 #include <array>
 
@@ -71,7 +72,17 @@ int main() {
     if (!expanded || expanded->size() != LayoutSize{40, 13} || intrinsic_calls != 2) return 1;
     const auto flex_frame = arrangeLayout(*expanded, {-2, 4});
     if (!flex_frame || flex_frame->boxes()[1].bounds != LayoutRect{0, 5, 35, 10}) return 1;
-    const std::array<DrawCommand, 1> background{FillRect{{0, 0, 29, 13}, {16, 24, 32}}};
+    const auto root = mounted->components.front().handle;
+    StylePatch panel;
+    panel.fill = StyleTokenRef<RenderColor>{"panel.fill"};
+    const ThemeDefinition theme{{{"panel.fill", RenderColor{16, 24, 32}}},
+        {{StyleLayer::role, "panel", {}, panel}}};
+    StyleEngine styles;
+    const std::array targets{StyleNode{root, "panel", {}, {}, {}, {}}};
+    if (!styles.reload(theme, *mounted, targets, 40)) return 1;
+    const auto* panel_style = styles.frame().find(root);
+    if (!panel_style || panel_style->properties.fill != RenderColor{16, 24, 32}) return 1;
+    const std::array<DrawCommand, 1> background{FillRect{{0, 0, 29, 13}, panel_style->properties.fill}};
     const std::array<DrawCommand, 1> text{DrawText{{0, 0, 28, 10}, 1, 12, "Settings", {255, 255, 255}}};
     const std::array paints{RenderNode{child, true, text}, RenderNode{mounted->components[0].handle, false, background}};
     const auto display = buildDisplayList(*frame, paints);

@@ -139,6 +139,28 @@ if (!routed) return 1;
 
 컨테이너와 최종 배치 좌표는 매번 계산한다. 캐시는 마지막 성공한 측정의 보이는 leaf에서 사용한 각 내용 제안을 보유한다. Flex의 예비 측정과 배분 후 재측정은 각각 같은 제안이 반복될 때 재사용된다. 측정 오류 뒤에는 기존 캐시를 재사용할 수 있다. 캐시는 하나의 스레드에서 사용한다. 같은 캐시로 콜백 중 재진입하면 `busy`를 반환한다. [Grid·캐시 검증 원자료](../benchmarks/results/phase6/2026-11-25/core-grid-intrinsic-cache-01/summary.json)
 
+<a id="style"></a>
+## 테마와 반응형 스타일
+
+`graphics-ui/core/style.hpp`의 `ThemeDefinition`은 이름이 있는 색상, 글꼴 ID와 크기, padding, 간격 토큰을 제공한다. 선언에서 값이나 `StyleTokenRef<T>`를 선택할 수 있다. 예를 들어 역할 `card`의 배경색을 토큰으로 지정하고 폭 420 미만에서만 간격을 줄일 수 있다.
+
+```cpp
+ThemeDefinition theme{
+    {{"surface", RenderColor{24, 32, 48}}, {"gap.compact", 4.0}},
+    {{StyleLayer::role, "card", {}, {.fill = StyleTokenRef<RenderColor>{"surface"}}},
+     {StyleLayer::role, "card", {0, 420}, {.gap = StyleTokenRef<double>{"gap.compact"}}}}
+};
+StyleEngine styles;
+const std::array targets{StyleNode{card, "card", {}, {}, {}, {}}};
+if (!styles.reload(theme, snapshot, targets, viewport_width)) return 1;
+const auto* resolved = styles.frame().find(card);
+```
+
+- 기본값에 역할 → 단일 클래스 → 활성 상태 → 인스턴스 덮어쓰기를 순서대로 적용한다. 같은 계층에서는 일치하는 규칙을 선언 순서로 적용한다. 폭의 하한은 포함하고 상한은 제외한다. 이름은 대소문자를 구분하며 ASCII 영숫자, `.`, `_`, `-`를 허용한다.
+- `reload()`는 새 정의를 복사하고, 토큰 이름·타입·값, 중복 규칙과 폭 범위, 모든 규칙의 참조와 전달된 인스턴스 값을 검증한다. 오류는 토큰·속성·선택자 이름과 해당하는 경우 규칙 인덱스 또는 컴포넌트 핸들을 돌려준다. 테마 개정과 마지막 프레임은 검증 성공 시 함께 게시된다.
+- `update()`는 활성 테마로 새 스냅샷, 폭과 인스턴스 값을 해석한다. 보이는 대상의 결과는 `StyleFrame::find()`로 조회하고 다음 성공한 호출까지 참조할 수 있다. 색 변경은 `paint`, 여백·간격 변경은 `layout`, 글꼴 ID나 크기 변경은 두 플래그를 설정한다. 대상 추가·제거도 두 플래그에 반영된다.
+- 호스트는 padding과 간격을 `LayoutNode::style`에, 색과 글꼴을 `FillRect`·`DrawText`에 전달한다. 레이아웃이 바뀌면 새 배치를 바탕으로 그리기 명령을 다시 기록한다. 스타일 외에 뷰포트 제약, 트리와 콘텐츠 개정도 호스트가 관리한다. Settings 예제는 색상 전환 시 배치를 재사용하고 280 논리 단위 미만에서 여백과 간격을 줄인다. [P6-02 실행 원자료](../benchmarks/results/phase6/2026-11-25/core-theme-style-01/summary.json)
+
 <a id="rendering"></a>
 ## 렌더 명령과 Mock Renderer
 
@@ -168,10 +190,10 @@ const auto draws = mock.recording()->draws();
 $b = 'out/core-examples'
 cmake -S . -B $b -DGUI_BUILD_CORE_EXAMPLES=ON -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build $b --config Release --target gui_core_hello_world gui_core_settings
-ctest --test-dir $b -C Release -R '^core_(hello_world_snapshot|settings_snapshot|example_lifetime)_contracts$' --no-tests=error --output-on-failure
+ctest --test-dir $b -C Release -R '^core_(hello_world_snapshot|settings_snapshot|settings_style|example_lifetime)_contracts$' --no-tests=error --output-on-failure
 ```
 
-검사는 Hello World의 프레임과 Settings의 초기·저장 거부·저장 후 크기 변경 프레임을 등록 스냅샷과 대조한다. Windows 줄바꿈은 LF로 맞춰 비교한다. 수명 검사는 64회에 걸쳐 저장 버튼의 구독·포커스·캡처 해제, 이전 프레임 입력·대기 작업 거부, 새 세대의 저장과 유지된 볼륨 입력을 확인한다. 운영체제 창·실제 IME·픽셀 출력과 영구 설정 저장은 이후 계층에서 다룬다. [기준 스냅샷](../examples/headless/snapshots)
+검사는 Hello World의 프레임과 Settings의 초기·저장 거부·저장 후 크기 변경 프레임을 등록 스냅샷과 대조한다. Windows 줄바꿈은 LF로 맞춰 비교한다. 수명 검사는 64회에 걸쳐 저장 버튼의 구독·포커스·캡처 해제, 이전 프레임 입력·대기 작업 거부, 새 세대의 저장과 유지된 볼륨 입력을 확인한다. 스타일 검사는 밝은/어두운 색 전환 시 이전 배치를 재사용하고 폭 280을 기준으로 간격이 바뀌는 것을 확인한다. 운영체제 창·실제 IME·픽셀 출력과 영구 설정 저장은 이후 계층에서 다룬다. [기준 스냅샷](../examples/headless/snapshots)
 
 설치 소비자로 실행하려면 아래 설치 절차의 `$prefix`를 사용한다. `examples/headless` 디렉터리만 복사한 경우에도 동일한 CMake 명령을 사용할 수 있다.
 

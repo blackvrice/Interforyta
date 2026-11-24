@@ -25,6 +25,7 @@ public:
 
 private:
     friend class ComponentTree;
+    friend class StyleEngine;
     friend struct detail::LayoutPass;
     ComponentHandle(std::uint64_t owner, std::uint64_t generation) noexcept
         : owner_(owner), generation_(generation) {}

@@ -27,6 +27,7 @@ endforeach()
 
 if(BUILD_TESTING)
   add_test(NAME core_example_lifetime_contracts COMMAND gui_core_settings --verify-lifetimes)
+  add_test(NAME core_settings_style_contracts COMMAND gui_core_settings --verify-style)
   set_tests_properties(core_hello_world_snapshot_contracts core_settings_snapshot_contracts
-    core_example_lifetime_contracts PROPERTIES TIMEOUT 60)
+    core_example_lifetime_contracts core_settings_style_contracts PROPERTIES TIMEOUT 60)
 endif()

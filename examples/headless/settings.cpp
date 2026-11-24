@@ -71,6 +71,33 @@ void verifyLifetimes() {
     }
     std::cout << "Verified " << cycles << " complete Settings create/remove/remount/close cycles\n";
 }
+
+void verifyStyles() {
+    Settings settings;
+    MockRenderer rendered;
+    const auto panelColor = [&] {
+        checked(rendered.replay(settings.displayList()), "replay Settings palette");
+        return std::get<FillRect>(rendered.recording()->draws().front().command).color;
+    };
+    settings.render(340);
+    const auto* original_geometry = settings.frame().boxes().data();
+    require(panelColor() == RenderColor{24, 32, 48}, "Dark palette did not reach the display list");
+    require(settings.click(Control::dark), "Theme control did not consume the click");
+    settings.render(340);
+    require(panelColor() == RenderColor{242, 245, 252} &&
+            settings.styleFrame().changed() == StyleChange{false, true} &&
+            settings.frame().boxes().data() == original_geometry, "Palette update did not repaint with retained layout");
+
+    settings.render(279);
+    require(settings.frame().boxes().front().bounds == LayoutRect{0, 0, 279, 202} &&
+            settings.styleFrame().changed() == StyleChange{true, false}, "Compact rule did not resize the panel");
+    settings.render(280);
+    require(settings.frame().boxes().front().bounds == LayoutRect{0, 0, 280, 218},
+            "Regular rule did not return at the exact breakpoint");
+    const auto* title = settings.styleFrame().find(settings.handle(Control::title));
+    require(title && title->properties.font == StyleFont{1, 16}, "Title did not retain its class font");
+    settings.close();
+}
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -78,7 +105,8 @@ int main(int argc, char* argv[]) {
         std::cout.imbue(std::locale::classic());
         if (argc == 1) showSettings();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-lifetimes") verifyLifetimes();
-        else throw std::runtime_error("Usage: gui_core_settings [--verify-lifetimes]");
+        else if (argc == 2 && std::string_view(argv[1]) == "--verify-style") verifyStyles();
+        else throw std::runtime_error("Usage: gui_core_settings [--verify-lifetimes|--verify-style]");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return EXIT_FAILURE;

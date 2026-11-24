@@ -4,6 +4,7 @@
 
 #include <graphics-ui/core/input_dispatcher.hpp>
 #include <graphics-ui/core/state_store.hpp>
+#include <graphics-ui/core/style.hpp>
 
 #include <algorithm>
 #include <array>
@@ -18,6 +19,40 @@ constexpr auto key(Control control) { return static_cast<ComponentKey>(control);
 constexpr KeyChord save_shortcut{83, KeyModifiers::control};
 constexpr PointerId pointer_id = 1;
 constexpr std::array<std::string_view, 3> languages{"English", "한국어", "日本語"};
+
+inline ThemeDefinition settingsTheme(bool dark) {
+    ThemeDefinition theme{{
+        {"background", dark ? RenderColor{24, 32, 48} : RenderColor{242, 245, 252}},
+        {"tile", dark ? RenderColor{46, 58, 80} : RenderColor{220, 229, 245}},
+        {"ink", dark ? RenderColor{244, 248, 255} : RenderColor{23, 34, 55}},
+        {"disabled", RenderColor{102, 52, 52}},
+        {"panel.padding", LayoutInsets{10, 8, 10, 8}},
+        {"compact.padding", LayoutInsets{8, 6, 8, 6}},
+        {"gap", 6.0}, {"compact.gap", 4.0},
+        {"body.font", StyleFont{1, 12}}, {"title.font", StyleFont{1, 16}},
+    }, {}};
+    StylePatch panel;
+    panel.fill = StyleTokenRef<RenderColor>{"background"};
+    panel.padding = StyleTokenRef<LayoutInsets>{"panel.padding"};
+    panel.gap = StyleTokenRef<double>{"gap"};
+    StylePatch compact;
+    compact.padding = StyleTokenRef<LayoutInsets>{"compact.padding"};
+    compact.gap = StyleTokenRef<double>{"compact.gap"};
+    StylePatch row;
+    row.gap = StyleTokenRef<double>{"gap"};
+    StylePatch control;
+    control.fill = StyleTokenRef<RenderColor>{"tile"};
+    control.ink = StyleTokenRef<RenderColor>{"ink"};
+    control.font = StyleTokenRef<StyleFont>{"body.font"};
+    StylePatch title;
+    title.font = StyleTokenRef<StyleFont>{"title.font"};
+    StylePatch disabled;
+    disabled.fill = StyleTokenRef<RenderColor>{"disabled"};
+    theme.rules = {{StyleLayer::role, "panel", {}, panel}, {StyleLayer::role, "panel", {0, 280}, compact},
+                   {StyleLayer::role, "row", {}, row}, {StyleLayer::role, "control", {}, control},
+                   {StyleLayer::class_name, "title", {}, title}, {StyleLayer::state, "disabled", {}, disabled}};
+    return theme;
+}
 
 class Settings {
 public:
@@ -67,53 +102,64 @@ public:
     }
 
     void render(double width) {
-        std::vector<LayoutNode> layout;
-        layout.reserve(mounted_.components.size());
+        const bool dark = read<bool>(dark_);
+        const bool allowed = read<bool>(can_save_);
+        std::vector<StyleNode> targets;
+        targets.reserve(mounted_.components.size());
         for (const auto& component : mounted_.components) {
             const auto control = static_cast<Control>(component.key);
-            switch (control) {
-            case Control::root:
-                layout.push_back(box(component.handle, LayoutKind::column, width));
-                layout.back().style.padding = {10, 8, 10, 8};
-                layout.back().style.gap = 6;
-                break;
-            case Control::row:
-                layout.push_back({component.handle, {}, {}});
-                layout.back().style.kind = LayoutKind::row;
-                layout.back().style.gap = 6;
-                break;
-            case Control::title: layout.push_back(box(component.handle, LayoutKind::leaf, 300, 26)); break;
-            case Control::volume: layout.push_back(box(component.handle, LayoutKind::leaf, 118, 24)); break;
-            case Control::notifications: layout.push_back(box(component.handle, LayoutKind::leaf, 124, 24)); break;
-            case Control::status: layout.push_back(box(component.handle, LayoutKind::leaf, 300, 20)); break;
-            default: layout.push_back(box(component.handle, LayoutKind::leaf, 300, 24)); break;
-            }
+            const auto role = control == Control::root ? "panel" : control == Control::row ? "row" : "control";
+            targets.push_back({component.handle, role, control == Control::title ? "title" : "",
+                               control == Control::save && !allowed ? "disabled" : "", {}, {}});
         }
-        const auto measured = checked(measureLayout(mounted_, layout), "measure settings");
-        frame_ = checked(arrangeLayout(measured), "arrange settings");
+        const auto styled = active_dark_ == dark ? styles_.update(mounted_, targets, width) :
+            styles_.reload(settingsTheme(dark), mounted_, targets, width);
+        if (!styled) throw std::runtime_error("Resolve Settings style: " + styled.error().name);
+        active_dark_ = dark;
+        layout_dirty_ = layout_dirty_ || layout_width_ != width ||
+            frame_.treeRevision() != mounted_.revision || styles_.frame().changed().layout;
+        if (layout_dirty_) {
+            std::vector<LayoutNode> layout;
+            layout.reserve(mounted_.components.size());
+            for (const auto& component : mounted_.components) {
+                const auto control = static_cast<Control>(component.key);
+                switch (control) {
+                case Control::root: layout.push_back(box(component.handle, LayoutKind::column, width)); break;
+                case Control::row:
+                    layout.push_back({component.handle, {}, {}});
+                    layout.back().style.kind = LayoutKind::row;
+                    break;
+                case Control::title: layout.push_back(box(component.handle, LayoutKind::leaf, 300, 26)); break;
+                case Control::volume: layout.push_back(box(component.handle, LayoutKind::leaf, 118, 24)); break;
+                case Control::notifications: layout.push_back(box(component.handle, LayoutKind::leaf, 124, 24)); break;
+                case Control::status: layout.push_back(box(component.handle, LayoutKind::leaf, 300, 20)); break;
+                default: layout.push_back(box(component.handle, LayoutKind::leaf, 300, 24)); break;
+                }
+                const auto& properties = styles_.frame().find(component.handle)->properties;
+                layout.back().style.padding = properties.padding;
+                layout.back().style.gap = properties.gap;
+            }
+            frame_ = checked(arrangeLayout(checked(measureLayout(mounted_, layout), "measure settings")), "arrange settings");
+            layout_width_ = width;
+            layout_dirty_ = false;
+        }
         const auto boxes = frame_.boxes();
         std::vector<std::array<DrawCommand, 2>> commands(boxes.size());
         std::vector<RenderNode> paint;
         paint.reserve(boxes.size());
-        const bool dark = read<bool>(dark_);
-        const bool allowed = read<bool>(can_save_);
-        const RenderColor background = dark ? RenderColor{24, 32, 48} : RenderColor{242, 245, 252};
-        const RenderColor tile = dark ? RenderColor{46, 58, 80} : RenderColor{220, 229, 245};
-        const RenderColor ink = dark ? RenderColor{244, 248, 255} : RenderColor{23, 34, 55};
         for (std::size_t index = 0; index < boxes.size(); ++index) {
             const auto& item = boxes[index];
             const auto found = std::ranges::find(mounted_.components, item.component, &ComponentInfo::handle);
             const auto control = static_cast<Control>(found->key);
             const auto& bounds = item.bounds;
             if (control == Control::row) continue;
+            const auto& properties = styles_.frame().find(item.component)->properties;
+            commands[index][0] = FillRect{{0, 0, bounds.width, bounds.height}, properties.fill};
             if (control == Control::root) {
-                commands[index][0] = FillRect{{0, 0, bounds.width, bounds.height}, background};
                 paint.push_back({item.component, false, std::span(commands[index]).first(1)});
             } else {
-                const auto fill = control == Control::save && !allowed ? RenderColor{102, 52, 52} : tile;
-                commands[index][0] = FillRect{{0, 0, bounds.width, bounds.height}, fill};
-                commands[index][1] = DrawText{{6, 2, std::max(0.0, bounds.width - 12), bounds.height - 4}, 1,
-                    control == Control::title ? 16.0 : 12.0, label(control), ink};
+                commands[index][1] = DrawText{{6, 2, std::max(0.0, bounds.width - 12), bounds.height - 4},
+                    properties.font.font, properties.font.em_size, label(control), properties.ink};
                 paint.push_back({item.component, true, commands[index]});
             }
         }
@@ -171,6 +217,7 @@ public:
     [[nodiscard]] StateField volumeField() const noexcept { return volume_; }
     [[nodiscard]] const DisplayList& displayList() const noexcept { return display_; }
     [[nodiscard]] const LayoutFrame& frame() const noexcept { return frame_; }
+    [[nodiscard]] const StyleFrame& styleFrame() const noexcept { return styles_.frame(); }
 
     void close() {
         checked(tree_->close(), "close settings tree");
@@ -259,6 +306,10 @@ private:
     StateField volume_, notifications_, language_, username_, dark_, saves_, can_save_;
     unsigned gate_notices_{};
     ComponentSnapshot mounted_;
+    StyleEngine styles_;
+    std::optional<bool> active_dark_;
+    double layout_width_{};
+    bool layout_dirty_ = true;
     LayoutFrame frame_;
     DisplayList display_;
     std::exception_ptr input_error_;
