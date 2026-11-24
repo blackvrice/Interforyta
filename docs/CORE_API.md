@@ -203,6 +203,8 @@ P4-06 구현 커밋 `6afb079`에서 Windows Server 2022, Ubuntu 24.04, macOS 15�
 
 P4-07은 Windows MSVC 19.44에서 Release 26개, Debug Core 9개, ASan Core 9개, 설치 소비자 1개와 설치 Core로 빌드한 예제 검사 3개를 통과했다. 두 예제는 네 구성에서 줄바꿈을 맞춘 기준 스냅샷과 동일했고 Settings 수명 검사는 구성마다 64회 통과했다. **G4 PASS**를 기록했다. [P4-07 Windows 검증](../benchmarks/results/phase4/2026-11-24/headless-core-01/summary.json)
 
+P4-07 구현 커밋 `fdbd4f9`에서 Windows Server 2022, Ubuntu 24.04, macOS 15의 Core·독립 설치·설치 예제와 GXML·GCSS 회귀가 모두 통과했다. Windows에서 `BUILD_TESTING=OFF`와 `GUI_BUILD_CORE_EXAMPLES=ON`으로 빌드한 두 Release 실행 파일도 기준 스냅샷과 일치했다. [P4-07 Core와 설치 예제 CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45351325091) · [GXML·GCSS CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45351325191)
+
 ## Phase 4 착수 결정
 
 2026-11-24 사용자 지시에 따라 Phase 4 개발의 선행 승인 상태를 완료하고 P4-01에 착수했다. 기준선 작성과 착수 결정은 P3-08에 기록한다. G3의 기술 검증에는 실제 표시·IME·접근성·통합 성능·IDE/Preview의 미확보 근거가 남아 있고, 관련 작업의 실행 상태는 그대로 관리한다. [작업 상태](ROADMAP_STATUS.md#phase4-entry) · [남은 게이트 증거](PHASE3_DESIGN_BASELINE_DRAFT.md#g3-판정과-남은-검증)
