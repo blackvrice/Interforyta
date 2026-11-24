@@ -80,13 +80,16 @@ struct Output {
         if (id.empty() || !ids.insert(id).second) fail(file, at, "E_ID", "empty/duplicate runtime ID '" + id + "'");
         if (ids.size() > 4096) fail(file, at, "E_LIMIT", "view exceeds 4096 nodes");
     }
-    void finish(const Environment& env, pc::Node node) {
+    void finish(const Environment& env, pc::Node node, std::optional<std::string> foreground = {}) {
         const auto prefix = std::get<bool>(env.values.at("dark")) ? "dark." : "light.";
         const auto color = [&](std::string role) { return std::get<std::string>(env.values.at(prefix + role)); };
         result.frame.paint.push_back({"fill_rect", node.id, node.bounds, color(node.role == "canvas" ? "background" : node.role == "button" ? "accent" : "surface"), ""});
-        if (!node.text.empty()) result.frame.paint.push_back({"text", node.id, node.bounds, color(node.role == "error" ? "error" : "text"), node.text});
+        if (!node.text.empty()) result.frame.paint.push_back({"text", node.id, node.bounds,
+            foreground ? std::move(*foreground) : color(node.role == "error" ? "error" : "text"), node.text});
         result.frame.nodes.push_back(std::move(node));
     }
-    void finish(const EvaluationScope& env, pc::Node node) { finish(env.root(), std::move(node)); }
+    void finish(const EvaluationScope& env, pc::Node node, std::optional<std::string> foreground = {}) {
+        finish(env.root(), std::move(node), std::move(foreground));
+    }
 };
 } // namespace graphics_ui::declarative_dsl::aot

@@ -138,7 +138,13 @@ struct Emitter {
                     else if (key == "text") mapped(value.at, "property.text", node + ".text=std::get<std::string>(" + expression(value, env) + ");");
                     else if (key == "enabled") mapped(value.at, "property.enabled", node + ".enabled=std::get<bool>(" + expression(value, env) + ");");
                 }
-                out << "output.finish(" << env << ",std::move(" << node << "));}\n";
+                if (const auto foreground = statement.properties.find("text_color"); foreground != statement.properties.end()) {
+                    mapped(foreground->second.at, "property.text_color",
+                           "output.finish(" + env + ",std::move(" + node + ")," + quote(std::get<std::string>(foreground->second.value)) + ");");
+                    out << "}\n";
+                } else {
+                    out << "output.finish(" << env << ",std::move(" << node << "));}\n";
+                }
             }
         }
     }

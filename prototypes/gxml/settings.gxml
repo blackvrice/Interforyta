@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Window xmlns="urn:graphics-ui:gxml" id="settings-root">
+    <TextBlock id="settings-title" class="title" x="24" y="24" width="300" height="32" text="Settings"/>
+    <TextBox id="settings-username" class="field" x="24" y="72" width="200" height="32"
+             text="{Binding username, Mode=TwoWay}" onChange="set_username"/>
+    <TextBlock id="settings-name" x="24" y="116" width="300" height="32" text="{Binding username}"/>
+    <Button id="settings-save" x="24" y="160" width="160" height="32" text="저장"
+            enabled="{Binding valid}" onClick="save"/>
+</Window>

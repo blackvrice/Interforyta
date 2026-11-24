@@ -8,6 +8,7 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 - **[상세 단계별 개발 로드맵](docs/ROADMAP.md)** — Phase 0~10, 작업 ID, 선행 조건, 산출물, 품질 gate, 다음 실행 순서.
 - [원본 요구사항](docs/PROJECT_BRIEF.ko.md)
 - [G2 판정과 재검증](docs/research/G2_REVIEW.md) · [Phase 3 독립 후보 비교·평가](docs/research/PHASE3_ASSESSMENT.md) · [설계 기준선과 G3 승인 조건](docs/PHASE3_DESIGN_BASELINE_DRAFT.md)
+- [GXML·GCSS 언어 실험과 빌드](docs/research/GXML_PHASE3_REPORT.md) · [GXML 스키마](docs/GXML_SPEC.md) · [GCSS 규격](docs/GCSS_SPEC.md) · [개발 인수인계](docs/AI_HANDOFF.md)
 - [Phase 0 연구 계획](docs/research/00-RESEARCH-PLAN.md), [공식 출처](docs/research/SOURCES.md)
 - [Phase 0 준비 gate 완료 보고서](docs/research/PHASE0_REPORT.md) — JSON 기반 acceptance, 22개 도구 회귀 검사, SDK 내용 고정.
 - [Phase 1 종합·G1 검토](docs/research/PHASE1_REPORT.md) — 확보한 실행 근거와 결측을 유지하고 독립 후보 실험에 착수.

@@ -1,0 +1,46 @@
+name: GXML and GCSS contracts
+
+on:
+  push:
+    paths:
+      - '.github/workflows/gxml-contracts.yml'
+      - 'CMakeLists.txt'
+      - 'prototypes/gxml/**'
+      - 'prototypes/declarative-dsl/**'
+      - 'prototypes/common/**'
+      - 'include/**'
+      - 'fixtures/**'
+      - 'tools/**'
+      - 'tests/**'
+  pull_request:
+    paths:
+      - '.github/workflows/gxml-contracts.yml'
+      - 'CMakeLists.txt'
+      - 'prototypes/gxml/**'
+      - 'prototypes/declarative-dsl/**'
+      - 'prototypes/common/**'
+      - 'include/**'
+      - 'fixtures/**'
+      - 'tools/**'
+      - 'tests/**'
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DGUI_BUILD_GXML_STUDY=ON
+      - name: Build
+        run: cmake --build build --config Release --target gui_gxml_study --parallel 2
+      - name: Verify headless compiler contracts
+        run: ctest --test-dir build -C Release -R '^gxml_compiler_contracts$' --no-tests=error --output-on-failure

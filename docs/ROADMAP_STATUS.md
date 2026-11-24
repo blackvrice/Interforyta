@@ -2,7 +2,7 @@
 
 기준일: **2026-11-24 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 91개 작업은 **완료37 · 진행중8 · 미진행46**이다. 완료는 각 행에 명시한 범위의 완료다.
+현재 105개 작업은 **완료43 · 진행중8 · 미진행54**이다. 완료는 각 행에 명시한 범위의 완료다.
 제품용 GraphicsUI Core·GPU UI·IME·접근성이 완성됐다는 뜻이 아니다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -12,8 +12,8 @@
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
 | ▶ 다음 개발 포커스 | [P3-08 최종 설계 승인](#p3-08) | **문서 완료 · G3 승인 대기**. 실제 플랫폼·제품 성능·IDE와 통합 수명의 잔여 근거를 보강한다. |
-| 이번 요청에서 수행한 작업 | [P3-09 통합 수명·실패 검증](#p3-09) | **완료**. 두 작성 경로의 통합 수명·재진입·실패 복구·작업자 종료를 Release와 ASan으로 검증했다. |
-| 현재 실행 / 다음 구현 | G3 BLOCKED / 잔여 품질 증거 | 등록 Editor의 headless 수명 근거를 확보했다. 제품 GPU·다중 창 수명과 설치·호환성의 통합 검증이 남았다. |
+| 이번 요청에서 수행한 작업 | [P3-10~15 GXML·GCSS 보완](#gxml-gcss) | **완료 · 규격 초안과 최소 실행**. GXML·GCSS 방향과 같은 Settings의 해석·C++ AOT를 확인했다. |
+| 현재 실행 / 다음 구현 | G3 BLOCKED / 언어 스키마·IR 검증 준비 | 제품 스키마와 배포 후보, Designer/LSP 및 플랫폼 수용을 후속 작업으로 추적한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 별도 환경 대기 | [P1-11 실제 창 표시](#p1-11) · [P1-12 R3 idle 본 재측정](#p1-12) | 작업 PC 사용과 겹치지 않는 표시·전경 환경을 확보한 뒤 재개한다. |
 
@@ -95,12 +95,13 @@
 [G2 판정](research/G2_REVIEW.md) · [비교·평가·품질 게이트](research/PHASE3_ASSESSMENT.md) · [ADR](adr/README.md) · [기준선과 게이트별 결측](PHASE3_DESIGN_BASELINE_DRAFT.md#g3-판정과-남은-검증)
 
 <a id="not-started"></a>
-## 미진행46개 — 착수하지 않은 이유
+## 미진행54개 — 착수하지 않은 이유
 
 각 작업의 고유한 구현 부족·다음 행동은 [로드맵의 사유 컬럼](ROADMAP.md)에 적었다. 공통 선행 조건은 다음과 같다.
 
 | 작업 | 선행 조건과 현재 이유 |
 |---|---|
+| P4-08·09, P5-08·09, P8-07·08, P9-07, P10-08 | GXML·GCSS 실험 범위 이후의 제품 언어 작업이다. 공통 등록 스키마, 제품 Core/IR, AOT 비교 및 해당 소비자·플랫폼 근거가 필요하다. [버전과 선행 조건](ROADMAP.md#p3-언어-보완과-후속-구현) |
 | P4-01~07 | G3 승인 대기. 기준선 문서와 Research 검증을 확보했으며 제품 Core·설치 계약은 승인 뒤 구현한다. |
 | P5-01~07 | P2-11 D3D12 offscreen 연결 근거가 있다. 제품 Core 계약·캐시·swapchain·표시 및 복구 정책을 적용하고 검증해야 함 |
 | P6-01~07 | 제품 Core와 선택된 layout/style/state 계약이 없음. 후보/경쟁 화면을 제품 컴포넌트 구현으로 계산하지 않음 |
@@ -113,7 +114,7 @@
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
 
 <a id="completed"></a>
-## 완료37개 — 어디까지 완료인가
+## 완료43개 — 어디까지 완료인가
 
 | 작업 | 완료 근거 | 포함하지 않는 범위 |
 |---|---|---|
@@ -137,6 +138,19 @@
 | <a id="p3-06"></a>P3-06 | [ADR 0007~0009 설계 결정](adr/README.md) · [실행 검증](research/PHASE3_PLATFORM_TOOLING_ADRS.md). Release CTest 10개, 격리 입력 13건, D3D12 offscreen 25프레임이 통과했다. | 실제 IME·접근성·표시·다른 OS, 제품 Designer·IDE·상주 Preview, 선택 XML/CSS 배포 AOT 및 최종 기준선 수용. |
 | <a id="p3-07"></a>P3-07 | [선택 API 최소 예제와 사용성 검토](research/PHASE3_SELECTED_API.md). 세 화면의 두 작성 경로 136프레임, 진단·Designer·증분 빌드, D3D12 Viewport 10단계와 CTest 17개를 검증했다. | 실제 IDE, 일반 Designer·멀티윈도우 도킹, 외부 GPU 자원 공유·표시, 라이브 IME·보조기기와 최종 기준선 수용. |
 | <a id="p3-09"></a>P3-09 | [통합 수명·실패 복구](research/PHASE3_INTEGRATED_LIFETIME.md). 두 작성 경로의 24프레임, 실패 롤백·재진입·이전 메시지 거부·종료를 확인했다. Release CTest 16개와 ASan CTest 1개를 통과했다. | 범용 제품 Core 설치·ABI, 제품 수준 동시성, 실제 창과 GPU 자원 수명, G3 승인. |
+| P3-10~15 | [GXML·GCSS 작성 방향과 규격 초안](#gxml-gcss), 공통 컴파일러·IR·도구 설계, Windows Release·ASan Settings 최소 실행, 버전·로드맵·인수인계. | 전체 스키마·제품 컴파일러 포맷, Binary/Bytecode/Hybrid 실측, Designer/LSP·실제 플랫폼 및 G3 승인. |
+
+<a id="gxml-gcss"></a>
+### GXML·GCSS 기능별 체크
+
+| ID | 기능 | 설계 | 구현 | 테스트 | 문서 | 최종 상태 |
+|---|---|---|---|---|---|---|
+| GXML-001 | XML 파싱·이름공간·입력 제한 | 완료 · 실험 범위 | 부분 구현 | Windows 통과 | [GXML 규격](GXML_SPEC.md) | Window와 leaf 검증, 제품 P4-08 예정 |
+| GXML-002 | 바인딩·등록 명령·컴포넌트 | 진행 중 · 제품 초안 | 부분 구현 | Settings OneWay·TwoWay·명령 및 오류 확인 | [스키마](GXML_SPEC.md#바인딩과-명령) | 다른 바인딩·템플릿 P4-09 예정 |
+| GCSS-001 | Core 선택자와 cascade | 완료 · 실험 범위 | 부분 구현 | 기본 선택·색·크기 Windows 통과 | [GCSS 규격](GCSS_SPEC.md) | 상속·동적 상태·표현·확장 검증 필요 |
+| GCSS-002 | Native·Graphics·Game | 진행 중 · 확장 초안 | 미진행 | 미진행 | [네 계층](GCSS_SPEC.md) | 제품 P4-09/P5-08/P9-07 대기 |
+| GXMLC-001 | 공통 IR·AOT·원본 맵 | 진행 중 · 출력 후보 정의 | 부분 구현 | 해석·C++ AOT와 ASan 확인 | [컴파일러](GXML_COMPILER.md) | Binary UI·Bytecode·Hybrid 미측정 |
+| TOOLS-001 | Designer·LSP·Sandbox 소비 | 진행 중 · 통합 초안 | 미진행 | GXML CLI 진단과 기존 Designer 회귀 통과 | [도구](GXML_COMPILER.md#designer와-lsp) | 제품 연동·저장·편집 검증 필요 |
 
 완료한 작은 과제가 많아져도 상위 비교·제품 gate의 필수 근거가 부족하면 그 상위 작업은 계속 진행중이다.
 한편 완료 범위 밖의 후속 기능 때문에 이미 통과한 고정 과제를 다시 미완료로 바꾸지는 않는다.

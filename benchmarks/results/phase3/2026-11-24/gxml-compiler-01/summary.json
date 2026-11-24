@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "task_id": "P3-14",
+  "status": "passed",
+  "configuration": "Windows x64 MSVC 19.44 Release",
+  "parent_source_commit": "72f8707a569a57611b94e2ccd73d8b281a180561",
+  "source_manifest_sha256": "45e35accfa5dda759da669c7ecd1e1b09dfaf1b4e4b949e3a5cb14849225a06f",
+  "ctest_passed": {
+    "release": [
+      "dsl_aot_equivalence_contracts",
+      "dsl_aot_codegen_contracts",
+      "dsl_aot_source_mapping_contracts",
+      "dsl_aot_recording_acceptance",
+      "dsl_named_component_contracts",
+      "declarative_dsl_language_contracts",
+      "declarative_dsl_recording_acceptance",
+      "phase3_integrated_lifetime_contracts",
+      "phase3_selected_api_contracts",
+      "phase3_markup_contracts",
+      "phase3_assessment_contracts",
+      "phase3_sensitivity_contracts",
+      "phase3_quality_gates_contracts",
+      "phase3_designer_contracts",
+      "phase3_nested_editor_contracts",
+      "gxml_compiler_contracts"
+    ],
+    "asan": [
+      "gxml_compiler_contracts"
+    ]
+  },
+  "verified_frames": 5,
+  "timing_scope": "in-process new session and first paint preparation; no file I/O, display or serialization",
+  "benchmark": {
+    "preview": {
+      "processes": 4,
+      "warmup_per_process": 16,
+      "samples": 384,
+      "median_ns": 21300.0,
+      "p95_ns": 22800
+    },
+    "aot": {
+      "processes": 4,
+      "warmup_per_process": 16,
+      "samples": 384,
+      "median_ns": 9750.0,
+      "p95_ns": 10400
+    }
+  },
+  "emitted_bytes": {
+    "layout.gui": 661,
+    "layout.generated.hpp": 9217,
+    "layout.map.json": 5537
+  },
+  "probe_executable_bytes": 233472,
+  "whole_process_startup_ms": null,
+  "ram_bytes": null,
+  "vram_bytes": null,
+  "build_modes_measured": [
+    "cpp-aot",
+    "preview-interpreter"
+  ],
+  "binary_bytecode_hybrid_measured": false,
+  "files_sha256": {
+    "asan-build.json": "e1766d7d8245f386f153ce25729bb0460d6e3e74006f6e8cca30f903076ff5cc",
+    "asan-compile-evidence.json": "711d0cd2334c910f93b8eb076174eb968186444753653259d7aed9cff3f600a2",
+    "asan-ctest.json": "c21925eaaef3ed3f1d5890addaade762daf9e884efc15e15bd07ea4d96f0938b",
+    "asan-ctest.junit.xml": "41008838af6ccf70a97ae5f6fb6b4c5362ad2e6af745a95b122b75f0c55b41a3",
+    "bench-01-aot.json": "074470fb101a327a38fa55b5351b4251617daa1099421add8227eafb90949c76",
+    "bench-01-preview.json": "a3fcabf6300cd118a1aa8838b8449d45f1da1d94a78c88c2a5ec1aaf74afbb29",
+    "bench-02-aot.json": "d5f6b5f6ab7c8d6cf985ae1b082cc5f8264f86c2dd152ab9d93b2eeb1d21da6e",
+    "bench-02-preview.json": "a04bec87ba47c6421ca53be76f710ec129d43aa01b94f1d4e5baff23597dcd46",
+    "bench-03-aot.json": "7750a2b676e96182f64328a8f1567f1ff6fafa49030e1600a2c5e050db44f8b9",
+    "bench-03-preview.json": "66e93c92dd7f52af7e0e2c6f365e34fe6218900c30792eb5d3ff7fa3ff76e219",
+    "bench-04-aot.json": "59c4b2c3a012eceb301406f891e003c33aa4afdaa220347f3c618a58ca3ffa5b",
+    "bench-04-preview.json": "a278fe17fa4766dde9484e575aaf8b4e2ab47de89e5213e4d440711f0574a91e",
+    "example-aot.json": "ffbee6ee58e6c799616775e3523955c8d1705a678eb993f64746186b8ca1eeae",
+    "example-preview.json": "c889fdc11861329db468a0929eb202561912db8dcfcf0a6a1fd9251d7021ff84",
+    "layout.map.json": "0d22db243103c0dee0d22e59615e89f54ffd79adaacf7a77a65f5d72a981ad21",
+    "release-build.json": "83b4c013d2aca75052b018cbb58cdae937b193d5f71896d7ed6f24f3d683c53a",
+    "release-ctest.json": "dec8ee736c649937969fc5ac1d6460e09d9ff1ee4e02da2d666555231593a3c0",
+    "release-ctest.junit.xml": "0ddd3dc54454bd68ffc64165d75b525a7f13f8a3e7df2b6e9f0a48884d32b12b",
+    "release-no-change.json": "2bb2db0861643222ada457780c81a32b5108c23a0e6bffa6463e10a1d42a91cb"
+  }
+}

@@ -459,6 +459,11 @@ public:
                             : (statement.role == "combo" || statement.role == "input") ? Type::string : Type::null_value;
                         if (statement.properties.contains("argument")) argument = type(statement.properties.at("argument"), schema);
                         if (argument != action->second.argument) fail(expr.at, "E_TYPE", "control/action argument mismatch");
+                    } else if (key == "text_color") {
+                        const auto* color = std::get_if<std::string>(&expr.value);
+                        if (expr.kind != Expr::Kind::literal || !color || color->size() != 7 || color->front() != '#' ||
+                            color->find_first_not_of("0123456789abcdef", 1) != std::string::npos)
+                            fail(expr.at, "E_TYPE", "text_color requires a canonical #rrggbb literal");
                     } else if (key == "argument") {
                         if (statement.role != "button" || !statement.properties.contains("on"))
                             fail(expr.at, "E_TYPE", "bound argument requires button with on");
@@ -631,7 +636,12 @@ public:
                     const auto prefix = std::get<bool>(env.root().values.at("dark")) ? "dark." : "light.";
                     const auto color = [&](std::string role) { return std::get<std::string>(env.root().values.at(prefix + role)); };
                     result.frame.paint.push_back({"fill_rect", id, node.bounds, color(node.role == "canvas" ? "background" : node.role == "button" ? "accent" : "surface"), ""});
-                    if (!node.text.empty()) result.frame.paint.push_back({"text", id, node.bounds, color(node.role == "error" ? "error" : "text"), node.text});
+                    if (!node.text.empty()) {
+                        const auto foreground = statement.properties.find("text_color");
+                        auto text_color = foreground == statement.properties.end() ? color(node.role == "error" ? "error" : "text")
+                            : std::get<std::string>(foreground->second.value);
+                        result.frame.paint.push_back({"text", id, node.bounds, std::move(text_color), node.text});
+                    }
                     result.frame.nodes.push_back(std::move(node));
                 }
             }
