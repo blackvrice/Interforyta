@@ -121,13 +121,33 @@ if (!routed) return 1;
 - 내용 측정 함수는 보이는 leaf마다 한 번 호출된다. 여백을 제외한 양축 제약을 받아 텍스트 줄바꿈처럼 제약에 따라 달라지는 크기를 돌려줄 수 있다. 측정하는 동안 입력과 설명을 변경하지 않는다. 공급자의 `Result` 오류를 전달하고 `std::bad_alloc`과 그 밖의 예외는 각각 `out_of_memory`, `evaluation_failed`로 변환한다. 좌표·크기 합이 표현 범위를 초과하면 `limit_exceeded`를 반환한다.
 - `arrangeLayout()`은 측정값에서 원점을 옮겨 배치한다. 크기 제약이나 내용이 바뀌면 다시 측정한다. `LayoutFrame`은 부모 우선 깊이 순회 순서의 상자와 부모 인덱스, overflow, 조상 경계로 제한한 hit 영역을 소유한다. `hitTest()`는 뒤쪽 상자부터 왼쪽·위쪽을 포함하고 오른쪽·아래쪽을 제외하는 영역을 검사한다. 프레임에 기록한 `treeRevision()`을 사용해 현재 트리와 같은 개정의 geometry를 선택한다. [레이아웃 결정](adr/0004-layout.md)
 
+<a id="rendering"></a>
+## 렌더 명령과 Mock Renderer
+
+`graphics-ui/core/render.hpp`의 `buildDisplayList()`는 `LayoutFrame`의 보이는 컴포넌트에 선택적인 `RenderNode` 설명을 연결한다. `FillRect`와 `DrawText`의 좌표는 컴포넌트 기준 논리 단위이며, 기록할 때 프레임의 절대 좌표로 변환된다. `DisplayList`는 명령과 문자열을 소유하고 배치 개정을 기록한다.
+
+```cpp
+const std::array<DrawCommand, 1> label_draws{
+    DrawText{{0, 0, 120, 24}, label_font, 16, "Hello World", {255, 255, 255}}};
+const std::array nodes{RenderNode{label, true, label_draws}};
+const auto display = buildDisplayList(frame, nodes);
+if (!display) return 1;
+MockRenderer mock;
+if (!mock.replay(*display)) return 1;
+const auto draws = mock.recording()->draws();
+```
+
+- 설명 순서와 관계없이 `LayoutFrame`의 부모 우선 깊이 순회 순서를 따르고, 같은 컴포넌트의 그리기 순서를 유지한다. 루트의 경계는 전체 clip이 된다. `clip_to_bounds`를 켠 자식은 자신과 하위 트리를 추가로 제한한다. 그리기 설명은 해당 프레임의 유효한 세대 핸들을 사용한다.
+- 사각형은 유한한 좌표와 0 이상의 크기를 받는다. `RenderColor`는 곱셈 전 RGBA 8비트 채널을 사용한다. `DrawText`는 0이 아닌 논리 글꼴 ID, 양의 글꼴 크기, 유효한 UTF-8을 받는다. 글꼴 조회·셰이핑과 실제 픽셀 출력은 후속 어댑터와 텍스트 단계에서 검증한다. [Unicode UTF-8 정의와 표 3-7](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/)
+- `MockRenderer::replay()`는 display list 또는 절대 좌표 명령을 재생한다. 각 draw의 원본 명령, 누적 clip, 보이는 사각형을 기록한다. 완전히 잘렸거나 투명한 draw와 빈 텍스트는 기록에서 빠진다. 잘못된 명령·UTF-8·clip 스택은 오류를 반환하고 직전 유효 기록을 보존한다. `recording()`은 다음 성공 재생까지 유효하며, 동일한 입력은 같은 순서와 내용으로 기록된다. [렌더 결정](adr/0005-rendering.md)
+
 ## 설치 및 검증
 
 ```powershell
 $b = 'out/core-repro'
 $prefix = Join-Path (Get-Location) 'out/core-prefix'
 cmake -S . -B $b -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build $b --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests gui_core_layout_tests
+cmake --build $b --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests gui_core_layout_tests gui_core_render_tests
 ctest --test-dir $b -C Release -R '^core_.*contracts$' --no-tests=error --output-on-failure
 cmake --install $b --config Release --component Core --prefix $prefix
 cmake -S tests/core-consumer -B out/core-consumer-repro -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$prefix"
@@ -154,6 +174,8 @@ P4-04 구현 커밋 `a498692`에서 Windows Server 2022, Ubuntu 24.04, macOS 15�
 P4-05는 Windows MSVC 19.44에서 Release 21개, Debug Core 5개, ASan Core 5개를 통과했다. Release에는 기존 DirectWrite Flex·순수 레이아웃 회귀가 포함된다. 재배치한 패키지의 외부 프로젝트에서 배치 → hit-test → 입력 라우팅과 종료 후 이전 대상 거부를 확인했다. [P4-05 Windows 검증](../benchmarks/results/phase4/2026-11-24/basic-layout-01/summary.json)
 
 P4-05 구현 커밋 `ebb3af3`에서 Windows Server 2022, Ubuntu 24.04, macOS 15의 Core 레이아웃·설치 소비자 검사와 GXML·GCSS 회귀가 모두 통과했다. Windows `BUILD_TESTING=OFF` Release 빌드와 Core·Research 전체 설치도 확인했다. [P4-05 Core CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45344155976) · [GXML·GCSS CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45344155899)
+
+P4-06은 Windows MSVC 19.44에서 Release 23개, Debug Core 6개, ASan Core 6개를 통과했다. Release에는 기존 렌더 구조 비교의 회귀가 포함된다. 재배치한 패키지의 외부 프로젝트에서 배치 프레임을 display list로 바꾸고 Mock의 도형·텍스트 클리핑을 확인했다. [P4-06 Windows 검증](../benchmarks/results/phase4/2026-11-24/render-commands-01/summary.json)
 
 ## Phase 4 착수 결정
 

@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P4-06 RenderCommand와 Mock Renderer](ROADMAP_STATUS.md#p4-06) | **미진행**. 배치 프레임을 GPU 없이 재현 가능한 렌더 기록으로 변환한다. |
-| 이번 요청의 작업 | [P4-05 기본 레이아웃](ROADMAP_STATUS.md#p4-05) | **완료**. Row/Column, 축 제약, 내용 측정, overflow와 hit-test를 검증했다. |
+| ▶ 다음 개발 포커스 | [P4-07 Hello World·Settings](ROADMAP_STATUS.md#p4-07) | **미진행**. 제품 Core API를 사용해 두 headless 예제와 스냅샷을 검증한다. |
+| 이번 요청의 작업 | [P4-06 RenderCommand와 Mock Renderer](ROADMAP_STATUS.md#p4-06) | **완료**. 도형·텍스트·클립 순서, 동일 입력의 재현, 실패 후 이전 기록 보존을 검증했다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](ROADMAP_STATUS.md#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**이며 게이트별 제품 검증을 계속 추적한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
@@ -57,7 +57,7 @@ Phase의 산출물 일부가 존재하는 것만으로 전체 Phase를 완료 �
 | SDK 선행 기술실험 | 제한 범위 검증 완료 | D3D12 hardware/WARP/validation quad + scissor + 4,096 pixels readback | UI renderer, text, texture atlas, presentation, recovery |
 | 후보 A/B/C | Builder/DSL/Hybrid headless 기준 과제 완료 | 기준/C1/동적 목록·host 상태·규모/계수·값/구조 모델 대안·비보존/보존 비용 pilot·메모리 규약/합성 수지·저수준 native 관측자·모델 메모리 연결·3회 pilot·중첩6경로/456Frame·순수 layout/전체·캐시·C2 12snapshot/60build·종합 비교 완료 | 일반 state/lifecycle/layout/render/platform·G2/제품 설계 |
 | 아키텍처 기준선 | 문서 및 Phase 4 착수 승인 완료 | ADR 0001~0009, 선택 API·원자료 및 구현 순서를 연결했다. [기준선](PHASE3_DESIGN_BASELINE_DRAFT.md) | 네 제품 품질 게이트와 G3 최종 수용 |
-| 제품용 Core / GPU UI | P4-01~05 공개 Core·수명·상태·입력·기본 배치 완료 | SDK 없는 Core에서 트리·상태·논리 입력과 Row/Column 배치를 검증했다. [Core 공개 계약](CORE_API.md) | 렌더 기록·GPU UI와 실제 플랫폼 입력 연결 |
+| 제품용 Core / GPU UI | P4-01~06 공개 Core·수명·상태·입력·배치·렌더 기록 완료 | SDK 없는 Core에서 트리·상태·입력·배치와 Mock 렌더 기록을 검증했다. [Core 공개 계약](CORE_API.md) | headless 제품 예제, GPU UI와 실제 플랫폼 입력 연결 |
 | 한글 IME / 접근성 | 미검증 | UTF-8 문자열 처리와 화면 표시 일부 | OS composition·caret·접근성 bridge 실제 시험 |
 | Linux / macOS | 런타임 미검증 | 플랫폼 목표 및 독립 headless 경계 | 플랫폼별 CI와 실제 장비 검증 |
 
@@ -323,7 +323,7 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 
 ## 9. Phase 4 — GraphicsUI Core
 
-**착수 승인 완료**. 공개 Core, 컴포넌트 수명·상태, 논리 입력과 기본 배치를 P4-01~05에서 검증했다. G3의 잔여 기술 조건은 제품 단계별 수용 기준으로 추적한다. [착수 결정](ROADMAP_STATUS.md#phase4-entry)
+**착수 승인 완료**. 공개 Core, 컴포넌트 수명·상태, 논리 입력·배치·렌더 기록을 P4-01~06에서 검증했다. G3의 잔여 기술 조건은 제품 단계별 수용 기준으로 추적한다. [착수 결정](ROADMAP_STATUS.md#phase4-entry)
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
@@ -332,8 +332,8 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 | P4-03 | 완료 | 제품 상태 트랜잭션과 동적 computed, 세대 기반 구독 해제, UI 스레드 FIFO와 재진입·종료를 검증했다. [상세](ROADMAP_STATUS.md#p4-03) | State 및 subscription/computed/dispatch | [`StateStore`](CORE_API.md#state-store) | 변경 전파·해제·재진입·비동기 UI thread 전달 검사 |
 | P4-04 | 완료 | capture/target/bubble, 포커스 순환, 포인터별 캡처와 단축키를 검증했다. 제거된 세대의 후속 입력을 거부한다. [상세](ROADMAP_STATUS.md#p4-04) | event routing/focus/pointer capture/shortcut | [`InputDispatcher`](CORE_API.md#input-dispatcher) | 삭제된 대상 접근 금지, focus 이동·capture 해제 검사 |
 | P4-05 | 완료 | SDK 없이 Row/Column을 측정·배치한다. 크기 변경, 숨김, 조건부 제거·재삽입, 반복 컴포넌트 순서와 hit-test를 검증했다. [상세](ROADMAP_STATUS.md#p4-05) | 기본 Row/Column/제약·intrinsic layout | [Core 레이아웃 API](CORE_API.md#layout) | resize/hidden/조건부/repeated component의 결정적 배치 |
-| P4-06 | 미진행 | 부모 우선 순서, 좌표, 조상 경계를 담은 `LayoutFrame`을 확보했다. geometry/text/clip 명령을 수집하고 Mock이 순서를 검증해야 한다. [상세](ROADMAP_STATUS.md#p4-06) | **▶ 다음 개발 포커스** · RenderCommand와 Mock Renderer | headless render path | geometry/text/clip 순서·동일 입력 동일 recording |
-| P4-07 | 미진행 | Core 트리·상태·논리 입력·기본 배치를 검증했다. 렌더 기록을 연결한 제품 Hello World/Settings가 남아 있다. [상세](ROADMAP_STATUS.md#not-started) | Hello World·Settings와 Core 테스트 | 예제·unit/snapshot tests | 반복 생성/제거·수명·상태·layout·event 정확성 |
+| P4-06 | 완료 | 배치 프레임을 도형·텍스트·클립의 불변 display list로 변환한다. Mock의 명령 순서·재현·실패 보존을 검증했다. [상세](ROADMAP_STATUS.md#p4-06) | RenderCommand와 Mock Renderer | [Core 렌더 API](CORE_API.md#rendering) | geometry/text/clip 순서·동일 입력 동일 recording |
+| P4-07 | 미진행 | Core 트리·상태·입력·배치·렌더 기록을 확보했다. 제품 Hello World/Settings에서 같은 API를 조합한 실행과 스냅샷이 남았다. [상세](ROADMAP_STATUS.md#p4-07) | **▶ 다음 개발 포커스** · Hello World·Settings와 Core 테스트 | 예제·unit/snapshot tests | 반복 생성/제거·수명·상태·layout·event 정확성 |
 
 **G4 통과 기준**: GPU 없는 환경에서 Hello World와 Settings가 실제 선택 API로 동작하고,
 Core tests가 통과하며 SDK 의존이 없어야 한다. 연구 fixture helper를 Core 완성으로 세지 않는다.
@@ -344,7 +344,7 @@ Core tests가 통과하며 SDK 의존이 없어야 한다. 연구 fixture helper
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P5-01 | 미진행 | P2-11에서 D3D12 명령 변환과 capability를 검증했다. 최종 Core/RenderCommand 계약과 제품의 backend 협상·대체 경로가 남았다. [상세](ROADMAP_STATUS.md#not-started) | RenderCommand→SDK adapter와 capability 협상 | 별도 Adapter target | public API만 사용, 미지원 기능의 명시적 오류/대체 경로 |
+| P5-01 | 미진행 | P2-11의 D3D12 변환·capability 실험과 P4-06 Core 렌더 명령을 확보했다. G4와 제품 backend 협상·대체 경로 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | RenderCommand→SDK adapter와 capability 협상 | 별도 Adapter target | public API만 사용, 미지원 기능의 명시적 오류/대체 경로 |
 | P5-02 | 미진행 | P2-11에서 인덱스 quad와 업로드·readback을 확인했다. 제품 geometry 버퍼 관리와 format·용량 경계 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | UI vertex/index/buffer/texture upload | 실제 geometry renderer | stride/alignment/format·index bounds·readback 확인 |
 | P5-03 | 미진행 | P2-11에서 겹침·반투명·중첩 scissor를 확인했다. 제품 DPI와 합성 대상의 alpha 계약을 검증해야 한다. [상세](ROADMAP_STATUS.md#not-started) | pipeline/blend/scissor/clip 및 painter order | 기본 UI 합성 | 겹침·투명도·nested clip·DPI pixel 경계 이미지 검사 |
 | P5-04 | 미진행 | P2-11에서 DirectWrite glyph run과 atlas 업로드를 검증했다. 제품 캐시·atlas 확장·누락/컬러 글리프·수명 정책이 남았다. [상세](ROADMAP_STATUS.md#not-started) | font atlas/text quad 및 resource cache | 초기 text renderer | glyph upload·atlas 확장·참조 보존·누락 glyph 처리 |

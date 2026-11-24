@@ -1,5 +1,5 @@
 #include <graphics-ui/core/input_dispatcher.hpp>
-#include <graphics-ui/core/layout.hpp>
+#include <graphics-ui/core/render.hpp>
 #include <graphics-ui/core/state_store.hpp>
 
 #include <array>
@@ -57,6 +57,13 @@ int main() {
     if (!measured || measured->size() != LayoutSize{29, 13}) return 1;
     const auto frame = arrangeLayout(*measured, {-2, 4});
     if (!frame || frame->boxes().size() != 2 || frame->boxes()[1].bounds != LayoutRect{0, 5, 24, 10}) return 1;
+    const std::array<DrawCommand, 1> background{FillRect{{0, 0, 29, 13}, {16, 24, 32}}};
+    const std::array<DrawCommand, 1> text{DrawText{{0, 0, 28, 10}, 1, 12, "Settings", {255, 255, 255}}};
+    const std::array paints{RenderNode{child, true, text}, RenderNode{mounted->components[0].handle, false, background}};
+    const auto display = buildDisplayList(*frame, paints);
+    MockRenderer mock;
+    if (!display || !mock.replay(*display) || mock.recording()->treeRevision() != 1 || mock.recording()->draws().size() != 2 ||
+        mock.recording()->draws()[1].visible_bounds != LayoutRect{0, 5, 24, 10}) return 1;
     const auto pointer = (*input)->dispatchPointer({PointerAction::down, 0, 1, 5}, frame->hitTest({1, 5}));
     if (!pointer || pointer->target != child || frame->hitTest({24, 5}) == child) return 1;
     if (!(*input)->capturePointer(1, child) || !(*tree)->close() || !released || observer->active()) return 1;

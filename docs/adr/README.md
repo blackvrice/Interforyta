@@ -8,7 +8,7 @@
 | [0002](0002-lifecycle.md) | 컴포넌트와 수명 | P4-02 Core 트리·세대 계약 적용 | retained 트리, 단일 UI 소유 스레드, 세대 기반 해제 |
 | [0003](0003-state.md) | 상태와 바인딩 | P4-03 Core 상태 계약 적용 | typed 트랜잭션, 읽기 전용 computed, 세대 기반 구독·작업자 FIFO |
 | [0004](0004-layout.md) | 레이아웃 | P4-05 Core 기본 배치 적용 | Row/Column의 제약 기반 measure/arrange, overflow와 hit 영역 |
-| [0005](0005-rendering.md) | 렌더 기록과 갱신 | 설계 결정 · 제품 채택 대기 | 불변 display list, 전체 재생 기준과 검증된 dirty 갱신 |
+| [0005](0005-rendering.md) | 렌더 기록과 갱신 | P4-06 Core display list와 Mock 적용 | 도형·텍스트·클립, 순서 재현과 실패 기록 보존 |
 | [0006](0006-style.md) | 스타일과 테마 | 설계 결정 · 제품 채택 대기 | typed 토큰·테마 개정·제한 규칙과 관련 경로 무효화 |
 | [0007](0007-text-input.md) | 텍스트·IME·플랫폼 입력 | P4-04 Core 논리 입력 적용 | 라우팅·포커스·캡처, 플랫폼 텍스트·접근성 설계 |
 | [0008](0008-sdk-adapter.md) | GraphicsSDK 어댑터와 Surface | 설계 결정 · 제품 채택 대기 | 고정 SDK를 사용하는 독립 어댑터, 대상·장치 세대와 펜스, D3D12 offscreen 우선 |

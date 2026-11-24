@@ -1,0 +1,27 @@
+{
+  "stage": "asan-configure",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\cmake.exe",
+    "-S",
+    "D:\\source\\GraphicsUI",
+    "-B",
+    "D:\\source\\GraphicsUI\\out\\p4-06-render-asan-01",
+    "-G",
+    "Ninja Multi-Config",
+    "-DCMAKE_MAKE_PROGRAM=C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\ninja\\win\\x64\\ninja.exe",
+    "-DBUILD_TESTING=ON",
+    "-DPython3_EXECUTABLE=C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+    "-DCMAKE_CXX_FLAGS=/EHsc /fsanitize=address /Zi",
+    "-DCMAKE_EXE_LINKER_FLAGS=/INCREMENTAL:NO /DEBUG"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 1828.1029000027047,
+  "stdout": "-- The CXX compiler identification is MSVC 19.44.35228.0\n-- Detecting CXX compiler ABI info\n-- Detecting CXX compiler ABI info - done\n-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped\n-- Detecting CXX compile features\n-- Detecting CXX compile features - done\n-- Found Python3: C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe (found suitable version \"3.14.5\", minimum required is \"3.11\") found components: Interpreter\n-- Configuring done (1.7s)\n-- Generating done (0.1s)\n-- Build files have been written to: D:/source/GraphicsUI/out/p4-06-render-asan-01\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "ed686f55d73fd75a0a2a01fa1db2314dd6075f8364a6e07793001b7299bcde9a",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

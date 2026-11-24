@@ -1,0 +1,27 @@
+{
+  "stage": "release-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p4-06-render-release-01",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--timeout",
+    "90",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p4-06-render-results-01\\release-ctest.junit.xml",
+    "-R",
+    "^(core_(lifecycle_|state_|input_|layout_|render_)?contracts|fixture_contracts|settings_negative_contracts|gxml_compiler_contracts|phase3_(selected_api|integrated_lifetime|quality_gates)_contracts|lifecycle_native_contracts|state_model_native_contracts|platform_input_native_contracts|flex_layout_native_contracts|pure_layout_.*contracts|rendering_structure_native_contracts)$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 16053.33679999967,
+  "stdout": "Test project D:/source/GraphicsUI/out/p4-06-render-release-01\n      Start  1: core_contracts\n 1/23 Test  #1: core_contracts ...............................   Passed    0.02 sec\n      Start  2: core_lifecycle_contracts\n 2/23 Test  #2: core_lifecycle_contracts .....................   Passed    0.02 sec\n      Start  3: core_state_contracts\n 3/23 Test  #3: core_state_contracts .........................   Passed    0.02 sec\n      Start  4: core_input_contracts\n 4/23 Test  #4: core_input_contracts .........................   Passed    0.02 sec\n      Start  5: core_layout_contracts\n 5/23 Test  #5: core_layout_contracts ........................   Passed    0.02 sec\n      Start  6: core_render_contracts\n 6/23 Test  #6: core_render_contracts ........................   Passed    0.02 sec\n      Start  7: fixture_contracts\n 7/23 Test  #7: fixture_contracts ............................   Passed    0.01 sec\n      Start  8: settings_negative_contracts\n 8/23 Test  #8: settings_negative_contracts ..................   Passed    0.08 sec\n      Start 43: pure_layout_full_counts_engine_contracts\n 9/23 Test #43: pure_layout_full_counts_engine_contracts .....   Passed    0.02 sec\n      Start 44: pure_layout_full_timing_engine_contracts\n10/23 Test #44: pure_layout_full_timing_engine_contracts .....   Passed    0.02 sec\n      Start 45: pure_layout_cached_counts_engine_contracts\n11/23 Test #45: pure_layout_cached_counts_engine_contracts ...   Passed    0.02 sec\n      Start 46: pure_layout_cached_timing_engine_contracts\n12/23 Test #46: pure_layout_cached_timing_engine_contracts ...   Passed    0.02 sec\n      Start 47: pure_layout_tool_contracts\n13/23 Test #47: pure_layout_tool_contracts ...................   Passed    0.59 sec\n      Start 48: pure_layout_native_contracts\n14/23 Test #48: pure_layout_native_contracts .................   Passed   10.94 sec\n      Start 49: flex_layout_native_contracts\n15/23 Test #49: flex_layout_native_contracts .................   Passed    0.52 sec\n      Start 50: rendering_structure_native_contracts\n16/23 Test #50: rendering_structure_native_contracts .........   Passed    0.53 sec\n      Start 51: platform_input_native_contracts\n17/23 Test #51: platform_input_native_contracts ..............   Passed    0.20 sec\n      Start 52: state_model_native_contracts\n18/23 Test #52: state_model_native_contracts .................   Passed    0.33 sec\n      Start 53: lifecycle_native_contracts\n19/23 Test #53: lifecycle_native_contracts ...................   Passed    0.38 sec\n      Start 62: phase3_integrated_lifetime_contracts\n20/23 Test #62: phase3_integrated_lifetime_contracts .........   Passed    0.75 sec\n      Start 63: phase3_selected_api_contracts\n21/23 Test #63: phase3_selected_api_contracts ................   Passed    0.85 sec\n      Start 67: phase3_quality_gates_contracts\n22/23 Test #67: phase3_quality_gates_contracts ...............   Passed    0.09 sec\n      Start 70: gxml_compiler_contracts\n23/23 Test #70: gxml_compiler_contracts ......................   Passed    0.31 sec\n\n100% tests passed, 0 tests failed out of 23\n\nTotal Test time (real) =  16.02 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "a51fe5fb501383465f8c4af3e14492f7252bc29f58d8745c476e058b71b753b4",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

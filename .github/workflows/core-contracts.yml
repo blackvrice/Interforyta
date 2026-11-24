@@ -13,6 +13,7 @@ on:
       - 'tests/core_state_tests.cpp'
       - 'tests/core_input_tests.cpp'
       - 'tests/core_layout_tests.cpp'
+      - 'tests/core_render_tests.cpp'
       - 'tests/core-consumer/**'
   pull_request:
     paths:
@@ -26,6 +27,7 @@ on:
       - 'tests/core_state_tests.cpp'
       - 'tests/core_input_tests.cpp'
       - 'tests/core_layout_tests.cpp'
+      - 'tests/core_render_tests.cpp'
       - 'tests/core-consumer/**'
 
 permissions:
@@ -46,7 +48,7 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
       - name: Build and verify Core
         run: |
-          cmake --build build --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests gui_core_layout_tests --parallel 2
+          cmake --build build --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests gui_core_layout_tests gui_core_render_tests --parallel 2
           ctest --test-dir build -C Release -R '^core_.*contracts$' --no-tests=error --output-on-failure
       - name: Install and verify an external consumer
         run: |

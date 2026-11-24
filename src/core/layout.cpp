@@ -1,5 +1,7 @@
 #include <graphics-ui/core/layout.hpp>
 
+#include "layout_geometry.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -47,13 +49,6 @@ LayoutLimits contentLimit(const LayoutLimits& box, double padding) noexcept {
 
 double fit(double natural, const LayoutLimits& limits) noexcept {
     return std::clamp(natural, limits.minimum, limits.maximum.value_or(unbounded));
-}
-
-LayoutRect intersectRects(const LayoutRect& a, const LayoutRect& b) noexcept {
-    const auto x = std::max(a.x, b.x);
-    const auto y = std::max(a.y, b.y);
-    return {x, y, std::max(0.0, std::min(a.x + a.width, b.x + b.width) - x),
-                  std::max(0.0, std::min(a.y + a.height, b.y + b.height) - y)};
 }
 
 Result<LayoutSize> intrinsicSize(const LayoutNode& node, const LayoutConstraints& offer) {
@@ -212,7 +207,7 @@ struct LayoutPass {
                 position = {parent_rect.x + offset.x, parent_rect.y + offset.y};
             }
             const LayoutRect bounds{position.x, position.y, node.size.width, node.size.height};
-            if (!std::isfinite(bounds.x + bounds.width) || !std::isfinite(bounds.y + bounds.height))
+            if (!validRect(bounds))
                 return std::unexpected(ErrorCode::limit_exceeded);
             const auto hit = parent_index ? intersectRects(frame.boxes_[*parent_index].hit_bounds, bounds) : bounds;
             placed[index].box_index = frame.boxes_.size();
