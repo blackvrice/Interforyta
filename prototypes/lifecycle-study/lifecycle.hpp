@@ -6,6 +6,7 @@
 #include <mutex>
 #include <stop_token>
 #include <thread>
+#include <type_traits>
 
 namespace graphics_ui::lifecycle_study {
 
@@ -272,6 +273,12 @@ public:
     }
 
     Changes commit(const Stage& stage, bool fail_after_staging = false) {
+        return commit(stage, fail_after_staging, []() noexcept {});
+    }
+
+    // Install staged companion state after commit and before cancellation can call back.
+    template<class Publish> requires std::is_nothrow_invocable_v<Publish&>
+    Changes commit(const Stage& stage, bool fail_after_staging, Publish publish) {
         require_live();
         if (stage.owner_ != id_ || stage.revision_ != revision_) throw std::invalid_argument("Foreign or stale lifecycle stage");
         if (revision_ == UINT64_MAX) throw std::overflow_error("Lifecycle revisions exhausted");
@@ -294,8 +301,8 @@ public:
                     mounted.push_back(std::move(cell));
                 }
             });
-            if (fail_after_staging) throw StagedFailure();
             for (const auto& cell : mounted) subscribe(cell);
+            if (fail_after_staging) throw StagedFailure();
         } catch (...) {
             // Release staged references and any new subscriptions before the caller resumes.
             mounted.clear();
@@ -309,6 +316,7 @@ public:
         ++revision_;
         std::erase_if(removed, [&](const auto& item) { return cells_.contains(item.first); });
         changes.released = static_cast<unsigned>(removed.size());
+        publish();
         release(removed);
         return changes;
     }

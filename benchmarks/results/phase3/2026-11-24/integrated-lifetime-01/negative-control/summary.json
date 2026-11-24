@@ -1,0 +1,15 @@
+{
+  "task_id": "P3-09",
+  "intentionally_failed": true,
+  "build_exit_code": 0,
+  "build_stdout_sha256": "9d74f98ec43b6e2f9ab043185af7a225066ffe4a143d08a3040f98534fec5b88",
+  "source_manifest_sha256": "924d3ba07043b0b31dab6dfb7d3c600182b59c5ce31b9c1103bb944ad9c00205",
+  "negative_control_manifest_sha256": "0ac49d45bb133bef706a85bfc05f7a687cf637e2809326453401315b5a4d70f9",
+  "removed_line": "            next.reset(); // Invalidate frame-specific input before synchronous stop callbacks run.",
+  "expected_native_exit_code": 1,
+  "diagnostic": "Removal did not publish both snapshots and retire the old input before returning",
+  "files_sha256": {
+    "configure.json": "af7872d8830ff00d4ef9b273c75999cb43de716ffe9903f9dfa76265fe460f54",
+    "retained-old-session.json": "a1570bb01b37fdfffb2d65653d4a97af8f11d1b0f2165b03ee9c01cd12b40d98"
+  }
+}

@@ -116,11 +116,11 @@ G3 승인 전에는 현재 후보를 이용한 독립 검증을 진행한다. �
 
 | 게이트·판정 | 확보한 근거 | 결측·위험과 다음 검증 |
 |---|---|---|
-| Architecture · BLOCKED | 독립 수명 ASan·실패 롤백, State/Layout 실험, SDK 없는 Research 설치, P3-07의 공통 검사·이전 대상 거부 | 선택 경로에서 재진입·작업자 종료·GPU/Preview 수명·설치 경계를 함께 검증해야 한다. P3-09에서 수명과 실패 경계를 검증하고 P4-01/P10-04·05에서 제품 계약과 확장·호환성을 확인한다. |
+| Architecture · BLOCKED | P3-09에서 두 선택 Editor 경로의 게시·재진입·실패 롤백·이전 핸들 거부·작업자 종료를 Release와 ASan으로 확인했다. 선택 API와 SDK 없는 Research 설치 근거도 확보했다. | 제품 Core의 동시성·종료와 GPU/멀티윈도우 Preview 수명, 설치·확장·ABI 수용이 남았다. 선택 제품 계약과 배포 호환성은 P4-01/P10-04·05에 연결한다. |
 | Product · BLOCKED | 세 최소 예제, 테마·고정 Designer·격리 입력/UIA, D3D12 화면 밖 Viewport | 라이브 IME 후보창·스크린 리더, 다중 창·DPI·docking, 실제 표시와 외부 GPU 공유가 남았다. 관련 독립 프로브의 결과를 P5-06·07, P7-01~06, P9-01·05의 수용 조건에 연결한다. |
 | Performance · BLOCKED | 독립 CPU·캐시·dirty 정확성, 화면 밖 GPU 패스와 픽셀·펜스 검증 | 선택 경로의 대형 UI·장시간 메모리·응답 분포와 입력→표시·유휴가 남았다. P1-11~14의 실제 환경 자료와 제품 부하의 CPU·GPU·표시·메모리 계측을 대조한다. |
 | Developer Experience · BLOCKED | 작성 경로의 원본 진단, 등록 Designer의 rollback, CSS/C++ 증분 빌드 | P1-10 독립 작업자 과제와 실제 IDE 자동완성·진단, 파일 감시를 포함한 범용 Preview가 남았다. 독립 IDE/감시 실험을 제품 P8-05·06의 검증과 연결한다. XML/CSS AOT와 제품 저장 형식도 수용 전이다. |
 
-P3-09는 제품 Core 착수 전에 선택 후보의 **통합 수명·실패 경계**를 검증할 독립 작업이다. 현재 창 표시·실제 입력 환경과 참여자 대기는 P1-10~14의 기존 절차를 따른다. G3 재판정에는 변경 소스, 실행 범위, 원자료와 게이트별 결측을 남긴다. [P3-09 작업 상태](ROADMAP_STATUS.md#p3-09) · [네 제품 게이트의 등록 기준](../fixtures/phase3-quality-gates.json)
+P3-09는 등록된 headless Editor에서 **통합 수명·실패 경계**를 검증했다. 현재 창 표시·실제 입력 환경과 참여자 대기는 P1-10~14의 기존 절차를 따른다. G3 재판정에는 변경 소스, 실행 범위, 원자료와 게이트별 결측을 남긴다. [P3-09 실행 근거](research/PHASE3_INTEGRATED_LIFETIME.md) · [네 제품 게이트의 등록 기준](../fixtures/phase3-quality-gates.json)
 
 P3-08에서 기존 증거 인덱스 7개와 등록 해시 306개, ADR 9개를 점검했다. P3-07 Release 바이너리를 재사용해 CTest 7개와 선택 API 136프레임·오류 문서 2건·화면 밖 Viewport 10단계를 다시 검증했다. 하드웨어와 WARP의 합성 픽셀 6,358,528개가 일치했고, 선택 API 및 GPU 출력 6개의 해시가 이전 실행과 같았다. [P3-08 검증 인덱스](../benchmarks/results/phase3/2026-11-24/design-baseline-01/summary.json)

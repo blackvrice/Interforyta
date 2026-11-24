@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "task_id": "P3-09",
+  "status": "passed",
+  "parent_source_commit": "6266db1d79db2edb163cc6d5fcb04e6f909aee3e",
+  "source_manifest_sha256": "924d3ba07043b0b31dab6dfb7d3c600182b59c5ce31b9c1103bb944ad9c00205",
+  "configuration": "Windows x64 MSVC 19.44 Release and Release + AddressSanitizer",
+  "ctest_passed": {
+    "release": [
+      "lifecycle_native_contracts",
+      "dsl_aot_equivalence_contracts",
+      "dsl_aot_codegen_contracts",
+      "dsl_aot_source_mapping_contracts",
+      "dsl_aot_recording_acceptance",
+      "dsl_named_component_contracts",
+      "declarative_dsl_language_contracts",
+      "declarative_dsl_recording_acceptance",
+      "phase3_integrated_lifetime_contracts",
+      "phase3_selected_api_contracts",
+      "phase3_markup_contracts",
+      "phase3_assessment_contracts",
+      "phase3_sensitivity_contracts",
+      "phase3_quality_gates_contracts",
+      "phase3_designer_contracts",
+      "phase3_nested_editor_contracts"
+    ],
+    "asan": [
+      "phase3_integrated_lifetime_contracts"
+    ]
+  },
+  "native_authoring_executions": 4,
+  "release_asan_outputs_equal": true,
+  "verified_frames": 24,
+  "staging_rollbacks": 8,
+  "rejected_documents": 4,
+  "stale_worker_completions": 8,
+  "files_sha256": {
+    "asan/builder.json": "9a63d2ec78923b5f52b1dfacbec91096ae57f23decfc7bbb7c93172452be643c",
+    "asan/editor.gui": "73686a4ea3eaecd696f31d150997d44660045554b6550f8452e11430d55ca503",
+    "asan/summary.json": "ecf4c7616968684e1b707ec9e39d1922e308bc23731187330c7d873601dce6d5",
+    "asan/xml.json": "374f5c5b5366f9da63f11373b8a62caff8d22de0594b4e6901bfa076ccbb6355",
+    "asan-compile-evidence.json": "b54a61a7cf20823d2bdc60a7d3eae441d1f51cc8400c13813ecbe68f464dcfb0",
+    "asan-ctest.json": "cd00c9ebc54248c7fca5c882f6c126c2225f4b8eeb5503ae003aa21772f6e6cf",
+    "asan-ctest.junit.xml": "4d7632db61d35089990eae572c473d92f8b49421bdbdc3451d0efae5b45e9255",
+    "asan-native-check.json": "83d12c47d126cb00083767b7487fad6522dff85d716c4565eb43867fbc2b177a",
+    "release/builder.json": "7c282f93eaf5a291074fb4626cf81be71d645925714c09c2329f5e6e3eb0c058",
+    "release/editor.gui": "73686a4ea3eaecd696f31d150997d44660045554b6550f8452e11430d55ca503",
+    "release/summary.json": "7acde6487f4cd7daa6c670ccb96d6bcb70099a769a1785006acfeeb3ff71caf2",
+    "release/xml.json": "cf67aa3f7196ca5c0b63fadaa4be5fab98b341a1cc3e55257aa604b4c85ec12b",
+    "release-ctest.json": "37e5e84bad47f75a42a23f3e1fffd0e87a1fce8ae15bbb96ff554c76af469af1",
+    "release-ctest.junit.xml": "577a711a27edb5b541a0a3cc18b6935ecbec2c6551f6cc63e60332dbfc1053bc",
+    "release-native-check.json": "b1c9c1db054476078d495ddd8019a0ec9e5d5a9661825f45ba1b27fbb890ae7e"
+  }
+}

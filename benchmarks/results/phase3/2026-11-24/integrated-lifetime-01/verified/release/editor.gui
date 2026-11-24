@@ -1,0 +1,44 @@
+component InspectorRow(key: string, row_top: int, caption: string) {
+  label key {
+    layout: fixed(select(dock_left, 16, 736), row_top, 192, 32);
+    text: caption + selected;
+    value: selected;
+  }
+}
+view editor {
+  canvas "editor.root" {
+    layout: fill();
+  }
+  label "editor.explorer" {
+    layout: fixed(16, 16, 180, 32);
+    text: "Explorer";
+  }
+  button "editor.select-camera" {
+    layout: fixed(16, 56, 180, 32);
+    text: "Camera";
+    on: "select_camera";
+  }
+  button "editor.dock" {
+    layout: fixed(16, 96, 180, 32);
+    text: "Move Inspector";
+    on: "move_dock";
+  }
+  button "editor.splitter" {
+    layout: fixed(16, 136, 180, 32);
+    text: "Resize Viewport";
+    on: "resize_viewport";
+  }
+  button "editor.viewport-toggle" {
+    layout: fixed(16, 176, 180, 32);
+    text: "Toggle Viewport";
+    on: "toggle_viewport";
+  }
+  when viewport_attached {
+    label "editor.viewport" {
+      layout: fixed(select(dock_left, 240, 216), 144, select(wide_viewport, 512, 480), 296);
+      text: "Viewport";
+    }
+  }
+  use InspectorRow("editor.scene.selection", 244, "Scene: ");
+  use InspectorRow("editor.preview.selection", 288, "Preview: ");
+}

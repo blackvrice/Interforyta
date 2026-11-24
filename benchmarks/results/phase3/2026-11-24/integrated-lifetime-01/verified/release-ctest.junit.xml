@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="16"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="sliveriver"
+	time="27"
+	timestamp="2026-11-24T10:37:56"
+	>
+	<testcase name="lifecycle_native_contracts" classname="lifecycle_native_contracts" time="0.375633" status="run">
+		<properties/>
+		<system-out>Verified retained/immediate state, frame order, subscriptions, effects and worker FIFO
+</system-out>
+	</testcase>
+	<testcase name="dsl_aot_equivalence_contracts" classname="dsl_aot_equivalence_contracts" time="0.0191572" status="run">
+		<properties/>
+		<system-out>passed: native/AST full fixture parity and zero AOT frontend calls
+passed: generated diagnostics/layout/range/ID and lazy select parity
+passed: nested component output and definition/call diagnostic parity
+passed: AST/native bound row arguments and override rejection
+passed: compiled session inputs/move/epoch/teardown
+</system-out>
+	</testcase>
+	<testcase name="dsl_aot_codegen_contracts" classname="dsl_aot_codegen_contracts" time="5.40352" status="run">
+		<properties/>
+		<system-out>...........
+----------------------------------------------------------------------
+Ran 11 tests in 5.240s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="dsl_aot_source_mapping_contracts" classname="dsl_aot_source_mapping_contracts" time="15.7627" status="run">
+		<properties/>
+		<system-out>...........
+----------------------------------------------------------------------
+Ran 11 tests in 15.645s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="dsl_aot_recording_acceptance" classname="dsl_aot_recording_acceptance" time="1.31134" status="run">
+		<properties/>
+		<system-out>{"status": "passed", "process_wall_ms": 16.71889999988707, "output": "D:\\source\\GraphicsUI\\out\\p3-integrated-lifetime-release-01\\aot-results\\Release\\20261124T013817-8d748452471d\\process.json"}
+{"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\p3-integrated-lifetime-release-01\\aot-results\\Release\\20261124T013817-8d748452471d\\summary.json"}
+</system-out>
+	</testcase>
+	<testcase name="dsl_named_component_contracts" classname="dsl_named_component_contracts" time="0.02397" status="run">
+		<properties/>
+		<system-out>passed: component signatures/arity/types/scope/recursion/depth
+passed: nested component reuse and explicit repeat arguments
+passed: duplicate component IDs retain definition and call locations
+passed: bound event argument survives snapshot replacement inside callback
+passed: prepared snapshot rejects stale model and returns owned frame copies
+</system-out>
+	</testcase>
+	<testcase name="declarative_dsl_language_contracts" classname="declarative_dsl_language_contracts" time="0.0276958" status="run">
+		<properties/>
+		<system-out>passed: parser positions/escapes
+passed: static property/action types
+passed: unknown names/scopes
+passed: Unicode/precedence
+passed: layout/ID/arithmetic rejection
+passed: typed inputs/model rollback
+passed: stale epochs/validation
+passed: Session move/destruction
+passed: repeat/reorder/theme/recovery
+passed: parser/runtime limits
+</system-out>
+	</testcase>
+	<testcase name="declarative_dsl_recording_acceptance" classname="declarative_dsl_recording_acceptance" time="1.34898" status="run">
+		<properties/>
+		<system-out>{"status": "passed", "process_wall_ms": 18.357099999775528, "output": "D:\\source\\GraphicsUI\\out\\p3-integrated-lifetime-release-01\\dsl-results\\Release\\20261124T013819-94709dd003d0\\process.json"}
+{"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\p3-integrated-lifetime-release-01\\dsl-results\\Release\\20261124T013819-94709dd003d0\\summary.json"}
+</system-out>
+	</testcase>
+	<testcase name="phase3_integrated_lifetime_contracts" classname="phase3_integrated_lifetime_contracts" time="0.659158" status="run">
+		<properties/>
+		<system-out>P3-09: two authoring paths, 12 frame checkpoints, 4 staging rollbacks, 4 stale worker completions
+</system-out>
+	</testcase>
+	<testcase name="phase3_selected_api_contracts" classname="phase3_selected_api_contracts" time="0.77361" status="run">
+		<properties/>
+		<system-out>P3-07: 136 frames across four authoring executions, 2 rejected documents, 0 D3D12 Viewport stages
+</system-out>
+	</testcase>
+	<testcase name="phase3_markup_contracts" classname="phase3_markup_contracts" time="0.69314" status="run">
+		<properties/>
+		<system-out>3 markup paths, 280 markup frames, 20 mixed-path frames, 5 frontend rejection checks
+</system-out>
+	</testcase>
+	<testcase name="phase3_assessment_contracts" classname="phase3_assessment_contracts" time="0.125519" status="run">
+		<properties/>
+		<system-out>.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="phase3_sensitivity_contracts" classname="phase3_sensitivity_contracts" time="0.149129" status="run">
+		<properties/>
+		<system-out>....
+----------------------------------------------------------------------
+Ran 4 tests in 0.022s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="phase3_quality_gates_contracts" classname="phase3_quality_gates_contracts" time="0.0856003" status="run">
+		<properties/>
+		<system-out>...
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="phase3_designer_contracts" classname="phase3_designer_contracts" time="0.183377" status="run">
+		<properties/>
+		<system-out>p3-designer-roundtrip-v1: 7 frames, 5 rejected edits, 2 rejected previews, 4 retired handles
+</system-out>
+	</testcase>
+	<testcase name="phase3_nested_editor_contracts" classname="phase3_nested_editor_contracts" time="0.221034" status="run">
+		<properties/>
+		<system-out>p3-nested-editor-style-v1: 14 preview frames, 2 nested diagnostics, 2 dependent rows
+</system-out>
+	</testcase>
+</testsuite>

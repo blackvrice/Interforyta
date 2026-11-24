@@ -1,5 +1,6 @@
 #include "host.hpp"
 #include "editor_model.hpp"
+#include "selected_api_editor.hpp"
 #include "selected_api_views.hpp"
 #include "../platform-input/input.hpp"
 
@@ -117,26 +118,6 @@ std::vector<pc::Frame> dashboard_edits(dsl::Session dashboard) {
     return frames;
 }
 
-dsl::Environment editor_environment(dsl::Environment environment) {
-    environment = editor_study::initial_environment(std::move(environment));
-    environment.values["dock_left"] = false;
-    environment.values["wide_viewport"] = false;
-    environment.values["viewport_attached"] = true;
-    return environment;
-}
-
-dsl::Actions dock_actions() {
-    auto actions = editor_study::actions();
-    for (const auto& [action, field] : {std::pair{"move_dock", "dock_left"},
-                                       {"resize_viewport", "wide_viewport"}, {"toggle_viewport", "viewport_attached"}}) {
-        actions.emplace(action, dsl::Action{dsl::Type::null_value, [field](auto& env, const pc::Value&) {
-            auto& value = env.values.at(field);
-            value = !std::get<bool>(value);
-        }});
-    }
-    return actions;
-}
-
 std::vector<pc::Frame> editor_docking(dsl::Session editor) {
     std::vector<pc::Frame> frames{editor.frame(0, "initial")};
     for (const auto& [control, event] : {std::pair{"editor.select-camera", "select_camera"}, {"editor.dock", "move_dock"},
@@ -174,10 +155,10 @@ int main(int argc, char** argv) try {
         if (typed) return dsl::Session(dashboard_document(), std::move(env), list_actions());
         return dsl::Session(editor_study::read_source(argv[4]), argv[4], std::move(env), list_actions());
     };
-    auto env = editor_environment(dsl::settings_environment());
+    auto env = selected_api::editor_environment();
     editor_study::apply_colors(env, argv[2]);
-    auto editor = typed ? dsl::Session(editor_document(), std::move(env), dock_actions())
-                        : dsl::Session(editor_study::read_source(argv[5]), argv[5], std::move(env), dock_actions());
+    auto editor = typed ? dsl::Session(editor_document(), std::move(env), selected_api::dock_actions())
+                        : dsl::Session(editor_study::read_source(argv[5]), argv[5], std::move(env), selected_api::dock_actions());
 
     const auto baseline = run_sessions(settings(), dashboard());
     const auto input_frames = settings_input(settings());

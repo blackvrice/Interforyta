@@ -1,0 +1,25 @@
+{
+  "stage": "asan-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p3-integrated-lifetime-asan-01",
+    "-C",
+    "Release",
+    "-R",
+    "^phase3_integrated_lifetime_contracts$",
+    "--no-tests=error",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p3-integrated-lifetime-verify-01\\asan-ctest.junit.xml"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 808.2525999998325,
+  "stdout": "Test project D:/source/GraphicsUI/out/p3-integrated-lifetime-asan-01\n    Start 46: phase3_integrated_lifetime_contracts\n1/1 Test #46: phase3_integrated_lifetime_contracts ...   Passed    0.74 sec\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =   0.77 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "8eef71fcb92d88fdeb72494fd3753459d301a1539ccf7276d5df0ef01ccc238e",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
