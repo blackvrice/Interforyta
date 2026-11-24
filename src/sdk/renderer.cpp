@@ -211,6 +211,13 @@ struct DisplayGeometry {
     bool uses_glyphs{};
 };
 
+struct CachedFrame {
+    OffscreenTarget target;
+    double dpi_scale;
+    std::vector<core::RenderCommand> commands;
+    std::vector<RenderColor> pixels;
+};
+
 Result<void> appendQuad(DisplayGeometry& geometry, LayoutRect bounds, PixelRect clip, OffscreenTarget target,
                         RenderColor color, std::optional<PixelRect> atlas = {}) {
     if (geometry.vertices.size() > max_buffer_view_bytes / sizeof(GeometryVertex) - 4 ||
@@ -257,9 +264,10 @@ Result<DisplayGeometry> prepare(const core::RenderRecording& recording, Offscree
                     return std::unexpected(Error{ErrorCode::unsupported_command, "The device lacks the display-list composition path"});
                 geometry.source_over = true;
             }
-            const LayoutRect pixels{double(bounds.left), double(bounds.top), double(bounds.right - bounds.left),
-                                    double(bounds.bottom - bounds.top)};
-            if (auto result = appendQuad(geometry, pixels, clip, target, fill->color); !result)
+            // The solid has no varying texture coordinates, so clipping its pixel edges preserves coverage.
+            const LayoutRect pixels{double(visible.left), double(visible.top), double(visible.right - visible.left),
+                                    double(visible.bottom - visible.top)};
+            if (auto result = appendQuad(geometry, pixels, viewport, target, fill->color); !result)
                 return std::unexpected(std::move(result.error()));
         } else {
             if (!glyph_atlas)
@@ -271,7 +279,9 @@ Result<DisplayGeometry> prepare(const core::RenderRecording& recording, Offscree
                 if (pixels.x >= visible.right || pixels.y >= visible.bottom ||
                     pixels.x + pixels.width <= visible.left || pixels.y + pixels.height <= visible.top) continue;
                 const PixelRect texels{glyph.atlas_x, glyph.atlas_y, glyph.atlas_x + glyph.width, glyph.atlas_y + glyph.height};
-                if (auto result = appendQuad(geometry, pixels, visible, target, glyph.color, texels); !result)
+                const bool needs_clip = pixels.x < visible.left || pixels.y < visible.top ||
+                    pixels.x + pixels.width > visible.right || pixels.y + pixels.height > visible.bottom;
+                if (auto result = appendQuad(geometry, pixels, needs_clip ? visible : viewport, target, glyph.color, texels); !result)
                     return std::unexpected(std::move(result.error()));
                 geometry.source_over = geometry.uses_glyphs = true;
             }
@@ -358,17 +368,21 @@ TextureUpload uploadTexture(gfx::Device& device, gfx::CommandList& commands, Tex
 }
 
 void drawGeometry(gfx::CommandList& commands, std::uint32_t index_count, std::span<const DrawBatch> batches,
-                  FrameStatistics& statistics) {
+                  PixelRect active_scissor, FrameStatistics& statistics) {
     if (batches.empty()) {
         checked(commands.drawIndexed(index_count), "Draw indexed geometry");
         ++statistics.draw_calls;
         return;
     }
     for (const auto& batch : batches) {
-        const auto [left, top, right, bottom] = batch.clip;
-        checked(commands.setScissor(left, top, right - left, bottom - top), "Set display-list scissor");
+        // A new pass begins with the full target scissor on the pinned D3D12 route.
+        if (batch.clip != active_scissor) {
+            const auto [left, top, right, bottom] = batch.clip;
+            checked(commands.setScissor(left, top, right - left, bottom - top), "Set display-list scissor");
+            active_scissor = batch.clip;
+            ++statistics.scissor_calls;
+        }
         checked(commands.drawIndexed(batch.index_count, 1, batch.first_index), "Draw ordered display-list batch");
-        ++statistics.scissor_calls;
         ++statistics.draw_calls;
     }
 }
@@ -403,6 +417,39 @@ Result<std::vector<AdapterInfo>> enumerateAdapters(Backend backend) {
 struct Renderer::Impl {
     explicit Impl(Options options)
         : options(options), selection{Route::mock, {}, {}, {}, std::string(gfx::buildFingerprint())} {}
+
+    std::optional<OffscreenImage> cachedImage(const core::DisplayList& list, OffscreenTarget target, double dpi_scale) {
+        // Scene revisions describe publication, so different paint can share a revision.
+        if (!cached_frame || cached_frame->target != target || cached_frame->dpi_scale != dpi_scale ||
+            !std::ranges::equal(cached_frame->commands, list.commands())) return std::nullopt;
+        checked(device->checkStatus(), "Check D3D12 device before reusing the frame");
+        OffscreenImage image{list.treeRevision(), target.width, target.height, cached_frame->pixels, {}, {}};
+        image.statistics.offscreen_cache_hit = true;
+        if (options.validation)
+            image.validation_errors = checked(device->validationErrorCount(), "Read D3D12 validation count");
+        return image;
+    }
+
+    void rememberImage(const core::DisplayList& list, OffscreenTarget target, double dpi_scale, const OffscreenImage& image) noexcept {
+        constexpr std::size_t max_cached_pixels = 1024 * 1024;
+        constexpr std::size_t max_cached_commands = 4096;
+        std::size_t text_budget = 128 * 1024;
+        const auto commands = list.commands();
+        if (image.pixels.size() > max_cached_pixels || commands.size() > max_cached_commands) return;
+        for (const auto& command : commands) {
+            if (const auto* text = std::get_if<core::DrawText>(&command)) {
+                if (text->utf8.size() > text_budget) return;
+                text_budget -= text->utf8.size();
+            }
+        }
+        try {
+            CachedFrame next{target, dpi_scale, {commands.begin(), commands.end()}, image.pixels};
+            cached_frame = std::move(next);
+        } catch (const std::bad_alloc&) {
+            // A cache allocation failure does not invalidate a completed frame or the previous entry.
+        } catch (const std::length_error&) {
+        }
+    }
 
     Result<void> select() {
         auto listed = enumerateAdapters(options.backend);
@@ -511,7 +558,8 @@ struct Renderer::Impl {
                 const auto& atlas = updated_atlas.texture ? updated_atlas.texture : glyph_texture;
                 checked(commands->bindResources({{{0, 0, atlas}}, {}}), "Bind glyph atlas");
             }
-            drawGeometry(*commands, static_cast<std::uint32_t>(geometry.indices.size()), batches, statistics);
+            drawGeometry(*commands, static_cast<std::uint32_t>(geometry.indices.size()), batches,
+                         {0, 0, target.width, target.height}, statistics);
         }
         checked(commands->endRenderPass(), "End geometry render pass");
         if (source_over) {
@@ -564,6 +612,7 @@ struct Renderer::Impl {
     std::unique_ptr<detail::GlyphAtlas> glyph_atlas;
     gfx::TexturePtr glyph_texture;
     std::uint64_t uploaded_atlas_revision{}, atlas_uploads{};
+    std::optional<CachedFrame> cached_frame;
 };
 
 Renderer::Renderer(std::unique_ptr<Impl> impl) noexcept : impl_(std::move(impl)) {}
@@ -627,6 +676,7 @@ Result<void> Renderer::resetGlyphAtlas() {
     impl_->glyph_atlas->reset();
     impl_->glyph_texture.reset();
     impl_->uploaded_atlas_revision = 0;
+    impl_->cached_frame.reset();
     return {};
 }
 
@@ -637,6 +687,7 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
         if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
         if (!std::isfinite(options.dpi_scale) || options.dpi_scale <= 0.0)
             return std::unexpected(Error{ErrorCode::invalid_argument, "DPI scale must be finite and positive"});
+        if (auto cached = impl_->cachedImage(list, target, options.dpi_scale)) return std::move(*cached);
 
         core::MockRenderer reference;
         const auto replayed = reference.replay(list);
@@ -653,8 +704,10 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
                 return MockOutput{recording, std::move(geometry.error())};
             return std::unexpected(std::move(geometry.error()));
         }
-        return impl_->submit({geometry->vertices, geometry->indices, {}}, target, list.treeRevision(),
-                             geometry->batches, geometry->source_over, geometry->uses_glyphs);
+        auto image = impl_->submit({geometry->vertices, geometry->indices, {}}, target, list.treeRevision(),
+                                   geometry->batches, geometry->source_over, geometry->uses_glyphs);
+        impl_->rememberImage(list, target, options.dpi_scale, image);
+        return image;
     } catch (SdkFailure& failure) {
         // Once native work starts, preserve its exact error rather than switching routes.
         return std::unexpected(std::move(failure.error));

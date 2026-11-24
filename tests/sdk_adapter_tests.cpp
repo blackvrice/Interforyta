@@ -304,6 +304,99 @@ void mockContracts() {
               << ",\"invalid_geometry_cases\":" << rejected_cases << ",\"invalid_dpi_cases\":" << invalid_dpi << "}\n";
 }
 
+std::size_t frameCacheContracts(sdk::Renderer& renderer, bool validation) {
+    const auto render = [&](const core::DisplayList& list, sdk::OffscreenTarget requested, double scale = 1) {
+        auto rendered = must(renderer.render(list, requested, {scale}));
+        auto* image = std::get_if<sdk::OffscreenImage>(&rendered);
+        check(image && image->tree_revision == list.treeRevision() && image->width == requested.width &&
+              image->height == requested.height && image->validation_errors.has_value() == validation &&
+              image->validation_errors.value_or(0) == 0, "Cached output metadata or validation differed");
+        return std::move(*image);
+    };
+    std::size_t checks{};
+    const auto check_hit = [&](const sdk::OffscreenImage& image, bool expected) {
+        const auto& stats = image.statistics;
+        check(stats.offscreen_cache_hit == expected && stats.submissions == (expected ? 0 : 1),
+              "Unexpected display-list cache decision");
+        if (expected)
+            check(stats.draw_calls == 0 && stats.scissor_calls == 0 && stats.geometry_upload_bytes == 0 &&
+                  stats.texture_upload_bytes == 0 && stats.readback_bytes == 0 && !stats.glyph_atlas_reused,
+                  "A completed image cache hit performed native frame work");
+        ++checks;
+    };
+
+    const Scene scene;
+    constexpr sdk::OffscreenTarget requested{17, 13, sdk::Format::rgba8_unorm, {35, 47, 51, 91}};
+    const auto cold_list = scene.with(core::FillRect{{1, 1, 3, 2}, red});
+    const auto rebuilt = scene.with(core::FillRect{{1, 1, 3, 2}, red});
+    auto cold = render(cold_list, requested);
+    check_hit(cold, false);
+    check(cold.statistics.draw_calls == 1 && cold.statistics.scissor_calls == 0 &&
+          cold.statistics.geometry_upload_bytes == 104 && cold.statistics.readback_bytes != 0,
+          "Solid draw counters differed");
+    auto hot = render(rebuilt, requested);
+    check_hit(hot, true);
+    check(hot.pixels == cold.pixels, "Equivalent rebuilt commands did not reuse the same pixels");
+    hot.pixels[0] = blue;
+    check(render(cold_list, requested).pixels == cold.pixels, "Output pixels alias the cached image");
+    auto wrong_format = requested;
+    wrong_format.format = sdk::Format::bgra8_unorm;
+    check(rejected(renderer.render(cold_list, wrong_format), sdk::ErrorCode::unsupported_target),
+          "Invalid target reused a cached GPU frame");
+    check_hit(render(cold_list, requested), true);
+
+    const auto edited = scene.with(core::FillRect{{1, 1, 3, 2}, green});
+    check(edited.treeRevision() == cold_list.treeRevision(), "Fixture does not share a tree revision");
+    const auto changed = render(edited, requested);
+    check_hit(changed, false);
+    check(changed.pixels[requested.width + 1] == green && cold.pixels[requested.width + 1] == red,
+          "Changed paint with the same tree revision reused stale pixels");
+    auto new_clear = requested;
+    new_clear.clear = {123, 13, 73, 0};
+    const auto cleared = render(edited, new_clear);
+    check_hit(cleared, false);
+    check(cleared.pixels[0] == new_clear.clear, "Changed clear color reused stale pixels");
+    const auto scaled = render(edited, new_clear, 2);
+    check_hit(scaled, false);
+    check(scaled.pixels[requested.width + 1] == new_clear.clear, "Changed DPI reused stale pixels");
+    ++new_clear.width;
+    check_hit(render(edited, new_clear, 2), false);
+
+    auto tree = core::ComponentTree::create().value();
+    const std::array<core::ComponentSpec, 1> spec{{{std::nullopt, 1, 0}}};
+    const auto revised = [&] {
+        (void)tree->commit(spec).value();
+        const auto snapshot = tree->snapshot().value();
+        const auto handle = snapshot.components.front().handle;
+        core::LayoutStyle layout;
+        layout.preferred_width = 8;
+        layout.preferred_height = 8;
+        const auto measurement = core::measureLayout(snapshot, std::array{core::LayoutNode{handle, layout, {}}}).value();
+        const auto frame = core::arrangeLayout(measurement).value();
+        const std::array<core::DrawCommand, 1> paint{core::FillRect{{2, 2, 2, 2}, blue}};
+        return core::buildDisplayList(frame, std::array{core::RenderNode{handle, false, paint}}).value();
+    };
+    const auto first = revised(), second = revised();
+    check(first.treeRevision() != second.treeRevision(), "Fixture failed to create a separate revision");
+    check_hit(render(first, requested), false);
+    check_hit(render(second, requested), true);
+    bool rejected_cached_thread{};
+    std::thread worker([&] {
+        rejected_cached_thread = rejected(renderer.render(second, requested), sdk::ErrorCode::wrong_thread);
+    });
+    worker.join();
+    check(rejected_cached_thread, "An off-thread request reused the frame cache");
+
+    const sdk::OffscreenTarget oversize{1025, 1024, sdk::Format::rgba8_unorm, clear};
+    check_hit(render(second, oversize), false);
+    check_hit(render(second, oversize), false);
+    const auto long_text = scene.with(core::DrawText{{500, 500, 23, 7}, 77, 12, std::string(128 * 1024 + 1, 'W'), red});
+    check_hit(render(long_text, requested), false);
+    check_hit(render(long_text, requested), false);
+    check_hit(render(second, requested), true);
+    return checks;
+}
+
 std::size_t verifyPixels(sdk::Renderer& renderer, const core::DisplayList& list, sdk::OffscreenTarget requested, bool empty,
                          bool validation) {
     const auto output = must(renderer.render(list, requested));
@@ -572,8 +665,15 @@ TextObservation glyphContracts(sdk::Renderer& renderer, bool validation) {
           "First glyph did not build and upload one mask");
     check(textPixels(renderer, list, label, validation) == cold, "Cache hit changed the glyph image");
     const auto hot = must(renderer.glyphAtlasStatistics());
-    check(hot.cache_hits == initial.cache_hits + 1 && hot.rasterizations == initial.rasterizations &&
-          hot.texture_uploads == initial.texture_uploads, "Unchanged glyph rerasterized or reuploaded");
+    check(hot.cache_hits == initial.cache_hits && hot.rasterizations == initial.rasterizations &&
+          hot.texture_uploads == initial.texture_uploads, "Completed image reuse invoked the glyph atlas");
+    auto alternate = label;
+    alternate.clear = {12, 21, 34, 0};
+    check(textPixels(renderer, list, alternate, validation).front() == alternate.clear,
+          "Changed clear color was not rendered against the existing glyph");
+    const auto glyph_hot = must(renderer.glyphAtlasStatistics());
+    check(glyph_hot.cache_hits == hot.cache_hits + 1 && glyph_hot.rasterizations == hot.rasterizations &&
+          glyph_hot.texture_uploads == hot.texture_uploads, "Changed target did not reuse the uploaded glyph");
 
     const auto mask = graphics_ui::sdk_study::glyph_runs("W", {3, 2, 40, 20}, {0, 0, 48, 28});
     std::vector<core::RenderColor> reference(48 * 28, transparent);
@@ -711,6 +811,7 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
     const auto geometry_pixels = geometryContracts(*renderer, validation);
     const auto invalid_dpi = verifyDpiRejections(*renderer, list);
     const auto composition = compositionContracts(*renderer, validation);
+    const auto cache_checks = frameCacheContracts(*renderer, validation);
 #ifdef _WIN32
     check(selection.capabilities.display_list_text, "D3D12 adapter did not advertise DirectWrite text");
     const auto glyphs = glyphContracts(*renderer, validation);
@@ -721,6 +822,7 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
               << std::quoted(selection.sdk_fingerprint) << ",\"validation_errors\":" << (validation ? "0" : "null")
               << ",\"pixels_checked\":" << pixels << ",\"geometry_pixels_checked\":" << geometry_pixels
               << ",\"invalid_geometry_cases\":" << rejected_cases << ",\"invalid_dpi_cases\":" << invalid_dpi
+              << ",\"frame_cache_checks\":" << cache_checks
               << ",\"composition_pixels_checked\":" << composition.compared << ",\"composition_pixels_exact\":" << composition.exact
               << ",\"composition_max_channel_delta\":" << composition.max_channel_delta
               << ",\"deep_opacity_layers\":" << deep_layer_count << ",\"deep_opacity_alpha\":" << composition.deep_alpha

@@ -48,6 +48,14 @@ DirectWrite가 수평 무줄바꿈 레이아웃과 시스템 글꼴 대체로 �
 
 `glyphAtlasStatistics()`로 페이지 수, 캐시 항목, 재사용·래스터화·누락·컬러 레이어·텍스처 업로드 누적 횟수를 조회한다. `resetGlyphAtlas()`는 CPU 마스크와 GPU 텍스처를 해제하고 글꼴 등록과 누적 횟수를 보존한다. 글꼴 등록·조회·초기화·렌더링은 렌더러 생성 스레드에서 수행한다.
 
+## 렌더 계측과 완료 프레임 캐시
+
+`OffscreenImage::statistics`는 프레임별 드로우, 명시적 scissor 설정, 제출 횟수와 실제 업로드·readback 바이트를 돌려준다. 드로우에는 합성 resolve가 포함되고 텍스처와 readback 바이트는 SDK 행 피치를 포함한다. `glyph_atlas_reused`는 기존 GPU 아틀라스를 실제로 바인딩할 때, `offscreen_cache_hit`는 완료 픽셀에서 결과를 복사할 때 참이다.
+
+단색 사각형은 클립과 만나는 픽셀 경계를 정점에 반영한다. 클립에 완전히 포함된 글리프와 단색 사각형은 대상의 기본 scissor에서 이어 그린다. 잘리는 글리프에는 GPU scissor를 적용하며 모든 경로가 원래 그리기 순서를 유지한다.
+
+렌더러는 완료 프레임 하나의 RGBA8 픽셀과 명령을 보관한다. 대상 크기·포맷·초기 색, DPI와 명령 전체가 일치하면 장치 상태를 확인하고 캐시된 픽셀을 새 반환값에 복사한다. 현재 트리 개정을 반환하며 실제 검증 옵션이 켜진 경우 현재 오류 횟수도 읽는다. 픽셀 데이터 상한은 4 MiB이고 명령 4,096개와 UTF-8 텍스트 128 KiB 이내에서 캐시한다. 글리프 아틀라스를 초기화하면 완료 프레임도 지운다. `renderGeometry()`는 매 호출 새 지오메트리를 제출한다.
+
 ## 인덱스 지오메트리와 RGBA8 텍스처
 
 `Renderer::renderGeometry(GeometryView, OffscreenTarget)`는 좌상단 기준의 픽셀 정점과 32비트 인덱스로 된 삼각형 목록을 그린다. `selection().capabilities`의 `indexed_geometry`와 `rgba8_texture_upload`에서 지원 기능을 조회한다. 정점과 인덱스의 span은 호출이 끝날 때까지 유효해야 한다. 빈 정점·인덱스 목록은 대상을 초기 색으로 채운다. 유효한 지오메트리를 Mock에 요청하면 `unsupported_capability`를 반환한다.
@@ -111,4 +119,33 @@ P5-01 실행은 화면 밖 사각형의 픽셀 정확성을 확인했다. Linux�
 | 아틀라스 수명 | 1→3페이지·170개 항목. 확장 전후 이전 글리프가 같았고 재사용 프레임의 추가 업로드는 0회. 초기화 후 등록된 ID로 동일 이미지를 재생성 |
 | Release · ASan · Core 설치 | Release 회귀 17개, ASan Mock·WARP 2개, SDK와 DirectWrite 없는 Core 설치 소비자·예제 4개 통과 |
 
-미등록·잘못된 글꼴, 다른 스레드에서의 등록·조회·초기화, 아틀라스 한 페이지보다 큰 글리프의 오류를 확인했다. GPU 비용과 부분 업로드는 P5-05에서 검증한다. [P5-04 실행 원자료](../benchmarks/results/phase5/2026-11-24/sdk-glyph-atlas-01/summary.json) · [다음 작업 P5-05](ROADMAP_STATUS.md#p5-05)
+미등록·잘못된 글꼴, 다른 스레드에서의 등록·조회·초기화, 아틀라스 한 페이지보다 큰 글리프의 오류를 확인했다. [P5-04 실행 원자료](../benchmarks/results/phase5/2026-11-24/sdk-glyph-atlas-01/summary.json)
+
+## P5-05 검증
+
+Windows x64 MSVC Release, 동일 SDK·장치·드라이버에서 기준과 최적화 실행을 교대로 배치했다. 288×96 장면은 서로 다른 클립을 가진 타일 12개, 반투명 사각형과 텍스트로 구성했다. 장치별 4쌍의 37프레임에서 총 8,183,808픽셀이 바이트 단위로 일치했다. [기준 커밋 `eaf921d`](https://github.com/blackvrice/GraphicsUI/commit/eaf921d581ea9c88f67cd55a2ae5952fc2f5a6f4) · [실행 원자료](../benchmarks/results/phase5/2026-11-24/sdk-render-optimization-01/summary.json)
+
+| 프레임당 작업 | 기준 | 최적화 후 다시 그린 프레임 | 최적화 후 동일 프레임 |
+|---|---:|---:|---:|
+| 드로우·명시적 scissor | 37·36 | 2·0 | 0·0 |
+| 제출 | 1 | 1 | 0 |
+| 지오메트리 업로드 | 5,052 B | 5,052 B | 0 B |
+| RGBA8 readback | 122,752 B | 122,752 B | 0 B |
+
+처음에는 두 경로가 각각 아틀라스 262,144바이트를 업로드했다. 변동 없이 다시 그린 렌더에서는 기존 아틀라스가 재사용됐다. 동일 프레임 캐시에서는 GPU 아틀라스 바인딩도 생략했다.
+
+| 동기 렌더 호출 중앙값 | WARP 기준 → 최적화 | GTX 1660 SUPER 기준 → 최적화 |
+|---|---:|---:|
+| 동일 프레임 | 1.242 ms → 0.0021 ms | 2.637 ms → 0.0021 ms |
+| 초기 색 변경 | 1.232 ms → 1.069 ms | 2.684 ms → 2.754 ms |
+| 텍스트 변경 | 1.206 ms → 1.065 ms | 2.810 ms → 2.780 ms |
+
+호스트 경과 시간은 동기 호출의 펜스 대기·readback 또는 캐시 복사를 포함한다. GPU 실행 시간과 실제 표시 지연은 이번 측정 범위 밖이다. Release 회귀 12개, ASan Mock·WARP 2개, Core 설치 소비자·예제 4개와 캐시 경계 14개가 통과했다. 하드웨어 validation 오류는 0건이었다.
+
+각 소스에서 같은 SDK 스냅샷으로 Release를 구성한 뒤 프로파일 실행 파일을 빌드해 새 경로에 RGBA 스트림을 저장한다. 두 실행의 같은 순번 프레임을 바이트 단위로 대조한다.
+
+```powershell
+cmake --build out/sdk-adapter --config Release --target gui_sdk_adapter_profile
+& ./out/sdk-adapter/Release/gui_sdk_adapter_profile.exe --warp ./out/warp-run.rgba
+& ./out/sdk-adapter/Release/gui_sdk_adapter_profile.exe --hardware ./out/hardware-run.rgba
+```

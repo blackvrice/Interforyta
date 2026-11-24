@@ -1,0 +1,27 @@
+{
+  "stage": "examples-configure",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\cmake.exe",
+    "-S",
+    "D:\\source\\GraphicsUI\\examples\\headless",
+    "-B",
+    "D:\\source\\GraphicsUI\\out\\p5-05-package-01\\examples",
+    "-G",
+    "Ninja Multi-Config",
+    "-DCMAKE_MAKE_PROGRAM=C:/Users/black/AppData/Local/Programs/CLion/bin/ninja/win/x64/ninja.exe",
+    "-DPython3_EXECUTABLE=C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-DCMAKE_PREFIX_PATH=D:\\source\\GraphicsUI\\out\\p5-05-package-01\\Core only",
+    "-DCMAKE_DISABLE_FIND_PACKAGE_GraphicsSDK=TRUE",
+    "-DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF",
+    "-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 1397.9970000000321,
+  "stdout": "-- The CXX compiler identification is MSVC 19.44.35228.0\n-- Detecting CXX compiler ABI info\n-- Detecting CXX compiler ABI info - done\n-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped\n-- Detecting CXX compile features\n-- Detecting CXX compile features - done\n-- Configuring done (1.3s)\n-- Generating done (0.1s)\n-- Build files have been written to: D:/source/GraphicsUI/out/p5-05-package-01/examples\n",
+  "stderr": "CMake Warning:\n  Manually-specified variables were not used by the project:\n\n    CMAKE_DISABLE_FIND_PACKAGE_GraphicsSDK\n    Python3_EXECUTABLE\n\n\n",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "e8639aee96c8233f3745184ce717c32ac3df21f184dc0ef2440ea30ddc3f77e1",
+  "stderr_bytes_sha256": "229840b3d6e6912132f1d8e99ac75a9e1df825591ea52b6f3badc985e21df755"
+}

@@ -72,6 +72,7 @@ struct OffscreenTarget {
     std::uint32_t width{}, height{};
     Format format = Format::rgba8_unorm;
     core::RenderColor clear{0, 0, 0, 0};
+    bool operator==(const OffscreenTarget&) const = default;
 };
 
 struct DisplayListOptions {

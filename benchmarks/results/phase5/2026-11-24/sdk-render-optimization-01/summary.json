@@ -1,0 +1,1161 @@
+{
+  "schema_version": 1,
+  "task_id": "P5-05",
+  "status": "passed",
+  "baseline_source_commit": "eaf921d581ea9c88f67cd55a2ae5952fc2f5a6f4",
+  "optimized_source_manifest_sha256": "851892a51d75d51821349c4a8ea788ad618bb6d0b53048d7f3e6bee06f3bf752",
+  "sdk_commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "sdk_snapshot_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "hardware_driver": "NVIDIA GeForce GTX 1660 SUPER, 621.01",
+  "configuration": "Windows x64 MSVC 19.44 Release, validation off for performance comparisons",
+  "executable_sha256": {
+    "baseline": "4949ff22eec87d213ee6c12bf21df3fd002cf8ed016c80c6180dc04d04ac6c9a",
+    "optimized": "a1ac90695bd192e11ef7d107f15732b2464ddaff54b0d393cd1865248891d8ae"
+  },
+  "ctest_passed": {
+    "release": [
+      "core_contracts",
+      "core_lifecycle_contracts",
+      "core_state_contracts",
+      "core_input_contracts",
+      "core_layout_contracts",
+      "core_render_contracts",
+      "sdk_adapter_mock_contracts",
+      "sdk_adapter_pin_rejection",
+      "sdk_adapter_warp_contracts",
+      "core_hello_world_snapshot_contracts",
+      "core_settings_snapshot_contracts",
+      "core_example_lifetime_contracts"
+    ],
+    "consumer": [
+      "installed_core_consumer"
+    ],
+    "examples": [
+      "core_hello_world_snapshot_contracts",
+      "core_settings_snapshot_contracts",
+      "core_example_lifetime_contracts"
+    ],
+    "asan": [
+      "sdk_adapter_mock_contracts",
+      "sdk_adapter_warp_contracts"
+    ]
+  },
+  "gpu": {
+    "warp": {
+      "route": "d3d12",
+      "adapter": "Microsoft Basic Render Driver",
+      "adapter_id": 106811,
+      "software": true,
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation_errors": null,
+      "pixels_checked": 652,
+      "geometry_pixels_checked": 712,
+      "invalid_geometry_cases": 18,
+      "invalid_dpi_cases": 4,
+      "frame_cache_checks": 14,
+      "composition_pixels_checked": 1004,
+      "composition_pixels_exact": 790,
+      "composition_max_channel_delta": 1,
+      "deep_opacity_layers": 1024,
+      "deep_opacity_alpha": 251,
+      "glyph_reference_pixels": 2688,
+      "glyph_atlas_pages": 3,
+      "glyph_cached_entries": 170,
+      "glyph_color_layers": 6,
+      "glyph_texture_uploads": 6
+    },
+    "hardware": {
+      "route": "d3d12",
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "adapter_id": 96452,
+      "software": false,
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation_errors": null,
+      "pixels_checked": 652,
+      "geometry_pixels_checked": 712,
+      "invalid_geometry_cases": 18,
+      "invalid_dpi_cases": 4,
+      "frame_cache_checks": 14,
+      "composition_pixels_checked": 1004,
+      "composition_pixels_exact": 895,
+      "composition_max_channel_delta": 1,
+      "deep_opacity_layers": 1024,
+      "deep_opacity_alpha": 250,
+      "glyph_reference_pixels": 2688,
+      "glyph_atlas_pages": 3,
+      "glyph_cached_entries": 170,
+      "glyph_color_layers": 6,
+      "glyph_texture_uploads": 6
+    },
+    "validation": {
+      "route": "d3d12",
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "adapter_id": 96452,
+      "software": false,
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation_errors": 0,
+      "pixels_checked": 465,
+      "geometry_pixels_checked": 712,
+      "invalid_geometry_cases": 18,
+      "invalid_dpi_cases": 4,
+      "frame_cache_checks": 14,
+      "composition_pixels_checked": 1004,
+      "composition_pixels_exact": 895,
+      "composition_max_channel_delta": 1,
+      "deep_opacity_layers": 1024,
+      "deep_opacity_alpha": 250,
+      "glyph_reference_pixels": 2688,
+      "glyph_atlas_pages": 3,
+      "glyph_cached_entries": 170,
+      "glyph_color_layers": 6,
+      "glyph_texture_uploads": 6
+    }
+  },
+  "comparisons": {
+    "warp": {
+      "device": {
+        "adapter": "Microsoft Basic Render Driver",
+        "adapter_id": 106811,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "width": 288,
+        "height": 96
+      },
+      "exact_pixels_compared": 4091904,
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "baseline",
+            "optimized"
+          ],
+          "pixel_stream_sha256": {
+            "baseline": "bcfd7cb363c3d98f23506f3d03b338a811800a8f7304840e0c2c06c0a3d682de",
+            "optimized": "bcfd7cb363c3d98f23506f3d03b338a811800a8f7304840e0c2c06c0a3d682de"
+          }
+        },
+        {
+          "pair": 2,
+          "order": [
+            "optimized",
+            "baseline"
+          ],
+          "pixel_stream_sha256": {
+            "optimized": "bcfd7cb363c3d98f23506f3d03b338a811800a8f7304840e0c2c06c0a3d682de",
+            "baseline": "bcfd7cb363c3d98f23506f3d03b338a811800a8f7304840e0c2c06c0a3d682de"
+          }
+        },
+        {
+          "pair": 3,
+          "order": [
+            "baseline",
+            "optimized"
+          ],
+          "pixel_stream_sha256": {
+            "baseline": "bcfd7cb363c3d98f23506f3d03b338a811800a8f7304840e0c2c06c0a3d682de",
+            "optimized": "bcfd7cb363c3d98f23506f3d03b338a811800a8f7304840e0c2c06c0a3d682de"
+          }
+        },
+        {
+          "pair": 4,
+          "order": [
+            "optimized",
+            "baseline"
+          ],
+          "pixel_stream_sha256": {
+            "optimized": "bcfd7cb363c3d98f23506f3d03b338a811800a8f7304840e0c2c06c0a3d682de",
+            "baseline": "bcfd7cb363c3d98f23506f3d03b338a811800a8f7304840e0c2c06c0a3d682de"
+          }
+        }
+      ],
+      "workloads": {
+        "baseline": {
+          "cold": {
+            "samples": 4,
+            "wall_time_median_ns": 6018300.0,
+            "wall_time_p95_ns": 6450600,
+            "draw_calls": {
+              "total": 148,
+              "values": [
+                37
+              ]
+            },
+            "scissor_calls": {
+              "total": 144,
+              "values": [
+                36
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 20208,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 1048576,
+              "values": [
+                262144
+              ]
+            },
+            "readback_bytes": {
+              "total": 491008,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 4,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          },
+          "repeat": {
+            "samples": 48,
+            "wall_time_median_ns": 1242350.0,
+            "wall_time_p95_ns": 1642300,
+            "draw_calls": {
+              "total": 1776,
+              "values": [
+                37
+              ]
+            },
+            "scissor_calls": {
+              "total": 1728,
+              "values": [
+                36
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 242496,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "readback_bytes": {
+              "total": 5892096,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          },
+          "clear_change": {
+            "samples": 48,
+            "wall_time_median_ns": 1232250.0,
+            "wall_time_p95_ns": 1545900,
+            "draw_calls": {
+              "total": 1776,
+              "values": [
+                37
+              ]
+            },
+            "scissor_calls": {
+              "total": 1728,
+              "values": [
+                36
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 242496,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "readback_bytes": {
+              "total": 5892096,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          },
+          "content_change": {
+            "samples": 48,
+            "wall_time_median_ns": 1206250.0,
+            "wall_time_p95_ns": 1587600,
+            "draw_calls": {
+              "total": 1776,
+              "values": [
+                37
+              ]
+            },
+            "scissor_calls": {
+              "total": 1728,
+              "values": [
+                36
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 242496,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 1048576,
+              "values": [
+                0,
+                262144
+              ]
+            },
+            "readback_bytes": {
+              "total": 5892096,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 44,
+              "values": [
+                0,
+                1
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          }
+        },
+        "optimized": {
+          "cold": {
+            "samples": 4,
+            "wall_time_median_ns": 6413700.0,
+            "wall_time_p95_ns": 8147200,
+            "draw_calls": {
+              "total": 8,
+              "values": [
+                2
+              ]
+            },
+            "scissor_calls": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 20208,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 1048576,
+              "values": [
+                262144
+              ]
+            },
+            "readback_bytes": {
+              "total": 491008,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 4,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          },
+          "repeat": {
+            "samples": 48,
+            "wall_time_median_ns": 2100.0,
+            "wall_time_p95_ns": 4800,
+            "draw_calls": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "scissor_calls": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "readback_bytes": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "submissions": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            }
+          },
+          "clear_change": {
+            "samples": 48,
+            "wall_time_median_ns": 1069450.0,
+            "wall_time_p95_ns": 1447100,
+            "draw_calls": {
+              "total": 96,
+              "values": [
+                2
+              ]
+            },
+            "scissor_calls": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 242496,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "readback_bytes": {
+              "total": 5892096,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          },
+          "content_change": {
+            "samples": 48,
+            "wall_time_median_ns": 1064700.0,
+            "wall_time_p95_ns": 1740200,
+            "draw_calls": {
+              "total": 96,
+              "values": [
+                2
+              ]
+            },
+            "scissor_calls": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 242496,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 1048576,
+              "values": [
+                0,
+                262144
+              ]
+            },
+            "readback_bytes": {
+              "total": 5892096,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 44,
+              "values": [
+                0,
+                1
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "hardware": {
+      "device": {
+        "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+        "adapter_id": 96452,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "width": 288,
+        "height": 96
+      },
+      "exact_pixels_compared": 4091904,
+      "pairs": [
+        {
+          "pair": 1,
+          "order": [
+            "baseline",
+            "optimized"
+          ],
+          "pixel_stream_sha256": {
+            "baseline": "0a94329bca265b0d3fc58a4524c86360e17ae8c7b621840e9d5fd660cb205e1c",
+            "optimized": "0a94329bca265b0d3fc58a4524c86360e17ae8c7b621840e9d5fd660cb205e1c"
+          }
+        },
+        {
+          "pair": 2,
+          "order": [
+            "optimized",
+            "baseline"
+          ],
+          "pixel_stream_sha256": {
+            "optimized": "0a94329bca265b0d3fc58a4524c86360e17ae8c7b621840e9d5fd660cb205e1c",
+            "baseline": "0a94329bca265b0d3fc58a4524c86360e17ae8c7b621840e9d5fd660cb205e1c"
+          }
+        },
+        {
+          "pair": 3,
+          "order": [
+            "baseline",
+            "optimized"
+          ],
+          "pixel_stream_sha256": {
+            "baseline": "0a94329bca265b0d3fc58a4524c86360e17ae8c7b621840e9d5fd660cb205e1c",
+            "optimized": "0a94329bca265b0d3fc58a4524c86360e17ae8c7b621840e9d5fd660cb205e1c"
+          }
+        },
+        {
+          "pair": 4,
+          "order": [
+            "optimized",
+            "baseline"
+          ],
+          "pixel_stream_sha256": {
+            "optimized": "0a94329bca265b0d3fc58a4524c86360e17ae8c7b621840e9d5fd660cb205e1c",
+            "baseline": "0a94329bca265b0d3fc58a4524c86360e17ae8c7b621840e9d5fd660cb205e1c"
+          }
+        }
+      ],
+      "workloads": {
+        "baseline": {
+          "cold": {
+            "samples": 4,
+            "wall_time_median_ns": 7462100.0,
+            "wall_time_p95_ns": 7972800,
+            "draw_calls": {
+              "total": 148,
+              "values": [
+                37
+              ]
+            },
+            "scissor_calls": {
+              "total": 144,
+              "values": [
+                36
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 20208,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 1048576,
+              "values": [
+                262144
+              ]
+            },
+            "readback_bytes": {
+              "total": 491008,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 4,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          },
+          "repeat": {
+            "samples": 48,
+            "wall_time_median_ns": 2636950.0,
+            "wall_time_p95_ns": 3812500,
+            "draw_calls": {
+              "total": 1776,
+              "values": [
+                37
+              ]
+            },
+            "scissor_calls": {
+              "total": 1728,
+              "values": [
+                36
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 242496,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "readback_bytes": {
+              "total": 5892096,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          },
+          "clear_change": {
+            "samples": 48,
+            "wall_time_median_ns": 2684150.0,
+            "wall_time_p95_ns": 3266700,
+            "draw_calls": {
+              "total": 1776,
+              "values": [
+                37
+              ]
+            },
+            "scissor_calls": {
+              "total": 1728,
+              "values": [
+                36
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 242496,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "readback_bytes": {
+              "total": 5892096,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          },
+          "content_change": {
+            "samples": 48,
+            "wall_time_median_ns": 2809700.0,
+            "wall_time_p95_ns": 3823400,
+            "draw_calls": {
+              "total": 1776,
+              "values": [
+                37
+              ]
+            },
+            "scissor_calls": {
+              "total": 1728,
+              "values": [
+                36
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 242496,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 1048576,
+              "values": [
+                0,
+                262144
+              ]
+            },
+            "readback_bytes": {
+              "total": 5892096,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 44,
+              "values": [
+                0,
+                1
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          }
+        },
+        "optimized": {
+          "cold": {
+            "samples": 4,
+            "wall_time_median_ns": 7334850.0,
+            "wall_time_p95_ns": 8648700,
+            "draw_calls": {
+              "total": 8,
+              "values": [
+                2
+              ]
+            },
+            "scissor_calls": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 20208,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 1048576,
+              "values": [
+                262144
+              ]
+            },
+            "readback_bytes": {
+              "total": 491008,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 4,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          },
+          "repeat": {
+            "samples": 48,
+            "wall_time_median_ns": 2100.0,
+            "wall_time_p95_ns": 5000,
+            "draw_calls": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "scissor_calls": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "readback_bytes": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "submissions": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            }
+          },
+          "clear_change": {
+            "samples": 48,
+            "wall_time_median_ns": 2754250.0,
+            "wall_time_p95_ns": 3855200,
+            "draw_calls": {
+              "total": 96,
+              "values": [
+                2
+              ]
+            },
+            "scissor_calls": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 242496,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "readback_bytes": {
+              "total": 5892096,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          },
+          "content_change": {
+            "samples": 48,
+            "wall_time_median_ns": 2779750.0,
+            "wall_time_p95_ns": 4164500,
+            "draw_calls": {
+              "total": 96,
+              "values": [
+                2
+              ]
+            },
+            "scissor_calls": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            },
+            "geometry_upload_bytes": {
+              "total": 242496,
+              "values": [
+                5052
+              ]
+            },
+            "texture_upload_bytes": {
+              "total": 1048576,
+              "values": [
+                0,
+                262144
+              ]
+            },
+            "readback_bytes": {
+              "total": 5892096,
+              "values": [
+                122752
+              ]
+            },
+            "submissions": {
+              "total": 48,
+              "values": [
+                1
+              ]
+            },
+            "glyph_atlas_reused": {
+              "total": 44,
+              "values": [
+                0,
+                1
+              ]
+            },
+            "offscreen_cache_hit": {
+              "total": 0,
+              "values": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "installed_core_files_sha256": {
+    "lib/GraphicsUICore.lib": "3f0b42a790b84accdf5e09bcb82c78a92f34c804b06214427e47f20243611de5",
+    "lib/cmake/GraphicsUI/GraphicsUIConfig.cmake": "6924c2999140a08444d68f220dc41ed4afe4a7aaa425328b0218ebc6242b40b3",
+    "lib/cmake/GraphicsUI/GraphicsUIConfigVersion.cmake": "7888d65181f9bce3b8dac512377e62517e2543b7d09a56fc5f51e7f0eafc6d35",
+    "lib/cmake/GraphicsUI/GraphicsUITargets-release.cmake": "8d5d62863f79bf51cbedc6e9d27e35ffaa5f5c3c7f5d69e60d7e3aa46d01c5fb",
+    "lib/cmake/GraphicsUI/GraphicsUITargets.cmake": "6a12785096f1c7aa8351b27212da5e8d18e69d39c627ab6de92f20756b91840d",
+    "include/graphics-ui/core/component_tree.hpp": "42926425ad5e2beaf4c5a7ee331419a33207b3379c8527a17d60eb8633a81f6c",
+    "include/graphics-ui/core/core.hpp": "c43ae38e85e68ac4a20480927df29592897172c864f9a35c832b51686a8e504c",
+    "include/graphics-ui/core/input_dispatcher.hpp": "967c45b22069241bd4107f08faec9f4a37f2907d6fb40fdb2cad2089f941b83f",
+    "include/graphics-ui/core/layout.hpp": "46dec773919d38e266fa88bd3c81825679d8da2a44a95916862e569a37704c4b",
+    "include/graphics-ui/core/render.hpp": "23673f3e4ad1d9e878cf18b562c3437a0bcee09b4d4aa29db465b1733723766b",
+    "include/graphics-ui/core/state_store.hpp": "9ec9ef395649f69528f24f321328c99d26d88d383a1b76b4812c3a49f352bdd0",
+    "include/graphics-ui/core/version.hpp": "bfd28b9965fb9b33c9595ef063819f146ac7f1a67c2dc301a0c5008dbab171aa"
+  },
+  "gpu_execution_time_ns": null,
+  "presentation_time_ns": null,
+  "clock_scope": "Host steady clock around synchronous render only, including any GPU wait, readback and returned image copy",
+  "files_sha256": {
+    "asan-build.json": "f2f6d4db1eb4ccb2733cf263d8967f0221cd1b6acb037e9a7230361ceca51bcd",
+    "asan-compile.json": "7f6f5341a7415840d8941f430f5d63f474704a59bdb964a8808892c69dc6d22f",
+    "asan-configure.json": "9a85329bb41b4d59f0f0efafa6a8cfb26a8651191611541c122ac12d4cc596de",
+    "asan-ctest.json": "5a4b14e1eb005d428c4cee7114ee6d869497190c5dd3e8f7bb8b13a6a4f5e534",
+    "asan-ctest.junit.xml": "80a67123e0d48fefa514af4d4f85ed4b013aa96ff49a824692105d980445f224",
+    "asan-sdk-build.json": "634998b010ddded5f1e33031d9970db40121764ae37b781147c5c6a5852b0a6f",
+    "consumer-build.json": "218d78e2ce28a697ba4edd1ecae80654631678feaefec4869e6c225c49c9e167",
+    "consumer-configure.json": "12a99ccda99c46c4f91ce3f84c45675f755a498217853ce738c9cfbd53f4d442",
+    "consumer-ctest.json": "2205a4180738530403abe6fa93f9123763b89c3f2c16e3d2a734b0ff00b8bad3",
+    "consumer-ctest.junit.xml": "9c02721ca124a4b215f4f74ad92a83f1dc00853bc862d8a293cbe674b46b8ca2",
+    "core-install.json": "f6304ed553f73f607c638108110c1550617f91af2c860cbb224743d1f4f133cc",
+    "examples-build.json": "f10bccae3e54ada09ed093f97e39cb896a28a517afea093c3f6f51ebe6e7ce2c",
+    "examples-configure.json": "0a2a6a40e21780a25f9d7e133facc3b6a7c85e03f899f2ff67212f0deec655bc",
+    "examples-ctest.json": "38974853a26a76463a3f8b7c0bf0739883b4284974246c2c3c6a858e028d83e8",
+    "examples-ctest.junit.xml": "957a7152d3617cb99961fe84f23dacb2bcf9523c5d180e5cb27593079cf3dff0",
+    "hardware-driver.json": "6a5a79e69d46f8d8f5e54895f8dd0c8898171cc670dcfbc77682eb36f14bd149",
+    "hardware-pair-1-baseline.json": "f74e9dd3acfb8ae2958224ba77715a330f831cd638d19b5260ba6bcff6a7952c",
+    "hardware-pair-1-optimized.json": "66977963085f90c11b0fb3268969ef992e1d9ac66efcbecadd444bb48f26da2b",
+    "hardware-pair-2-baseline.json": "e1d8dddee3538d8a6a8678412a31cef52a30b36354134b55f7ae5ed5f1c25278",
+    "hardware-pair-2-optimized.json": "86deed9d8038b0407c8989ec15b0747dc351232ac020ab0ae975b4f5adfec537",
+    "hardware-pair-3-baseline.json": "df6e36e3abf60996fcc9bc998cc74b3a178da2231f3e475ac1d61d80f3197125",
+    "hardware-pair-3-optimized.json": "b79de61f59ae7dedde05868e385c02da3d0300e1c6b191a33554e4663b9f4a5d",
+    "hardware-pair-4-baseline.json": "0a331f1111b603ec8c7e98902fb7108fd97e40a44133d8fec4e51c35932aecd0",
+    "hardware-pair-4-optimized.json": "90ce45a999afa2a94dcbbd9ec89c1cefd6c9bc06dd43026bce3e89c5d59339ff",
+    "hardware.json": "67a764c3620d3ed3b00455199b213430b8668a86ee6d6ec6e6bb61881dd1b123",
+    "initial-baseline-profile-hardware-digest.json": "f20b52752874f455268ac1fccb181946b0628705ad11bc130c17d65c83940b38",
+    "initial-baseline-profile-hardware.json": "194d9ebf25cf0f01f0fdb747bc72b4691513abde4caba4a5afdab3fd1063b99d",
+    "initial-baseline-profile-warp-digest.json": "14bdd8b9aac459e1e156987600092a30c150776418e4e339525e30a8d179a9df",
+    "initial-baseline-profile-warp.json": "2c880084b6a365cfa6ba1c531da26297b9d2ae56487a7d4e127a288c547a5cbe",
+    "mock.json": "3efa20220908aab1dabe2b022581c73def624b56cf9ca674e439d130fadc4bba",
+    "optimized-build.json": "f29db74c11dc5454174a7d0b6df201528a160c818967e5cbe1796fd0b4979884",
+    "optimized-configure.json": "1347eeb847f64195e93ac6dfaeb9472180e5588ceea7dceec08d2e85560a8834",
+    "optimized-sdk-build.json": "2e64262ac53b1f7e99a15ad6c4cdbdd1f2abbc3dc8ae729e30679ebf40830804",
+    "release-ctest.json": "cdde7ce7bfeff74e5dbbb06b5debb07b4de26f03cf80ff541a82d8acdaa1107c",
+    "release-ctest.junit.xml": "b29f0e81d321f3d0ea535bab5da8a12f63623120e79c4c535a2d1603c789cf8d",
+    "validation.json": "4e886878c1b5c84a68220c126e6dc158abe595e4e1a8ffee0560036db1221484",
+    "warp-pair-1-baseline.json": "0b1541effb2497e18110d9093c5a40ef82375fb6aa64c4255a405324fec9b539",
+    "warp-pair-1-optimized.json": "ec06fff74156964bc152416ca9dbe42010447fb256ccbc1b0db57a8097975ad7",
+    "warp-pair-2-baseline.json": "1de057ab1cf7c6f6a241026708090fdc70135c372da4403714d47cc488e36655",
+    "warp-pair-2-optimized.json": "1ce6ddad1034ba09b7088ecc30939aa56d8a9ca82e7454e42e69c195e7d5b808",
+    "warp-pair-3-baseline.json": "7292eab6933e0742190c9a33b01705095d936b5dd21eeeea7a631f84d3742c2c",
+    "warp-pair-3-optimized.json": "ccf672a33d24eb397b94f41c561115ae95f80b4f073acd811ec5073e3c73ebb1",
+    "warp-pair-4-baseline.json": "4029dd548fd41e84630ff16f8b33f016f54538c9dad507a51091ffaedcb37941",
+    "warp-pair-4-optimized.json": "63614464aa61a85a68de97cfabf0397611aa740d9062538c1e7889769e96e262",
+    "warp.json": "e8adb97768f93ea08dc552f79adce719f874d5985f71ea33d9451ba8ad7ac72b"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "stage": "release-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p5-05-optimized-01",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p5-05-results-01\\release-ctest.junit.xml",
+    "-R",
+    "^(core_.*contracts|sdk_adapter_.*)$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 3756.5443999992567,
+  "stdout": "Test project D:/source/GraphicsUI/out/p5-05-optimized-01\n      Start  1: core_contracts\n 1/12 Test  #1: core_contracts ........................   Passed    0.02 sec\n      Start  2: core_lifecycle_contracts\n 2/12 Test  #2: core_lifecycle_contracts ..............   Passed    0.02 sec\n      Start  3: core_state_contracts\n 3/12 Test  #3: core_state_contracts ..................   Passed    0.02 sec\n      Start  4: core_input_contracts\n 4/12 Test  #4: core_input_contracts ..................   Passed    0.02 sec\n      Start  5: core_layout_contracts\n 5/12 Test  #5: core_layout_contracts .................   Passed    0.02 sec\n      Start  6: core_render_contracts\n 6/12 Test  #6: core_render_contracts .................   Passed    0.02 sec\n      Start 43: sdk_adapter_mock_contracts\n 7/12 Test #43: sdk_adapter_mock_contracts ............   Passed    0.02 sec\n      Start 44: sdk_adapter_pin_rejection\n 8/12 Test #44: sdk_adapter_pin_rejection .............   Passed    3.17 sec\n      Start 45: sdk_adapter_warp_contracts\n 9/12 Test #45: sdk_adapter_warp_contracts ............   Passed    0.20 sec\n      Start 46: core_hello_world_snapshot_contracts\n10/12 Test #46: core_hello_world_snapshot_contracts ...   Passed    0.07 sec\n      Start 47: core_settings_snapshot_contracts\n11/12 Test #47: core_settings_snapshot_contracts ......   Passed    0.07 sec\n      Start 48: core_example_lifetime_contracts\n12/12 Test #48: core_example_lifetime_contracts .......   Passed    0.03 sec\n\n100% tests passed, 0 tests failed out of 12\n\nTotal Test time (real) =   3.70 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "a05cc545026f4f5aeeefd62564e9f04838a058860d9005462cbb03e2bf61fe8f",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
