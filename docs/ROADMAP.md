@@ -10,13 +10,13 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P3-06 플랫폼·SDK·도구 ADR](ROADMAP_STATUS.md#p3-06) | **진행중**. 핵심 설계에 연결할 플랫폼·어댑터·도구 결정과 검증 범위를 정한다. |
-| 이번 요청의 작업 | [P3-05 핵심 아키텍처 ADR](adr/README.md) | typed C++ Builder와 XML + 제한 CSS를 포함해 ADR 0001~0006의 검증 대상 설계를 확정했다. |
-| 현재 실행 / 다음 구현 | G3 BLOCKED / 플랫폼·SDK·도구 ADR 검토 | 텍스트·IME, 플랫폼과 SDK Surface, Designer와 빌드·진단 경계를 검증한다. |
+| ▶ 다음 개발 포커스 | [P3-07 선택 API 최소 예제](ROADMAP_STATUS.md#p3-07) | **미진행 · 착수 가능**. 선택한 설계를 Settings·Dashboard·Editor Shell에서 검증한다. |
+| 이번 요청의 작업 | [P3-06 플랫폼·SDK·도구 ADR](ROADMAP_STATUS.md#p3-06) | **완료**. ADR 0007~0009의 설계와 OS·SDK·IDE의 제품 검증 조건을 확정했다. |
+| 현재 실행 / 다음 구현 | G3 BLOCKED / 선택 API 최소 예제 | ADR 0001~0009에 따라 입력·바인딩, 증분 빌드, 편집 복구와 화면 밖 Viewport 합성을 확인한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
-[진행중9개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
+[진행중8개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
 `▶`는 다음 우선 관리 과제1개다. 실제 실행 여부와 착수대기/완료 상태는 위 표에서 별도로 표시한다.
 
 ## 1. 목표와 완료의 정의
@@ -284,8 +284,8 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 | P3-03 | 완료 | 31개 시나리오에서 관측 순서, 결측 경계 651건, 디자인·생산성의 동점 조건과 프로세스 편차를 검증했다. [상세](ROADMAP_STATUS.md#p3-03) | 민감도 분석과 불확실성 검토 | [시나리오와 결과](research/PHASE3_WEIGHT_SENSITIVITY.md) | 근소한 순위 변화를 압도적 승자로 해석하지 않음 |
 | P3-04 | 완료 | 23개 기준의 설계·실험 구현·제품 통합 판정과 잔여 조건을 기록했다. ASan 수명 롤백 결함을 수정해 최종 검사 25개가 통과했다. 제품 게이트는 BLOCKED다. [상세](ROADMAP_STATUS.md#p3-04) | Architecture/Product/Performance/DX gate 심사 | [품질 게이트 판정과 근거](research/PHASE3_QUALITY_GATES.md) | 설계 수용 가능과 구현 검증을 별도 표시, 필수 실패 시 채택 불가 |
 | P3-05 | 완료 | ADR 0001~0006에 선택·비교 대안·실험 범위·비용·재검토 조건을 확정했다. P3-07 예제와 제품 채택 조건을 연결했다. [상세](ROADMAP_STATUS.md#p3-05) | 작성·lifecycle·state·layout·render·style 선택 | [ADR 0001~0006 설계 결정](adr/README.md) | 대안/측정 근거/선택/미채택 이유/비용/위험/재검토 조건 |
-| P3-06 | 진행중 | 텍스트·SDK·도구 방향 초안, Designer 편집·증분 빌드와 중첩 Inspector의 레이아웃 의존성을 검증했다. 플랫폼, 테마·에셋 의존성, IDE·소비자 연동이 남았다. [상세](ROADMAP_STATUS.md#p3-06) | **▶ 다음 개발 포커스** · text/IME·SDK·개발 도구 방향 선택 | [ADR 0007~0009 제안](adr/README.md) · [중첩 Editor](research/PHASE3_NESTED_EDITOR_STYLE.md) | OS/SDK의 실제 한계와 후속 검증 경로 명시 |
-| P3-07 | 미진행 | 후보의 최소 세 화면은 실행했다. 최종 제품 API 채택과 그 API의 공통 실행 검증이 남았다. [상세](ROADMAP_STATUS.md#p3-07) | 선택 API로 Settings/Dashboard/Editor 최소 예제 검증 | 실행 예제·API usability review | binding/theme/component/viewport 확장·IDE 진단 확인 |
+| P3-06 | 완료 | 텍스트·IME·플랫폼 호스트, SDK 어댑터, Designer·Hot Reload·로드/빌드·진단을 결정했다. 실제 OS·표시·IDE·배포 AOT 수용 조건을 기록했다. [상세](ROADMAP_STATUS.md#p3-06) | text/IME·SDK·개발 도구 방향 선택 | [ADR 0007~0009 결정](adr/README.md) · [Release 실행 근거](research/PHASE3_PLATFORM_TOOLING_ADRS.md) | OS/SDK의 실제 한계와 후속 검증 경로 명시 |
+| P3-07 | 미진행 | ADR 0001~0009와 세 화면의 후보 증거를 확보했다. 선택 계약을 연결한 공통 실행 예제와 사용성 확인이 남았다. [상세](ROADMAP_STATUS.md#p3-07) | **▶ 다음 개발 포커스** · 선택 API로 Settings/Dashboard/Editor 최소 예제 검증 | 실행 예제·API usability review | binding/theme/component/viewport 확장·IDE 진단 확인 |
 | P3-08 | 진행중 | 모듈·Designer·호스트·배포·위험을 기준선 초안에 연결했다. G3 승인 증거가 남았다. [상세](ROADMAP_STATUS.md#p3-08) | 최종 기준선과 후속 구현 계획 확정 | [설계 기준선 초안](PHASE3_DESIGN_BASELINE_DRAFT.md) | threading/error/memory/build/distribution/API stability 포함 |
 
 **G3 통과 기준**: 조사→실험→점수→품질 gate→ADR→실행 API 예제가 연결되어야 한다.

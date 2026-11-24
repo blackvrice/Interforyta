@@ -116,7 +116,7 @@ if(GUI_BUILD_DSL_AOT)
     target_compile_definitions(gui_dsl_aot_tests PRIVATE GUI_AOT_COMPONENT_PATH="${PROJECT_SOURCE_DIR}/tests/dsl-aot/aot_component.gui")
     target_compile_definitions(gui_dsl_aot_tests PRIVATE GUI_AOT_ARGUMENT_PATH="${PROJECT_SOURCE_DIR}/tests/dsl-aot/aot_argument.gui")
     target_link_libraries(gui_dsl_aot_tests PRIVATE gui_declarative_dsl)
-    add_dependencies(gui_dsl_aot_tests gui_dsl_renderers)
+    add_dependencies(gui_dsl_aot_tests gui_dsl_renderers gui_dsl_source_inputs)
     add_test(NAME dsl_aot_equivalence_contracts COMMAND gui_dsl_aot_tests)
     add_test(NAME dsl_aot_codegen_contracts COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_dsl_codegen.py"
       --generator "$<TARGET_FILE:gui_dsl_codegen>")

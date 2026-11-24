@@ -1,6 +1,6 @@
 # GraphicsUI Phase 3 설계 기준선 초안
 
-**G2 CONDITIONAL · G3 BLOCKED · Phase 4 진입 대기**. ADR 0001~0006의 검증 대상 설계를 반영했다. 플랫폼과 도구 ADR, 선택 API 및 제품 수용을 거쳐 P3-08에서 최종 기준선을 확정한다. [G2 판정](research/G2_REVIEW.md) · [품질 게이트](research/PHASE3_QUALITY_GATES.md) · [핵심 설계 결정](adr/README.md)
+**G2 CONDITIONAL · G3 BLOCKED · Phase 4 진입 대기**. ADR 0001~0009의 핵심 설계와 플랫폼·SDK·도구 경계를 반영했다. P3-07의 선택 API 실행과 제품 수용 증거를 P3-08 기준선 판정에 사용한다. [G2 판정](research/G2_REVIEW.md) · [품질 게이트](research/PHASE3_QUALITY_GATES.md) · [설계 결정](adr/README.md)
 
 ## 모듈과 실행 경계
 
@@ -13,7 +13,7 @@ flowchart LR
     State --> Layout["스타일 · measure · arrange"]
     Layout --> List["불변 렌더 기록"]
     List --> Adapter["GraphicsSDK 어댑터"]
-    Adapter --> Surface["D3D12 · Vulkan · Metal Surface"]
+    Adapter --> Surface["D3D12 offscreen 검증 · 제품 Surface 수용 대기"]
 ```
 
 | 경계 | 검증할 계약 | 제품 채택에 필요한 증거 |
@@ -22,13 +22,14 @@ flowchart LR
 | 상태·수명 | UI 스레드가 retained 트리를 소유하고 typed 명령을 트랜잭션으로 적용한다. observable·computed의 구독과 이벤트·효과는 노드 세대에 귀속한다. | 통합 실패 롤백과 재진입·스레드 종료·수명 ASan 검증. |
 | 레이아웃·스타일 | 제약 measure/arrange, Stack·Flex·Grid와 별도 Absolute 영역을 사용한다. measure 캐시는 관련 제약·개정에 연결하고 typed 토큰의 무효화 범위를 구분한다. | 다중 DPI, 다른 OS의 폰트·텍스트, 전체 배치 일치와 대형 화면 비용. |
 | 렌더·GPU 수명 | UI는 불변 display list를 제출한다. 전체 재생을 기준으로 호환되는 인접 명령을 병합하고, 검증한 dirty 갱신을 적용한다. 어댑터가 펜스까지 GPU 자원을 보유한다. | 제품 Surface·장치 복구 및 실제 창의 표시·CPU/GPU·메모리. 기존 D3D12 결과는 화면 밖 범위다. |
-| 입력·오류 | native host에서 포커스·캡처·Tab·터치·드롭·Popup·IME를 수신하고 구체적 오류와 원본 위치·개정을 전달한다. 검증 실패는 기존 상태와 마지막 유효 화면을 유지한다. | Windows 입력·UIA 계약을 검증했다. 실제 한국어 IME·화면 읽기와 다른 OS는 후속이다. |
+| 입력·텍스트 | 호스트가 포커스·캡처·IME를 typed 입력으로 변환한다. 텍스트 run은 배치와 그리기에서 공유한다. Core의 접근성 스냅샷은 호스트가 게시한다. | 격리 Windows 입력·UIA·DirectWrite를 검증했다. 실제 한국어 IME·화면 읽기·DPI와 다른 OS가 남았다. |
+| 도구·진단 | 공통 문서 스키마와 개정별 편집을 사용한다. Preview 후보를 검증한 뒤 교체하고 오류에 원본 위치와 개정을 연결한다. | 고정·중첩 Editor의 편집과 복구 검증을 확보했다. 상주 Preview·테마와 에셋·IDE·소비자 연동이 남았다. |
 
-지원 목표는 Windows D3D12, Linux Vulkan, macOS Metal이다. 호스트는 각 OS의 Window/Surface·다중 모니터·입력 브리지를 소유한다. GraphicsSDK 공개 API는 어댑터에서 사용한다. 이 시점의 확인 범위는 [Windows 화면 밖 SDK 실험](research/SDK_RENDERER_REPORT.md)과 [격리 입력 연구](research/PLATFORM_INPUT_REPORT.md)에 있다. Linux·macOS 실행, 제품 swapchain, 다른 장치로의 Viewport 합성과 복구를 별도로 수용한다.
+지원 목표는 Windows D3D12, Linux Vulkan, macOS Metal이다. 호스트는 OS 창·Surface의 네이티브 핸들·입력 브리지를 소유하고 어댑터는 GraphicsSDK 공개 API로 대상과 제출을 관리한다. Windows 첫 검증 경로는 D3D12 화면 밖 출력과 DirectWrite·격리 Win32 입력이다. 제품 swapchain·실제 표시, 하드웨어 손실, 외부 Viewport 공유, Linux·macOS의 실행은 조합별로 수용한다. [플랫폼 결정](adr/0007-text-input.md) · [어댑터 결정](adr/0008-sdk-adapter.md) · [P3-06 실행 근거](research/PHASE3_PLATFORM_TOOLING_ADRS.md)
 
 ## Designer 모델과 편집 계약
 
-문서 초안은 `schema_version`, `document_id`, `revision`, 컴포넌트 선언, 루트 노드, 스타일 참조, 에셋 참조를 포함한다. 노드는 안정 ID, 등록 타입, typed 속성, 슬롯과 정렬된 자식, `Binding`·`Command` 참조를 갖는다. 소스 위치와 Designer 전용 선택·가이드 상태를 별도 메타데이터로 유지한다. 런타임과 Designer가 같은 사용자 동작과 identity 계약을 검증한다. 작성 형식은 XML과 등록 가능한 typed C++로 선택했다. 저장 호환성과 문서 버전 규칙은 P3-06 도구 ADR과 P3-07 실행에서 검증한다.
+문서 초안은 `schema_version`, `document_id`, `revision`, 컴포넌트 선언, 루트 노드, 스타일 참조, 에셋 참조를 포함한다. 노드는 안정 ID, 등록 타입, typed 속성, 슬롯과 정렬된 자식, `Binding`·`Command` 참조를 갖는다. 소스 위치와 Designer 전용 선택·가이드 상태를 별도 메타데이터로 유지한다. 런타임과 Designer가 같은 사용자 동작과 identity 계약을 검증한다. 문서 버전·편집 충돌·Preview 발행 계약을 도구 ADR에 정의했다. P3-07에서 등록 문서의 소스 보존과 개정별 교체를 확인한다. [도구 결정](adr/0009-tooling-designer.md)
 
 고정 Editor Shell에서 typed C++ 정의와 XML의 의미 왕복, 텍스트·배치 편집, undo/redo와 Preview rollback을 검증했다. 새 세션에는 기존 상태 값을 전달하고 교체 전 핸들은 만료시켰다. 범용 문서 형식, 중첩 문서와 증분 적용에는 추가 검증이 필요하다. [Designer 편집 실험](research/PHASE3_DESIGNER_ROUNDTRIP.md)
 
@@ -47,12 +48,12 @@ Designer 순서는 Core·기본 컴포넌트, 최소 Canvas/Inspector, 기존 �
 
 ## 빌드·배포와 API 입증
 
-개발은 런타임 로드와 명시적 증분 의존성, 배포는 AOT·패키지 검증을 비교한다. 증분 단위는 실제 소스·스키마·토큰·해결된 자원 의존성으로 결정한다. 생성 코드의 위치 매핑과 크기 및 빌드 경과를 기록한다. 공개 C++ ABI, 파일 형식 및 플러그인 계약은 별도 버전 경계를 둔다. 프로토타입의 `p3-markup-shared-runtime-v1`과 `p3-assessment-v1`은 연구 규약 버전이다. 제품 패키지 버전 결정은 공개 계약 수용과 함께 관리한다.
+개발 기본 경로는 XML + 제한 CSS의 런타임 로드다. 배포 기본 후보는 같은 검증 문서를 만드는 typed C++ AOT와 원본 위치 매핑이다. 증분 단위는 실제 소스·생성기·스키마·토큰·해결된 자원 의존성으로 결정한다. 기존 DSL의 AOT·재생성 실험을 참고하고, 선택 XML/CSS의 실행 결과·진단·원본 매핑 동등성과 패키징을 검증한다. 공개 C++ ABI, 파일 형식 및 플러그인 계약은 각각 버전 경계를 둔다. 제품 패키지 버전 결정은 공개 계약 수용과 함께 관리한다. [도구 결정](adr/0009-tooling-designer.md)
 
 | P3-07 확인 과제 | 축소 실행 범위 | 최종 API 전 추가 검증 |
 |---|---|---|
-| Settings | 사용자 입력·오류·상태·테마·Save 기록을 재사용한다. | 선택 API로 typed 양방향 상태와 Designer 속성 노출 및 오류 메시지를 검증한다. |
+| Settings | 사용자 입력·오류·상태·테마·Save 기록을 재사용한다. | 선택 API로 typed 양방향 상태, 텍스트 확정·취소와 대상 세대, Designer 속성 및 진단을 검증한다. |
 | Dashboard | 같은 C2 변경, MetricCard·동적 행·Stable ID·역순·테마를 재사용한다. | 모델 재사용·이벤트·변경 시 증분 빌드 및 동일 조건 런타임 비용을 기록한다. |
-| Editor Shell | 세 패널과 C++ 명령, Inspector 선택 전파, 고정 문서의 C++·XML 편집 왕복과 Preview rollback을 검증했다. | 선택 API의 동일 명령과 중첩 Designer 문서, docking·Viewport 어댑터를 검증한다. |
+| Editor Shell | 세 패널과 C++ 명령, Inspector 선택 전파, 고정 문서의 C++·XML 편집 왕복과 Preview rollback을 검증했다. | 선택 API의 동일 명령, 중첩 Designer 문서·Hot Reload 복구·docking, 화면 밖 Viewport 합성과 크기 변경을 검증한다. |
 
-최종 API 수용은 P3-01~06의 선택 의존성이 충족되면 시작한다. **P3-08 기준선은 초안**이다. 실제 제품 통합, 독립 사용자군, 표시·유휴·입력, 한국어 IME·접근성·다른 OS, 후보 통합 비용과 범용 Designer 검증이 남았다. G3 승인을 받은 뒤 Core·수명/State, SDK Surface 렌더러, Layout/Theme/Components, 텍스트·IME·접근성 순으로 제품 릴리스 작업을 시작한다.
+P3-01~06의 선택을 기준으로 P3-07 최소 예제를 착수할 수 있다. **P3-08 기준선은 초안**이다. 실제 제품 통합, 독립 사용자군, 표시·유휴·입력, 한국어 IME·접근성·다른 OS, 후보 통합 비용과 범용 Designer 검증이 남았다. G3 승인을 받은 뒤 Core·수명/State, SDK Surface 렌더러, Layout/Theme/Components, 텍스트·IME·접근성 순으로 제품 릴리스 작업을 시작한다.

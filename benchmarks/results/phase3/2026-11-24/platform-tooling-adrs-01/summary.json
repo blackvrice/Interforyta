@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "task_id": "P3-06",
+  "baseline_commit": "5a35c0db7f8efcafa28dda98d7a29ab548cd4bef",
+  "build_inputs": {
+    "file_count": 441,
+    "manifest_sha256": "5046aff7db2f045bd7120e83afb6921ba73acc078db0d7062ae9e974b54ec8b4"
+  },
+  "configuration": "Windows x64 MSVC 19.44 Release",
+  "sdk_pin": {
+    "verified": true,
+    "commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+    "mode": "stable",
+    "manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+    "file_count": 30
+  },
+  "ctest_passed": [
+    "flex_layout_native_contracts",
+    "aot_regeneration_tool_contracts",
+    "aot_regeneration_probe_contracts",
+    "dsl_aot_equivalence_contracts",
+    "dsl_aot_codegen_contracts",
+    "dsl_aot_source_mapping_contracts",
+    "dsl_aot_recording_acceptance",
+    "phase3_markup_contracts",
+    "phase3_designer_contracts",
+    "phase3_nested_editor_contracts"
+  ],
+  "platform_input": {
+    "core_cases": 6,
+    "native_cases": 7
+  },
+  "d3d12_offscreen": {
+    "hardware": {
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "frames": 6,
+      "rgba_pixels": 738093,
+      "validation_errors": null,
+      "recovery_verified": false
+    },
+    "warp": {
+      "adapter": "Microsoft Basic Render Driver",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "frames": 6,
+      "rgba_pixels": 738093,
+      "validation_errors": null,
+      "recovery_verified": false
+    },
+    "validation": {
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "frames": 6,
+      "rgba_pixels": 738093,
+      "validation_errors": 0,
+      "recovery_verified": false
+    },
+    "recover-warp": {
+      "adapter": "Microsoft Basic Render Driver",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "frames": 7,
+      "rgba_pixels": 748442,
+      "validation_errors": null,
+      "recovery_verified": true
+    }
+  },
+  "d3d12_offscreen_totals": {
+    "frames": 25,
+    "rgba_pixels": 2962721
+  },
+  "files_sha256": {
+    "ctest.json": "0f3a2754e5cdd49a71769f8a273cadebc5a1dbfa3c2cdc3dd6de412a0328eca4",
+    "ctest.junit.xml": "7a873a9c897eba82ea7ae2091213a8e25a4e1dd4563f3256c19fad682557243a",
+    "d3d12-hardware.json": "ea10493a9589540954441730902ca144ad0b3d929842ef45fc00c3e230991e9b",
+    "d3d12-recover-warp.json": "d6aa5eef119675dae5be696c71de74c959781a16b8d3a8e1786287952d5f2aec",
+    "d3d12-validation.json": "286f4e224bcdb7d68bc78b1cb4612a29986a6e4bb50bad28e5a0438ab9e75a2a",
+    "d3d12-warp.json": "a485fb92de1144ed8f69b5f5a55a2b47951d63761bbe9d0dc4fb294b28e6f96f",
+    "platform-input.json": "245bfdc68193e19831e3c0ecd6b7861e6e976d92801389a61e8e08ca32852305",
+    "sdk-after.json": "a766e7fad60aecd0a56ebb7e847dd5716c8531fb79f1477b962b7166ddf76011",
+    "sdk-before.json": "d49a14cc20f1b224d3da2fe7fec28e8a8068fcb3172ded052e53d604520ce642"
+  }
+}

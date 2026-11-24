@@ -1,0 +1,25 @@
+{
+  "stage": "ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p3-platform-adrs-build-02",
+    "-C",
+    "Release",
+    "-R",
+    "^(dsl_aot_(equivalence|codegen|source_mapping)_contracts|dsl_aot_recording_acceptance|aot_regeneration_(tool|probe)_contracts|phase3_(markup|designer|nested_editor)_contracts|flex_layout_native_contracts)$",
+    "--no-tests=error",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p3-platform-adrs-results-01\\ctest.junit.xml"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 42567.17549999996,
+  "stdout": "Test project D:/source/GraphicsUI/out/p3-platform-adrs-build-02\n      Start 37: flex_layout_native_contracts\n 1/10 Test #37: flex_layout_native_contracts .......   Passed    0.60 sec\n      Start 44: aot_regeneration_tool_contracts\n 2/10 Test #44: aot_regeneration_tool_contracts ....   Passed    0.57 sec\n      Start 45: aot_regeneration_probe_contracts\n 3/10 Test #45: aot_regeneration_probe_contracts ...   Passed    1.52 sec\n      Start 46: dsl_aot_equivalence_contracts\n 4/10 Test #46: dsl_aot_equivalence_contracts ......   Passed    0.02 sec\n      Start 47: dsl_aot_codegen_contracts\n 5/10 Test #47: dsl_aot_codegen_contracts ..........   Passed    7.47 sec\n      Start 48: dsl_aot_source_mapping_contracts\n 6/10 Test #48: dsl_aot_source_mapping_contracts ...   Passed   21.64 sec\n      Start 49: dsl_aot_recording_acceptance\n 7/10 Test #49: dsl_aot_recording_acceptance .......   Passed    2.16 sec\n      Start 62: phase3_markup_contracts\n 8/10 Test #62: phase3_markup_contracts ............   Passed    7.12 sec\n      Start 66: phase3_designer_contracts\n 9/10 Test #66: phase3_designer_contracts ..........   Passed    0.30 sec\n      Start 67: phase3_nested_editor_contracts\n10/10 Test #67: phase3_nested_editor_contracts .....   Passed    1.07 sec\n\n100% tests passed, 0 tests failed out of 10\n\nTotal Test time (real) =  42.50 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "ba9f72a0f893d93163e4f0f3dfedf90b6fdc8840fb9b36cf454b076d455be18e",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

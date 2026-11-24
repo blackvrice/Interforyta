@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="10"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="sliveriver"
+	time="42"
+	timestamp="2026-11-24T10:01:51"
+	>
+	<testcase name="flex_layout_native_contracts" classname="flex_layout_native_contracts" time="0.604567" status="run">
+		<properties/>
+		<system-out>Flex layout, DirectWrite and invalidation contracts passed with 516 rational track cases
+</system-out>
+	</testcase>
+	<testcase name="aot_regeneration_tool_contracts" classname="aot_regeneration_tool_contracts" time="0.566892" status="run">
+		<properties/>
+		<system-out>..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.088s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="aot_regeneration_probe_contracts" classname="aot_regeneration_probe_contracts" time="1.51828" status="run">
+		<properties/>
+		<system-out>{"status": "passed", "process_wall_ms": 19.564500000001317, "output": "D:\\source\\GraphicsUI\\out\\p3-platform-adrs-build-02\\aot-regeneration-results\\Release\\20261124T010152-dc28093f70c1\\process.json"}
+{"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\p3-platform-adrs-build-02\\aot-regeneration-results\\Release\\20261124T010152-dc28093f70c1\\summary.json"}
+</system-out>
+	</testcase>
+	<testcase name="dsl_aot_equivalence_contracts" classname="dsl_aot_equivalence_contracts" time="0.0244118" status="run">
+		<properties/>
+		<system-out>passed: native/AST full fixture parity and zero AOT frontend calls
+passed: generated diagnostics/layout/range/ID and lazy select parity
+passed: nested component output and definition/call diagnostic parity
+passed: AST/native bound row arguments and override rejection
+passed: compiled session inputs/move/epoch/teardown
+</system-out>
+	</testcase>
+	<testcase name="dsl_aot_codegen_contracts" classname="dsl_aot_codegen_contracts" time="7.47425" status="run">
+		<properties/>
+		<system-out>...........
+----------------------------------------------------------------------
+Ran 11 tests in 7.159s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="dsl_aot_source_mapping_contracts" classname="dsl_aot_source_mapping_contracts" time="21.6418" status="run">
+		<properties/>
+		<system-out>...........
+----------------------------------------------------------------------
+Ran 11 tests in 21.491s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="dsl_aot_recording_acceptance" classname="dsl_aot_recording_acceptance" time="2.1648" status="run">
+		<properties/>
+		<system-out>{"status": "passed", "process_wall_ms": 403.2910000000811, "output": "D:\\source\\GraphicsUI\\out\\p3-platform-adrs-build-02\\aot-results\\Release\\20261124T010223-aeeba29bf3b6\\process.json"}
+{"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\p3-platform-adrs-build-02\\aot-results\\Release\\20261124T010223-aeeba29bf3b6\\summary.json"}
+</system-out>
+	</testcase>
+	<testcase name="phase3_markup_contracts" classname="phase3_markup_contracts" time="7.12296" status="run">
+		<properties/>
+		<system-out>3 markup paths, 280 markup frames, 20 mixed-path frames, 5 frontend rejection checks
+</system-out>
+	</testcase>
+	<testcase name="phase3_designer_contracts" classname="phase3_designer_contracts" time="0.295129" status="run">
+		<properties/>
+		<system-out>p3-designer-roundtrip-v1: 7 frames, 5 rejected edits, 2 rejected previews, 4 retired handles
+</system-out>
+	</testcase>
+	<testcase name="phase3_nested_editor_contracts" classname="phase3_nested_editor_contracts" time="1.06529" status="run">
+		<properties/>
+		<system-out>p3-nested-editor-style-v1: 14 preview frames, 2 nested diagnostics, 2 dependent rows
+</system-out>
+	</testcase>
+</testsuite>
