@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "task_id": "P5-03",
+  "status": "passed",
+  "configuration": "Windows x64 MSVC 19.44 Release and Release with ASan",
+  "parent_source_commit": "15f6d47c48ff6483da905220a4ea72fdb9c01a42",
+  "source_manifest_sha256": "a70dc53b9e5f005d2d51e2eb474f009a8b105200f2404cafde7a0871ab34afd2",
+  "sdk_commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "sdk_snapshot_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "ctest_passed": {
+    "release": [
+      "core_contracts",
+      "core_lifecycle_contracts",
+      "core_state_contracts",
+      "core_input_contracts",
+      "core_layout_contracts",
+      "core_render_contracts",
+      "sdk_adapter_mock_contracts",
+      "sdk_adapter_pin_rejection",
+      "sdk_adapter_warp_contracts",
+      "core_hello_world_snapshot_contracts",
+      "core_settings_snapshot_contracts",
+      "core_example_lifetime_contracts",
+      "sdk_pin_rejection",
+      "sdk_quad_warp",
+      "sdk_renderer_warp",
+      "sdk_renderer_recover-warp",
+      "sdk_renderer_memory_budget_warp"
+    ],
+    "consumer": [
+      "installed_core_consumer"
+    ],
+    "examples": [
+      "core_hello_world_snapshot_contracts",
+      "core_settings_snapshot_contracts",
+      "core_example_lifetime_contracts"
+    ],
+    "asan": [
+      "sdk_adapter_mock_contracts",
+      "sdk_adapter_warp_contracts"
+    ]
+  },
+  "gpu": {
+    "warp": {
+      "route": "d3d12",
+      "adapter": "Microsoft Basic Render Driver",
+      "adapter_id": 106811,
+      "software": true,
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation_errors": null,
+      "pixels_checked": 652,
+      "geometry_pixels_checked": 712,
+      "invalid_geometry_cases": 18,
+      "invalid_dpi_cases": 4,
+      "composition_pixels_checked": 1004,
+      "composition_pixels_exact": 790,
+      "composition_max_channel_delta": 1,
+      "deep_opacity_layers": 1024,
+      "deep_opacity_alpha": 251
+    },
+    "hardware": {
+      "route": "d3d12",
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "adapter_id": 96452,
+      "software": false,
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation_errors": null,
+      "pixels_checked": 652,
+      "geometry_pixels_checked": 712,
+      "invalid_geometry_cases": 18,
+      "invalid_dpi_cases": 4,
+      "composition_pixels_checked": 1004,
+      "composition_pixels_exact": 895,
+      "composition_max_channel_delta": 1,
+      "deep_opacity_layers": 1024,
+      "deep_opacity_alpha": 250
+    },
+    "validation": {
+      "route": "d3d12",
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "adapter_id": 96452,
+      "software": false,
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation_errors": 0,
+      "pixels_checked": 465,
+      "geometry_pixels_checked": 712,
+      "invalid_geometry_cases": 18,
+      "invalid_dpi_cases": 4,
+      "composition_pixels_checked": 1004,
+      "composition_pixels_exact": 895,
+      "composition_max_channel_delta": 1,
+      "deep_opacity_layers": 1024,
+      "deep_opacity_alpha": 250
+    }
+  },
+  "mock": {
+    "route": "mock",
+    "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+    "recorded_draws": 3,
+    "unsupported_backend": true,
+    "thread_affinity": true,
+    "invalid_geometry_cases": 18,
+    "invalid_dpi_cases": 4
+  },
+  "tested_logical_scales": [
+    1,
+    1.25,
+    1.5,
+    2
+  ],
+  "composition_images_per_adapter": 5,
+  "min_input_alpha_deep_layers": 1024,
+  "deep_opacity_expected_rgba8_alpha": 250,
+  "deep_opacity_only_control_rgba8_alpha": {
+    "warp": 223,
+    "hardware": 239
+  },
+  "installed_core_files_sha256": {
+    "lib/GraphicsUICore.lib": "d0bc04ac9db00c3c5330781ec2c6c55f625aab35553da2c345ba37a48913fb0a",
+    "lib/cmake/GraphicsUI/GraphicsUIConfig.cmake": "6924c2999140a08444d68f220dc41ed4afe4a7aaa425328b0218ebc6242b40b3",
+    "lib/cmake/GraphicsUI/GraphicsUIConfigVersion.cmake": "7888d65181f9bce3b8dac512377e62517e2543b7d09a56fc5f51e7f0eafc6d35",
+    "lib/cmake/GraphicsUI/GraphicsUITargets-release.cmake": "8d5d62863f79bf51cbedc6e9d27e35ffaa5f5c3c7f5d69e60d7e3aa46d01c5fb",
+    "lib/cmake/GraphicsUI/GraphicsUITargets.cmake": "6a12785096f1c7aa8351b27212da5e8d18e69d39c627ab6de92f20756b91840d",
+    "include/graphics-ui/core/component_tree.hpp": "42926425ad5e2beaf4c5a7ee331419a33207b3379c8527a17d60eb8633a81f6c",
+    "include/graphics-ui/core/core.hpp": "c43ae38e85e68ac4a20480927df29592897172c864f9a35c832b51686a8e504c",
+    "include/graphics-ui/core/input_dispatcher.hpp": "967c45b22069241bd4107f08faec9f4a37f2907d6fb40fdb2cad2089f941b83f",
+    "include/graphics-ui/core/layout.hpp": "46dec773919d38e266fa88bd3c81825679d8da2a44a95916862e569a37704c4b",
+    "include/graphics-ui/core/render.hpp": "23673f3e4ad1d9e878cf18b562c3437a0bcee09b4d4aa29db465b1733723766b",
+    "include/graphics-ui/core/state_store.hpp": "9ec9ef395649f69528f24f321328c99d26d88d383a1b76b4812c3a49f352bdd0",
+    "include/graphics-ui/core/version.hpp": "bfd28b9965fb9b33c9595ef063819f146ac7f1a67c2dc301a0c5008dbab171aa"
+  },
+  "timings_measured": false,
+  "window_presentation_measured": false,
+  "files_sha256": {
+    "asan-build.json": "a10f2a4adbeafbb00e075ebfd92e9f3ec15a4d2ffd5ce20da96b8b773b784c2c",
+    "asan-compile.json": "d0146c5e722674360491c2f81a4587ec3299d674045f31d556d5c1626dd5e1e7",
+    "asan-configure.json": "c11ce14f1341fd5286c50ee851a87e658d6ba4d3dc585bf769975be8c648776f",
+    "asan-ctest.json": "7af462458f444e75e95bf2c0882522a1d5bcb44ce82f71c86b577ef24d16a03d",
+    "asan-ctest.junit.xml": "b25e4b4ed8c318550b9b5728c600b4f1bedb9d45dfee6e80cd9186ad913f7354",
+    "asan-sdk-build.json": "be43a009afd0c1d6c76ed58d2e072cfc345061b39aa743ba52f1b3ddb3388afe",
+    "consumer-build.json": "9372e2ec8fa3cda59a5d28cd902cbba493d77d08d571f3fea5f34c7aff7e7efb",
+    "consumer-configure.json": "42bea59bbcc124d954243e825d58c27f4dbde7b1166c90784287709af3fda4cb",
+    "consumer-ctest.json": "5f9a348085f626a34ea9d142dfc9964192fe99329d4faec61a3e3cdc37e1550c",
+    "consumer-ctest.junit.xml": "21a8124d88ee7407a592d9094e639143dd149f2a18b9f8b90c1964e06693f394",
+    "core-install.json": "57405931d52903623b87bb7b55cd396382d2c267b70e521a0d5b6ec2033e7aa8",
+    "examples-build.json": "f8027f7b86139c5f0ea5d9da7f5f976adcadfd56ed6ee84ac5a06245e2224b37",
+    "examples-configure.json": "92cb41153511f64e74648115abab40f782c2473c878a9a41f9685654a0c514e5",
+    "examples-ctest.json": "47cfdafcb710596bf67a4d353fa861f476f37441636d80e39d7854c33fd3c39a",
+    "examples-ctest.junit.xml": "9f4b19ef1bed65adffbc2e203cb67a3760199fa07ee668ca92d28a0d8ff2b5e8",
+    "hardware.json": "01e32bc5c7d884393e2d2534f8483fa304e42a7648b1f14dc6c3e0d9470e7807",
+    "mock.json": "eb4b885038edd51b269950348c8dc5b9456a5d34c0a08207be03055fb9e7273f",
+    "opacity-only-control-hardware.log": "88caceed41e8156e9f49af66dc4ab1b6e95c8bbbee7f06230c8c46addff99aa3",
+    "opacity-only-control-warp.log": "21ea542b36d8082ff5de65be38e26ca3124618bac5d9eb98119dfaf05ebc3af4",
+    "release-build.json": "f5b565e35deb334586d6eaf58c99ba591c368ff0c0600791009a893d27e557a4",
+    "release-configure.json": "cd63b01169c4b868ec0c6aad70f1eaeea32dc1c9a9f06d8f257b1d564a149967",
+    "release-ctest.json": "d1411b4ed02873703fa430da574e79c315b5ea7cd681aa81540fbb41ffbc6269",
+    "release-ctest.junit.xml": "20b831fe5f3ad93c0adef1268f40818acac590ef001c645489fd461ba5fd3fb6",
+    "release-sdk-build.json": "dbc6a0c41ba09c74f079699eadf9ff00c608267f85209c8f3ea939457ee8a907",
+    "validation.json": "932ebadfdd0dc15776195e9cc4f85b7feb349dfa568236d982380d3aa00e3cdb",
+    "warp.json": "814bd389bd2b7b93329d5367d8bd8c4e14a6d08f8b959bb8a1631f315e94b64f"
+  }
+}

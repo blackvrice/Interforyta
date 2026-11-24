@@ -1,6 +1,6 @@
 # ADR 0005 — 렌더 기록과 부분 갱신
 
-상태 **P4-06 Core display list와 Mock 적용**. 결정일 **2026-11-24**. GPU 어댑터·글꼴 재생·부분 갱신은 후속 검증에 남아 있다. [Core 렌더 API](../CORE_API.md#rendering)
+상태 **P4-06 Core display list와 Mock, P5-03 화면 밖 사각형 합성 적용**. 결정일 **2026-11-24**. 글꼴 재생·부분 갱신은 후속 검증에 남아 있다. [Core 렌더 API](../CORE_API.md#rendering) · [GPU 합성과 DPI](../SDK_RENDERER.md#displaylist-합성과-dpi)
 
 ## 결정
 

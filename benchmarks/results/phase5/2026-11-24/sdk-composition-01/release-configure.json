@@ -1,0 +1,27 @@
+{
+  "stage": "release-configure",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\cmake.exe",
+    "-S",
+    "D:\\source\\GraphicsUI",
+    "-B",
+    "D:\\source\\GraphicsUI\\out\\p5-03-release-01",
+    "-G",
+    "Ninja Multi-Config",
+    "-DCMAKE_MAKE_PROGRAM=C:/Users/black/AppData/Local/Programs/CLion/bin/ninja/win/x64/ninja.exe",
+    "-DBUILD_TESTING=ON",
+    "-DGUI_BUILD_SDK_ADAPTER=ON",
+    "-DPython3_EXECUTABLE=C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+    "-DGUI_BUILD_SDK_PROBE=ON",
+    "-DGUI_BUILD_SDK_RENDERER_STUDY=ON"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 2945.544300004258,
+  "stdout": "-- The CXX compiler identification is MSVC 19.44.35228.0\n-- Detecting CXX compiler ABI info\n-- Detecting CXX compiler ABI info - done\n-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped\n-- Detecting CXX compile features\n-- Detecting CXX compile features - done\n-- Found Python3: C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe (found suitable version \"3.14.5\", minimum required is \"3.11\") found components: Interpreter\n-- {\"verified\": true, \"commit\": \"9ae01bb7cd7d5dae23f1064b20ee6641e0117848\", \"mode\": \"stable\", \"manifest_sha256\": \"02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a\", \"file_count\": 30}\n\n-- Configuring done (2.7s)\n-- Generating done (0.2s)\n-- Build files have been written to: D:/source/GraphicsUI/out/p5-03-release-01\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "04034c48e7405e2548278b99de21141203fe19d0930b4efe836dad0eb50823b4",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

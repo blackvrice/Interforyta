@@ -23,6 +23,6 @@ build 입력 변경 시 재검증하도록 구성한다. source-only export는 S
 
 초기 probe는 opaque quad·사각 scissor·RGBA readback·펜스를 검증한다. P2-11 어댑터는 UI `Frame.paint`를 정점·인덱스·인접 배치로 변환하고 이미지와 DirectWrite 글리프의 RGBA atlas를 바인딩한다. SDK `rowPitch`를 사용하고 resource transition과 `Result`를 검사한다. 제출 후 호출자 소유권을 놓고 펜스까지 자원이 유지됨을 확인했다. WARP 장치 제거 후 CPU 계획에서 GPU 자원을 재생성했다. [P2-11 규약](research/SDK_RENDERER_PROTOCOL.md) · [P2-11 검증 결과](research/SDK_RENDERER_REPORT.md)
 
-안정 D3D12 `alphaBlend`는 RGB에 source-over를 적용하고 출력 alpha 채널에 적용한 source alpha를 쓴다. 어댑터는 alpha가 0인 texel을 버려 기존 RGBA를 보존한다. 제품 Core가 정할 투명 합성 표면 계약은 Phase 5에서 검증한다.
+안정 D3D12 `alphaBlend`는 RGB에 source-over 계수를 적용하며 출력 alpha 채널에는 source alpha를 쓴다. P2-11 실험은 alpha가 0인 texel에서 기존 RGBA를 보존한다. P5-03 제품 DisplayList는 다중 색 대상과 resolve를 사용해 실제 대상 alpha를 누적하고 straight RGBA8을 반환한다. [합성 계약](SDK_RENDERER.md#displaylist-합성과-dpi)
 
-P5-01 제품 경로는 Core의 불변 `DisplayList`를 받아 D3D12 RGBA8 화면 밖 불투명 사각형을 출력한다. 어댑터는 UI 오류 코드와 SDK의 네이티브 오류 값을 반환한다. 호출자가 Mock을 허용하면 지원 범위 밖의 일부 요청을 기록 경로로 돌릴 수 있다. [제품 어댑터 계약](SDK_RENDERER.md)
+제품 경로는 Core의 불변 `DisplayList`를 받아 D3D12 RGBA8 화면 밖 사각형을 출력한다. 어댑터는 UI 오류 코드와 SDK의 네이티브 오류 값을 반환한다. 호출자가 Mock을 허용하면 지원 범위 밖의 일부 요청을 기록 경로로 돌릴 수 있다. [제품 어댑터 계약](SDK_RENDERER.md)

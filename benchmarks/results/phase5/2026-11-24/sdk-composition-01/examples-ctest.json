@@ -1,0 +1,25 @@
+{
+  "stage": "examples-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p5-03-package-01\\examples",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p5-03-results-01\\examples-ctest.junit.xml",
+    "-R",
+    "^core_.*contracts$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 302.0258000033209,
+  "stdout": "Test project D:/source/GraphicsUI/out/p5-03-package-01/examples\n    Start 1: core_hello_world_snapshot_contracts\n1/3 Test #1: core_hello_world_snapshot_contracts ...   Passed    0.11 sec\n    Start 2: core_settings_snapshot_contracts\n2/3 Test #2: core_settings_snapshot_contracts ......   Passed    0.10 sec\n    Start 3: core_example_lifetime_contracts\n3/3 Test #3: core_example_lifetime_contracts .......   Passed    0.02 sec\n\n100% tests passed, 0 tests failed out of 3\n\nTotal Test time (real) =   0.24 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "338a143138d7e931e67442336e13d780dee7d75ae5a6261b0fd71a71764bec4e",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

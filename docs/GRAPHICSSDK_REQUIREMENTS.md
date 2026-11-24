@@ -12,5 +12,6 @@
 | SDK-06 | shader 다중 backend 배포 | DXBC bootstrap, SPIR-V 입력 존재 | validated shader 자산·컴파일 toolchain 선정; Core에 compiler 의존 금지 |
 | SDK-07 | loss/resize/in-flight 자원 | SDK API 존재, UI 경로 미검증 | viewport/atlas/cache generation 재구축 검사 |
 | SDK-08 | GPU timestamp/diagnostic 범위 | API와 caps 존재 | UI pass 구간 정의, 미지원은 null |
+| SDK-09 | 색·알파 블렌드 계수 | 고정 D3D12 preset의 대상 알파 계수는 0 | P5-03은 추가 색 대상과 resolve를 사용한다. 이후 실제 UI 합성 비용을 측정해 독립 블렌드 계수와 중간 포맷 필요성을 판단한다. |
 
 요구는 별도 프로젝트에 자동 반영하지 않는다. 실제 bottleneck/기능 gap 근거와 재현 코드를 먼저 확보한다.

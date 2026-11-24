@@ -1,0 +1,25 @@
+{
+  "stage": "consumer-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p5-03-package-01\\consumer",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p5-03-results-01\\consumer-ctest.junit.xml",
+    "-R",
+    "^installed_core_consumer$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 110.82210000313353,
+  "stdout": "Test project D:/source/GraphicsUI/out/p5-03-package-01/consumer\n    Start 1: installed_core_consumer\n1/1 Test #1: installed_core_consumer ..........   Passed    0.02 sec\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =   0.05 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "9452450c1023279a1f0c656a126f0136acaab33a17c11fa292354761337679d0",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

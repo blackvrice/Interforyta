@@ -1,0 +1,26 @@
+{
+  "stage": "consumer-configure",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\cmake.exe",
+    "-S",
+    "D:\\source\\GraphicsUI\\tests\\core-consumer",
+    "-B",
+    "D:\\source\\GraphicsUI\\out\\p5-03-package-01\\consumer",
+    "-G",
+    "Ninja Multi-Config",
+    "-DCMAKE_MAKE_PROGRAM=C:/Users/black/AppData/Local/Programs/CLion/bin/ninja/win/x64/ninja.exe",
+    "-DCMAKE_PREFIX_PATH=D:\\source\\GraphicsUI\\out\\p5-03-package-01\\Core only",
+    "-DCMAKE_DISABLE_FIND_PACKAGE_GraphicsSDK=TRUE",
+    "-DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF",
+    "-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 1230.9488000028068,
+  "stdout": "-- The CXX compiler identification is MSVC 19.44.35228.0\n-- Detecting CXX compiler ABI info\n-- Detecting CXX compiler ABI info - done\n-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped\n-- Detecting CXX compile features\n-- Detecting CXX compile features - done\n-- Configuring done (1.1s)\n-- Generating done (0.0s)\n-- Build files have been written to: D:/source/GraphicsUI/out/p5-03-package-01/consumer\n",
+  "stderr": "CMake Warning:\n  Manually-specified variables were not used by the project:\n\n    CMAKE_DISABLE_FIND_PACKAGE_GraphicsSDK\n\n\n",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "c1f3bab3c82ffb46bdd9ac166cab48bf33269d040c8df773d38d6b22bec370f8",
+  "stderr_bytes_sha256": "82493f2e00c9ba07bf9d4307d0a54f2990a21703f2ea732512d914878c296f8b"
+}

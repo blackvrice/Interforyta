@@ -55,6 +55,7 @@ struct Capabilities {
     bool opaque_integer_rectangles{};
     bool indexed_geometry{};
     bool rgba8_texture_upload{};
+    bool display_list_source_over{};
 };
 
 struct Selection {
@@ -69,6 +70,10 @@ struct OffscreenTarget {
     std::uint32_t width{}, height{};
     Format format = Format::rgba8_unorm;
     core::RenderColor clear{0, 0, 0, 0};
+};
+
+struct DisplayListOptions {
+    double dpi_scale = 1.0; // Physical pixels per logical unit.
 };
 
 struct GeometryVertex {
@@ -117,7 +122,8 @@ public:
 
     [[nodiscard]] const Selection& selection() const noexcept;
     // D3D12 returns complete row-major RGBA8 pixels after its fence. Mock returns a command recording.
-    [[nodiscard]] Result<RenderOutput> render(const core::DisplayList& list, OffscreenTarget target);
+    [[nodiscard]] Result<RenderOutput> render(const core::DisplayList& list, OffscreenTarget target,
+                                               DisplayListOptions options = {});
     // Borrowed triangle-list data is only used during this call. Geometry has no tree revision or Mock output.
     [[nodiscard]] Result<OffscreenImage> renderGeometry(GeometryView geometry, OffscreenTarget target);
 

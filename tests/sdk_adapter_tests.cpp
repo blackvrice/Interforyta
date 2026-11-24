@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdlib>
 #include <iomanip>
 #include <iostream>
@@ -75,6 +76,72 @@ struct Scene {
     core::ComponentHandle root, tile, overlay;
 };
 
+struct ReferenceLayer {
+    double left, top, right, bottom;
+    core::RenderColor color;
+};
+
+constexpr std::array composition_layers{
+    ReferenceLayer{0.5, 0.5, 10, 6.25, {184, 22, 80, 128}},
+    ReferenceLayer{0.75, 1.5, 7.25, 6, {15, 141, 53, 96}},
+    ReferenceLayer{4.5, 2.25, 7.25, 5.25, {225, 109, 11, 64}},
+    ReferenceLayer{6, 3, 7.25, 4.75, {68, 17, 181, 255}},
+    ReferenceLayer{6, 3, 10.5, 6.75, {20, 225, 173, 160}},
+};
+
+core::DisplayList compositionList(bool opaque) {
+    auto tree = core::ComponentTree::create().value();
+    const std::array<core::ComponentSpec, 5> spec{{
+        {std::nullopt, 1, 0}, {0, 2, 1}, {1, 3, 1}, {1, 3, 2}, {0, 2, 2},
+    }};
+    check(tree->commit(spec) == 1, "Composition scene did not mount");
+    const auto snapshot = tree->snapshot().value();
+    const auto root = snapshot.components[0].handle;
+    const auto outer = snapshot.components[1].handle;
+    const auto spacer = snapshot.components[2].handle;
+    const auto inner = snapshot.components[3].handle;
+    const auto sibling = snapshot.components[4].handle;
+    const auto node = [](core::ComponentHandle handle, core::LayoutKind kind, double width, double height,
+                         core::LayoutInsets padding = {}) {
+        core::LayoutStyle style;
+        style.kind = kind;
+        style.preferred_width = width;
+        style.preferred_height = height;
+        style.padding = padding;
+        return core::LayoutNode{handle, style, {}};
+    };
+    const std::array layout{node(root, core::LayoutKind::column, 11.5, 7.5, {0.75, 1.5, 0, 0}),
+        node(outer, core::LayoutKind::row, 6.5, 4.5, {1.25, 0.75, 0, 0}),
+        node(spacer, core::LayoutKind::leaf, 2.5, 1), node(inner, core::LayoutKind::leaf, 4.75, 3),
+        node(sibling, core::LayoutKind::leaf, 3, 1.5)};
+    const auto frame = core::arrangeLayout(core::measureLayout(snapshot, layout).value()).value();
+    const auto boxes = frame.boxes();
+    check(boxes[0].bounds == core::LayoutRect{0, 0, 11.5, 7.5} &&
+          boxes[1].bounds == core::LayoutRect{0.75, 1.5, 6.5, 4.5} &&
+          boxes[3].bounds == core::LayoutRect{4.5, 2.25, 4.75, 3} &&
+          boxes[4].bounds == core::LayoutRect{0.75, 6, 3, 1.5}, "Unexpected composition layout");
+    const auto color = [opaque](std::size_t index) {
+        auto result = composition_layers[index].color;
+        if (opaque) result.alpha = 255;
+        return result;
+    };
+    const std::array<core::DrawCommand, 3> root_draws{
+        core::FillRect{{0.5, 0.5, 9.5, 5.75}, color(0)},
+        core::FillRect{{10.01, 0.03, 0.03, 0.05}, blue},
+        core::DrawText{{11.01, 0.03, 0.03, 0.05}, 1, 12, "Subpixel text", blue},
+    };
+    const std::array<core::DrawCommand, 2> outer_draws{
+        core::FillRect{{-2, -1.5, 13, 8}, color(1)}, core::FillRect{{0, 0, 6, 4}, {255, 101, 33, 0}},
+    };
+    const std::array<core::DrawCommand, 2> inner_draws{
+        core::FillRect{{-2, -2, 8, 8}, color(2)}, core::FillRect{{1.5, 0.75, 4.75, 1.75}, color(3)},
+    };
+    const std::array<core::DrawCommand, 1> sibling_draws{core::FillRect{{5.25, -3, 4.5, 3.75}, color(4)}};
+    const std::array render_nodes{core::RenderNode{root, false, root_draws}, core::RenderNode{outer, true, outer_draws},
+        core::RenderNode{inner, true, inner_draws}, core::RenderNode{sibling, false, sibling_draws}};
+    return core::buildDisplayList(frame, render_nodes).value();
+}
+
 struct GeometryScene {
     static constexpr std::array vertices{
         sdk::GeometryVertex{14, 9, 1, 1}, sdk::GeometryVertex{-9, -9, 0, 0},
@@ -97,6 +164,13 @@ struct GeometryScene {
         return {vertices, indices, sdk::TextureView{3, 2, sdk::Format::rgba8_unorm, 20, padded}};
     }
 };
+
+std::size_t verifyDpiRejections(sdk::Renderer& renderer, const core::DisplayList& list) {
+    const std::array invalid{0.0, -1.0, std::numeric_limits<double>::infinity(), std::numeric_limits<double>::quiet_NaN()};
+    for (const auto scale : invalid)
+        check(rejected(renderer.render(list, target, {scale}), sdk::ErrorCode::invalid_argument), "Invalid DPI scale was accepted");
+    return invalid.size();
+}
 
 std::size_t verifyGeometryRejections(sdk::Renderer& renderer) {
     const GeometryScene scene;
@@ -173,14 +247,14 @@ void mockContracts() {
     const auto& selection = renderer->selection();
     check(selection.route == sdk::Route::mock && !selection.adapter && !selection.capabilities.rgba8_offscreen &&
           !selection.capabilities.opaque_integer_rectangles && !selection.capabilities.indexed_geometry &&
-          !selection.capabilities.rgba8_texture_upload && selection.fallback_reason &&
+          !selection.capabilities.rgba8_texture_upload && !selection.capabilities.display_list_source_over && selection.fallback_reason &&
           selection.fallback_reason->code == sdk::ErrorCode::unsupported_backend && selection.sdk_fingerprint.size() == 64,
           "Mock route was reported as a GPU capability");
 
     const auto list = Scene{}.opaque();
     core::MockRenderer reference;
     check(reference.replay(list).has_value(), "Core reference replay failed");
-    const auto fallback = must(renderer->render(list, target));
+    const auto fallback = must(renderer->render(list, target, {1.5}));
     const auto* output = std::get_if<sdk::MockOutput>(&fallback);
     check(output && output->recording.treeRevision() == list.treeRevision() && output->recording.draws().size() == 3 &&
           std::ranges::equal(output->recording.draws(), reference.recording()->draws()) &&
@@ -207,12 +281,13 @@ void mockContracts() {
     options.exact_adapter = sdk::AdapterId{sdk::Backend::d3d12, 9};
     check(rejected(sdk::Renderer::create(options), sdk::ErrorCode::invalid_argument), "Foreign backend identity was accepted");
     const auto rejected_cases = verifyGeometryRejections(*renderer);
+    const auto invalid_dpi = verifyDpiRejections(*renderer, list);
     const GeometryScene scene;
     check(rejected(renderer->renderGeometry(scene.view(), target), sdk::ErrorCode::unsupported_capability),
           "Mock reported a successful geometry render");
     std::cout << "{\"route\":\"mock\",\"sdk_fingerprint\":" << std::quoted(selection.sdk_fingerprint)
               << ",\"recorded_draws\":3,\"unsupported_backend\":true,\"thread_affinity\":true"
-              << ",\"invalid_geometry_cases\":" << rejected_cases << "}\n";
+              << ",\"invalid_geometry_cases\":" << rejected_cases << ",\"invalid_dpi_cases\":" << invalid_dpi << "}\n";
 }
 
 std::size_t verifyPixels(sdk::Renderer& renderer, const core::DisplayList& list, sdk::OffscreenTarget requested, bool empty,
@@ -311,6 +386,103 @@ std::size_t geometryContracts(sdk::Renderer& renderer, bool validation) {
     return pixels;
 }
 
+struct CompositionObservation {
+    std::size_t compared{}, exact{};
+    int max_channel_delta{};
+    unsigned deep_alpha{};
+};
+
+constexpr std::size_t deep_layer_count = 1024;
+
+unsigned deepOpacityContract(sdk::Renderer& renderer, bool validation) {
+    const Scene scene;
+    constexpr core::RenderColor transparent{13, 83, 177, 0};
+    constexpr core::RenderColor almost_clear{255, 255, 255, 1};
+    const std::vector<core::DrawCommand> draws(deep_layer_count, core::FillRect{{1, 1, 1, 1}, almost_clear});
+    const auto list = core::buildDisplayList(scene.frame, std::array{core::RenderNode{scene.root, false, draws}}).value();
+    const auto output = must(renderer.render(list, {3, 3, sdk::Format::rgba8_unorm, transparent}));
+    const auto* image = std::get_if<sdk::OffscreenImage>(&output);
+    check(image && image->pixels.size() == 9 && image->validation_errors.has_value() == validation &&
+          image->validation_errors.value_or(0) == 0, "Deep opacity output or validation differed");
+    const auto expected_alpha = std::lround(255 * (1 - std::pow(254 / 255.0, deep_layer_count)));
+    for (std::size_t index = 0; index < image->pixels.size(); ++index) {
+        const auto pixel = image->pixels[index];
+        if (index != 4) {
+            check(pixel == transparent, "A deeply blended rectangle changed pixels outside its bounds");
+        } else if (pixel.red != 255 || pixel.green != 255 || pixel.blue != 255 ||
+                   std::abs(int(pixel.alpha) - expected_alpha) > 1) {
+            throw std::runtime_error("Deep source-over did not converge (expected alpha " + std::to_string(expected_alpha) +
+                                     ", got " + std::to_string(pixel.alpha) + ")");
+        }
+    }
+    return image->pixels[4].alpha;
+}
+
+core::RenderColor referencePixel(core::RenderColor clear_color, double x, double y, bool opaque, bool& blended) {
+    double alpha = clear_color.alpha / 255.0;
+    std::array premultiplied{clear_color.red * alpha, clear_color.green * alpha, clear_color.blue * alpha};
+    bool painted{};
+    for (const auto& [left, top, right, bottom, color] : composition_layers) {
+        if (x < left || y < top || x >= right || y >= bottom) continue;
+        const double amount = opaque ? 1.0 : color.alpha / 255.0;
+        const std::array source{color.red, color.green, color.blue};
+        for (std::size_t channel = 0; channel < source.size(); ++channel)
+            premultiplied[channel] = source[channel] * amount + premultiplied[channel] * (1 - amount);
+        alpha = amount + alpha * (1 - amount);
+        painted = true;
+        blended = amount != 1.0;
+    }
+    if (!painted) return clear_color;
+    const auto rounded = [](double value) { return static_cast<std::uint8_t>(std::lround(value)); };
+    return {rounded(premultiplied[0] / alpha), rounded(premultiplied[1] / alpha),
+            rounded(premultiplied[2] / alpha), rounded(alpha * 255)};
+}
+
+CompositionObservation compositionContracts(sdk::Renderer& renderer, bool validation) {
+    const auto translucent = compositionList(false);
+    const auto opaque = compositionList(true);
+    constexpr auto rgba8 = sdk::Format::rgba8_unorm;
+    struct Fixture { sdk::OffscreenTarget target; double scale; bool opaque; };
+    constexpr std::array fixtures{
+        Fixture{{13, 9, rgba8, clear}, 1, false},
+        Fixture{{13, 8, rgba8, {13, 83, 177, 0}}, 1.25, false},
+        Fixture{{18, 13, rgba8, {80, 11, 43, 103}}, 1.5, false},
+        Fixture{{21, 15, rgba8, {17, 33, 65, 255}}, 2, false},
+        Fixture{{18, 13, rgba8, clear}, 1.5, true},
+    };
+    CompositionObservation observation;
+    for (const auto& [target, scale, is_opaque] : fixtures) {
+        const auto& list = is_opaque ? opaque : translucent;
+        const auto output = must(renderer.render(list, target, {scale}));
+        const auto* image = std::get_if<sdk::OffscreenImage>(&output);
+        check(image && image->tree_revision == list.treeRevision() && image->width == target.width &&
+              image->height == target.height && image->pixels.size() == std::size_t(target.width) * target.height &&
+              image->validation_errors.has_value() == validation && image->validation_errors.value_or(0) == 0,
+              "Composition dimensions, revision or validation differed");
+        for (std::uint32_t y = 0; y < target.height; ++y) {
+            for (std::uint32_t x = 0; x < target.width; ++x) {
+                bool blended{};
+                const auto expected = referencePixel(target.clear, (x + 0.5) / scale, (y + 0.5) / scale, is_opaque, blended);
+                const auto actual = image->pixels[std::size_t(y) * target.width + x];
+                const auto delta = std::max({std::abs(int(actual.red) - expected.red), std::abs(int(actual.green) - expected.green),
+                    std::abs(int(actual.blue) - expected.blue), std::abs(int(actual.alpha) - expected.alpha)});
+                // Intermediate half floats may round genuinely blended channels by one output unit.
+                if (delta > (blended ? 1 : 0))
+                    throw std::runtime_error("Wrong source-over RGBA at scale " + std::to_string(scale) + " at " +
+                        std::to_string(x) + "," + std::to_string(y) + " (expected " + std::to_string(expected.red) + "," +
+                        std::to_string(expected.green) + "," + std::to_string(expected.blue) + "," + std::to_string(expected.alpha) +
+                        ", got " + std::to_string(actual.red) + "," + std::to_string(actual.green) + "," +
+                        std::to_string(actual.blue) + "," + std::to_string(actual.alpha) + ")");
+                ++observation.compared;
+                if (delta == 0) ++observation.exact;
+                observation.max_channel_delta = std::max(observation.max_channel_delta, delta);
+            }
+        }
+    }
+    observation.deep_alpha = deepOpacityContract(renderer, validation);
+    return observation;
+}
+
 void gpuContracts(sdk::AdapterClass kind, bool validation) {
     const auto candidates = must(sdk::enumerateAdapters(sdk::Backend::d3d12));
     const auto adapter = std::ranges::find(candidates, kind, &sdk::AdapterInfo::kind);
@@ -324,7 +496,8 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
     check(selection.route == sdk::Route::d3d12 && selection.adapter && selection.adapter->id == adapter->id &&
           selection.adapter->kind == kind && selection.capabilities.opaque_integer_rectangles &&
           selection.capabilities.rgba8_offscreen && selection.capabilities.indexed_geometry &&
-          selection.capabilities.rgba8_texture_upload && !selection.fallback_reason && selection.sdk_fingerprint.size() == 64,
+          selection.capabilities.rgba8_texture_upload && selection.capabilities.display_list_source_over &&
+          !selection.fallback_reason && selection.sdk_fingerprint.size() == 64,
           "Exact adapter or capability negotiation failed");
     auto unknown = options;
     unknown.fallback = sdk::Fallback::mock;
@@ -338,13 +511,9 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
     const Scene scene;
     const auto list = scene.opaque();
     const auto text = scene.with(core::DrawText{{1, 1, 2, 2}, 3, 12, "Label", red});
-    const auto alpha = scene.with(core::FillRect{{1, 1, 2, 2}, {20, 32, 64, 128}});
-    const auto fractional = scene.with(core::FillRect{{0.5, 1, 2, 2}, red});
     auto bgra = target;
     bgra.format = sdk::Format::bgra8_unorm;
     check(rejected(renderer->render(text, target), sdk::ErrorCode::unsupported_command) &&
-          rejected(renderer->render(alpha, target), sdk::ErrorCode::unsupported_command) &&
-          rejected(renderer->render(fractional, target), sdk::ErrorCode::unsupported_command) &&
           rejected(renderer->render(list, bgra), sdk::ErrorCode::unsupported_target), "Unsupported GPU commands or format were accepted");
     std::size_t pixels{};
     pixels += verifyPixels(*renderer, list, target, false, validation);
@@ -368,12 +537,17 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
     }
     const auto rejected_cases = verifyGeometryRejections(*renderer);
     const auto geometry_pixels = geometryContracts(*renderer, validation);
+    const auto invalid_dpi = verifyDpiRejections(*renderer, list);
+    const auto composition = compositionContracts(*renderer, validation);
     std::cout << "{\"route\":\"d3d12\",\"adapter\":" << std::quoted(selection.adapter->name)
               << ",\"adapter_id\":" << selection.adapter->id.value << ",\"software\":"
               << (kind == sdk::AdapterClass::software ? "true" : "false") << ",\"sdk_fingerprint\":"
               << std::quoted(selection.sdk_fingerprint) << ",\"validation_errors\":" << (validation ? "0" : "null")
               << ",\"pixels_checked\":" << pixels << ",\"geometry_pixels_checked\":" << geometry_pixels
-              << ",\"invalid_geometry_cases\":" << rejected_cases << "}\n";
+              << ",\"invalid_geometry_cases\":" << rejected_cases << ",\"invalid_dpi_cases\":" << invalid_dpi
+              << ",\"composition_pixels_checked\":" << composition.compared << ",\"composition_pixels_exact\":" << composition.exact
+              << ",\"composition_max_channel_delta\":" << composition.max_channel_delta
+              << ",\"deep_opacity_layers\":" << deep_layer_count << ",\"deep_opacity_alpha\":" << composition.deep_alpha << "}\n";
 }
 } // namespace
 
