@@ -145,9 +145,9 @@
 
 | ID | 기능 | 설계 | 구현 | 테스트 | 문서 | 최종 상태 |
 |---|---|---|---|---|---|---|
-| GXML-001 | XML 파싱·이름공간·입력 제한 | 완료 · 실험 범위 | 부분 구현 | Windows 통과 | [GXML 규격](GXML_SPEC.md) | Window와 leaf 검증, 제품 P4-08 예정 |
+| GXML-001 | XML 파싱·이름공간·입력 제한 | 완료 · 실험 범위 | 부분 구현 | Windows·Linux·macOS headless CI 통과 | [GXML 규격](GXML_SPEC.md) | Window와 leaf 검증, 제품 P4-08 예정 |
 | GXML-002 | 바인딩·등록 명령·컴포넌트 | 진행 중 · 제품 초안 | 부분 구현 | Settings OneWay·TwoWay·명령 및 오류 확인 | [스키마](GXML_SPEC.md#바인딩과-명령) | 다른 바인딩·템플릿 P4-09 예정 |
-| GCSS-001 | Core 선택자와 cascade | 완료 · 실험 범위 | 부분 구현 | 기본 선택·색·크기 Windows 통과 | [GCSS 규격](GCSS_SPEC.md) | 상속·동적 상태·표현·확장 검증 필요 |
+| GCSS-001 | Core 선택자와 cascade | 완료 · 실험 범위 | 부분 구현 | 기본 선택·색·크기 CI 통과 | [GCSS 규격](GCSS_SPEC.md) | 상속·동적 상태·표현·확장 검증 필요 |
 | GCSS-002 | Native·Graphics·Game | 진행 중 · 확장 초안 | 미진행 | 미진행 | [네 계층](GCSS_SPEC.md) | 제품 P4-09/P5-08/P9-07 대기 |
 | GXMLC-001 | 공통 IR·AOT·원본 맵 | 진행 중 · 출력 후보 정의 | 부분 구현 | 해석·C++ AOT와 ASan 확인 | [컴파일러](GXML_COMPILER.md) | Binary UI·Bytecode·Hybrid 미측정 |
 | TOOLS-001 | Designer·LSP·Sandbox 소비 | 진행 중 · 통합 초안 | 미진행 | GXML CLI 진단과 기존 Designer 회귀 통과 | [도구](GXML_COMPILER.md#designer와-lsp) | 제품 연동·저장·편집 검증 필요 |

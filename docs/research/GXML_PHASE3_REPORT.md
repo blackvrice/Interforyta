@@ -46,4 +46,6 @@ python tools/gxmlc.py --markup prototypes/gxml/settings.gxml --style prototypes/
   --codegen "$b/prototypes/declarative-dsl/Release/gui_dsl_codegen.exe" --output out/gxml-manual-repro
 ```
 
-Windows ASan은 별도 빌드 폴더에서 `-DCMAKE_CXX_FLAGS="/fsanitize=address /Zi"`와 `-DCMAKE_EXE_LINKER_FLAGS="/INCREMENTAL:NO /DEBUG"`를 넣어 같은 CTest를 실행한다. GitHub Actions의 headless 행렬은 Windows·Linux·macOS에서 독립 옵션을 빌드한다. 운영체제별 결과는 해당 실행에서 판정한다. 제품 Surface·GPU·IME 지원은 별도 수용이 필요하다. [CI 구성](../../.github/workflows/gxml-contracts.yml)
+Windows ASan은 별도 빌드 폴더에서 `-DCMAKE_CXX_FLAGS="/fsanitize=address /Zi"`와 `-DCMAKE_EXE_LINKER_FLAGS="/INCREMENTAL:NO /DEBUG"`를 넣어 같은 CTest를 실행한다.
+
+GitHub Actions에서 수정 커밋 `72f8122`의 Windows Server 2022, Ubuntu 24.04, macOS 15가 모두 독립 옵션 빌드와 `gxml_compiler_contracts`를 통과했다. 이 실행의 범위는 headless 컴파일·의미 및 프레임 계약이다. 제품 Surface·GPU·IME 지원은 플랫폼별 수용이 필요하다. [CI 구성](../../.github/workflows/gxml-contracts.yml) · [CI 실행](https://github.com/blackvrice/GraphicsUI/actions/runs/45309718381) · [CI 결과 기록](../../benchmarks/results/phase3/2026-11-24/gxml-compiler-ci-01.json)

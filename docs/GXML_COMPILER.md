@@ -35,7 +35,7 @@ flowchart LR
 
 비교는 동일 node/paint·명령·리소스, 100/1,000/10,000 요소 및 100,000+ 가상 행, Grid/Dock·다중 창·차트·동시 애니메이션·DPI·게임 HUD와 월드 UI를 사용한다. 시작과 UI 로드, RAM/VRAM·유휴/작업 CPU·GPU, frame P50/P95/P99·FPS·1% low, layout/style/binding/input→표시·draw call, 전체/증분 빌드·바이너리·Hot Reload 경과를 분리한다. WPF·WinUI 3·Qt Widgets/Quick·Avalonia·Flutter Desktop·Electron·Dear ImGui·Unity UI Toolkit과 기존 C++ Builder에 동일 시나리오를 맞춘다. 실행 품질과 호스트 차이 및 미측정은 원자료에 남긴다. 초기 실험은 같은 Settings의 해석·C++ AOT만 측정한다. [벤치마크와 재현](research/GXML_PHASE3_REPORT.md)
 
-후속 AOT에서는 정적 트리·스타일/선택자 인덱스·ID 할당·문자열과 스타일 중복 제거·상수 계산·리소스 그래프 정리·정적 바인딩·이벤트 연결·데이터 정렬/압축을 실험한다. 결정론적 생성과 소스 맵을 기준으로 콘텐츠 키·증분·독립 소스 병렬화를 평가한다. 동적 데이터·창 크기·테마·애니메이션·조건/반복은 런타임에 남는다.
+현재 생성 C++도 동적 값은 기존 환경의 이름 기반 조회로 읽는다. 후속 AOT에서는 정적 트리·스타일/선택자 인덱스·ID 할당·문자열과 스타일 중복 제거·상수 계산·리소스 그래프 정리·정적 바인딩·이벤트 연결·데이터 정렬/압축을 실험한다. 결정론적 생성과 소스 맵을 기준으로 콘텐츠 키·증분·독립 소스 병렬화를 평가한다. 동적 데이터·창 크기·테마·애니메이션·조건/반복은 런타임에 남는다.
 
 ## Runtime과 스레드
 
