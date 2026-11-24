@@ -21,6 +21,17 @@ inline std::string read_source(const char* path) {
     return contents.str();
 }
 
+inline void apply_colors(dsl::Environment& environment, const char* path) {
+    std::istringstream colors(read_source(path));
+    std::string theme, color;
+    while (colors >> theme) {
+        if (!(colors >> color) || (theme != "dark" && theme != "light") || color.size() != 7 || color[0] != '#' ||
+            color.find_first_not_of("0123456789abcdef", 1) != std::string::npos)
+            throw std::runtime_error("Invalid markup study text color");
+        environment.values.at(theme + ".text") = color;
+    }
+}
+
 inline dsl::Environment initial_environment(dsl::Environment environment) {
     environment.values["width"] = std::int64_t{960};
     environment.values["height"] = std::int64_t{540};

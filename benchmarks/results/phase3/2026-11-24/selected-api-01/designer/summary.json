@@ -1,0 +1,67 @@
+{
+  "protocol": "p3-designer-roundtrip-v1",
+  "fixture_sha256": "a8e19681476487ee8a491fa08d987cc362a50aca77752aad10cbe1ec27407992",
+  "authored_xml_sha256": "2e8669fed81ae0c6510a9a41726a6185c1aa144e9944665d03b3c8025026cfe1",
+  "stable_ids": [
+    "editor.root",
+    "editor.explorer",
+    "editor.select-camera",
+    "editor.viewport",
+    "editor.inspector"
+  ],
+  "revisions": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "frames_verified": 7,
+  "rejected_edits": [
+    "Revision conflict",
+    "Previous value conflict",
+    "Bounds outside the supported fixed layout range",
+    "Duplicate edit target",
+    "Target is outside the editable Editor properties"
+  ],
+  "rejected_previews": [
+    {
+      "code": "E_NAME",
+      "source": "invalid-name.xml:7",
+      "node_id": "editor.inspector"
+    },
+    {
+      "code": "E_LAYOUT",
+      "source": "invalid-layout.xml:6",
+      "node_id": "editor.viewport"
+    }
+  ],
+  "retired_handles_rejected": 4,
+  "retained_input_accepted": true,
+  "measurements": {
+    "import_export_ns": 471600,
+    "edit_roundtrip_ns": 175300,
+    "lowering_ns": {
+      "edited": 163700,
+      "invalid-name": 87800,
+      "invalid-layout": 95200,
+      "redo": 86100
+    },
+    "native_process_wall_ms": 23.498000000017782,
+    "incremental_build_ms": null,
+    "integrated_preview_p95_ms": null
+  },
+  "artifacts_sha256": {
+    "edited.gui": "29ea0e84ad062744356531fd35eaf66e29108d11b6e1a32ea79261936c527fc4",
+    "edited.tsv": "c51f0c41d0122f14a4ef047d91fe9226a6335fbfdc972942517413bc255bc059",
+    "edited.xml": "b3605ec7d60fc98a4d5fe65fd785f4a667310c9aff92d6c45876b3e2af612fcb",
+    "invalid-layout.gui": "7a01f4d8f2ade3348cd7001358c9d0cc0d17f8b23fc4465dc7795c918765f37d",
+    "invalid-layout.xml": "1c47ae2f14494a70dbd23026c1a586eb7e3ac949f8a3ec95e68bec5f4e1a0455",
+    "invalid-name.gui": "a4a6d756fad60231998d8e5e48212e041b655d63f87af0e94250d39cd6e21814",
+    "invalid-name.xml": "42c1ece41cc3adc747e96a05d4a0f97d51926c8adf2dc1877fbc73851f987ad7",
+    "native-preview.json": "44a5dcc46aa71df96155c06c1f48d85f9cea2b5c2c0a775bbc0886d6d9d5abaf",
+    "redo.gui": "29ea0e84ad062744356531fd35eaf66e29108d11b6e1a32ea79261936c527fc4",
+    "redo.xml": "b3605ec7d60fc98a4d5fe65fd785f4a667310c9aff92d6c45876b3e2af612fcb",
+    "typed-export.json": "48a35a2bd69b2b00a42e0194158dac0eb8aacffbca81773abad19705f8d6fc64",
+    "undo.tsv": "764aefeeff5514f4365d831e938dd7eb7f6c5e55435d539ea559b4868a1a3ae5"
+  }
+}

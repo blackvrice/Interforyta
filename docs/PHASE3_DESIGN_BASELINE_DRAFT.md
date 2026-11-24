@@ -1,6 +1,6 @@
 # GraphicsUI Phase 3 설계 기준선 초안
 
-**G2 CONDITIONAL · G3 BLOCKED · Phase 4 진입 대기**. ADR 0001~0009의 핵심 설계와 플랫폼·SDK·도구 경계를 반영했다. P3-07의 선택 API 실행과 제품 수용 증거를 P3-08 기준선 판정에 사용한다. [G2 판정](research/G2_REVIEW.md) · [품질 게이트](research/PHASE3_QUALITY_GATES.md) · [설계 결정](adr/README.md)
+**G2 CONDITIONAL · G3 BLOCKED · Phase 4 진입 대기**. ADR 0001~0009와 P3-07의 두 작성 경로 최소 실행을 확보했다. P3-08에서 이 증거를 기준선에 반영하고 제품 수용의 잔여 조건을 판정한다. [G2 판정](research/G2_REVIEW.md) · [품질 게이트](research/PHASE3_QUALITY_GATES.md) · [설계 결정](adr/README.md) · [선택 API 실행](research/PHASE3_SELECTED_API.md)
 
 ## 모듈과 실행 경계
 
@@ -50,10 +50,10 @@ Designer 순서는 Core·기본 컴포넌트, 최소 Canvas/Inspector, 기존 �
 
 개발 기본 경로는 XML + 제한 CSS의 런타임 로드다. 배포 기본 후보는 같은 검증 문서를 만드는 typed C++ AOT와 원본 위치 매핑이다. 증분 단위는 실제 소스·생성기·스키마·토큰·해결된 자원 의존성으로 결정한다. 기존 DSL의 AOT·재생성 실험을 참고하고, 선택 XML/CSS의 실행 결과·진단·원본 매핑 동등성과 패키징을 검증한다. 공개 C++ ABI, 파일 형식 및 플러그인 계약은 각각 버전 경계를 둔다. 제품 패키지 버전 결정은 공개 계약 수용과 함께 관리한다. [도구 결정](adr/0009-tooling-designer.md)
 
-| P3-07 확인 과제 | 축소 실행 범위 | 최종 API 전 추가 검증 |
+| P3-07 확인 과제 | 확인한 실행 범위 | 제품 API 채택 전 추가 검증 |
 |---|---|---|
-| Settings | 사용자 입력·오류·상태·테마·Save 기록을 재사용한다. | 선택 API로 typed 양방향 상태, 텍스트 확정·취소와 대상 세대, Designer 속성 및 진단을 검증한다. |
-| Dashboard | 같은 C2 변경, MetricCard·동적 행·Stable ID·역순·테마를 재사용한다. | 모델 재사용·이벤트·변경 시 증분 빌드 및 동일 조건 런타임 비용을 기록한다. |
-| Editor Shell | 세 패널과 C++ 명령, Inspector 선택 전파, 고정 문서의 C++·XML 편집 왕복과 Preview rollback을 검증했다. | 선택 API의 동일 명령, 중첩 Designer 문서·Hot Reload 복구·docking, 화면 밖 Viewport 합성과 크기 변경을 검증한다. |
+| Settings | typed 입력·Save, 격리 텍스트 확정·취소 및 이전 대상 거부, 잘못된 바인딩의 원본 진단을 대조했다. | 실제 OS IME 후보창·보조기기 및 제품 Inspector에서의 편집·진단. |
+| Dashboard | 같은 MetricCard 반복, 삽입·제거·역순·그리드·테마와 두 경로의 기록 일치를 검증했다. | 대형 목록·복합 테마의 통합 런타임 비용과 장시간 갱신. |
+| Editor Shell | Inspector 선택 유지, 같은 창 안의 도킹, D3D12 화면 밖 Viewport 합성·크기 변경, 등록 문서의 Designer 왕복·복구 및 증분 빌드를 검증했다. | 실제 IDE·상주 Preview, 멀티윈도우 도킹과 외부 GPU 자원 공유·실제 표시. |
 
-P3-01~06의 선택을 기준으로 P3-07 최소 예제를 착수할 수 있다. **P3-08 기준선은 초안**이다. 실제 제품 통합, 독립 사용자군, 표시·유휴·입력, 한국어 IME·접근성·다른 OS, 후보 통합 비용과 범용 Designer 검증이 남았다. G3 승인을 받은 뒤 Core·수명/State, SDK Surface 렌더러, Layout/Theme/Components, 텍스트·IME·접근성 순으로 제품 릴리스 작업을 시작한다.
+**P3-08 기준선은 초안**이다. 실제 제품 통합, 독립 사용자군, 표시·유휴·입력, 한국어 IME·접근성·다른 OS, 후보 통합 비용과 범용 Designer 검증이 남았다. G3 승인을 받은 뒤 Core·수명/State, SDK Surface 렌더러, Layout/Theme/Components, 텍스트·IME·접근성 순으로 제품 릴리스 작업을 시작한다.

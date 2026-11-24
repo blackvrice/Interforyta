@@ -11,6 +11,13 @@ add_dependencies(gui_phase3_designer gui_dsl_domain_inputs)
 add_executable(gui_phase3_nested_editor nested_editor.cpp nested_editor_properties.cpp)
 target_link_libraries(gui_phase3_nested_editor PRIVATE gui_declarative_dsl)
 add_dependencies(gui_phase3_nested_editor gui_dsl_domain_inputs)
+if(WIN32)
+  add_executable(gui_phase3_selected_api selected_api.cpp selected_api_views.cpp
+    "../platform-input/input.cpp")
+  target_link_libraries(gui_phase3_selected_api PRIVATE gui_declarative_dsl)
+  target_compile_definitions(gui_phase3_selected_api PRIVATE GUI_AUTHORING_COMPONENT_CHANGE)
+  add_dependencies(gui_phase3_selected_api gui_dsl_domain_inputs)
+endif()
 if(TARGET gui_cpp_builder AND TARGET gui_hybrid)
   add_executable(gui_phase3_nested_builder nested_editor_builder.cpp nested_editor_properties.cpp)
   target_link_libraries(gui_phase3_nested_builder PRIVATE gui_cpp_builder)
@@ -20,6 +27,12 @@ if(TARGET gui_cpp_builder AND TARGET gui_hybrid)
   target_link_libraries(gui_phase3_nested_hybrid PRIVATE gui_hybrid)
 endif()
 if(BUILD_TESTING)
+  if(TARGET gui_phase3_selected_api)
+    add_test(NAME phase3_selected_api_contracts
+      COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_phase3_selected_api.py"
+        --executable "$<TARGET_FILE:gui_phase3_selected_api>" --check)
+    set_tests_properties(phase3_selected_api_contracts PROPERTIES TIMEOUT 90)
+  endif()
   add_test(NAME phase3_markup_contracts
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/run_phase3_markup.py"
       --executable "$<TARGET_FILE:gui_phase3_markup>" --check)

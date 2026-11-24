@@ -1,0 +1,20 @@
+<ui>
+  <component name="InspectorRow" params="key: string, row_top: int, caption: string">
+    <label key="key" layout="fixed(select(dock_left, 16, 736), row_top, 192, 32)"
+           text="caption + selected" value="selected"/>
+  </component>
+  <view name="editor">
+    <canvas id="editor.root" layout="fill()"/>
+    <label id="editor.explorer" layout="fixed(16, 16, 180, 32)" text='"Explorer"'/>
+    <button id="editor.select-camera" layout="fixed(16, 56, 180, 32)" text='"Camera"' on='"select_camera"'/>
+    <button id="editor.dock" layout="fixed(16, 96, 180, 32)" text='"Move Inspector"' on='"move_dock"'/>
+    <button id="editor.splitter" layout="fixed(16, 136, 180, 32)" text='"Resize Viewport"' on='"resize_viewport"'/>
+    <button id="editor.viewport-toggle" layout="fixed(16, 176, 180, 32)" text='"Toggle Viewport"' on='"toggle_viewport"'/>
+    <when test="viewport_attached">
+      <label id="editor.viewport" layout="fixed(select(dock_left, 240, 216), 144, select(wide_viewport, 512, 480), 296)"
+             text='"Viewport"'/>
+    </when>
+    <use name="InspectorRow" args='"editor.scene.selection", 244, "Scene: "'/>
+    <use name="InspectorRow" args='"editor.preview.selection", 288, "Preview: "'/>
+  </view>
+</ui>

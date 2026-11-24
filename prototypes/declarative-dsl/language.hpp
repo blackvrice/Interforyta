@@ -763,6 +763,13 @@ public:
         impl_->program = compile(source, std::move(file), impl_->schema, actions);
         impl_->env = std::move(env); impl_->actions = std::move(actions);
     }
+    Session(Program program, Environment env, Actions actions) : impl_(std::make_shared<Impl>()) {
+        impl_->schema = schema_of(env);
+        validate_schema(impl_->schema, program.file);
+        Checker(program, actions).program(impl_->schema);
+        impl_->program = std::move(program);
+        impl_->env = std::move(env); impl_->actions = std::move(actions);
+    }
     Session(std::string file, std::string workload, Environment env, Actions actions, Renderer renderer) : impl_(std::make_shared<Impl>()) {
         if (!renderer) throw std::invalid_argument("Missing compiled DSL renderer");
         impl_->schema = schema_of(env);

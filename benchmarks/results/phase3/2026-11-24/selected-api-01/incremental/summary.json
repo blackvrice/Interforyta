@@ -1,0 +1,304 @@
+{
+  "task_id": "P3-07",
+  "build_source_manifest_sha256": "d20f7130adb6656ad5120097bc53ce06c7e8785a264962304ae031a8b7f336f1",
+  "toolchain": "MSVC Release Ninja Multi-Config",
+  "cases": [
+    {
+      "stage": "baseline-no-op",
+      "steps": [],
+      "artifacts_changed": [],
+      "before": {
+        "designer_authored_source_object": {
+          "sha256": "14f4aced1df5d4b7475d9fd8ebf122ea58924df31668c8abf43af086be86b30f",
+          "mtime_ns": 1795483047426330900,
+          "bytes": 862348
+        },
+        "host_object": {
+          "sha256": "d8ab5af36afce8b2b9ece1dd572f70cbb397fda744a9dfb1c31fd3768848afce",
+          "mtime_ns": 1795483050034637800,
+          "bytes": 6511913
+        },
+        "shared_domain_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795483044974520200,
+          "bytes": 7694
+        },
+        "executable": {
+          "sha256": "24cb6f5a682f7af27b5a71699f26f358e5a4b17d86e618c3f9819489e29b1ba2",
+          "mtime_ns": 1795483050227860700,
+          "bytes": 336384
+        }
+      },
+      "after": {
+        "designer_authored_source_object": {
+          "sha256": "14f4aced1df5d4b7475d9fd8ebf122ea58924df31668c8abf43af086be86b30f",
+          "mtime_ns": 1795483047426330900,
+          "bytes": 862348
+        },
+        "host_object": {
+          "sha256": "d8ab5af36afce8b2b9ece1dd572f70cbb397fda744a9dfb1c31fd3768848afce",
+          "mtime_ns": 1795483050034637800,
+          "bytes": 6511913
+        },
+        "shared_domain_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795483044974520200,
+          "bytes": 7694
+        },
+        "executable": {
+          "sha256": "24cb6f5a682f7af27b5a71699f26f358e5a4b17d86e618c3f9819489e29b1ba2",
+          "mtime_ns": 1795483050227860700,
+          "bytes": 336384
+        }
+      },
+      "wall_ms": 64.63210000015351,
+      "stdout_bytes_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6",
+      "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "stage": "css-edit",
+      "steps": [],
+      "artifacts_changed": [],
+      "before": {
+        "designer_authored_source_object": {
+          "sha256": "14f4aced1df5d4b7475d9fd8ebf122ea58924df31668c8abf43af086be86b30f",
+          "mtime_ns": 1795483047426330900,
+          "bytes": 862348
+        },
+        "host_object": {
+          "sha256": "d8ab5af36afce8b2b9ece1dd572f70cbb397fda744a9dfb1c31fd3768848afce",
+          "mtime_ns": 1795483050034637800,
+          "bytes": 6511913
+        },
+        "shared_domain_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795483044974520200,
+          "bytes": 7694
+        },
+        "executable": {
+          "sha256": "24cb6f5a682f7af27b5a71699f26f358e5a4b17d86e618c3f9819489e29b1ba2",
+          "mtime_ns": 1795483050227860700,
+          "bytes": 336384
+        }
+      },
+      "after": {
+        "designer_authored_source_object": {
+          "sha256": "14f4aced1df5d4b7475d9fd8ebf122ea58924df31668c8abf43af086be86b30f",
+          "mtime_ns": 1795483047426330900,
+          "bytes": 862348
+        },
+        "host_object": {
+          "sha256": "d8ab5af36afce8b2b9ece1dd572f70cbb397fda744a9dfb1c31fd3768848afce",
+          "mtime_ns": 1795483050034637800,
+          "bytes": 6511913
+        },
+        "shared_domain_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795483044974520200,
+          "bytes": 7694
+        },
+        "executable": {
+          "sha256": "24cb6f5a682f7af27b5a71699f26f358e5a4b17d86e618c3f9819489e29b1ba2",
+          "mtime_ns": 1795483050227860700,
+          "bytes": 336384
+        }
+      },
+      "wall_ms": 67.33169999984057,
+      "stdout_bytes_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6",
+      "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "stage": "cpp-edit",
+      "steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_selected_api.dir\\Release\\selected_api_views.cpp.obj\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_selected_api.exe\r"
+      ],
+      "artifacts_changed": [
+        "designer_authored_source_object",
+        "executable"
+      ],
+      "before": {
+        "designer_authored_source_object": {
+          "sha256": "14f4aced1df5d4b7475d9fd8ebf122ea58924df31668c8abf43af086be86b30f",
+          "mtime_ns": 1795483047426330900,
+          "bytes": 862348
+        },
+        "host_object": {
+          "sha256": "d8ab5af36afce8b2b9ece1dd572f70cbb397fda744a9dfb1c31fd3768848afce",
+          "mtime_ns": 1795483050034637800,
+          "bytes": 6511913
+        },
+        "shared_domain_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795483044974520200,
+          "bytes": 7694
+        },
+        "executable": {
+          "sha256": "24cb6f5a682f7af27b5a71699f26f358e5a4b17d86e618c3f9819489e29b1ba2",
+          "mtime_ns": 1795483050227860700,
+          "bytes": 336384
+        }
+      },
+      "after": {
+        "designer_authored_source_object": {
+          "sha256": "3a4f41ce0b28e68c12ff82ebeb9cf5a12266ed0f7aca17d5b2f6800d7da4c7ee",
+          "mtime_ns": 1795483052750860700,
+          "bytes": 862361
+        },
+        "host_object": {
+          "sha256": "d8ab5af36afce8b2b9ece1dd572f70cbb397fda744a9dfb1c31fd3768848afce",
+          "mtime_ns": 1795483050034637800,
+          "bytes": 6511913
+        },
+        "shared_domain_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795483044974520200,
+          "bytes": 7694
+        },
+        "executable": {
+          "sha256": "499c2ad2be5fbfdac7eb52ac95eaa4627f4ec470ec40935b06da9f9f19a406fb",
+          "mtime_ns": 1795483052917069900,
+          "bytes": 336384
+        }
+      },
+      "wall_ms": 2378.2498999999007,
+      "stdout_bytes_sha256": "300c38aa32a2ad0eea1093305eeb95fff9626109bb34fee38fd6113e57f77afb",
+      "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "stage": "cpp-restore",
+      "steps": [
+        "Building CXX object prototypes\\phase3-markup\\CMakeFiles\\gui_phase3_selected_api.dir\\Release\\selected_api_views.cpp.obj\r",
+        "Linking CXX executable prototypes\\phase3-markup\\Release\\gui_phase3_selected_api.exe\r"
+      ],
+      "artifacts_changed": [
+        "designer_authored_source_object",
+        "executable"
+      ],
+      "before": {
+        "designer_authored_source_object": {
+          "sha256": "3a4f41ce0b28e68c12ff82ebeb9cf5a12266ed0f7aca17d5b2f6800d7da4c7ee",
+          "mtime_ns": 1795483052750860700,
+          "bytes": 862361
+        },
+        "host_object": {
+          "sha256": "d8ab5af36afce8b2b9ece1dd572f70cbb397fda744a9dfb1c31fd3768848afce",
+          "mtime_ns": 1795483050034637800,
+          "bytes": 6511913
+        },
+        "shared_domain_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795483044974520200,
+          "bytes": 7694
+        },
+        "executable": {
+          "sha256": "499c2ad2be5fbfdac7eb52ac95eaa4627f4ec470ec40935b06da9f9f19a406fb",
+          "mtime_ns": 1795483052917069900,
+          "bytes": 336384
+        }
+      },
+      "after": {
+        "designer_authored_source_object": {
+          "sha256": "2ff8cfd341a9b78cc49d37e1080676e1454f98564676033699b457cfe1a8dddc",
+          "mtime_ns": 1795483055198539800,
+          "bytes": 862348
+        },
+        "host_object": {
+          "sha256": "d8ab5af36afce8b2b9ece1dd572f70cbb397fda744a9dfb1c31fd3768848afce",
+          "mtime_ns": 1795483050034637800,
+          "bytes": 6511913
+        },
+        "shared_domain_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795483044974520200,
+          "bytes": 7694
+        },
+        "executable": {
+          "sha256": "9f1c55595d473e191114ae8bc1c769d5798a370a25819b07714864a288a99323",
+          "mtime_ns": 1795483055381530400,
+          "bytes": 336384
+        }
+      },
+      "wall_ms": 2366.2500999998883,
+      "stdout_bytes_sha256": "300c38aa32a2ad0eea1093305eeb95fff9626109bb34fee38fd6113e57f77afb",
+      "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "stage": "restored-no-op",
+      "steps": [],
+      "artifacts_changed": [],
+      "before": {
+        "designer_authored_source_object": {
+          "sha256": "2ff8cfd341a9b78cc49d37e1080676e1454f98564676033699b457cfe1a8dddc",
+          "mtime_ns": 1795483055198539800,
+          "bytes": 862348
+        },
+        "host_object": {
+          "sha256": "d8ab5af36afce8b2b9ece1dd572f70cbb397fda744a9dfb1c31fd3768848afce",
+          "mtime_ns": 1795483050034637800,
+          "bytes": 6511913
+        },
+        "shared_domain_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795483044974520200,
+          "bytes": 7694
+        },
+        "executable": {
+          "sha256": "9f1c55595d473e191114ae8bc1c769d5798a370a25819b07714864a288a99323",
+          "mtime_ns": 1795483055381530400,
+          "bytes": 336384
+        }
+      },
+      "after": {
+        "designer_authored_source_object": {
+          "sha256": "2ff8cfd341a9b78cc49d37e1080676e1454f98564676033699b457cfe1a8dddc",
+          "mtime_ns": 1795483055198539800,
+          "bytes": 862348
+        },
+        "host_object": {
+          "sha256": "d8ab5af36afce8b2b9ece1dd572f70cbb397fda744a9dfb1c31fd3768848afce",
+          "mtime_ns": 1795483050034637800,
+          "bytes": 6511913
+        },
+        "shared_domain_input": {
+          "sha256": "525dd08d406a0c893ba0a2ecfd9885b6864c2ceddd3eb85583bd5906a47e42f9",
+          "mtime_ns": 1795483044974520200,
+          "bytes": 7694
+        },
+        "executable": {
+          "sha256": "9f1c55595d473e191114ae8bc1c769d5798a370a25819b07714864a288a99323",
+          "mtime_ns": 1795483055381530400,
+          "bytes": 336384
+        }
+      },
+      "wall_ms": 62.63530000001083,
+      "stdout_bytes_sha256": "71aa391ec7d7e291b419a7f40fba91919e14ac2394ab4e8b66ed126e267d70f6",
+      "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "preview_executions": 4,
+  "verified_frames": 136,
+  "evidence_sha256": {
+    "baseline-preview/colors.txt": "9371d2bb88c2584ced4555b5639cb259a941943a809f663ae3a85b6289fcab51",
+    "baseline-preview/dashboard-style.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "baseline-preview/editor_docked.gui": "73686a4ea3eaecd696f31d150997d44660045554b6550f8452e11430d55ca503",
+    "baseline-preview/run.json": "13f9aecd79b032242f976e558decc912d976d8406e0327ff1090f3078dfea28f",
+    "baseline-preview/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "configure.json": "77452c9b5301d6013ca8489a1d9fa5c96e2b087598e632cf4b70d610f02381ce",
+    "edited-preview/colors.txt": "9371d2bb88c2584ced4555b5639cb259a941943a809f663ae3a85b6289fcab51",
+    "edited-preview/dashboard-style.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "edited-preview/editor_docked.gui": "73686a4ea3eaecd696f31d150997d44660045554b6550f8452e11430d55ca503",
+    "edited-preview/run.json": "e2ee6a6c6211c4d3fbfd274d5450fdf9520bd53d036e86223695021e90208a32",
+    "edited-preview/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "restored-preview/colors.txt": "9371d2bb88c2584ced4555b5639cb259a941943a809f663ae3a85b6289fcab51",
+    "restored-preview/dashboard-style.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "restored-preview/editor_docked.gui": "73686a4ea3eaecd696f31d150997d44660045554b6550f8452e11430d55ca503",
+    "restored-preview/run.json": "5b8b381305dfcf8530e121094835fb45c95b63517fb4fb8dc9d32a022bdd8fd5",
+    "restored-preview/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "styled-preview/colors.txt": "e21c007e1e525f78a215e25a39cdf1a0a103faa38db8d0449a5ded421ebc47f3",
+    "styled-preview/dashboard-style.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "styled-preview/editor_docked.gui": "73686a4ea3eaecd696f31d150997d44660045554b6550f8452e11430d55ca503",
+    "styled-preview/run.json": "dcb7c81c810ef9caf1b083fee0ac65ce02ef9699a3ec26f2cc646b21fe32d4ff",
+    "styled-preview/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac"
+  }
+}

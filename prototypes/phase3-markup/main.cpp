@@ -2,18 +2,8 @@
 #include "editor_model.hpp"
 
 namespace {
+using editor_study::apply_colors;
 using editor_study::read_source;
-
-void apply_colors(dsl::Environment& environment, const char* path) {
-    std::istringstream colors(read_source(path));
-    std::string theme, color;
-    while (colors >> theme) {
-        if (!(colors >> color) || (theme != "dark" && theme != "light") || color.size() != 7 || color[0] != '#' ||
-            color.find_first_not_of("0123456789abcdef", 1) != std::string::npos)
-            throw std::runtime_error("Invalid markup study text color");
-        environment.values.at(theme + ".text") = color;
-    }
-}
 
 std::vector<pc::Frame> run_editor(const char* path, dsl::Environment environment, bool use_typed_editor) {
     environment = editor_study::initial_environment(std::move(environment));
