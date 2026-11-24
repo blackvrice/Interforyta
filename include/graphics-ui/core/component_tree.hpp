@@ -10,7 +10,7 @@
 
 namespace graphics_ui::core {
 
-namespace detail { struct InputData; struct StateData; }
+namespace detail { struct InputData; struct LayoutPass; struct StateData; }
 
 using ComponentType = std::uint64_t;
 using ComponentKey = std::uint64_t;
@@ -25,6 +25,7 @@ public:
 
 private:
     friend class ComponentTree;
+    friend struct detail::LayoutPass;
     ComponentHandle(std::uint64_t owner, std::uint64_t generation) noexcept
         : owner_(owner), generation_(generation) {}
 

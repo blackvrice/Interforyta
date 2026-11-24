@@ -98,13 +98,36 @@ const auto result = input.dispatchKey({KeyAction::down, save});
 if (!result || !result->handled) return 1;
 ```
 
+<a id="layout"></a>
+## 기본 레이아웃
+
+`graphics-ui/core/layout.hpp`의 `measureLayout()`은 `ComponentSnapshot`과 컴포넌트별 `LayoutNode`를 받아 논리 단위로 크기를 계산한다. 마운트된 각 컴포넌트의 세대 핸들에 설명을 하나씩 연결한다. 설명을 제공하는 순서는 자유다. 유효 가시성이 꺼진 하위 트리는 내용 측정·배치·hit-test에서 빠진다.
+
+```cpp
+const auto snapshot = tree.snapshot();
+if (!snapshot) return 1;
+const LayoutConstraints viewport{{320, 320}, {240, 240}};
+const auto measured = measureLayout(*snapshot, layout_nodes, viewport);
+if (!measured) return 1;
+const auto frame = arrangeLayout(*measured, {8, 12});
+if (!frame) return 1;
+const auto hit = frame->hitTest({pointer.x, pointer.y});
+const auto routed = input.dispatchPointer(pointer, hit);
+if (!routed) return 1;
+```
+
+- 축 제약은 유한한 최소값과 선택 최대값을 받는다. 선택 선호 크기는 제약 안에서 고정한다. 부모가 허용한 범위와 노드 자체의 제약이 겹치지 않으면 부모 범위를 따른다. 입력과 공급자가 반환하는 크기는 유한한 0 이상이어야 한다.
+- Row/Column은 게시된 형제 순서로 자식 크기를 주축에 더하고 교차축 최대값을 사용한다. 각 자식은 padding을 뺀 부모 최대 크기를 제안받는다. 넘치는 크기는 오른쪽·아래 overflow로 기록한다. Flex의 grow/shrink 배분, Grid와 정렬 확장은 후속 단계에서 다룬다.
+- 내용 측정 함수는 보이는 leaf마다 한 번 호출된다. 여백을 제외한 양축 제약을 받아 텍스트 줄바꿈처럼 제약에 따라 달라지는 크기를 돌려줄 수 있다. 측정하는 동안 입력과 설명을 변경하지 않는다. 공급자의 `Result` 오류를 전달하고 `std::bad_alloc`과 그 밖의 예외는 각각 `out_of_memory`, `evaluation_failed`로 변환한다. 좌표·크기 합이 표현 범위를 초과하면 `limit_exceeded`를 반환한다.
+- `arrangeLayout()`은 측정값에서 원점을 옮겨 배치한다. 크기 제약이나 내용이 바뀌면 다시 측정한다. `LayoutFrame`은 부모 우선 깊이 순회 순서의 상자와 부모 인덱스, overflow, 조상 경계로 제한한 hit 영역을 소유한다. `hitTest()`는 뒤쪽 상자부터 왼쪽·위쪽을 포함하고 오른쪽·아래쪽을 제외하는 영역을 검사한다. 프레임에 기록한 `treeRevision()`을 사용해 현재 트리와 같은 개정의 geometry를 선택한다. [레이아웃 결정](adr/0004-layout.md)
+
 ## 설치 및 검증
 
 ```powershell
 $b = 'out/core-repro'
 $prefix = Join-Path (Get-Location) 'out/core-prefix'
 cmake -S . -B $b -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build $b --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests
+cmake --build $b --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests gui_core_layout_tests
 ctest --test-dir $b -C Release -R '^core_.*contracts$' --no-tests=error --output-on-failure
 cmake --install $b --config Release --component Core --prefix $prefix
 cmake -S tests/core-consumer -B out/core-consumer-repro -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$prefix"
@@ -127,6 +150,8 @@ P4-03 구현 커밋 `90a440c`에서 Windows Server 2022, Ubuntu 24.04, macOS 15�
 P4-04는 Windows MSVC 19.44에서 Release 13개, Debug Core 4개, ASan Core 4개를 통과했다. 재배치한 패키지의 외부 프로젝트에서 키 입력 → 단축키 → 상태 트랜잭션과 트리 종료 시 입력 무효화를 확인했다. Release에는 기존 Windows 격리 입력 실험의 회귀가 포함된다. 제품 OS 호스트·실제 IME·접근성 연동은 후속 단계에서 검증한다. [P4-04 Windows 검증](../benchmarks/results/phase4/2026-11-24/input-routing-01/summary.json)
 
 P4-04 구현 커밋 `a498692`에서 Windows Server 2022, Ubuntu 24.04, macOS 15의 Core 입력·설치 소비자 검사와 GXML·GCSS 회귀가 모두 통과했다. Windows `BUILD_TESTING=OFF` Release 빌드와 Core·Research 전체 설치도 확인했다. [P4-04 Core CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45342507904) · [GXML·GCSS CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45342507898)
+
+P4-05는 Windows MSVC 19.44에서 Release 21개, Debug Core 5개, ASan Core 5개를 통과했다. Release에는 기존 DirectWrite Flex·순수 레이아웃 회귀가 포함된다. 재배치한 패키지의 외부 프로젝트에서 배치 → hit-test → 입력 라우팅과 종료 후 이전 대상 거부를 확인했다. [P4-05 Windows 검증](../benchmarks/results/phase4/2026-11-24/basic-layout-01/summary.json)
 
 ## Phase 4 착수 결정
 

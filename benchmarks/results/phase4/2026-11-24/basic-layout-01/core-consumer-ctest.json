@@ -1,0 +1,27 @@
+{
+  "stage": "core-consumer-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p4-05-layout-consumers-01\\external-core-build",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--timeout",
+    "90",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p4-05-layout-results-01\\core-consumer-ctest.junit.xml",
+    "-R",
+    "^installed_core_consumer$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 391.497900000104,
+  "stdout": "Test project D:/source/GraphicsUI/out/p4-05-layout-consumers-01/external-core-build\n    Start 1: installed_core_consumer\n1/1 Test #1: installed_core_consumer ..........   Passed    0.34 sec\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =   0.36 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "b91d64062f494ab905d78679a59278f5124822dc2a914dc61974890c87afbbe1",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,27 @@
+{
+  "stage": "release-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p4-05-layout-release-01",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--timeout",
+    "90",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p4-05-layout-results-01\\release-ctest.junit.xml",
+    "-R",
+    "^(core_(lifecycle_|state_|input_|layout_)?contracts|fixture_contracts|settings_negative_contracts|gxml_compiler_contracts|phase3_(selected_api|integrated_lifetime|quality_gates)_contracts|lifecycle_native_contracts|state_model_native_contracts|platform_input_native_contracts|flex_layout_native_contracts|pure_layout_.*contracts)$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 15365.709000001516,
+  "stdout": "Test project D:/source/GraphicsUI/out/p4-05-layout-release-01\n      Start  1: core_contracts\n 1/21 Test  #1: core_contracts ...............................   Passed    0.02 sec\n      Start  2: core_lifecycle_contracts\n 2/21 Test  #2: core_lifecycle_contracts .....................   Passed    0.02 sec\n      Start  3: core_state_contracts\n 3/21 Test  #3: core_state_contracts .........................   Passed    0.02 sec\n      Start  4: core_input_contracts\n 4/21 Test  #4: core_input_contracts .........................   Passed    0.02 sec\n      Start  5: core_layout_contracts\n 5/21 Test  #5: core_layout_contracts ........................   Passed    0.02 sec\n      Start  6: fixture_contracts\n 6/21 Test  #6: fixture_contracts ............................   Passed    0.02 sec\n      Start  7: settings_negative_contracts\n 7/21 Test  #7: settings_negative_contracts ..................   Passed    0.08 sec\n      Start 42: pure_layout_full_counts_engine_contracts\n 8/21 Test #42: pure_layout_full_counts_engine_contracts .....   Passed    0.02 sec\n      Start 43: pure_layout_full_timing_engine_contracts\n 9/21 Test #43: pure_layout_full_timing_engine_contracts .....   Passed    0.02 sec\n      Start 44: pure_layout_cached_counts_engine_contracts\n10/21 Test #44: pure_layout_cached_counts_engine_contracts ...   Passed    0.02 sec\n      Start 45: pure_layout_cached_timing_engine_contracts\n11/21 Test #45: pure_layout_cached_timing_engine_contracts ...   Passed    0.02 sec\n      Start 46: pure_layout_tool_contracts\n12/21 Test #46: pure_layout_tool_contracts ...................   Passed    0.59 sec\n      Start 47: pure_layout_native_contracts\n13/21 Test #47: pure_layout_native_contracts .................   Passed   10.84 sec\n      Start 48: flex_layout_native_contracts\n14/21 Test #48: flex_layout_native_contracts .................   Passed    0.52 sec\n      Start 49: platform_input_native_contracts\n15/21 Test #49: platform_input_native_contracts ..............   Passed    0.19 sec\n      Start 50: state_model_native_contracts\n16/21 Test #50: state_model_native_contracts .................   Passed    0.33 sec\n      Start 51: lifecycle_native_contracts\n17/21 Test #51: lifecycle_native_contracts ...................   Passed    0.40 sec\n      Start 60: phase3_integrated_lifetime_contracts\n18/21 Test #60: phase3_integrated_lifetime_contracts .........   Passed    0.72 sec\n      Start 61: phase3_selected_api_contracts\n19/21 Test #61: phase3_selected_api_contracts ................   Passed    0.85 sec\n      Start 65: phase3_quality_gates_contracts\n20/21 Test #65: phase3_quality_gates_contracts ...............   Passed    0.08 sec\n      Start 68: gxml_compiler_contracts\n21/21 Test #68: gxml_compiler_contracts ......................   Passed    0.31 sec\n\n100% tests passed, 0 tests failed out of 21\n\nTotal Test time (real) =  15.33 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "5c47bfc9bfdc9bb53432a6ac1ce5ef27ed5ffd8dc9fba9835fd281fd50e6a866",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

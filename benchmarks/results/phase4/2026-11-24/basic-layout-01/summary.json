@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "task_id": "P4-05",
+  "status": "passed",
+  "configuration": "Windows x64 MSVC 19.44 Release, Debug and Release + AddressSanitizer",
+  "parent_source_commit": "4bffc5fc681f97452ca6ab65b8a6f47c95245454",
+  "source_manifest_sha256": "904f60a6cd07348c5c6eb4b26869da44dd9be46c3d7b4df4aa7be817044ba489",
+  "ctest_passed": {
+    "release": [
+      "core_contracts",
+      "core_lifecycle_contracts",
+      "core_state_contracts",
+      "core_input_contracts",
+      "core_layout_contracts",
+      "fixture_contracts",
+      "settings_negative_contracts",
+      "pure_layout_full_counts_engine_contracts",
+      "pure_layout_full_timing_engine_contracts",
+      "pure_layout_cached_counts_engine_contracts",
+      "pure_layout_cached_timing_engine_contracts",
+      "pure_layout_tool_contracts",
+      "pure_layout_native_contracts",
+      "flex_layout_native_contracts",
+      "platform_input_native_contracts",
+      "state_model_native_contracts",
+      "lifecycle_native_contracts",
+      "phase3_integrated_lifetime_contracts",
+      "phase3_selected_api_contracts",
+      "phase3_quality_gates_contracts",
+      "gxml_compiler_contracts"
+    ],
+    "debug": [
+      "core_contracts",
+      "core_lifecycle_contracts",
+      "core_state_contracts",
+      "core_input_contracts",
+      "core_layout_contracts"
+    ],
+    "asan": [
+      "core_contracts",
+      "core_lifecycle_contracts",
+      "core_state_contracts",
+      "core_input_contracts",
+      "core_layout_contracts"
+    ],
+    "external_core": [
+      "installed_core_consumer"
+    ]
+  },
+  "installed_core_files_sha256": {
+    "include/graphics-ui/core/component_tree.hpp": "42926425ad5e2beaf4c5a7ee331419a33207b3379c8527a17d60eb8633a81f6c",
+    "include/graphics-ui/core/core.hpp": "c43ae38e85e68ac4a20480927df29592897172c864f9a35c832b51686a8e504c",
+    "include/graphics-ui/core/input_dispatcher.hpp": "967c45b22069241bd4107f08faec9f4a37f2907d6fb40fdb2cad2089f941b83f",
+    "include/graphics-ui/core/layout.hpp": "46dec773919d38e266fa88bd3c81825679d8da2a44a95916862e569a37704c4b",
+    "include/graphics-ui/core/state_store.hpp": "9ec9ef395649f69528f24f321328c99d26d88d383a1b76b4812c3a49f352bdd0",
+    "include/graphics-ui/core/version.hpp": "bfd28b9965fb9b33c9595ef063819f146ac7f1a67c2dc301a0c5008dbab171aa",
+    "lib/cmake/GraphicsUI/GraphicsUIConfig.cmake": "6924c2999140a08444d68f220dc41ed4afe4a7aaa425328b0218ebc6242b40b3",
+    "lib/cmake/GraphicsUI/GraphicsUIConfigVersion.cmake": "7888d65181f9bce3b8dac512377e62517e2543b7d09a56fc5f51e7f0eafc6d35",
+    "lib/cmake/GraphicsUI/GraphicsUITargets-release.cmake": "8d5d62863f79bf51cbedc6e9d27e35ffaa5f5c3c7f5d69e60d7e3aa46d01c5fb",
+    "lib/cmake/GraphicsUI/GraphicsUITargets.cmake": "6a12785096f1c7aa8351b27212da5e8d18e69d39c627ab6de92f20756b91840d",
+    "lib/GraphicsUICore.lib": "32ba1e845feb5895c00d80a9b391476f0f98a122a44b8cf970268679d4cf89fb"
+  },
+  "installed_core_relocated": true,
+  "rejected_package_version": "0.0.2",
+  "independent_research_consumer": true,
+  "files_sha256": {
+    "asan-build.json": "a3aa6c489f81a8e881eedba90f91176d47561e917ff8365032141bc02dda12f6",
+    "asan-compile.json": "041f57b1f4630f887a6ba92d4cfd5821570cca91a5d3f3b312f7174168d279dd",
+    "asan-configure.json": "2d9845edd99dd4eac1e5ad4e3c0331cbcf465a6ad1d5a3492d986fc61faf73c5",
+    "asan-ctest.json": "13a1679be519f4dc9a12989db67dc57239f8abd29338f7f2a623da70b99daa07",
+    "asan-ctest.junit.xml": "977fda01787149528bf108f9582d7d6d985fdf0c20a16800d8dd84e67ff569f8",
+    "core-consumer-build.json": "2ccd0edfbb0a2a12fac65a7c0715e202187ef13adbcd573e5edb77954d8b6166",
+    "core-consumer-configure.json": "ff0ba9453e4d0a4f8b0499457b52e39d15b844fba882274cb051b2387af9bb75",
+    "core-consumer-ctest.json": "6c6ca09357b5017f9f2d7a587687ce3e862133c9f3a8fd3316bdbdf93179c11c",
+    "core-consumer-ctest.junit.xml": "f6fab097a47e03514bfe6b18b0b61c120f234a7334c9436e9e6feaaf0c973dd4",
+    "core-install.json": "c77c624b1dc32ec39dbf87c262dfe4437795904dcb91d34dbf6a0a24b3b84e3f",
+    "debug-build.json": "6f8cdbc96f54fc0812b1c8cc9d924093ae38a7fe6c373ecee0e9fb0602696130",
+    "debug-ctest.json": "ea8ac5e8d5ce08cc27765ea721b156c752b4c66df95c6fb95ff8a0be1ca18502",
+    "debug-ctest.junit.xml": "2680f178cac02a9e4dea87c0c24cd7dcb2214f1ab0597aaf9521252dbf78d030",
+    "reject-version.json": "6e4b14e8e5783dc80ca7d98099782c96cbee5c8a428816d961a4cc8d0d222d76",
+    "release-build.json": "e0e9631259448ea10a55ddcfe16de8937c33384e8f9409d90aa1304f1df2f241",
+    "release-configure.json": "728f8cfaeb819615cdc3de84affd2b94b7f2038087140e049cfa4f67d3a00306",
+    "release-ctest.json": "65822bfa9fd0534ce406c48e9215aa7e04f7e60d2842aa262ec6d1160123ea9d",
+    "release-ctest.junit.xml": "a0af4db68bfc399def99cc630bd7a561b481272cf88de992c04e370b4dd14acd",
+    "research-consumer-build.json": "992987edad1c098db55518f364be09f83a63826f6e07124d0309d6e68bec14de",
+    "research-consumer-configure.json": "df43680132652bef917b33c96e0f319e5e91e817f9875b6e32fecfd1a2918f6c",
+    "research-consumer-run.json": "0dabbccf5a68e94827716acf61e9448becc725c77b6f709ee49d3f0ed6ae4c85",
+    "research-install.json": "1612cafc39e5f3f31dbdd611bbbe1803cab06cd631566013c5a0733d12ebb718"
+  }
+}

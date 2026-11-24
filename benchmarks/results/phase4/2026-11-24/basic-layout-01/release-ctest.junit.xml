@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="21"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="sliveriver"
+	time="15"
+	timestamp="2026-11-24T15:53:05"
+	>
+	<testcase name="core_contracts" classname="core_contracts" time="0.0185743" status="run">
+		<properties/>
+		<system-out>Core error and allocation ownership contracts passed
+</system-out>
+	</testcase>
+	<testcase name="core_lifecycle_contracts" classname="core_lifecycle_contracts" time="0.0166679" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_state_contracts" classname="core_state_contracts" time="0.0158952" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_input_contracts" classname="core_input_contracts" time="0.0154673" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_layout_contracts" classname="core_layout_contracts" time="0.0174408" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="fixture_contracts" classname="fixture_contracts" time="0.0153226" status="run">
+		<properties/>
+		<system-out>Settings, UTF-8 and virtual-list fixture contracts passed
+</system-out>
+	</testcase>
+	<testcase name="settings_negative_contracts" classname="settings_negative_contracts" time="0.0847216" status="run">
+		<properties/>
+		<system-out>Broken Settings/Dashboard/Editor/M1 hosts rejected; stable data and drop receipts verified
+</system-out>
+	</testcase>
+	<testcase name="pure_layout_full_counts_engine_contracts" classname="pure_layout_full_counts_engine_contracts" time="0.0170249" status="run">
+		<properties/>
+		<system-out>Pure layout immutable path sharing, cache identity/width invalidation, rejected edit rollback, min/max/empty tree, old boxes and weak source release passed
+</system-out>
+	</testcase>
+	<testcase name="pure_layout_full_timing_engine_contracts" classname="pure_layout_full_timing_engine_contracts" time="0.01695" status="run">
+		<properties/>
+		<system-out>Pure layout immutable path sharing, cache identity/width invalidation, rejected edit rollback, min/max/empty tree, old boxes and weak source release passed
+</system-out>
+	</testcase>
+	<testcase name="pure_layout_cached_counts_engine_contracts" classname="pure_layout_cached_counts_engine_contracts" time="0.0161559" status="run">
+		<properties/>
+		<system-out>Pure layout immutable path sharing, cache identity/width invalidation, rejected edit rollback, min/max/empty tree, old boxes and weak source release passed
+</system-out>
+	</testcase>
+	<testcase name="pure_layout_cached_timing_engine_contracts" classname="pure_layout_cached_timing_engine_contracts" time="0.016063" status="run">
+		<properties/>
+		<system-out>Pure layout immutable path sharing, cache identity/width invalidation, rejected edit rollback, min/max/empty tree, old boxes and weak source release passed
+</system-out>
+	</testcase>
+	<testcase name="pure_layout_tool_contracts" classname="pure_layout_tool_contracts" time="0.592655" status="run">
+		<properties/>
+		<system-out>..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.466s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="pure_layout_native_contracts" classname="pure_layout_native_contracts" time="10.8437" status="run">
+		<properties/>
+		<system-out>{"status": "passed", "process_wall_ms": 11.623599999438738, "output": "D:\\source\\GraphicsUI\\out\\p4-05-layout-release-01\\pure-layout-results\\Release\\20261124T065306-220b8de4cda5\\r1-8-full-counts\\process.json"}
+{"status": "passed", "process_wall_ms": 11.938999999983935, "output": "D:\\source\\GraphicsUI\\out\\p4-05-layout-release-01\\pure-layout-results\\Release\\20261124T065306-220b8de4cda5\\r1-8-full-timing\\process.json"}
+{"status": "passed", "process_wall_ms": 12.894399998913286, "output": "D:\\source\\GraphicsUI\\out\\p4-05-layout-release-01\\pure-layout-results\\Release\\20261124T065306-220b8de4cda5\\r1-8-cached-counts\\process.json"}
+{"status": "passed", "process_wall_ms": 12.815000001864973, "output": "D:\\source\\GraphicsUI\\out\\p4-05-layout-release-01\\pure-layout-results\\Release\\20261124T065306-220b8de4cda5\\r1-8-cached-timing\\process.json"}
+{"status": "passed", "process_wall_ms": 17.626400000153808, "output": "D:\\source\\GraphicsUI\\out\\p4-05-layout-release-01\\pure-layout-results\\Re...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="flex_layout_native_contracts" classname="flex_layout_native_contracts" time="0.523538" status="run">
+		<properties/>
+		<system-out>Flex layout, DirectWrite and invalidation contracts passed with 516 rational track cases
+</system-out>
+	</testcase>
+	<testcase name="platform_input_native_contracts" classname="platform_input_native_contracts" time="0.194006" status="run">
+		<properties/>
+		<system-out>Verified 6 core and 7 Windows platform input cases
+</system-out>
+	</testcase>
+	<testcase name="state_model_native_contracts" classname="state_model_native_contracts" time="0.332989" status="run">
+		<properties/>
+		<system-out>Verified four state models, exact output order, dependency counts and worker FIFO
+</system-out>
+	</testcase>
+	<testcase name="lifecycle_native_contracts" classname="lifecycle_native_contracts" time="0.395563" status="run">
+		<properties/>
+		<system-out>Verified retained/immediate state, frame order, subscriptions, effects and worker FIFO
+</system-out>
+	</testcase>
+	<testcase name="phase3_integrated_lifetime_contracts" classname="phase3_integrated_lifetime_contracts" time="0.721813" status="run">
+		<properties/>
+		<system-out>P3-09: two authoring paths, 12 frame checkpoints, 4 staging rollbacks, 4 stale worker completions
+</system-out>
+	</testcase>
+	<testcase name="phase3_selected_api_contracts" classname="phase3_selected_api_contracts" time="0.849715" status="run">
+		<properties/>
+		<system-out>P3-07: 136 frames across four authoring executions, 2 rejected documents, 0 D3D12 Viewport stages
+</system-out>
+	</testcase>
+	<testcase name="phase3_quality_gates_contracts" classname="phase3_quality_gates_contracts" time="0.083091" status="run">
+		<properties/>
+		<system-out>...
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="gxml_compiler_contracts" classname="gxml_compiler_contracts" time="0.308751" status="run">
+		<properties/>
+		<system-out>....
+----------------------------------------------------------------------
+Ran 4 tests in 0.026s
+
+OK
+GXML/GCSS: 5 matched frames, 3 remapped type/name failures, reproducible outputs and CSS edit
+</system-out>
+	</testcase>
+</testsuite>

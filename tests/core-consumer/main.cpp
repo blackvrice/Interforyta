@@ -1,4 +1,5 @@
 #include <graphics-ui/core/input_dispatcher.hpp>
+#include <graphics-ui/core/layout.hpp>
 #include <graphics-ui/core/state_store.hpp>
 
 #include <array>
@@ -47,7 +48,20 @@ int main() {
     })) return 1;
     const auto dispatched = (*input)->dispatchKey({KeyAction::down, shortcut});
     if (!dispatched || !dispatched->handled || (*store)->read(*computed) != StateValue{std::int64_t{7}}) return 1;
+    LayoutStyle row;
+    row.kind = LayoutKind::row;
+    row.padding = {2, 1, 3, 2};
+    const std::array layout{LayoutNode{mounted->components[0].handle, row, {}},
+        LayoutNode{child, {}, [](const LayoutConstraints&) -> Result<LayoutSize> { return LayoutSize{24, 10}; }}};
+    const auto measured = measureLayout(*mounted, layout);
+    if (!measured || measured->size() != LayoutSize{29, 13}) return 1;
+    const auto frame = arrangeLayout(*measured, {-2, 4});
+    if (!frame || frame->boxes().size() != 2 || frame->boxes()[1].bounds != LayoutRect{0, 5, 24, 10}) return 1;
+    const auto pointer = (*input)->dispatchPointer({PointerAction::down, 0, 1, 5}, frame->hitTest({1, 5}));
+    if (!pointer || pointer->target != child || frame->hitTest({24, 5}) == child) return 1;
     if (!(*input)->capturePointer(1, child) || !(*tree)->close() || !released || observer->active()) return 1;
     if ((*input)->focus()->has_value() || (*input)->capturedPointer(1)->has_value()) return 1;
+    if ((*input)->dispatchPointer({PointerAction::move, 0, 1, 5}, frame->hitTest({1, 5})) !=
+        std::unexpected(ErrorCode::stale_handle)) return 1;
     return (*tree)->resolve(child) == std::unexpected(ErrorCode::stale_handle) ? 0 : 1;
 }
