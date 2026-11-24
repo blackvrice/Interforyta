@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "task_id": "P3-08",
+  "reviewed_commit": "6624b61d4079872e372ac97bb5c96f78b09264e3",
+  "disposition": "baseline_documented_approval_pending",
+  "g2": "CONDITIONAL",
+  "g3": "BLOCKED",
+  "phase4_ready": false,
+  "historical_gate_count": 4,
+  "historical_criteria_count": 23,
+  "quality_gates": {
+    "Architecture": "BLOCKED",
+    "Product": "BLOCKED",
+    "Performance": "BLOCKED",
+    "Developer Experience": "BLOCKED"
+  },
+  "historical_evidence": {
+    "G2": {
+      "index": "benchmarks/results/phase3/2026-11-23/review-01/audit.json",
+      "index_sha256": "b37f8e0ff235f0dc8188a8aef21ff17b4fb225a5701f0829fb9b5c39cfc3c17b",
+      "hash_entries": 27
+    },
+    "P3-01": {
+      "index": "benchmarks/results/phase3/2026-11-23/authoring-matrix-01/summary.json",
+      "index_sha256": "af1d61927b9f74c49eb0b64cd2ad5d415f98f5b4ce70b33072076c76c09ef7d2",
+      "hash_entries": 154
+    },
+    "P3-02": {
+      "index": "benchmarks/results/phase3/2026-11-23/assessment-evidence-01/evidence.json",
+      "index_sha256": "75e796cd3ff54e86efef988b66723fa77b88e0588e6850928b82134c9e189e1f",
+      "hash_entries": 37
+    },
+    "P3-03": {
+      "index": "benchmarks/results/phase3/2026-11-23/weight-sensitivity-01/sensitivity.json",
+      "index_sha256": "d1e96fe9e71cc58f21533647191b1f6d64af157d027f1837c9ef840450c9538b",
+      "hash_entries": 3
+    },
+    "P3-04": {
+      "index": "benchmarks/results/phase3/2026-11-23/quality-gates-02/summary.json",
+      "index_sha256": "35e8330d1eb4420cfeff5c3e26b030577f47fa60705dc2396e731694a844ecc3",
+      "hash_entries": 18
+    },
+    "P3-06": {
+      "index": "benchmarks/results/phase3/2026-11-24/platform-tooling-adrs-01/summary.json",
+      "index_sha256": "2d78c2bc12146de68b06b76247289b0d643b59fff05b663b7726eaaff885a001",
+      "hash_entries": 9
+    },
+    "P3-07": {
+      "index": "benchmarks/results/phase3/2026-11-24/selected-api-01/summary.json",
+      "index_sha256": "fc504ed908a9b138933a533f9f420cc394bbf66ad57c102a2fdeb636deae5a2e",
+      "hash_entries": 58
+    }
+  },
+  "historical_hash_entries": 306,
+  "adr_sha256": {
+    "docs/adr/0001-authoring.md": "f0f7974f548673836ffd1c54e7489614c935142e3026dc49b1198ab79a489472",
+    "docs/adr/0002-lifecycle.md": "259239349a203265ef7bd40972c9add98ba0d7c58e6d004b30a81566729888f3",
+    "docs/adr/0003-state.md": "177eea296189a3fcd69daf665344d3718e1a79df34f8b39f549f88a7ff6e1998",
+    "docs/adr/0004-layout.md": "62b2046ebe7abc0ff5448605c7b4f4aba570546d2eca38892cd4e2817120f023",
+    "docs/adr/0005-rendering.md": "28cc7b2985f3e3e80d2032ce5896725282ba33f4165c51df80792ca40421cd07",
+    "docs/adr/0006-style.md": "4ed6908abde2f07d369838fba3a0b1f4bad23a97b2f16cc09d4a19f6f5ce3a7b",
+    "docs/adr/0007-text-input.md": "70957e4ae8f94c31f5dce0899507b314eb7d9716bc15fa24b01b028c30283532",
+    "docs/adr/0008-sdk-adapter.md": "48ddaa9e46932da8c7b9163389883ed8717b12bf2797e32d3d93eb151fde2cf0",
+    "docs/adr/0009-tooling-designer.md": "007416a540004122161abbad2cdc5c9f8b7b59cd43a0e12c137dc12b508ac702"
+  },
+  "ctest_passed": [
+    "phase3_selected_api_contracts",
+    "phase3_markup_contracts",
+    "phase3_assessment_contracts",
+    "phase3_sensitivity_contracts",
+    "phase3_quality_gates_contracts",
+    "phase3_designer_contracts",
+    "phase3_nested_editor_contracts"
+  ],
+  "runtime_source_manifest_sha256": "d20f7130adb6656ad5120097bc53ce06c7e8785a264962304ae031a8b7f336f1",
+  "replay": {
+    "reused_release_binaries": true,
+    "authoring_frames": 136,
+    "rejected_documents": 2,
+    "offscreen_stages": 10,
+    "rgba_pixels": 6358528,
+    "stdout_hashes_match_count": 6
+  },
+  "files_sha256": {
+    "ctest.junit.xml": "57e5886e4676e8f1c19036ea5c56e0fcd629a8b771404d49a13fc69b69a9b75c",
+    "selected-api-replay/baseline/colors.txt": "9371d2bb88c2584ced4555b5639cb259a941943a809f663ae3a85b6289fcab51",
+    "selected-api-replay/baseline/dashboard-style.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "selected-api-replay/baseline/editor_docked.gui": "73686a4ea3eaecd696f31d150997d44660045554b6550f8452e11430d55ca503",
+    "selected-api-replay/baseline/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "selected-api-replay/builder-css-edit.json": "899538fdd66679e732f55e76cd7067140741aa158fd55c3bbd494bce3e0ead81",
+    "selected-api-replay/builder.json": "b6f2c75c57f1b2cb1e7ff5282409b398618259336d54a5557ddd64696cb210f6",
+    "selected-api-replay/diagnostics/builder-rejection.json": "0a8df5e51299920ebcb747451ed8c99cdaf31b484ab6ed2262fb3ad2f2709243",
+    "selected-api-replay/diagnostics/colors.txt": "9371d2bb88c2584ced4555b5639cb259a941943a809f663ae3a85b6289fcab51",
+    "selected-api-replay/diagnostics/dashboard-style.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "selected-api-replay/diagnostics/editor_docked.gui": "73686a4ea3eaecd696f31d150997d44660045554b6550f8452e11430d55ca503",
+    "selected-api-replay/diagnostics/settings.gui": "2ad79b28f244ea4f6be4ed2b227995a0bcfbcaba66736ce6d9057bd95908bb7e",
+    "selected-api-replay/diagnostics/xml-rejection.json": "41a8f1799b540cb611201c9135c73e7cbc219ad419e070ab58ac478a84a32fe8",
+    "selected-api-replay/style-edit/colors.txt": "d00dabfdf61d42cf2c37d37dc3c6e38915a546b56af0a5f80180f0d103e3c65b",
+    "selected-api-replay/style-edit/dashboard-style.gui": "c80fe95ea4c1afc07cf5e56028c434f5f61ab33a1c7219d97beea20d0d289166",
+    "selected-api-replay/style-edit/editor_docked.gui": "73686a4ea3eaecd696f31d150997d44660045554b6550f8452e11430d55ca503",
+    "selected-api-replay/style-edit/settings.gui": "e5b66d7c1c9a838a43248196ee8456789b54cb976f7c8d324ad5a3c81e70e2ac",
+    "selected-api-replay/summary.json": "79c8ece023b95f30d9d46624562cca51e93181180acba8922ed69aa7853e5648",
+    "selected-api-replay/viewport-geometry.txt": "311892afe4a7c8cd3ee35eeb4b3a96a3d8998364199bf77d6058fccedb788db3",
+    "selected-api-replay/viewport-hardware.json": "c8cb828cd806a871066467198e524365cdc15474e10ba3e3904255d751b389e1",
+    "selected-api-replay/viewport-warp.json": "4cd9ef8c5c358430c188d11f2350ed7554d5e718174fb70c8c9a950402f15646",
+    "selected-api-replay/xml-css-edit.json": "b3674ca58633d4f6d56f42c90c715ebe6419a1f1ed9dc5eb4846bdd1892c869e",
+    "selected-api-replay/xml.json": "aa9e2ed24162f12774fb636542e4caf903864f00fcb2ca0f6838f99df4d77cd7"
+  }
+}

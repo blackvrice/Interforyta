@@ -10,9 +10,9 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P3-08 설계 기준선](ROADMAP_STATUS.md#p3-08) | **진행중 · 초안 확보**. 선택 API의 실행 근거를 반영하고 제품 채택과 G3 수용 조건을 정리한다. |
-| 이번 요청의 작업 | [P3-07 선택 API 최소 예제](ROADMAP_STATUS.md#p3-07) | **완료**. 두 작성 경로의 세 예제, Designer 복구·증분 빌드 및 화면 밖 Viewport를 검증했다. |
-| 현재 실행 / 다음 구현 | G3 BLOCKED / P3-08 기준선 검토 | 선택 API를 실행했다. 제품 품질 게이트와 실제 플랫폼·도구 수용은 다음 기준선에서 판정한다. |
+| ▶ 다음 개발 포커스 | [P3-09 통합 수명·실패 검증](ROADMAP_STATUS.md#p3-09) | **미진행 · 독립 실험 착수 가능**. 선택 경로의 수명·재진입·종료·롤백을 함께 검증한다. |
+| 이번 요청의 작업 | [P3-08 설계 기준선](ROADMAP_STATUS.md#p3-08) | **문서 작성 완료 · 최종 승인 대기**. 기준선과 미검증 조건을 기록하고 보관 자료와 Release 실행을 확인했다. |
+| 현재 실행 / 다음 구현 | G3 BLOCKED / 독립 통합 검증 | Phase 4 제품 Core는 착수 대기다. 네 품질 게이트의 결측 자료를 보강한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
@@ -56,7 +56,7 @@ Phase의 산출물 일부가 존재하는 것만으로 전체 Phase를 완료 �
 | 런타임 비교 | R1/R2 측정, R3 계측, R4 화면 밖 RGB 예비 측정 | R1 40개, R2 36,000개, R3 pilot과 본 실패 기록, R4 새 프로세스 36개·측정 288개·중앙값 집계 552개, 숨긴 창 입력 검사 36개 | ANIM 화면 밖 24개 프로세스·17,280프레임 검증. R3 본 재측정, R4 표시·입력과 GPU·display 경로 검증 대기 |
 | SDK 선행 기술실험 | 제한 범위 검증 완료 | D3D12 hardware/WARP/validation quad + scissor + 4,096 pixels readback | UI renderer, text, texture atlas, presentation, recovery |
 | 후보 A/B/C | Builder/DSL/Hybrid headless 기준 과제 완료 | 기준/C1/동적 목록·host 상태·규모/계수·값/구조 모델 대안·비보존/보존 비용 pilot·메모리 규약/합성 수지·저수준 native 관측자·모델 메모리 연결·3회 pilot·중첩6경로/456Frame·순수 layout/전체·캐시·C2 12snapshot/60build·종합 비교 완료 | 일반 state/lifecycle/layout/render/platform·G2/제품 설계 |
-| 최종 아키텍처 | 보류 | 평가 모델만 사전 고정 | Phase 1~3 근거와 품질 gate |
+| 최종 아키텍처 | 기준선 문서 작성 완료 · 승인 대기 | ADR 0001~0009, 선택 API·원자료 및 구현 순서를 연결했다. [기준선](PHASE3_DESIGN_BASELINE_DRAFT.md) | 네 제품 품질 게이트와 G3 최종 수용 |
 | 제품용 Core / GPU UI | 미착수 | fixture helper와 quad probe만 존재 | Phase 4 이후 전체 구현 |
 | 한글 IME / 접근성 | 미검증 | UTF-8 문자열 처리와 화면 표시 일부 | OS composition·caret·접근성 bridge 실제 시험 |
 | Linux / macOS | 런타임 미검증 | 플랫폼 목표 및 독립 headless 경계 | 플랫폼별 CI와 실제 장비 검증 |
@@ -286,21 +286,22 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 | P3-05 | 완료 | ADR 0001~0006에 선택·비교 대안·실험 범위·비용·재검토 조건을 확정했다. P3-07 예제와 제품 채택 조건을 연결했다. [상세](ROADMAP_STATUS.md#p3-05) | 작성·lifecycle·state·layout·render·style 선택 | [ADR 0001~0006 설계 결정](adr/README.md) | 대안/측정 근거/선택/미채택 이유/비용/위험/재검토 조건 |
 | P3-06 | 완료 | 텍스트·IME·플랫폼 호스트, SDK 어댑터, Designer·Hot Reload·로드/빌드·진단을 결정했다. 실제 OS·표시·IDE·배포 AOT 수용 조건을 기록했다. [상세](ROADMAP_STATUS.md#p3-06) | text/IME·SDK·개발 도구 방향 선택 | [ADR 0007~0009 결정](adr/README.md) · [Release 실행 근거](research/PHASE3_PLATFORM_TOOLING_ADRS.md) | OS/SDK의 실제 한계와 후속 검증 경로 명시 |
 | P3-07 | 완료 | 세 예제의 두 작성 경로 136프레임, 진단, 편집·증분 빌드, D3D12 하드웨어·WARP Viewport를 검증했다. [상세](ROADMAP_STATUS.md#p3-07) | 선택 API로 Settings/Dashboard/Editor 최소 예제 검증 | [실행 예제·API 사용성 검토](research/PHASE3_SELECTED_API.md) | binding/theme/component·원본 진단·도킹/Viewport 확장 확인 |
-| P3-08 | 진행중 | 모듈·Designer·호스트·배포·위험 초안과 선택 API 실행 근거를 확보했다. G3 승인 증거가 남았다. [상세](ROADMAP_STATUS.md#p3-08) | **▶ 다음 개발 포커스** · 최종 기준선과 후속 구현 계획 확정 | [설계 기준선 초안](PHASE3_DESIGN_BASELINE_DRAFT.md) | threading/error/memory/build/distribution/API stability 포함 |
+| P3-08 | 진행중 | 기준선 문서와 검증은 완료했다. 네 제품 품질 게이트가 차단돼 G3 최종 승인이 남았다. [상세](ROADMAP_STATUS.md#p3-08) | 기준선 문서 작성 → 품질 증거 보강 → 최종 승인 판정 | [승인 대기 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md) · [P3-08 검증 인덱스](../benchmarks/results/phase3/2026-11-24/design-baseline-01/summary.json) | 설계 항목·구현 순서·위험 등록 및 필수 증거 충족 뒤 승인 |
+| P3-09 | 미진행 | 기존 수명·상태·Preview 검증은 각각 확보했다. 하나의 선택 경로에서 실패와 종료가 이어지는 근거가 필요하다. [상세](ROADMAP_STATUS.md#p3-09) | **▶ 다음 개발 포커스** · 독립 headless 통합 검증 | 선택 경로의 수명·실패 실행 기록 | 재진입, 잘못된 후보 롤백과 이전 핸들 거부, 작업자 종료, ASan 수명 검사 |
 
 **G3 통과 기준**: 조사→실험→점수→품질 gate→ADR→실행 API 예제가 연결되어야 한다.
-**현재 G3 BLOCKED**. 최종 API와 아키텍처 승인이 보류되어 Phase 4 진입을 대기한다.
+**현재 G3 BLOCKED**. P3-08의 기준선 문서를 작성했고, 제품 통합 증거가 충족되면 최종 채택을 판정한다. [게이트별 결측](PHASE3_DESIGN_BASELINE_DRAFT.md#g3-판정과-남은-검증)
 필수 영역이 결측이면 해당 선택은 보류한다. 필요한 추가 실험을 작업 ID로 등록한다.
 보류된 선택에 의존하는 대규모 Core/DSL compiler 작업은 착수하지 않는다.
 채택하지 않은 후보도 소스와 결과를 보존한다.
 
 ## 9. Phase 4 — GraphicsUI Core
 
-**선행**: G3 중 Core에 필요한 설계 확정. **현재**: 제품용 Core 미착수.
+**선행**: G3 승인. **현재**: 기준선 문서 작성 완료, 제품용 Core 착수 대기.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P4-01 | 미진행 | G3 제품 설계 미확정. Research target은 제품 namespace/API·오류/메모리 계약 구현이 아니다. [상세](ROADMAP_STATUS.md#not-started) | 공개 namespace/target/version/error/memory 계약 | 독립 C++23 Core와 API 문서 | SDK/GPU 헤더 없는 Core, 기본 예외/오류 정책 일관성 |
+| P4-01 | 미진행 | 기준선 문서와 Research 설치 검증을 확보했다. G3 승인 뒤 제품 namespace/API·오류/메모리 계약을 구현한다. [상세](ROADMAP_STATUS.md#not-started) | 공개 namespace/target/version/error/memory 계약 | 독립 C++23 Core와 API 문서 | SDK/GPU 헤더 없는 Core, 기본 예외/오류 정책 일관성 |
 | P4-02 | 미진행 | P2-06의 공통 수명 실험 근거를 확보했다. 최종 모델 선택과 제품 mount/update/unmount·콜백 통합 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | 선택한 component/lifecycle/identity 모델 | mount/update/unmount 구현 | 부모/자식·reorder·삭제·callback 중 해제·수명 검사 |
 | P4-03 | 미진행 | P2-07 상태 모델 및 P2-06 작업자 효과 실험을 완료했다. 최종 상태 API와 제품 UI 스레드 전달·재진입 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | State 및 subscription/computed/dispatch | 상태 엔진 | 변경 전파·해제·재진입·비동기 UI thread 전달 검사 |
 | P4-04 | 미진행 | 제품 tree·event 수명 계약 미확정. 논리 handle 실험은 실제 routing/focus/capture dispatcher가 아니다. [상세](ROADMAP_STATUS.md#not-started) | event routing/focus/pointer capture/shortcut | 입력 dispatcher | 삭제된 대상 접근 금지, focus 이동·capture 해제 검사 |

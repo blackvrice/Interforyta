@@ -28,4 +28,6 @@ P3-05 검토에서 기존 독립 구현의 Release CTest 15개를 다시 실행�
 
 P3-06 검토에서 새 Release 빌드의 CTest 10개, 격리 Windows 입력 13건, D3D12 offscreen 25프레임이 통과했다. 실제 IME·보조기기, 제품 표시 및 다른 OS, IDE·상주 Preview와 XML/CSS 배포 AOT의 수용 조건을 각 ADR에 기록했다. [P3-06 실행 근거](../research/PHASE3_PLATFORM_TOOLING_ADRS.md)
 
-P3-07에서는 C++ Builder와 XML/CSS가 같은 문서 검사기를 거치는 세 예제를 실행했다. 136프레임과 원본 진단·Designer·증분 빌드 및 화면 밖 Viewport 10단계를 확인했다. 실제 플랫폼과 제품 품질 게이트는 P3-08 기준선 판정에 남아 있다. [P3-07 실행 근거](../research/PHASE3_SELECTED_API.md)
+P3-07에서는 C++ Builder와 XML/CSS가 같은 문서 검사기를 거치는 세 예제를 실행했다. 136프레임과 원본 진단·Designer·증분 빌드 및 화면 밖 Viewport 10단계를 확인했다. [P3-07 실행 근거](../research/PHASE3_SELECTED_API.md)
+
+P3-08에서 ADR 0001~0009와 최소 예제의 근거를 기준선 문서에 반영했다. 제품 채택은 네 품질 게이트의 통합 증거와 G3 재판정을 기다린다. [설계 기준선과 미검증 항목](../PHASE3_DESIGN_BASELINE_DRAFT.md#g3-판정과-남은-검증)
