@@ -63,6 +63,14 @@ int main() {
     if (!measured || measured->size() != LayoutSize{29, 13} || intrinsic_calls != 1) return 1;
     const auto frame = arrangeLayout(*measured, {-2, 4});
     if (!frame || frame->boxes().size() != 2 || frame->boxes()[1].bounds != LayoutRect{0, 5, 24, 10}) return 1;
+    auto flex = layout;
+    flex[0].style.kind = LayoutKind::flex_row;
+    flex[1].style.flex_basis = 24;
+    flex[1].style.flex_grow = 1;
+    const auto expanded = layout_cache.measure(*mounted, flex, {{40, 40}, {}});
+    if (!expanded || expanded->size() != LayoutSize{40, 13} || intrinsic_calls != 2) return 1;
+    const auto flex_frame = arrangeLayout(*expanded, {-2, 4});
+    if (!flex_frame || flex_frame->boxes()[1].bounds != LayoutRect{0, 5, 35, 10}) return 1;
     const std::array<DrawCommand, 1> background{FillRect{{0, 0, 29, 13}, {16, 24, 32}}};
     const std::array<DrawCommand, 1> text{DrawText{{0, 0, 28, 10}, 1, 12, "Settings", {255, 255, 255}}};
     const std::array paints{RenderNode{child, true, text}, RenderNode{mounted->components[0].handle, false, background}};

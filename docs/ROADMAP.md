@@ -10,13 +10,14 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 현재 작업 | [P6-01 고급 Layout](ROADMAP_STATUS.md#p6-01) | **진행중**. 균등 열 Grid와 부분 intrinsic 측정을 검증했다. Flex 크기 배분이 남았다. |
+| ▶ 다음 개발 포커스 | [P6-02 Theme·Style](ROADMAP_STATUS.md#not-started) | **미진행**. 반응형 규칙, 간격·글꼴·색상 토큰과 스타일 무효화를 구현한다. |
+| 이번 요청의 작업 | [P6-01 고급 Layout](ROADMAP_STATUS.md#p6-01) | **완료**. Flex·Grid의 중첩 레이아웃과 리사이즈, intrinsic 캐시를 검증했다. |
 | 표시 환경 대기 | [P5-07 실제 표시·Viewport·계측](ROADMAP_STATUS.md#p5-07) | **진행중**. Windows D3D12 합성·Present 호출·GPU 계측을 검증했다. 데스크톱 픽셀과 표시 지연 관측이 남았다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](ROADMAP_STATUS.md#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**이며 게이트별 제품 검증을 계속 추적한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
-[진행중9개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
+[진행중8개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
 `▶`는 다음 우선 관리 과제1개다. 실제 실행 여부와 착수대기/완료 상태는 위 표에서 별도로 표시한다.
 
 ## 1. 목표와 완료의 정의
@@ -357,12 +358,12 @@ SDK 기능 부족이 발견되면 `GRAPHICSSDK_REQUIREMENTS.md`에 기록하고 
 
 ## 11. Phase 6 — Layout·Theme·기본/데이터 컴포넌트
 
-**선행**: G4의 Core/layout 계약. GPU 시각 검증은 G5 필요. **현재**: P6-01의 CPU 레이아웃을 진행한다.
+**선행**: G4의 Core/layout 계약. GPU 시각 검증은 G5 필요. **현재**: P6-01의 Core 레이아웃을 완료했다.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P6-01 | 진행중 | 균등 열 Grid, 중첩 제약·overflow, intrinsic 측정 캐시를 검증했다. Flex의 grow/shrink와 배분 후 내재 크기 재측정이 남았다. [상세](ROADMAP_STATUS.md#p6-01) | **▶ 현재 작업** · flex/grid/intrinsic/min-max/overflow | [고급 레이아웃](CORE_API.md#layout) | nested 제약·부분 invalidation·resize reference 검사 |
-| P6-02 | 미진행 | 제품 state/style 계약 미확정. Hybrid style pilot은 제품 responsive/font/theme engine 전체가 아니다. [상세](ROADMAP_STATUS.md#not-started) | responsive rules·spacing/font/color tokens | theme/style engine | light/dark/폭 변경·style reload에 맞는 invalidation |
+| P6-01 | 완료 | Flex 배분과 하위 트리 재측정, 균등 열 Grid, 부분 intrinsic 무효화 및 전체 측정과 일치하는 배치를 검증했다. [상세](ROADMAP_STATUS.md#p6-01) | flex/grid/intrinsic/min-max/overflow | [고급 레이아웃](CORE_API.md#layout) | 중첩 제약·부분 무효화·resize 참조 검증 |
+| P6-02 | 미진행 | 제품 state/style 계약 미확정. 반응형 규칙·스타일 토큰과 무효화 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | **▶ 다음 개발 포커스** · responsive rules·spacing/font/color tokens | theme/style engine | light/dark/폭 변경·style reload에 맞는 invalidation |
 | P6-03 | 미진행 | Core 입력과 Settings 예제를 확보했다. 재사용 입력 컴포넌트와 제품 텍스트 경로가 남았다. [상세](ROADMAP_STATUS.md#not-started) | Text/Button/Toggle/Slider/ComboBox/TextInput | 기본 입력 컴포넌트 | enabled/disabled/hover/focus/keyboard/validation 일관성 |
 | P6-04 | 미진행 | 제품 scroll/virtualization 미구현. 경쟁 대상의 bounded list 검증은 자체 ListView 구현이 아니다. [상세](ROADMAP_STATUS.md#not-started) | ScrollView/ListView와 stable selection | 가상화 UI | 10k/100k에서 realized rows 제한·스크롤/선택/모델 갱신 |
 | P6-05 | 미진행 | 제품 Table/Tree 모델·선택 계약이 없다. 정렬/필터/삭제 뒤 identity 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | TableView/TreeView·sorting/filter/expand | 데이터 컴포넌트 | 큰 데이터·재정렬·삭제 후 identity와 selection 보존 |

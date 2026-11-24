@@ -1,12 +1,12 @@
 # GraphicsUI 개발 인수인계
 
-2026-11-25. **P6-01 진행중**. Core의 균등 열 Grid와 intrinsic 측정 캐시를 검증했다. 다음은 Flex의 grow/shrink 배분과 배분 결과에 따른 콘텐츠 재측정이다. **P5-07 표시 환경 대기**. WARP·GTX 1660 SUPER에서 Win32 Settings·Viewport 합성과 GPU 계측을 검증했고, 데스크톱 픽셀과 표시 지연 관측이 남았다. **G4 및 P5-01~06 완료**. G3 기술 판정은 **BLOCKED**이며 실제 플랫폼·제품 부하·IDE와 통합 수용 검증이 남아 있다. P4-08·09 언어 스키마와 GCSS 작업은 각각의 선행 조건으로 추적한다. [로드맵 상세](ROADMAP_STATUS.md) · [SDK 어댑터](SDK_RENDERER.md) · [설계 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md)
+2026-11-25. **P6-01 완료**. Core의 Flex·균등 열 Grid와 부분 intrinsic 측정을 검증했다. 다음 개발 포커스 **P6-02**는 반응형 규칙·스타일 토큰과 무효화다. **P5-07 표시 환경 대기**. WARP·GTX 1660 SUPER에서 Win32 Settings·Viewport 합성과 GPU 계측을 검증했고, 데스크톱 픽셀과 표시 지연 관측이 남았다. **G4 및 P5-01~06 완료**. G3 기술 판정은 **BLOCKED**이며 실제 플랫폼·제품 부하·IDE와 통합 수용 검증이 남아 있다. P4-08·09 언어 스키마와 GCSS 작업은 각각의 선행 조건으로 추적한다. [로드맵 상세](ROADMAP_STATUS.md) · [SDK 어댑터](SDK_RENDERER.md) · [설계 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md)
 
 - 작업 시작 시 `git status --short --branch`, 최근 커밋, [로드맵](ROADMAP.md)을 확인한다. 기존 사용자 변경과 원자료는 보존한다. GraphicsSDK와 Sandbox는 별도 프로젝트다. SDK 안정 입력은 [pin과 호환성 규칙](GRAPHICSSDK_COMPATIBILITY.md)을 따른다.
 - `GraphicsUI::Core`는 SDK 의존성이 없는 정적 C++23 대상이다. 패키지는 `GraphicsUI 0.0.1 EXACT`로 고정하고 Core만 설치하려면 `--component Core`를 사용한다. `ComponentTree`는 새 트리 게시 뒤 제거 알림을 보내며, 상태·구독의 기반으로 세대 핸들을 제공한다. [공개 API와 검증](CORE_API.md) · [설계 결정](adr/README.md)
 - `StateStore`는 UI 스레드에서 다중 필드와 읽기 전용 계산 값을 게시한다. 구독은 컴포넌트 세대에 연결한다. 작업자는 `StateSender`로 값 메시지를 보내고 UI 스레드가 FIFO를 처리한다. [상태 API](CORE_API.md#state-store)
 - `InputDispatcher`는 호스트가 제공한 논리 입력을 트리에서 라우팅하고 세대·가시성 개정으로 포커스와 캡처를 무효화한다. `LayoutFrame::hitTest()`의 결과를 dispatcher로 넘길 수 있다. 실제 OS 메시지는 호스트의 후속 작업이다. [입력 API](CORE_API.md#input-dispatcher)
-- `measureLayout()`은 스냅샷과 노드별 제약에서 Row/Column 및 균등 열 Grid 크기를 계산한다. `LayoutCache::measure()`는 정확히 같은 leaf와 내용 제안의 intrinsic 크기를 재사용한다. `arrangeLayout()`이 부모 우선 깊이 순회 순서의 좌표·overflow·hit 영역을 만든다. [레이아웃 API](CORE_API.md#layout)
+- `measureLayout()`은 스냅샷과 노드별 제약에서 Row/Column, 균등 열 Grid와 가로·세로 Flex 크기를 계산한다. Flex는 배분한 주축 크기로 하위 트리를 다시 측정한다. `LayoutCache::measure()`는 같은 leaf와 내용 제안의 intrinsic 크기를 재사용한다. `arrangeLayout()`이 부모 우선 깊이 순회 순서의 좌표·overflow·hit 영역을 만든다. [레이아웃 API](CORE_API.md#layout)
 - `buildDisplayList()`는 `LayoutFrame`의 세대 핸들에 도형·UTF-8 텍스트·클립을 연결한다. Mock 렌더 기록은 Hello World·Settings의 headless 기준 스냅샷이다. 예제 소스는 설치된 Core를 소비하는 독립 CMake 프로젝트로도 검증한다. [렌더 API](CORE_API.md#rendering) · [예제와 검증](CORE_API.md#headless-examples)
 - GXML/GCSS는 [GXML 문법·스키마](GXML_SPEC.md), [GCSS Core와 확장](GCSS_SPEC.md), [컴파일러·IR·Designer·LSP](GXML_COMPILER.md)부터 확인한다. CLI `tools/gxmlc.py`는 Expat과 기존 `gui_dsl_codegen`을 사용한다. 기존 DSL·마크업·Builder의 진입점을 유지한다.
 - 독립 옵션은 `GUI_BUILD_GXML_STUDY=ON`, 대상은 `gui_gxml_study`, 회귀는 `gxml_compiler_contracts`다. 지정한 실행 결과와 입력 해시는 새 출력 위치에 보존한다. Release/ASan·성능 재현 경로는 실험 보고서에 있다. [검사·빌드 명령](research/GXML_PHASE3_REPORT.md#재현)

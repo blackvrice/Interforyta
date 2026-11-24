@@ -23,13 +23,18 @@ bool valid(const LayoutLimits& limits) noexcept {
 
 bool valid(const LayoutConstraints& limits) noexcept { return valid(limits.width) && valid(limits.height); }
 
+bool isFlex(LayoutKind kind) noexcept { return kind == LayoutKind::flex_row || kind == LayoutKind::flex_column; }
+bool isRow(LayoutKind kind) noexcept { return kind == LayoutKind::row || kind == LayoutKind::flex_row; }
+
 bool valid(const LayoutStyle& style) noexcept {
-    return style.kind >= LayoutKind::leaf && style.kind <= LayoutKind::grid && valid(style.limits) &&
+    return style.kind >= LayoutKind::leaf && style.kind <= LayoutKind::flex_column && valid(style.limits) &&
         (!style.preferred_width || nonnegative(*style.preferred_width)) &&
         (!style.preferred_height || nonnegative(*style.preferred_height)) &&
         nonnegative(style.padding.left) && nonnegative(style.padding.top) &&
         nonnegative(style.padding.right) && nonnegative(style.padding.bottom) && nonnegative(style.gap) &&
-        (style.kind != LayoutKind::grid || style.grid_columns != 0);
+        (style.kind != LayoutKind::grid || style.grid_columns != 0) &&
+        (!style.flex_basis || nonnegative(*style.flex_basis)) &&
+        nonnegative(style.flex_grow) && nonnegative(style.flex_shrink);
 }
 
 LayoutLimits intersectLimits(const LayoutLimits& offered, const LayoutLimits& local, std::optional<double> preferred) noexcept {
@@ -50,6 +55,76 @@ LayoutLimits contentLimit(const LayoutLimits& box, double padding) noexcept {
 
 double fit(double natural, const LayoutLimits& limits) noexcept {
     return std::clamp(natural, limits.minimum, limits.maximum.value_or(unbounded));
+}
+
+LayoutConstraints boxFor(const LayoutConstraints& offer, const LayoutStyle& style) noexcept {
+    return {intersectLimits(offer.width, style.limits.width, style.preferred_width),
+            intersectLimits(offer.height, style.limits.height, style.preferred_height)};
+}
+
+LayoutConstraints contentFor(const LayoutConstraints& box, LayoutSize padding) noexcept {
+    return {contentLimit(box.width, padding.width), contentLimit(box.height, padding.height)};
+}
+
+LayoutSize withPadding(LayoutSize content, LayoutInsets padding) noexcept {
+    return {(padding.left + content.width) + padding.right, (padding.top + content.height) + padding.bottom};
+}
+
+struct FlexTrack {
+    double size, minimum, maximum, grow, shrink;
+    double weight{};
+    int exponent{};
+    bool frozen{};
+};
+
+void distributeFlex(std::span<FlexTrack> tracks, double delta) noexcept {
+    if (delta == 0) return;
+    const bool growing = delta > 0;
+    double remaining = std::abs(delta);
+    for (auto& track : tracks) {
+        track.weight = std::frexp(growing ? track.grow : track.shrink, &track.exponent);
+        if (!growing) {
+            int basis_exponent{};
+            track.weight *= std::frexp(track.size, &basis_exponent);
+            track.exponent += basis_exponent;
+        }
+        track.frozen = track.weight == 0 || track.size == (growing ? track.maximum : track.minimum);
+    }
+
+    // Freeze items that hit their limit, then distribute the leftover space among the others.
+    // Keep exponents separate so even a large shrink weight times a large basis is representable.
+    while (remaining > 0) {
+        auto scale = std::numeric_limits<int>::min();
+        for (const auto& track : tracks)
+            if (!track.frozen) scale = std::max(scale, track.exponent);
+        if (scale == std::numeric_limits<int>::min()) return;
+        double total{};
+        for (const auto& track : tracks)
+            if (!track.frozen) total += std::scalbn(track.weight, track.exponent - scale);
+        int budget_exponent{};
+        const auto budget = std::frexp(remaining, &budget_exponent);
+        const auto share = [&](const FlexTrack& track) {
+            return std::scalbn(budget * track.weight / total, budget_exponent + track.exponent - scale);
+        };
+        bool froze{};
+        for (auto& track : tracks) {
+            if (track.frozen) continue;
+            const auto limit = growing ? track.maximum : track.minimum;
+            const auto capacity = std::abs(limit - track.size);
+            if (!std::isfinite(capacity) || share(track) < capacity) continue;
+            remaining = std::max(0.0, remaining - capacity);
+            track.size = limit;
+            track.frozen = true;
+            froze = true;
+        }
+        if (froze) continue;
+        for (auto& track : tracks) {
+            if (track.frozen) continue;
+            const auto portion = std::min(remaining, share(track));
+            track.size = std::clamp(track.size + (growing ? portion : -portion), track.minimum, track.maximum);
+        }
+        return;
+    }
 }
 
 Result<LayoutSize> intrinsicSize(const LayoutNode& node, const LayoutConstraints& offer) {
@@ -79,11 +154,11 @@ struct LayoutPass {
         double grid_gaps{};
     };
 
-    static LayoutSize measureGrid(std::vector<LayoutMeasurement::Node>& nodes, LayoutMeasurement::Node& grid,
-                                  const WorkNode& work) {
+    static LayoutSize measureGrid(std::vector<LayoutMeasurement::Node>& nodes, const LayoutMeasurement::Node& grid,
+                                  const WorkNode& work, const LayoutConstraints& box) {
         if (grid.first_child == no_index) return {};
         const auto columns = work.descriptor->style.grid_columns;
-        const auto inner_minimum = std::max(0.0, work.box.width.minimum - work.padding.width);
+        const auto inner_minimum = std::max(0.0, box.width.minimum - work.padding.width);
         double track_width = std::max(0.0, inner_minimum - work.grid_gaps) / columns;
         for (auto index = grid.first_child; index != no_index; index = nodes[index].next_sibling)
             track_width = std::max(track_width, nodes[index].size.width);
@@ -103,26 +178,232 @@ struct LayoutPass {
         return {columns * track_width + work.grid_gaps, row_top + row_height};
     }
 
-    static Result<LayoutSize> measureLeaf(const WorkNode& work, const ComponentInfo& component, LayoutCache* cache,
+    static LayoutSize measureStack(const std::vector<LayoutMeasurement::Node>& nodes, const LayoutMeasurement::Node& node) {
+        const bool row = isRow(node.kind);
+        double major{}, cross{};
+        for (auto index = node.first_child; index != no_index; index = nodes[index].next_sibling) {
+            const auto& child = nodes[index];
+            major += row ? child.size.width : child.size.height;
+            if (child.next_sibling != no_index) major += node.gap;
+            cross = std::max(cross, row ? child.size.height : child.size.width);
+        }
+        return row ? LayoutSize{major, cross} : LayoutSize{cross, major};
+    }
+
+    static LayoutConstraints childOffer(LayoutKind kind, LayoutConstraints offer, const WorkNode& work) noexcept {
+        if (kind == LayoutKind::grid && offer.width.maximum)
+            offer.width.maximum = std::max(0.0, *offer.width.maximum - work.grid_gaps) /
+                work.descriptor->style.grid_columns;
+        return offer;
+    }
+
+    static Result<LayoutSize> measureLeaf(const WorkNode& work, const ComponentInfo& component, const LayoutConstraints& offer,
+                                         LayoutCache* cache,
                                          std::vector<LayoutCache::IntrinsicEntry>& next) {
         const auto& descriptor = *work.descriptor;
         if (!cache || !descriptor.intrinsic || !descriptor.intrinsic_revision)
-            return intrinsicSize(descriptor, work.content);
+            return intrinsicSize(descriptor, offer);
 
         const auto generation = component.handle.generation();
-        const auto saved = std::ranges::lower_bound(cache->entries_, generation, {},
+        auto saved = std::ranges::lower_bound(cache->entries_, generation, {},
             [](const auto& entry) { return entry.component.generation(); });
-        if (saved != cache->entries_.end() && saved->component == component.handle &&
-            saved->visibility_revision == component.visibility_revision &&
-            saved->revision == *descriptor.intrinsic_revision && saved->offer == work.content) {
-            next.push_back(*saved);
-            return saved->size;
+        for (; saved != cache->entries_.end() && saved->component == component.handle; ++saved) {
+            if (saved->visibility_revision == component.visibility_revision &&
+                saved->revision == *descriptor.intrinsic_revision && saved->offer == offer) {
+                next.push_back(*saved);
+                return saved->size;
+            }
         }
-        auto size = intrinsicSize(descriptor, work.content);
+        auto size = intrinsicSize(descriptor, offer);
         if (size)
-            next.push_back({component.handle, component.visibility_revision, *descriptor.intrinsic_revision, work.content, *size});
+            next.push_back({component.handle, component.visibility_revision, *descriptor.intrinsic_revision, offer, *size});
         return size;
     }
+
+    struct FlexPass {
+        struct Evaluation {
+            LayoutConstraints box;
+            LayoutSize size, natural;
+            std::size_t previous, children;
+        };
+
+        struct Choice {
+            std::size_t evaluation = no_index;
+            double extent{};
+        };
+
+        struct Task {
+            std::size_t node, evaluation, child, slot;
+            LayoutConstraints offer;
+            std::optional<double> allocated_main;
+        };
+
+        using Node = LayoutMeasurement::Node;
+        std::vector<Node>& nodes;
+        std::span<const WorkNode> work;
+        std::span<const ComponentInfo> components;
+        LayoutCache* cache;
+        std::vector<LayoutCache::IntrinsicEntry>& next;
+        std::vector<std::size_t> sources{}, heads{};
+        std::vector<Evaluation> evaluations{};
+        std::vector<Choice> choices{};
+        std::vector<Task> tasks{};
+        std::vector<FlexTrack> tracks{};
+
+        const WorkNode& source(std::size_t index) const noexcept { return work[sources[index]]; }
+
+        std::optional<double> basis(std::size_t child, bool row) const noexcept {
+            const auto& style = source(child).descriptor->style;
+            if (style.flex_basis) return style.flex_basis;
+            return row ? style.preferred_width : style.preferred_height;
+        }
+
+        Result<std::size_t> request(std::size_t index, LayoutConstraints offer) {
+            const auto& node = nodes[index];
+            const auto& data = source(index);
+            const auto box = boxFor(offer, data.descriptor->style);
+            const auto content = contentFor(box, data.padding);
+            std::optional<LayoutSize> saved_leaf;
+            for (auto candidate = heads[index]; candidate != no_index; candidate = evaluations[candidate].previous) {
+                const auto& evaluated = evaluations[candidate];
+                if (evaluated.box == box) return candidate;
+                if (node.kind == LayoutKind::leaf && contentFor(evaluated.box, data.padding) == content)
+                    saved_leaf = evaluated.natural;
+            }
+
+            const auto id = evaluations.size();
+            const auto first = choices.size();
+            evaluations.push_back({box, {}, {}, heads[index], first});
+            heads[index] = id;
+            if (node.kind == LayoutKind::leaf) {
+                if (!saved_leaf) {
+                    const auto size = measureLeaf(data, components[sources[index]], content, cache, next);
+                    if (!size) return std::unexpected(size.error());
+                    saved_leaf = withPadding(*size, node.padding);
+                }
+                if (!nonnegative(saved_leaf->width) || !nonnegative(saved_leaf->height))
+                    return std::unexpected(ErrorCode::limit_exceeded);
+                evaluations[id].natural = *saved_leaf;
+                evaluations[id].size = {fit(saved_leaf->width, box.width), fit(saved_leaf->height, box.height)};
+                return id;
+            }
+
+            for (auto child = node.first_child; child != no_index; child = nodes[child].next_sibling)
+                choices.emplace_back();
+            auto child_offer = childOffer(node.kind, content, data);
+            if (isFlex(node.kind)) (isRow(node.kind) ? child_offer.width : child_offer.height) = {};
+            tasks.push_back({index, id, node.first_child, first, child_offer, {}});
+            return id;
+        }
+
+        Result<void> allocate(Task& task) {
+            const auto& node = nodes[task.node];
+            const auto& data = source(task.node);
+            const auto& evaluation = evaluations[task.evaluation];
+            const bool row = isRow(node.kind);
+            const auto padding = row ? data.padding.width : data.padding.height;
+            const auto& limits = row ? evaluation.box.width : evaluation.box.height;
+            double bases{};
+            tracks.clear();
+            auto slot = evaluation.children;
+            for (auto child = node.first_child; child != no_index; child = nodes[child].next_sibling, ++slot) {
+                const auto& style = source(child).descriptor->style;
+                const auto& local = row ? style.limits.width : style.limits.height;
+                auto initial = basis(child, row);
+                if (!initial) {
+                    const auto measured = evaluations[choices[slot].evaluation].size;
+                    initial = row ? measured.width : measured.height;
+                }
+                const auto size = fit(*initial, local);
+                bases += size;
+                tracks.push_back({size, local.minimum, local.maximum.value_or(unbounded), style.flex_grow, style.flex_shrink});
+            }
+            const auto gaps = tracks.empty() ? 0.0 : node.gap * (tracks.size() - 1);
+            const auto desired = padding + gaps + bases;
+            if (!std::isfinite(desired)) return std::unexpected(ErrorCode::limit_exceeded);
+            task.allocated_main = fit(desired, limits);
+            if (*task.allocated_main != desired) {
+                const auto capacity = std::max(0.0, *task.allocated_main - padding - gaps);
+                distributeFlex(tracks, capacity - bases);
+            }
+            task.child = node.first_child;
+            task.slot = evaluation.children;
+            task.offer = contentFor(evaluation.box, data.padding);
+            for (const auto& track : tracks) choices[task.slot++].extent = track.size;
+            task.slot = evaluation.children;
+            return {};
+        }
+
+        Result<void> finish(const Task& task) {
+            auto& node = nodes[task.node];
+            auto& result = evaluations[task.evaluation];
+            auto slot = result.children;
+            for (auto child = node.first_child; child != no_index; child = nodes[child].next_sibling)
+                nodes[child].size = evaluations[choices[slot++].evaluation].size;
+            const auto content = node.kind == LayoutKind::grid ? measureGrid(nodes, node, source(task.node), result.box) :
+                measureStack(nodes, node);
+            result.natural = withPadding(content, node.padding);
+            if (!nonnegative(result.natural.width) || !nonnegative(result.natural.height))
+                return std::unexpected(ErrorCode::limit_exceeded);
+            result.size = {fit(result.natural.width, result.box.width), fit(result.natural.height, result.box.height)};
+            if (task.allocated_main)
+                (isRow(node.kind) ? result.size.width : result.size.height) = *task.allocated_main;
+            return {};
+        }
+
+        Result<void> run(const LayoutConstraints& viewport) {
+            sources.reserve(nodes.size());
+            for (std::size_t index = 0; index < work.size(); ++index)
+                if (work[index].output != no_index) sources.push_back(index);
+            heads.resize(nodes.size(), no_index);
+            evaluations.reserve(nodes.size());
+            choices.reserve(nodes.size() - 1);
+            const auto root = request(0, viewport);
+            if (!root) return std::unexpected(root.error());
+            while (!tasks.empty()) {
+                auto& task = tasks.back();
+                const auto kind = nodes[task.node].kind;
+                if (task.child != no_index) {
+                    const auto child = task.child;
+                    const auto slot = task.slot++;
+                    task.child = nodes[child].next_sibling;
+                    auto offer = task.offer;
+                    if (isFlex(kind)) {
+                        const bool row = isRow(kind);
+                        if (task.allocated_main) {
+                            const auto extent = choices[slot].extent;
+                            (row ? offer.width : offer.height) = {extent, extent};
+                        } else if (basis(child, row)) continue;
+                    }
+                    const auto evaluated = request(child, offer);
+                    if (!evaluated) return std::unexpected(evaluated.error());
+                    choices[slot].evaluation = *evaluated;
+                } else if (isFlex(kind) && !task.allocated_main) {
+                    if (auto allocated = allocate(task); !allocated) return allocated;
+                } else {
+                    if (auto finished = finish(task); !finished) return finished;
+                    tasks.pop_back();
+                }
+            }
+
+            // The alternative offers were measured against the same topology. Publish only the
+            // measurements selected by the root, then compute grid offsets from those sizes.
+            heads.front() = *root;
+            for (std::size_t index = 0; index < nodes.size(); ++index) {
+                auto& node = nodes[index];
+                const auto& selected = evaluations[heads[index]];
+                node.size = selected.size;
+                node.natural = selected.natural;
+                auto slot = selected.children;
+                for (auto child = node.first_child; child != no_index; child = nodes[child].next_sibling)
+                    heads[child] = choices[slot++].evaluation;
+            }
+            for (std::size_t index = 0; index < nodes.size(); ++index)
+                if (nodes[index].kind == LayoutKind::grid)
+                    measureGrid(nodes, nodes[index], source(index), evaluations[heads[index]].box);
+            return {};
+        }
+    };
 
     static Result<LayoutMeasurement> measure(const ComponentSnapshot& tree, std::span<const LayoutNode> descriptors,
                                              const LayoutConstraints& viewport, LayoutCache* cache = nullptr) {
@@ -175,19 +456,17 @@ struct LayoutPass {
 
         // Grid cells divide the available width before leaves evaluate width-dependent content.
         result.nodes_.reserve(visible_count);
+        bool has_flex{};
         for (std::size_t index = 0; index < components.size(); ++index) {
             auto& node = work[index];
             auto* parent = node.parent == no_index ? nullptr : &work[node.parent];
             if (parent && parent->descriptor->style.kind == LayoutKind::leaf) return std::unexpected(ErrorCode::invalid_argument);
             if (!components[index].effectively_visible) continue;
             const auto& style = node.descriptor->style;
-            auto offer = parent ? parent->content : viewport;
-            if (parent && parent->descriptor->style.kind == LayoutKind::grid && offer.width.maximum)
-                offer.width.maximum = std::max(0.0, *offer.width.maximum - parent->grid_gaps) /
-                    parent->descriptor->style.grid_columns;
-            node.box = {intersectLimits(offer.width, style.limits.width, style.preferred_width),
-                        intersectLimits(offer.height, style.limits.height, style.preferred_height)};
-            node.content = {contentLimit(node.box.width, node.padding.width), contentLimit(node.box.height, node.padding.height)};
+            has_flex |= isFlex(style.kind);
+            const auto offer = parent ? childOffer(parent->descriptor->style.kind, parent->content, *parent) : viewport;
+            node.box = boxFor(offer, style);
+            node.content = contentFor(node.box, node.padding);
             if (style.kind == LayoutKind::grid) {
                 node.grid_gaps = style.gap * (style.grid_columns - 1);
                 if (!std::isfinite(node.grid_gaps)) return std::unexpected(ErrorCode::limit_exceeded);
@@ -202,37 +481,33 @@ struct LayoutPass {
             }
         }
 
-        // Every child's size is available before its parent is measured. Sum siblings in
-        // the same order as arrangement so positions and reported extents agree.
         std::vector<LayoutCache::IntrinsicEntry> next;
         if (cache) next.reserve(std::min(cache->entries_.size(), visible_count));
-        for (std::size_t work_index = work.size(); work_index-- > 0;) {
-            const auto& work_node = work[work_index];
-            if (work_node.output == no_index) continue;
-            auto& node = result.nodes_[work_node.output];
-            LayoutSize content;
-            if (node.kind == LayoutKind::leaf) {
-                const auto size = measureLeaf(work_node, components[work_index], cache, next);
-                if (!size) return std::unexpected(size.error());
-                content = *size;
-            } else if (node.kind == LayoutKind::grid) {
-                content = measureGrid(result.nodes_, node, work_node);
-            } else {
-                const bool row = node.kind == LayoutKind::row;
-                double major{}, cross{};
-                for (auto index = node.first_child; index != no_index; index = result.nodes_[index].next_sibling) {
-                    const auto& child = result.nodes_[index];
-                    major += row ? child.size.width : child.size.height;
-                    if (child.next_sibling != no_index) major += node.gap;
-                    cross = std::max(cross, row ? child.size.height : child.size.width);
+        if (has_flex) {
+            // Flex needs both natural and assigned offers. Keep alternative measurements local
+            // to this pass so the ordinary Row/Column/Grid path keeps its single traversal.
+            FlexPass flex{result.nodes_, work, components, cache, next};
+            if (auto measured = flex.run(viewport); !measured) return std::unexpected(measured.error());
+        } else {
+            for (std::size_t work_index = work.size(); work_index-- > 0;) {
+                const auto& work_node = work[work_index];
+                if (work_node.output == no_index) continue;
+                auto& node = result.nodes_[work_node.output];
+                LayoutSize content;
+                if (node.kind == LayoutKind::leaf) {
+                    const auto size = measureLeaf(work_node, components[work_index], work_node.content, cache, next);
+                    if (!size) return std::unexpected(size.error());
+                    content = *size;
+                } else if (node.kind == LayoutKind::grid) {
+                    content = measureGrid(result.nodes_, node, work_node, work_node.box);
+                } else {
+                    content = measureStack(result.nodes_, node);
                 }
-                content = row ? LayoutSize{major, cross} : LayoutSize{cross, major};
+                node.natural = withPadding(content, node.padding);
+                if (!std::isfinite(node.natural.width) || !std::isfinite(node.natural.height))
+                    return std::unexpected(ErrorCode::limit_exceeded);
+                node.size = {fit(node.natural.width, work_node.box.width), fit(node.natural.height, work_node.box.height)};
             }
-            node.natural = {(node.padding.left + content.width) + node.padding.right,
-                            (node.padding.top + content.height) + node.padding.bottom};
-            if (!std::isfinite(node.natural.width) || !std::isfinite(node.natural.height))
-                return std::unexpected(ErrorCode::limit_exceeded);
-            node.size = {fit(node.natural.width, work_node.box.width), fit(node.natural.height, work_node.box.height)};
         }
         if (cache) {
             std::ranges::sort(next, {}, [](const auto& entry) { return entry.component.generation(); });
@@ -267,7 +542,7 @@ struct LayoutPass {
                     offset.x += node.grid_offset.x;
                     offset.y += node.grid_offset.y;
                 } else {
-                    const bool row = parent.kind == LayoutKind::row;
+                    const bool row = isRow(parent.kind);
                     (row ? offset.x : offset.y) += parent_placement.cursor;
                     if (node.next_sibling != no_index) {
                         parent_placement.cursor += row ? node.size.width : node.size.height;

@@ -34,7 +34,7 @@ struct LayoutInsets {
     double left{}, top{}, right{}, bottom{};
 };
 
-enum class LayoutKind { leaf, row, column, grid };
+enum class LayoutKind { leaf, row, column, grid, flex_row, flex_column };
 
 struct LayoutStyle {
     LayoutKind kind = LayoutKind::leaf;
@@ -43,6 +43,10 @@ struct LayoutStyle {
     LayoutInsets padding;
     double gap{};
     std::uint32_t grid_columns = 1; // Equal-width columns. Visible children fill rows in order.
+    // These values apply when this node is an item in a flex container.
+    std::optional<double> flex_basis;
+    double flex_grow{};
+    double flex_shrink = 1;
 };
 
 struct LayoutNode {

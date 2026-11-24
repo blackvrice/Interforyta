@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <limits>
@@ -253,6 +254,131 @@ void incrementalIntrinsicMeasurement() {
     assertFrame(narrow, {4, 5, 9});
 }
 
+void flexRedistributionAndOverflow() {
+    auto tree = ComponentTree::create().value();
+    const std::array<ComponentSpec, 4> specs{{{std::nullopt, 1, 1}, {0, 2, 2}, {0, 2, 3}, {0, 2, 4}}};
+    check(tree->commit(specs) == 1, "Flex fixture could not mount");
+    const auto snapshot = tree->snapshot().value();
+    const auto& children = snapshot.components;
+    auto first = leaf(children[1].handle, {2, 5});
+    first.style.flex_basis = 20;
+    first.style.preferred_width = 23;
+    first.style.flex_grow = 1;
+    first.style.limits.width = {15, 25};
+    auto second = leaf(children[2].handle, {2, 5});
+    second.style.flex_basis = 30;
+    second.style.flex_grow = 1;
+    second.style.limits.width = {10, 60};
+    auto fixed = leaf(children[3].handle, {2, 5});
+    fixed.style.preferred_width = 10;
+    fixed.style.flex_shrink = 0;
+    std::array descriptors{container(children[0].handle, LayoutKind::flex_row, {2, 1, 2, 1}, 2),
+                           first, second, fixed};
+    const auto frame = [&](double width) {
+        return arrangeLayout(measureLayout(snapshot, descriptors, {{width, width}, {}}).value()).value();
+    };
+    const auto intrinsic = measureLayout(snapshot, descriptors).value();
+    check(intrinsic.size() == LayoutSize{68, 7}, "Unbounded Flex did not use its summed clamped bases");
+    const auto wide = frame(94);
+    check(wide.boxes()[1].bounds == LayoutRect{2, 1, 25, 5} &&
+          wide.boxes()[2].bounds == LayoutRect{29, 1, 51, 5} &&
+          wide.boxes()[3].bounds == LayoutRect{82, 1, 10, 5}, "Grow did not redistribute space after the first maximum");
+    const auto narrow = frame(54);
+    check(narrow.boxes()[1].bounds == LayoutRect{2, 1, 15, 5} &&
+          narrow.boxes()[2].bounds == LayoutRect{19, 1, 21, 5} &&
+          narrow.boxes()[3].bounds == LayoutRect{42, 1, 10, 5}, "Shrink did not redistribute after the first minimum");
+    const auto weighted = frame(63);
+    check(weighted.boxes()[1].bounds.width == 18 && weighted.boxes()[2].bounds.width == 27,
+          "Shrink did not weight items by their bases");
+    const auto clipped = frame(30);
+    check(clipped.boxes()[0].overflow == LayoutSize{13, 0} && clipped.boxes()[2].bounds.width == 10 &&
+          clipped.boxes()[3].bounds.x == 31 && clipped.boxes()[3].hit_bounds.width == 0 &&
+          clipped.hitTest({24, 2}) == children[2].handle && !clipped.hitTest({31, 2}),
+          "Flex with insufficient capacity lost a hard minimum or the ancestor hit clip");
+
+    const auto large = std::ldexp(1.0, 1020);
+    for (std::size_t index = 1; index <= 2; ++index) {
+        descriptors[index].style.limits.width = {};
+        descriptors[index].style.flex_basis = large;
+        descriptors[index].style.flex_shrink = large;
+    }
+    descriptors[3].style.preferred_width = 0;
+    const auto large_frame = frame(large);
+    check(large_frame.boxes()[1].bounds.width == large / 2 && large_frame.boxes()[2].bounds.width == large / 2,
+          "Finite Flex shrink weights overflowed when multiplied by a large basis");
+    descriptors[1].style.flex_basis = -1;
+    check(measureLayout(snapshot, descriptors) == std::unexpected(ErrorCode::invalid_argument),
+          "Flex accepted a negative basis");
+    descriptors[1].style.flex_basis = 1;
+    descriptors[1].style.flex_grow = std::numeric_limits<double>::quiet_NaN();
+    check(measureLayout(snapshot, descriptors) == std::unexpected(ErrorCode::invalid_argument),
+          "Flex accepted a nonfinite weight");
+}
+
+void nestedFlexReflowAndCache() {
+    auto tree = ComponentTree::create().value();
+    const std::array<ComponentSpec, 7> specs{{
+        {std::nullopt, 1, 1}, {0, 2, 2}, {0, 3, 3}, {1, 3, 4}, {1, 4, 5}, {4, 3, 6}, {4, 3, 7},
+    }};
+    check(tree->commit(specs) == 1, "Nested Flex fixture could not mount");
+    const auto snapshot = tree->snapshot().value();
+    const auto& mounted = snapshot.components;
+    auto column = container(mounted[1].handle, LayoutKind::flex_column, {1, 1, 1, 1}, 3);
+    column.style.flex_grow = 1;
+    auto sidebar = leaf(mounted[2].handle, {30, 8});
+    sidebar.style.flex_basis = 30;
+    sidebar.style.flex_shrink = 0;
+    auto grid = container(mounted[4].handle, LayoutKind::grid, {}, 2);
+    grid.style.grid_columns = 2;
+    grid.style.flex_basis = 7;
+    unsigned calls{};
+    bool reject_final{};
+    const LayoutNode text{mounted[3].handle, {}, [&](const LayoutConstraints& offer) -> Result<LayoutSize> {
+        ++calls;
+        if (reject_final && offer.width.maximum && offer.height.maximum)
+            return std::unexpected(ErrorCode::evaluation_failed);
+        return LayoutSize{80, offer.width.maximum.value_or(80) >= 60 ? 10.0 : 20.0};
+    }, 0};
+    std::array descriptors{container(mounted[0].handle, LayoutKind::flex_row, {}, 4),
+                           column, sidebar, text, grid, leaf(mounted[5].handle, {28, 4}), leaf(mounted[6].handle, {12, 6})};
+    LayoutCache cache;
+    const LayoutConstraints wide{{100, 100}, {}};
+    const LayoutConstraints narrow{{70, 70}, {}};
+    const auto assertFrame = [&](LayoutConstraints limits, unsigned expected_calls) {
+        const auto incremental = arrangeLayout(cache.measure(snapshot, descriptors, limits).value()).value();
+        check(calls == expected_calls, "Flex did not selectively remeasure its distinct offers");
+        const auto full = arrangeLayout(measureLayout(snapshot, descriptors, limits).value()).value();
+        check(std::ranges::equal(incremental.boxes(), full.boxes()), "Cached Flex did not match full measurement");
+        calls = expected_calls;
+        return incremental;
+    };
+    const auto wide_frame = assertFrame(wide, 4);
+    check(wide_frame.boxes()[0].bounds == LayoutRect{0, 0, 100, 22} &&
+          wide_frame.boxes()[1].bounds == LayoutRect{0, 0, 66, 22} &&
+          wide_frame.boxes()[2].bounds == LayoutRect{1, 1, 64, 10} &&
+          wide_frame.boxes()[3].bounds == LayoutRect{1, 14, 58, 7} &&
+          wide_frame.boxes()[5].bounds == LayoutRect{31, 14, 12, 6} &&
+          wide_frame.boxes()[6].bounds == LayoutRect{70, 0, 30, 8}, "Wide nested Flex or Grid reference differed");
+    assertFrame(wide, 4);
+    const auto narrow_frame = assertFrame(narrow, 6);
+    check(narrow_frame.boxes()[0].bounds == LayoutRect{0, 0, 70, 32} &&
+          narrow_frame.boxes()[0].overflow == LayoutSize{11, 0} &&
+          narrow_frame.boxes()[1].bounds == LayoutRect{0, 0, 36, 32} &&
+          narrow_frame.boxes()[2].bounds == LayoutRect{1, 1, 34, 20} &&
+          narrow_frame.boxes()[3].bounds == LayoutRect{1, 24, 34, 7} &&
+          narrow_frame.boxes()[5].bounds == LayoutRect{19, 24, 12, 6} &&
+          narrow_frame.boxes()[6].bounds == LayoutRect{40, 0, 30, 8}, "Nested Flex reused geometry from its preliminary offer");
+    assertFrame(narrow, 6);
+
+    descriptors[3].intrinsic_revision = 1;
+    reject_final = true;
+    check(cache.measure(snapshot, descriptors, narrow) == std::unexpected(ErrorCode::evaluation_failed) && calls == 10,
+          "Flex did not propagate an error from its final child offer");
+    reject_final = false;
+    descriptors[3].intrinsic_revision = 0;
+    assertFrame(narrow, 10);
+}
+
 void conditionalAndRepeatedNodes() {
     auto tree = ComponentTree::create().value();
     const ComponentSpec root{std::nullopt, 1, 1};
@@ -362,6 +488,9 @@ void deepAndEmptyTrees() {
     const auto frame = arrangeLayout(measureLayout(snapshot, layout).value()).value();
     check(frame.boxes().size() == count && frame.boxes().back().parent_index == count - 2 &&
           frame.hitTest({2, 2}) == layout.back().component, "Deep iterative traversal or frontmost hit failed");
+    for (auto& item : std::span(layout).first(count - 1)) item.style.kind = LayoutKind::flex_row;
+    const auto flex = arrangeLayout(measureLayout(snapshot, layout).value()).value();
+    check(std::ranges::equal(flex.boxes(), frame.boxes()), "Deep implicit Flex produced different geometry");
 }
 } // namespace
 
@@ -371,6 +500,8 @@ int main() {
         resizeConstraintsAndOverflow();
         gridLayoutAndResize();
         incrementalIntrinsicMeasurement();
+        flexRedistributionAndOverflow();
+        nestedFlexReflowAndCache();
         conditionalAndRepeatedNodes();
         invalidInputsAndRetry();
         deepAndEmptyTrees();

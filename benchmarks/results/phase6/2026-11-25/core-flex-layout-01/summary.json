@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "task_id": "P6-01",
+  "date_seoul": "2026-11-25",
+  "status": "flex_core_contracts_passed",
+  "configuration": "Windows x64, MSVC 19.44, Release and AddressSanitizer, GraphicsSDK disabled",
+  "parent_source_commit": "3aed98a5ff04415f9a4d661680d0c39165ccddbf",
+  "verified": [
+    "flex row and column",
+    "weighted grow and shrink with limit redistribution",
+    "nested intrinsic reflow and final Grid positions",
+    "hard-minimum overflow and hit clipping",
+    "finite large shrink weights",
+    "2048-node iterative Flex traversal",
+    "selective distinct-offer reuse and cache rollback",
+    "installed API and headless examples"
+  ],
+  "source_files_sha256": {
+    "include/graphics-ui/core/layout.hpp": "74de5c13cd91f4dfd02da2b76d0e2d849f5dfc38b8c24d935a3d20fb0a11be5f",
+    "src/core/layout.cpp": "825bb62a9477b074b8d2e116a6605abae61f838837e5d7a82dd0b6f723413263",
+    "tests/core_layout_tests.cpp": "1cbc1149eec2432fabfde1bb6996f414cb665243f4748e7234854257d12391b1",
+    "tests/core-consumer/main.cpp": "28a898851c0c332870baebb4d647b78946091c4667a68ab8ed17b467ba24e865"
+  },
+  "files_sha256": {
+    "asan.xml": "624f8b702d5e52330abd923bb2d0e28f8d33a75341095bc6785c01ad9af56fc2",
+    "installed-consumer.xml": "690033af1d93d1fbbeca29d39f2d8a3640f3ff3e0a6103882f09db0db863c8cd",
+    "installed-examples.xml": "b7a76cdcd619b5ab51405def3c43819da12f22de02fcb1a742c3076ad04fe41a",
+    "release.xml": "2425e896108988bb50e598042085f3599f371e836208e053dd395c403fb1bdaa"
+  },
+  "tests_passed": {
+    "release": 45,
+    "installed-consumer": 1,
+    "installed-examples": 3,
+    "asan": 2
+  }
+}
