@@ -3,6 +3,7 @@ project(GraphicsUI VERSION 0.0.1 LANGUAGES CXX)
 include(CTest)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
+option(GUI_BUILD_CORE_EXAMPLES "Build the headless GraphicsUI Core examples" OFF)
 option(GUI_BUILD_IMGUI "Build pinned Dear ImGui competitor experiment" OFF)
 option(GUI_BUILD_RMLUI "Build pinned RmlUi competitor experiment" OFF)
 option(GUI_BUILD_QT "Build Qt Quick competitor experiment" OFF)
@@ -59,6 +60,9 @@ target_include_directories(GraphicsUICore PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<BUILD_INTERFACE:${gui_core_generated_include}>
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+if(GUI_BUILD_CORE_EXAMPLES OR BUILD_TESTING)
+  add_subdirectory(examples/headless)
+endif()
 if(BUILD_TESTING)
   find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
   add_executable(gui_core_contract_tests tests/core_contract_tests.cpp)

@@ -1,13 +1,13 @@
 # GraphicsUI 개발 인수인계
 
-2026-11-24. Phase 4 공개 Core부터 렌더 기록·Mock까지 P4-01~06을 완료했다. 다음 작업 P4-07은 제품 API로 실행하는 Hello World·Settings와 headless 스냅샷이다. G3 기술 판정은 **BLOCKED**이며 실제 플랫폼·제품 부하·IDE와 통합 수용 검증이 남아 있다. [로드맵 상세](ROADMAP_STATUS.md) · [설계 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md)
+2026-11-24. P4-01~07의 headless Core와 **G4**를 검증했다. 다음 작업 P5-01은 고정 GraphicsSDK를 사용하는 별도 렌더 어댑터와 capability 협상이다. G3 기술 판정은 **BLOCKED**이며 실제 플랫폼·제품 부하·IDE와 통합 수용 검증이 남아 있다. P4-08·09 언어 스키마와 GCSS 작업은 각각의 선행 조건으로 추적한다. [로드맵 상세](ROADMAP_STATUS.md) · [설계 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md)
 
 - 작업 시작 시 `git status --short --branch`, 최근 커밋, [로드맵](ROADMAP.md)을 확인한다. 기존 사용자 변경과 원자료는 보존한다. GraphicsSDK와 Sandbox는 별도 프로젝트다. SDK 안정 입력은 [pin과 호환성 규칙](GRAPHICSSDK_COMPATIBILITY.md)을 따른다.
 - `GraphicsUI::Core`는 SDK 의존성이 없는 정적 C++23 대상이다. 패키지는 `GraphicsUI 0.0.1 EXACT`로 고정하고 Core만 설치하려면 `--component Core`를 사용한다. `ComponentTree`는 새 트리 게시 뒤 제거 알림을 보내며, 상태·구독의 기반으로 세대 핸들을 제공한다. [공개 API와 검증](CORE_API.md) · [설계 결정](adr/README.md)
 - `StateStore`는 UI 스레드에서 다중 필드와 읽기 전용 계산 값을 게시한다. 구독은 컴포넌트 세대에 연결한다. 작업자는 `StateSender`로 값 메시지를 보내고 UI 스레드가 FIFO를 처리한다. [상태 API](CORE_API.md#state-store)
 - `InputDispatcher`는 호스트가 제공한 논리 입력을 트리에서 라우팅하고 세대·가시성 개정으로 포커스와 캡처를 무효화한다. `LayoutFrame::hitTest()`의 결과를 dispatcher로 넘길 수 있다. 실제 OS 메시지는 호스트의 후속 작업이다. [입력 API](CORE_API.md#input-dispatcher)
 - `measureLayout()`은 Core 트리의 스냅샷과 노드별 제약에서 기본 Row/Column 크기를 계산한다. `arrangeLayout()`이 부모 우선 깊이 순회 순서의 좌표·overflow·hit 영역을 만든다. [레이아웃 API](CORE_API.md#layout)
-- `buildDisplayList()`는 `LayoutFrame`의 세대 핸들에 도형·UTF-8 텍스트·클립을 연결한다. `MockRenderer`가 유효한 목록을 순서대로 재생하고 누적 클립과 보이는 영역을 제공한다. P4-07에서 이 기록을 두 제품 예제의 스냅샷으로 사용한다. [렌더 API](CORE_API.md#rendering)
+- `buildDisplayList()`는 `LayoutFrame`의 세대 핸들에 도형·UTF-8 텍스트·클립을 연결한다. Mock 렌더 기록은 Hello World·Settings의 headless 기준 스냅샷이다. 예제 소스는 설치된 Core를 소비하는 독립 CMake 프로젝트로도 검증한다. [렌더 API](CORE_API.md#rendering) · [예제와 검증](CORE_API.md#headless-examples)
 - GXML/GCSS는 [GXML 문법·스키마](GXML_SPEC.md), [GCSS Core와 확장](GCSS_SPEC.md), [컴파일러·IR·Designer·LSP](GXML_COMPILER.md)부터 확인한다. CLI `tools/gxmlc.py`는 Expat과 기존 `gui_dsl_codegen`을 사용한다. 기존 DSL·마크업·Builder의 진입점을 유지한다.
 - 독립 옵션은 `GUI_BUILD_GXML_STUDY=ON`, 대상은 `gui_gxml_study`, 회귀는 `gxml_compiler_contracts`다. 지정한 실행 결과와 입력 해시는 새 출력 위치에 보존한다. Release/ASan·성능 재현 경로는 실험 보고서에 있다. [검사·빌드 명령](research/GXML_PHASE3_REPORT.md#재현)
 - GXML·GCSS **0.1.0-preview**는 P3-10~15에서 문법 초안·공통 IR 설계·최소 실행을 확인했다. 다음 언어 작업에는 공개 등록 스키마와 GCSS Core 확대가 있다. 네이티브·Binary UI·Bytecode·Hybrid 비교, 제품 저장 포맷, Designer/LSP, GCSS 확장과 실제 플랫폼 GPU의 수용 검증이 남아 있다. [후속 구현 지도](ROADMAP.md#p3-언어-보완과-후속-구현)

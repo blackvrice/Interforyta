@@ -1,0 +1,27 @@
+{
+  "stage": "asan-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p4-07-examples-asan-01",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--timeout",
+    "90",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p4-07-examples-results-02\\asan-ctest.junit.xml",
+    "-R",
+    "^core_.*contracts$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 515.9265000002051,
+  "stdout": "Test project D:/source/GraphicsUI/out/p4-07-examples-asan-01\n    Start  1: core_contracts\n1/9 Test  #1: core_contracts ........................   Passed    0.04 sec\n    Start  2: core_lifecycle_contracts\n2/9 Test  #2: core_lifecycle_contracts ..............   Passed    0.04 sec\n    Start  3: core_state_contracts\n3/9 Test  #3: core_state_contracts ..................   Passed    0.04 sec\n    Start  4: core_input_contracts\n4/9 Test  #4: core_input_contracts ..................   Passed    0.03 sec\n    Start  5: core_layout_contracts\n5/9 Test  #5: core_layout_contracts .................   Passed    0.05 sec\n    Start  6: core_render_contracts\n6/9 Test  #6: core_render_contracts .................   Passed    0.03 sec\n    Start 43: core_hello_world_snapshot_contracts\n7/9 Test #43: core_hello_world_snapshot_contracts ...   Passed    0.06 sec\n    Start 44: core_settings_snapshot_contracts\n8/9 Test #44: core_settings_snapshot_contracts ......   Passed    0.07 sec\n    Start 45: core_example_lifetime_contracts\n9/9 Test #45: core_example_lifetime_contracts .......   Passed    0.09 sec\n\n100% tests passed, 0 tests failed out of 9\n\nTotal Test time (real) =   0.47 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "8aede8e640a468c3b0b2c8cbecdf3051a021284e7caa052dc12ba5fc91681c56",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

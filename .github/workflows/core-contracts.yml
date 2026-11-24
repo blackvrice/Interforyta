@@ -7,6 +7,7 @@ on:
       - 'CMakeLists.txt'
       - 'cmake/GraphicsUI*'
       - 'include/graphics-ui/core/**'
+      - 'examples/headless/**'
       - 'src/core/**'
       - 'tests/core_contract_tests.cpp'
       - 'tests/core_lifecycle_tests.cpp'
@@ -21,6 +22,7 @@ on:
       - 'CMakeLists.txt'
       - 'cmake/GraphicsUI*'
       - 'include/graphics-ui/core/**'
+      - 'examples/headless/**'
       - 'src/core/**'
       - 'tests/core_contract_tests.cpp'
       - 'tests/core_lifecycle_tests.cpp'
@@ -48,7 +50,7 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
       - name: Build and verify Core
         run: |
-          cmake --build build --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests gui_core_layout_tests gui_core_render_tests --parallel 2
+          cmake --build build --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests gui_core_layout_tests gui_core_render_tests gui_core_hello_world gui_core_settings --parallel 2
           ctest --test-dir build -C Release -R '^core_.*contracts$' --no-tests=error --output-on-failure
       - name: Install and verify an external consumer
         run: |
@@ -56,4 +58,10 @@ jobs:
           cmake -S tests/core-consumer -B consumer -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/stage"
           cmake --build consumer --config Release --parallel 2
           ctest --test-dir consumer -C Release --no-tests=error --output-on-failure
+        shell: bash
+      - name: Run the examples against the installed Core package
+        run: |
+          cmake -S examples/headless -B installed-examples -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/stage"
+          cmake --build installed-examples --config Release --parallel 2
+          ctest --test-dir installed-examples -C Release --no-tests=error --output-on-failure
         shell: bash

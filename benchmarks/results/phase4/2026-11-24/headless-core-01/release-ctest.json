@@ -1,0 +1,27 @@
+{
+  "stage": "release-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p4-07-examples-release-01",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--timeout",
+    "90",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p4-07-examples-results-02\\release-ctest.junit.xml",
+    "-R",
+    "^(core_(lifecycle_|state_|input_|layout_|render_|hello_world_snapshot_|settings_snapshot_|example_lifetime_)?contracts|fixture_contracts|settings_negative_contracts|gxml_compiler_contracts|phase3_(selected_api|integrated_lifetime|quality_gates)_contracts|lifecycle_native_contracts|state_model_native_contracts|platform_input_native_contracts|flex_layout_native_contracts|pure_layout_.*contracts|rendering_structure_native_contracts)$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 21410.341700000572,
+  "stdout": "Test project D:/source/GraphicsUI/out/p4-07-examples-release-01\n      Start  1: core_contracts\n 1/26 Test  #1: core_contracts ...............................   Passed    0.01 sec\n      Start  2: core_lifecycle_contracts\n 2/26 Test  #2: core_lifecycle_contracts .....................   Passed    0.01 sec\n      Start  3: core_state_contracts\n 3/26 Test  #3: core_state_contracts .........................   Passed    0.01 sec\n      Start  4: core_input_contracts\n 4/26 Test  #4: core_input_contracts .........................   Passed    0.01 sec\n      Start  5: core_layout_contracts\n 5/26 Test  #5: core_layout_contracts ........................   Passed    0.01 sec\n      Start  6: core_render_contracts\n 6/26 Test  #6: core_render_contracts ........................   Passed    0.01 sec\n      Start  7: fixture_contracts\n 7/26 Test  #7: fixture_contracts ............................   Passed    0.01 sec\n      Start  8: settings_negative_contracts\n 8/26 Test  #8: settings_negative_contracts ..................   Passed    0.08 sec\n      Start 43: pure_layout_full_counts_engine_contracts\n 9/26 Test #43: pure_layout_full_counts_engine_contracts .....   Passed    0.01 sec\n      Start 44: pure_layout_full_timing_engine_contracts\n10/26 Test #44: pure_layout_full_timing_engine_contracts .....   Passed    0.02 sec\n      Start 45: pure_layout_cached_counts_engine_contracts\n11/26 Test #45: pure_layout_cached_counts_engine_contracts ...   Passed    0.01 sec\n      Start 46: pure_layout_cached_timing_engine_contracts\n12/26 Test #46: pure_layout_cached_timing_engine_contracts ...   Passed    0.01 sec\n      Start 47: pure_layout_tool_contracts\n13/26 Test #47: pure_layout_tool_contracts ...................   Passed    0.63 sec\n      Start 48: pure_layout_native_contracts\n14/26 Test #48: pure_layout_native_contracts .................   Passed   15.53 sec\n      Start 49: flex_layout_native_contracts\n15/26 Test #49: flex_layout_native_contracts .................   Passed    0.54 sec\n      Start 50: rendering_structure_native_contracts\n16/26 Test #50: rendering_structure_native_contracts .........   Passed    0.54 sec\n      Start 51: platform_input_native_contracts\n17/26 Test #51: platform_input_native_contracts ..............   Passed    0.21 sec\n      Start 52: state_model_native_contracts\n18/26 Test #52: state_model_native_contracts .................   Passed    0.34 sec\n      Start 53: lifecycle_native_contracts\n19/26 Test #53: lifecycle_native_contracts ...................   Passed    0.39 sec\n      Start 54: core_hello_world_snapshot_contracts\n20/26 Test #54: core_hello_world_snapshot_contracts ..........   Passed    0.05 sec\n      Start 55: core_settings_snapshot_contracts\n21/26 Test #55: core_settings_snapshot_contracts .............   Passed    0.41 sec\n      Start 56: core_example_lifetime_contracts\n22/26 Test #56: core_example_lifetime_contracts ..............   Passed    0.40 sec\n      Start 65: phase3_integrated_lifetime_contracts\n23/26 Test #65: phase3_integrated_lifetime_contracts .........   Passed    0.79 sec\n      Start 66: phase3_selected_api_contracts\n24/26 Test #66: phase3_selected_api_contracts ................   Passed    0.86 sec\n      Start 70: phase3_quality_gates_contracts\n25/26 Test #70: phase3_quality_gates_contracts ...............   Passed    0.10 sec\n      Start 73: gxml_compiler_contracts\n26/26 Test #73: gxml_compiler_contracts ......................   Passed    0.33 sec\n\n100% tests passed, 0 tests failed out of 26\n\nTotal Test time (real) =  21.37 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "ed7fd3800027f51af7d070a3a61a2b626fa9ac45ce4288f3f97c26249298a344",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

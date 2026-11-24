@@ -141,13 +141,35 @@ const auto draws = mock.recording()->draws();
 - 사각형은 유한한 좌표와 0 이상의 크기를 받는다. `RenderColor`는 곱셈 전 RGBA 8비트 채널을 사용한다. `DrawText`는 0이 아닌 논리 글꼴 ID, 양의 글꼴 크기, 유효한 UTF-8을 받는다. 글꼴 조회·셰이핑과 실제 픽셀 출력은 후속 어댑터와 텍스트 단계에서 검증한다. [Unicode UTF-8 정의와 표 3-7](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/)
 - `MockRenderer::replay()`는 display list 또는 절대 좌표 명령을 재생한다. 각 draw의 원본 명령, 누적 clip, 보이는 사각형을 기록한다. 완전히 잘렸거나 투명한 draw와 빈 텍스트는 기록에서 빠진다. 잘못된 명령·UTF-8·clip 스택은 오류를 반환하고 직전 유효 기록을 보존한다. `recording()`은 다음 성공 재생까지 유효하며, 동일한 입력은 같은 순서와 내용으로 기록된다. [렌더 결정](adr/0005-rendering.md)
 
+<a id="headless-examples"></a>
+## Hello World·Settings 예제
+
+두 예제는 `GraphicsUI::Core`의 공개 헤더로 컴포넌트를 마운트하고, 측정·배치한 뒤 Mock Renderer의 기록을 표준 출력으로 보낸다. Settings는 실제 hit-test·논리 포인터·Ctrl+S를 사용한다. 이름 편집은 호스트가 전달한 확정 문자열을 모사한다. `Save`는 예제의 상태 카운터를 갱신한다. [Hello World 소스](../examples/headless/hello_world.cpp) · [Settings 소스](../examples/headless/settings.cpp)
+
+```powershell
+$b = 'out/core-examples'
+cmake -S . -B $b -DGUI_BUILD_CORE_EXAMPLES=ON -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build $b --config Release --target gui_core_hello_world gui_core_settings
+ctest --test-dir $b -C Release -R '^core_(hello_world_snapshot|settings_snapshot|example_lifetime)_contracts$' --no-tests=error --output-on-failure
+```
+
+검사는 Hello World의 프레임과 Settings의 초기·저장 거부·저장 후 크기 변경 프레임을 등록 스냅샷과 대조한다. Windows 줄바꿈은 LF로 맞춰 비교한다. 수명 검사는 64회에 걸쳐 저장 버튼의 구독·포커스·캡처 해제, 이전 프레임 입력·대기 작업 거부, 새 세대의 저장과 유지된 볼륨 입력을 확인한다. 운영체제 창·실제 IME·픽셀 출력과 영구 설정 저장은 이후 계층에서 다룬다. [기준 스냅샷](../examples/headless/snapshots)
+
+설치 소비자로 실행하려면 아래 설치 절차의 `$prefix`를 사용한다. `examples/headless` 디렉터리만 복사한 경우에도 동일한 CMake 명령을 사용할 수 있다.
+
+```powershell
+cmake -S examples/headless -B out/installed-examples -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$prefix"
+cmake --build out/installed-examples --config Release
+ctest --test-dir out/installed-examples -C Release --no-tests=error --output-on-failure
+```
+
 ## 설치 및 검증
 
 ```powershell
 $b = 'out/core-repro'
 $prefix = Join-Path (Get-Location) 'out/core-prefix'
 cmake -S . -B $b -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build $b --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests gui_core_layout_tests gui_core_render_tests
+cmake --build $b --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests gui_core_layout_tests gui_core_render_tests gui_core_hello_world gui_core_settings
 ctest --test-dir $b -C Release -R '^core_.*contracts$' --no-tests=error --output-on-failure
 cmake --install $b --config Release --component Core --prefix $prefix
 cmake -S tests/core-consumer -B out/core-consumer-repro -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$prefix"
@@ -178,6 +200,8 @@ P4-05 구현 커밋 `ebb3af3`에서 Windows Server 2022, Ubuntu 24.04, macOS 15�
 P4-06은 Windows MSVC 19.44에서 Release 23개, Debug Core 6개, ASan Core 6개를 통과했다. Release에는 기존 렌더 구조 비교의 회귀가 포함된다. 재배치한 패키지의 외부 프로젝트에서 배치 프레임을 display list로 바꾸고 Mock의 도형·텍스트 클리핑을 확인했다. [P4-06 Windows 검증](../benchmarks/results/phase4/2026-11-24/render-commands-01/summary.json)
 
 P4-06 구현 커밋 `6afb079`에서 Windows Server 2022, Ubuntu 24.04, macOS 15의 Core 렌더 기록·설치 소비자 검사와 GXML·GCSS 회귀가 모두 통과했다. Windows `BUILD_TESTING=OFF` Release 빌드와 Core·Research 전체 설치도 확인했다. [P4-06 Core CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45345661196) · [GXML·GCSS CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45345661245)
+
+P4-07은 Windows MSVC 19.44에서 Release 26개, Debug Core 9개, ASan Core 9개, 설치 소비자 1개와 설치 Core로 빌드한 예제 검사 3개를 통과했다. 두 예제는 네 구성에서 줄바꿈을 맞춘 기준 스냅샷과 동일했고 Settings 수명 검사는 구성마다 64회 통과했다. **G4 PASS**를 기록했다. [P4-07 Windows 검증](../benchmarks/results/phase4/2026-11-24/headless-core-01/summary.json)
 
 ## Phase 4 착수 결정
 

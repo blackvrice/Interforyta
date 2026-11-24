@@ -1,0 +1,13 @@
+execute_process(COMMAND "${PROGRAM}" RESULT_VARIABLE status OUTPUT_VARIABLE actual ERROR_VARIABLE diagnostic
+  ENCODING UTF-8 TIMEOUT 30)
+if(NOT status STREQUAL "0" OR NOT diagnostic STREQUAL "")
+  message(FATAL_ERROR "${PROGRAM} exited with ${status}\n${diagnostic}")
+endif()
+string(REPLACE "\r\n" "\n" actual "${actual}")
+file(WRITE "${ACTUAL}" "${actual}")
+file(READ "${EXPECTED}" expected)
+string(REPLACE "\r\n" "\n" expected "${expected}")
+if(NOT actual STREQUAL expected)
+  message(FATAL_ERROR "Snapshot differs from ${EXPECTED}. Actual output is in ${ACTUAL}")
+endif()
+message(STATUS "Matched ${EXPECTED}")
