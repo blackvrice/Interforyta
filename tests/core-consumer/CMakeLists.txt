@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.25)
+project(GraphicsUICoreConsumer LANGUAGES CXX)
+
+find_package(GraphicsUI 0.0.1 EXACT CONFIG REQUIRED)
+if(TARGET GraphicsSDK::Core OR TARGET GraphicsUI::Research)
+  message(FATAL_ERROR "The Core package exposed an unrelated target")
+endif()
+get_target_property(core_dependencies GraphicsUI::Core INTERFACE_LINK_LIBRARIES)
+if(core_dependencies)
+  message(FATAL_ERROR "Unexpected Core link dependencies: ${core_dependencies}")
+endif()
+
+enable_testing()
+add_executable(core_consumer main.cpp)
+target_link_libraries(core_consumer PRIVATE GraphicsUI::Core)
+add_test(NAME installed_core_consumer COMMAND core_consumer)

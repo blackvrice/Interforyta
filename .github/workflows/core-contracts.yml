@@ -1,0 +1,49 @@
+name: GraphicsUI Core contracts
+
+on:
+  push:
+    paths:
+      - '.github/workflows/core-contracts.yml'
+      - 'CMakeLists.txt'
+      - 'cmake/GraphicsUI*'
+      - 'include/graphics-ui/core/**'
+      - 'src/core/**'
+      - 'tests/core_contract_tests.cpp'
+      - 'tests/core-consumer/**'
+  pull_request:
+    paths:
+      - '.github/workflows/core-contracts.yml'
+      - 'CMakeLists.txt'
+      - 'cmake/GraphicsUI*'
+      - 'include/graphics-ui/core/**'
+      - 'src/core/**'
+      - 'tests/core_contract_tests.cpp'
+      - 'tests/core-consumer/**'
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Configure without GraphicsSDK
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build and verify Core
+        run: |
+          cmake --build build --config Release --target gui_core_contract_tests --parallel 2
+          ctest --test-dir build -C Release -R '^core_contracts$' --no-tests=error --output-on-failure
+      - name: Install and verify an external consumer
+        run: |
+          cmake --install build --config Release --component Core --prefix "$PWD/stage"
+          cmake -S tests/core-consumer -B consumer -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/stage"
+          cmake --build consumer --config Release --parallel 2
+          ctest --test-dir consumer -C Release --no-tests=error --output-on-failure
+        shell: bash

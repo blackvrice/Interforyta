@@ -70,7 +70,8 @@ def ctest_results(build, workspace, output, ctest, expected):
 def consumer(build, workspace, output, cmake, ninja):
     stage = workspace / "installed"
     project = workspace / "consumer"
-    execute(output, "install", [cmake, "--install", build, "--config", "Release", "--prefix", stage])
+    execute(output, "install", [cmake, "--install", build, "--config", "Release", "--prefix", stage,
+                                "--component", "Unspecified"])
     configs = list(stage.rglob("GraphicsUIResearchConfig.cmake"))
     require(len(configs) == 1, "Installed GraphicsUIResearch configuration missing or ambiguous")
     packages = sorted(path.relative_to(stage).as_posix() for path in stage.rglob("*") if path.is_file())

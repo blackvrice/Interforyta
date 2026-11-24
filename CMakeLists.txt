@@ -47,8 +47,22 @@ if(MSVC)
 else()
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
+add_library(GraphicsUICore STATIC src/core/byte_buffer.cpp)
+add_library(GraphicsUI::Core ALIAS GraphicsUICore)
+set_target_properties(GraphicsUICore PROPERTIES EXPORT_NAME Core CXX_EXTENSIONS OFF)
+target_compile_features(GraphicsUICore PUBLIC cxx_std_23)
+set(gui_core_generated_include "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+configure_file(cmake/GraphicsUIVersion.hpp.in
+  "${gui_core_generated_include}/graphics-ui/core/version.hpp" @ONLY)
+target_include_directories(GraphicsUICore PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<BUILD_INTERFACE:${gui_core_generated_include}>
+  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 if(BUILD_TESTING)
   find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
+  add_executable(gui_core_contract_tests tests/core_contract_tests.cpp)
+  target_link_libraries(gui_core_contract_tests PRIVATE GraphicsUI::Core)
+  add_test(NAME core_contracts COMMAND gui_core_contract_tests)
   set(fixture_header "${CMAKE_CURRENT_BINARY_DIR}/generated/settings_fixture.hpp")
   add_custom_command(OUTPUT "${fixture_header}"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/fixture_codegen.py" --fixtures "${CMAKE_CURRENT_SOURCE_DIR}/fixtures" --output "${fixture_header}"
@@ -321,8 +335,21 @@ endif()
 if(GUI_BUILD_SDK_PROBE OR GUI_BUILD_SDK_RENDERER_STUDY)
   add_subdirectory(prototypes/renderer-adapter)
 endif()
+set(gui_core_config_dir "${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUI")
+install(TARGETS GraphicsUICore EXPORT GraphicsUITargets
+  ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT Core)
+install(DIRECTORY include/graphics-ui/core DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui" COMPONENT Core)
+install(FILES "${gui_core_generated_include}/graphics-ui/core/version.hpp"
+  DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui/core" COMPONENT Core)
+install(EXPORT GraphicsUITargets NAMESPACE GraphicsUI:: DESTINATION "${gui_core_config_dir}" COMPONENT Core)
+configure_package_config_file(cmake/GraphicsUIConfig.cmake.in "${CMAKE_CURRENT_BINARY_DIR}/GraphicsUIConfig.cmake"
+  INSTALL_DESTINATION "${gui_core_config_dir}")
+write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/GraphicsUIConfigVersion.cmake"
+  VERSION "${PROJECT_VERSION}" COMPATIBILITY ExactVersion)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/GraphicsUIConfig.cmake" "${CMAKE_CURRENT_BINARY_DIR}/GraphicsUIConfigVersion.cmake"
+  DESTINATION "${gui_core_config_dir}" COMPONENT Core)
 install(TARGETS GraphicsUIResearch EXPORT GraphicsUIResearchTargets)
-install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(DIRECTORY include/graphics-ui/research DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui")
 install(EXPORT GraphicsUIResearchTargets NAMESPACE GraphicsUI:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUIResearch)
 configure_package_config_file(cmake/GraphicsUIResearchConfig.cmake.in ${CMAKE_CURRENT_BINARY_DIR}/GraphicsUIResearchConfig.cmake INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUIResearch)
 write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/GraphicsUIResearchConfigVersion.cmake VERSION ${PROJECT_VERSION} COMPATIBILITY SameMajorVersion)
