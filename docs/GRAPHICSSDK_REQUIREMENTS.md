@@ -5,7 +5,7 @@
 | ID | 요구/확인 | 현재 상태 | GraphicsUI 대응/검증 |
 |---|---|---|---|
 | SDK-01 | Metal 및 macOS 실제 GPU 경로 | 현재 SDK Metal 미구현 | headless 유지, 지원 확보 전 macOS GPU 완료 금지 |
-| SDK-02 | 폰트 atlas upload/alpha blending | texture와 alphaBlend API 존재, UI 조합 미검증 | glyph RGBA upload·overlap·readback 실험 |
+| SDK-02 | 폰트 atlas upload/alpha blending | P5-04에서 Windows DirectWrite 아틀라스와 source-over를 검증 | WARP·하드웨어 픽셀, COLR v0·누락·확장·캐시 재사용 확인. 고품질 글꼴 렌더링과 플랫폼 확대는 후속 검증 |
 | SDK-03 | rounded/path clipping | scissor 공개, stencil/path clip 없음 | geometry tessellation/offscreen 대안 비교 후 필요 API 정리 |
 | SDK-04 | partial atlas upload 효율 | 공개 buffer-to-texture 전체 copy 중심 | upload byte 측정 후 부분 갱신 요구 여부 결정 |
 | SDK-05 | video/3D texture 공유와 동기화 | 고수준 UI 외부 viewport 계약 미정 | 동일 SDK texture와 native 외부 interop 구분 |

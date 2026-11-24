@@ -1,6 +1,6 @@
 # GraphicsUI 개발 인수인계
 
-2026-11-24. **G4 및 P5-01~03**을 완료했다. D3D12 화면 밖 DisplayList의 반투명 source-over, 중첩 scissor와 100~200% DPI 픽셀 경계를 검증했다. 다음 작업 **P5-04**는 제품 글리프·폰트 아틀라스·자원 캐시다. G5는 텍스트·자원 수명, 장치 복구와 실제 표시 검증이 남았다. G3 기술 판정은 **BLOCKED**이며 실제 플랫폼·제품 부하·IDE와 통합 수용 검증이 남아 있다. P4-08·09 언어 스키마와 GCSS 작업은 각각의 선행 조건으로 추적한다. [로드맵 상세](ROADMAP_STATUS.md) · [SDK 어댑터](SDK_RENDERER.md) · [설계 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md)
+2026-11-24. **G4 및 P5-01~04**를 완료했다. Windows D3D12 화면 밖 합성과 DirectWrite 글리프, COLR v0·누락 표시·아틀라스 재사용을 검증했다. 다음 작업 **P5-05**는 픽셀 정확성을 유지하며 배치·업로드·아틀라스 비용을 측정하고 최적화하는 것이다. G5는 제품 자원 수명, 장치 복구와 실제 표시 검증이 남았다. G3 기술 판정은 **BLOCKED**이며 실제 플랫폼·제품 부하·IDE와 통합 수용 검증이 남아 있다. P4-08·09 언어 스키마와 GCSS 작업은 각각의 선행 조건으로 추적한다. [로드맵 상세](ROADMAP_STATUS.md) · [SDK 어댑터](SDK_RENDERER.md) · [설계 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md)
 
 - 작업 시작 시 `git status --short --branch`, 최근 커밋, [로드맵](ROADMAP.md)을 확인한다. 기존 사용자 변경과 원자료는 보존한다. GraphicsSDK와 Sandbox는 별도 프로젝트다. SDK 안정 입력은 [pin과 호환성 규칙](GRAPHICSSDK_COMPATIBILITY.md)을 따른다.
 - `GraphicsUI::Core`는 SDK 의존성이 없는 정적 C++23 대상이다. 패키지는 `GraphicsUI 0.0.1 EXACT`로 고정하고 Core만 설치하려면 `--component Core`를 사용한다. `ComponentTree`는 새 트리 게시 뒤 제거 알림을 보내며, 상태·구독의 기반으로 세대 핸들을 제공한다. [공개 API와 검증](CORE_API.md) · [설계 결정](adr/README.md)

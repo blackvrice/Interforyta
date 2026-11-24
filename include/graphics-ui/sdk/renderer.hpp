@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <span>
+#include <string_view>
 
 namespace graphics_ui::sdk {
 
@@ -56,6 +57,7 @@ struct Capabilities {
     bool indexed_geometry{};
     bool rgba8_texture_upload{};
     bool display_list_source_over{};
+    bool display_list_text{};
 };
 
 struct Selection {
@@ -102,6 +104,11 @@ struct OffscreenImage {
     std::optional<std::uint64_t> validation_errors;
 };
 
+struct GlyphAtlasStatistics {
+    std::size_t pages{}, cached_glyphs{};
+    std::uint64_t cache_hits{}, rasterizations{}, missing_glyphs{}, color_layers{}, texture_uploads{};
+};
+
 struct MockOutput {
     core::RenderRecording recording;
     Error reason;
@@ -121,6 +128,11 @@ public:
     ~Renderer() noexcept;
 
     [[nodiscard]] const Selection& selection() const noexcept;
+    // Register a Windows system font family by UTF-8 name. An ID is immutable after registration.
+    [[nodiscard]] Result<void> registerFont(core::FontId id, std::string_view family);
+    [[nodiscard]] Result<GlyphAtlasStatistics> glyphAtlasStatistics() const;
+    // Release cached masks and the GPU atlas. Registered font IDs and cumulative counters survive.
+    [[nodiscard]] Result<void> resetGlyphAtlas();
     // D3D12 returns complete row-major RGBA8 pixels after its fence. Mock returns a command recording.
     [[nodiscard]] Result<RenderOutput> render(const core::DisplayList& list, OffscreenTarget target,
                                                DisplayListOptions options = {});

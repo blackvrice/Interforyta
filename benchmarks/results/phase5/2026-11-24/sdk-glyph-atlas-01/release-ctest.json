@@ -1,0 +1,25 @@
+{
+  "stage": "release-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p5-04-release-01",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p5-04-results-01\\release-ctest.junit.xml",
+    "-R",
+    "^(core_.*contracts|sdk_adapter_.*|sdk_(pin_rejection|quad_warp|renderer_.*warp))$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 6840.828799999144,
+  "stdout": "Test project D:/source/GraphicsUI/out/p5-04-release-01\n      Start  1: core_contracts\n 1/17 Test  #1: core_contracts ........................   Passed    0.02 sec\n      Start  2: core_lifecycle_contracts\n 2/17 Test  #2: core_lifecycle_contracts ..............   Passed    0.02 sec\n      Start  3: core_state_contracts\n 3/17 Test  #3: core_state_contracts ..................   Passed    0.02 sec\n      Start  4: core_input_contracts\n 4/17 Test  #4: core_input_contracts ..................   Passed    0.02 sec\n      Start  5: core_layout_contracts\n 5/17 Test  #5: core_layout_contracts .................   Passed    0.02 sec\n      Start  6: core_render_contracts\n 6/17 Test  #6: core_render_contracts .................   Passed    0.02 sec\n      Start 43: sdk_adapter_mock_contracts\n 7/17 Test #43: sdk_adapter_mock_contracts ............   Passed    0.02 sec\n      Start 44: sdk_adapter_pin_rejection\n 8/17 Test #44: sdk_adapter_pin_rejection .............   Passed    3.19 sec\n      Start 45: sdk_adapter_warp_contracts\n 9/17 Test #45: sdk_adapter_warp_contracts ............   Passed    0.20 sec\n      Start 46: core_hello_world_snapshot_contracts\n10/17 Test #46: core_hello_world_snapshot_contracts ...   Passed    0.06 sec\n      Start 47: core_settings_snapshot_contracts\n11/17 Test #47: core_settings_snapshot_contracts ......   Passed    0.07 sec\n      Start 48: core_example_lifetime_contracts\n12/17 Test #48: core_example_lifetime_contracts .......   Passed    0.03 sec\n      Start 49: sdk_pin_rejection\n13/17 Test #49: sdk_pin_rejection .....................   Passed    2.08 sec\n      Start 50: sdk_quad_warp\n14/17 Test #50: sdk_quad_warp .........................   Passed    0.12 sec\n      Start 51: sdk_renderer_warp\n15/17 Test #51: sdk_renderer_warp .....................   Passed    0.22 sec\n      Start 52: sdk_renderer_recover-warp\n16/17 Test #52: sdk_renderer_recover-warp .............   Passed    0.23 sec\n      Start 53: sdk_renderer_memory_budget_warp\n17/17 Test #53: sdk_renderer_memory_budget_warp .......   Passed    0.25 sec\n\n100% tests passed, 0 tests failed out of 17\n\nTotal Test time (real) =   6.78 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "2c752b710ee9c400becfefbe7ca5fa7bb9ed73dfc33ab6914c34507a2078a9f2",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

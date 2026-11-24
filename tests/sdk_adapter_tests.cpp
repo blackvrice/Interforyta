@@ -1,5 +1,9 @@
 #include <graphics-ui/sdk/renderer.hpp>
 
+#ifdef _WIN32
+#include "../prototypes/renderer-adapter/draw_plan.hpp"
+#endif
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -27,6 +31,10 @@ template<class T>
 T must(sdk::Result<T> result) {
     if (!result) throw std::runtime_error(result.error().message);
     return std::move(*result);
+}
+
+void must(sdk::Result<void> result) {
+    if (!result) throw std::runtime_error(result.error().message);
 }
 
 template<class T>
@@ -247,7 +255,8 @@ void mockContracts() {
     const auto& selection = renderer->selection();
     check(selection.route == sdk::Route::mock && !selection.adapter && !selection.capabilities.rgba8_offscreen &&
           !selection.capabilities.opaque_integer_rectangles && !selection.capabilities.indexed_geometry &&
-          !selection.capabilities.rgba8_texture_upload && !selection.capabilities.display_list_source_over && selection.fallback_reason &&
+          !selection.capabilities.rgba8_texture_upload && !selection.capabilities.display_list_source_over &&
+          !selection.capabilities.display_list_text && selection.fallback_reason &&
           selection.fallback_reason->code == sdk::ErrorCode::unsupported_backend && selection.sdk_fingerprint.size() == 64,
           "Mock route was reported as a GPU capability");
 
@@ -282,6 +291,11 @@ void mockContracts() {
     check(rejected(sdk::Renderer::create(options), sdk::ErrorCode::invalid_argument), "Foreign backend identity was accepted");
     const auto rejected_cases = verifyGeometryRejections(*renderer);
     const auto invalid_dpi = verifyDpiRejections(*renderer, list);
+    check(rejected(renderer->registerFont(0, "Segoe UI"), sdk::ErrorCode::invalid_argument) &&
+          rejected(renderer->registerFont(1, "Segoe UI"), sdk::ErrorCode::unsupported_capability) &&
+          rejected(renderer->glyphAtlasStatistics(), sdk::ErrorCode::unsupported_capability) &&
+          rejected(renderer->resetGlyphAtlas(), sdk::ErrorCode::unsupported_capability),
+          "Mock advertised or accepted a native font operation");
     const GeometryScene scene;
     check(rejected(renderer->renderGeometry(scene.view(), target), sdk::ErrorCode::unsupported_capability),
           "Mock reported a successful geometry render");
@@ -483,6 +497,164 @@ CompositionObservation compositionContracts(sdk::Renderer& renderer, bool valida
     return observation;
 }
 
+#ifdef _WIN32
+struct TextScene {
+    TextScene() {
+        auto tree = core::ComponentTree::create().value();
+        const std::array<core::ComponentSpec, 2> spec{{{std::nullopt, 1, 0}, {0, 2, 1}}};
+        check(tree->commit(spec) == 1, "Text scene did not mount");
+        const auto snapshot = tree->snapshot().value();
+        root = snapshot.components[0].handle;
+        child = snapshot.components[1].handle;
+        core::LayoutStyle parent_style, clip_style;
+        parent_style.kind = core::LayoutKind::column;
+        parent_style.preferred_width = 1024;
+        parent_style.preferred_height = 384;
+        clip_style.preferred_width = 8;
+        clip_style.preferred_height = 14;
+        const std::array nodes{core::LayoutNode{root, parent_style, {}}, core::LayoutNode{child, clip_style, {}}};
+        frame = core::arrangeLayout(core::measureLayout(snapshot, nodes).value()).value();
+    }
+
+    core::DisplayList list(std::span<const core::DrawCommand> draws, bool clipped = false) const {
+        const std::array nodes{core::RenderNode{clipped ? child : root, clipped, draws}};
+        return core::buildDisplayList(frame, nodes).value();
+    }
+
+    core::LayoutFrame frame;
+    core::ComponentHandle root, child;
+};
+
+std::vector<core::RenderColor> textPixels(sdk::Renderer& renderer, const core::DisplayList& list,
+                                         sdk::OffscreenTarget requested, bool validation, double scale = 1) {
+    auto output = must(renderer.render(list, requested, {scale}));
+    auto* image = std::get_if<sdk::OffscreenImage>(&output);
+    check(image && image->width == requested.width && image->height == requested.height &&
+          image->tree_revision == list.treeRevision() && image->pixels.size() == std::size_t(requested.width) * requested.height &&
+          image->validation_errors.has_value() == validation && image->validation_errors.value_or(0) == 0,
+          "Glyph output metadata or validation differed");
+    return std::move(image->pixels);
+}
+
+struct TextObservation {
+    std::size_t reference_pixels{}, atlas_pages{}, cached_glyphs{}, color_layers{};
+    std::uint64_t texture_uploads{};
+};
+
+TextObservation glyphContracts(sdk::Renderer& renderer, bool validation) {
+    using enum sdk::ErrorCode;
+    constexpr core::FontId ui_font = 31, emoji_font = 32;
+    constexpr core::RenderColor transparent{14, 26, 50, 0}, ink{191, 71, 139}, overlay{61, 200, 21};
+    constexpr sdk::OffscreenTarget label{48, 28, sdk::Format::rgba8_unorm, transparent};
+    constexpr sdk::OffscreenTarget large{1024, 270, sdk::Format::rgba8_unorm, transparent};
+    check(rejected(renderer.registerFont(0, "Segoe UI"), invalid_argument) &&
+          rejected(renderer.registerFont(ui_font, "\xff"), invalid_argument) &&
+          rejected(renderer.registerFont(ui_font, "Missing GraphicsUI Test Font 82417"), invalid_argument),
+          "Invalid font registration was accepted");
+    must(renderer.registerFont(ui_font, "Segoe UI"));
+    must(renderer.registerFont(ui_font, "Segoe UI"));
+    must(renderer.registerFont(emoji_font, "Segoe UI Emoji"));
+    check(rejected(renderer.registerFont(ui_font, "Segoe UI Emoji"), invalid_state), "Font ID was rebound");
+    bool off_thread_rejected{};
+    std::thread worker([&] {
+        off_thread_rejected = rejected(renderer.registerFont(33, "Segoe UI"), sdk::ErrorCode::wrong_thread) &&
+            rejected(renderer.glyphAtlasStatistics(), sdk::ErrorCode::wrong_thread) &&
+            rejected(renderer.resetGlyphAtlas(), sdk::ErrorCode::wrong_thread);
+    });
+    worker.join();
+    check(off_thread_rejected, "Off-thread font cache access was accepted");
+    const TextScene scene;
+    const std::array<core::DrawCommand, 1> glyph{core::DrawText{{3, 2, 40, 20}, ui_font, 16, "W", ink}};
+    const auto list = scene.list(glyph);
+    const auto cold = textPixels(renderer, list, label, validation);
+    const auto initial = must(renderer.glyphAtlasStatistics());
+    check(initial.pages == 1 && initial.cached_glyphs == 1 && initial.rasterizations == 1 && initial.texture_uploads == 1,
+          "First glyph did not build and upload one mask");
+    check(textPixels(renderer, list, label, validation) == cold, "Cache hit changed the glyph image");
+    const auto hot = must(renderer.glyphAtlasStatistics());
+    check(hot.cache_hits == initial.cache_hits + 1 && hot.rasterizations == initial.rasterizations &&
+          hot.texture_uploads == initial.texture_uploads, "Unchanged glyph rerasterized or reuploaded");
+
+    const auto mask = graphics_ui::sdk_study::glyph_runs("W", {3, 2, 40, 20}, {0, 0, 48, 28});
+    std::vector<core::RenderColor> reference(48 * 28, transparent);
+    std::size_t ink_pixels{};
+    for (const auto& run : mask) {
+        const auto [left, top, width, height] = run.bounds;
+        for (int y = 0; y < height; ++y)
+            for (int x = 0; x < width; ++x)
+                if (run.coverage[std::size_t(y) * width + x]) {
+                    reference[std::size_t(top + y) * label.width + left + x] = ink;
+                    ++ink_pixels;
+                }
+    }
+    check(ink_pixels > 20 && cold == reference, "Glyph pixels differed from independent whole-run DirectWrite mask");
+    const std::array<core::DrawCommand, 2> clipped{
+        glyph.front(), core::FillRect{{5, 9, 3, 5}, overlay},
+    };
+    auto clipped_reference = reference;
+    for (std::size_t y = 0; y < label.height; ++y)
+        for (std::size_t x = 0; x < label.width; ++x) {
+            auto& pixel = clipped_reference[y * label.width + x];
+            if (x >= 8 || y >= 14) pixel = transparent;
+            else if (x >= 5 && y >= 9) pixel = overlay;
+        }
+    check(textPixels(renderer, scene.list(clipped, true), label, validation) == clipped_reference,
+          "Text escaped its scissor or overpainted a later rectangle");
+
+    const auto new_text = [&](std::string text, core::FontId font, double size) {
+        const std::array<core::DrawCommand, 1> commands{core::DrawText{{0, 0, 128, 128}, font, size, std::move(text), ink}};
+        return scene.list(commands);
+    };
+    const auto hangul = new_text("\xED\x95\x9C\xEA\xB8\x80", ui_font, 24);
+    const auto korean = textPixels(renderer, hangul, {96, 42, sdk::Format::rgba8_unorm, transparent}, validation, 1.25);
+    check(std::ranges::count(korean, ink) > 50 && must(renderer.glyphAtlasStatistics()).missing_glyphs == 0,
+          "Hangul did not fall back to an installed glyph face");
+    const auto missing = new_text("\xCD\xB8", ui_font, 16);
+    const auto replacement = textPixels(renderer, missing, label, validation);
+    check(std::ranges::count(replacement, ink) > 10 && must(renderer.glyphAtlasStatistics()).missing_glyphs == 1,
+          "Unassigned code point did not produce a missing-glyph box");
+    const auto color = new_text("\xF0\x9F\x98\x80", emoji_font, 25);
+    const auto emoji = textPixels(renderer, color, label, validation);
+    const auto colored = must(renderer.glyphAtlasStatistics());
+    check(colored.color_layers > 0 && std::ranges::any_of(emoji, [&](core::RenderColor pixel) {
+              return pixel.alpha && pixel != ink;
+          }), "COLR layers did not produce palette-color pixels");
+
+    const auto oversized = new_text("W", ui_font, 600);
+    check(rejected(renderer.render(oversized, label), limit_exceeded), "An oversized glyph entered the atlas");
+    check(must(renderer.glyphAtlasStatistics()).cached_glyphs == colored.cached_glyphs &&
+          textPixels(renderer, list, label, validation) == cold, "Failed glyph damaged existing atlas entries");
+
+    const std::array<core::DrawCommand, 5> growth{
+        glyph.front(),
+        core::DrawText{{0, 30, 1024, 57}, ui_font, 40, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", ink},
+        core::DrawText{{0, 86, 1024, 59}, ui_font, 45, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", ink},
+        core::DrawText{{0, 144, 1024, 60}, ui_font, 51, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", ink},
+        core::DrawText{{0, 205, 1024, 60}, ui_font, 56, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", ink},
+    };
+    const auto growth_list = scene.list(growth);
+    const auto grown_image = textPixels(renderer, growth_list, large, validation);
+    const auto grown = must(renderer.glyphAtlasStatistics());
+    check(grown.pages > initial.pages && grown.cached_glyphs > 100 && grown.texture_uploads == colored.texture_uploads + 1 &&
+          std::ranges::count(grown_image, ink) > 5000, "Atlas did not grow or lost newly uploaded glyphs");
+    check(textPixels(renderer, growth_list, large, validation) == grown_image &&
+          textPixels(renderer, list, label, validation) == cold &&
+          must(renderer.glyphAtlasStatistics()).texture_uploads == grown.texture_uploads,
+          "Atlas growth changed old pixels or reuploaded on a read-only frame");
+
+    must(renderer.resetGlyphAtlas());
+    const auto reset = must(renderer.glyphAtlasStatistics());
+    check(reset.pages == 0 && reset.cached_glyphs == 0 && reset.texture_uploads == grown.texture_uploads,
+          "Reset did not release atlas entries");
+    check(textPixels(renderer, list, label, validation) == cold, "Rebuilt cache changed glyph pixels or lost the registered ID");
+    const auto rebuilt = must(renderer.glyphAtlasStatistics());
+    check(rebuilt.pages == 1 && rebuilt.cached_glyphs == 1 && rebuilt.rasterizations == reset.rasterizations + 1 &&
+          rebuilt.texture_uploads == reset.texture_uploads + 1, "Reset did not rebuild the atlas once");
+    return {reference.size() + clipped_reference.size(), grown.pages, grown.cached_glyphs,
+            static_cast<std::size_t>(colored.color_layers), rebuilt.texture_uploads};
+}
+#endif
+
 void gpuContracts(sdk::AdapterClass kind, bool validation) {
     const auto candidates = must(sdk::enumerateAdapters(sdk::Backend::d3d12));
     const auto adapter = std::ranges::find(candidates, kind, &sdk::AdapterInfo::kind);
@@ -539,6 +711,10 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
     const auto geometry_pixels = geometryContracts(*renderer, validation);
     const auto invalid_dpi = verifyDpiRejections(*renderer, list);
     const auto composition = compositionContracts(*renderer, validation);
+#ifdef _WIN32
+    check(selection.capabilities.display_list_text, "D3D12 adapter did not advertise DirectWrite text");
+    const auto glyphs = glyphContracts(*renderer, validation);
+#endif
     std::cout << "{\"route\":\"d3d12\",\"adapter\":" << std::quoted(selection.adapter->name)
               << ",\"adapter_id\":" << selection.adapter->id.value << ",\"software\":"
               << (kind == sdk::AdapterClass::software ? "true" : "false") << ",\"sdk_fingerprint\":"
@@ -547,7 +723,13 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
               << ",\"invalid_geometry_cases\":" << rejected_cases << ",\"invalid_dpi_cases\":" << invalid_dpi
               << ",\"composition_pixels_checked\":" << composition.compared << ",\"composition_pixels_exact\":" << composition.exact
               << ",\"composition_max_channel_delta\":" << composition.max_channel_delta
-              << ",\"deep_opacity_layers\":" << deep_layer_count << ",\"deep_opacity_alpha\":" << composition.deep_alpha << "}\n";
+              << ",\"deep_opacity_layers\":" << deep_layer_count << ",\"deep_opacity_alpha\":" << composition.deep_alpha
+#ifdef _WIN32
+              << ",\"glyph_reference_pixels\":" << glyphs.reference_pixels << ",\"glyph_atlas_pages\":" << glyphs.atlas_pages
+              << ",\"glyph_cached_entries\":" << glyphs.cached_glyphs << ",\"glyph_color_layers\":" << glyphs.color_layers
+              << ",\"glyph_texture_uploads\":" << glyphs.texture_uploads
+#endif
+              << "}\n";
 }
 } // namespace
 

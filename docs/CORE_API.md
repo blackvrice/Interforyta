@@ -138,7 +138,7 @@ const auto draws = mock.recording()->draws();
 ```
 
 - 설명 순서와 관계없이 `LayoutFrame`의 부모 우선 깊이 순회 순서를 따르고, 같은 컴포넌트의 그리기 순서를 유지한다. 루트의 경계는 전체 clip이 된다. `clip_to_bounds`를 켠 자식은 자신과 하위 트리를 추가로 제한한다. 그리기 설명은 해당 프레임의 유효한 세대 핸들을 사용한다.
-- 사각형은 유한한 좌표와 0 이상의 크기를 받는다. `RenderColor`는 곱셈 전 RGBA 8비트 채널을 사용한다. `DrawText`는 0이 아닌 논리 글꼴 ID, 양의 글꼴 크기, 유효한 UTF-8을 받는다. 글꼴 조회·셰이핑과 실제 픽셀 출력은 후속 어댑터와 텍스트 단계에서 검증한다. [Unicode UTF-8 정의와 표 3-7](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/)
+- 사각형은 유한한 좌표와 0 이상의 크기를 받는다. `RenderColor`는 곱셈 전 RGBA 8비트 채널을 사용한다. `DrawText`는 0이 아닌 논리 글꼴 ID, 양의 글꼴 크기, 유효한 UTF-8을 받는다. Windows SDK 어댑터에서 글꼴 ID를 등록하면 DirectWrite가 수평 텍스트를 배치하고 화면 밖으로 출력한다. 편집과 국제화 검증은 Phase 7에서 추적한다. [어댑터 글꼴 등록](SDK_RENDERER.md#글꼴-등록과-글리프-아틀라스) · [Unicode UTF-8 정의와 표 3-7](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/)
 - `MockRenderer::replay()`는 display list 또는 절대 좌표 명령을 재생한다. 각 draw의 원본 명령, 누적 clip, 보이는 사각형을 기록한다. 완전히 잘렸거나 투명한 draw와 빈 텍스트는 기록에서 빠진다. 잘못된 명령·UTF-8·clip 스택은 오류를 반환하고 직전 유효 기록을 보존한다. `recording()`은 다음 성공 재생까지 유효하며, 동일한 입력은 같은 순서와 내용으로 기록된다. [렌더 결정](adr/0005-rendering.md)
 
 <a id="headless-examples"></a>

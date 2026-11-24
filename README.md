@@ -2,7 +2,7 @@
 
 GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연구·개발 프로젝트.
 
-**P5-03 반투명 합성·중첩 클립·DPI 변환을 검증했습니다.** 선택형 `GraphicsUI::SdkRenderer`는 Windows D3D12에서 DisplayList를 화면 밖에 합성합니다. 다음 개발은 글리프와 폰트 아틀라스입니다. `GraphicsUI::Core` 0.0.1은 SDK 없이 설치하고 Hello World와 Settings 예제를 실행할 수 있습니다. [SDK 렌더 어댑터](docs/SDK_RENDERER.md) · [Core API와 빌드·설치](docs/CORE_API.md) · [Hello World·Settings 실행](docs/CORE_API.md#headless-examples)
+**P5-04 글리프·폰트 아틀라스를 검증했습니다.** 선택형 `GraphicsUI::SdkRenderer`는 Windows D3D12에서 DirectWrite 글리프와 사각형을 화면 밖에 합성합니다. 다음 작업은 배치·캐시 최적화와 비용 측정입니다. `GraphicsUI::Core` 0.0.1은 SDK 없이 설치하고 Hello World와 Settings 예제를 실행할 수 있습니다. [SDK 렌더 어댑터](docs/SDK_RENDERER.md) · [Core API와 빌드·설치](docs/CORE_API.md) · [Hello World·Settings 실행](docs/CORE_API.md#headless-examples)
 
 - **[상세 단계별 개발 로드맵](docs/ROADMAP.md)** — Phase 0~10, 작업 ID, 선행 조건, 산출물, 품질 gate, 다음 실행 순서.
 - [원본 요구사항](docs/PROJECT_BRIEF.ko.md)

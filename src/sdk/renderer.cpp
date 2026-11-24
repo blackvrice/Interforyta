@@ -2,6 +2,8 @@
 
 #include <graphics/Graphics.hpp>
 
+#include "glyph_atlas.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -90,12 +92,18 @@ Fragment VS(Vertex input) {
 float4 SolidPS(Fragment input) : SV_Target0 { return input.color; }
 float4 TexturedPS(Fragment input) : SV_Target0 { return image.Sample(pointClamp, input.uv) * input.color; }
 struct Accumulated { float4 color : SV_Target0; float4 opacity : SV_Target1; float4 transmission : SV_Target2; };
-Accumulated AccumulatePS(Fragment input) {
+Accumulated accumulate(float4 color) {
     Accumulated result;
-    result.color = input.color;
-    result.opacity = float4(1.0, 0.0, 0.0, input.color.a);
-    result.transmission = float4(0.0, 0.0, 0.0, input.color.a * (2.0 - input.color.a));
+    result.color = color;
+    result.opacity = float4(1.0, 0.0, 0.0, color.a);
+    result.transmission = float4(0.0, 0.0, 0.0, color.a * (2.0 - color.a));
     return result;
+}
+Accumulated AccumulatePS(Fragment input) { return accumulate(input.color); }
+Accumulated GlyphPS(Fragment input) {
+    float4 color = input.color;
+    if (input.uv.x >= 0.0) color.a *= image.Load(int3(int2(input.uv), 0)).a;
+    return accumulate(color);
 }
 float4 ResolvePS(Fragment input) : SV_Target0 {
     int3 pixel = int3(int2(input.position.xy), 0);
@@ -110,9 +118,9 @@ gfx::Color clearColor(RenderColor color) noexcept {
     return {color.red / 255.0f, color.green / 255.0f, color.blue / 255.0f, color.alpha / 255.0f};
 }
 
-struct Pipelines { gfx::PipelinePtr solid, textured, accumulate, resolve; };
+struct Pipelines { gfx::PipelinePtr solid, textured, accumulate, glyphs, resolve; };
 
-Pipelines createPipelines(gfx::Device& device, const gfx::DeviceCaps& caps) {
+Pipelines createPipelines(gfx::Device& device, const gfx::DeviceCaps& caps, bool supports_text) {
     gfx::GraphicsPipelineDesc desc;
     desc.colorFormat = gfx::Format::RGBA8UNorm;
     desc.vertex = checked(gfx::compileHlsl(shader, "VS", gfx::ShaderStage::Vertex), "Compile geometry vertex shader");
@@ -138,6 +146,11 @@ Pipelines createPipelines(gfx::Device& device, const gfx::DeviceCaps& caps) {
             desc.fragment = checked(gfx::compileHlsl(shader, "AccumulatePS", gfx::ShaderStage::Fragment),
                                     "Compile source-over accumulation shader");
             pipelines.accumulate = checked(device.createGraphicsPipeline(desc), "Create source-over accumulation pipeline");
+            if (supports_text) {
+                desc.bindingLayout.entries = {{gfx::BindingType::Texture2D, 0, 1, 0, gfx::ShaderVisibility::Fragment}};
+                desc.fragment = checked(gfx::compileHlsl(shader, "GlyphPS", gfx::ShaderStage::Fragment), "Compile glyph shader");
+                pipelines.glyphs = checked(device.createGraphicsPipeline(desc), "Create glyph composition pipeline");
+            }
             desc.renderTargets.reset();
             desc.alphaBlend = false;
             desc.bindingLayout.entries = {{gfx::BindingType::Texture2D, 0, 3, 0, gfx::ShaderVisibility::Fragment}};
@@ -171,6 +184,11 @@ struct PixelRect {
     bool operator==(const PixelRect&) const = default;
 };
 
+PixelRect intersect(PixelRect first, PixelRect second) noexcept {
+    return {std::max(first.left, second.left), std::max(first.top, second.top),
+            std::min(first.right, second.right), std::min(first.bottom, second.bottom)};
+}
+
 PixelRect toPixels(LayoutRect bounds, OffscreenTarget target, double scale) noexcept {
     // A pixel is covered when its center is in the half-open logical rectangle.
     const auto edge = [scale](double logical, std::uint32_t limit) {
@@ -190,10 +208,36 @@ struct DisplayGeometry {
     std::vector<std::uint32_t> indices;
     std::vector<DrawBatch> batches;
     bool source_over{};
+    bool uses_glyphs{};
 };
 
+Result<void> appendQuad(DisplayGeometry& geometry, LayoutRect bounds, PixelRect clip, OffscreenTarget target,
+                        RenderColor color, std::optional<PixelRect> atlas = {}) {
+    if (geometry.vertices.size() > max_buffer_view_bytes / sizeof(GeometryVertex) - 4 ||
+        geometry.indices.size() > max_buffer_view_bytes / sizeof(std::uint32_t) - 6)
+        return std::unexpected(Error{ErrorCode::limit_exceeded, "Display geometry exceeds the SDK buffer view sizes"});
+    const auto [clip_left, clip_top] = clipPosition(bounds.x, bounds.y, target);
+    const auto [clip_right, clip_bottom] = clipPosition(bounds.x + bounds.width, bounds.y + bounds.height, target);
+    const auto left = static_cast<float>(clip_left), right = static_cast<float>(clip_right);
+    const auto top = static_cast<float>(clip_top), bottom = static_cast<float>(clip_bottom);
+    // A negative atlas coordinate marks a solid quadrilateral when both draw types share the glyph pipeline.
+    const auto u0 = atlas ? static_cast<float>(atlas->left) : -1.0f;
+    const auto v0 = atlas ? static_cast<float>(atlas->top) : 0.0f;
+    const auto u1 = atlas ? static_cast<float>(atlas->right) : -1.0f;
+    const auto v1 = atlas ? static_cast<float>(atlas->bottom) : 0.0f;
+    const auto base = static_cast<std::uint32_t>(geometry.vertices.size());
+    geometry.vertices.insert(geometry.vertices.end(), {
+        {left, top, u0, v0, color}, {right, top, u1, v0, color},
+        {right, bottom, u1, v1, color}, {left, bottom, u0, v1, color}});
+    if (geometry.batches.empty() || geometry.batches.back().clip != clip)
+        geometry.batches.push_back({clip, static_cast<std::uint32_t>(geometry.indices.size()), 0});
+    geometry.batches.back().index_count += 6;
+    geometry.indices.insert(geometry.indices.end(), {base, base + 1, base + 2, base, base + 2, base + 3});
+    return {};
+}
+
 Result<DisplayGeometry> prepare(const core::RenderRecording& recording, OffscreenTarget target,
-                                DisplayListOptions options, bool supports_source_over) {
+                                DisplayListOptions options, bool supports_source_over, detail::GlyphAtlas* glyph_atlas) {
     if (target.format != Format::rgba8_unorm)
         return std::unexpected(Error{ErrorCode::unsupported_target, "The GPU route supports RGBA8 offscreen targets"});
     checked(gfx::validateTextureDescription({target.width, target.height, gfx::Format::RGBA8UNorm, true}),
@@ -205,30 +249,33 @@ Result<DisplayGeometry> prepare(const core::RenderRecording& recording, Offscree
         const auto bounds = std::visit([&](const auto& command) {
             return toPixels(command.bounds, target, options.dpi_scale);
         }, draw.command);
-        if (std::max(bounds.left, clip.left) >= std::min(bounds.right, clip.right) ||
-            std::max(bounds.top, clip.top) >= std::min(bounds.bottom, clip.bottom)) continue;
-        const auto* fill = std::get_if<core::FillRect>(&draw.command);
-        if (!fill) return std::unexpected(Error{ErrorCode::unsupported_command, "GPU text requires the glyph renderer"});
-        if (fill->color.alpha != 255) {
-            if (!supports_source_over)
-                return std::unexpected(Error{ErrorCode::unsupported_command, "The device lacks the display-list composition path"});
-            geometry.source_over = true;
+        const auto visible = intersect(bounds, clip);
+        if (visible.left >= visible.right || visible.top >= visible.bottom) continue;
+        if (const auto* fill = std::get_if<core::FillRect>(&draw.command)) {
+            if (fill->color.alpha != 255) {
+                if (!supports_source_over)
+                    return std::unexpected(Error{ErrorCode::unsupported_command, "The device lacks the display-list composition path"});
+                geometry.source_over = true;
+            }
+            const LayoutRect pixels{double(bounds.left), double(bounds.top), double(bounds.right - bounds.left),
+                                    double(bounds.bottom - bounds.top)};
+            if (auto result = appendQuad(geometry, pixels, clip, target, fill->color); !result)
+                return std::unexpected(std::move(result.error()));
+        } else {
+            if (!glyph_atlas)
+                return std::unexpected(Error{ErrorCode::unsupported_command, "The device lacks the DirectWrite glyph path"});
+            const auto glyphs = glyph_atlas->layout(std::get<core::DrawText>(draw.command), options.dpi_scale);
+            if (!glyphs) return std::unexpected(glyphs.error());
+            for (const auto& glyph : *glyphs) {
+                const LayoutRect pixels{double(glyph.left), double(glyph.top), double(glyph.width), double(glyph.height)};
+                if (pixels.x >= visible.right || pixels.y >= visible.bottom ||
+                    pixels.x + pixels.width <= visible.left || pixels.y + pixels.height <= visible.top) continue;
+                const PixelRect texels{glyph.atlas_x, glyph.atlas_y, glyph.atlas_x + glyph.width, glyph.atlas_y + glyph.height};
+                if (auto result = appendQuad(geometry, pixels, visible, target, glyph.color, texels); !result)
+                    return std::unexpected(std::move(result.error()));
+                geometry.source_over = geometry.uses_glyphs = true;
+            }
         }
-        if (geometry.vertices.size() > max_buffer_view_bytes / sizeof(GeometryVertex) - 4 ||
-            geometry.indices.size() > max_buffer_view_bytes / sizeof(std::uint32_t) - 6)
-            return std::unexpected(Error{ErrorCode::limit_exceeded, "Rectangle geometry exceeds the SDK buffer view sizes"});
-        const auto [clip_left, clip_top] = clipPosition(bounds.left, bounds.top, target);
-        const auto [clip_right, clip_bottom] = clipPosition(bounds.right, bounds.bottom, target);
-        const auto left = static_cast<float>(clip_left), right = static_cast<float>(clip_right);
-        const auto top = static_cast<float>(clip_top), bottom = static_cast<float>(clip_bottom);
-        const auto base = static_cast<std::uint32_t>(geometry.vertices.size());
-        geometry.vertices.insert(geometry.vertices.end(), {
-            {left, top, 0, 0, fill->color}, {right, top, 0, 0, fill->color},
-            {right, bottom, 0, 0, fill->color}, {left, bottom, 0, 0, fill->color}});
-        if (geometry.batches.empty() || geometry.batches.back().clip != clip)
-            geometry.batches.push_back({clip, static_cast<std::uint32_t>(geometry.indices.size()), 0});
-        geometry.batches.back().index_count += 6;
-        geometry.indices.insert(geometry.indices.end(), {base, base + 1, base + 2, base, base + 2, base + 3});
     }
     if (geometry.source_over) {
         if (geometry.vertices.size() > max_buffer_view_bytes / sizeof(GeometryVertex) - 3)
@@ -378,12 +425,21 @@ struct Renderer::Impl {
                 return std::unexpected(Error{ErrorCode::unsupported_capability, "The device lacks indexed vertex input"});
             // The pinned API has no format query. Probe the exact color-target format before publishing support.
             (void)checked(candidate->createTexture({1, 1, gfx::Format::RGBA8UNorm, true}), "Probe RGBA8 offscreen color target");
-            auto candidate_pipelines = createPipelines(*candidate, caps);
+            std::unique_ptr<detail::GlyphAtlas> candidate_atlas;
+            if (caps.bindingLayouts && caps.multipleRenderTargets) {
+                auto created = detail::GlyphAtlas::create();
+                if (created) candidate_atlas = std::move(*created);
+                else if (created.error().code != ErrorCode::unsupported_capability)
+                    return std::unexpected(std::move(created.error()));
+            }
+            auto candidate_pipelines = createPipelines(*candidate, caps, bool(candidate_atlas));
             selection.adapter = std::move(*adapter);
-            selection.capabilities = {true, true, true, bool(candidate_pipelines.textured), bool(candidate_pipelines.resolve)};
+            selection.capabilities = {true, true, true, bool(candidate_pipelines.textured), bool(candidate_pipelines.resolve),
+                                      bool(candidate_pipelines.glyphs)};
             selection.route = Route::d3d12;
             device = std::move(candidate);
             pipelines = std::move(candidate_pipelines);
+            glyph_atlas = std::move(candidate_atlas);
             return {};
         } catch (SdkFailure& failure) {
             return std::unexpected(std::move(failure.error));
@@ -391,7 +447,7 @@ struct Renderer::Impl {
     }
 
     OffscreenImage submit(GeometryView geometry, OffscreenTarget target, std::uint64_t revision,
-                          std::span<const DrawBatch> batches = {}, bool source_over = false) {
+                          std::span<const DrawBatch> batches = {}, bool source_over = false, bool uses_glyphs = false) {
         checked(device->checkStatus(), "Check D3D12 device");
         const auto color = checked(device->createTexture({target.width, target.height, gfx::Format::RGBA8UNorm, true}),
                                    "Create offscreen color target");
@@ -408,6 +464,9 @@ struct Renderer::Impl {
         }
         TextureUpload sampled;
         if (geometry.texture) sampled = uploadTexture(*device, *commands, *geometry.texture);
+        TextureUpload updated_atlas;
+        if (uses_glyphs && uploaded_atlas_revision != glyph_atlas->revision())
+            updated_atlas = uploadTexture(*device, *commands, glyph_atlas->texture());
         const auto clear = clearColor(target.clear);
         gfx::TexturePtr accumulated_color, accumulated_opacity, squared_transmittance;
         if (source_over) {
@@ -433,12 +492,17 @@ struct Renderer::Impl {
         }
         if (indices) {
             const auto& geometry_pipeline = sampled.texture ? pipelines.textured : pipelines.solid;
-            const auto& pipeline = source_over ? pipelines.accumulate : geometry_pipeline;
+            const auto& composition_pipeline = uses_glyphs ? pipelines.glyphs : pipelines.accumulate;
+            const auto& pipeline = source_over ? composition_pipeline : geometry_pipeline;
             checked(commands->setPipeline(pipeline), "Set geometry pipeline");
             checked(commands->bindVertexBuffer(0, vertices, sizeof(GeometryVertex)), "Bind geometry vertices");
             checked(commands->bindIndexBuffer(indices, gfx::IndexFormat::UInt32), "Bind geometry indices");
             if (sampled.texture)
                 checked(commands->bindResources({{{0, 0, sampled.texture}}, {}}), "Bind uploaded texture");
+            if (uses_glyphs) {
+                const auto& atlas = updated_atlas.texture ? updated_atlas.texture : glyph_texture;
+                checked(commands->bindResources({{{0, 0, atlas}}, {}}), "Bind glyph atlas");
+            }
             drawGeometry(*commands, static_cast<std::uint32_t>(geometry.indices.size()), batches);
         }
         checked(commands->endRenderPass(), "End geometry render pass");
@@ -461,6 +525,12 @@ struct Renderer::Impl {
         checked(commands->end(), "Close geometry command list");
         const auto fence = checked(device->queue().submit(*commands), "Submit geometry commands");
         checked(device->queue().wait(fence), "Wait for geometry fence");
+        // Publish the replacement only once its upload and the last use of the old atlas are complete.
+        if (updated_atlas.texture) {
+            glyph_texture = std::move(updated_atlas.texture);
+            uploaded_atlas_revision = glyph_atlas->revision();
+            ++atlas_uploads;
+        }
 
         const auto bytes = checked(readback->read(0, footprint.size), "Read offscreen pixels");
         if (bytes.size() != footprint.size)
@@ -480,6 +550,9 @@ struct Renderer::Impl {
     std::thread::id owner = std::this_thread::get_id();
     std::unique_ptr<gfx::Device> device;
     Pipelines pipelines;
+    std::unique_ptr<detail::GlyphAtlas> glyph_atlas;
+    gfx::TexturePtr glyph_texture;
+    std::uint64_t uploaded_atlas_revision{}, atlas_uploads{};
 };
 
 Renderer::Renderer(std::unique_ptr<Impl> impl) noexcept : impl_(std::move(impl)) {}
@@ -509,6 +582,43 @@ Result<std::unique_ptr<Renderer>> Renderer::create(Options options) {
 
 const Selection& Renderer::selection() const noexcept { return impl_->selection; }
 
+Result<void> Renderer::registerFont(core::FontId id, std::string_view family) {
+    try {
+        if (impl_->owner != std::this_thread::get_id())
+            return std::unexpected(Error{ErrorCode::wrong_thread, "Register fonts on the creating thread"});
+        if (!id || family.empty() || family.contains('\0'))
+            return std::unexpected(Error{ErrorCode::invalid_argument, "Font ID and family must be nonempty"});
+        if (!impl_->glyph_atlas)
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "Font registration requires the DirectWrite glyph path"});
+        return impl_->glyph_atlas->registerFont(id, family);
+    } catch (const std::bad_alloc&) {
+        return std::unexpected(Error{ErrorCode::out_of_memory, {}});
+    } catch (const std::length_error&) {
+        return std::unexpected(Error{ErrorCode::limit_exceeded, {}});
+    }
+}
+
+Result<GlyphAtlasStatistics> Renderer::glyphAtlasStatistics() const {
+    if (impl_->owner != std::this_thread::get_id())
+        return std::unexpected(Error{ErrorCode::wrong_thread, "Inspect the atlas on the creating thread"});
+    if (!impl_->glyph_atlas)
+        return std::unexpected(Error{ErrorCode::unsupported_capability, "The DirectWrite glyph path is unavailable"});
+    auto stats = impl_->glyph_atlas->statistics();
+    stats.texture_uploads = impl_->atlas_uploads;
+    return stats;
+}
+
+Result<void> Renderer::resetGlyphAtlas() {
+    if (impl_->owner != std::this_thread::get_id())
+        return std::unexpected(Error{ErrorCode::wrong_thread, "Reset the atlas on the creating thread"});
+    if (!impl_->glyph_atlas)
+        return std::unexpected(Error{ErrorCode::unsupported_capability, "The DirectWrite glyph path is unavailable"});
+    impl_->glyph_atlas->reset();
+    impl_->glyph_texture.reset();
+    impl_->uploaded_atlas_revision = 0;
+    return {};
+}
+
 Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTarget target, DisplayListOptions options) {
     try {
         if (impl_->owner != std::this_thread::get_id())
@@ -524,7 +634,8 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
         if (impl_->selection.route == Route::mock)
             return MockOutput{recording, *impl_->selection.fallback_reason};
 
-        auto geometry = prepare(recording, target, options, impl_->selection.capabilities.display_list_source_over);
+        auto geometry = prepare(recording, target, options, impl_->selection.capabilities.display_list_source_over,
+                                impl_->glyph_atlas.get());
         if (!geometry) {
             const auto code = geometry.error().code;
             if (mayUseMock(impl_->options) && (code == ErrorCode::unsupported_command || code == ErrorCode::unsupported_target))
@@ -532,7 +643,7 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
             return std::unexpected(std::move(geometry.error()));
         }
         return impl_->submit({geometry->vertices, geometry->indices, {}}, target, list.treeRevision(),
-                             geometry->batches, geometry->source_over);
+                             geometry->batches, geometry->source_over, geometry->uses_glyphs);
     } catch (SdkFailure& failure) {
         // Once native work starts, preserve its exact error rather than switching routes.
         return std::unexpected(std::move(failure.error));

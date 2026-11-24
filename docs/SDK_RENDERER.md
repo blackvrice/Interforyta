@@ -26,7 +26,7 @@ Windows CTest는 Mock, pin 거부, WARP 픽셀을 검사한다. Visual Studio �
 
 1. `enumerateAdapters(Backend::d3d12)`로 장치의 종류와 backend에 종속된 ID를 조회한다. `Renderer::create()`의 기본값은 하드웨어 D3D12다. 소프트웨어 WARP는 `adapter_class = AdapterClass::software`로 지정한다. 특정 장치는 현재 목록에서 얻은 ID를 `exact_adapter`에 넣어 지정한다. 장치의 종류·ID, 인덱스 드로우, RGBA8 화면 밖 출력과 텍스처 바인딩 지원을 생성 시 확인한다.
 2. `selection()`으로 실제 경로와 장치, 지원 기능 및 SDK 빌드 fingerprint를 확인한다. `render(list, target)`은 생성 스레드에서 호출한다. D3D12는 펜스 완료 후 SDK의 행 피치를 적용해 행 우선 RGBA8 픽셀을 반환한다. 대상의 크기와 RGBA8 초기 색을 프레임마다 지정할 수 있다.
-3. DisplayList GPU 경로는 사각형, 그리기 순서, DPI 변환과 중첩 사각형 클립을 지원한다. `selection().capabilities.display_list_source_over`로 반투명 합성 가능 여부를 확인할 수 있다. 재생 과정에서 출력 픽셀이 없는 명령은 건너뛴다. 보이는 글자, 기타 대상 포맷, 창 표시 요청에는 구분 가능한 오류가 반환된다.
+3. DisplayList GPU 경로는 사각형, 등록 글꼴의 텍스트, 그리기 순서, DPI 변환과 중첩 사각형 클립을 지원한다. `selection().capabilities`에서 `display_list_source_over`와 `display_list_text`를 확인할 수 있다. 재생 과정에서 출력 픽셀이 없는 명령은 건너뛴다. 미등록 글꼴 ID, 기타 대상 포맷, 창 표시 요청에는 구분 가능한 오류가 반환된다.
 
 명시적으로 `Fallback::mock`을 지정한 호출자는 지원되지 않는 백엔드·장치 종류·기능에 대해 생성 시 Mock을 받을 수 있다. 정확한 장치 지정, validation 활성화, 창 표시 요청은 생성 시 해당 조건의 오류를 반환한다. 이미 선택된 GPU의 특정 프레임에 미지원 명령이나 포맷이 있으면 `MockOutput`에 Core 렌더 기록과 이유를 담는다. Core 원본 클립을 보존하는 기록이며 픽셀은 생성하지 않는다. 다음 지원 프레임은 같은 GPU에서 처리한다. 잘못된 인수나 스레드, 장치 손실, 타임아웃, 메모리 부족 등은 오류로 전달한다.
 
@@ -37,6 +37,16 @@ Windows CTest는 Mock, pin 거부, WARP 픽셀을 검사한다. Visual Studio �
 합성 입력과 읽기 결과는 straight RGBA8이다. 사각형의 알파가 0이면 기존 픽셀에 영향이 없고, 알파가 255면 덮어쓴다. 반투명 사각형은 source-over로 합성한다. 색은 프리멀티플라이 상태로 누적한 뒤 읽기 전에 straight RGBA8로 환산한다. 투명 초기 색의 RGB는 그려지지 않은 픽셀에 그대로 남는다. 채널 값은 RGBA8 UNORM 수치로 계산한다.
 
 고정 SDK의 기본 블렌드가 대상 알파를 덮어쓰므로 반투명 프레임은 프리멀티플라이 색, 누적 불투명도, 남은 투과율의 제곱을 GPU의 RGBA16F 대상 세 개에 함께 누적한 뒤 한 번 해석해 RGBA8을 만든다. 불투명 프레임은 RGBA8 대상에 직접 그린다. 반정밀도 중간값의 반올림은 GPU에 따라 달라질 수 있으며, 아래 픽셀 검증은 측정한 장면의 오차를 기록한다.
+
+## 글꼴 등록과 글리프 아틀라스
+
+Windows D3D12에서 `renderer.registerFont(1, "Segoe UI")`로 UTF-8 시스템 글꼴 패밀리를 `core::FontId`에 연결한다. 성공하면 `core::DrawText{{4, 2, 160, 24}, 1, 16, "Settings", {255, 255, 255}}`처럼 DisplayList에 글꼴 ID를 쓴다. 같은 이름과 ID의 재등록은 성공하고, 기존 ID의 변경은 오류다. 미등록 ID는 `unsupported_command`로 반환하며, 호출자가 허용한 Mock 경로에서는 원래 텍스트 명령을 기록한다. Windows 헤더와 함께 쓰는 소스에서는 Win32의 `DrawText` 매크로를 해제한 뒤 C++ 타입을 사용한다.
+
+DirectWrite가 수평 무줄바꿈 레이아웃과 시스템 글꼴 대체로 실제 글꼴·글리프 위치를 결정한다. DPI를 적용한 크기로 정수 위치의 이진 알파 마스크를 만든다. 글리프 0은 네모 테두리로 표시한다. COLR v0 레이어는 기본 팔레트와 현재 그리기 순서를 적용한다. SVG·비트맵·COLRv1 컬러 표현과 글자 가장자리 안티앨리어싱은 별도 검증 범위다. [DirectWrite 글리프 위치](https://learn.microsoft.com/en-us/windows/win32/api/dwrite_3/nf-dwrite_3-idwritefactory4-computeglyphorigins%28dwrite_glyph_runconst_dwrite_measuring_mode_d2d1_point_2f_dwrite_matrixconst_d2d1_point_2f%29) · [DirectWrite 컬러 레이어](https://learn.microsoft.com/en-us/windows/win32/api/dwrite_3/nf-dwrite_3-idwritefactory4-translatecolorglyphrun)
+
+렌더러는 물리 글꼴 참조, 글리프 인덱스, 물리 글자 크기와 측정 방식을 키로 마스크를 재사용한다. 아틀라스는 256×256 페이지를 세로로 최대 32개까지 붙인다. 글리프마다 가장자리에 한 픽셀을 비우며, 한 글리프에 허용되는 최대 크기는 254×254다. 새 마스크가 있으면 GPU 텍스처를 한 번 교체하고 펜스 완료 뒤 새 사본을 재사용한다. 바뀌지 않은 프레임은 기존 텍스처에서 읽는다.
+
+`glyphAtlasStatistics()`로 페이지 수, 캐시 항목, 재사용·래스터화·누락·컬러 레이어·텍스처 업로드 누적 횟수를 조회한다. `resetGlyphAtlas()`는 CPU 마스크와 GPU 텍스처를 해제하고 글꼴 등록과 누적 횟수를 보존한다. 글꼴 등록·조회·초기화·렌더링은 렌더러 생성 스레드에서 수행한다.
 
 ## 인덱스 지오메트리와 RGBA8 텍스처
 
@@ -90,4 +100,15 @@ P5-01 실행은 화면 밖 사각형의 픽셀 정확성을 확인했다. Linux�
 
 100/125/150/200% DPI에서 조상 클립을 넘어서는 자식, 클립 종료 후 형제, 반투명·불투명 레이어와 대상 경계를 비교했다. 빈 배경과 마지막 불투명 명령의 픽셀은 모두 채널 단위로 일치했다. 0·음수·무한대·NaN DPI는 거부했다. P5-02 사각형과 텍스처 픽셀도 기존 기준과 일치했다.
 
-최소 양의 알파 1을 1,024겹 합성한 흰색 사례의 CPU 기준 알파는 250이다. 누적 불투명도만 사용하면 WARP 223, GTX 239에서 멈췄다. 투과율의 제곱을 함께 누적해 해결한 뒤 WARP 251, GTX 250을 확인했다. 합성 비용과 실제 창 표시는 후속 작업에서 측정한다. [P5-03 실행 원자료](../benchmarks/results/phase5/2026-11-24/sdk-composition-01/summary.json) · [다음 작업 P5-04](ROADMAP_STATUS.md#p5-04)
+최소 양의 알파 1을 1,024겹 합성한 흰색 사례의 CPU 기준 알파는 250이다. 누적 불투명도만 사용하면 WARP 223, GTX 239에서 멈췄다. 투과율의 제곱을 함께 누적해 해결한 뒤 WARP 251, GTX 250을 확인했다. 합성 비용과 실제 창 표시는 후속 작업에서 측정한다. [P5-03 실행 원자료](../benchmarks/results/phase5/2026-11-24/sdk-composition-01/summary.json)
+
+## P5-04 검증
+
+| 실행 | 결과 |
+|---|---|
+| WARP · GTX 1660 SUPER · 하드웨어 validation | 독립 DirectWrite 글리프 마스크에서 만든 기준과 각각 2,688픽셀 완전 일치. 중첩 클립과 글자 위에 칠한 사각형 포함. validation 오류 0건 |
+| 글꼴·알파 처리 | 125% DPI 한글 글꼴 대체, U+0378 누락 글리프 표시, Segoe UI Emoji COLR v0 팔레트 6레이어 확인 |
+| 아틀라스 수명 | 1→3페이지·170개 항목. 확장 전후 이전 글리프가 같았고 재사용 프레임의 추가 업로드는 0회. 초기화 후 등록된 ID로 동일 이미지를 재생성 |
+| Release · ASan · Core 설치 | Release 회귀 17개, ASan Mock·WARP 2개, SDK와 DirectWrite 없는 Core 설치 소비자·예제 4개 통과 |
+
+미등록·잘못된 글꼴, 다른 스레드에서의 등록·조회·초기화, 아틀라스 한 페이지보다 큰 글리프의 오류를 확인했다. GPU 비용과 부분 업로드는 P5-05에서 검증한다. [P5-04 실행 원자료](../benchmarks/results/phase5/2026-11-24/sdk-glyph-atlas-01/summary.json) · [다음 작업 P5-05](ROADMAP_STATUS.md#p5-05)
