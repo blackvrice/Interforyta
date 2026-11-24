@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "task_id": "P5-07",
+  "date_seoul": "2026-11-25",
+  "configuration": "Windows x64, MSVC 19.44, Release and AddressSanitizer",
+  "parent_source_commit": "25c682080a7c8c7164f6ab69e1794cdcbe85cd4a",
+  "sdk_snapshot": {
+    "schema_version": 2,
+    "commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+    "archive_sha256": "7891c83298846f77ee8c99e254d0c344b67cec2d78950587abe8ec72a70bc863",
+    "manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+    "files": {
+      "cmake/GraphicsSDKConfig.cmake.in": "8d104eb320cf5e46237bd51efb3658ae23d50ee08c81e9a5d4c577375f62dc1c",
+      "CMakeLists.txt": "137a2a1bc4499717426d0cb8ac65174dd25e54107608e687ed2eb6adb17de682",
+      "include/graphics/Backend.hpp": "6e13c8dcca46bba9eef438cd7b61473ecba81f6d4509695bdea308c3f516b6c5",
+      "include/graphics/Bindings.hpp": "de4f5896b55e65cf31f27b2122ca4307f7a1f7bffee7ee316a881a72a2866762",
+      "include/graphics/CommandList.hpp": "5ce778322e916ab5e15d6832aef5f7d1cc166fbeb2744237a45e0e20eea56f16",
+      "include/graphics/CommandQueue.hpp": "c6d978c5db58d90fd236436233dac460cd781c35276bd9ad3a1e677b03644045",
+      "include/graphics/Device.hpp": "3049da402abbd901ef412ac108bad2c3fdfb0aceb264e13ea7ef9b7cfb359f8f",
+      "include/graphics/Graphics.hpp": "29d66498c133f2f23182fa4a288ddd0f1c45c5ac258b5315a6c584573072625b",
+      "include/graphics/Pipeline.hpp": "3f036387d9ae65f465f38c092a7c0726ffa49679c7f1d657a9d9542d5cc30cac",
+      "include/graphics/RenderPass.hpp": "f51ee3fdc21c5c269d0d30ea436b8c69c7d88154384030b89401f41a5b43baf8",
+      "include/graphics/Resources.hpp": "e6616d4819017553cc1363b02c7cb7839e202ee164854abfa97698d12c3cacb5",
+      "include/graphics/Shader.hpp": "a8568d729efea023d11f2852fa4bdb26d3f430152bb538014450146f32f22643",
+      "include/graphics/Surface.hpp": "7aa36e348366b704bb280519348a14b600d375b443987b97edf654eeedcef8d5",
+      "include/graphics/SwapChain.hpp": "a0a8a171c818ac9f9f6ed7c0b8b74a3e5ae537bde8ee3345860f54705cc3f6a5",
+      "include/graphics/Types.hpp": "73af056eeb95659d84ee2454b056b03fa806257f3c24189cf3a81c2bb60b07d0",
+      "LICENSE": "453ff701a4798c4d2a3fb87afff9cf58c1aa1a45c16aa1b86fe0ae8c9ae9c496",
+      "src/backends/d3d12/D3D12.cpp": "f13ad0cd41839ebd0e5f8a94909cebc80366d9e08fcad5f8d56e8cc4dd2985d3",
+      "src/backends/d3d12/FenceWait.hpp": "1aee58bc9765885a62e79e4fd0e3665e9fed3ed44ba497c61c80fa9815b293b4",
+      "src/backends/vulkan/Creation.hpp": "4beec8947912a160a3686427f075628922c55a249193dad1266db54d491aa0b2",
+      "src/backends/vulkan/Presentation.hpp": "0cbe6e3b88d7783056cb45de1dd2a9d591388b09797d6b4774420eb7b698f044",
+      "src/backends/vulkan/Spirv.hpp": "3a302edb3a59f9bdde09085033023819242c799573e9b532fc8b8aa619ed99f1",
+      "src/backends/vulkan/Timestamp.hpp": "f68693d9d213123b314a384cf7da7cffb731d72d2425b189ddb6795740cd8bdc",
+      "src/backends/vulkan/Vulkan.cpp": "62b6b249f25c001b466e16dca8616826a6388cda51c9acec1979774c5ae6dc75",
+      "src/backends/vulkan/VulkanValidation.hpp": "44465bed7347812efdfa5e50d7909fb6fd8a690df0dab887dae19b50234a7a22",
+      "src/backends/vulkan/Xcb.hpp": "2483a4c17309ab0d7480055755c91ec5625880f36ea1bdf7b93378bebc3a31df",
+      "src/foundation/Backend.cpp": "62b89e781ef343d8f01651c786aee471bcabe747013072ab742b44b9c4d9bd24",
+      "src/foundation/Bindings.cpp": "db8a3fc712356cc461d739e7a859d83fedd86988a3c7bfe7f7ff55b34410ffbc",
+      "src/foundation/RenderPass.cpp": "460d174271531b8b06ae9afa28763b58e0739e85e50a9158f86f5ee1bcd82845",
+      "src/foundation/VertexInput.cpp": "0090fbf38888198967d729abe55635180eba99f0226a4360c2b131e399e6656c",
+      "src/shader/Shader.cpp": "6626d4a2445e5058e136b587bbd228551703f06a34812da96fc606e17027d0f3"
+    },
+    "source": "D:\\source\\GraphicsSDK",
+    "paths": [
+      "CMakeLists.txt",
+      "include",
+      "src",
+      "cmake",
+      "LICENSE"
+    ],
+    "mode": "stable"
+  },
+  "source_files_sha256": {
+    ".github/workflows/sdk-adapter-contracts.yml": "7b895953fa63312ff61841ec1dee88d0dd4b2603c7e3f4cf9a8a579de908655b",
+    "CMakeLists.txt": "79d463e2df891a19f50ef0db3860e35e8efb27545c13ee2c7c283359756c467c",
+    "dependencies.lock.json": "89efcb5f209baa41bdb641a7fd7e0a324e7812f5eed807314f58d3cb97f312c6",
+    "include/graphics-ui/sdk/renderer.hpp": "15a718285b908db8551e2700300b5aafa26717d5673dab6e033c01455e02a877",
+    "src/sdk/renderer.cpp": "98ab49a217c5e5534f6ef97db009bd0ae865fb5774b41f5f032bc2b7884fbe32",
+    "src/sdk/glyph_atlas.cpp": "7555d182ed5c3ebbf138d55be7e7c201a3cce4031046e11bd84f16997a1c9fca",
+    "examples/headless/settings.cpp": "1a4d71f6e6ba18b014498e3f3a40cc74af6664f50d1d7ad43fdadb98f0d02043",
+    "examples/headless/settings.hpp": "67cf14e5dcce3568ebb00d71d5ae562e3539f310870e55b57a8f52377bd97762",
+    "examples/sdk/settings.cpp": "15ce3d70d347470ce4b6c4688639ad6c3d1f4ecc45da3d681390c08a66594a0d"
+  },
+  "files_sha256": {
+    "asan-ctest.xml": "913930f8b7b6cc3b56f4bc8c902456253ee5ae4a3bf78a42aa084376ef33be81",
+    "installed-core-ctest.xml": "31ab85bd3ecc5eff85c9d1e61751f6927543b53cc65e757e27252e11638768eb",
+    "installed-examples-ctest.xml": "07ec3159725b7f73cd8c36032c61bf5d0374d2b486306c30cfa6fad4afe2a892",
+    "release-ctest.xml": "c42b64d5a3459b6ee75f0912064e09ade03ede4da2aa95eab7e92dd2d4549f0c",
+    "settings-hardware.jsonl": "4f0c5f057d7815b31665140a0f41f54a1c0bf6f09f42ccc8e9e54d91ae70486f",
+    "settings-warp.jsonl": "672cf76d037809356119bd09cec0070004acaa8e90ac8c507332fa7f8fbcd939",
+    "settings-hardware-desktop.log": "a068471b77b79076c91a8134f63b63b82d1174f84150c9095028dbaaf3b3adbf"
+  },
+  "tests_passed": {
+    "release": 50,
+    "installed-core": 1,
+    "installed-examples": 3,
+    "asan": 4
+  },
+  "settings_exit_codes": {
+    "warp": 0,
+    "hardware": 0,
+    "hardware-desktop": 1
+  },
+  "installed_core_files": [
+    "include/graphics-ui/core/component_tree.hpp",
+    "include/graphics-ui/core/core.hpp",
+    "include/graphics-ui/core/input_dispatcher.hpp",
+    "include/graphics-ui/core/layout.hpp",
+    "include/graphics-ui/core/render.hpp",
+    "include/graphics-ui/core/state_store.hpp",
+    "include/graphics-ui/core/version.hpp",
+    "lib/GraphicsUICore.lib",
+    "lib/cmake/GraphicsUI/GraphicsUIConfig.cmake",
+    "lib/cmake/GraphicsUI/GraphicsUIConfigVersion.cmake",
+    "lib/cmake/GraphicsUI/GraphicsUITargets-release.cmake",
+    "lib/cmake/GraphicsUI/GraphicsUITargets.cmake"
+  ],
+  "status": "desktop_observation_pending"
+}

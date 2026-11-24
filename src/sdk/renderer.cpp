@@ -120,6 +120,13 @@ Accumulated GlyphPS(Fragment input) {
     if (input.uv.x >= 0.0) color.a *= image.Load(int3(int2(input.uv), 0)).a;
     return accumulate(color);
 }
+Accumulated ViewportPS(Fragment input) {
+    if (input.uv.x <= -2.0)
+        return accumulate(image.SampleLevel(pointClamp, float2(-3.0 - input.uv.x, input.uv.y), 0.0));
+    float4 color = input.color;
+    if (input.uv.x >= 0.0) color.a *= opacity.Load(int3(int2(input.uv), 0)).a;
+    return accumulate(color);
+}
 float4 ResolvePS(Fragment input) : SV_Target0 {
     int3 pixel = int3(int2(input.position.xy), 0);
     float coverage = opacity.Load(pixel).r;
@@ -133,7 +140,7 @@ gfx::Color clearColor(RenderColor color) noexcept {
     return {color.red / 255.0f, color.green / 255.0f, color.blue / 255.0f, color.alpha / 255.0f};
 }
 
-struct Pipelines { gfx::PipelinePtr solid, textured, accumulate, glyphs, resolve; };
+struct Pipelines { gfx::PipelinePtr solid, textured, accumulate, glyphs, viewport, resolve; };
 
 Pipelines createPipelines(gfx::Device& device, const gfx::DeviceCaps& caps, bool supports_text) {
     gfx::GraphicsPipelineDesc desc;
@@ -166,8 +173,13 @@ Pipelines createPipelines(gfx::Device& device, const gfx::DeviceCaps& caps, bool
                 desc.fragment = checked(gfx::compileHlsl(shader, "GlyphPS", gfx::ShaderStage::Fragment), "Compile glyph shader");
                 pipelines.glyphs = checked(device.createGraphicsPipeline(desc), "Create glyph composition pipeline");
             }
+            desc.bindingLayout.entries = {{gfx::BindingType::Texture2D, 0, 2, 0, gfx::ShaderVisibility::Fragment}};
+            desc.bindingLayout.samplers = {{0, 0, gfx::ShaderVisibility::Fragment, gfx::SamplerFilter::Point, gfx::SamplerAddress::Clamp}};
+            desc.fragment = checked(gfx::compileHlsl(shader, "ViewportPS", gfx::ShaderStage::Fragment), "Compile viewport composition shader");
+            pipelines.viewport = checked(device.createGraphicsPipeline(desc), "Create viewport composition pipeline");
             desc.renderTargets.reset();
             desc.alphaBlend = false;
+            desc.bindingLayout.samplers.clear();
             desc.bindingLayout.entries = {{gfx::BindingType::Texture2D, 0, 3, 0, gfx::ShaderVisibility::Fragment}};
             desc.fragment = checked(gfx::compileHlsl(shader, "ResolvePS", gfx::ShaderStage::Fragment),
                                     "Compile straight RGBA resolve shader");
@@ -224,6 +236,7 @@ struct DisplayGeometry {
     std::vector<DrawBatch> batches;
     bool source_over{};
     bool uses_glyphs{};
+    bool uses_viewport{};
 };
 
 struct CachedFrame {
@@ -241,12 +254,26 @@ struct PendingFrame {
     std::uint64_t revision, id{};
     FrameStatistics statistics;
     bool surface{};
+    std::unique_ptr<gfx::CommandList> timestamp_commands;
+    gfx::TexturePtr viewport;
+};
+
+enum class FrameOutput { readback, present, viewport };
+
+struct FrameRecording {
+    std::span<const DrawBatch> batches;
+    bool source_over{}, uses_glyphs{};
+    gfx::TexturePtr backbuffer;
+    gfx::TexturePtr viewport;
+    FrameOutput output = FrameOutput::readback;
+    bool measure_gpu{};
 };
 
 struct AttachedSurface {
     gfx::Surface native;
     gfx::SwapChainDesc description;
     std::unique_ptr<gfx::SwapChain> swapchain;
+    gfx::Fence presented_fence{};
 };
 
 Result<void> appendQuad(DisplayGeometry& geometry, LayoutRect bounds, PixelRect clip, OffscreenTarget target,
@@ -275,13 +302,42 @@ Result<void> appendQuad(DisplayGeometry& geometry, LayoutRect bounds, PixelRect 
 }
 
 Result<DisplayGeometry> prepare(const core::RenderRecording& recording, OffscreenTarget target,
-                                DisplayListOptions options, bool supports_source_over, detail::GlyphAtlas* glyph_atlas) {
+                                const DisplayListOptions& options, bool supports_source_over, detail::GlyphAtlas* glyph_atlas) {
     if (target.format != Format::rgba8_unorm)
         return std::unexpected(Error{ErrorCode::unsupported_target, "The GPU route supports RGBA8 offscreen targets"});
     checked(gfx::validateTextureDescription({target.width, target.height, gfx::Format::RGBA8UNorm, true}),
             "Validate display target");
     const PixelRect viewport{0, 0, target.width, target.height};
     DisplayGeometry geometry;
+    if (options.viewport) {
+        const auto& bounds = options.viewport->bounds;
+        const auto scale = options.dpi_scale;
+        const auto left = bounds.x * scale, top = bounds.y * scale;
+        const auto width = bounds.width * scale, height = bounds.height * scale;
+        if (!std::isfinite(left) || !std::isfinite(top) || !std::isfinite(left + width) ||
+            !std::isfinite(top + height) || !(width > 0) || !(height > 0))
+            return std::unexpected(Error{ErrorCode::invalid_argument, "Viewport bounds must have finite positive pixel extent"});
+        const auto visible = toPixels(bounds, target, scale);
+        if (visible.left < visible.right && visible.top < visible.bottom) {
+            const auto [x0, y0] = clipPosition(visible.left, visible.top, target);
+            const auto [x1, y1] = clipPosition(visible.right, visible.bottom, target);
+            const auto sampleEdges = [](std::uint32_t first, std::uint32_t past, double origin, double extent) {
+                if (past - first == 1) {
+                    const auto center = float(std::clamp((first + 0.5 - origin) / extent, 0.0, 1.0));
+                    return std::pair{center, center};
+                }
+                return std::pair{float((first - origin) / extent), float((past - origin) / extent)};
+            };
+            const auto [u0, u1] = sampleEdges(visible.left, visible.right, left, width);
+            const auto [v0, v1] = sampleEdges(visible.top, visible.bottom, top, height);
+            // Negative coordinates below the solid sentinel identify viewport sampling in the mixed draw.
+            geometry.vertices = {{float(x0), float(y0), -3 - u0, v0}, {float(x1), float(y0), -3 - u1, v0},
+                                 {float(x1), float(y1), -3 - u1, v1}, {float(x0), float(y1), -3 - u0, v1}};
+            geometry.indices = {0, 1, 2, 0, 2, 3};
+            geometry.batches.push_back({viewport, 0, 6});
+            geometry.source_over = geometry.uses_viewport = true;
+        }
+    }
     for (const auto& draw : recording.draws()) {
         const auto clip = draw.clip ? toPixels(*draw.clip, target, options.dpi_scale) : viewport;
         const auto bounds = std::visit([&](const auto& command) {
@@ -429,7 +485,7 @@ void validateGpuTarget(OffscreenTarget target) {
             "Validate RGBA8 target");
 }
 
-void validateDpi(DisplayListOptions options) {
+void validateDpi(const DisplayListOptions& options) {
     if (!std::isfinite(options.dpi_scale) || options.dpi_scale <= 0.0)
         throw SdkFailure{{ErrorCode::invalid_argument, "DPI scale must be finite and positive"}};
 }
@@ -448,9 +504,15 @@ void verifyDevice(gfx::Device& device, const AdapterInfo& adapter) {
 
 Capabilities capabilitiesFor(const gfx::DeviceCaps& caps, const Pipelines& pipelines, const Options& options) noexcept {
     return {true, true, true, bool(pipelines.textured), bool(pipelines.resolve), bool(pipelines.glyphs),
-            caps.swapChain, caps.deviceRecovery, options.enable_device_loss_testing && caps.deviceLossInjection};
+            caps.swapChain, caps.deviceRecovery, options.enable_device_loss_testing && caps.deviceLossInjection,
+            bool(pipelines.viewport), caps.timestampQueries};
 }
 } // namespace
+
+struct ViewportImage::State {
+    std::uint64_t owner, generation;
+    gfx::TexturePtr texture;
+};
 
 Result<std::vector<AdapterInfo>> enumerateAdapters(Backend backend) {
     try {
@@ -485,6 +547,28 @@ struct Renderer::Impl {
 
     detail::GlyphAtlas* activeAtlas() const noexcept {
         return selection.capabilities.display_list_text ? glyph_atlas.get() : nullptr;
+    }
+
+    gfx::TexturePtr viewportTexture(const DisplayListOptions& display) const {
+        if (!display.viewport) return {};
+        const auto& image = display.viewport->image.state_;
+        if (!image)
+            throw SdkFailure{{ErrorCode::invalid_argument, "Empty viewport image"}};
+        if (image->owner != renderer_id)
+            throw SdkFailure{{ErrorCode::wrong_device, "Viewport image belongs to another renderer"}};
+        if (image->generation != device_generation)
+            throw SdkFailure{{ErrorCode::stale_viewport, "Viewport image belongs to a retired device generation"}};
+        return image->texture;
+    }
+
+    void requireSurface() const {
+        requireDevice();
+        if (!surface || !surface->swapchain)
+            throw SdkFailure{{ErrorCode::invalid_state, "A ready swapchain is required"}};
+    }
+
+    OffscreenTarget surfaceTarget(RenderColor clear) const {
+        return {surface->description.width, surface->description.height, Format::rgba8_unorm, clear};
     }
 
     std::optional<OffscreenImage> cachedImage(const core::DisplayList& list, OffscreenTarget target, double dpi_scale) {
@@ -564,15 +648,20 @@ struct Renderer::Impl {
     }
 
     PendingFrame recordFrame(GeometryView geometry, OffscreenTarget target, std::uint64_t revision,
-                             std::span<const DrawBatch> batches = {}, bool source_over = false, bool uses_glyphs = false,
-                             gfx::TexturePtr backbuffer = {}) {
+                             const FrameRecording& recording = {}) {
         checked(device->checkStatus(), "Check D3D12 device");
-        const bool renders_surface = bool(backbuffer);
-        const auto color = renders_surface ? std::move(backbuffer) :
+        const bool renders_surface = bool(recording.backbuffer);
+        const bool reads_pixels = recording.output == FrameOutput::readback;
+        const bool source_over = recording.source_over, uses_glyphs = recording.uses_glyphs;
+        const auto color = renders_surface ? recording.backbuffer :
             checked(device->createTexture({target.width, target.height, gfx::Format::RGBA8UNorm, true}),
                     "Create offscreen color target");
-        const auto footprint = checkedFootprint(*color, target.width, target.height);
-        auto readback = checked(device->createBuffer({footprint.size, gfx::Memory::Readback}), "Create readback buffer");
+        gfx::TextureFootprint footprint{};
+        gfx::BufferPtr readback;
+        if (reads_pixels) {
+            footprint = checkedFootprint(*color, target.width, target.height);
+            readback = checked(device->createBuffer({footprint.size, gfx::Memory::Readback}), "Create readback buffer");
+        }
         auto commands = checked(device->createCommandList(), "Create geometry command list");
         checked(commands->begin(), "Begin commands");
         FrameStatistics statistics;
@@ -591,6 +680,8 @@ struct Renderer::Impl {
             updated_atlas = uploadTexture(*device, *commands, glyph_atlas->texture());
         statistics.texture_upload_bytes = sampled.bytes + updated_atlas.bytes;
         statistics.glyph_atlas_reused = uses_glyphs && !updated_atlas.texture;
+        if (recording.measure_gpu)
+            checked(commands->writeTimestamp(0), "Timestamp before rendering");
         const auto clear = clearColor(target.clear);
         gfx::TexturePtr accumulated_color, accumulated_opacity, squared_transmittance;
         if (source_over) {
@@ -616,18 +707,22 @@ struct Renderer::Impl {
         }
         if (indices) {
             const auto& geometry_pipeline = sampled.texture ? pipelines.textured : pipelines.solid;
-            const auto& composition_pipeline = uses_glyphs ? pipelines.glyphs : pipelines.accumulate;
+            const auto& text_pipeline = uses_glyphs ? pipelines.glyphs : pipelines.accumulate;
+            const auto& composition_pipeline = recording.viewport ? pipelines.viewport : text_pipeline;
             const auto& pipeline = source_over ? composition_pipeline : geometry_pipeline;
             checked(commands->setPipeline(pipeline), "Set geometry pipeline");
             checked(commands->bindVertexBuffer(0, vertices, sizeof(GeometryVertex)), "Bind geometry vertices");
             checked(commands->bindIndexBuffer(indices, gfx::IndexFormat::UInt32), "Bind geometry indices");
             if (sampled.texture)
                 checked(commands->bindResources({{{0, 0, sampled.texture}}, {}}), "Bind uploaded texture");
-            if (uses_glyphs) {
-                const auto& atlas = updated_atlas.texture ? updated_atlas.texture : glyph_texture;
+            const auto& atlas = updated_atlas.texture ? updated_atlas.texture : glyph_texture;
+            if (recording.viewport) {
+                const auto& mask = uses_glyphs ? atlas : recording.viewport;
+                checked(commands->bindResources({{{0, 0, recording.viewport}, {0, 1, mask}}, {}}), "Bind viewport and glyph sources");
+            } else if (uses_glyphs) {
                 checked(commands->bindResources({{{0, 0, atlas}}, {}}), "Bind glyph atlas");
             }
-            drawGeometry(*commands, static_cast<std::uint32_t>(geometry.indices.size()), batches,
+            drawGeometry(*commands, static_cast<std::uint32_t>(geometry.indices.size()), recording.batches,
                          {0, 0, target.width, target.height}, statistics);
         }
         checked(commands->endRenderPass(), "End geometry render pass");
@@ -646,10 +741,18 @@ struct Renderer::Impl {
             ++statistics.draw_calls;
             checked(commands->endRenderPass(), "End straight RGBA resolve");
         }
-        checked(commands->transition(color, gfx::ResourceState::CopySource), "Transition color target for readback");
-        checked(commands->copyTextureToBuffer(color, readback), "Copy offscreen pixels");
+        if (recording.measure_gpu) {
+            checked(commands->writeTimestamp(1), "Timestamp after rendering");
+            checked(commands->resolveTimestamps(), "Resolve render timestamps");
+        }
+        if (reads_pixels) {
+            checked(commands->transition(color, gfx::ResourceState::CopySource), "Transition color target for readback");
+            checked(commands->copyTextureToBuffer(color, readback), "Copy offscreen pixels");
+        }
         if (renders_surface)
             checked(commands->transition(color, gfx::ResourceState::Present), "Restore current backbuffer to Present state");
+        if (recording.output == FrameOutput::viewport)
+            checked(commands->transition(color, gfx::ResourceState::ShaderRead), "Publish viewport for sampling on this queue");
         checked(commands->end(), "Close geometry command list");
         const auto fence = checked(device->queue().submit(*commands), "Submit geometry commands");
         statistics.submissions = 1;
@@ -661,7 +764,9 @@ struct Renderer::Impl {
             uploaded_atlas_revision = glyph_atlas->revision();
             ++atlas_uploads;
         }
-        return {fence, std::move(readback), footprint, target, revision, 0, statistics, renders_surface};
+        return {fence, std::move(readback), footprint, target, revision, 0, statistics, renders_surface,
+                recording.measure_gpu ? std::move(commands) : nullptr,
+                recording.output == FrameOutput::viewport ? color : nullptr};
     }
 
     OffscreenImage complete(const PendingFrame& frame, std::chrono::milliseconds timeout = std::chrono::seconds(30)) {
@@ -681,7 +786,50 @@ struct Renderer::Impl {
         return image;
     }
 
-    Result<std::uint64_t> enqueue(const core::DisplayList& list, OffscreenTarget target, DisplayListOptions display,
+    PendingFrame recordDisplay(const core::DisplayList& list, OffscreenTarget target, const DisplayListOptions& display,
+                               bool to_surface, FrameOutput output = FrameOutput::readback, bool measure_gpu = false) {
+        auto viewport = viewportTexture(display);
+        core::MockRenderer reference;
+        if (auto replayed = reference.replay(list); !replayed) throw SdkFailure{coreError(replayed.error())};
+        auto geometry = prepare(*reference.recording(), target, display, selection.capabilities.display_list_source_over,
+                                activeAtlas());
+        if (!geometry) throw SdkFailure{std::move(geometry.error())};
+        gfx::TexturePtr backbuffer;
+        if (to_surface) {
+            checked(device->checkSurfaceSupport(surface->native), "Check the host window");
+            backbuffer = checked(surface->swapchain->acquire(), "Acquire current swapchain buffer");
+        }
+        return recordFrame({geometry->vertices, geometry->indices, {}}, target, list.treeRevision(),
+                           {geometry->batches, geometry->source_over, geometry->uses_glyphs, std::move(backbuffer),
+                            geometry->uses_viewport ? std::move(viewport) : nullptr, output, measure_gpu});
+    }
+
+    PendingFrame recordGeometry(GeometryView geometry, OffscreenTarget target, FrameOutput output) {
+        if (owner != std::this_thread::get_id())
+            throw SdkFailure{{ErrorCode::wrong_thread, "Render on the creating thread"}};
+        if (auto valid = validateTarget(target); !valid) throw SdkFailure{std::move(valid.error())};
+        if (target.format != Format::rgba8_unorm)
+            throw SdkFailure{{ErrorCode::unsupported_target, "The GPU route supports RGBA8 offscreen targets"}};
+        validateGpuTarget(target);
+        if (auto valid = validateGeometry(geometry, target); !valid) throw SdkFailure{std::move(valid.error())};
+        if (!selection.capabilities.indexed_geometry)
+            throw SdkFailure{{ErrorCode::unsupported_capability, "Geometry requires an indexed GPU route"}};
+        if (geometry.texture && !selection.capabilities.rgba8_texture_upload)
+            throw SdkFailure{{ErrorCode::unsupported_capability, "The device lacks RGBA8 texture bindings"}};
+
+        std::vector<GeometryVertex> vertices(geometry.vertices.begin(), geometry.vertices.end());
+        for (auto& vertex : vertices) {
+            const auto [x, y] = clipPosition(vertex.x, vertex.y, target);
+            vertex.x = static_cast<float>(x);
+            vertex.y = static_cast<float>(y);
+        }
+        geometry.vertices = vertices;
+        FrameRecording recording{};
+        recording.output = output;
+        return recordFrame(geometry, target, 0, recording);
+    }
+
+    Result<std::uint64_t> enqueue(const core::DisplayList& list, OffscreenTarget target, const DisplayListOptions& display,
                                   bool to_surface) {
         if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
         validateDpi(display);
@@ -692,18 +840,7 @@ struct Renderer::Impl {
         if (last_frame_id == core::detail::serial_limit)
             return std::unexpected(Error{ErrorCode::limit_exceeded, "Frame ticket identity exhausted"});
 
-        core::MockRenderer reference;
-        if (auto replayed = reference.replay(list); !replayed) return std::unexpected(coreError(replayed.error()));
-        auto geometry = prepare(*reference.recording(), target, display, selection.capabilities.display_list_source_over,
-                                activeAtlas());
-        if (!geometry) return std::unexpected(std::move(geometry.error()));
-        gfx::TexturePtr backbuffer;
-        if (to_surface) {
-            checked(device->checkSurfaceSupport(surface->native), "Check the host window");
-            backbuffer = checked(surface->swapchain->acquire(), "Acquire current swapchain buffer");
-        }
-        auto frame = recordFrame({geometry->vertices, geometry->indices, {}}, target, list.treeRevision(),
-                                 geometry->batches, geometry->source_over, geometry->uses_glyphs, std::move(backbuffer));
+        auto frame = recordDisplay(list, target, display, to_surface);
         frame.id = ++last_frame_id;
         // Slots are allocated with the renderer, so publishing a ticket can't allocate after GPU submit.
         slot->emplace(std::move(frame));
@@ -725,11 +862,12 @@ struct Renderer::Impl {
     }
 
     void waitSurfaceFrames() {
-        gfx::Fence latest{};
+        auto latest = surface->presented_fence;
         for (const auto& frame : pending)
             if (frame && frame->surface && frame->fence.value > latest.value) latest = frame->fence;
         if (latest.value)
             checked(device->queue().wait(latest), "Wait for submitted swapchain buffers");
+        surface->presented_fence = {};
     }
 
     void cancelSurfaceFrames() noexcept {
@@ -763,7 +901,10 @@ struct Renderer::Impl {
                                           "Rebuild swapchain for recovered device");
         }
         for (auto& frame : pending) frame.reset();
-        if (surface) surface->swapchain = std::move(replacement_surface);
+        if (surface) {
+            surface->swapchain = std::move(replacement_surface);
+            surface->presented_fence = {};
+        }
         glyph_texture.reset();
         uploaded_atlas_revision = 0;
         cached_frame.reset();
@@ -862,6 +1003,10 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
             return std::unexpected(Error{ErrorCode::wrong_thread, "Render on the creating thread"});
         if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
         validateDpi(options);
+        if (options.viewport) {
+            impl_->requireDevice();
+            return impl_->complete(impl_->recordDisplay(list, target, options, false));
+        }
         if (auto cached = impl_->cachedImage(list, target, options.dpi_scale)) return std::move(*cached);
 
         core::MockRenderer reference;
@@ -881,7 +1026,7 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
             return std::unexpected(std::move(geometry.error()));
         }
         auto image = impl_->complete(impl_->recordFrame({geometry->vertices, geometry->indices, {}}, target,
-                                     list.treeRevision(), geometry->batches, geometry->source_over, geometry->uses_glyphs));
+                                     list.treeRevision(), {geometry->batches, geometry->source_over, geometry->uses_glyphs}));
         impl_->rememberImage(list, target, options.dpi_scale, image);
         return image;
     } catch (SdkFailure& failure) {
@@ -895,34 +1040,25 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
 }
 
 Result<OffscreenImage> Renderer::renderGeometry(GeometryView geometry, OffscreenTarget target) {
-    try {
-        if (impl_->owner != std::this_thread::get_id())
-            return std::unexpected(Error{ErrorCode::wrong_thread, "Render on the creating thread"});
-        if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
-        if (target.format != Format::rgba8_unorm)
-            return std::unexpected(Error{ErrorCode::unsupported_target, "The GPU route supports RGBA8 offscreen targets"});
-        validateGpuTarget(target);
-        if (auto valid = validateGeometry(geometry, target); !valid) return std::unexpected(std::move(valid.error()));
-        if (!impl_->selection.capabilities.indexed_geometry)
-            return std::unexpected(Error{ErrorCode::unsupported_capability, "Geometry requires an indexed GPU route"});
-        if (geometry.texture && !impl_->selection.capabilities.rgba8_texture_upload)
-            return std::unexpected(Error{ErrorCode::unsupported_capability, "The device lacks RGBA8 texture bindings"});
+    return adapterOperation<OffscreenImage>([&]() -> Result<OffscreenImage> {
+        return impl_->complete(impl_->recordGeometry(geometry, target, FrameOutput::readback));
+    });
+}
 
-        std::vector<GeometryVertex> vertices(geometry.vertices.begin(), geometry.vertices.end());
-        for (auto& vertex : vertices) {
-            const auto [x, y] = clipPosition(vertex.x, vertex.y, target);
-            vertex.x = static_cast<float>(x);
-            vertex.y = static_cast<float>(y);
-        }
-        geometry.vertices = vertices;
-        return impl_->complete(impl_->recordFrame(geometry, target, 0));
-    } catch (SdkFailure& failure) {
-        return std::unexpected(std::move(failure.error));
-    } catch (const std::bad_alloc&) {
-        return std::unexpected(Error{ErrorCode::out_of_memory, {}});
-    } catch (const std::length_error&) {
-        return std::unexpected(Error{ErrorCode::limit_exceeded, {}});
-    }
+Result<ViewportImage> Renderer::renderViewport(GeometryView geometry, OffscreenTarget target) {
+    return adapterOperation<ViewportImage>([&]() -> Result<ViewportImage> {
+        impl_->requireDevice();
+        if (!impl_->selection.capabilities.viewport_composition)
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "The device lacks viewport composition"});
+        auto state = std::make_shared<ViewportImage::State>();
+        auto frame = impl_->recordGeometry(geometry, target, FrameOutput::viewport);
+        state->owner = impl_->renderer_id;
+        state->generation = impl_->device_generation;
+        state->texture = std::move(frame.viewport);
+        ViewportImage image;
+        image.state_ = std::move(state);
+        return image;
+    });
 }
 
 Result<FrameTicket> Renderer::submitFrame(const core::DisplayList& list, OffscreenTarget target, DisplayListOptions options) {
@@ -1027,14 +1163,37 @@ Result<void> Renderer::detachSurface() {
 
 Result<FrameTicket> Renderer::submitSurfaceFrame(const core::DisplayList& list, core::RenderColor clear, DisplayListOptions options) {
     return adapterOperation<FrameTicket>([&]() -> Result<FrameTicket> {
-        impl_->requireDevice();
-        if (!impl_->surface || !impl_->surface->swapchain)
-            return std::unexpected(Error{ErrorCode::invalid_state, "A ready swapchain is required"});
-        const auto& desc = impl_->surface->description;
-        const OffscreenTarget target{desc.width, desc.height, Format::rgba8_unorm, clear};
-        auto id = impl_->enqueue(list, target, options, true);
+        impl_->requireSurface();
+        auto id = impl_->enqueue(list, impl_->surfaceTarget(clear), options, true);
         if (!id) return std::unexpected(std::move(id.error()));
         return FrameTicket{impl_->renderer_id, impl_->device_generation, *id};
+    });
+}
+
+Result<PresentReceipt> Renderer::presentSurface(const core::DisplayList& list, core::RenderColor clear,
+                                                DisplayListOptions options, bool measure_gpu) {
+    return adapterOperation<PresentReceipt>([&]() -> Result<PresentReceipt> {
+        using Clock = std::chrono::steady_clock;
+        const auto milliseconds = [](Clock::duration elapsed) {
+            return std::chrono::duration<double, std::milli>(elapsed).count();
+        };
+        const auto prepare_begin = Clock::now();
+        impl_->requireSurface();
+        validateDpi(options);
+        auto frame = impl_->recordDisplay(list, impl_->surfaceTarget(clear), options, true, FrameOutput::present,
+                                          measure_gpu && impl_->selection.capabilities.gpu_pass_timing);
+        impl_->surface->presented_fence = frame.fence;
+        const auto present_begin = Clock::now();
+        checked(impl_->surface->swapchain->present(), "Present GraphicsUI backbuffer");
+        const auto present_end = Clock::now();
+        PresentReceipt receipt{frame.statistics, milliseconds(present_begin - prepare_begin),
+                               milliseconds(present_end - present_begin), {}, {}};
+        if (frame.timestamp_commands) {
+            checked(impl_->device->queue().wait(frame.fence), "Wait for render timestamps");
+            receipt.gpu_query_wait_cpu_ms = milliseconds(Clock::now() - present_end);
+            receipt.gpu_pass_ms = checked(frame.timestamp_commands->elapsedGpuMilliseconds(), "Read render GPU duration");
+        }
+        return receipt;
     });
 }
 

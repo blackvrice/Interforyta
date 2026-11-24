@@ -36,9 +36,39 @@ Windows CTest는 Mock, pin 거부, WARP 픽셀을 검사한다. Visual Studio �
 
 `finishFrame(ticket)`은 펜스 완료를 기다린 뒤 RGBA8 이미지를 반환하고 티켓을 소비한다. `discardFrame(ticket)`은 펜스 완료 뒤 이미지 읽기를 생략하고 티켓을 소비한다. 기본 대기는 30초이며, 0 ms는 즉시 검사한다. `timeout` 뒤에는 같은 티켓을 다시 사용할 수 있다. 한 렌더러에 미수거 티켓 네 개를 보관하며, 추가 요청은 `queue_full`을 반환한다. 다른 렌더러에서 발행한 티켓은 `wrong_device`, 소비·폐기·무효화된 티켓은 `stale_frame`을 반환한다.
 
-Win32 호스트는 생성 스레드의 살아 있는 HWND를 `attachSurface({window, width, height})`에 전달하고 표면 연결 또는 렌더러가 끝날 때까지 창을 보유한다. `submitSurfaceFrame(list, clear)`는 현재 swapchain 버퍼에서 읽어올 티켓을 생성하고 백버퍼를 Present 상태로 되돌린다. 크기가 바뀌면 `resizeSurface()`가 제출된 표면 작업을 기다리고 기존 표면 티켓을 무효화한다. 기존 화면 밖 티켓은 계속 읽을 수 있다. 동일 크기는 기존 표면을 유지한다. `detachSurface()`도 표면 티켓을 정리한다. 실제 표시와 외부 Viewport는 P5-07에서 검증한다.
+Win32 호스트는 생성 스레드의 살아 있는 HWND를 `attachSurface({window, width, height})`에 전달하고 표면 연결 또는 렌더러가 끝날 때까지 창을 보유한다. `submitSurfaceFrame(list, clear)`는 현재 swapchain 버퍼에서 읽어올 티켓을 생성하고 백버퍼를 Present 상태로 되돌린다. 크기가 바뀌면 `resizeSurface()`가 제출된 표면 작업을 기다리고 기존 표면 티켓을 무효화한다. 기존 화면 밖 티켓은 계속 읽을 수 있다. 동일 크기는 기존 표면을 유지한다. `detachSurface()`도 표면 티켓을 정리한다. 표시에 사용하는 `presentSurface()`도 리사이즈·분리 시 마지막 제출까지 기다린다.
 
 `resourceStatistics()`는 장치 세대, 미수거 티켓 수, SDK가 집계한 미완료 제출과 자원 할당을 반환한다. GPU가 이미 작업을 끝내도 읽히거나 폐기될 때까지 티켓은 미수거 상태에 남는다.
+
+## Win32 Settings와 Viewport
+
+`renderViewport(geometry, target)`는 호스트가 공급한 인덱스 지오메트리를 불변 RGBA8 GPU 이미지로 제출한다. 입력 배열은 호출 동안만 유효하면 된다. `DisplayListOptions::viewport`에 이미지와 논리 좌표의 사각형을 지정하면 해당 장면을 UI 아래에 그린다. 경계 밖은 잘라내고, 원본 텍셀 좌표와 픽셀 중심의 샘플링 규칙을 유지하며, RGBA8 알파는 source-over에 반영한다. 사용하는 렌더러와 장치 세대가 같아야 한다. 빈 이미지, 다른 렌더러 이미지, 복구 이전 이미지에는 각각 `invalid_argument`, `wrong_device`, `stale_viewport`를 반환한다.
+
+생산자와 소비자의 명령은 같은 GraphicsSDK 그래픽스 큐에 순서대로 제출된다. 제출은 자신이 샘플링하는 GPU 텍스처를 펜스까지 보유한다. Viewport 교체 후에도 제출된 프레임은 이전 이미지를 유지한다. 다음 프레임은 새 이미지를 샘플링하고 Viewport 픽셀의 CPU 복사·재업로드를 생략한다. 이 API의 공유 범위는 동일 렌더러가 생산한 이미지이며, 다른 장치나 큐에서 생산한 native 텍스처를 가져오는 계약은 별도 과제다. [SDK-05](GRAPHICSSDK_REQUIREMENTS.md)
+
+`presentSurface(list, clear, options, measure_gpu)`는 CPU 읽기 버퍼 없이 현재 백버퍼의 렌더 명령을 제출하고 SDK의 Present를 요청한다. 반환값에는 아래 시간과 제출·드로우·업로드 통계가 들어간다. 기본 호출은 GPU 타임스탬프 결과를 기다리지 않는다. 측정 요청에서는 Present를 호출한 뒤 제출 펜스를 기다린다. 이 펜스나 질의가 실패하면 이미 Present를 요청한 프레임에서도 오류가 반환될 수 있다.
+
+| 지표 | 범위 |
+|---|---|
+| `prepare_submit_cpu_ms` | UI 표시 목록 준비, 장치/표면 검사, 명령 기록과 제출까지의 CPU 경과 시간 |
+| `present_call_cpu_ms` | SDK Present 호출의 CPU 경과 시간 |
+| `gpu_pass_ms` | D3D12 타임스탬프. 업로드 명령 뒤부터 UI 렌더와 알파 합성 해석 완료까지. 앞선 Viewport 생산, 텍스처 업로드, 타임스탬프 해석, Present와 데스크톱 표시는 범위 밖이다. |
+| `gpu_query_wait_cpu_ms` | Present 호출 반환 이후 GPU 질의용 펜스 대기의 CPU 경과 시간. 질의를 끄거나 장치가 지원하지 않으면 두 GPU 질의 필드에 `null`을 기록한다. |
+| `present_to_desktop_observation_ms` | `--observe`가 Present 시작부터 창 안의 기대 RGB 3개를 데스크톱에서 처음 읽기까지 잰 호스트 경과 시간. GDI 표본 주기와 호출 비용이 포함된다. 미관측, 비표시 모드, 하드웨어 스캔아웃 시각은 결측이다. |
+
+Win32 예제를 빌드하려면 `GUI_BUILD_SDK_ADAPTER`와 `GUI_BUILD_CORE_EXAMPLES`를 함께 켠다.
+
+```powershell
+cmake -S . -B out/sdk-adapter -DGUI_BUILD_SDK_ADAPTER=ON -DGUI_BUILD_CORE_EXAMPLES=ON -DBUILD_TESTING=ON
+cmake --build out/sdk-adapter --config Release --target gui_sdk_settings
+& ./out/sdk-adapter/Release/gui_sdk_settings.exe
+& ./out/sdk-adapter/Release/gui_sdk_settings.exe --verify --warp --recover --validation
+& ./out/sdk-adapter/Release/gui_sdk_settings.exe --observe --recover
+```
+
+기본 실행은 Settings 창을 열고 Core 입력으로 제어를 갱신한다. `--verify`는 숨긴 창에서 CPU 픽셀 비교와 Present 호출을 검증한다. `--observe`는 활성 창을 바꾸지 않고 짧게 창을 띄우며, 가림 여부와 연속 프레임의 서로 다른 RGB 값을 확인한다. WARP는 `--warp`로 선택한다. `--recover`는 시험 목적으로 장치 손실을 주입한다. 실제 데스크톱 시험에서는 표시 검사 지점이 창에 덮이지 않아 표시 시간은 `null`로 남았다. [P5-07 상태](ROADMAP_STATUS.md#p5-07) · [DXGI flip 모델](https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/dxgi-flip-model)
+
+2026-11-25 실행에서 Release CTest 50개, ASan 4개, SDK 없는 설치 소비자와 예제 4개가 통과했다. WARP와 GTX 1660 SUPER의 숨긴 창 validation에서 화면 밖 및 리사이즈·복구 후 swapchain 픽셀을 확인했고 validation 오류는 0건이었다. GPU 질의 한 표본에서 렌더 구간은 WARP 3.4201 ms, GTX 0.08768 ms였다. 두 장치 모두 표시 프레임의 CPU 픽셀 읽기량은 0바이트였다. [설정·시험 원자료](../benchmarks/results/phase5/2026-11-25/sdk-presentation-01/summary.json)
 
 ## 장치 재생성과 복구
 

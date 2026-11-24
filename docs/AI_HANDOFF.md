@@ -1,6 +1,6 @@
 # GraphicsUI 개발 인수인계
 
-2026-11-24. **G4 및 P5-01~06**을 완료했다. Windows D3D12 제출·펜스, 숨긴 Win32 swapchain 리사이즈와 WARP·GTX 장치 복구를 검증했다. 다음 작업 **P5-07**은 실제 화면 표시, 외부 Viewport, CPU/GPU 및 표시 지연 계측이다. P5-06은 백버퍼를 Present 상태로 되돌리고 읽으며 제품 창 표시 검증은 P5-07에서 수행한다. G3 기술 판정은 **BLOCKED**이며 실제 플랫폼·제품 부하·IDE와 통합 수용 검증이 남아 있다. P4-08·09 언어 스키마와 GCSS 작업은 각각의 선행 조건으로 추적한다. [로드맵 상세](ROADMAP_STATUS.md) · [SDK 어댑터](SDK_RENDERER.md) · [설계 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md)
+2026-11-25. **P5-07 진행중**. Win32 Settings와 동일 GPU 큐의 Viewport, CPU 읽기 없는 Present, CPU와 GPU 계측을 구현했다. WARP·GTX 1660 SUPER에서 화면 밖·swapchain 픽셀, 소유권, 리사이즈와 장치 복구를 검증했다. 비활성 관측 창이 데스크톱 검사 지점을 덮지 못해 표시 시간은 `null`이고 G5는 대기 중이다. **G4 및 P5-01~06 완료**. G3 기술 판정은 **BLOCKED**이며 실제 플랫폼·제품 부하·IDE와 통합 수용 검증이 남아 있다. P4-08·09 언어 스키마와 GCSS 작업은 각각의 선행 조건으로 추적한다. [로드맵 상세](ROADMAP_STATUS.md) · [SDK 어댑터](SDK_RENDERER.md) · [설계 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md)
 
 - 작업 시작 시 `git status --short --branch`, 최근 커밋, [로드맵](ROADMAP.md)을 확인한다. 기존 사용자 변경과 원자료는 보존한다. GraphicsSDK와 Sandbox는 별도 프로젝트다. SDK 안정 입력은 [pin과 호환성 규칙](GRAPHICSSDK_COMPATIBILITY.md)을 따른다.
 - `GraphicsUI::Core`는 SDK 의존성이 없는 정적 C++23 대상이다. 패키지는 `GraphicsUI 0.0.1 EXACT`로 고정하고 Core만 설치하려면 `--component Core`를 사용한다. `ComponentTree`는 새 트리 게시 뒤 제거 알림을 보내며, 상태·구독의 기반으로 세대 핸들을 제공한다. [공개 API와 검증](CORE_API.md) · [설계 결정](adr/README.md)

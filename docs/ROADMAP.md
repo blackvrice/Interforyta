@@ -1,6 +1,6 @@
 # GraphicsUI 개발 로드맵
 
-기준일: **2026-11-24 · Asia/Seoul**
+기준일: **2026-11-25 · Asia/Seoul**
 
 작업 저장소: `D:\source\GraphicsUI` · GitHub: `blackvrice/GraphicsUI`
 
@@ -10,13 +10,13 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P5-07 실제 표시·Viewport·계측](ROADMAP_STATUS.md#p5-07) | **미진행**. Settings 창 표시, 외부 Viewport와 CPU/GPU·표시 지연을 검증한다. |
-| 이번 요청의 작업 | [P5-06 펜스·리사이즈·장치 복구](ROADMAP_STATUS.md#p5-06) | **완료**. 제출 자원 보존, 숨긴 swapchain 리사이즈와 WARP·GTX 장치 복구를 확인했다. |
+| ▶ 현재 작업 | [P5-07 실제 표시·Viewport·계측](ROADMAP_STATUS.md#p5-07) | **진행중**. Windows D3D12 합성·Present 호출·GPU 계측을 검증했다. 표시 지연은 실제 데스크톱 픽셀 관측을 기다린다. |
+| 다음 작업 | P6-01 고급 Layout | **미진행**. G5 표시 검증 뒤 Phase 6을 시작한다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](ROADMAP_STATUS.md#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**이며 게이트별 제품 검증을 계속 추적한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
-[진행중7개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
+[진행중8개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
 `▶`는 다음 우선 관리 과제1개다. 실제 실행 여부와 착수대기/완료 상태는 위 표에서 별도로 표시한다.
 
 ## 1. 목표와 완료의 정의
@@ -339,7 +339,7 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 
 ## 10. Phase 5 — GraphicsSDK GPU Renderer
 
-**현재**. G4와 P5-01~06을 완료했다. D3D12 화면 밖 렌더, 합성, 글리프, 배치와 제출 자원·리사이즈·장치 복구를 검증했다. 실제 창 표시와 외부 Viewport 및 계측이 남아 있으며 G5는 대기 중이다.
+**현재**. G4와 P5-01~06을 완료했다. P5-07의 Win32 Present 호출, 동일 GPU 큐의 Viewport 합성, CPU와 GPU 구간을 검증했다. G5는 표시 픽셀 관측과 표시 지연 표본을 기다린다.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
@@ -349,7 +349,7 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 | P5-04 | 완료 | WARP·GTX·validation의 DirectWrite 기준 2,688픽셀씩 일치. 한글 대체, COLR v0, 누락 표시, 아틀라스 1→3페이지 확장과 초기화 후 동일 출력을 검증했다. [상세](ROADMAP_STATUS.md#p5-04) | font atlas/text quad 및 resource cache | [글꼴 등록과 글리프 아틀라스](SDK_RENDERER.md#글꼴-등록과-글리프-아틀라스) | glyph upload·atlas 확장·참조 보존·누락 glyph 처리 |
 | P5-05 | 완료 | 기준과 최적화 경로의 8,183,808픽셀이 바이트 단위로 일치했다. 다시 그린 프레임은 드로우 37→2회, 동일 프레임은 제출과 GPU 전송 0을 확인했다. [상세](ROADMAP_STATUS.md#p5-05) | batching/scene graph·offscreen cache | [렌더 계측과 완료 프레임 캐시](SDK_RENDERER.md#렌더-계측과-완료-프레임-캐시) | 최적화 전후 전체 이미지 일치, call/upload/cache 지표 확보 |
 | P5-06 | 완료 | UI 해제 뒤 역순 완료, 숨긴 Win32 swapchain 리사이즈·이전 티켓 거부, WARP 2회·GTX 1회 장치 복구를 확인했다. [상세](ROADMAP_STATUS.md#p5-06) | fence·in-flight 자원·resize/device loss | [프레임 티켓과 복구](SDK_RENDERER.md#프레임-티켓과-win32-표면-수명) | submit 후 UI 삭제·resize·복구·실패 정리와 종료 자원 0 검증 |
-| P5-07 | 미진행 | P2-11의 offscreen GPU timestamp와 P5-06의 숨긴 swapchain 수명을 확보했다. 실제 표시·외부 viewport·표시 지연은 제품 경로에서 확인해야 한다. [상세](ROADMAP_STATUS.md#p5-07) | **▶ 다음 개발 포커스** · CPU/GPU timing·외부 viewport·presentation | Settings GPU 출력 및 viewport 예제 | 실제 화면과 offscreen 검증, GPU query 범위/누락 상태 명시 |
+| P5-07 | 진행중 | WARP와 GTX에서 Settings 합성·클립·장치 복구, 픽셀 읽기 없는 Present, GPU 구간 계측을 확인했다. 표시 관측 창이 데스크톱 검사 지점을 덮지 못했다. [상세](ROADMAP_STATUS.md#p5-07) | **▶ 현재 작업** · CPU/GPU timing·외부 viewport·presentation | [Win32 Settings/Viewport 예제](SDK_RENDERER.md#win32-settings와-viewport) | 실제 픽셀 관측과 표시 지연, 화면 밖 검증, GPU 질의 범위·결측 기록 |
 
 **G5 통과 기준**: 실제 UI geometry와 text, clip, upload, ownership, resize/loss 경로가 검증되어야 한다.
 지원 backend는 실제 성공한 환경만 표기한다. Metal이나 미검증 Vulkan 경로를 지원 완료로 표시하지 않는다.

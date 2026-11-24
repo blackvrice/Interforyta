@@ -4,6 +4,7 @@
 
 #include <chrono>
 #include <cstddef>
+#include <memory>
 #include <span>
 #include <string_view>
 
@@ -20,7 +21,7 @@ enum class ErrorCode {
     invalid_argument, invalid_state, wrong_thread, wrong_device, unsupported_backend,
     adapter_not_found, unsupported_target, unsupported_capability, unsupported_command,
     out_of_memory, limit_exceeded, device_lost, timeout, backend_failure,
-    stale_frame, queue_full,
+    stale_frame, queue_full, stale_viewport,
 };
 
 struct Error {
@@ -64,6 +65,8 @@ struct Capabilities {
     bool surface_frames{};
     bool device_recovery{};
     bool device_loss_testing{};
+    bool viewport_composition{};
+    bool gpu_pass_timing{};
 };
 
 struct Selection {
@@ -81,8 +84,24 @@ struct OffscreenTarget {
     bool operator==(const OffscreenTarget&) const = default;
 };
 
+class ViewportImage {
+public:
+    ViewportImage() = default;
+
+private:
+    friend class Renderer;
+    struct State;
+    std::shared_ptr<const State> state_;
+};
+
+struct ViewportLayer {
+    ViewportImage image;
+    core::LayoutRect bounds;
+};
+
 struct DisplayListOptions {
     double dpi_scale = 1.0; // Physical pixels per logical unit.
+    std::optional<ViewportLayer> viewport; // RGBA8 background layer, below the UI.
 };
 
 struct GeometryVertex {
@@ -116,6 +135,14 @@ struct OffscreenImage {
     std::vector<core::RenderColor> pixels;
     std::optional<std::uint64_t> validation_errors;
     FrameStatistics statistics;
+};
+
+struct PresentReceipt {
+    FrameStatistics statistics;
+    double prepare_and_submit_cpu_ms{};
+    double present_call_cpu_ms{};
+    std::optional<double> gpu_pass_ms;
+    std::optional<double> gpu_query_wait_cpu_ms;
 };
 
 struct GlyphAtlasStatistics {
@@ -175,6 +202,9 @@ public:
                                                DisplayListOptions options = {});
     // Borrowed triangle-list data is only used during this call. Geometry has no tree revision or Mock output.
     [[nodiscard]] Result<OffscreenImage> renderGeometry(GeometryView geometry, OffscreenTarget target);
+    // Render host-provided geometry to an immutable image on this renderer's graphics queue.
+    // Later frames from this renderer can sample it without a CPU readback or upload.
+    [[nodiscard]] Result<ViewportImage> renderViewport(GeometryView geometry, OffscreenTarget target);
     // Queue a GPU frame without waiting. The immutable list can be destroyed after this call.
     [[nodiscard]] Result<FrameTicket> submitFrame(const core::DisplayList& list, OffscreenTarget target,
                                                  DisplayListOptions options = {});
@@ -187,6 +217,10 @@ public:
     // Readback from the current swapchain buffer. Leaves the buffer in Present state.
     [[nodiscard]] Result<FrameTicket> submitSurfaceFrame(const core::DisplayList& list, core::RenderColor clear,
                                                         DisplayListOptions options = {});
+    // Queue drawing and request presentation without reading back pixels. GPU timing waits for
+    // the frame fence when requested and supported. Presentation acceptance does not measure display latency.
+    [[nodiscard]] Result<PresentReceipt> presentSurface(const core::DisplayList& list, core::RenderColor clear,
+                                                       DisplayListOptions options = {}, bool measure_gpu = false);
     [[nodiscard]] Result<RendererResourceStatistics> resourceStatistics() const;
     [[nodiscard]] Result<void> recoverDevice();
     [[nodiscard]] Result<void> removeDeviceForTesting();

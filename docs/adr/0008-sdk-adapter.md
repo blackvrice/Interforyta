@@ -20,7 +20,7 @@ P5-02에서는 Core 사각형과 어댑터의 삼각형 목록이 인덱스 제�
 
 P5-06은 미완료 프레임을 렌더러·장치 세대에 묶은 티켓으로 보유한다. 숨긴 Win32 swapchain의 크기를 바꿀 때 제출을 기다린 뒤 표면 티켓을 무효화한다. WARP와 GTX에서 SDK 장치 제거 뒤 같은 어댑터를 복구해 출력했다. 이전 GPU 캐시를 지우고 CPU 글리프와 글꼴 등록을 재사용한다. [프레임 티켓과 복구](../SDK_RENDERER.md#프레임-티켓과-win32-표면-수명)
 
-실제 Windows 표시, Viewport의 외부 GPU 자원·큐 공유, Linux Vulkan·macOS Metal은 후속 검증 범위다. Viewport 공유는 장치·포맷·동기화·소유권을 고정한 조합별 검증을 요구한다.
+P5-07은 하나의 D3D12 렌더러와 그래픽스 큐에서 호스트 장면을 RGBA8 GPU 이미지로 기록하고 UI가 같은 큐에서 샘플링하는 계약을 검증했다. Win32 데스크톱 표시 관측, 다른 GPU 장치·큐와의 공유, Linux Vulkan·macOS Metal은 후속 검증 범위다. [Viewport 및 표시 계약](../SDK_RENDERER.md#win32-settings와-viewport)
 
 ## 재검토 조건
 
