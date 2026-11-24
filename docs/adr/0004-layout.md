@@ -1,7 +1,17 @@
 # ADR 0004 — 제약 측정과 부분 배치
 
-상태 **제안**.
+상태 **설계 결정 · 제품 채택 대기**. 결정일 **2026-11-24**.
 
-measure와 arrange를 분리하고 Stack·Flex·Grid를 우선 검증한다. Absolute는 편집·오버레이 영역의 별도 배치 모드로 비교한다. 키·제약·DPI·글꼴·관련 스타일 개정이 같은 레이아웃 결과를 재사용하는 안을 검토한다. 계산과 placement 계수를 따로 본다. [Flex와 글꼴](../research/FLEX_LAYOUT_REPORT.md) · [순수 layout](../research/PURE_LAYOUT_REPORT.md)
+## 결정
 
-전체 계산은 기준 구현으로 보존한다. 캐시는 idle에서 measure를 줄여도 placement나 재배치 비용이 남는다. 우선 확인할 위험은 부모 폭 변경, 숨김 이후 reflow, 폰트 변경·DPI 전환, 최솟값과 배치 overflow다. Linux·macOS의 실제 폰트와 다중 모니터 이동 자료는 제품 채택의 후속 조건이다.
+**제약 기반 measure와 arrange**를 분리한다. 기본 레이아웃은 Stack·Flex와 검증 범위의 균등 열 Grid로 구성하고, Absolute는 편집 캔버스·오버레이의 별도 모드로 둔다. measure는 제안 크기, 최소·최대 제약과 텍스트 내재 크기를 받아 상대 측정값을 제공한다. arrange는 부모의 할당 영역과 안정적인 자식 순서를 기준으로 위치를 계산한다. 호스트가 DPI와 글꼴 지표를 제공하고, Core는 논리 단위의 제약·배치·overflow를 다룬다.
+
+증분 후보는 노드 세대와 측정 관련 개정, 양축 제약, DPI·글꼴 공급자 세대에 맞는 measure 결과를 재사용한다. 부모 제약과 형제 배분에 영향이 있으면 그 범위를 다시 계산한다. arrange의 좌표 게시와 실패 복구는 전체 계산을 참조로 확인한다. [스타일 무효화](0006-style.md) · [렌더 경계](0005-rendering.md)
+
+## 대안과 근거
+
+전체 계산은 정확성 기준으로 유지한다. 순수 128카드 실험에서 텍스트 변경의 measure는 전체 641회에서 캐시 3회로 줄었고, 같은 조건의 전체 placement는 두 방식 모두 641회였다. 폭을 좁힌 조건의 layout 중앙값은 전체 0.101 ms, 캐시 0.258 ms였다. DirectWrite Flex의 256카드 텍스트 변경에서는 배치 계산이 769회에서 4회로 줄었다. 이 차이는 측정 비용과 무효화 범위에 따라 캐시 효과가 달라짐을 보여 준다. 전체 measure 캐시는 제약 변경 비용을 대조하며, 제약 풀이 전반의 범용 확장은 초기 검증 범위에서 보류한다. [순수 레이아웃](../research/PURE_LAYOUT_REPORT.md) · [Flex·글꼴](../research/FLEX_LAYOUT_REPORT.md)
+
+## 비용과 재검토 조건
+
+캐시는 조회·정리·메모리 비용이 있으며 전체 placement 비용은 남는다. 부모 resize, 형제 배분, 한글 줄바꿈, 글꼴·DPI 변경, 숨김과 같은 키 재삽입을 전체 계산과 대조한다. 제품에서 resize·글꼴 전환으로 캐시 비용이 반복해서 늘거나 박스·baseline이 어긋나면 무효화와 캐시 보유 범위를 줄인다. Linux·macOS 글꼴과 실제 다중 DPI는 제품 수용 조건이다. [Product·Performance 조건](../research/PHASE3_QUALITY_GATES.md)

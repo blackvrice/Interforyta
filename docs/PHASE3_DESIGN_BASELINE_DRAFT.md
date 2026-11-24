@@ -1,12 +1,12 @@
 # GraphicsUI Phase 3 설계 기준선 초안
 
-**G2 CONDITIONAL · G3 BLOCKED · Phase 4 진입 대기**. P3의 실험 범위와 제품 적용 전 필요한 조건을 기록한다. 아래 구조는 검증 우선순위를 정하는 제안이다. [G2 판정](research/G2_REVIEW.md) · [평가와 품질 게이트](research/PHASE3_ASSESSMENT.md) · [ADR 0001~0009](adr/README.md)
+**G2 CONDITIONAL · G3 BLOCKED · Phase 4 진입 대기**. ADR 0001~0006의 검증 대상 설계를 반영했다. 플랫폼과 도구 ADR, 선택 API 및 제품 수용을 거쳐 P3-08에서 최종 기준선을 확정한다. [G2 판정](research/G2_REVIEW.md) · [품질 게이트](research/PHASE3_QUALITY_GATES.md) · [핵심 설계 결정](adr/README.md)
 
 ## 모듈과 실행 경계
 
 ```mermaid
 flowchart LR
-    Author["C++ Builder · DSL · XML · HTML-like"] --> Model["Typed UI 문서와 컴포넌트 계약 후보"]
+    Author["Typed C++ Builder · XML + 제한 CSS"] --> Model["검증된 공통 UI 문서와 컴포넌트 스키마"]
     Designer["Designer 편집 모델"] --> Model
     Model --> State["UI 소유 스레드 · 트랜잭션 · 바인딩 · 수명"]
     Input["Platform host · 입력 · IME · 접근성"] --> State
@@ -16,19 +16,19 @@ flowchart LR
     Adapter --> Surface["D3D12 · Vulkan · Metal Surface"]
 ```
 
-| 경계 | 검토 중인 계약 | 판단에 필요한 증거 |
+| 경계 | 검증할 계약 | 제품 채택에 필요한 증거 |
 |---|---|---|
-| 작성·변환 | 작성 프런트엔드는 typed 명령·값·컴포넌트와 원본 위치를 만든다. 파싱·생성·런타임 비용을 분리한다. | 마크업 세 경로와 C++ 혼합 파일럿을 비교했다. 공통 IR 비용과 Builder·Designer 양방향 호환을 검증해야 한다. |
-| 상태·수명 | UI 스레드가 트리를 소유한다. 적합한 입력만 커밋하고 구독·효과·이벤트를 소유자 세대에 연결한다. 작업자 결과는 값 메시지로 큐에 보낸다. | retained/immediate, 명령·computed, 동적 상태와 롤백의 하위 연구가 있다. 통합 재진입·스레드 종료·수명 검증을 요구한다. |
-| 레이아웃·스타일 | 제약·내재 크기·DPI를 측정하고 Stack/Flex/Grid 및 별도 Absolute 영역을 비교한다. 색·간격·폰트·스타일 개정을 무효화에 포함한다. | 캐시의 measure·placement를 따로 관찰한다. 다중 DPI, 다른 OS의 폰트·텍스트와 실제 대형 scene이 남았다. |
-| 렌더·GPU 수명 | UI는 불변 display list를 제출한다. 클립·변환·투명 합성·텍스트·이미지·벡터를 정의하고 펜스까지 GPU 자원을 보유한다. | 전체 재생을 기준으로 dirty·배치를 비교한다. 하드웨어 검증은 Windows D3D12 화면 밖이다. Surface와 장치 복구는 표시 환경에서 확인한다. |
+| 작성·변환 | C++ Builder와 XML은 같은 버전·키·속성·명령·스타일 참조 계약을 사용한다. 원본 위치와 작성 영역 소유권을 보존한다. | 공통 문서 비용, 실제 Builder·Designer 왕복과 선택 API의 소스 호환 조건. |
+| 상태·수명 | UI 스레드가 retained 트리를 소유하고 typed 명령을 트랜잭션으로 적용한다. observable·computed의 구독과 이벤트·효과는 노드 세대에 귀속한다. | 통합 실패 롤백과 재진입·스레드 종료·수명 ASan 검증. |
+| 레이아웃·스타일 | 제약 measure/arrange, Stack·Flex·Grid와 별도 Absolute 영역을 사용한다. measure 캐시는 관련 제약·개정에 연결하고 typed 토큰의 무효화 범위를 구분한다. | 다중 DPI, 다른 OS의 폰트·텍스트, 전체 배치 일치와 대형 화면 비용. |
+| 렌더·GPU 수명 | UI는 불변 display list를 제출한다. 전체 재생을 기준으로 호환되는 인접 명령을 병합하고, 검증한 dirty 갱신을 적용한다. 어댑터가 펜스까지 GPU 자원을 보유한다. | 제품 Surface·장치 복구 및 실제 창의 표시·CPU/GPU·메모리. 기존 D3D12 결과는 화면 밖 범위다. |
 | 입력·오류 | native host에서 포커스·캡처·Tab·터치·드롭·Popup·IME를 수신하고 구체적 오류와 원본 위치·개정을 전달한다. 검증 실패는 기존 상태와 마지막 유효 화면을 유지한다. | Windows 입력·UIA 계약을 검증했다. 실제 한국어 IME·화면 읽기와 다른 OS는 후속이다. |
 
 지원 목표는 Windows D3D12, Linux Vulkan, macOS Metal이다. 호스트는 각 OS의 Window/Surface·다중 모니터·입력 브리지를 소유한다. GraphicsSDK 공개 API는 어댑터에서 사용한다. 이 시점의 확인 범위는 [Windows 화면 밖 SDK 실험](research/SDK_RENDERER_REPORT.md)과 [격리 입력 연구](research/PLATFORM_INPUT_REPORT.md)에 있다. Linux·macOS 실행, 제품 swapchain, 다른 장치로의 Viewport 합성과 복구를 별도로 수용한다.
 
 ## Designer 모델과 편집 계약
 
-문서 초안은 `schema_version`, `document_id`, `revision`, 컴포넌트 선언, 루트 노드, 스타일 참조, 에셋 참조를 포함한다. 노드는 안정 ID, 등록 타입, typed 속성, 슬롯과 정렬된 자식, `Binding`·`Command` 참조를 갖는다. 소스 위치와 Designer 전용 선택·가이드 상태를 별도 메타데이터로 유지한다. 런타임과 Designer가 같은 사용자 동작과 identity 계약을 검증한다. 문서 형식은 XML·DSL·별도의 공통 모델 직렬화 대안을 비교한 뒤 고른다.
+문서 초안은 `schema_version`, `document_id`, `revision`, 컴포넌트 선언, 루트 노드, 스타일 참조, 에셋 참조를 포함한다. 노드는 안정 ID, 등록 타입, typed 속성, 슬롯과 정렬된 자식, `Binding`·`Command` 참조를 갖는다. 소스 위치와 Designer 전용 선택·가이드 상태를 별도 메타데이터로 유지한다. 런타임과 Designer가 같은 사용자 동작과 identity 계약을 검증한다. 작성 형식은 XML과 등록 가능한 typed C++로 선택했다. 저장 호환성과 문서 버전 규칙은 P3-06 도구 ADR과 P3-07 실행에서 검증한다.
 
 고정 Editor Shell에서 typed C++ 정의와 XML의 의미 왕복, 텍스트·배치 편집, undo/redo와 Preview rollback을 검증했다. 새 세션에는 기존 상태 값을 전달하고 교체 전 핸들은 만료시켰다. 범용 문서 형식, 중첩 문서와 증분 적용에는 추가 검증이 필요하다. [Designer 편집 실험](research/PHASE3_DESIGNER_ROUNDTRIP.md)
 

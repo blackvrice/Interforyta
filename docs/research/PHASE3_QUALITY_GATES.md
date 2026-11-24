@@ -19,7 +19,7 @@ Architecture, Product, Performance, Developer Experience의 필수 기준 23개�
 - **D3D12.** 실제 GTX 1660 SUPER, 하드웨어 validation, WARP와 WARP 복구에서 25프레임의 전체 RGBA 픽셀 2,962,721개가 참조와 일치했다. validation 오류 0개와 펜스 뒤 자원 해제, WARP 제거·새 세대 복구를 확인했다. GPU 패스 timestamp와 hardware/WARP 메모리 budget 질의는 해당 프로세스 원문에 있다. [하드웨어 validation](../../benchmarks/results/phase3/2026-11-23/quality-gates-02/d3d12-validation.json) · [WARP 복구](../../benchmarks/results/phase3/2026-11-23/quality-gates-02/d3d12-recover-warp.json)
 - **도구와 진단.** A~G 현행 매트릭스와 Designer 왕복·중첩 Preview를 다시 실행했다. 기존 C2 원자료의 60개 빌드·864프레임과 컴파일/부팅 거부를 재검증했다. [현재 CTest](../../benchmarks/results/phase3/2026-11-23/quality-gates-02/ctest-release.json) · [보관 C2 재검증](../../benchmarks/results/phase3/2026-11-23/quality-gates-02/c2-archive.json)
 
-다음 P3-05는 이 게이트의 미충족 조건을 반영해 핵심 ADR의 대안·증거·채택 조건을 평가한다. G2는 **CONDITIONAL**, G3는 **BLOCKED**다. [로드맵 상세](../ROADMAP_STATUS.md#p3-04)
+후속 P3-05는 이 심사의 미충족 조건을 반영해 핵심 설계와 채택 조건을 확정했다. G2는 **CONDITIONAL**, G3는 **BLOCKED**다. [핵심 ADR](../adr/README.md) · [로드맵 상세](../ROADMAP_STATUS.md#p3-04)
 
 ## 재현
 
