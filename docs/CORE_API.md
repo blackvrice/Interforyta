@@ -23,7 +23,35 @@ int main() {
 - `ByteBuffer::create`는 기본적으로 `std::pmr::new_delete_resource()`를 사용하고, 성공한 바이트를 0으로 초기화한다. 선택 자원은 빌린 참조이며 모든 버퍼보다 오래 살아야 한다. 기본 정렬은 `alignof(std::max_align_t)`이다.
 - 버퍼는 복사를 금지하고 이동으로 단독 소유권을 전달한다. 이동된 객체는 비어 있다. 이동 대입은 받는 객체의 이전 할당을 먼저 해제한다. 반환한 span은 바이트를 빌린다. 해당 소유 할당이 해제되면 span도 만료된다. 소멸과 이동은 예외를 던지지 않으며 해제는 원래 자원·크기·정렬을 사용한다. 자원의 동시 사용 제한을 따른다. [C++ memory_resource 계약](https://eel.is/c++draft/mem.res.private)
 
-공개 헤더와 설치 export의 의존성은 표준 C++와 이 패키지다. `GraphicsUIResearch`와 `GraphicsUI::Research`는 기존 연구 패키지·대상으로 유지한다. Core 스냅샷에는 창·렌더러·컴포넌트 기능이나 안정 ABI 약속이 포함되지 않는다. [Phase 4 후속 작업](ROADMAP.md#9-phase-4--graphicsui-core)
+공개 헤더와 설치 export의 의존성은 표준 C++와 이 패키지다. `GraphicsUIResearch`와 `GraphicsUI::Research`는 기존 연구 패키지·대상으로 유지한다. 창과 렌더러는 후속 단계에서 구현하고, 안정 ABI는 배포 단계에서 검증한다. [Phase 4 후속 작업](ROADMAP.md#9-phase-4--graphicsui-core)
+
+## 컴포넌트 트리와 수명
+
+P4-02의 `graphics-ui/core/component_tree.hpp`는 UI 소유 스레드에서 retained 트리를 마운트·갱신·제거한다. `commit()`은 부모가 자식보다 앞서는 목록을 받고 입력 순서대로 게시한다. 첫 원소는 유일한 루트다. 타입 ID는 0을 제외한 정수이고, 키는 같은 부모의 자식 사이에서 고유해야 한다. 빈 목록을 게시하면 모든 컴포넌트가 제거되며 새 트리를 다시 마운트할 수 있다.
+
+```cpp
+#include <graphics-ui/core/component_tree.hpp>
+#include <array>
+
+using namespace graphics_ui::core;
+
+int main() {
+    bool removed = false;
+    auto tree = ComponentTree::create();
+    const std::array<ComponentSpec, 2> nodes{{{std::nullopt, 1, 0}, {0, 2, 10}}};
+    if (!tree || !(*tree)->commit(nodes)) return 1;
+    const auto snapshot = (*tree)->snapshot();
+    if (!snapshot) return 1;
+    const auto child = snapshot->components[1].handle;
+    if (!(*tree)->onUnmount(child, [&](ComponentHandle) noexcept { removed = true; })) return 1;
+    return (*tree)->close() && removed ? 0 : 1;
+}
+```
+
+- 타입·키·부모 인스턴스가 같으면 가시성 변경과 형제 재정렬에도 핸들을 유지한다. 상위 가시성은 하위의 유효 가시성에 반영된다. 삭제 후 재삽입, 타입 교체, 다른 부모로 이동하면 새 세대를 부여한다. `resolve()`는 제거된 핸들과 다른 트리의 핸들을 `stale_handle`로 돌려준다. `snapshot()`은 별도로 소유하는 값이며 최신 생존 여부는 `resolve()`로 조회한다.
+- `commit()`은 검증과 할당을 끝낸 뒤 한 번에 게시한다. 잘못된 입력과 할당 실패는 개정·세대·등록된 콜백을 보존한다. `onUnmount()`는 게시 뒤 제거된 자손에서 조상 순으로, 같은 컴포넌트에서는 등록 순으로 실행된다. 콜백은 예외를 던지지 않아야 하며 실행이 끝나면 등록이 소유한 캡처가 해제된다. 콜백의 중첩 `commit()`은 새 개정을 게시하고 그 제거 알림을 대기열 끝에 추가한다. 각 호출은 자신이 게시한 개정을 반환한다.
+- 생성한 스레드가 모든 트리 작업과 파괴를 담당한다. 다른 스레드의 호출은 `wrong_thread`를 반환한다. 파괴는 소유 스레드에서 수행해야 한다. `close()`는 내부 트리 저장소를 해제하고 재게시를 차단하며 반복 호출해도 개정을 더 올리지 않는다. 명시적으로 닫으면 콜백에서 빈 트리를 읽을 수 있다. 파괴 시에도 남은 콜백은 실행되며 콜백은 파괴 중이거나 파괴된 객체를 참조하지 않아야 한다.
+- 선택한 `std::pmr::memory_resource`는 트리, 내부 대기열, 진행 중인 호출보다 오래 살아야 한다. 자원 구현은 할당·해제 중에 트리로 재진입하지 않아야 한다. 외부 스냅샷과 콜백의 값 저장은 표준 할당 정책을 따른다. `std::bad_alloc`은 `out_of_memory`로 전달한다. [컴포넌트 수명 결정](adr/0002-lifecycle.md)
 
 ## 설치 및 검증
 
@@ -31,17 +59,19 @@ int main() {
 $b = 'out/core-repro'
 $prefix = Join-Path (Get-Location) 'out/core-prefix'
 cmake -S . -B $b -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build $b --config Release --target gui_core_contract_tests
-ctest --test-dir $b -C Release -R '^core_contracts$' --no-tests=error --output-on-failure
+cmake --build $b --config Release --target gui_core_contract_tests gui_core_lifecycle_tests
+ctest --test-dir $b -C Release -R '^core_.*contracts$' --no-tests=error --output-on-failure
 cmake --install $b --config Release --component Core --prefix $prefix
 cmake -S tests/core-consumer -B out/core-consumer-repro -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$prefix"
 cmake --build out/core-consumer-repro --config Release
 ctest --test-dir out/core-consumer-repro -C Release --no-tests=error --output-on-failure
 ```
 
-Windows x64 MSVC 19.44에서 선택 Release 회귀 8개와 ASan Core 1개가 통과했다. Core 전용 설치 파일 7개를 공백이 있는 새 경로로 옮겨 외부 `find_package` 소비자를 빌드·실행했다. 설치된 0.0.1에 대한 0.0.2 정확 버전 요청은 구성에서 거부됐다. Research 전용 설치와 기존 소비자도 별도로 실행했다. [Windows 검증 인덱스](../benchmarks/results/phase4/2026-11-24/core-contract-01/summary.json) · [멀티플랫폼 CI 구성](../.github/workflows/core-contracts.yml)
+P4-01의 Windows x64 MSVC 19.44 검증에서 선택 Release 회귀 8개와 ASan Core 1개가 통과했다. Core 전용 설치 파일 7개를 공백이 있는 새 경로로 옮겨 외부 `find_package` 소비자를 빌드·실행했다. 설치된 0.0.1에 대한 0.0.2 정확 버전 요청은 구성에서 거부됐다. Research 전용 설치와 기존 소비자도 별도로 실행했다. [P4-01 Windows 검증](../benchmarks/results/phase4/2026-11-24/core-contract-01/summary.json) · [멀티플랫폼 CI 구성](../.github/workflows/core-contracts.yml)
 
 구현 커밋 `e2f7a70`에서 Windows Server 2022, Ubuntu 24.04, macOS 15의 Core 계약·설치 소비자 검사와 GXML·GCSS 회귀가 모두 통과했다. Windows 기본 배포 구성 `BUILD_TESTING=OFF`의 Release 빌드와 Core·Research 전체 설치도 확인했다. [Core CI 실행](https://github.com/blackvrice/GraphicsUI/actions/runs/45314029486) · [GXML·GCSS CI 실행](https://github.com/blackvrice/GraphicsUI/actions/runs/45314029505)
+
+P4-02는 Windows에서 Release 9개, Debug Core 2개, ASan Core 2개와 재배치한 외부 설치 소비자를 검증했다. 초기 Debug 실행은 메모리 부족을 주입할 때 MSVC 벡터의 반복자 메타데이터 할당이 `noexcept` 경계에서 실패해 중단됐다. 할당 실패를 반환할 수 있는 생성 경로로 수정한 뒤 전체 검사를 다시 실행했다. [P4-02 Windows 검증](../benchmarks/results/phase4/2026-11-24/component-lifecycle-01/summary.json)
 
 ## Phase 4 착수 결정
 

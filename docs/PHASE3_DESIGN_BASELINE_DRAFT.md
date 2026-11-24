@@ -118,7 +118,7 @@ Sandbox는 읽기 전용 참조다. 연동은 별도 소비자 프로젝트에�
 
 | 게이트·판정 | 확보한 근거 | 결측·위험과 다음 검증 |
 |---|---|---|
-| Architecture · BLOCKED | P3-09에서 두 선택 Editor 경로의 게시·재진입·실패 롤백·이전 핸들 거부·작업자 종료를 Release와 ASan으로 확인했다. P4-01에서 SDK 없는 Core 설치 소비자를 검증했다. | 제품 Core의 동시성·종료와 GPU/멀티윈도우 Preview 수명, 배포 설치·확장·ABI 수용이 남았다. 배포 호환성은 P10-04·05에 연결한다. |
+| Architecture · BLOCKED | P3-09에서 두 선택 Editor 경로의 게시·재진입·실패 롤백·이전 핸들 거부·작업자 종료를 검증했다. P4-01~02에서 SDK 없는 Core 설치와 단일 UI 스레드의 제품 트리 수명·종료를 확인했다. | 제품 상태와 작업자 전달·종료, GPU/멀티윈도우 Preview 수명, 배포 설치·확장·ABI 수용이 남았다. 배포 호환성은 P10-04·05에서 검증한다. |
 | Product · BLOCKED | 세 최소 예제, 테마·고정 Designer·격리 입력/UIA, D3D12 화면 밖 Viewport | 라이브 IME 후보창·스크린 리더, 다중 창·DPI·docking, 실제 표시와 외부 GPU 공유가 남았다. 관련 독립 프로브의 결과를 P5-06·07, P7-01~06, P9-01·05의 수용 조건에 연결한다. |
 | Performance · BLOCKED | 독립 CPU·캐시·dirty 정확성, 화면 밖 GPU 패스와 픽셀·펜스 검증 | 선택 경로의 대형 UI·장시간 메모리·응답 분포와 입력→표시·유휴가 남았다. P1-11~14의 실제 환경 자료와 제품 부하의 CPU·GPU·표시·메모리 계측을 대조한다. |
 | Developer Experience · BLOCKED | 작성 경로의 원본 진단, 등록 Designer의 rollback, CSS/C++ 증분 빌드 | P1-10 독립 작업자 과제와 실제 IDE 자동완성·진단, 파일 감시를 포함한 범용 Preview가 남았다. 독립 IDE/감시 실험을 제품 P8-05·06의 검증과 연결한다. XML/CSS AOT와 제품 저장 형식도 수용 전이다. |

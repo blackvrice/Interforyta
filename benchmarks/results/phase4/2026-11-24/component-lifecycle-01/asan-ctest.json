@@ -1,0 +1,25 @@
+{
+  "stage": "asan-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p4-02-lifecycle-asan-01",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p4-02-lifecycle-results-03\\asan-ctest.junit.xml",
+    "-R",
+    "^core_.*contracts$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 138.70629999655648,
+  "stdout": "Test project D:/source/GraphicsUI/out/p4-02-lifecycle-asan-01\n    Start 1: core_contracts\n1/2 Test #1: core_contracts ...................   Passed    0.05 sec\n    Start 2: core_lifecycle_contracts\n2/2 Test #2: core_lifecycle_contracts .........   Passed    0.05 sec\n\n100% tests passed, 0 tests failed out of 2\n\nTotal Test time (real) =   0.11 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "da08ab4bc6ece158251e5d27739dbca057394876e9522773c78e1aaed9790c71",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

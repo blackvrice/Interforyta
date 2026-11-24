@@ -2,7 +2,7 @@
 
 GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연구·개발 프로젝트.
 
-**Phase 4 개발 단계입니다.** SDK 없이 설치할 수 있는 C++23 정적 라이브러리 `GraphicsUI::Core` 0.0.1과 공개 오류·메모리 계약을 제공합니다. 공통 실험 fixture는 `GraphicsUI::Research`에서 사용할 수 있습니다. 후속 개발은 컴포넌트 수명과 식별자부터 진행합니다. [Core API와 빌드·설치](docs/CORE_API.md)
+**Phase 4 개발 단계입니다.** SDK 없이 설치할 수 있는 C++23 정적 라이브러리 `GraphicsUI::Core` 0.0.1에 오류·메모리 계약과 컴포넌트 트리·수명을 제공합니다. 공통 실험 fixture는 `GraphicsUI::Research`에서 사용할 수 있습니다. 다음 개발은 상태와 구독입니다. [Core API와 빌드·설치](docs/CORE_API.md)
 
 - **[상세 단계별 개발 로드맵](docs/ROADMAP.md)** — Phase 0~10, 작업 ID, 선행 조건, 산출물, 품질 gate, 다음 실행 순서.
 - [원본 요구사항](docs/PROJECT_BRIEF.ko.md)

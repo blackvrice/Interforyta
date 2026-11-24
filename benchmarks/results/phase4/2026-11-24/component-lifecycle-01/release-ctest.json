@@ -1,0 +1,25 @@
+{
+  "stage": "release-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p4-02-lifecycle-release-01",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p4-02-lifecycle-results-03\\release-ctest.junit.xml",
+    "-R",
+    "^(core_(lifecycle_)?contracts|fixture_contracts|settings_negative_contracts|gxml_compiler_contracts|phase3_(selected_api|integrated_lifetime|quality_gates)_contracts|lifecycle_native_contracts)$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 2524.6901999998954,
+  "stdout": "Test project D:/source/GraphicsUI/out/p4-02-lifecycle-release-01\n    Start  1: core_contracts\n1/9 Test  #1: core_contracts .........................   Passed    0.03 sec\n    Start  2: core_lifecycle_contracts\n2/9 Test  #2: core_lifecycle_contracts ...............   Passed    0.03 sec\n    Start  3: fixture_contracts\n3/9 Test  #3: fixture_contracts ......................   Passed    0.01 sec\n    Start  4: settings_negative_contracts\n4/9 Test  #4: settings_negative_contracts ............   Passed    0.03 sec\n    Start 39: lifecycle_native_contracts\n5/9 Test #39: lifecycle_native_contracts .............   Passed    0.38 sec\n    Start 48: phase3_integrated_lifetime_contracts\n6/9 Test #48: phase3_integrated_lifetime_contracts ...   Passed    0.76 sec\n    Start 49: phase3_selected_api_contracts\n7/9 Test #49: phase3_selected_api_contracts ..........   Passed    0.84 sec\n    Start 53: phase3_quality_gates_contracts\n8/9 Test #53: phase3_quality_gates_contracts .........   Passed    0.09 sec\n    Start 56: gxml_compiler_contracts\n9/9 Test #56: gxml_compiler_contracts ................   Passed    0.30 sec\n\n100% tests passed, 0 tests failed out of 9\n\nTotal Test time (real) =   2.49 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "d7b7a5b1a6b1b06c45750af1c35b22106ad509e6251451eb490cceb1575c3798",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -12,6 +12,10 @@ namespace graphics_ui::core {
 enum class ErrorCode {
     invalid_argument,
     out_of_memory,
+    wrong_thread,
+    stale_handle,
+    closed,
+    limit_exceeded,
 };
 
 template<class T>

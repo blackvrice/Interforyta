@@ -5,7 +5,7 @@
 | ID | 분야 | 상태 | 선택한 방향 |
 |---|---|---|---|
 | [0001](0001-authoring.md) | 작성 방식 | 설계 결정 · 제품 채택 대기 | typed C++ Builder와 XML + 제한 CSS, 검증된 공통 문서 |
-| [0002](0002-lifecycle.md) | 컴포넌트와 수명 | 설계 결정 · 제품 채택 대기 | retained 트리, 단일 UI 소유 스레드, 세대 기반 취소·해제 |
+| [0002](0002-lifecycle.md) | 컴포넌트와 수명 | P4-02 Core 트리·세대 계약 적용 | retained 트리, 단일 UI 소유 스레드, 세대 기반 해제 |
 | [0003](0003-state.md) | 상태와 바인딩 | 설계 결정 · 제품 채택 대기 | typed 명령·트랜잭션, observable 및 읽기 전용 computed |
 | [0004](0004-layout.md) | 레이아웃 | 설계 결정 · 제품 채택 대기 | 제약 기반 measure/arrange, 관련 measure 캐시와 전체 계산 참조 |
 | [0005](0005-rendering.md) | 렌더 기록과 갱신 | 설계 결정 · 제품 채택 대기 | 불변 display list, 전체 재생 기준과 검증된 dirty 갱신 |
