@@ -1,8 +1,8 @@
 #include <graphics-ui/core/component_tree.hpp>
 
-#include <atomic>
+#include "owner_id.hpp"
+
 #include <exception>
-#include <limits>
 #include <list>
 #include <map>
 #include <new>
@@ -10,19 +10,7 @@
 #include <utility>
 
 namespace graphics_ui::core {
-namespace {
-constexpr auto serial_limit = std::numeric_limits<std::uint64_t>::max();
-std::atomic<std::uint64_t> last_owner{};
-
-std::uint64_t allocateOwner() noexcept {
-    auto current = last_owner.load(std::memory_order_relaxed);
-    while (current != serial_limit) {
-        if (last_owner.compare_exchange_weak(current, current + 1, std::memory_order_relaxed))
-            return current + 1;
-    }
-    return 0;
-}
-} // namespace
+using detail::serial_limit;
 
 struct ComponentTree::State {
     using Slot = std::pair<std::uint64_t, ComponentKey>;
@@ -47,6 +35,7 @@ struct ComponentTree::State {
     struct Notification {
         ComponentHandle handle;
         UnmountCallback callback;
+        std::weak_ptr<UnmountCallback> scoped;
     };
     using Notifications = std::pmr::list<Notification>;
 
@@ -118,6 +107,16 @@ struct ComponentTree::State {
         listeners.erase(found);
     }
 
+    void addListener(Notification notification) {
+        const auto target_generation = notification.handle.generation();
+        Notifications staged(&resource);
+        staged.push_back(std::move(notification));
+        auto& registered = listeners.try_emplace(target_generation).first->second;
+        if (!staged.front().callback)
+            registered.remove_if([](const Notification& item) { return !item.callback && item.scoped.expired(); });
+        registered.splice(registered.end(), staged);
+    }
+
     void drain() noexcept {
         // A nested commit publishes its own revision and appends notifications here.
         // Keep the running callback alive even if it deletes its owner.
@@ -126,7 +125,8 @@ struct ComponentTree::State {
         while (!pending.empty()) {
             auto notification = std::move(pending.front());
             pending.pop_front();
-            notification.callback(notification.handle);
+            if (notification.callback) notification.callback(notification.handle);
+            else if (const auto scoped = notification.scoped.lock()) (*scoped)(notification.handle);
         }
         draining = false;
     }
@@ -154,7 +154,7 @@ struct ComponentTree::State {
 ComponentTree::ComponentTree(std::shared_ptr<State> state) noexcept : state_(std::move(state)) {}
 
 Result<std::unique_ptr<ComponentTree>> ComponentTree::create(std::pmr::memory_resource& resource) {
-    const auto owner = allocateOwner();
+    const auto owner = detail::allocateOwner();
     if (owner == 0) return std::unexpected(ErrorCode::limit_exceeded);
     try {
         auto state = std::allocate_shared<State>(std::pmr::polymorphic_allocator<State>(&resource), owner, resource);
@@ -207,11 +207,32 @@ Result<void> ComponentTree::onUnmount(ComponentHandle handle, UnmountCallback ca
     if (!callback) return std::unexpected(ErrorCode::invalid_argument);
     if (!state->find(handle)) return std::unexpected(ErrorCode::stale_handle);
     try {
-        State::Notifications staged(&state->resource);
-        staged.push_back({handle, std::move(callback)});
-        auto& listeners = state->listeners.try_emplace(handle.generation()).first->second;
-        listeners.splice(listeners.end(), staged);
+        state->addListener({handle, std::move(callback), {}});
         return {};
+    } catch (const std::bad_alloc&) {
+        return std::unexpected(ErrorCode::out_of_memory);
+    }
+}
+
+bool ComponentTree::isMounted(const std::weak_ptr<State>& reference, ComponentHandle handle) noexcept {
+    const auto state = reference.lock();
+    return state && state->onOwnerThread() && state->find(handle);
+}
+
+Result<void> ComponentTree::checkBindable() const noexcept {
+    if (!state_->onOwnerThread()) return std::unexpected(ErrorCode::wrong_thread);
+    if (!state_->tree) return std::unexpected(ErrorCode::closed);
+    return {};
+}
+
+Result<std::shared_ptr<ComponentTree::UnmountCallback>> ComponentTree::watchUnmount(
+    const std::weak_ptr<State>& reference, ComponentHandle handle, UnmountCallback callback) {
+    const auto state = reference.lock();
+    if (!state || !state->tree || !state->find(handle)) return std::unexpected(ErrorCode::stale_handle);
+    try {
+        auto scoped = std::make_shared<UnmountCallback>(std::move(callback));
+        state->addListener({handle, {}, scoped});
+        return scoped;
     } catch (const std::bad_alloc&) {
         return std::unexpected(ErrorCode::out_of_memory);
     }

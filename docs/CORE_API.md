@@ -53,13 +53,38 @@ int main() {
 - 생성한 스레드가 모든 트리 작업과 파괴를 담당한다. 다른 스레드의 호출은 `wrong_thread`를 반환한다. 파괴는 소유 스레드에서 수행해야 한다. `close()`는 내부 트리 저장소를 해제하고 재게시를 차단하며 반복 호출해도 개정을 더 올리지 않는다. 명시적으로 닫으면 콜백에서 빈 트리를 읽을 수 있다. 파괴 시에도 남은 콜백은 실행되며 콜백은 파괴 중이거나 파괴된 객체를 참조하지 않아야 한다.
 - 선택한 `std::pmr::memory_resource`는 트리, 내부 대기열, 진행 중인 호출보다 오래 살아야 한다. 자원 구현은 할당·해제 중에 트리로 재진입하지 않아야 한다. 외부 스냅샷과 콜백의 값 저장은 표준 할당 정책을 따른다. `std::bad_alloc`은 `out_of_memory`로 전달한다. [컴포넌트 수명 결정](adr/0002-lifecycle.md)
 
+<a id="state-store"></a>
+## 상태·구독·작업자 전달
+
+`graphics-ui/core/state_store.hpp`의 `StateStore`는 `ComponentTree`와 같은 UI 스레드에서 생성하고 사용한다. `define()`은 `bool`, `std::int64_t`, 유한한 `double`, `std::string` 중 한 타입의 필드를 만든다. 선택 검증기가 초기값과 쓰기를 검사한다. `defineComputed()`는 읽기 전용 필드를 만들고, 평가 함수에 전달된 `StateReader`가 실제 읽은 필드를 추적한다. 검증기와 평가 함수는 외부 값이나 트리를 변경하지 않아야 한다. `StateReader`는 평가 중에만 사용한다.
+
+```cpp
+const auto amount = store.define(std::int64_t{2});
+if (!amount) return 1;
+const auto doubled = store.defineComputed(StateType::integer, [field = *amount](const StateReader& read)
+    -> Result<StateValue> {
+    const auto value = read.read(field);
+    if (!value) return std::unexpected(value.error());
+    const auto input = std::get<std::int64_t>(*value);
+    if (input < 0 || input > 100) return std::unexpected(ErrorCode::invalid_argument);
+    return input * 2;
+});
+if (!doubled) return 1;
+const auto revision = store.transact(std::array{StateWrite{*amount, std::int64_t{8}}});
+if (!revision) return 1;
+```
+
+- `transact()`는 필드별 타입, 중복 쓰기, 검증 결과 및 파생값을 확인한 뒤 한 개정으로 게시한다. 조건이 바뀌면 계산 값의 의존 관계를 갱신한다. 순환이나 실패는 값·의존 관계·개정을 보존한다. 계산 중 읽기 오류가 생기면 평가 함수가 그 오류를 사용하지 않아도 트랜잭션을 거부한다. 계산 재귀는 최대 128단계다. `std::bad_alloc`은 `out_of_memory`, 검증기·평가 함수가 던진 다른 예외는 `evaluation_failed`로 전달한다. 변경 없는 쓰기는 기존 개정을 반환한다.
+- `subscribe()`는 등록 시점의 값을 즉시 보내지 않는다. 반환한 `StateSubscription`은 UI 스레드에서 이동하거나 해제할 수 있다. 구독자는 값이 바뀔 때 게시된 알림을 받으며, 해제되거나 컴포넌트가 제거되면 이후 알림을 받지 않는다. 알림은 개정 순서로 전달한다. 관찰자에서 요청한 쓰기는 새 개정으로 게시되며, 그 알림은 이미 대기 중인 알림 뒤에 전달된다. 관찰자는 예외를 던지지 않아야 한다.
+- 작업자에는 `StateSender`의 복사본을 넘긴다. `post()`는 값 메시지를 복사해 송신자들이 공유하는 유한 FIFO에 넣는다. `drain()`은 당시 대기 중인 메시지를 UI 스레드에서 순서대로 적용하고 각 메시지의 성공 개정 또는 오류를 돌려준다. 도중에 도착한 메시지는 다음 `drain()`에서 처리한다. 다른 트리 또는 제거된 세대의 메시지는 적용 전에 `stale_handle`로 거부한다. `close()`는 새 게시를 차단하고 대기 메시지와 구독을 해제한다. 트리가 먼저 파괴되면 구독과 컴포넌트 대상 메시지가 무효화된다. [상태 설계 결정](adr/0003-state.md)
+
 ## 설치 및 검증
 
 ```powershell
 $b = 'out/core-repro'
 $prefix = Join-Path (Get-Location) 'out/core-prefix'
 cmake -S . -B $b -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build $b --config Release --target gui_core_contract_tests gui_core_lifecycle_tests
+cmake --build $b --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests
 ctest --test-dir $b -C Release -R '^core_.*contracts$' --no-tests=error --output-on-failure
 cmake --install $b --config Release --component Core --prefix $prefix
 cmake -S tests/core-consumer -B out/core-consumer-repro -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$prefix"
@@ -74,6 +99,8 @@ P4-01의 Windows x64 MSVC 19.44 검증에서 선택 Release 회귀 8개와 ASan 
 P4-02는 Windows에서 Release 9개, Debug Core 2개, ASan Core 2개와 재배치한 외부 설치 소비자를 검증했다. 초기 Debug 실행은 메모리 부족을 주입할 때 MSVC 벡터의 반복자 메타데이터 할당이 `noexcept` 경계에서 실패해 중단됐다. 할당 실패를 반환할 수 있는 생성 경로로 수정한 뒤 전체 검사를 다시 실행했다. [P4-02 Windows 검증](../benchmarks/results/phase4/2026-11-24/component-lifecycle-01/summary.json)
 
 P4-02 구현 커밋 `9c00730`에서 Windows Server 2022, Ubuntu 24.04, macOS 15의 Core 수명·설치 소비자 검사와 GXML·GCSS 회귀가 모두 통과했다. Windows `BUILD_TESTING=OFF`의 Release 빌드와 Core·Research 전체 설치도 확인했다. [P4-02 Core CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45338726626) · [GXML·GCSS CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45338726684)
+
+P4-03은 Windows MSVC 19.44의 Release 11개, Debug Core 3개, ASan Core 3개를 통과했다. 외부 프로젝트가 재배치한 Core 패키지에서 상태·파생값·구독·작업자 큐를 실행했고, Research 전용 소비자와 정확 버전 거부도 다시 확인했다. [P4-03 Windows 검증](../benchmarks/results/phase4/2026-11-24/state-dispatch-01/summary.json)
 
 ## Phase 4 착수 결정
 

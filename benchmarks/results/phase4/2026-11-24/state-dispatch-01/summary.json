@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "task_id": "P4-03",
+  "status": "passed",
+  "configuration": "Windows x64 MSVC 19.44 Release, Debug and Release + AddressSanitizer",
+  "parent_source_commit": "011fcd1155e82e132e5c86799c00a874e6ff0e83",
+  "source_manifest_sha256": "b42db2e63358c65c8de82ad5d1e1d25b6ae758735bc9cce43c9afbbda1dda199",
+  "ctest_passed": {
+    "release": [
+      "core_contracts",
+      "core_lifecycle_contracts",
+      "core_state_contracts",
+      "fixture_contracts",
+      "settings_negative_contracts",
+      "state_model_native_contracts",
+      "lifecycle_native_contracts",
+      "phase3_integrated_lifetime_contracts",
+      "phase3_selected_api_contracts",
+      "phase3_quality_gates_contracts",
+      "gxml_compiler_contracts"
+    ],
+    "debug": [
+      "core_contracts",
+      "core_lifecycle_contracts",
+      "core_state_contracts"
+    ],
+    "asan": [
+      "core_contracts",
+      "core_lifecycle_contracts",
+      "core_state_contracts"
+    ],
+    "external_core": [
+      "installed_core_consumer"
+    ]
+  },
+  "installed_core_files_sha256": {
+    "include/graphics-ui/core/component_tree.hpp": "16784b8bf516dd5bed7460bd01fc9fc68da554583bb9301c0fa8d547783b34c4",
+    "include/graphics-ui/core/core.hpp": "c43ae38e85e68ac4a20480927df29592897172c864f9a35c832b51686a8e504c",
+    "include/graphics-ui/core/state_store.hpp": "9ec9ef395649f69528f24f321328c99d26d88d383a1b76b4812c3a49f352bdd0",
+    "include/graphics-ui/core/version.hpp": "bfd28b9965fb9b33c9595ef063819f146ac7f1a67c2dc301a0c5008dbab171aa",
+    "lib/cmake/GraphicsUI/GraphicsUIConfig.cmake": "6924c2999140a08444d68f220dc41ed4afe4a7aaa425328b0218ebc6242b40b3",
+    "lib/cmake/GraphicsUI/GraphicsUIConfigVersion.cmake": "7888d65181f9bce3b8dac512377e62517e2543b7d09a56fc5f51e7f0eafc6d35",
+    "lib/cmake/GraphicsUI/GraphicsUITargets-release.cmake": "8d5d62863f79bf51cbedc6e9d27e35ffaa5f5c3c7f5d69e60d7e3aa46d01c5fb",
+    "lib/cmake/GraphicsUI/GraphicsUITargets.cmake": "6a12785096f1c7aa8351b27212da5e8d18e69d39c627ab6de92f20756b91840d",
+    "lib/GraphicsUICore.lib": "8d21c72bcd45068c735cc00f81db76c8d1e087097ef8c41745fc36ee44e7917e"
+  },
+  "installed_core_relocated": true,
+  "rejected_package_version": "0.0.2",
+  "independent_research_consumer": true,
+  "files_sha256": {
+    "asan-build.json": "0b9adf01a0c114c628153a44b5d2e5033309b4a71285b76989b8dd37aaf24df9",
+    "asan-compile.json": "f65ba20af0f4e468657a43a233c29b211a6b3c85617c5b762855dcde47e841d9",
+    "asan-configure.json": "ff11200ef801bdda4126809716d1aa14a57015f577ccb633c417aa20025f26ea",
+    "asan-ctest.json": "7605956cc23d5b7e729569e44efc168c6d62cc738e3cc25f31ae593f5caf3ccc",
+    "asan-ctest.junit.xml": "364e9ed92e1b7c9ffeac12bcb5620cb9d6626319fc046a779924977553c60d95",
+    "core-consumer-build.json": "461888ec687f46e091a84b108f94a996640fda3fad49422821d2e4dc7adcf4de",
+    "core-consumer-configure.json": "5b0fff53b524113f6ad0cdd9d51560f798a2b1ee690f5df15051d3fe398a938b",
+    "core-consumer-ctest.json": "f78d20a37fa354acdd921e30846058bf28c07067f8c5a5f4971353bcb20dea2a",
+    "core-consumer-ctest.junit.xml": "47bc9e89f0aecf187d334b1572ae3405160448663f84cc3f3c1d77f1816a94f6",
+    "core-install.json": "deceef7ce72a59c25f0705d61e167a2e50be6ad7a034b5d28fc9964f286034f1",
+    "debug-build.json": "49bc3555d05f18efb2eca9b087785511862551ff83a03f440dfa64de45461ab6",
+    "debug-ctest.json": "c3ccdd45510d63d8c300379465860535fa3fa7e5fe88551b2eedc131df235723",
+    "debug-ctest.junit.xml": "81412165884cefc9231ccff81c479d20be0af3af09c4d92463fd19e299da0f55",
+    "reject-version.json": "da443827d07ec5eaed614a369e1de92288d832eafd683d0234bddbd8d95305c1",
+    "release-build.json": "02e5ecf8bd0cdb16e4efa691b7769d9bee7b88facac020cbf62254a23b071a27",
+    "release-configure.json": "a957dd3e0b4e508461d198bb9a08ddd6746190784e1f22f4b4e9dd765c131126",
+    "release-ctest.json": "1702259aed61e3c02744a3ab76894b10a872e26b7ffa70c7019d7a5164ea8c73",
+    "release-ctest.junit.xml": "938765faf6d3681d8f4e3afaed7602b94cc910e73de25022695c54ffc9f2c4c6",
+    "research-consumer-build.json": "b81aa5266ad466a7ebb01c93a6a493b3906de2e9b56b90f1ec77a8ebbf34bcf6",
+    "research-consumer-configure.json": "1263b69ba9cef84b9d852083727663e94184dbc0f1ee2245c0769d74a978d34b",
+    "research-consumer-run.json": "543f496b3bfb1b5a9c68bed0de04c9b0060eaea7366dfe0e975ca7fe1c99b610",
+    "research-install.json": "90cf5d8eb571bda4a8b6605798b12907a8ba5f8387887fea4305df4cc78ec546"
+  }
+}

@@ -16,6 +16,10 @@ enum class ErrorCode {
     stale_handle,
     closed,
     limit_exceeded,
+    dependency_cycle,
+    evaluation_failed,
+    busy,
+    queue_full,
 };
 
 template<class T>

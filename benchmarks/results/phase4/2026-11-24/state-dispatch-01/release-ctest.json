@@ -1,0 +1,27 @@
+{
+  "stage": "release-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p4-03-state-release-01",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--timeout",
+    "90",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p4-03-state-results-02\\release-ctest.junit.xml",
+    "-R",
+    "^(core_(lifecycle_|state_)?contracts|fixture_contracts|settings_negative_contracts|gxml_compiler_contracts|phase3_(selected_api|integrated_lifetime|quality_gates)_contracts|lifecycle_native_contracts|state_model_native_contracts)$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 3028.5070999998425,
+  "stdout": "Test project D:/source/GraphicsUI/out/p4-03-state-release-01\n      Start  1: core_contracts\n 1/11 Test  #1: core_contracts .........................   Passed    0.05 sec\n      Start  2: core_lifecycle_contracts\n 2/11 Test  #2: core_lifecycle_contracts ...............   Passed    0.03 sec\n      Start  3: core_state_contracts\n 3/11 Test  #3: core_state_contracts ...................   Passed    0.03 sec\n      Start  4: fixture_contracts\n 4/11 Test  #4: fixture_contracts ......................   Passed    0.01 sec\n      Start  5: settings_negative_contracts\n 5/11 Test  #5: settings_negative_contracts ............   Passed    0.08 sec\n      Start 40: state_model_native_contracts\n 6/11 Test #40: state_model_native_contracts ...........   Passed    0.34 sec\n      Start 41: lifecycle_native_contracts\n 7/11 Test #41: lifecycle_native_contracts .............   Passed    0.36 sec\n      Start 50: phase3_integrated_lifetime_contracts\n 8/11 Test #50: phase3_integrated_lifetime_contracts ...   Passed    0.75 sec\n      Start 51: phase3_selected_api_contracts\n 9/11 Test #51: phase3_selected_api_contracts ..........   Passed    0.94 sec\n      Start 55: phase3_quality_gates_contracts\n10/11 Test #55: phase3_quality_gates_contracts .........   Passed    0.09 sec\n      Start 58: gxml_compiler_contracts\n11/11 Test #58: gxml_compiler_contracts ................   Passed    0.30 sec\n\n100% tests passed, 0 tests failed out of 11\n\nTotal Test time (real) =   3.00 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "bc313d8864abb702b37e8a55f52f329e24e65859bb6c74e8c75c4ab334eeaac6",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

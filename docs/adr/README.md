@@ -6,7 +6,7 @@
 |---|---|---|---|
 | [0001](0001-authoring.md) | 작성 방식 | 설계 결정 · 제품 채택 대기 | typed C++ Builder와 XML + 제한 CSS, 검증된 공통 문서 |
 | [0002](0002-lifecycle.md) | 컴포넌트와 수명 | P4-02 Core 트리·세대 계약 적용 | retained 트리, 단일 UI 소유 스레드, 세대 기반 해제 |
-| [0003](0003-state.md) | 상태와 바인딩 | 설계 결정 · 제품 채택 대기 | typed 명령·트랜잭션, observable 및 읽기 전용 computed |
+| [0003](0003-state.md) | 상태와 바인딩 | P4-03 Core 상태 계약 적용 | typed 트랜잭션, 읽기 전용 computed, 세대 기반 구독·작업자 FIFO |
 | [0004](0004-layout.md) | 레이아웃 | 설계 결정 · 제품 채택 대기 | 제약 기반 measure/arrange, 관련 measure 캐시와 전체 계산 참조 |
 | [0005](0005-rendering.md) | 렌더 기록과 갱신 | 설계 결정 · 제품 채택 대기 | 불변 display list, 전체 재생 기준과 검증된 dirty 갱신 |
 | [0006](0006-style.md) | 스타일과 테마 | 설계 결정 · 제품 채택 대기 | typed 토큰·테마 개정·제한 규칙과 관련 경로 무효화 |

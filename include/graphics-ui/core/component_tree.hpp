@@ -10,6 +10,8 @@
 
 namespace graphics_ui::core {
 
+namespace detail { struct StateData; }
+
 using ComponentType = std::uint64_t;
 using ComponentKey = std::uint64_t;
 
@@ -75,8 +77,13 @@ public:
     [[nodiscard]] Result<void> close() noexcept;
 
 private:
+    friend struct detail::StateData;
     struct State;
     explicit ComponentTree(std::shared_ptr<State> state) noexcept;
+    [[nodiscard]] Result<void> checkBindable() const noexcept;
+    static bool isMounted(const std::weak_ptr<State>& state, ComponentHandle handle) noexcept;
+    static Result<std::shared_ptr<UnmountCallback>> watchUnmount(
+        const std::weak_ptr<State>& state, ComponentHandle handle, UnmountCallback callback);
 
     std::shared_ptr<State> state_;
 };
