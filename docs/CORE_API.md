@@ -73,6 +73,8 @@ P4-01의 Windows x64 MSVC 19.44 검증에서 선택 Release 회귀 8개와 ASan 
 
 P4-02는 Windows에서 Release 9개, Debug Core 2개, ASan Core 2개와 재배치한 외부 설치 소비자를 검증했다. 초기 Debug 실행은 메모리 부족을 주입할 때 MSVC 벡터의 반복자 메타데이터 할당이 `noexcept` 경계에서 실패해 중단됐다. 할당 실패를 반환할 수 있는 생성 경로로 수정한 뒤 전체 검사를 다시 실행했다. [P4-02 Windows 검증](../benchmarks/results/phase4/2026-11-24/component-lifecycle-01/summary.json)
 
+P4-02 구현 커밋 `9c00730`에서 Windows Server 2022, Ubuntu 24.04, macOS 15의 Core 수명·설치 소비자 검사와 GXML·GCSS 회귀가 모두 통과했다. Windows `BUILD_TESTING=OFF`의 Release 빌드와 Core·Research 전체 설치도 확인했다. [P4-02 Core CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45338726626) · [GXML·GCSS CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45338726684)
+
 ## Phase 4 착수 결정
 
 2026-11-24 사용자 지시에 따라 Phase 4 개발의 선행 승인 상태를 완료하고 P4-01에 착수했다. 기준선 작성과 착수 결정은 P3-08에 기록한다. G3의 기술 검증에는 실제 표시·IME·접근성·통합 성능·IDE/Preview의 미확보 근거가 남아 있고, 관련 작업의 실행 상태는 그대로 관리한다. [작업 상태](ROADMAP_STATUS.md#phase4-entry) · [남은 게이트 증거](PHASE3_DESIGN_BASELINE_DRAFT.md#g3-판정과-남은-검증)
