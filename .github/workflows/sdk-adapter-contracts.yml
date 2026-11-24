@@ -1,0 +1,66 @@
+name: GraphicsUI SDK adapter contracts
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sdk-adapter-contracts.yml'
+      - 'CMakeLists.txt'
+      - 'cmake/GraphicsSDKDependency.cmake'
+      - 'dependencies.lock.json'
+      - 'include/graphics-ui/core/**'
+      - 'include/graphics-ui/sdk/**'
+      - 'src/core/**'
+      - 'src/sdk/**'
+      - 'tests/sdk_adapter_tests.cpp'
+      - 'tests/reject_modified_sdk.py'
+      - 'tools/prepare_sdk.py'
+      - 'tools/*sdk_snapshot.py'
+  pull_request:
+    paths:
+      - '.github/workflows/sdk-adapter-contracts.yml'
+      - 'CMakeLists.txt'
+      - 'cmake/GraphicsSDKDependency.cmake'
+      - 'dependencies.lock.json'
+      - 'include/graphics-ui/core/**'
+      - 'include/graphics-ui/sdk/**'
+      - 'src/core/**'
+      - 'src/sdk/**'
+      - 'tests/sdk_adapter_tests.cpp'
+      - 'tests/reject_modified_sdk.py'
+      - 'tools/prepare_sdk.py'
+      - 'tools/*sdk_snapshot.py'
+
+permissions:
+  contents: read
+
+jobs:
+  portable-contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Read the stable SDK pin
+        id: pin
+        run: python -c 'import json; print("commit=" + json.load(open("dependencies.lock.json"))["graphics-sdk"]["commit"])' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with:
+          repository: blackvrice/GraphicsSDK
+          ref: ${{ steps.pin.outputs.commit }}
+          path: out/upstream-sdk
+          persist-credentials: false
+      - name: Export and configure the adapter with the verified SDK
+        run: |
+          python tools/prepare_sdk.py out/upstream-sdk --destination .deps/sdk-stable-verified
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DGUI_BUILD_SDK_ADAPTER=ON
+      - name: Build and verify the Mock and stable-pin contracts
+        run: |
+          cmake --build build --config Release --target gui_sdk_adapter_tests --parallel 2
+          ctest --test-dir build -C Release -R '^sdk_adapter_(mock_contracts|pin_rejection)$' --no-tests=error --output-on-failure

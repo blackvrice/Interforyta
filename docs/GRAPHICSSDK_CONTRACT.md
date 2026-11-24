@@ -1,4 +1,4 @@
-# GraphicsSDK Adapter 실험 계약
+# GraphicsSDK 어댑터 계약과 선행 실험
 
 기준: [고정 소스](https://github.com/blackvrice/GraphicsSDK/tree/9ae01bb7cd7d5dae23f1064b20ee6641e0117848),
 namespace `gfx`, public include `graphics/Graphics.hpp`, target `GraphicsSDK::Core`, version `0.0.1`.
@@ -25,5 +25,4 @@ build 입력 변경 시 재검증하도록 구성한다. source-only export는 S
 
 안정 D3D12 `alphaBlend`는 RGB에 source-over를 적용하고 출력 alpha 채널에 적용한 source alpha를 쓴다. 어댑터는 alpha가 0인 texel을 버려 기존 RGBA를 보존한다. 제품 Core가 정할 투명 합성 표면 계약은 Phase 5에서 검증한다.
 
-UI RenderCommand의 최종 형식은 Phase 2/3에서 결정한다. 현재 probe를 final Adapter API로 고정하지 않는다.
-SDK의 Unsupported/DeviceLost/Timeout은 상위 정책에서 구분하며 가짜 성공이나 0 timestamp로 대체하지 않는다.
+P5-01 제품 경로는 Core의 불변 `DisplayList`를 받아 D3D12 RGBA8 화면 밖 불투명 사각형을 출력한다. 어댑터는 UI 오류 코드와 SDK의 네이티브 오류 값을 반환한다. 호출자가 Mock을 허용하면 지원 범위 밖의 일부 요청을 기록 경로로 돌릴 수 있다. [제품 어댑터 계약](SDK_RENDERER.md)

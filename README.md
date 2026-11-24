@@ -2,7 +2,7 @@
 
 GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연구·개발 프로젝트.
 
-**Phase 4의 headless Core를 검증했습니다.** C++23 정적 라이브러리 `GraphicsUI::Core` 0.0.1은 SDK 없이 설치할 수 있으며, Hello World와 Settings 예제를 실행할 수 있습니다. 다음 개발은 GraphicsSDK 렌더 어댑터입니다. [Core API와 빌드·설치](docs/CORE_API.md) · [Hello World·Settings 실행](docs/CORE_API.md#headless-examples)
+**P5-01 GraphicsSDK 렌더 어댑터를 검증했습니다.** 선택형 `GraphicsUI::SdkRenderer`는 Windows D3D12에서 화면 밖 RGBA8 불투명 사각형을 그립니다. 다음 개발은 인덱스 geometry와 텍스처 업로드입니다. `GraphicsUI::Core` 0.0.1은 SDK 없이 설치하고 Hello World와 Settings 예제를 실행할 수 있습니다. [SDK 렌더 어댑터](docs/SDK_RENDERER.md) · [Core API와 빌드·설치](docs/CORE_API.md) · [Hello World·Settings 실행](docs/CORE_API.md#headless-examples)
 
 - **[상세 단계별 개발 로드맵](docs/ROADMAP.md)** — Phase 0~10, 작업 ID, 선행 조건, 산출물, 품질 gate, 다음 실행 순서.
 - [원본 요구사항](docs/PROJECT_BRIEF.ko.md)

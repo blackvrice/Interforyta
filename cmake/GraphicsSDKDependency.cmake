@@ -1,0 +1,37 @@
+if(GUI_BUILD_SDK_ADAPTER)
+  set(sdk_default "${PROJECT_SOURCE_DIR}/.deps/sdk-stable-verified")
+else()
+  set(sdk_default "${PROJECT_SOURCE_DIR}/.deps/sdk-stable")
+endif()
+set(GUI_SDK_SOURCE "${sdk_default}" CACHE PATH "Exported SDK source snapshot")
+option(GUI_SDK_COMPATIBILITY "Explicit compatibility snapshot; never the stable pin" OFF)
+if(GUI_BUILD_SDK_ADAPTER AND GUI_SDK_COMPATIBILITY)
+  message(FATAL_ERROR "The product GraphicsSDK adapter requires the stable snapshot")
+endif()
+
+find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
+set(verify_args "${PROJECT_SOURCE_DIR}/tools/verify_sdk_snapshot.py" "${GUI_SDK_SOURCE}")
+if(GUI_SDK_COMPATIBILITY)
+  list(APPEND verify_args --compatibility)
+endif()
+execute_process(COMMAND "${Python3_EXECUTABLE}" ${verify_args}
+  RESULT_VARIABLE verified OUTPUT_VARIABLE verify_out ERROR_VARIABLE verify_error)
+if(NOT verified STREQUAL "0")
+  message(FATAL_ERROR "${verify_error}")
+endif()
+message(STATUS "${verify_out}")
+
+file(GLOB_RECURSE sdk_inputs CONFIGURE_DEPENDS "${GUI_SDK_SOURCE}/include/*" "${GUI_SDK_SOURCE}/src/*" "${GUI_SDK_SOURCE}/cmake/*")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${sdk_inputs}
+  "${GUI_SDK_SOURCE}/CMakeLists.txt" "${GUI_SDK_SOURCE}/LICENSE" "${GUI_SDK_SOURCE}/graphicsui-snapshot.json"
+  "${PROJECT_SOURCE_DIR}/dependencies.lock.json" "${PROJECT_SOURCE_DIR}/tools/sdk_snapshot.py"
+  "${PROJECT_SOURCE_DIR}/tools/verify_sdk_snapshot.py")
+set(GFX_BUILD_TESTS OFF CACHE BOOL "SDK source is read-only dependency" FORCE)
+set(GFX_BUILD_EXAMPLES OFF CACHE BOOL "No upstream example build" FORCE)
+set(GFX_ENABLE_D3D12 ${WIN32} CACHE BOOL "Initial SDK backend" FORCE)
+if(GUI_BUILD_SDK_PROBE OR GUI_BUILD_SDK_RENDERER_STUDY)
+  set(sdk_binary_dir "${PROJECT_BINARY_DIR}/prototypes/renderer-adapter/sdk")
+else()
+  set(sdk_binary_dir "${PROJECT_BINARY_DIR}/_graphics_sdk")
+endif()
+add_subdirectory("${GUI_SDK_SOURCE}" "${sdk_binary_dir}" EXCLUDE_FROM_ALL)

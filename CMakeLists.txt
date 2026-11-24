@@ -10,6 +10,7 @@ option(GUI_BUILD_QT "Build Qt Quick competitor experiment" OFF)
 option(GUI_BUILD_SLINT "Build Slint competitor experiment" OFF)
 option(GUI_BUILD_SDK_PROBE "Build isolated GraphicsSDK adapter feasibility probe" OFF)
 option(GUI_BUILD_SDK_RENDERER_STUDY "Build the Windows GraphicsSDK UI renderer study" OFF)
+option(GUI_BUILD_SDK_ADAPTER "Build the optional pinned GraphicsSDK renderer" OFF)
 option(GUI_BUILD_CPP_BUILDER "Build independent C++ Builder research candidate" OFF)
 option(GUI_BUILD_HYBRID "Build independent C++ and external style research candidate" OFF)
 option(GUI_BUILD_DECLARATIVE_DSL "Build independent interpreted DSL research candidate" OFF)
@@ -356,8 +357,35 @@ if(BUILD_TESTING AND GUI_BUILD_QT AND GUI_BUILD_SLINT AND GUI_BUILD_IMGUI AND GU
       --qt-prefix "${Qt6_DIR}/../../..")
   set_tests_properties(m1_framework_contracts PROPERTIES RUN_SERIAL TRUE TIMEOUT 150)
 endif()
+if(GUI_BUILD_SDK_PROBE OR GUI_BUILD_SDK_RENDERER_STUDY OR GUI_BUILD_SDK_ADAPTER)
+  include(cmake/GraphicsSDKDependency.cmake)
+endif()
 if(GUI_BUILD_SDK_PROBE OR GUI_BUILD_SDK_RENDERER_STUDY)
   add_subdirectory(prototypes/renderer-adapter)
+endif()
+if(GUI_BUILD_SDK_ADAPTER)
+  add_library(GraphicsUISdkRenderer STATIC src/sdk/renderer.cpp)
+  add_library(GraphicsUI::SdkRenderer ALIAS GraphicsUISdkRenderer)
+  set_target_properties(GraphicsUISdkRenderer PROPERTIES CXX_EXTENSIONS OFF)
+  target_link_libraries(GraphicsUISdkRenderer PUBLIC GraphicsUI::Core PRIVATE GraphicsSDK::Core)
+  if(BUILD_TESTING)
+    add_executable(gui_sdk_adapter_tests tests/sdk_adapter_tests.cpp)
+    target_link_libraries(gui_sdk_adapter_tests PRIVATE GraphicsUI::SdkRenderer)
+    add_test(NAME sdk_adapter_mock_contracts COMMAND gui_sdk_adapter_tests --mock)
+    set_tests_properties(sdk_adapter_mock_contracts PROPERTIES TIMEOUT 60)
+    add_test(NAME sdk_adapter_pin_rejection
+      COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/reject_modified_sdk.py"
+        --source "${PROJECT_SOURCE_DIR}" --snapshot "${GUI_SDK_SOURCE}"
+        --scratch "${PROJECT_SOURCE_DIR}/out/sdk-adapter-guard"
+        --cmake "${CMAKE_COMMAND}" --python "${Python3_EXECUTABLE}"
+        --generator "${CMAKE_GENERATOR}" "--platform=${CMAKE_GENERATOR_PLATFORM}"
+        "--make-program=${CMAKE_MAKE_PROGRAM}" --product-adapter)
+    set_tests_properties(sdk_adapter_pin_rejection PROPERTIES TIMEOUT 150)
+    if(WIN32)
+      add_test(NAME sdk_adapter_warp_contracts COMMAND gui_sdk_adapter_tests --warp)
+      set_tests_properties(sdk_adapter_warp_contracts PROPERTIES TIMEOUT 120 RUN_SERIAL TRUE)
+    endif()
+  endif()
 endif()
 set(gui_core_config_dir "${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUI")
 install(TARGETS GraphicsUICore EXPORT GraphicsUITargets

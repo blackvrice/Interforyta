@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="16"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="sliveriver"
+	time="5"
+	timestamp="2026-11-24T17:08:02"
+	>
+	<testcase name="core_contracts" classname="core_contracts" time="0.0188058" status="run">
+		<properties/>
+		<system-out>Core error and allocation ownership contracts passed
+</system-out>
+	</testcase>
+	<testcase name="core_lifecycle_contracts" classname="core_lifecycle_contracts" time="0.0185062" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_state_contracts" classname="core_state_contracts" time="0.0170743" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_input_contracts" classname="core_input_contracts" time="0.0164415" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_layout_contracts" classname="core_layout_contracts" time="0.0183228" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_render_contracts" classname="core_render_contracts" time="0.0170796" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="sdk_adapter_mock_contracts" classname="sdk_adapter_mock_contracts" time="0.0214981" status="run">
+		<properties/>
+		<system-out>{"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true}
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_pin_rejection" classname="sdk_adapter_pin_rejection" time="2.67873" status="run">
+		<properties/>
+		<system-out>Expected rejection: changed SDK header blocked during CMake configuration; original snapshot preserved
+Expected rejection: product adapter refuses compatibility mode
+</system-out>
+	</testcase>
+	<testcase name="core_hello_world_snapshot_contracts" classname="core_hello_world_snapshot_contracts" time="0.0535617" status="run">
+		<properties/>
+		<system-out>-- Matched D:/source/GraphicsUI/examples/headless/snapshots/hello_world.txt
+</system-out>
+	</testcase>
+	<testcase name="core_settings_snapshot_contracts" classname="core_settings_snapshot_contracts" time="0.0481373" status="run">
+		<properties/>
+		<system-out>-- Matched D:/source/GraphicsUI/examples/headless/snapshots/settings.txt
+</system-out>
+	</testcase>
+	<testcase name="core_example_lifetime_contracts" classname="core_example_lifetime_contracts" time="0.0172932" status="run">
+		<properties/>
+		<system-out>Verified 64 complete Settings create/remove/remount/close cycles
+</system-out>
+	</testcase>
+	<testcase name="sdk_pin_rejection" classname="sdk_pin_rejection" time="1.68014" status="run">
+		<properties/>
+		<system-out>Expected rejection: changed SDK header blocked during CMake configuration; original snapshot preserved
+</system-out>
+	</testcase>
+	<testcase name="sdk_quad_warp" classname="sdk_quad_warp" time="0.126524" status="run">
+		<properties/>
+		<system-out>{"adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","pixels_verified":4096,"gpu_ms":0.2015,"resources_after_release":0,"validation_errors":null}
+</system-out>
+	</testcase>
+	<testcase name="sdk_renderer_warp" classname="sdk_renderer_warp" time="0.219255" status="run">
+		<properties/>
+		<system-out>Verified 5 warp frames and 38093 RGBA pixels
+</system-out>
+	</testcase>
+	<testcase name="sdk_renderer_recover-warp" classname="sdk_renderer_recover-warp" time="0.19789" status="run">
+		<properties/>
+		<system-out>Verified 6 recover-warp frames and 48442 RGBA pixels
+</system-out>
+	</testcase>
+	<testcase name="sdk_renderer_memory_budget_warp" classname="sdk_renderer_memory_budget_warp" time="0.193957" status="run">
+		<properties/>
+		<system-out>Verified 5 warp frames and 38093 RGBA pixels
+</system-out>
+	</testcase>
+</testsuite>

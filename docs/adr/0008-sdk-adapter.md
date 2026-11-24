@@ -1,6 +1,6 @@
 # ADR 0008 — GraphicsSDK와 Surface 경계
 
-상태 **설계 결정 · 제품 채택 대기**. 결정일 **2026-11-24**.
+상태 **설계 결정 · P5-01 제품 화면 밖 경로 적용**. 결정일 **2026-11-24**.
 
 ## 결정
 
@@ -13,6 +13,8 @@ Core에서 직접 네이티브 백엔드를 쓰는 구성, CPU 참조 렌더러 
 ## 근거와 잠정 항목
 
 안정 SDK pin의 공개 헤더에서 Win32/Xcb Surface와 swapchain 지원 조회·생성·획득·표시·크기 조절 계약을 확인했다. P3-06 Release 실행은 D3D12 하드웨어·WARP의 화면 밖 참조 픽셀, hardware validation, WARP 장치 재생성을 확인했다. 서로 다른 크기의 두 offscreen 프레임을 대기 전에 제출하고 펜스 완료와 최종 자원 해제를 검증했다. [고정 SDK와 업데이트 규칙](../GRAPHICSSDK_COMPATIBILITY.md) · [P3-06 재검증](../research/PHASE3_PLATFORM_TOOLING_ADRS.md)
+
+P5-01은 독립 제품 타깃에서 D3D12 장치·기능 협상과 RGBA8 불투명 사각형을 검증했다. 첫 경로는 프레임마다 펜스 완료를 기다리고 전체 이미지를 읽는다. 미지원 명령은 오류를 반환하며, 명시적으로 허용한 호출은 Mock 기록을 받을 수 있다. [제품 경로와 증거](../SDK_RENDERER.md)
 
 실제 Windows 표시·swapchain과 수명 전환, 하드웨어 장치 손실, Viewport의 외부 GPU 자원·큐 공유, Linux Vulkan·macOS Metal은 잠정이다. Viewport 공유는 장치·포맷·동기화·소유권을 고정한 조합별 검증을 요구한다. 그 전에는 P3-07에서 독립적인 offscreen 대상으로 합성 경계를 평가한다.
 

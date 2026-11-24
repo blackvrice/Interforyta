@@ -1,9 +1,9 @@
 # GraphicsSDK 호환성
 
 안정 기준 SHA: `9ae01bb7cd7d5dae23f1064b20ee6641e0117848` (0.0.1).
-`dependencies.lock.json`을 원본으로 관리한다. source-only snapshot은 GraphicsUI `.deps/sdk-stable`에 둔다.
-실제 검증한 schema 2 snapshot 경로는 `.deps/sdk-stable-verified`다. 경로 이름은 API 계약이 아니며
-`GUI_SDK_SOURCE`로 명시한다. 이전 schema 1 snapshot은 보존하고 새 경로로 export한다.
+`dependencies.lock.json`을 원본으로 관리한다. 제품 어댑터는 기본으로 GraphicsUI의
+`.deps/sdk-stable-verified`에서 schema 2 snapshot을 읽는다. 다른 snapshot 경로를 쓰려면
+`GUI_SDK_SOURCE`를 지정한다. 선행 실험의 기본값은 `.deps/sdk-stable`이다.
 
 안정 source manifest SHA-256:
 `02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a` (build 입력 30개).
@@ -19,7 +19,9 @@
 
 2026-11-18 P2-11 검증에서 같은 안정 SDK를 빌드하고 D3D12 하드웨어·WARP의 인덱스 UI geometry, DirectWrite 글리프, RGBA atlas, scissor·합성·GPU 타임스탬프를 확인했다. 25개 프레임 전체가 CPU 기준과 일치했다. 다른 크기의 두 프레임을 제출한 뒤 펜스와 readback을 검사했고, WARP 장치를 새 세대로 복구해 같은 UI를 출력했다. [P2-11 검증 범위와 실행 증거](research/SDK_RENDERER_REPORT.md)
 
-제품 swapchain·실제 표시, 하드웨어 장치 손실 복구와 Vulkan/Metal/macOS/Linux는 후속 검증 범위다.
+2026-11-24 P5-01은 같은 안정 SDK로 제품 어댑터를 빌드해 D3D12 하드웨어·WARP 화면 밖 RGBA8 사각형과 미지원 오류·명시적 Mock 대체를 검증했다. [P5-01 제품 경로](SDK_RENDERER.md)
+
+제품 swapchain·실제 표시, 하드웨어 장치 손실 복구와 Vulkan·Metal GPU 실행은 후속 검증 범위다.
 원본 SDK는 다른 개발 작업으로 갱신될 수 있으며 현재 HEAD와 stable pin을 동치로 두지 않는다.
 최신 SDK 별도 CI는 아직 구축 전이다. [로드맵 CI 계획](ROADMAP.md#16-ci와-sdk-업데이트-계획)을 따른다.
 

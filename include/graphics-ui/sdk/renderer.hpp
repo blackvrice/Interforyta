@@ -1,0 +1,104 @@
+#pragma once
+
+#include <graphics-ui/core/render.hpp>
+
+namespace graphics_ui::sdk {
+
+enum class Backend { d3d12, vulkan, metal };
+enum class AdapterClass { hardware, software };
+enum class Fallback { none, mock };
+enum class SurfaceKind { offscreen, presentation };
+enum class Format { rgba8_unorm, bgra8_unorm, rgba16_float };
+enum class Route { d3d12, mock };
+
+enum class ErrorCode {
+    invalid_argument, invalid_state, wrong_thread, wrong_device, unsupported_backend,
+    adapter_not_found, unsupported_target, unsupported_capability, unsupported_command,
+    out_of_memory, limit_exceeded, device_lost, timeout, backend_failure,
+};
+
+struct Error {
+    ErrorCode code;
+    std::string message;
+    std::int64_t native_code{};
+};
+
+template<class T>
+using Result = std::expected<T, Error>;
+
+struct AdapterId {
+    Backend backend = Backend::d3d12;
+    std::uint64_t value{};
+    bool operator==(const AdapterId&) const = default;
+};
+
+struct AdapterInfo {
+    AdapterId id;
+    std::string name;
+    AdapterClass kind;
+};
+
+struct Options {
+    Backend backend = Backend::d3d12;
+    AdapterClass adapter_class = AdapterClass::hardware;
+    std::optional<AdapterId> exact_adapter;
+    SurfaceKind surface = SurfaceKind::offscreen;
+    Fallback fallback = Fallback::none;
+    bool validation{};
+};
+
+struct Capabilities {
+    bool rgba8_offscreen{};
+    bool opaque_integer_rectangles{};
+};
+
+struct Selection {
+    Route route;
+    std::optional<AdapterInfo> adapter;
+    Capabilities capabilities;
+    std::optional<Error> fallback_reason;
+    std::string sdk_fingerprint;
+};
+
+struct OffscreenTarget {
+    std::uint32_t width{}, height{};
+    Format format = Format::rgba8_unorm;
+    core::RenderColor clear{0, 0, 0, 0};
+};
+
+struct OffscreenImage {
+    std::uint64_t tree_revision{};
+    std::uint32_t width{}, height{};
+    std::vector<core::RenderColor> pixels;
+    std::optional<std::uint64_t> validation_errors;
+};
+
+struct MockOutput {
+    core::RenderRecording recording;
+    Error reason;
+};
+
+using RenderOutput = std::variant<OffscreenImage, MockOutput>;
+
+// Identities are backend scoped and valid for the current adapter topology.
+[[nodiscard]] Result<std::vector<AdapterInfo>> enumerateAdapters(Backend backend);
+
+class Renderer {
+public:
+    // Creation, rendering and destruction belong to the same thread.
+    [[nodiscard]] static Result<std::unique_ptr<Renderer>> create(Options options = {});
+    Renderer(const Renderer&) = delete;
+    Renderer& operator=(const Renderer&) = delete;
+    ~Renderer() noexcept;
+
+    [[nodiscard]] const Selection& selection() const noexcept;
+    // D3D12 returns complete row-major RGBA8 pixels after its fence. Mock returns a command recording.
+    [[nodiscard]] Result<RenderOutput> render(const core::DisplayList& list, OffscreenTarget target);
+
+private:
+    struct Impl;
+    explicit Renderer(std::unique_ptr<Impl> impl) noexcept;
+    std::unique_ptr<Impl> impl_;
+};
+
+} // namespace graphics_ui::sdk
