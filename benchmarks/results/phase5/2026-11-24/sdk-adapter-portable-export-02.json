@@ -1,0 +1,121 @@
+{
+  "task_id": "P5-01",
+  "source_parent": "43883f569dd2b4bea1d2372f1fea514bb440062e",
+  "inputs": {
+    "tools/sdk_snapshot.py": "5539b85abd9623f67826fe7741d48b6f23ff081d612ddf5fca1e5f591f27784f",
+    "tests/test_research_tools.py": "748c9427a24f5b7ebadd75208f408340d9554564d3d39daa11fdcb294665faa5",
+    "src/sdk/renderer.cpp": "1845b3ab5145ed2778601707305d626fb8c1c2363e20215a169db8b545a6b47b",
+    "tests/sdk_adapter_tests.cpp": "13330a7e8a389a868c599a8c5ca8d49838d85f837f7f5430a86bfb54f4a65c32",
+    "dependencies.lock.json": "89efcb5f209baa41bdb641a7fd7e0a324e7812f5eed807314f58d3cb97f312c6"
+  },
+  "without_lf_override_manifest_sha256": "c2235cc48575b3f82a64dde02bf031d77394858de6fadbf3b5570944cfa00911",
+  "verified_sdk_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "verified_sdk_archive_sha256": "7891c83298846f77ee8c99e254d0c344b67cec2d78950587abe8ec72a70bc863",
+  "receipts": {
+    "configure": {
+      "stage": "configure",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\cmake.exe",
+        "-S",
+        "D:\\source\\GraphicsUI",
+        "-B",
+        "D:\\source\\GraphicsUI\\out\\p5-01-portable-build-02",
+        "-G",
+        "Ninja Multi-Config",
+        "-DCMAKE_MAKE_PROGRAM=C:/Users/black/AppData/Local/Programs/CLion/bin/ninja/win/x64/ninja.exe",
+        "-DPython3_EXECUTABLE=C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "-DBUILD_TESTING=ON",
+        "-DGUI_BUILD_SDK_ADAPTER=ON",
+        "-DGUI_SDK_SOURCE=D:\\source\\GraphicsUI\\.deps\\p5-01-portable-export-02"
+      ],
+      "cwd": "D:\\source\\GraphicsUI",
+      "exit_code": 0,
+      "wall_ms": 4829.918899995391,
+      "stdout": "-- The CXX compiler identification is MSVC 19.44.35228.0\n-- Detecting CXX compiler ABI info\n-- Detecting CXX compiler ABI info - done\n-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped\n-- Detecting CXX compile features\n-- Detecting CXX compile features - done\n-- Found Python3: C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe (found suitable version \"3.14.5\", minimum required is \"3.11\") found components: Interpreter\n-- {\"verified\": true, \"commit\": \"9ae01bb7cd7d5dae23f1064b20ee6641e0117848\", \"mode\": \"stable\", \"manifest_sha256\": \"02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a\", \"file_count\": 30}\n\n-- Configuring done (4.4s)\n-- Generating done (0.3s)\n-- Build files have been written to: D:/source/GraphicsUI/out/p5-01-portable-build-02\n",
+      "stderr": "",
+      "stdout_encoding": "utf-8",
+      "stderr_encoding": "utf-8",
+      "stdout_bytes_sha256": "a46295d5868ab4d264ad348b54c9de56867fb2e30eba918a00994101a6ee64f9",
+      "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ctest": {
+      "stage": "ctest",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+        "--test-dir",
+        "D:\\source\\GraphicsUI\\out\\p5-01-portable-build-02",
+        "-C",
+        "Release",
+        "-R",
+        "^sdk_adapter_",
+        "--output-on-failure",
+        "--no-tests=error"
+      ],
+      "cwd": "D:\\source\\GraphicsUI",
+      "exit_code": 0,
+      "wall_ms": 3808.4759000048507,
+      "stdout": "Test project D:/source/GraphicsUI/out/p5-01-portable-build-02\n    Start 43: sdk_adapter_mock_contracts\n1/3 Test #43: sdk_adapter_mock_contracts .......   Passed    0.02 sec\n    Start 44: sdk_adapter_pin_rejection\n2/3 Test #44: sdk_adapter_pin_rejection ........   Passed    3.53 sec\n    Start 45: sdk_adapter_warp_contracts\n3/3 Test #45: sdk_adapter_warp_contracts .......   Passed    0.14 sec\n\n100% tests passed, 0 tests failed out of 3\n\nTotal Test time (real) =   3.75 sec\n",
+      "stderr": "",
+      "stdout_encoding": "utf-8",
+      "stderr_encoding": "utf-8",
+      "stdout_bytes_sha256": "499cf18d4b9ed62ea96f61831531d43cf2b2a9f262ab3c7e2d8fda8246749080",
+      "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "lf-config": {
+      "stage": "lf-config",
+      "command": [
+        "git",
+        "-C",
+        "D:\\source\\GraphicsSDK",
+        "config",
+        "--get",
+        "core.autocrlf"
+      ],
+      "cwd": "D:\\source\\GraphicsUI",
+      "exit_code": 0,
+      "wall_ms": 54.166199995961506,
+      "stdout": "false\n",
+      "stderr": "",
+      "stdout_encoding": "utf-8",
+      "stderr_encoding": "utf-8",
+      "stdout_bytes_sha256": "2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0",
+      "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "portable-export": {
+      "stage": "portable-export",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "tools/prepare_sdk.py",
+        "D:\\source\\GraphicsSDK",
+        "--destination",
+        "D:\\source\\GraphicsUI\\.deps\\p5-01-portable-export-02"
+      ],
+      "cwd": "D:\\source\\GraphicsUI",
+      "exit_code": 0,
+      "wall_ms": 466.72509999916656,
+      "stdout": "{\r\n  \"schema_version\": 2,\r\n  \"commit\": \"9ae01bb7cd7d5dae23f1064b20ee6641e0117848\",\r\n  \"archive_sha256\": \"7891c83298846f77ee8c99e254d0c344b67cec2d78950587abe8ec72a70bc863\",\r\n  \"manifest_sha256\": \"02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a\",\r\n  \"source\": \"D:\\\\source\\\\GraphicsSDK\",\r\n  \"paths\": [\r\n    \"CMakeLists.txt\",\r\n    \"include\",\r\n    \"src\",\r\n    \"cmake\",\r\n    \"LICENSE\"\r\n  ],\r\n  \"mode\": \"stable\"\r\n}\r\n",
+      "stderr": "",
+      "stdout_encoding": "utf-8",
+      "stderr_encoding": "utf-8",
+      "stdout_bytes_sha256": "c0f7a4288727f5062194622cf1399181cfcacdcf94e8fc075d12385e50608f17",
+      "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "snapshot-unit": {
+      "stage": "snapshot-unit",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "tests/test_research_tools.py",
+        "SnapshotTests"
+      ],
+      "cwd": "D:\\source\\GraphicsUI",
+      "exit_code": 0,
+      "wall_ms": 1008.3138999980292,
+      "stdout": "",
+      "stderr": "..................\r\n----------------------------------------------------------------------\r\nRan 18 tests in 0.809s\r\n\r\nOK\r\n",
+      "stdout_encoding": "utf-8",
+      "stderr_encoding": "utf-8",
+      "stdout_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes_sha256": "b0dff4616ee47e15425077e7c92ac5f918923d5227685a2282d101b58b52bc63"
+    }
+  }
+}

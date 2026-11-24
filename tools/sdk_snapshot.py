@@ -117,7 +117,9 @@ def export_snapshot(source, destination, workspace, dependency, *, ref=None):
         raise ValueError("SDK ref did not resolve to an exact commit")
     if ref is None and commit != dependency["commit"]:
         raise ValueError("Stable SDK commit mismatch")
-    archive = git_output(source, "archive", "--format=zip", commit, *BUILD_PATHS)
+    # The stable manifest pins the CRLF Git archive bytes verified on Windows.
+    archive_config = ("-c", "core.autocrlf=true", "-c", "core.eol=crlf") if ref is None else ()
+    archive = git_output(source, *archive_config, "archive", "--format=zip", commit, *BUILD_PATHS)
     destination.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".sdk-export-", dir=destination.parent)).resolve()
     try:

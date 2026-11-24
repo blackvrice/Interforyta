@@ -60,6 +60,29 @@ class SnapshotTests(WorkspaceTest):
         self.assertEqual(result, sdk.verify_snapshot(self.destination, self.dependency))
         self.assertEqual(len(result["files"]), 2)
 
+    def test_stable_export_uses_pinned_line_endings_with_lf_git_config(self):
+        source = self.root / "sdk-checkout"
+        source.mkdir()
+        sdk.git_output(source, "init", "--quiet")
+        sdk.git_output(source, "config", "core.autocrlf", "false")
+        sdk.git_output(source, "config", "core.eol", "lf")
+        for path in ("CMakeLists.txt", "LICENSE", "cmake/pkg.cmake", "include/Device.hpp", "src/Device.cpp"):
+            file = source / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(b"fixture\n")
+        sdk.git_output(source, "add", "--", ".")
+        sdk.git_output(source, "-c", "user.name=Snapshot Test", "-c", "user.email=snapshot@example.invalid",
+                       "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "LF fixture")
+        commit = sdk.git_output(source, "rev-parse", "HEAD").decode("ascii").strip()
+        crlf = hashlib.sha256(b"fixture\r\n").hexdigest()
+        expected = {path.relative_to(source).as_posix(): crlf
+                    for path in source.rglob("*") if path.is_file() and ".git" not in path.parts}
+        dependency = {"commit": commit, "snapshot_manifest_sha256": sdk.manifest_digest(expected)}
+        receipt = sdk.export_snapshot(source, self.destination, self.root, dependency)
+        self.assertEqual(receipt["files"], expected)
+        self.assertEqual((source / "src/Device.cpp").read_bytes(), b"fixture\n")
+        self.assertEqual(sdk.git_output(source, "config", "core.autocrlf").strip(), b"false")
+
     def pending_snapshot(self):
         staging = self.root / "pending"
         staging.mkdir()
