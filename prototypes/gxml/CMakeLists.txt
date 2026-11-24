@@ -17,6 +17,8 @@ add_custom_command(OUTPUT "${stamp}"
 add_custom_target(gui_gxml_sources DEPENDS "${stamp}")
 
 add_executable(gui_gxml_study main.cpp)
+# Keep the generated header tracked even when Ninja cannot decode localized MSVC include notices.
+set_property(SOURCE main.cpp APPEND PROPERTY OBJECT_DEPENDS "${header}")
 target_include_directories(gui_gxml_study PRIVATE "${generated}")
 target_link_libraries(gui_gxml_study PRIVATE gui_declarative_dsl)
 add_dependencies(gui_gxml_study gui_gxml_sources)

@@ -1,0 +1,25 @@
+{
+  "stage": "asan-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p3-gxml-asan-01",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p3-gxml-verify-02\\asan-ctest.junit.xml",
+    "-R",
+    "^gxml_compiler_contracts$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 520.7484000002296,
+  "stdout": "Test project D:/source/GraphicsUI/out/p3-gxml-asan-01\n    Start 45: gxml_compiler_contracts\n1/1 Test #45: gxml_compiler_contracts ..........   Passed    0.48 sec\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =   0.49 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "ae62fcebe527ec1be0f9d6666e6a972300e159c703c300339ce3e8aabbec6522",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
