@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <exception>
+#include <limits>
 #include <map>
 #include <new>
 #include <thread>
@@ -24,6 +25,10 @@ struct InputData : std::enable_shared_from_this<InputData> {
     struct Lease {
         ComponentHandle handle;
         std::uint64_t visibility_revision;
+    };
+    struct Capture {
+        Lease target;
+        std::uint64_t identity;
     };
     struct Bindings {
         std::shared_ptr<ComponentTree::UnmountCallback> watch;
@@ -81,7 +86,7 @@ struct InputData : std::enable_shared_from_this<InputData> {
     void forget(ComponentHandle removed) noexcept {
         if (closed) return;
         if (focused && focused->handle == removed) focused.reset();
-        std::erase_if(captures, [removed](const auto& current) { return current.second.handle == removed; });
+        std::erase_if(captures, [removed](const auto& current) { return current.second.target.handle == removed; });
         // A capture's destructor can call the dispatcher again. Unlink before releasing it.
         const auto retired = registrations->extract(removed.generation());
     }
@@ -101,9 +106,9 @@ struct InputData : std::enable_shared_from_this<InputData> {
         return std::nullopt;
     }
 
-    [[nodiscard]] std::optional<Lease> capture(PointerId pointer) const noexcept {
+    [[nodiscard]] std::optional<Capture> capture(PointerId pointer) const noexcept {
         const auto entry = captures.find(pointer);
-        if (entry != captures.end() && alive(entry->second)) return entry->second;
+        if (entry != captures.end() && alive(entry->second.target)) return entry->second;
         return std::nullopt;
     }
 
@@ -120,14 +125,15 @@ struct InputData : std::enable_shared_from_this<InputData> {
         InputData& data;
     };
 
-    [[nodiscard]] EventReply route(const Lease& target, const InputEvent& input, const std::vector<ComponentHandle>& up) noexcept {
+    [[nodiscard]] EventReply route(const Lease& target, const InputEvent& input, const std::vector<ComponentHandle>& up,
+                                   std::optional<ComponentHandle> hit = {}, std::uint64_t capture_identity = 0) noexcept {
         EventReply result;
         const auto visit = [&](ComponentHandle receiver, EventPhase phase) {
             if (closed || !alive(target)) return false;
             const auto* binding = find(receiver);
             if (!binding || !binding->handler) return true;
             const auto handler = binding->handler;
-            const auto reply = (*handler)({input, phase, target.handle, receiver});
+            const auto reply = (*handler)({input, phase, target.handle, receiver, hit, capture_identity});
             result.handled |= reply.handled;
             result.stop_propagation |= reply.stop_propagation;
             return !result.stop_propagation;
@@ -162,7 +168,8 @@ struct InputData : std::enable_shared_from_this<InputData> {
     const std::weak_ptr<ComponentTree::State> tree;
     std::optional<Registrations> registrations{std::in_place};
     std::optional<Lease> focused;
-    std::map<PointerId, Lease> captures;
+    std::map<PointerId, Capture> captures;
+    std::uint64_t last_capture{};
     bool dispatching{};
     bool closed{};
 };
@@ -301,14 +308,23 @@ Result<std::optional<ComponentHandle>> InputDispatcher::moveFocus(FocusDirection
 }
 
 Result<void> InputDispatcher::capturePointer(PointerId pointer, ComponentHandle target) {
+    if (auto capture = acquirePointer(pointer, target); !capture) return std::unexpected(capture.error());
+    return {};
+}
+
+Result<std::uint64_t> InputDispatcher::acquirePointer(PointerId pointer, ComponentHandle target) {
     if (const auto error = data_->access()) return std::unexpected(*error);
     const auto info = data_->locate(target);
     if (!info) return std::unexpected(ErrorCode::stale_handle);
     if (!info->effectively_visible) return std::unexpected(ErrorCode::invalid_argument);
+    if (data_->last_capture == std::numeric_limits<std::uint64_t>::max())
+        return std::unexpected(ErrorCode::limit_exceeded);
     try {
-        data_->captures.insert_or_assign(pointer, detail::InputData::lease(*info));
-        std::erase_if(data_->captures, [&](const auto& entry) { return !data_->alive(entry.second); });
-        return {};
+        const auto identity = data_->last_capture + 1;
+        data_->captures.insert_or_assign(pointer, detail::InputData::Capture{detail::InputData::lease(*info), identity});
+        data_->last_capture = identity;
+        std::erase_if(data_->captures, [&](const auto& entry) { return !data_->alive(entry.second.target); });
+        return identity;
     } catch (const std::bad_alloc&) {
         return std::unexpected(ErrorCode::out_of_memory);
     }
@@ -323,7 +339,13 @@ Result<void> InputDispatcher::releasePointer(PointerId pointer) noexcept {
 Result<std::optional<ComponentHandle>> InputDispatcher::capturedPointer(PointerId pointer) const noexcept {
     if (const auto error = data_->access()) return std::unexpected(*error);
     const auto captor = data_->capture(pointer);
-    return captor ? std::optional{captor->handle} : std::nullopt;
+    return captor ? std::optional{captor->target.handle} : std::nullopt;
+}
+
+Result<std::uint64_t> InputDispatcher::captureIdentity(PointerId pointer) const noexcept {
+    if (const auto error = data_->access()) return std::unexpected(*error);
+    const auto captor = data_->capture(pointer);
+    return captor ? captor->identity : 0;
 }
 
 Result<DispatchResult> InputDispatcher::dispatchPointer(PointerEvent event, std::optional<ComponentHandle> hit) {
@@ -335,11 +357,16 @@ Result<DispatchResult> InputDispatcher::dispatchPointer(PointerEvent event, std:
         !detail::validModifiers(event.modifiers) || !std::isfinite(event.x) || !std::isfinite(event.y))
         return std::unexpected(ErrorCode::invalid_argument);
 
-    auto target = data->capture(event.pointer);
+    const auto capture = data->capture(event.pointer);
+    auto target = capture ? std::optional{capture->target} : std::nullopt;
+    std::optional<ComponentHandle> visible_hit;
     if (hit) {
         const auto info = data->locate(*hit);
         if (!info) return std::unexpected(ErrorCode::stale_handle);
-        if (!target && info->effectively_visible) target = detail::InputData::lease(*info);
+        if (info->effectively_visible) {
+            visible_hit = info->handle;
+            if (!target) target = detail::InputData::lease(*info);
+        }
     }
     const bool terminal = event.action == PointerAction::up || event.action == PointerAction::cancel;
     if (!target) {
@@ -351,7 +378,7 @@ Result<DispatchResult> InputDispatcher::dispatchPointer(PointerEvent event, std:
         // Terminal events release the old lease before callbacks. A callback can capture a new one.
         if (terminal) data->captures.erase(event.pointer);
         const detail::InputData::Dispatching dispatching(*data);
-        const auto reply = data->route(*target, InputEvent{event}, path);
+        const auto reply = data->route(*target, InputEvent{event}, path, visible_hit, capture ? capture->identity : 0);
         return DispatchResult{target->handle, reply.handled};
     } catch (const std::bad_alloc&) {
         return std::unexpected(ErrorCode::out_of_memory);

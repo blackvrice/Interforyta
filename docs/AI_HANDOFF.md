@@ -1,11 +1,12 @@
 # GraphicsUI 개발 인수인계
 
-2026-11-25. **P6-01·02 완료**. Core의 Flex·Grid와 부분 intrinsic 측정, 테마 토큰·폭 규칙 및 무효화를 검증했다. 다음 개발 포커스 **P6-03**은 기본 입력 컴포넌트다. **P5-07 표시 환경 대기**. WARP·GTX 1660 SUPER에서 Win32 Settings·Viewport 합성과 GPU 계측을 검증했고, 데스크톱 픽셀과 표시 지연 관측이 남았다. **G4 및 P5-01~06 완료**. G3 기술 판정은 **BLOCKED**이며 실제 플랫폼·제품 부하·IDE와 통합 수용 검증이 남아 있다. P4-08·09 언어 스키마와 GCSS 작업은 각각의 선행 조건으로 추적한다. [로드맵 상세](ROADMAP_STATUS.md) · [SDK 어댑터](SDK_RENDERER.md) · [설계 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md)
+2026-11-25. **P6-03 진행중**. Text·Button·Toggle과 Settings 연결을 검증했다. 다음은 Slider·ComboBox·TextInput이다. **P6-01·02 완료**. Core의 Flex·Grid, 부분 intrinsic 측정, 테마 토큰·폭 규칙 및 무효화를 검증했다. **P5-07 표시 환경 대기**. WARP·GTX 1660 SUPER에서 Win32 Settings·Viewport 합성과 GPU 계측을 검증했고, 데스크톱 픽셀과 표시 지연 관측이 남았다. **G4 및 P5-01~06 완료**. G3 기술 판정은 **BLOCKED**이며 실제 플랫폼·제품 부하·IDE와 통합 수용 검증이 남아 있다. P4-08·09 언어 스키마와 GCSS 작업은 각각의 선행 조건으로 추적한다. [로드맵 상세](ROADMAP_STATUS.md) · [SDK 어댑터](SDK_RENDERER.md) · [설계 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md)
 
 - 작업 시작 시 `git status --short --branch`, 최근 커밋, [로드맵](ROADMAP.md)을 확인한다. 기존 사용자 변경과 원자료는 보존한다. GraphicsSDK와 Sandbox는 별도 프로젝트다. SDK 안정 입력은 [pin과 호환성 규칙](GRAPHICSSDK_COMPATIBILITY.md)을 따른다.
 - `GraphicsUI::Core`는 SDK 의존성이 없는 정적 C++23 대상이다. 패키지는 `GraphicsUI 0.0.1 EXACT`로 고정하고 Core만 설치하려면 `--component Core`를 사용한다. `ComponentTree`는 새 트리 게시 뒤 제거 알림을 보내며, 상태·구독의 기반으로 세대 핸들을 제공한다. [공개 API와 검증](CORE_API.md) · [설계 결정](adr/README.md)
 - `StateStore`는 UI 스레드에서 다중 필드와 읽기 전용 계산 값을 게시한다. 구독은 컴포넌트 세대에 연결한다. 작업자는 `StateSender`로 값 메시지를 보내고 UI 스레드가 FIFO를 처리한다. [상태 API](CORE_API.md#state-store)
 - `InputDispatcher`는 호스트가 제공한 논리 입력을 트리에서 라우팅하고 세대·가시성 개정으로 포커스와 캡처를 무효화한다. `LayoutFrame::hitTest()`의 결과를 dispatcher로 넘길 수 있다. 실제 OS 메시지는 호스트의 후속 작업이다. [입력 API](CORE_API.md#input-dispatcher)
+- `Button`·`Toggle`은 Core의 포커스와 캡처에 연결해 활성화 또는 값 변경을 제안한다. `RoutedEvent`가 캡처가 지정한 라우팅 대상, 실제 hit와 캡처 식별자를 전달한다. `makeText()`는 스타일이 반영된 UTF-8 그리기 명령을 만든다. [기본 입력 API](CORE_API.md#controls)
 - `measureLayout()`은 스냅샷과 노드별 제약에서 Row/Column, 균등 열 Grid와 가로·세로 Flex 크기를 계산한다. Flex는 배분한 주축 크기로 하위 트리를 다시 측정한다. `LayoutCache::measure()`는 같은 leaf와 내용 제안의 intrinsic 크기를 재사용한다. `arrangeLayout()`이 부모 우선 깊이 순회 순서의 좌표·overflow·hit 영역을 만든다. [레이아웃 API](CORE_API.md#layout)
 - `StyleEngine`은 Core C++ 테마의 색상·간격·글꼴 토큰과 폭 규칙을 해석한다. 테마와 해석 프레임을 함께 게시하고, 레이아웃과 그리기의 변경을 각각 보고한다. Settings는 색 전환에서 배치를 재사용한다. [스타일 API](CORE_API.md#style)
 - `buildDisplayList()`는 `LayoutFrame`의 세대 핸들에 도형·UTF-8 텍스트·클립을 연결한다. Mock 렌더 기록은 Hello World·Settings의 headless 기준 스냅샷이다. 예제 소스는 설치된 Core를 소비하는 독립 CMake 프로젝트로도 검증한다. [렌더 API](CORE_API.md#rendering) · [예제와 검증](CORE_API.md#headless-examples)

@@ -65,6 +65,14 @@ void verifyLifetimes() {
         settings.editName("Guest");
         require(settings.gateNotices() == 1 && settings.click(Control::save) && settings.saveCount() == 1,
                 "Remounted Save did not observe state and accept fresh input");
+        require(settings.keyEvent({KeyAction::down, {space_key}}) &&
+                settings.keyEvent({KeyAction::down, {space_key}, true}) && settings.saveCount() == 2,
+                "Focused Save did not activate exactly once on the keyboard");
+        settings.editName("");
+        require(!checked(settings.input().focus(), "read disabled Save focus") &&
+                !settings.keyEvent({KeyAction::down, {enter_key}}) &&
+                !settings.click(Control::save) && settings.saveCount() == 2,
+                "Disabled Save retained focus or allowed activation");
         require(settings.click(Control::volume) && settings.volume() == 75, "Remount discarded a retained input binding");
         settings.close();
         require(sender.post(save, delayed) == std::unexpected(ErrorCode::closed), "Closed example accepted queued work");

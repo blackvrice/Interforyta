@@ -2,7 +2,7 @@
 
 #include "example.hpp"
 
-#include <graphics-ui/core/input_dispatcher.hpp>
+#include <graphics-ui/core/controls.hpp>
 #include <graphics-ui/core/state_store.hpp>
 #include <graphics-ui/core/style.hpp>
 
@@ -76,10 +76,13 @@ public:
                 return !std::get<std::string>(*value).empty();
             }), "define save eligibility");
         mount(true);
-        for (const auto control : {Control::volume, Control::notifications, Control::language, Control::username, Control::dark})
-            bind(control);
+        bindButton(Control::volume, volume_button_);
+        bindButton(Control::language, language_button_);
+        bindButton(Control::username, username_button_);
+        bindToggle(Control::notifications, notifications_, notifications_toggle_);
+        bindToggle(Control::dark, dark_, theme_toggle_);
         checked(input_->setShortcut(handle(Control::root), save_shortcut, [this](const KeyEvent&) noexcept {
-            return onInput([&] { return activate(Control::save); });
+            return onInput([&] { return activateButton(Control::save); });
         }), "bind Ctrl+S");
     }
 
@@ -93,12 +96,16 @@ public:
         checked(tree_->commit(std::span(components).first(include_save ? components.size() : components.size() - 1)),
                 "mount settings components");
         mounted_ = checked(tree_->snapshot(), "read current tree");
-        if (include_save) {
-            bind(Control::save);
-            save_watch_ = checked(store_->subscribe(can_save_, handle(Control::save), [this](const StateChange&) noexcept {
+        if (include_save && !save_button_) {
+            bindButton(Control::save, save_button_, read<bool>(can_save_));
+            save_watch_ = checked(store_->subscribe(can_save_, handle(Control::save), [this](const StateChange& change) noexcept {
                 ++gate_notices_;
+                onInput([&] {
+                    checked(save_button_->setEnabled(std::get<bool>(change.value)), "update Save eligibility");
+                    return true;
+                });
             }), "subscribe to save eligibility");
-        }
+        } else if (!include_save) save_button_.reset();
     }
 
     void render(double width) {
@@ -158,8 +165,8 @@ public:
             if (control == Control::root) {
                 paint.push_back({item.component, false, std::span(commands[index]).first(1)});
             } else {
-                commands[index][1] = DrawText{{6, 2, std::max(0.0, bounds.width - 12), bounds.height - 4},
-                    properties.font.font, properties.font.em_size, label(control), properties.ink};
+                commands[index][1] = checked(makeText({6, 2, std::max(0.0, bounds.width - 12), bounds.height - 4},
+                    label(control), properties), "paint Settings label");
                 paint.push_back({item.component, true, commands[index]});
             }
         }
@@ -197,17 +204,23 @@ public:
 
     [[nodiscard]] bool click(Control control) {
         const auto position = point(control);
-        require(pointer(PointerAction::down, position), "Settings press was unhandled");
-        return pointer(PointerAction::up, position);
+        const bool down = pointer(PointerAction::down, position);
+        const bool up = pointer(PointerAction::up, position);
+        return down && up;
     }
 
-    [[nodiscard]] bool saveWithShortcut() {
-        const auto result = checked(input_->dispatchKey({KeyAction::down, save_shortcut}), "dispatch Ctrl+S");
+    [[nodiscard]] bool keyEvent(KeyEvent event) {
+        const auto result = checked(input_->dispatchKey(event), "dispatch Settings key");
         rethrowInputError();
         return result.handled;
     }
 
-    void editName(std::string name) { write(username_, std::move(name)); }
+    [[nodiscard]] bool saveWithShortcut() { return keyEvent({KeyAction::down, save_shortcut}); }
+
+    void editName(std::string name) {
+        write(username_, std::move(name));
+        rethrowInputError();
+    }
     [[nodiscard]] Integer saveCount() const { return read<Integer>(saves_); }
     [[nodiscard]] Integer volume() const { return read<Integer>(volume_); }
     [[nodiscard]] unsigned gateNotices() const noexcept { return gate_notices_; }
@@ -249,10 +262,9 @@ private:
         }
     }
 
-    [[nodiscard]] bool activate(Control control) {
+    [[nodiscard]] bool activateButton(Control control) {
         switch (control) {
         case Control::volume: write(volume_, std::min(Integer{100}, volume() + 25)); return true;
-        case Control::notifications: write(notifications_, !read<bool>(notifications_)); return true;
         case Control::language: {
             const auto language = read<std::string>(language_);
             const auto active = std::ranges::find(languages, std::string_view(language));
@@ -261,10 +273,8 @@ private:
             return true;
         }
         case Control::username: return true;
-        case Control::dark: write(dark_, !read<bool>(dark_)); return true;
         case Control::save:
-            if (std::ranges::find(mounted_.components, key(Control::save), &ComponentInfo::key) == mounted_.components.end() ||
-                !read<bool>(can_save_)) return false;
+            if (!save_button_ || !save_button_->enabled()) return false;
             write(saves_, saveCount() + 1);
             return true;
         default: return false;
@@ -272,37 +282,47 @@ private:
     }
 
     template<class Function>
-    bool onInput(Function&& callback) noexcept {
+    auto onInput(Function&& callback) noexcept -> decltype(callback()) {
         try { return callback(); }
-        catch (...) { input_error_ = std::current_exception(); return false; }
+        catch (...) { input_error_ = std::current_exception(); return {}; }
     }
 
     void rethrowInputError() {
         if (const auto failure = std::exchange(input_error_, {})) std::rethrow_exception(failure);
     }
 
-    void bind(Control control) {
+    void bindButton(Control control, std::optional<Button>& slot, bool enabled = true) {
         const auto target = handle(control);
-        checked(input_->setFocusable(target, true), "enable settings focus");
-        checked(input_->setHandler(target, [this, control](const RoutedEvent& event) noexcept -> EventReply {
-            const auto* pointer = std::get_if<PointerEvent>(&event.input);
-            if (event.phase != EventPhase::target || !pointer || pointer->button != PointerButton::primary) return {};
-            return {onInput([&] {
-                if (pointer->action == PointerAction::down) {
-                    checked(input_->setFocus(event.target), "focus pressed control");
-                    checked(input_->capturePointer(pointer->pointer, event.target), "capture pressed pointer");
-                    return true;
-                }
-                if (pointer->action == PointerAction::up && frame_.hitTest({pointer->x, pointer->y}) == event.target)
-                    return activate(control);
-                return false;
-            }), true};
-        }), "bind settings control");
+        auto& button = slot.emplace(*input_, target);
+        checked(button.setEnabled(enabled), "set Settings button eligibility");
+        checked(input_->setHandler(target, [this, control, &slot](const RoutedEvent& event) noexcept {
+            return onInput([&] {
+                auto action = checked(slot->handle(event), "handle Settings button");
+                if (action.activated) action.reply.handled = activateButton(control);
+                return action.reply;
+            });
+        }), "bind Settings button");
+    }
+
+    void bindToggle(Control control, StateField field, std::optional<Toggle>& slot) {
+        const auto target = handle(control);
+        auto& toggle = slot.emplace(*input_, target);
+        checked(toggle.setEnabled(true), "enable Settings toggle");
+        checked(input_->setHandler(target, [this, field, &slot](const RoutedEvent& event) noexcept -> EventReply {
+            if (event.phase != EventPhase::target) return {};
+            return onInput([&] {
+                const auto action = checked(slot->handle(event, read<bool>(field)), "handle Settings toggle");
+                if (action.proposed) write(field, *action.proposed);
+                return action.reply;
+            });
+        }), "bind Settings toggle");
     }
 
     std::unique_ptr<ComponentTree> tree_;
     std::unique_ptr<StateStore> store_;
     std::unique_ptr<InputDispatcher> input_;
+    std::optional<Button> volume_button_, language_button_, username_button_, save_button_;
+    std::optional<Toggle> notifications_toggle_, theme_toggle_;
     StateField volume_, notifications_, language_, username_, dark_, saves_, can_save_;
     unsigned gate_notices_{};
     ComponentSnapshot mounted_;

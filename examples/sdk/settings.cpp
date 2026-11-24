@@ -261,9 +261,22 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
                                  {GET_X_LPARAM(message.lParam) / dpi, GET_Y_LPARAM(message.lParam) / dpi}))
                 InvalidateRect(window, nullptr, FALSE);
         }
-        if (message.message == WM_KEYDOWN && message.wParam == 'S' && (GetKeyState(VK_CONTROL) < 0) &&
-            settings.saveWithShortcut())
-            InvalidateRect(window, nullptr, FALSE);
+        if (message.message == WM_KEYDOWN || message.message == WM_KEYUP) {
+            const bool down = message.message == WM_KEYDOWN;
+            const bool repeat = down && (message.lParam & (1LL << 30));
+            if (message.wParam == VK_TAB && down) {
+                checked(settings.input().moveFocus(GetKeyState(VK_SHIFT) < 0 ? FocusDirection::backward :
+                    FocusDirection::forward), "move Settings focus");
+                InvalidateRect(window, nullptr, FALSE);
+            } else if ((message.wParam == VK_RETURN || message.wParam == VK_SPACE) &&
+                       GetKeyState(VK_SHIFT) >= 0 && GetKeyState(VK_CONTROL) >= 0 && GetKeyState(VK_MENU) >= 0) {
+                const auto key = message.wParam == VK_RETURN ? enter_key : space_key;
+                if (settings.keyEvent({down ? KeyAction::down : KeyAction::up, {key}, repeat}))
+                    InvalidateRect(window, nullptr, FALSE);
+            } else if (down && message.wParam == 'S' && GetKeyState(VK_CONTROL) < 0 && settings.saveWithShortcut()) {
+                InvalidateRect(window, nullptr, FALSE);
+            }
+        }
         TranslateMessage(&message);
         DispatchMessageW(&message);
         if (message.message != WM_PAINT || dpi <= 0 || IsIconic(window)) continue;

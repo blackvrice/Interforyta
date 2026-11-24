@@ -48,6 +48,9 @@ struct RoutedEvent {
     EventPhase phase;
     ComponentHandle target;
     ComponentHandle receiver;
+    // Actual visible hit and capture identity before a terminal pointer event released its lease.
+    std::optional<ComponentHandle> pointer_hit{};
+    std::uint64_t pointer_capture{};
 };
 
 struct EventReply {
@@ -92,7 +95,10 @@ public:
     [[nodiscard]] Result<void> close() noexcept;
 
 private:
+    friend class Button;
     explicit InputDispatcher(std::shared_ptr<detail::InputData> data) noexcept;
+    [[nodiscard]] Result<std::uint64_t> acquirePointer(PointerId pointer, ComponentHandle target);
+    [[nodiscard]] Result<std::uint64_t> captureIdentity(PointerId pointer) const noexcept;
 
     std::shared_ptr<detail::InputData> data_;
 };

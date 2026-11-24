@@ -161,6 +161,34 @@ const auto* resolved = styles.frame().find(card);
 - `update()`는 활성 테마로 새 스냅샷, 폭과 인스턴스 값을 해석한다. 보이는 대상의 결과는 `StyleFrame::find()`로 조회하고 다음 성공한 호출까지 참조할 수 있다. 색 변경은 `paint`, 여백·간격 변경은 `layout`, 글꼴 ID나 크기 변경은 두 플래그를 설정한다. 대상 추가·제거도 두 플래그에 반영된다.
 - 호스트는 padding과 간격을 `LayoutNode::style`에, 색과 글꼴을 `FillRect`·`DrawText`에 전달한다. 레이아웃이 바뀌면 새 배치를 바탕으로 그리기 명령을 다시 기록한다. 스타일 외에 뷰포트 제약, 트리와 콘텐츠 개정도 호스트가 관리한다. Settings 예제는 색상 전환 시 배치를 재사용하고 280 논리 단위 미만에서 여백과 간격을 줄인다. [P6-02 실행 원자료](../benchmarks/results/phase6/2026-11-25/core-theme-style-01/summary.json)
 
+<a id="controls"></a>
+## 기본 입력 컴포넌트
+
+`graphics-ui/core/controls.hpp`의 `makeText()`는 해석된 스타일의 글꼴·크기·글자색을 사용해 UTF-8 문자열을 소유하는 `DrawText`를 만든다. 레이아웃 좌표, 글꼴, UTF-8 검사는 렌더 명령과 같은 규칙을 사용한다.
+
+`Button`과 `Toggle`은 마운트된 `ComponentHandle`을 연결해 사용한다. 호스트는 디스패처와 컴포넌트의 수명을 관리하고, `setEnabled(true)`로 포커스를 허용하고, `setHandler()`로 라우팅된 입력을 전달한다. 핸들러는 컨트롤보다 먼저 해제하거나 컴포넌트를 언마운트한다. 컨트롤과 디스패처는 같은 UI 스레드에서 사용한다.
+
+```cpp
+Button save(input, save_handle);
+if (!save.setEnabled(true)) return 1;
+auto binding = input.setHandler(save_handle, [&](const RoutedEvent& event) noexcept -> EventReply {
+    const auto action = save.handle(event);
+    if (!action) {
+        last_input_error = action.error();
+        return {};
+    }
+    if (action->activated) save_requested = true;
+    return action->reply;
+});
+if (!binding) return 1;
+```
+
+- 주 버튼 누르기는 포커스를 옮기고 포인터를 캡처한다. 같은 캡처로 실제 대상 위에서 놓았을 때 한 번 활성화한다. 취소, 바깥에서 놓기, 새 캡처로의 교체 및 가시성 변경은 이전 누르기를 활성화하지 않는다. `RoutedEvent::pointer_hit`은 실제 보이는 hit 대상이고 `pointer_capture`는 이벤트 시작 시점의 식별자다. 캡처가 없거나 키 이벤트이면 식별자는 0이다.
+- 포커스가 있는 활성 컨트롤은 수정키가 없는 `enter_key`와 `space_key`의 첫 key-down에 반응한다. 반복 key-down은 소비하며 추가 활성화를 일으키지 않는다. 비활성화하면 포커스를 제외하고 그 컨트롤이 획득한 캡처를 정리한다.
+- `visualState(hit)`은 현재 hit와 디스패처에 따라 enabled·hovered·focused·pressed를 반환한다. `Toggle::handle(event, checked)`는 현재 값을 입력으로 받아 반대 값의 제안을 반환한다. 제안은 호스트가 `StateStore::transact()` 등으로 검증하고 게시한다.
+
+Settings는 재사용 버튼·토글과 Text를 사용하며, Save의 계산된 유효성이 바뀌면 포커스·활성 상태를 갱신한다. Win32 예제는 Tab·Shift+Tab·Enter·Space를 이 Core 경로에 전달한다. Slider·ComboBox·TextInput은 [P6-03](ROADMAP_STATUS.md#p6-03)에서 이어서 구현한다. [실행 원자료](../benchmarks/results/phase6/2026-11-25/core-text-button-toggle-01/summary.json)
+
 <a id="rendering"></a>
 ## 렌더 명령과 Mock Renderer
 

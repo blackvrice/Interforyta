@@ -1,4 +1,4 @@
-#include <graphics-ui/core/render.hpp>
+#include <graphics-ui/core/controls.hpp>
 
 #include "layout_geometry.hpp"
 
@@ -33,9 +33,12 @@ bool validUtf8(std::string_view text) noexcept {
 
 bool validDraw(const FillRect& draw) noexcept { return detail::validRect(draw.bounds); }
 
+bool validText(LayoutRect bounds, FontId font, double em_size, std::string_view text) noexcept {
+    return detail::validRect(bounds) && font != 0 && std::isfinite(em_size) && em_size > 0 && validUtf8(text);
+}
+
 bool validDraw(const DrawText& draw) noexcept {
-    return detail::validRect(draw.bounds) && draw.font != 0 && std::isfinite(draw.em_size) &&
-           draw.em_size > 0 && validUtf8(draw.utf8);
+    return validText(draw.bounds, draw.font, draw.em_size, draw.utf8);
 }
 
 Result<RenderCommand> translate(const DrawCommand& draw, const LayoutRect& origin) {
@@ -63,6 +66,18 @@ bool record(const Draw& draw, std::optional<LayoutRect> clip, std::vector<Record
     return true;
 }
 } // namespace
+
+Result<DrawText> makeText(LayoutRect bounds, std::string_view utf8, const StyleProperties& style) {
+    if (!validText(bounds, style.font.font, style.font.em_size, utf8))
+        return std::unexpected(ErrorCode::invalid_argument);
+    try {
+        return DrawText{bounds, style.font.font, style.font.em_size, std::string(utf8), style.ink};
+    } catch (const std::bad_alloc&) {
+        return std::unexpected(ErrorCode::out_of_memory);
+    } catch (const std::length_error&) {
+        return std::unexpected(ErrorCode::limit_exceeded);
+    }
+}
 
 Result<DisplayList> buildDisplayList(const LayoutFrame& frame, std::span<const RenderNode> nodes) {
     try {

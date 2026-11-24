@@ -1,4 +1,4 @@
-#include <graphics-ui/core/input_dispatcher.hpp>
+#include <graphics-ui/core/controls.hpp>
 #include <graphics-ui/core/render.hpp>
 #include <graphics-ui/core/state_store.hpp>
 #include <graphics-ui/core/style.hpp>
@@ -83,12 +83,25 @@ int main() {
     const auto* panel_style = styles.frame().find(root);
     if (!panel_style || panel_style->properties.fill != RenderColor{16, 24, 32}) return 1;
     const std::array<DrawCommand, 1> background{FillRect{{0, 0, 29, 13}, panel_style->properties.fill}};
-    const std::array<DrawCommand, 1> text{DrawText{{0, 0, 28, 10}, 1, 12, "Settings", {255, 255, 255}}};
+    const auto label = makeText({0, 0, 28, 10}, "Settings", panel_style->properties);
+    if (!label) return 1;
+    const std::array<DrawCommand, 1> text{*label};
     const std::array paints{RenderNode{child, true, text}, RenderNode{mounted->components[0].handle, false, background}};
     const auto display = buildDisplayList(*frame, paints);
     MockRenderer mock;
     if (!display || !mock.replay(*display) || mock.recording()->treeRevision() != 1 || mock.recording()->draws().size() != 2 ||
         mock.recording()->draws()[1].visible_bounds != LayoutRect{0, 5, 24, 10}) return 1;
+    Button button(**input, child);
+    if (!button.setEnabled(true)) return 1;
+    unsigned activations{};
+    if (!(*input)->setHandler(child, [&](const RoutedEvent& event) noexcept -> EventReply {
+        const auto action = button.handle(event);
+        if (!action) return {};
+        activations += action->activated;
+        return action->reply;
+    })) return 1;
+    const auto keyboard = (*input)->dispatchKey({KeyAction::down, {enter_key}});
+    if (!keyboard || !keyboard->handled || activations != 1) return 1;
     const auto pointer = (*input)->dispatchPointer({PointerAction::down, 0, 1, 5}, frame->hitTest({1, 5}));
     if (!pointer || pointer->target != child || frame->hitTest({24, 5}) == child) return 1;
     if (!(*input)->capturePointer(1, child) || !(*tree)->close() || !released || observer->active()) return 1;
