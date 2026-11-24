@@ -153,6 +153,8 @@ P4-04 구현 커밋 `a498692`에서 Windows Server 2022, Ubuntu 24.04, macOS 15�
 
 P4-05는 Windows MSVC 19.44에서 Release 21개, Debug Core 5개, ASan Core 5개를 통과했다. Release에는 기존 DirectWrite Flex·순수 레이아웃 회귀가 포함된다. 재배치한 패키지의 외부 프로젝트에서 배치 → hit-test → 입력 라우팅과 종료 후 이전 대상 거부를 확인했다. [P4-05 Windows 검증](../benchmarks/results/phase4/2026-11-24/basic-layout-01/summary.json)
 
+P4-05 구현 커밋 `ebb3af3`에서 Windows Server 2022, Ubuntu 24.04, macOS 15의 Core 레이아웃·설치 소비자 검사와 GXML·GCSS 회귀가 모두 통과했다. Windows `BUILD_TESTING=OFF` Release 빌드와 Core·Research 전체 설치도 확인했다. [P4-05 Core CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45344155976) · [GXML·GCSS CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45344155899)
+
 ## Phase 4 착수 결정
 
 2026-11-24 사용자 지시에 따라 Phase 4 개발의 선행 승인 상태를 완료하고 P4-01에 착수했다. 기준선 작성과 착수 결정은 P3-08에 기록한다. G3의 기술 검증에는 실제 표시·IME·접근성·통합 성능·IDE/Preview의 미확보 근거가 남아 있고, 관련 작업의 실행 상태는 그대로 관리한다. [작업 상태](ROADMAP_STATUS.md#phase4-entry) · [남은 게이트 증거](PHASE3_DESIGN_BASELINE_DRAFT.md#g3-판정과-남은-검증)
