@@ -7,7 +7,7 @@
 
 안정 source manifest SHA-256:
 `02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a` (build 입력 30개).
-안정 export 명령은 Git 아카이브에 검증된 CRLF 설정을 적용한다. 체크아웃 설정과 운영체제에 관계없이 기존 고정 파일 해시를 재현한다.
+안정 export 명령은 Git 아카이브에 검증된 CRLF 설정을 적용한다. 호스트의 Git 줄바꿈 기본값이 달라도 기존 고정 파일 해시를 재현한다.
 내용 변경 거부, source 경로 보호 및 실제 CMake negative control은
 [Phase 0 완료 보고서](research/PHASE0_REPORT.md)의 최신 결과를 따른다.
 

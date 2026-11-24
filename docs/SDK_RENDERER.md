@@ -40,4 +40,6 @@ Windows CTest는 Mock, pin 거부, WARP 픽셀을 검사한다. Visual Studio �
 | Windows Release 회귀 | Core 9개, 제품 Mock 및 pin 검사 2개, 기존 SDK probe·렌더러 및 pin 검사 5개 통과 |
 | Windows ASan · Core 독립 설치 | ASan Mock 1개와 설치 Core 외부 소비자·예제 4개 통과 |
 
+첫 호스팅 실행에서 Linux·macOS의 Git 줄바꿈 기본값으로 만든 스냅샷을 고정 해시 검사가 거부했다. 안정 내보내기 명령에 기존 CRLF 설정을 적용한 뒤 LF 기본값에서 내보낸 파일 30개와 아카이브 해시가 기존 스냅샷과 일치했다. 새 사본으로 Windows Mock·WARP·pin 검사를 다시 통과했다. [내보내기 재검증 원자료](../benchmarks/results/phase5/2026-11-24/sdk-adapter-portable-export-02.json) · [수정 후 호스팅 실행](https://github.com/blackvrice/GraphicsUI/actions/runs/45385481266)
+
 로컬 실행은 화면 밖 픽셀 정확성을 확인했다. 범용 인덱스·텍스처 업로드, 반투명·텍스트, GPU 성능, swapchain·실제 표시, in-flight 프레임과 제품 장치 손실 복구는 후속 작업에서 검증한다. Linux와 macOS의 호스팅 작업은 Mock 및 안정 pin 계약을 빌드·실행한다. Vulkan·Metal GPU 경로는 후속 검증 범위다. [실행 원자료](../benchmarks/results/phase5/2026-11-24/sdk-adapter-01/summary.json) · [다음 작업 P5-02](ROADMAP_STATUS.md#p5-02)
