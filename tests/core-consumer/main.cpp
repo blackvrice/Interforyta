@@ -1,3 +1,4 @@
+#include <graphics-ui/core/input_dispatcher.hpp>
 #include <graphics-ui/core/state_store.hpp>
 
 #include <array>
@@ -19,7 +20,7 @@ int main() {
     const auto mounted = (*tree)->snapshot();
     if (!mounted || mounted->components.size() != 2) return 1;
     const auto child = mounted->components[1].handle;
-    if (!(*tree)->onUnmount(child, [&](ComponentHandle handle) noexcept { released = handle == child; })) return 1;
+    if (!(*tree)->onUnmount(child, [&, child](ComponentHandle handle) noexcept { released = handle == child; })) return 1;
     auto store = StateStore::create(**tree);
     if (!store) return 1;
     const auto source = (*store)->define(std::int64_t{1});
@@ -38,6 +39,15 @@ int main() {
     if (!observer || !sender || !sender->post(child, std::array{StateWrite{*source, std::int64_t{4}}})) return 1;
     const auto results = (*store)->drain();
     if (!results || results->size() != 1 || results->front() != 1 || !noticed) return 1;
-    if (!(*tree)->close() || !released || observer->active()) return 1;
+    auto input = InputDispatcher::create(**tree);
+    if (!input || !(*input)->setFocusable(child, true) || !(*input)->setFocus(child)) return 1;
+    const KeyChord shortcut{83, KeyModifiers::control};
+    if (!(*input)->setShortcut(child, shortcut, [&](const KeyEvent&) noexcept {
+        return (*store)->transact(std::array{StateWrite{*source, std::int64_t{6}}}) == 2;
+    })) return 1;
+    const auto dispatched = (*input)->dispatchKey({KeyAction::down, shortcut});
+    if (!dispatched || !dispatched->handled || (*store)->read(*computed) != StateValue{std::int64_t{7}}) return 1;
+    if (!(*input)->capturePointer(1, child) || !(*tree)->close() || !released || observer->active()) return 1;
+    if ((*input)->focus()->has_value() || (*input)->capturedPointer(1)->has_value()) return 1;
     return (*tree)->resolve(child) == std::unexpected(ErrorCode::stale_handle) ? 0 : 1;
 }

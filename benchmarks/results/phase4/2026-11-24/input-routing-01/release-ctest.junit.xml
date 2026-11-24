@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="13"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="sliveriver"
+	time="3"
+	timestamp="2026-11-24T15:40:07"
+	>
+	<testcase name="core_contracts" classname="core_contracts" time="0.0111185" status="run">
+		<properties/>
+		<system-out>Core error and allocation ownership contracts passed
+</system-out>
+	</testcase>
+	<testcase name="core_lifecycle_contracts" classname="core_lifecycle_contracts" time="0.0106059" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_state_contracts" classname="core_state_contracts" time="0.0125319" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_input_contracts" classname="core_input_contracts" time="0.0125275" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="fixture_contracts" classname="fixture_contracts" time="0.0105806" status="run">
+		<properties/>
+		<system-out>Settings, UTF-8 and virtual-list fixture contracts passed
+</system-out>
+	</testcase>
+	<testcase name="settings_negative_contracts" classname="settings_negative_contracts" time="0.0742869" status="run">
+		<properties/>
+		<system-out>Broken Settings/Dashboard/Editor/M1 hosts rejected; stable data and drop receipts verified
+</system-out>
+	</testcase>
+	<testcase name="platform_input_native_contracts" classname="platform_input_native_contracts" time="0.200228" status="run">
+		<properties/>
+		<system-out>Verified 6 core and 7 Windows platform input cases
+</system-out>
+	</testcase>
+	<testcase name="state_model_native_contracts" classname="state_model_native_contracts" time="0.327893" status="run">
+		<properties/>
+		<system-out>Verified four state models, exact output order, dependency counts and worker FIFO
+</system-out>
+	</testcase>
+	<testcase name="lifecycle_native_contracts" classname="lifecycle_native_contracts" time="0.379405" status="run">
+		<properties/>
+		<system-out>Verified retained/immediate state, frame order, subscriptions, effects and worker FIFO
+</system-out>
+	</testcase>
+	<testcase name="phase3_integrated_lifetime_contracts" classname="phase3_integrated_lifetime_contracts" time="0.830851" status="run">
+		<properties/>
+		<system-out>P3-09: two authoring paths, 12 frame checkpoints, 4 staging rollbacks, 4 stale worker completions
+</system-out>
+	</testcase>
+	<testcase name="phase3_selected_api_contracts" classname="phase3_selected_api_contracts" time="0.879505" status="run">
+		<properties/>
+		<system-out>P3-07: 136 frames across four authoring executions, 2 rejected documents, 0 D3D12 Viewport stages
+</system-out>
+	</testcase>
+	<testcase name="phase3_quality_gates_contracts" classname="phase3_quality_gates_contracts" time="0.0928457" status="run">
+		<properties/>
+		<system-out>...
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="gxml_compiler_contracts" classname="gxml_compiler_contracts" time="0.307372" status="run">
+		<properties/>
+		<system-out>....
+----------------------------------------------------------------------
+Ran 4 tests in 0.026s
+
+OK
+GXML/GCSS: 5 matched frames, 3 remapped type/name failures, reproducible outputs and CSS edit
+</system-out>
+	</testcase>
+</testsuite>

@@ -10,7 +10,7 @@
 | [0004](0004-layout.md) | 레이아웃 | 설계 결정 · 제품 채택 대기 | 제약 기반 measure/arrange, 관련 measure 캐시와 전체 계산 참조 |
 | [0005](0005-rendering.md) | 렌더 기록과 갱신 | 설계 결정 · 제품 채택 대기 | 불변 display list, 전체 재생 기준과 검증된 dirty 갱신 |
 | [0006](0006-style.md) | 스타일과 테마 | 설계 결정 · 제품 채택 대기 | typed 토큰·테마 개정·제한 규칙과 관련 경로 무효화 |
-| [0007](0007-text-input.md) | 텍스트·IME·플랫폼 입력 | 설계 결정 · 제품 채택 대기 | 공통 호스트·텍스트 run·접근성 스냅샷, Windows 격리 검증 |
+| [0007](0007-text-input.md) | 텍스트·IME·플랫폼 입력 | P4-04 Core 논리 입력 적용 | 라우팅·포커스·캡처, 플랫폼 텍스트·접근성 설계 |
 | [0008](0008-sdk-adapter.md) | GraphicsSDK 어댑터와 Surface | 설계 결정 · 제품 채택 대기 | 고정 SDK를 사용하는 독립 어댑터, 대상·장치 세대와 펜스, D3D12 offscreen 우선 |
 | [0009](0009-tooling-designer.md) | 개발 도구와 Designer 계약 | 설계 결정 · 제품 채택 대기 | 버전이 있는 공통 편집 문서와 개정별 Preview, 개발 런타임 로드와 배포 AOT 후보 |
 | [0010](0010-gxml-gcss.md) | GXML·GCSS 공식 작성 방향 | 규격 초안·최소 실행 확인 | 기존 C++ Builder 유지, GXML·GCSS를 공통 IR로 변환, AOT 출력 후보 비교 |

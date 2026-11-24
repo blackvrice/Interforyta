@@ -1,0 +1,27 @@
+{
+  "stage": "debug-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p4-04-input-release-01",
+    "-C",
+    "Debug",
+    "--no-tests=error",
+    "--timeout",
+    "90",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p4-04-input-results-02\\debug-ctest.junit.xml",
+    "-R",
+    "^core_.*contracts$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 159.10649999932502,
+  "stdout": "Test project D:/source/GraphicsUI/out/p4-04-input-release-01\n    Start 1: core_contracts\n1/4 Test #1: core_contracts ...................   Passed    0.02 sec\n    Start 2: core_lifecycle_contracts\n2/4 Test #2: core_lifecycle_contracts .........   Passed    0.03 sec\n    Start 3: core_state_contracts\n3/4 Test #3: core_state_contracts .............   Passed    0.04 sec\n    Start 4: core_input_contracts\n4/4 Test #4: core_input_contracts .............   Passed    0.02 sec\n\n100% tests passed, 0 tests failed out of 4\n\nTotal Test time (real) =   0.13 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "508f891121f7bd275e8b25288d1518ca7e8fe562bc044fde53669b63dab4cc0c",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

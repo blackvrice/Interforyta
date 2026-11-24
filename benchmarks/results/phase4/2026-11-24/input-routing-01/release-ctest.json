@@ -1,0 +1,27 @@
+{
+  "stage": "release-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p4-04-input-release-01",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--timeout",
+    "90",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p4-04-input-results-02\\release-ctest.junit.xml",
+    "-R",
+    "^(core_(lifecycle_|state_|input_)?contracts|fixture_contracts|settings_negative_contracts|gxml_compiler_contracts|phase3_(selected_api|integrated_lifetime|quality_gates)_contracts|lifecycle_native_contracts|state_model_native_contracts|platform_input_native_contracts)$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 3197.975299997779,
+  "stdout": "Test project D:/source/GraphicsUI/out/p4-04-input-release-01\n      Start  1: core_contracts\n 1/13 Test  #1: core_contracts .........................   Passed    0.01 sec\n      Start  2: core_lifecycle_contracts\n 2/13 Test  #2: core_lifecycle_contracts ...............   Passed    0.01 sec\n      Start  3: core_state_contracts\n 3/13 Test  #3: core_state_contracts ...................   Passed    0.01 sec\n      Start  4: core_input_contracts\n 4/13 Test  #4: core_input_contracts ...................   Passed    0.01 sec\n      Start  5: fixture_contracts\n 5/13 Test  #5: fixture_contracts ......................   Passed    0.01 sec\n      Start  6: settings_negative_contracts\n 6/13 Test  #6: settings_negative_contracts ............   Passed    0.07 sec\n      Start 41: platform_input_native_contracts\n 7/13 Test #41: platform_input_native_contracts ........   Passed    0.20 sec\n      Start 42: state_model_native_contracts\n 8/13 Test #42: state_model_native_contracts ...........   Passed    0.33 sec\n      Start 43: lifecycle_native_contracts\n 9/13 Test #43: lifecycle_native_contracts .............   Passed    0.38 sec\n      Start 52: phase3_integrated_lifetime_contracts\n10/13 Test #52: phase3_integrated_lifetime_contracts ...   Passed    0.83 sec\n      Start 53: phase3_selected_api_contracts\n11/13 Test #53: phase3_selected_api_contracts ..........   Passed    0.88 sec\n      Start 57: phase3_quality_gates_contracts\n12/13 Test #57: phase3_quality_gates_contracts .........   Passed    0.09 sec\n      Start 60: gxml_compiler_contracts\n13/13 Test #60: gxml_compiler_contracts ................   Passed    0.31 sec\n\n100% tests passed, 0 tests failed out of 13\n\nTotal Test time (real) =   3.17 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "e5bbf2ecc670d7a2efb84fea51f641b65e3bbe32d7271e31e38a8674286ddcc8",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

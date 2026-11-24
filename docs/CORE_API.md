@@ -78,13 +78,33 @@ if (!revision) return 1;
 - `subscribe()`는 등록 시점의 값을 즉시 보내지 않는다. 반환한 `StateSubscription`은 UI 스레드에서 이동하거나 해제할 수 있다. 구독자는 값이 바뀔 때 게시된 알림을 받으며, 해제되거나 컴포넌트가 제거되면 이후 알림을 받지 않는다. 알림은 개정 순서로 전달한다. 관찰자에서 요청한 쓰기는 새 개정으로 게시되며, 그 알림은 이미 대기 중인 알림 뒤에 전달된다. 관찰자는 예외를 던지지 않아야 한다.
 - 작업자에는 `StateSender`의 복사본을 넘긴다. `post()`는 값 메시지를 복사해 송신자들이 공유하는 유한 FIFO에 넣는다. `drain()`은 당시 대기 중인 메시지를 UI 스레드에서 순서대로 적용하고 각 메시지의 성공 개정 또는 오류를 돌려준다. 도중에 도착한 메시지는 다음 `drain()`에서 처리한다. 다른 트리 또는 제거된 세대의 메시지는 적용 전에 `stale_handle`로 거부한다. `close()`는 새 게시를 차단하고 대기 메시지와 구독을 해제한다. 트리가 먼저 파괴되면 구독과 컴포넌트 대상 메시지가 무효화된다. [상태 설계 결정](adr/0003-state.md)
 
+<a id="input-dispatcher"></a>
+## 입력 라우팅·포커스·포인터 캡처
+
+`graphics-ui/core/input_dispatcher.hpp`의 `InputDispatcher`는 `ComponentTree`와 같은 UI 소유 스레드에서 사용한다. 호스트는 포인터 ID·논리 좌표·hit-test 결과와 정규화한 키 코드·수정 키를 제공한다. 호출 중 전달되는 `RoutedEvent`의 입력은 빌린 참조다. 핸들러는 실행 중에 입력을 복사할 수 있으며 예외를 던지지 않아야 한다.
+
+- **라우팅**은 루트에서 대상 부모까지 capture, 대상에서 target, 대상 부모에서 루트까지 bubble 순서다. `handled`는 처리되었음을 기록하고 `stop_propagation`은 남은 방문을 중단한다. 핸들러는 상태 트랜잭션, 포커스, 캡처와 바인딩을 변경할 수 있다. 진행 중 입력이 같은 dispatcher를 다시 호출하면 `busy`를 반환한다. 각 방문 전에 현재 대상 세대와 가시성 개정을 검사한다.
+- **포커스**는 `setFocusable()`로 등록한 보이는 컴포넌트에 부여한다. `moveFocus()`는 최신 게시 순서에서 숨은 대상을 건너뛰고 끝에서 순환한다. 호스트는 Tab/Shift+Tab을 이 API로 연결할 수 있다. 재정렬은 대상의 포커스를 보존한다. 삭제·교체·실효 가시성 변경은 기존 포커스와 캡처를 무효화한다.
+- **포인터 캡처**는 포인터 ID별이다. 유효한 캡처는 현재 hit-test 대상보다 우선한다. 전달한 hit-test 핸들이 타 트리 또는 제거된 세대라면 이벤트를 거부한다. `up`·`cancel`은 기존 캡처를 먼저 해제하고 마지막 이벤트를 해당 대상에 보낸다. `releasePointer()`는 알림 없이 명시적으로 해제한다. 호스트의 캡처 손실은 hit-test 대상 없이 `cancel`로 전달한다.
+- **단축키**는 처리되지 않고 전파가 멈추지 않은 최초 키 down에서 정확한 키·수정 키 조합을 검사한다. 포커스 대상부터 조상 순으로 첫 처리 단축키를 선택한다. 포커스가 비어 있으면 보이는 루트의 단축키만 후보가 된다. 빈 콜백을 `setHandler()` 또는 `setShortcut()`에 넘기면 해당 바인딩을 해제한다. [플랫폼 입력 결정](adr/0007-text-input.md)
+
+```cpp
+if (!input.setFocusable(save_button, true) || !input.setFocus(save_button)) return 1;
+const KeyChord save{host_key_s, KeyModifiers::control};
+if (!input.setShortcut(save_button, save, [&](const KeyEvent&) noexcept {
+    return store.transact(save_writes).has_value();
+})) return 1;
+const auto result = input.dispatchKey({KeyAction::down, save});
+if (!result || !result->handled) return 1;
+```
+
 ## 설치 및 검증
 
 ```powershell
 $b = 'out/core-repro'
 $prefix = Join-Path (Get-Location) 'out/core-prefix'
 cmake -S . -B $b -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build $b --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests
+cmake --build $b --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests
 ctest --test-dir $b -C Release -R '^core_.*contracts$' --no-tests=error --output-on-failure
 cmake --install $b --config Release --component Core --prefix $prefix
 cmake -S tests/core-consumer -B out/core-consumer-repro -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$prefix"
@@ -103,6 +123,8 @@ P4-02 구현 커밋 `9c00730`에서 Windows Server 2022, Ubuntu 24.04, macOS 15�
 P4-03은 Windows MSVC 19.44의 Release 11개, Debug Core 3개, ASan Core 3개를 통과했다. 외부 프로젝트가 재배치한 Core 패키지에서 상태·파생값·구독·작업자 큐를 실행했고, Research 전용 소비자와 정확 버전 거부도 다시 확인했다. [P4-03 Windows 검증](../benchmarks/results/phase4/2026-11-24/state-dispatch-01/summary.json)
 
 P4-03 구현 커밋 `90a440c`에서 Windows Server 2022, Ubuntu 24.04, macOS 15의 Core 상태·설치 소비자 검사와 GXML·GCSS 회귀가 모두 통과했다. Windows `BUILD_TESTING=OFF` Release 빌드와 Core·Research 전체 설치도 확인했다. [P4-03 Core CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45340734532) · [GXML·GCSS CI](https://github.com/blackvrice/GraphicsUI/actions/runs/45340734514)
+
+P4-04는 Windows MSVC 19.44에서 Release 13개, Debug Core 4개, ASan Core 4개를 통과했다. 재배치한 패키지의 외부 프로젝트에서 키 입력 → 단축키 → 상태 트랜잭션과 트리 종료 시 입력 무효화를 확인했다. Release에는 기존 Windows 격리 입력 실험의 회귀가 포함된다. 제품 OS 호스트·실제 IME·접근성 연동은 후속 단계에서 검증한다. [P4-04 Windows 검증](../benchmarks/results/phase4/2026-11-24/input-routing-01/summary.json)
 
 ## Phase 4 착수 결정
 

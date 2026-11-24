@@ -10,7 +10,7 @@
 
 namespace graphics_ui::core {
 
-namespace detail { struct StateData; }
+namespace detail { struct InputData; struct StateData; }
 
 using ComponentType = std::uint64_t;
 using ComponentKey = std::uint64_t;
@@ -47,6 +47,8 @@ struct ComponentInfo {
     ComponentKey key{};
     bool visible{};
     bool effectively_visible{};
+    // The revision at mount or the last effective visibility transition.
+    std::uint64_t visibility_revision{};
 };
 
 struct ComponentSnapshot {
@@ -77,10 +79,14 @@ public:
     [[nodiscard]] Result<void> close() noexcept;
 
 private:
+    friend struct detail::InputData;
     friend struct detail::StateData;
     struct State;
     explicit ComponentTree(std::shared_ptr<State> state) noexcept;
     [[nodiscard]] Result<void> checkBindable() const noexcept;
+    static std::optional<ComponentInfo> locate(const std::weak_ptr<State>& state, ComponentHandle handle) noexcept;
+    static std::optional<ComponentInfo> inputRoot(const std::weak_ptr<State>& state) noexcept;
+    static Result<ComponentSnapshot> readSnapshot(const std::weak_ptr<State>& state);
     static bool isMounted(const std::weak_ptr<State>& state, ComponentHandle handle) noexcept;
     static Result<std::shared_ptr<UnmountCallback>> watchUnmount(
         const std::weak_ptr<State>& state, ComponentHandle handle, UnmountCallback callback);

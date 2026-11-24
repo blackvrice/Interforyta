@@ -78,14 +78,17 @@ struct ComponentTree::State {
                 return std::unexpected(ErrorCode::invalid_argument);
 
             ComponentHandle handle;
+            auto visibility_revision = revision + 1;
             const auto previous = current.by_slot.find(slot);
             if (previous != current.by_slot.end() && current.components[previous->second].type == spec.type) {
-                handle = current.components[previous->second].handle;
+                const auto& old = current.components[previous->second];
+                handle = old.handle;
+                if (old.effectively_visible == effectively_visible) visibility_revision = old.visibility_revision;
             } else {
                 if (next_generation == serial_limit) return std::unexpected(ErrorCode::limit_exceeded);
                 handle = ComponentHandle(owner, ++next_generation);
             }
-            next.components.push_back({handle, parent, spec.type, spec.key, spec.visible, effectively_visible});
+            next.components.push_back({handle, parent, spec.type, spec.key, spec.visible, effectively_visible, visibility_revision});
             next.by_generation.emplace(handle.generation(), index);
         }
 
@@ -183,11 +186,17 @@ Result<std::uint64_t> ComponentTree::commit(std::span<const ComponentSpec> compo
 }
 
 Result<ComponentSnapshot> ComponentTree::snapshot() const {
-    if (!state_->onOwnerThread()) return std::unexpected(ErrorCode::wrong_thread);
+    return readSnapshot(state_);
+}
+
+Result<ComponentSnapshot> ComponentTree::readSnapshot(const std::weak_ptr<State>& reference) {
+    const auto state = reference.lock();
+    if (!state) return std::unexpected(ErrorCode::closed);
+    if (!state->onOwnerThread()) return std::unexpected(ErrorCode::wrong_thread);
     try {
-        if (!state_->tree) return ComponentSnapshot{state_->revision, {}};
-        const auto& components = state_->tree->components;
-        return ComponentSnapshot{state_->revision, {components.begin(), components.end()}};
+        if (!state->tree) return ComponentSnapshot{state->revision, {}};
+        const auto& components = state->tree->components;
+        return ComponentSnapshot{state->revision, {components.begin(), components.end()}};
     } catch (const std::bad_alloc&) {
         return std::unexpected(ErrorCode::out_of_memory);
     }
@@ -217,6 +226,20 @@ Result<void> ComponentTree::onUnmount(ComponentHandle handle, UnmountCallback ca
 bool ComponentTree::isMounted(const std::weak_ptr<State>& reference, ComponentHandle handle) noexcept {
     const auto state = reference.lock();
     return state && state->onOwnerThread() && state->find(handle);
+}
+
+std::optional<ComponentInfo> ComponentTree::locate(const std::weak_ptr<State>& reference, ComponentHandle handle) noexcept {
+    const auto state = reference.lock();
+    if (state && state->onOwnerThread()) {
+        if (const auto* found = state->find(handle)) return *found;
+    }
+    return std::nullopt;
+}
+
+std::optional<ComponentInfo> ComponentTree::inputRoot(const std::weak_ptr<State>& reference) noexcept {
+    const auto state = reference.lock();
+    if (!state || !state->onOwnerThread() || !state->tree || state->tree->components.empty()) return std::nullopt;
+    return state->tree->components.front();
 }
 
 Result<void> ComponentTree::checkBindable() const noexcept {
