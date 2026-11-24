@@ -2,6 +2,9 @@
 
 #include <graphics-ui/core/render.hpp>
 
+#include <cstddef>
+#include <span>
+
 namespace graphics_ui::sdk {
 
 enum class Backend { d3d12, vulkan, metal };
@@ -50,6 +53,8 @@ struct Options {
 struct Capabilities {
     bool rgba8_offscreen{};
     bool opaque_integer_rectangles{};
+    bool indexed_geometry{};
+    bool rgba8_texture_upload{};
 };
 
 struct Selection {
@@ -64,6 +69,25 @@ struct OffscreenTarget {
     std::uint32_t width{}, height{};
     Format format = Format::rgba8_unorm;
     core::RenderColor clear{0, 0, 0, 0};
+};
+
+struct GeometryVertex {
+    float x{}, y{}; // Target pixel coordinates, from the upper left.
+    float u{}, v{}; // Normalized texture coordinates.
+    core::RenderColor color{255, 255, 255, 255};
+};
+
+struct TextureView {
+    std::uint32_t width{}, height{};
+    Format format = Format::rgba8_unorm;
+    std::size_t row_stride_bytes{};
+    std::span<const std::byte> bytes;
+};
+
+struct GeometryView {
+    std::span<const GeometryVertex> vertices;
+    std::span<const std::uint32_t> indices;
+    std::optional<TextureView> texture;
 };
 
 struct OffscreenImage {
@@ -94,6 +118,8 @@ public:
     [[nodiscard]] const Selection& selection() const noexcept;
     // D3D12 returns complete row-major RGBA8 pixels after its fence. Mock returns a command recording.
     [[nodiscard]] Result<RenderOutput> render(const core::DisplayList& list, OffscreenTarget target);
+    // Borrowed triangle-list data is only used during this call. Geometry has no tree revision or Mock output.
+    [[nodiscard]] Result<OffscreenImage> renderGeometry(GeometryView geometry, OffscreenTarget target);
 
 private:
     struct Impl;

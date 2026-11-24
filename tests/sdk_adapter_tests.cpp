@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <string_view>
 #include <thread>
@@ -74,6 +75,94 @@ struct Scene {
     core::ComponentHandle root, tile, overlay;
 };
 
+struct GeometryScene {
+    static constexpr std::array vertices{
+        sdk::GeometryVertex{14, 9, 1, 1}, sdk::GeometryVertex{-9, -9, 0, 0},
+        sdk::GeometryVertex{2, 1, 0, 0}, sdk::GeometryVertex{2, 9, 0, 1}, sdk::GeometryVertex{14, 1, 1, 0},
+    };
+    static constexpr std::array<std::uint32_t, 6> indices{2, 4, 0, 2, 0, 3};
+    std::array<core::RenderColor, 6> texels{
+        red, green, {7, 133, 79, 0}, {17, 199, 183, 97}, blue, {147, 3, 224, 255},
+    };
+    std::array<std::byte, 32> padded;
+
+    GeometryScene() {
+        padded.fill(std::byte{0xfd});
+        const auto bytes = std::as_bytes(std::span(texels));
+        std::ranges::copy(bytes.first(12), padded.begin());
+        std::ranges::copy(bytes.subspan(12), padded.begin() + 20);
+    }
+
+    sdk::GeometryView view() const {
+        return {vertices, indices, sdk::TextureView{3, 2, sdk::Format::rgba8_unorm, 20, padded}};
+    }
+};
+
+std::size_t verifyGeometryRejections(sdk::Renderer& renderer) {
+    const GeometryScene scene;
+    auto geometry = scene.view();
+    auto requested = target;
+    auto vertices = GeometryScene::vertices;
+    auto indices = GeometryScene::indices;
+    geometry.vertices = vertices;
+    geometry.indices = indices;
+    std::size_t rejected_cases{};
+    const auto rejects = [&](sdk::ErrorCode code, const char* reason) {
+        check(rejected(renderer.renderGeometry(geometry, requested), code), reason);
+        ++rejected_cases;
+    };
+    using enum sdk::ErrorCode;
+    indices.back() = static_cast<std::uint32_t>(vertices.size());
+    rejects(invalid_argument, "An index one past the vertex view was accepted");
+    indices.front() = std::numeric_limits<std::uint32_t>::max();
+    rejects(invalid_argument, "An extreme index was accepted");
+    indices = GeometryScene::indices;
+    geometry.indices = std::span(indices).first(5);
+    rejects(invalid_argument, "An incomplete triangle was accepted");
+    geometry.indices = indices;
+    geometry.vertices = {};
+    rejects(invalid_argument, "Indices without vertices were accepted");
+    geometry.vertices = vertices;
+    vertices[2].x = std::numeric_limits<float>::infinity();
+    rejects(invalid_argument, "An infinite position was accepted");
+    vertices = GeometryScene::vertices;
+    vertices[2].u = std::numeric_limits<float>::quiet_NaN();
+    rejects(invalid_argument, "A NaN texture coordinate was accepted");
+    vertices[2].u = 1.01f;
+    rejects(invalid_argument, "An unnormalized texture coordinate was accepted");
+    vertices = GeometryScene::vertices;
+    geometry.texture->row_stride_bytes = 8;
+    rejects(invalid_argument, "A stride shorter than the texture row was accepted");
+    geometry.texture->row_stride_bytes = 13;
+    rejects(invalid_argument, "A stride unaligned to RGBA8 pixels was accepted");
+    geometry.texture->row_stride_bytes = std::numeric_limits<std::size_t>::max() - 3;
+    rejects(invalid_argument, "An extreme stride overflowed the source bounds");
+    geometry.texture = scene.view().texture;
+    geometry.texture->bytes = geometry.texture->bytes.first(31);
+    rejects(invalid_argument, "A truncated final row was accepted");
+    geometry.texture = scene.view().texture;
+    geometry.texture->height = 16385;
+    rejects(invalid_argument, "An oversized SDK texture extent was accepted");
+    geometry.texture->width = 0;
+    rejects(invalid_argument, "An empty texture extent was accepted");
+    geometry.texture = scene.view().texture;
+    geometry.texture->format = sdk::Format::bgra8_unorm;
+    rejects(unsupported_target, "A non-RGBA8 source format was accepted");
+    geometry.texture->format = static_cast<sdk::Format>(42);
+    rejects(invalid_argument, "An unknown source format was accepted");
+    geometry = scene.view();
+    requested.format = sdk::Format::rgba16_float;
+    rejects(unsupported_target, "A non-RGBA8 geometry target was accepted");
+    requested = target;
+    requested.width = std::numeric_limits<std::uint32_t>::max();
+    rejects(limit_exceeded, "Target width overflowed the row byte limit");
+    geometry.vertices = {};
+    geometry.indices = {};
+    requested = target;
+    rejects(invalid_argument, "An upload with no geometry was accepted");
+    return rejected_cases;
+}
+
 void mockContracts() {
     sdk::Options options;
     options.backend = sdk::Backend::metal;
@@ -83,7 +172,8 @@ void mockContracts() {
     const auto renderer = must(sdk::Renderer::create(options));
     const auto& selection = renderer->selection();
     check(selection.route == sdk::Route::mock && !selection.adapter && !selection.capabilities.rgba8_offscreen &&
-          !selection.capabilities.opaque_integer_rectangles && selection.fallback_reason &&
+          !selection.capabilities.opaque_integer_rectangles && !selection.capabilities.indexed_geometry &&
+          !selection.capabilities.rgba8_texture_upload && selection.fallback_reason &&
           selection.fallback_reason->code == sdk::ErrorCode::unsupported_backend && selection.sdk_fingerprint.size() == 64,
           "Mock route was reported as a GPU capability");
 
@@ -100,7 +190,10 @@ void mockContracts() {
     invalid.width = 0;
     check(rejected(renderer->render(list, invalid), sdk::ErrorCode::invalid_argument), "Mock accepted an invalid target");
     bool wrong_thread{};
-    std::thread worker([&] { wrong_thread = rejected(renderer->render(list, target), sdk::ErrorCode::wrong_thread); });
+    std::thread worker([&] {
+        wrong_thread = rejected(renderer->render(list, target), sdk::ErrorCode::wrong_thread) &&
+            rejected(renderer->renderGeometry({}, target), sdk::ErrorCode::wrong_thread);
+    });
     worker.join();
     check(wrong_thread, "An off-thread render was accepted");
     options.surface = sdk::SurfaceKind::presentation;
@@ -113,8 +206,13 @@ void mockContracts() {
     check(rejected(sdk::Renderer::create(options), sdk::ErrorCode::unsupported_backend), "Mock replaced an exact adapter request");
     options.exact_adapter = sdk::AdapterId{sdk::Backend::d3d12, 9};
     check(rejected(sdk::Renderer::create(options), sdk::ErrorCode::invalid_argument), "Foreign backend identity was accepted");
+    const auto rejected_cases = verifyGeometryRejections(*renderer);
+    const GeometryScene scene;
+    check(rejected(renderer->renderGeometry(scene.view(), target), sdk::ErrorCode::unsupported_capability),
+          "Mock reported a successful geometry render");
     std::cout << "{\"route\":\"mock\",\"sdk_fingerprint\":" << std::quoted(selection.sdk_fingerprint)
-              << ",\"recorded_draws\":3,\"unsupported_backend\":true,\"thread_affinity\":true}\n";
+              << ",\"recorded_draws\":3,\"unsupported_backend\":true,\"thread_affinity\":true"
+              << ",\"invalid_geometry_cases\":" << rejected_cases << "}\n";
 }
 
 std::size_t verifyPixels(sdk::Renderer& renderer, const core::DisplayList& list, sdk::OffscreenTarget requested, bool empty,
@@ -140,6 +238,79 @@ std::size_t verifyPixels(sdk::Renderer& renderer, const core::DisplayList& list,
     return image->pixels.size();
 }
 
+template<class ExpectedPixel>
+std::size_t verifyGeometryPixels(sdk::Renderer& renderer, sdk::GeometryView geometry, sdk::OffscreenTarget requested,
+                                 bool validation, ExpectedPixel expected) {
+    const auto image = must(renderer.renderGeometry(geometry, requested));
+    check(image.width == requested.width && image.height == requested.height && image.tree_revision == 0 &&
+          image.pixels.size() == std::size_t(requested.width) * requested.height &&
+          image.validation_errors.has_value() == validation && image.validation_errors.value_or(0) == 0,
+          "Geometry output size, revision or validation differed");
+    for (std::uint32_t y = 0; y < requested.height; ++y)
+        for (std::uint32_t x = 0; x < requested.width; ++x)
+            if (image.pixels[std::size_t(y) * requested.width + x] != expected(x, y))
+                throw std::runtime_error("Wrong geometry RGBA pixel at " + std::to_string(x) + "," + std::to_string(y));
+    return image.pixels.size();
+}
+
+std::size_t geometryContracts(sdk::Renderer& renderer, bool validation) {
+    GeometryScene scene;
+    const auto expectedTexel = [&](std::uint32_t x, std::uint32_t y) {
+        if (x < 2 || x >= 14 || y < 1 || y >= 9) return clear;
+        return scene.texels[3 * ((y - 1) / 4) + (x - 2) / 4];
+    };
+    auto pixels = verifyGeometryPixels(renderer, scene.view(), target, validation, expectedTexel);
+    std::swap(scene.texels[0], scene.texels[5]);
+    auto packed = scene.view();
+    auto tinted_vertices = GeometryScene::vertices;
+    for (auto& vertex : tinted_vertices) vertex.color.green = 0;
+    packed.vertices = tinted_vertices;
+    packed.texture->row_stride_bytes = 12;
+    packed.texture->bytes = std::as_bytes(std::span(scene.texels));
+    pixels += verifyGeometryPixels(renderer, packed, {15, 9, sdk::Format::rgba8_unorm, clear},
+        validation, [&](std::uint32_t x, std::uint32_t y) {
+            auto color = expectedTexel(x, y);
+            if (x >= 2 && x < 14 && y >= 1) color.green = 0;
+            return color;
+        });
+
+    constexpr std::uint32_t wide_width = 65, wide_height = 3;
+    constexpr std::size_t wide_stride = wide_width + 1;
+    const auto wide_texel = [](std::uint32_t x, std::uint32_t y) {
+        return core::RenderColor{static_cast<std::uint8_t>(2 * x + y),
+            static_cast<std::uint8_t>(7 * y + x), static_cast<std::uint8_t>(250 - 2 * x), 92};
+    };
+    std::array<core::RenderColor, wide_stride * wide_height - 1> wide_source;
+    wide_source.fill({0xff, 0, 0xff, 0xff});
+    for (std::uint32_t y = 0; y < wide_height; ++y)
+        for (std::uint32_t x = 0; x < wide_width; ++x)
+            wide_source[std::size_t(y) * wide_stride + x] = wide_texel(x, y);
+    constexpr std::array wide_rect{
+        sdk::GeometryVertex{wide_width, wide_height, 1, 1}, sdk::GeometryVertex{},
+        sdk::GeometryVertex{0, 0, 0, 0}, sdk::GeometryVertex{0, wide_height, 0, 1},
+        sdk::GeometryVertex{wide_width, 0, 1, 0},
+    };
+    const sdk::TextureView wide_texture{wide_width, wide_height, sdk::Format::rgba8_unorm,
+        wide_stride * sizeof(core::RenderColor), std::as_bytes(std::span(wide_source))};
+    pixels += verifyGeometryPixels(renderer, {wide_rect, GeometryScene::indices, wide_texture},
+        {wide_width, wide_height, sdk::Format::rgba8_unorm, clear}, validation, wide_texel);
+
+    constexpr core::RenderColor solid{47, 155, 31, 103};
+    const std::array triangle{
+        sdk::GeometryVertex{1, 8, 0, 0, solid}, sdk::GeometryVertex{1, 1, 0, 0, solid},
+        sdk::GeometryVertex{9, 1, 0, 0, solid},
+    };
+    constexpr std::array<std::uint32_t, 3> indices{1, 2, 0};
+    pixels += verifyGeometryPixels(renderer, {triangle, indices, {}}, {13, 8, sdk::Format::rgba8_unorm, clear},
+        validation, [solid](std::uint32_t x, std::uint32_t y) {
+            // Integer half-pixel test for the diagonal from (9, 1) to (1, 8).
+            return x >= 1 && y >= 1 && 7 * (2 * x - 1) + 8 * (2 * y - 1) < 112 ? solid : clear;
+        });
+    pixels += verifyGeometryPixels(renderer, {}, {13, 7, sdk::Format::rgba8_unorm, clear}, validation,
+        [](std::uint32_t, std::uint32_t) { return clear; });
+    return pixels;
+}
+
 void gpuContracts(sdk::AdapterClass kind, bool validation) {
     const auto candidates = must(sdk::enumerateAdapters(sdk::Backend::d3d12));
     const auto adapter = std::ranges::find(candidates, kind, &sdk::AdapterInfo::kind);
@@ -152,7 +323,8 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
     const auto& selection = renderer->selection();
     check(selection.route == sdk::Route::d3d12 && selection.adapter && selection.adapter->id == adapter->id &&
           selection.adapter->kind == kind && selection.capabilities.opaque_integer_rectangles &&
-          selection.capabilities.rgba8_offscreen && !selection.fallback_reason && selection.sdk_fingerprint.size() == 64,
+          selection.capabilities.rgba8_offscreen && selection.capabilities.indexed_geometry &&
+          selection.capabilities.rgba8_texture_upload && !selection.fallback_reason && selection.sdk_fingerprint.size() == 64,
           "Exact adapter or capability negotiation failed");
     auto unknown = options;
     unknown.fallback = sdk::Fallback::mock;
@@ -194,11 +366,14 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
               mixed->selection().route == sdk::Route::d3d12, "Explicit per-frame fallback did not preserve route and reason");
         pixels += verifyPixels(*mixed, list, target, false, false);
     }
+    const auto rejected_cases = verifyGeometryRejections(*renderer);
+    const auto geometry_pixels = geometryContracts(*renderer, validation);
     std::cout << "{\"route\":\"d3d12\",\"adapter\":" << std::quoted(selection.adapter->name)
               << ",\"adapter_id\":" << selection.adapter->id.value << ",\"software\":"
               << (kind == sdk::AdapterClass::software ? "true" : "false") << ",\"sdk_fingerprint\":"
               << std::quoted(selection.sdk_fingerprint) << ",\"validation_errors\":" << (validation ? "0" : "null")
-              << ",\"pixels_checked\":" << pixels << "}\n";
+              << ",\"pixels_checked\":" << pixels << ",\"geometry_pixels_checked\":" << geometry_pixels
+              << ",\"invalid_geometry_cases\":" << rejected_cases << "}\n";
 }
 } // namespace
 

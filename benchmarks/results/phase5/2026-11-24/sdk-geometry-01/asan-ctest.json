@@ -1,0 +1,25 @@
+{
+  "stage": "asan-ctest",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+    "--test-dir",
+    "D:\\source\\GraphicsUI\\out\\p5-02-asan-01",
+    "-C",
+    "Release",
+    "--no-tests=error",
+    "--output-on-failure",
+    "--output-junit",
+    "D:\\source\\GraphicsUI\\out\\p5-02-results-02\\asan-ctest.junit.xml",
+    "-R",
+    "^sdk_adapter_(mock|warp)_contracts$"
+  ],
+  "cwd": "D:\\source\\GraphicsUI",
+  "exit_code": 0,
+  "wall_ms": 474.31610000057844,
+  "stdout": "Test project D:/source/GraphicsUI/out/p5-02-asan-01\n    Start 43: sdk_adapter_mock_contracts\n1/2 Test #43: sdk_adapter_mock_contracts .......   Passed    0.06 sec\n    Start 45: sdk_adapter_warp_contracts\n2/2 Test #45: sdk_adapter_warp_contracts .......   Passed    0.28 sec\n\n100% tests passed, 0 tests failed out of 2\n\nTotal Test time (real) =   0.41 sec\n",
+  "stderr": "",
+  "stdout_encoding": "utf-8",
+  "stderr_encoding": "utf-8",
+  "stdout_bytes_sha256": "588749abef0f1e176b61296de818ae23220ead601e8034c9ef2369fd81e09367",
+  "stderr_bytes_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

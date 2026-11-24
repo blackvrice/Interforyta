@@ -1,0 +1,32 @@
+{
+  "stage": "release-build",
+  "command": [
+    "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\cmake.exe",
+    "--build",
+    "D:\\source\\GraphicsUI\\out\\p5-02-release-01",
+    "--config",
+    "Release",
+    "--parallel",
+    "3",
+    "--target",
+    "gui_sdk_adapter_tests",
+    "gui_core_contract_tests",
+    "gui_core_lifecycle_tests",
+    "gui_core_state_tests",
+    "gui_core_input_tests",
+    "gui_core_layout_tests",
+    "gui_core_render_tests",
+    "gui_core_hello_world",
+    "gui_core_settings",
+    "gui_sdk_probe",
+    "gui_sdk_renderer_study"
+  ],
+  "exit_code": 1,
+  "stderr": "Access violation\nCMake Error: Generator: build tool execution failed, command was: C:/Users/black/AppData/Local/Programs/CLion/bin/ninja/win/x64/ninja.exe -j 3 -f build-Release.ninja gui_sdk_adapter_tests gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests gui_core_layout_tests gui_core_render_tests gui_core_hello_world gui_core_settings gui_sdk_probe gui_sdk_renderer_study\n",
+  "stdout_bytes_sha256": "312cb69f1567b6b212b98440bb073e5d0f9679907b4fd0189164588d9cd10ac4",
+  "stdout_excerpt": [
+    "FAILED: [code=3221225477] prototypes/renderer-adapter/sdk/CMakeFiles/GraphicsSDKCore.dir/Release/src/backends/d3d12/D3D12.cpp.obj ",
+    "D:\\source\\GraphicsUI\\.deps\\sdk-stable-verified\\src\\backends\\d3d12\\D3D12.cpp(165) : fatal error C1001: 내부 컴파일러 오류가 발생했습니다."
+  ],
+  "recovery": "Compile the exact SDK Release target in isolation before building the dependent targets."
+}

@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P5-02 GPU 버퍼·텍스처 업로드](ROADMAP_STATUS.md#p5-02) | **미진행**. 제품 어댑터의 인덱스 geometry와 텍스처 업로드, 범위 검사와 readback을 구현한다. |
-| 이번 요청의 작업 | [P5-01 GraphicsSDK 렌더 어댑터](ROADMAP_STATUS.md#p5-01) | **완료**. 고정 SDK의 장치·기능 협상, D3D12 화면 밖 사각형과 명시적 Mock 대체 경로를 검증했다. |
+| ▶ 다음 개발 포커스 | [P5-03 GPU 합성·클립](ROADMAP_STATUS.md#p5-03) | **미진행**. 반투명 source-over, 중첩 scissor와 DPI 픽셀 경계를 검증한다. |
+| 이번 요청의 작업 | [P5-02 GPU 버퍼·텍스처 업로드](ROADMAP_STATUS.md#p5-02) | **완료**. D3D12 인덱스 지오메트리, 패딩된 RGBA8 업로드, 입력 범위 거부와 전체 픽셀을 검증했다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](ROADMAP_STATUS.md#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**이며 게이트별 제품 검증을 계속 추적한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
@@ -339,13 +339,13 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 
 ## 10. Phase 5 — GraphicsSDK GPU Renderer
 
-**현재**. G4와 P5-01을 완료했다. 제품 어댑터의 D3D12 화면 밖 RGBA8 사각형 경로를 검증했다. 범용 geometry 업로드, 텍스트·합성, 자원 복구 및 실제 창 표시가 남아 있으며 G5는 대기 중이다.
+**현재**. G4와 P5-01·02를 완료했다. 제품 어댑터의 D3D12 화면 밖 인덱스 지오메트리와 RGBA8 텍스처 업로드를 검증했다. 반투명 합성·텍스트, 자원 복구 및 실제 창 표시가 남아 있으며 G5는 대기 중이다.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
 | P5-01 | 완료 | 고정 SDK의 공개 API로 D3D12 장치·기능을 협상했다. 하드웨어·WARP 전체 RGBA, 미지원 오류·명시적 Mock 대체, SDK 변경 거부와 Core 설치를 검증했다. [상세](ROADMAP_STATUS.md#p5-01) | RenderCommand→SDK adapter와 capability 협상 | [GraphicsUI::SdkRenderer](SDK_RENDERER.md) | public API만 사용, 미지원 기능의 명시적 오류/대체 경로 |
-| P5-02 | 미진행 | P5-01의 제품 사각형 출력과 P2-11의 인덱스 실험을 확보했다. 제품 vertex/index/texture 업로드와 포맷·용량·인덱스 경계를 검증해야 한다. [상세](ROADMAP_STATUS.md#p5-02) | **▶ 다음 개발 포커스** · UI vertex/index/buffer/texture upload | 실제 geometry renderer | stride/alignment/format·index bounds·readback 확인 |
-| P5-03 | 미진행 | P2-11에서 겹침·반투명·중첩 scissor를 확인했다. 제품 DPI와 합성 대상의 alpha 계약을 검증해야 한다. [상세](ROADMAP_STATUS.md#not-started) | pipeline/blend/scissor/clip 및 painter order | 기본 UI 합성 | 겹침·투명도·nested clip·DPI pixel 경계 이미지 검사 |
+| P5-02 | 완료 | D3D12 하드웨어·WARP·validation에서 새 지오메트리 각각 712픽셀과 기존 사각형을 대조했다. 인덱스·포맷·행 정렬·데이터 용량 등 18개 경계를 거부했다. [상세](ROADMAP_STATUS.md#p5-02) | UI vertex/index/buffer/texture upload | [인덱스 지오메트리 및 RGBA8 업로드](SDK_RENDERER.md#인덱스-지오메트리와-rgba8-텍스처) | stride/alignment/format·index bounds 및 전체 RGBA readback 검증 |
+| P5-03 | 미진행 | P5-02의 업로드 경로와 P2-11 합성 실험을 확보했다. 제품에서 source-over의 대상 알파, 중첩 scissor 및 DPI 변환의 픽셀 경계를 검증해야 한다. [상세](ROADMAP_STATUS.md#p5-03) | **▶ 다음 개발 포커스** · pipeline/blend/scissor/clip 및 painter order | 기본 UI 합성 | 겹침·투명도·nested clip·DPI pixel 경계 이미지 검사 |
 | P5-04 | 미진행 | P2-11에서 DirectWrite glyph run과 atlas 업로드를 검증했다. 제품 캐시·atlas 확장·누락/컬러 글리프·수명 정책이 남았다. [상세](ROADMAP_STATUS.md#not-started) | font atlas/text quad 및 resource cache | 초기 text renderer | glyph upload·atlas 확장·참조 보존·누락 glyph 처리 |
 | P5-05 | 미진행 | 정확한 제품 renderer 기준선이 없어 batching/cache 최적화 전후를 비교하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | batching/scene graph·offscreen cache | 선택 설계의 render optimizer | 최적화 전/후 이미지 동일, call/upload/cache 지표 확보 |
 | P5-06 | 미진행 | P2-11에서 offscreen 크기 변경·펜스·WARP 복구를 검증했다. 제품 공유 자원·swapchain resize·실제 장치 손실 정책이 남았다. [상세](ROADMAP_STATUS.md#not-started) | fence·in-flight 자원·resize/device loss | 자원 및 generation 관리 | submit 후 UI 삭제·resize·복구·실패 중 정리 검사 |

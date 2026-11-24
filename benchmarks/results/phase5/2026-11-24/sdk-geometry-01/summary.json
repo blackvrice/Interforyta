@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "task_id": "P5-02",
+  "status": "passed",
+  "configuration": "Windows x64 MSVC 19.44 Release and Release with ASan",
+  "parent_source_commit": "143dbe9a1d3b7141953e1c49e6f64e20facde618",
+  "source_manifest_sha256": "29f5fd112626963637c150806e8071efa2cb4e8a515532fa4eb76b1907dbfac5",
+  "sdk_commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "sdk_snapshot_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "ctest_passed": {
+    "release": [
+      "core_contracts",
+      "core_lifecycle_contracts",
+      "core_state_contracts",
+      "core_input_contracts",
+      "core_layout_contracts",
+      "core_render_contracts",
+      "sdk_adapter_mock_contracts",
+      "sdk_adapter_pin_rejection",
+      "sdk_adapter_warp_contracts",
+      "core_hello_world_snapshot_contracts",
+      "core_settings_snapshot_contracts",
+      "core_example_lifetime_contracts",
+      "sdk_pin_rejection",
+      "sdk_quad_warp",
+      "sdk_renderer_warp",
+      "sdk_renderer_recover-warp",
+      "sdk_renderer_memory_budget_warp"
+    ],
+    "consumer": [
+      "installed_core_consumer"
+    ],
+    "examples": [
+      "core_hello_world_snapshot_contracts",
+      "core_settings_snapshot_contracts",
+      "core_example_lifetime_contracts"
+    ],
+    "asan": [
+      "sdk_adapter_mock_contracts",
+      "sdk_adapter_warp_contracts"
+    ]
+  },
+  "gpu": {
+    "warp": {
+      "route": "d3d12",
+      "adapter": "Microsoft Basic Render Driver",
+      "adapter_id": 106811,
+      "software": true,
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation_errors": null,
+      "pixels_checked": 652,
+      "geometry_pixels_checked": 712,
+      "invalid_geometry_cases": 18
+    },
+    "hardware": {
+      "route": "d3d12",
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "adapter_id": 96452,
+      "software": false,
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation_errors": null,
+      "pixels_checked": 652,
+      "geometry_pixels_checked": 712,
+      "invalid_geometry_cases": 18
+    },
+    "validation": {
+      "route": "d3d12",
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "adapter_id": 96452,
+      "software": false,
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation_errors": 0,
+      "pixels_checked": 465,
+      "geometry_pixels_checked": 712,
+      "invalid_geometry_cases": 18
+    }
+  },
+  "mock": {
+    "route": "mock",
+    "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+    "recorded_draws": 3,
+    "unsupported_backend": true,
+    "thread_affinity": true,
+    "invalid_geometry_cases": 18
+  },
+  "validated_texture_sizes": [
+    [
+      3,
+      2
+    ],
+    [
+      65,
+      3
+    ]
+  ],
+  "validated_source_strides_bytes": [
+    12,
+    20,
+    264
+  ],
+  "installed_core_files_sha256": {
+    "lib/GraphicsUICore.lib": "a14e1e6a2f9a9d1f192183fc4881c7340c9fc8f4e3902ae3bff7a9b3ca1b4d42",
+    "lib/cmake/GraphicsUI/GraphicsUIConfig.cmake": "6924c2999140a08444d68f220dc41ed4afe4a7aaa425328b0218ebc6242b40b3",
+    "lib/cmake/GraphicsUI/GraphicsUIConfigVersion.cmake": "7888d65181f9bce3b8dac512377e62517e2543b7d09a56fc5f51e7f0eafc6d35",
+    "lib/cmake/GraphicsUI/GraphicsUITargets-release.cmake": "8d5d62863f79bf51cbedc6e9d27e35ffaa5f5c3c7f5d69e60d7e3aa46d01c5fb",
+    "lib/cmake/GraphicsUI/GraphicsUITargets.cmake": "6a12785096f1c7aa8351b27212da5e8d18e69d39c627ab6de92f20756b91840d",
+    "include/graphics-ui/core/component_tree.hpp": "42926425ad5e2beaf4c5a7ee331419a33207b3379c8527a17d60eb8633a81f6c",
+    "include/graphics-ui/core/core.hpp": "c43ae38e85e68ac4a20480927df29592897172c864f9a35c832b51686a8e504c",
+    "include/graphics-ui/core/input_dispatcher.hpp": "967c45b22069241bd4107f08faec9f4a37f2907d6fb40fdb2cad2089f941b83f",
+    "include/graphics-ui/core/layout.hpp": "46dec773919d38e266fa88bd3c81825679d8da2a44a95916862e569a37704c4b",
+    "include/graphics-ui/core/render.hpp": "23673f3e4ad1d9e878cf18b562c3437a0bcee09b4d4aa29db465b1733723766b",
+    "include/graphics-ui/core/state_store.hpp": "9ec9ef395649f69528f24f321328c99d26d88d383a1b76b4812c3a49f352bdd0",
+    "include/graphics-ui/core/version.hpp": "bfd28b9965fb9b33c9595ef063819f146ac7f1a67c2dc301a0c5008dbab171aa"
+  },
+  "timings_measured": false,
+  "window_presentation_measured": false,
+  "files_sha256": {
+    "asan-build.json": "dc1adc0f053df4b4c6f8a32a805bb853fd34bffc37f8846d007d911c6da7702d",
+    "asan-compile.json": "3f49c1140ab207847678d8e9c4d9dfaf3bcd7176626a2fdc4d9a3501d1acaf9b",
+    "asan-configure.json": "8d7a7057998efd9f78bddd97fc4fa482a82ec477734285db3efc6131d3dccee6",
+    "asan-ctest.json": "e6bd7ba4e5bc4461c1971708b9caf3a920a4d78a2751ac17651ced287c279278",
+    "asan-ctest.junit.xml": "0883cd119d7f1529ae52f71543eadec418a454ada0958c34d9e356081f87f0ff",
+    "asan-sdk-build.json": "06a63791668c5ea81323b19788529c5d73b7abeb99b7a79d8d3b31dfd1d87c4e",
+    "consumer-build.json": "fd59dc3f2947467e25ee2b4fbc4f0a056312fe0654988afb10b3507bd848bfdf",
+    "consumer-configure.json": "2313dfe951f2c40b25485c131f564eaadf0fa4a20190d2107c1153629b614276",
+    "consumer-ctest.json": "4e8e0190e06c7c9d89e0759176daf0edd16369273a0d112052df32e215b7ac9d",
+    "consumer-ctest.junit.xml": "415f090cd9d779509c0e9222b6933d2f96b96b40df5b9d833c82e31dce31eaa0",
+    "core-install.json": "4d2725d023d1f1f6cb3e7a5a77bca69cc91ca90a2ea3d85900d56f0ba576fb10",
+    "examples-build.json": "f42945ca12450a43802f40c012108088a0a03606a3c8d24d2ad83fc208374ed2",
+    "examples-configure.json": "73ba92e49d273a2ebba442a935b1eea0e96a97cd9305670191c0227917cfa9ff",
+    "examples-ctest.json": "b477c43311d2b88e3ee42d2b6105b5bb61b7a67fcfd2a3af5edb689d90af47e4",
+    "examples-ctest.junit.xml": "7fde1b1db88e65ef378b2d620c287c46c1f06b8d960ba247d7bd017ef8c9a0eb",
+    "hardware.json": "eb33ff6716148e93add3099b0eb48b334940fc8a688b9b35bb8590b9400e167a",
+    "initial-compiler-failure.json": "9b673c794c9b85de8d5781ad3b938b7d10f519ac87d0dfccf76556954a482b75",
+    "mock.json": "74bbd99b359b82ddfa7cee08644c85bcbd24e4600ca6a6b9a302a2392449549d",
+    "release-build.json": "47566e0e664c4ea336ca7bb7b7aea6b1ed966e076d2f547b19f636f71a48811d",
+    "release-configure.json": "a8a591eee3f1d160d77ed4527339abd26ae271e662f08ef772a469881b93f6d4",
+    "release-ctest.json": "f2e090174b47804b919e44edb88debf50e368e5e7f2457e693c1f962f2ded566",
+    "release-ctest.junit.xml": "d44a864bc8ba316264d5f20a6e747c4f16604fc6bcb52800a9a0bc0cd6e6fdb6",
+    "release-sdk-build.json": "b8b9f32f2c30f0d6685a6b4c33ef74885e344eb9e10566109155037b4c143860",
+    "validation.json": "08f085deefae6cca3e07e9718b9238665e15f49727b2a149b52cdbb6296897b6",
+    "warp.json": "3d640c6a66a2c86591713a07f72ee0bbc93c23745e8653e1e5fed91134cfbcdc"
+  }
+}
