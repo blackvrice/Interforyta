@@ -10,7 +10,7 @@
 | SDK-04 | partial atlas upload 효율 | 공개 buffer-to-texture 전체 copy 중심 | upload byte 측정 후 부분 갱신 요구 여부 결정 |
 | SDK-05 | video/3D texture 공유와 동기화 | 고수준 UI 외부 viewport 계약 미정 | 동일 SDK texture와 native 외부 interop 구분 |
 | SDK-06 | shader 다중 backend 배포 | DXBC bootstrap, SPIR-V 입력 존재 | validated shader 자산·컴파일 toolchain 선정; Core에 compiler 의존 금지 |
-| SDK-07 | loss/resize/in-flight 자원 | SDK API 존재, UI 경로 미검증 | viewport/atlas/cache generation 재구축 검사 |
+| SDK-07 | loss/resize/in-flight 자원 | P5-06에서 D3D12 제출 보유, 숨긴 Win32 swapchain 리사이즈와 WARP·하드웨어의 SDK 장치 제거·복구 검증 | GPU 아틀라스와 완료 프레임 세대 재구축 확인. 실제 표시와 외부 Viewport 공유는 P5-07 |
 | SDK-08 | GPU timestamp/diagnostic 범위 | API와 caps 존재 | UI pass 구간 정의, 미지원은 null |
 | SDK-09 | 색·알파 블렌드 계수 | 고정 D3D12 preset의 대상 알파 계수는 0 | P5-03은 추가 색 대상과 resolve를 사용한다. 이후 실제 UI 합성 비용을 측정해 독립 블렌드 계수와 중간 포맷 필요성을 판단한다. |
 

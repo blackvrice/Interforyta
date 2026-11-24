@@ -259,6 +259,17 @@ void mockContracts() {
           !selection.capabilities.display_list_text && selection.fallback_reason &&
           selection.fallback_reason->code == sdk::ErrorCode::unsupported_backend && selection.sdk_fingerprint.size() == 64,
           "Mock route was reported as a GPU capability");
+    check(!selection.capabilities.surface_frames && !selection.capabilities.device_recovery &&
+          !selection.capabilities.device_loss_testing &&
+          rejected(renderer->submitFrame(core::DisplayList{}, target), sdk::ErrorCode::unsupported_capability) &&
+          rejected(renderer->attachSurface({nullptr, 17, 11}), sdk::ErrorCode::unsupported_capability) &&
+          rejected(renderer->resourceStatistics(), sdk::ErrorCode::unsupported_capability) &&
+          rejected(renderer->recoverDevice(), sdk::ErrorCode::unsupported_capability),
+          "Mock advertised native frame or recovery support");
+    auto testing = options;
+    testing.enable_device_loss_testing = true;
+    check(rejected(sdk::Renderer::create(testing), sdk::ErrorCode::unsupported_backend),
+          "Explicit device-removal testing silently used Mock");
 
     const auto list = Scene{}.opaque();
     core::MockRenderer reference;

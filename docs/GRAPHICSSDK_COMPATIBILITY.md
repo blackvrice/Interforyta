@@ -22,7 +22,7 @@
 
 2026-11-24 P5-01은 같은 안정 SDK로 제품 어댑터를 빌드해 D3D12 하드웨어·WARP 화면 밖 RGBA8 사각형과 미지원 오류·명시적 Mock 대체를 검증했다. [P5-01 제품 경로](SDK_RENDERER.md)
 
-제품 swapchain·실제 표시, 하드웨어 장치 손실 복구와 Vulkan·Metal GPU 실행은 후속 검증 범위다.
+P5-06에서 고정 SDK의 D3D12 프레임 티켓·숨긴 Win32 swapchain 리사이즈와 WARP·GTX 장치 제거·복구를 검증했다. 실제 표시, 외부 Viewport와 Vulkan·Metal GPU 실행은 후속 검증 범위다. [제품 자원 수명 검증](SDK_RENDERER.md#p5-06-검증)
 원본 SDK는 다른 개발 작업으로 갱신될 수 있으며 현재 HEAD와 stable pin을 동치로 두지 않는다.
 최신 SDK 별도 CI는 아직 구축 전이다. [로드맵 CI 계획](ROADMAP.md#16-ci와-sdk-업데이트-계획)을 따른다.
 

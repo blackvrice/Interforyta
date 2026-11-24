@@ -3,8 +3,10 @@
 #include <graphics/Graphics.hpp>
 
 #include "glyph_atlas.hpp"
+#include "../core/owner_id.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <exception>
@@ -41,6 +43,19 @@ Error sdkError(std::string_view operation, const gfx::Error& error) {
 
 struct SdkFailure { Error error; };
 
+template<class T, class Operation>
+Result<T> adapterOperation(Operation&& operation) {
+    try {
+        return operation();
+    } catch (SdkFailure& failure) {
+        return std::unexpected(std::move(failure.error));
+    } catch (const std::bad_alloc&) {
+        return std::unexpected(Error{ErrorCode::out_of_memory, {}});
+    } catch (const std::length_error&) {
+        return std::unexpected(Error{ErrorCode::limit_exceeded, {}});
+    }
+}
+
 template<class T>
 T checked(gfx::Result<T> result, std::string_view operation) {
     if (!result) throw SdkFailure{sdkError(operation, result.error())};
@@ -63,7 +78,7 @@ bool mayUseMock(const Options& options) noexcept {
 }
 
 bool creationFallback(const Options& options, ErrorCode code) noexcept {
-    return mayUseMock(options) && !options.exact_adapter &&
+    return mayUseMock(options) && !options.exact_adapter && !options.enable_device_loss_testing &&
         (code == ErrorCode::unsupported_backend || code == ErrorCode::adapter_not_found || code == ErrorCode::unsupported_capability);
 }
 
@@ -216,6 +231,22 @@ struct CachedFrame {
     double dpi_scale;
     std::vector<core::RenderCommand> commands;
     std::vector<RenderColor> pixels;
+};
+
+struct PendingFrame {
+    gfx::Fence fence;
+    gfx::BufferPtr readback;
+    gfx::TextureFootprint footprint;
+    OffscreenTarget target;
+    std::uint64_t revision, id{};
+    FrameStatistics statistics;
+    bool surface{};
+};
+
+struct AttachedSurface {
+    gfx::Surface native;
+    gfx::SwapChainDesc description;
+    std::unique_ptr<gfx::SwapChain> swapchain;
 };
 
 Result<void> appendQuad(DisplayGeometry& geometry, LayoutRect bounds, PixelRect clip, OffscreenTarget target,
@@ -392,6 +423,33 @@ Error coreError(core::ErrorCode error) {
     if (error == core::ErrorCode::limit_exceeded) return {ErrorCode::limit_exceeded, "Display recording exceeds Core limits"};
     return {ErrorCode::invalid_argument, "Core rejected the display commands"};
 }
+
+void validateGpuTarget(OffscreenTarget target) {
+    checked(gfx::validateTextureDescription({target.width, target.height, gfx::Format::RGBA8UNorm, true}),
+            "Validate RGBA8 target");
+}
+
+void validateDpi(DisplayListOptions options) {
+    if (!std::isfinite(options.dpi_scale) || options.dpi_scale <= 0.0)
+        throw SdkFailure{{ErrorCode::invalid_argument, "DPI scale must be finite and positive"}};
+}
+
+void verifyDevice(gfx::Device& device, const AdapterInfo& adapter) {
+    const auto& caps = device.caps();
+    const gfx::AdapterId exact{gfx::Backend::D3D12, adapter.id.value};
+    if (caps.backend != exact.backend || caps.adapterId != exact ||
+        caps.softwareAdapter != (adapter.kind == AdapterClass::software))
+        throw SdkFailure{{ErrorCode::backend_failure, "SDK returned a different adapter than requested"}};
+    if (!caps.vertexInput || !caps.indexedDrawing)
+        throw SdkFailure{{ErrorCode::unsupported_capability, "The device lacks indexed vertex input"}};
+    // The SDK has no format query, so probe the color target before publishing support.
+    (void)checked(device.createTexture({1, 1, gfx::Format::RGBA8UNorm, true}), "Probe RGBA8 offscreen color target");
+}
+
+Capabilities capabilitiesFor(const gfx::DeviceCaps& caps, const Pipelines& pipelines, const Options& options) noexcept {
+    return {true, true, true, bool(pipelines.textured), bool(pipelines.resolve), bool(pipelines.glyphs),
+            caps.swapChain, caps.deviceRecovery, options.enable_device_loss_testing && caps.deviceLossInjection};
+}
 } // namespace
 
 Result<std::vector<AdapterInfo>> enumerateAdapters(Backend backend) {
@@ -417,6 +475,17 @@ Result<std::vector<AdapterInfo>> enumerateAdapters(Backend backend) {
 struct Renderer::Impl {
     explicit Impl(Options options)
         : options(options), selection{Route::mock, {}, {}, {}, std::string(gfx::buildFingerprint())} {}
+
+    void requireDevice() const {
+        if (owner != std::this_thread::get_id())
+            throw SdkFailure{{ErrorCode::wrong_thread, "Use native renderer resources on the creating thread"}};
+        if (!device)
+            throw SdkFailure{{ErrorCode::unsupported_capability, "The renderer has no GPU device"}};
+    }
+
+    detail::GlyphAtlas* activeAtlas() const noexcept {
+        return selection.capabilities.display_list_text ? glyph_atlas.get() : nullptr;
+    }
 
     std::optional<OffscreenImage> cachedImage(const core::DisplayList& list, OffscreenTarget target, double dpi_scale) {
         // Scene revisions describe publication, so different paint can share a revision.
@@ -467,15 +536,13 @@ struct Renderer::Impl {
         desc.softwareAdapter = software;
         desc.validation = options.validation;
         desc.adapter = exact;
+        desc.enableDeviceLossTesting = options.enable_device_loss_testing;
         try {
             auto candidate = checked(gfx::createDevice(desc), "Create exact D3D12 device");
             const auto& caps = candidate->caps();
-            if (caps.backend != exact.backend || caps.adapterId != exact || caps.softwareAdapter != software)
-                return std::unexpected(Error{ErrorCode::backend_failure, "SDK returned a different adapter than requested"});
-            if (!caps.vertexInput || !caps.indexedDrawing)
-                return std::unexpected(Error{ErrorCode::unsupported_capability, "The device lacks indexed vertex input"});
-            // The pinned API has no format query. Probe the exact color-target format before publishing support.
-            (void)checked(candidate->createTexture({1, 1, gfx::Format::RGBA8UNorm, true}), "Probe RGBA8 offscreen color target");
+            verifyDevice(*candidate, *adapter);
+            if (options.enable_device_loss_testing && !caps.deviceLossInjection)
+                return std::unexpected(Error{ErrorCode::unsupported_capability, "The device lacks opt-in removal testing"});
             std::unique_ptr<detail::GlyphAtlas> candidate_atlas;
             if (caps.bindingLayouts && caps.multipleRenderTargets) {
                 auto created = detail::GlyphAtlas::create();
@@ -485,8 +552,7 @@ struct Renderer::Impl {
             }
             auto candidate_pipelines = createPipelines(*candidate, caps, bool(candidate_atlas));
             selection.adapter = std::move(*adapter);
-            selection.capabilities = {true, true, true, bool(candidate_pipelines.textured), bool(candidate_pipelines.resolve),
-                                      bool(candidate_pipelines.glyphs)};
+            selection.capabilities = capabilitiesFor(caps, candidate_pipelines, options);
             selection.route = Route::d3d12;
             device = std::move(candidate);
             pipelines = std::move(candidate_pipelines);
@@ -497,11 +563,14 @@ struct Renderer::Impl {
         }
     }
 
-    OffscreenImage submit(GeometryView geometry, OffscreenTarget target, std::uint64_t revision,
-                          std::span<const DrawBatch> batches = {}, bool source_over = false, bool uses_glyphs = false) {
+    PendingFrame recordFrame(GeometryView geometry, OffscreenTarget target, std::uint64_t revision,
+                             std::span<const DrawBatch> batches = {}, bool source_over = false, bool uses_glyphs = false,
+                             gfx::TexturePtr backbuffer = {}) {
         checked(device->checkStatus(), "Check D3D12 device");
-        const auto color = checked(device->createTexture({target.width, target.height, gfx::Format::RGBA8UNorm, true}),
-                                   "Create offscreen color target");
+        const bool renders_surface = bool(backbuffer);
+        const auto color = renders_surface ? std::move(backbuffer) :
+            checked(device->createTexture({target.width, target.height, gfx::Format::RGBA8UNorm, true}),
+                    "Create offscreen color target");
         const auto footprint = checkedFootprint(*color, target.width, target.height);
         auto readback = checked(device->createBuffer({footprint.size, gfx::Memory::Readback}), "Create readback buffer");
         auto commands = checked(device->createCommandList(), "Create geometry command list");
@@ -579,23 +648,31 @@ struct Renderer::Impl {
         }
         checked(commands->transition(color, gfx::ResourceState::CopySource), "Transition color target for readback");
         checked(commands->copyTextureToBuffer(color, readback), "Copy offscreen pixels");
+        if (renders_surface)
+            checked(commands->transition(color, gfx::ResourceState::Present), "Restore current backbuffer to Present state");
         checked(commands->end(), "Close geometry command list");
         const auto fence = checked(device->queue().submit(*commands), "Submit geometry commands");
-        checked(device->queue().wait(fence), "Wait for geometry fence");
         statistics.submissions = 1;
         statistics.readback_bytes = footprint.size;
-        // Publish the replacement only once its upload and the last use of the old atlas are complete.
+        // The same queue orders later reads after this upload. The submitted SDK batch retains
+        // both staging and old atlas resources through their own fences.
         if (updated_atlas.texture) {
             glyph_texture = std::move(updated_atlas.texture);
             uploaded_atlas_revision = glyph_atlas->revision();
             ++atlas_uploads;
         }
+        return {fence, std::move(readback), footprint, target, revision, 0, statistics, renders_surface};
+    }
 
-        const auto bytes = checked(readback->read(0, footprint.size), "Read offscreen pixels");
+    OffscreenImage complete(const PendingFrame& frame, std::chrono::milliseconds timeout = std::chrono::seconds(30)) {
+        checked(device->queue().wait(frame.fence, timeout), "Wait for geometry fence");
+        const auto& target = frame.target;
+        const auto& footprint = frame.footprint;
+        const auto bytes = checked(frame.readback->read(0, footprint.size), "Read offscreen pixels");
         if (bytes.size() != footprint.size)
             throw SdkFailure{{ErrorCode::backend_failure, "SDK readback size disagrees with its reported footprint"}};
-        OffscreenImage image{revision, target.width, target.height,
-            std::vector<RenderColor>(static_cast<std::size_t>(target.width) * target.height), {}, statistics};
+        OffscreenImage image{frame.revision, target.width, target.height,
+            std::vector<RenderColor>(static_cast<std::size_t>(target.width) * target.height), {}, frame.statistics};
         for (std::size_t row = 0; row < target.height; ++row)
             std::memcpy(image.pixels.data() + row * target.width, bytes.data() + row * footprint.rowPitch,
                         footprint.rowBytes);
@@ -604,15 +681,112 @@ struct Renderer::Impl {
         return image;
     }
 
+    Result<std::uint64_t> enqueue(const core::DisplayList& list, OffscreenTarget target, DisplayListOptions display,
+                                  bool to_surface) {
+        if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
+        validateDpi(display);
+        checked(device->checkStatus(), "Check D3D12 device before queueing the frame");
+        const auto slot = std::ranges::find_if(pending, [](const auto& frame) { return !frame; });
+        if (slot == pending.end())
+            return std::unexpected(Error{ErrorCode::queue_full, "Finish or discard a pending frame before submitting another"});
+        if (last_frame_id == core::detail::serial_limit)
+            return std::unexpected(Error{ErrorCode::limit_exceeded, "Frame ticket identity exhausted"});
+
+        core::MockRenderer reference;
+        if (auto replayed = reference.replay(list); !replayed) return std::unexpected(coreError(replayed.error()));
+        auto geometry = prepare(*reference.recording(), target, display, selection.capabilities.display_list_source_over,
+                                activeAtlas());
+        if (!geometry) return std::unexpected(std::move(geometry.error()));
+        gfx::TexturePtr backbuffer;
+        if (to_surface) {
+            checked(device->checkSurfaceSupport(surface->native), "Check the host window");
+            backbuffer = checked(surface->swapchain->acquire(), "Acquire current swapchain buffer");
+        }
+        auto frame = recordFrame({geometry->vertices, geometry->indices, {}}, target, list.treeRevision(),
+                                 geometry->batches, geometry->source_over, geometry->uses_glyphs, std::move(backbuffer));
+        frame.id = ++last_frame_id;
+        // Slots are allocated with the renderer, so publishing a ticket can't allocate after GPU submit.
+        slot->emplace(std::move(frame));
+        return last_frame_id;
+    }
+
+    std::optional<PendingFrame>& findFrame(std::uint64_t ticket_owner, std::uint64_t generation, std::uint64_t id) {
+        requireDevice();
+        if (!id)
+            throw SdkFailure{{ErrorCode::invalid_argument, "Empty frame ticket"}};
+        if (ticket_owner != renderer_id)
+            throw SdkFailure{{ErrorCode::wrong_device, "Frame ticket belongs to another renderer"}};
+        if (generation != device_generation)
+            throw SdkFailure{{ErrorCode::stale_frame, "Frame ticket belongs to a retired device generation"}};
+        const auto slot = std::ranges::find_if(pending, [id](const auto& frame) { return frame && frame->id == id; });
+        if (slot == pending.end())
+            throw SdkFailure{{ErrorCode::stale_frame, "Frame was already consumed, discarded or invalidated"}};
+        return *slot;
+    }
+
+    void waitSurfaceFrames() {
+        gfx::Fence latest{};
+        for (const auto& frame : pending)
+            if (frame && frame->surface && frame->fence.value > latest.value) latest = frame->fence;
+        if (latest.value)
+            checked(device->queue().wait(latest), "Wait for submitted swapchain buffers");
+    }
+
+    void cancelSurfaceFrames() noexcept {
+        for (auto& frame : pending)
+            if (frame && frame->surface) frame.reset();
+    }
+
+    void rebuildLostDevice() {
+        if (!selection.capabilities.device_recovery)
+            throw SdkFailure{{ErrorCode::unsupported_capability, "The selected GPU device does not support recovery"}};
+        if (device_generation == core::detail::serial_limit)
+            throw SdkFailure{{ErrorCode::limit_exceeded, "Device generation exhausted"}};
+        if (!recovery_candidate) {
+            recovery_candidate = checked(device->recover(), "Recover exact GraphicsSDK device");
+        } else {
+            auto status = recovery_candidate->checkStatus();
+            if (!status && status.error().code == gfx::ErrorCode::DeviceLost)
+                recovery_candidate = checked(recovery_candidate->recover(), "Recover replacement GraphicsSDK device");
+            else
+                checked(std::move(status), "Check replacement GraphicsSDK device");
+        }
+        // SDK recovery is single-use per retired device. Keep its replacement for a UI-level retry
+        // if pipeline or host window reconstruction fails before publication.
+        auto& candidate = *recovery_candidate;
+        verifyDevice(candidate, *selection.adapter);
+        auto replacement = createPipelines(candidate, candidate.caps(), bool(glyph_atlas));
+        std::unique_ptr<gfx::SwapChain> replacement_surface;
+        if (surface) {
+            checked(candidate.checkSurfaceSupport(surface->native), "Check host window during recovery");
+            replacement_surface = checked(candidate.createSwapChain(surface->native, surface->description),
+                                          "Rebuild swapchain for recovered device");
+        }
+        for (auto& frame : pending) frame.reset();
+        if (surface) surface->swapchain = std::move(replacement_surface);
+        glyph_texture.reset();
+        uploaded_atlas_revision = 0;
+        cached_frame.reset();
+        selection.capabilities = capabilitiesFor(candidate.caps(), replacement, options);
+        pipelines = std::move(replacement);
+        device = std::move(recovery_candidate);
+        ++device_generation;
+    }
+
     Options options;
     Selection selection;
     std::thread::id owner = std::this_thread::get_id();
+    const std::uint64_t renderer_id = core::detail::allocateOwner();
+    std::uint64_t device_generation = 1, last_frame_id{};
     std::unique_ptr<gfx::Device> device;
+    std::unique_ptr<gfx::Device> recovery_candidate;
     Pipelines pipelines;
     std::unique_ptr<detail::GlyphAtlas> glyph_atlas;
     gfx::TexturePtr glyph_texture;
     std::uint64_t uploaded_atlas_revision{}, atlas_uploads{};
     std::optional<CachedFrame> cached_frame;
+    std::array<std::optional<PendingFrame>, 4> pending;
+    std::optional<AttachedSurface> surface;
 };
 
 Renderer::Renderer(std::unique_ptr<Impl> impl) noexcept : impl_(std::move(impl)) {}
@@ -627,6 +801,8 @@ Result<std::unique_ptr<Renderer>> Renderer::create(Options options) {
         if (options.surface != SurfaceKind::offscreen)
             return std::unexpected(Error{ErrorCode::unsupported_target, "Presentation is not implemented by this adapter"});
         auto impl = std::make_unique<Impl>(options);
+        if (!impl->renderer_id)
+            return std::unexpected(Error{ErrorCode::limit_exceeded, "Renderer identity exhausted"});
         auto selected = impl->select();
         if (!selected) {
             if (!creationFallback(options, selected.error().code)) return std::unexpected(std::move(selected.error()));
@@ -685,8 +861,7 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
         if (impl_->owner != std::this_thread::get_id())
             return std::unexpected(Error{ErrorCode::wrong_thread, "Render on the creating thread"});
         if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
-        if (!std::isfinite(options.dpi_scale) || options.dpi_scale <= 0.0)
-            return std::unexpected(Error{ErrorCode::invalid_argument, "DPI scale must be finite and positive"});
+        validateDpi(options);
         if (auto cached = impl_->cachedImage(list, target, options.dpi_scale)) return std::move(*cached);
 
         core::MockRenderer reference;
@@ -696,16 +871,17 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
         if (impl_->selection.route == Route::mock)
             return MockOutput{recording, *impl_->selection.fallback_reason};
 
+        checked(impl_->device->checkStatus(), "Check D3D12 device before preparing the frame");
         auto geometry = prepare(recording, target, options, impl_->selection.capabilities.display_list_source_over,
-                                impl_->glyph_atlas.get());
+                                impl_->activeAtlas());
         if (!geometry) {
             const auto code = geometry.error().code;
             if (mayUseMock(impl_->options) && (code == ErrorCode::unsupported_command || code == ErrorCode::unsupported_target))
                 return MockOutput{recording, std::move(geometry.error())};
             return std::unexpected(std::move(geometry.error()));
         }
-        auto image = impl_->submit({geometry->vertices, geometry->indices, {}}, target, list.treeRevision(),
-                                   geometry->batches, geometry->source_over, geometry->uses_glyphs);
+        auto image = impl_->complete(impl_->recordFrame({geometry->vertices, geometry->indices, {}}, target,
+                                     list.treeRevision(), geometry->batches, geometry->source_over, geometry->uses_glyphs));
         impl_->rememberImage(list, target, options.dpi_scale, image);
         return image;
     } catch (SdkFailure& failure) {
@@ -725,8 +901,7 @@ Result<OffscreenImage> Renderer::renderGeometry(GeometryView geometry, Offscreen
         if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
         if (target.format != Format::rgba8_unorm)
             return std::unexpected(Error{ErrorCode::unsupported_target, "The GPU route supports RGBA8 offscreen targets"});
-        checked(gfx::validateTextureDescription({target.width, target.height, gfx::Format::RGBA8UNorm, true}),
-                "Validate geometry target");
+        validateGpuTarget(target);
         if (auto valid = validateGeometry(geometry, target); !valid) return std::unexpected(std::move(valid.error()));
         if (!impl_->selection.capabilities.indexed_geometry)
             return std::unexpected(Error{ErrorCode::unsupported_capability, "Geometry requires an indexed GPU route"});
@@ -740,7 +915,7 @@ Result<OffscreenImage> Renderer::renderGeometry(GeometryView geometry, Offscreen
             vertex.y = static_cast<float>(y);
         }
         geometry.vertices = vertices;
-        return impl_->submit(geometry, target, 0);
+        return impl_->complete(impl_->recordFrame(geometry, target, 0));
     } catch (SdkFailure& failure) {
         return std::unexpected(std::move(failure.error));
     } catch (const std::bad_alloc&) {
@@ -748,6 +923,152 @@ Result<OffscreenImage> Renderer::renderGeometry(GeometryView geometry, Offscreen
     } catch (const std::length_error&) {
         return std::unexpected(Error{ErrorCode::limit_exceeded, {}});
     }
+}
+
+Result<FrameTicket> Renderer::submitFrame(const core::DisplayList& list, OffscreenTarget target, DisplayListOptions options) {
+    return adapterOperation<FrameTicket>([&]() -> Result<FrameTicket> {
+        impl_->requireDevice();
+        auto id = impl_->enqueue(list, target, options, false);
+        if (!id) return std::unexpected(std::move(id.error()));
+        return FrameTicket{impl_->renderer_id, impl_->device_generation, *id};
+    });
+}
+
+Result<OffscreenImage> Renderer::finishFrame(FrameTicket ticket, std::chrono::milliseconds timeout) {
+    return adapterOperation<OffscreenImage>([&]() -> Result<OffscreenImage> {
+        auto& slot = impl_->findFrame(ticket.owner_, ticket.generation_, ticket.id_);
+        auto image = impl_->complete(*slot, timeout);
+        slot.reset();
+        return image;
+    });
+}
+
+Result<void> Renderer::discardFrame(FrameTicket ticket, std::chrono::milliseconds timeout) {
+    return adapterOperation<void>([&] {
+        auto& slot = impl_->findFrame(ticket.owner_, ticket.generation_, ticket.id_);
+        checked(impl_->device->queue().wait(slot->fence, timeout), "Wait before discarding the frame");
+        slot.reset();
+        return Result<void>{};
+    });
+}
+
+Result<void> Renderer::attachSurface(Win32Surface surface) {
+    return adapterOperation<void>([&]() -> Result<void> {
+        impl_->requireDevice();
+        if (!impl_->selection.capabilities.surface_frames)
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "Swapchain buffers are unavailable"});
+        if (impl_->surface)
+            return std::unexpected(Error{ErrorCode::invalid_state, "Detach the current surface first"});
+        validateGpuTarget({surface.width, surface.height});
+        const gfx::Surface native{gfx::SurfaceKind::Win32, surface.window};
+        const gfx::SwapChainDesc description{surface.width, surface.height, 2, false};
+        checked(impl_->device->checkSurfaceSupport(native), "Check the supplied Win32 window");
+        auto chain = checked(impl_->device->createSwapChain(native, description), "Create swapchain for the supplied window");
+        impl_->surface.emplace(AttachedSurface{native, description, std::move(chain)});
+        return {};
+    });
+}
+
+Result<void> Renderer::resizeSurface(std::uint32_t width, std::uint32_t height) {
+    return adapterOperation<void>([&]() -> Result<void> {
+        impl_->requireDevice();
+        if (!impl_->surface)
+            return std::unexpected(Error{ErrorCode::invalid_state, "Attach a surface before resizing"});
+        validateGpuTarget({width, height});
+        auto& surface = *impl_->surface;
+        checked(impl_->device->checkSurfaceSupport(surface.native), "Check the host window before resize");
+        if (surface.swapchain && surface.description.width == width && surface.description.height == height) return {};
+        impl_->waitSurfaceFrames();
+        auto requested = surface.description;
+        requested.width = width;
+        requested.height = height;
+        if (surface.swapchain) {
+            auto resized = surface.swapchain->resize(width, height);
+            if (!resized) {
+                if (resized.error().code != gfx::ErrorCode::DeviceLost && resized.error().code != gfx::ErrorCode::Timeout) {
+                    // A native resize can fail while rebuilding its buffer wrappers. Keep the
+                    // old extent only if it still has a usable buffer of that extent.
+                    auto retained = surface.swapchain->acquire();
+                    const bool preserved = retained && (*retained)->description().width == surface.description.width &&
+                        (*retained)->description().height == surface.description.height;
+                    if (retained) retained->reset();
+                    if (!preserved) {
+                        surface.swapchain.reset();
+                        impl_->cancelSurfaceFrames();
+                    }
+                }
+                return std::unexpected(sdkError("Resize swapchain buffers", resized.error()));
+            }
+        } else {
+            surface.swapchain = checked(impl_->device->createSwapChain(surface.native, requested),
+                                        "Recreate swapchain after a failed resize");
+        }
+        surface.description = requested;
+        impl_->cancelSurfaceFrames();
+        return {};
+    });
+}
+
+Result<void> Renderer::detachSurface() {
+    return adapterOperation<void>([&]() -> Result<void> {
+        impl_->requireDevice();
+        if (!impl_->surface)
+            return std::unexpected(Error{ErrorCode::invalid_state, "No surface is attached"});
+        try {
+            impl_->waitSurfaceFrames();
+        } catch (const SdkFailure& failure) {
+            if (failure.error.code != ErrorCode::device_lost) throw;
+        }
+        impl_->surface.reset();
+        impl_->cancelSurfaceFrames();
+        return {};
+    });
+}
+
+Result<FrameTicket> Renderer::submitSurfaceFrame(const core::DisplayList& list, core::RenderColor clear, DisplayListOptions options) {
+    return adapterOperation<FrameTicket>([&]() -> Result<FrameTicket> {
+        impl_->requireDevice();
+        if (!impl_->surface || !impl_->surface->swapchain)
+            return std::unexpected(Error{ErrorCode::invalid_state, "A ready swapchain is required"});
+        const auto& desc = impl_->surface->description;
+        const OffscreenTarget target{desc.width, desc.height, Format::rgba8_unorm, clear};
+        auto id = impl_->enqueue(list, target, options, true);
+        if (!id) return std::unexpected(std::move(id.error()));
+        return FrameTicket{impl_->renderer_id, impl_->device_generation, *id};
+    });
+}
+
+Result<RendererResourceStatistics> Renderer::resourceStatistics() const {
+    return adapterOperation<RendererResourceStatistics>([&]() -> Result<RendererResourceStatistics> {
+        impl_->requireDevice();
+        const auto native = checked(impl_->device->resourceStatistics(), "Inspect native renderer resources");
+        RendererResourceStatistics result{impl_->device_generation, 0, 0, native.pendingSubmissions,
+                                         native.uniqueResources, native.resourceAllocationBytes};
+        for (const auto& frame : impl_->pending) {
+            if (!frame) continue;
+            ++result.pending_frames;
+            if (frame->surface) ++result.pending_surface_frames;
+        }
+        return result;
+    });
+}
+
+Result<void> Renderer::recoverDevice() {
+    return adapterOperation<void>([&] {
+        impl_->requireDevice();
+        impl_->rebuildLostDevice();
+        return Result<void>{};
+    });
+}
+
+Result<void> Renderer::removeDeviceForTesting() {
+    return adapterOperation<void>([&]() -> Result<void> {
+        impl_->requireDevice();
+        if (!impl_->selection.capabilities.device_loss_testing)
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "Explicit native removal testing is unavailable"});
+        checked(impl_->device->removeForTesting(), "Remove the current test device");
+        return {};
+    });
 }
 
 } // namespace graphics_ui::sdk

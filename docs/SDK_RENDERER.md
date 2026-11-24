@@ -30,6 +30,22 @@ Windows CTest는 Mock, pin 거부, WARP 픽셀을 검사한다. Visual Studio �
 
 명시적으로 `Fallback::mock`을 지정한 호출자는 지원되지 않는 백엔드·장치 종류·기능에 대해 생성 시 Mock을 받을 수 있다. 정확한 장치 지정, validation 활성화, 창 표시 요청은 생성 시 해당 조건의 오류를 반환한다. 이미 선택된 GPU의 특정 프레임에 미지원 명령이나 포맷이 있으면 `MockOutput`에 Core 렌더 기록과 이유를 담는다. Core 원본 클립을 보존하는 기록이며 픽셀은 생성하지 않는다. 다음 지원 프레임은 같은 GPU에서 처리한다. 잘못된 인수나 스레드, 장치 손실, 타임아웃, 메모리 부족 등은 오류로 전달한다.
 
+## 프레임 티켓과 Win32 표면 수명
+
+`submitFrame(list, target)`은 렌더러의 생성 스레드에서 GPU 작업을 큐에 넣고 `FrameTicket`을 반환한다. 이 시점부터 UI 트리와 DisplayList를 해제할 수 있다. 제출의 아틀라스·버퍼·텍스처는 SDK가 GPU 펜스까지 보유하고, 렌더러는 티켓마다 픽셀 읽기 버퍼를 보유한다. 크기가 다른 화면 밖 프레임도 서로 독립적인 티켓으로 완료할 수 있다.
+
+`finishFrame(ticket)`은 펜스 완료를 기다린 뒤 RGBA8 이미지를 반환하고 티켓을 소비한다. `discardFrame(ticket)`은 펜스 완료 뒤 이미지 읽기를 생략하고 티켓을 소비한다. 기본 대기는 30초이며, 0 ms는 즉시 검사한다. `timeout` 뒤에는 같은 티켓을 다시 사용할 수 있다. 한 렌더러에 미수거 티켓 네 개를 보관하며, 추가 요청은 `queue_full`을 반환한다. 다른 렌더러에서 발행한 티켓은 `wrong_device`, 소비·폐기·무효화된 티켓은 `stale_frame`을 반환한다.
+
+Win32 호스트는 생성 스레드의 살아 있는 HWND를 `attachSurface({window, width, height})`에 전달하고 표면 연결 또는 렌더러가 끝날 때까지 창을 보유한다. `submitSurfaceFrame(list, clear)`는 현재 swapchain 버퍼에서 읽어올 티켓을 생성하고 백버퍼를 Present 상태로 되돌린다. 크기가 바뀌면 `resizeSurface()`가 제출된 표면 작업을 기다리고 기존 표면 티켓을 무효화한다. 기존 화면 밖 티켓은 계속 읽을 수 있다. 동일 크기는 기존 표면을 유지한다. `detachSurface()`도 표면 티켓을 정리한다. 실제 표시와 외부 Viewport는 P5-07에서 검증한다.
+
+`resourceStatistics()`는 장치 세대, 미수거 티켓 수, SDK가 집계한 미완료 제출과 자원 할당을 반환한다. GPU가 이미 작업을 끝내도 읽히거나 폐기될 때까지 티켓은 미수거 상태에 남는다.
+
+## 장치 재생성과 복구
+
+`device_lost`를 관찰한 뒤 `recoverDevice()`를 호출한다. 어댑터는 같은 GPU에서 파이프라인과 연결된 swapchain을 재생성한다. 성공하면 세대를 올리고 이전 세대 티켓·GPU 아틀라스·완료 프레임 캐시를 무효화한다. CPU 글리프와 폰트 ID를 보존해 다음 실행에서 GPU 아틀라스를 다시 올린다. 재생성한 장치에서 호스트 창 검사나 구성 재생성이 실패하면 오류를 반환한다. 사라진 표면은 분리할 수 있고, 같은 복구를 다시 호출하면 구성 재생성을 재시도한다.
+
+같은 프로세스에서 동일 어댑터를 사용하는 다른 D3D12 구성요소가 손실 장치의 참조를 잡고 있으면 장치 재생성이 실패할 수 있다. 호스트는 관련 객체를 정리한 뒤 복구를 재시도한다. `enable_device_loss_testing`을 명시했을 때만 `removeDeviceForTesting()`를 사용할 수 있다. [Microsoft D3D12 장치 수명 계약](https://learn.microsoft.com/en-us/windows/win32/api/d3d12/nf-d3d12-d3d12createdevice)
+
 ## DisplayList 합성과 DPI
 
 `render(list, target, {.dpi_scale = 1.25})`로 논리 좌표 한 단위를 1.25 물리 픽셀로 그릴 수 있다. 기본값은 1이며, 양의 유한값만 받는다. 대상의 width와 height는 물리 픽셀이다. 좌표를 변환한 뒤 사각형의 왼쪽·위쪽 경계는 포함하고 오른쪽·아래쪽 경계는 제외한다. 픽셀 중심이 사각형과 모든 활성 클립 안에 있을 때 색을 기록한다. GPU scissor는 중첩 클립의 교집합을 적용하며, 같은 scissor를 쓰는 인접 명령을 원래 그리기 순서대로 제출한다.
@@ -149,3 +165,17 @@ cmake --build out/sdk-adapter --config Release --target gui_sdk_adapter_profile
 & ./out/sdk-adapter/Release/gui_sdk_adapter_profile.exe --warp ./out/warp-run.rgba
 & ./out/sdk-adapter/Release/gui_sdk_adapter_profile.exe --hardware ./out/hardware-run.rgba
 ```
+
+## P5-06 검증
+
+| Windows D3D12 실행 | 기준과 일치한 픽셀 | 복구 성공 | 종료 GPU 자원 |
+|---|---:|---:|---:|
+| WARP 제거·복구 | 347,378 | 2회 | 0 |
+| GTX 1660 SUPER validation | 171,762 | 0회 | 0 |
+| GTX 1660 SUPER 제거·복구 | 272,114 | 1회 | 0 |
+
+UI 트리와 명령을 제출 뒤 해제하고 크기·아틀라스가 다른 티켓을 역순으로 완료했다. WARP에서 실제 미완료 native 제출 2개와 0 ms 펜스 타임아웃 뒤 성공을 관찰했다. 숨긴 Win32 swapchain의 168×96에서 224×112로의 전환에서 표면 티켓을 무효화하고 화면 밖 티켓의 픽셀을 확인했다. 하드웨어 validation 오류는 0건이었다.
+
+SDK의 명시적 장치 제거를 사용했다. 동일 어댑터의 다른 렌더러가 장치 참조를 보유하면 재생성이 `DXGI_ERROR_DEVICE_REMOVED`를 반환했다. 참조 해제 뒤 재시도는 성공했다. 사라진 호스트 창의 재생성 오류와 분리 후 재시도도 검증했다. 이전 장치 티켓은 거부했고 CPU 글리프를 새 GPU 아틀라스로 올려 같은 출력을 얻었다. [Microsoft D3D12 장치 수명 계약](https://learn.microsoft.com/en-us/windows/win32/api/d3d12/nf-d3d12-d3d12createdevice)
+
+Release 회귀 18개, ASan 3개, Core 설치 소비자·예제 4개가 통과했다. P5-05의 WARP·GTX 픽셀 스트림 SHA-256과 배치·캐시 제출 횟수도 일치했다. [실행 원자료](../benchmarks/results/phase5/2026-11-24/sdk-frame-lifetime-01/summary.json) · [다음 작업 P5-07](ROADMAP_STATUS.md#p5-07)

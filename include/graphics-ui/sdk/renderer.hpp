@@ -2,6 +2,7 @@
 
 #include <graphics-ui/core/render.hpp>
 
+#include <chrono>
 #include <cstddef>
 #include <span>
 #include <string_view>
@@ -19,6 +20,7 @@ enum class ErrorCode {
     invalid_argument, invalid_state, wrong_thread, wrong_device, unsupported_backend,
     adapter_not_found, unsupported_target, unsupported_capability, unsupported_command,
     out_of_memory, limit_exceeded, device_lost, timeout, backend_failure,
+    stale_frame, queue_full,
 };
 
 struct Error {
@@ -49,6 +51,7 @@ struct Options {
     SurfaceKind surface = SurfaceKind::offscreen;
     Fallback fallback = Fallback::none;
     bool validation{};
+    bool enable_device_loss_testing{};
 };
 
 struct Capabilities {
@@ -58,6 +61,9 @@ struct Capabilities {
     bool rgba8_texture_upload{};
     bool display_list_source_over{};
     bool display_list_text{};
+    bool surface_frames{};
+    bool device_recovery{};
+    bool device_loss_testing{};
 };
 
 struct Selection {
@@ -124,6 +130,29 @@ struct MockOutput {
 
 using RenderOutput = std::variant<OffscreenImage, MockOutput>;
 
+class FrameTicket {
+public:
+    FrameTicket() = default;
+    bool operator==(const FrameTicket&) const = default;
+
+private:
+    friend class Renderer;
+    FrameTicket(std::uint64_t owner, std::uint64_t generation, std::uint64_t id) noexcept
+        : owner_(owner), generation_(generation), id_(id) {}
+    std::uint64_t owner_{}, generation_{}, id_{};
+};
+
+struct Win32Surface {
+    void* window{}; // Borrowed HWND on the renderer's creating thread.
+    std::uint32_t width{}, height{};
+};
+
+struct RendererResourceStatistics {
+    std::uint64_t device_generation{};
+    std::size_t pending_frames{}, pending_surface_frames{};
+    std::uint64_t native_pending_submissions{}, native_resources{}, native_resource_bytes{};
+};
+
 // Identities are backend scoped and valid for the current adapter topology.
 [[nodiscard]] Result<std::vector<AdapterInfo>> enumerateAdapters(Backend backend);
 
@@ -146,6 +175,21 @@ public:
                                                DisplayListOptions options = {});
     // Borrowed triangle-list data is only used during this call. Geometry has no tree revision or Mock output.
     [[nodiscard]] Result<OffscreenImage> renderGeometry(GeometryView geometry, OffscreenTarget target);
+    // Queue a GPU frame without waiting. The immutable list can be destroyed after this call.
+    [[nodiscard]] Result<FrameTicket> submitFrame(const core::DisplayList& list, OffscreenTarget target,
+                                                 DisplayListOptions options = {});
+    [[nodiscard]] Result<OffscreenImage> finishFrame(FrameTicket ticket, std::chrono::milliseconds timeout = std::chrono::seconds(30));
+    [[nodiscard]] Result<void> discardFrame(FrameTicket ticket, std::chrono::milliseconds timeout = std::chrono::seconds(30));
+    // The host keeps its window alive through detach or destruction of the renderer.
+    [[nodiscard]] Result<void> attachSurface(Win32Surface surface);
+    [[nodiscard]] Result<void> resizeSurface(std::uint32_t width, std::uint32_t height);
+    [[nodiscard]] Result<void> detachSurface();
+    // Readback from the current swapchain buffer. Leaves the buffer in Present state.
+    [[nodiscard]] Result<FrameTicket> submitSurfaceFrame(const core::DisplayList& list, core::RenderColor clear,
+                                                        DisplayListOptions options = {});
+    [[nodiscard]] Result<RendererResourceStatistics> resourceStatistics() const;
+    [[nodiscard]] Result<void> recoverDevice();
+    [[nodiscard]] Result<void> removeDeviceForTesting();
 
 private:
     struct Impl;

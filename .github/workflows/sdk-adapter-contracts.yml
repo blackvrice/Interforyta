@@ -15,6 +15,7 @@ on:
       - 'prototypes/renderer-adapter/draw_plan.*'
       - 'prototypes/renderer-adapter/glyphs.cpp'
       - 'tests/sdk_adapter_tests.cpp'
+      - 'tests/sdk_adapter_lifetime_tests.cpp'
       - 'tests/sdk_adapter_profile.cpp'
       - 'tests/reject_modified_sdk.py'
       - 'tools/prepare_sdk.py'
@@ -33,6 +34,7 @@ on:
       - 'prototypes/renderer-adapter/draw_plan.*'
       - 'prototypes/renderer-adapter/glyphs.cpp'
       - 'tests/sdk_adapter_tests.cpp'
+      - 'tests/sdk_adapter_lifetime_tests.cpp'
       - 'tests/sdk_adapter_profile.cpp'
       - 'tests/reject_modified_sdk.py'
       - 'tools/prepare_sdk.py'
@@ -72,6 +74,6 @@ jobs:
         run: |
           cmake --build build --config Release --target gui_sdk_adapter_tests --parallel 2
           ctest --test-dir build -C Release -R '^sdk_adapter_(mock_contracts|pin_rejection)$' --no-tests=error --output-on-failure
-      - name: Build the profiling executable
+      - name: Build the Windows lifetime and profiling executables
         if: runner.os == 'Windows'
-        run: cmake --build build --config Release --target gui_sdk_adapter_profile --parallel 2
+        run: cmake --build build --config Release --target gui_sdk_adapter_lifetime_tests gui_sdk_adapter_profile --parallel 2
