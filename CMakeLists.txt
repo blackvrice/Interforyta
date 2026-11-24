@@ -385,6 +385,8 @@ if(GUI_BUILD_SDK_ADAPTER)
         "--make-program=${CMAKE_MAKE_PROGRAM}" --product-adapter)
     set_tests_properties(sdk_adapter_pin_rejection PROPERTIES TIMEOUT 150)
     if(WIN32)
+      add_executable(gui_sdk_adapter_profile tests/sdk_adapter_profile.cpp)
+      target_link_libraries(gui_sdk_adapter_profile PRIVATE GraphicsUI::SdkRenderer)
       target_sources(gui_sdk_adapter_tests PRIVATE
         prototypes/renderer-adapter/glyphs.cpp prototypes/renderer-adapter/draw_plan.cpp)
       target_include_directories(gui_sdk_adapter_tests PRIVATE "${PROJECT_SOURCE_DIR}/prototypes/common")

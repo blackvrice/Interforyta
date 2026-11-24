@@ -341,7 +341,7 @@ gfx::BufferPtr uploadBuffer(gfx::Device& device, std::span<const std::byte> byte
     return buffer;
 }
 
-struct TextureUpload { gfx::TexturePtr texture; gfx::BufferPtr upload; };
+struct TextureUpload { gfx::TexturePtr texture; gfx::BufferPtr upload; std::uint64_t bytes{}; };
 
 TextureUpload uploadTexture(gfx::Device& device, gfx::CommandList& commands, TextureView source) {
     auto texture = checked(device.createTexture({source.width, source.height, gfx::Format::RGBA8UNorm}), "Create sampled texture");
@@ -354,18 +354,22 @@ TextureUpload uploadTexture(gfx::Device& device, gfx::CommandList& commands, Tex
     checked(commands.transition(texture, gfx::ResourceState::CopyDestination), "Transition texture to copy destination");
     checked(commands.copyBufferToTexture(upload, texture), "Upload RGBA8 texture");
     checked(commands.transition(texture, gfx::ResourceState::ShaderRead), "Transition texture to shader read");
-    return {std::move(texture), std::move(upload)};
+    return {std::move(texture), std::move(upload), footprint.size};
 }
 
-void drawGeometry(gfx::CommandList& commands, std::uint32_t index_count, std::span<const DrawBatch> batches) {
+void drawGeometry(gfx::CommandList& commands, std::uint32_t index_count, std::span<const DrawBatch> batches,
+                  FrameStatistics& statistics) {
     if (batches.empty()) {
         checked(commands.drawIndexed(index_count), "Draw indexed geometry");
+        ++statistics.draw_calls;
         return;
     }
     for (const auto& batch : batches) {
         const auto [left, top, right, bottom] = batch.clip;
         checked(commands.setScissor(left, top, right - left, bottom - top), "Set display-list scissor");
         checked(commands.drawIndexed(batch.index_count, 1, batch.first_index), "Draw ordered display-list batch");
+        ++statistics.scissor_calls;
+        ++statistics.draw_calls;
     }
 }
 
@@ -455,18 +459,22 @@ struct Renderer::Impl {
         auto readback = checked(device->createBuffer({footprint.size, gfx::Memory::Readback}), "Create readback buffer");
         auto commands = checked(device->createCommandList(), "Create geometry command list");
         checked(commands->begin(), "Begin commands");
+        FrameStatistics statistics;
         gfx::BufferPtr vertices, indices;
         if (!geometry.indices.empty()) {
             vertices = uploadBuffer(*device, std::as_bytes(geometry.vertices));
             indices = uploadBuffer(*device, std::as_bytes(geometry.indices));
             checked(commands->transition(vertices, gfx::ResourceState::VertexBuffer), "Transition geometry vertices");
             checked(commands->transition(indices, gfx::ResourceState::IndexBuffer), "Transition geometry indices");
+            statistics.geometry_upload_bytes = std::uint64_t(geometry.vertices.size_bytes()) + geometry.indices.size_bytes();
         }
         TextureUpload sampled;
         if (geometry.texture) sampled = uploadTexture(*device, *commands, *geometry.texture);
         TextureUpload updated_atlas;
         if (uses_glyphs && uploaded_atlas_revision != glyph_atlas->revision())
             updated_atlas = uploadTexture(*device, *commands, glyph_atlas->texture());
+        statistics.texture_upload_bytes = sampled.bytes + updated_atlas.bytes;
+        statistics.glyph_atlas_reused = uses_glyphs && !updated_atlas.texture;
         const auto clear = clearColor(target.clear);
         gfx::TexturePtr accumulated_color, accumulated_opacity, squared_transmittance;
         if (source_over) {
@@ -503,7 +511,7 @@ struct Renderer::Impl {
                 const auto& atlas = updated_atlas.texture ? updated_atlas.texture : glyph_texture;
                 checked(commands->bindResources({{{0, 0, atlas}}, {}}), "Bind glyph atlas");
             }
-            drawGeometry(*commands, static_cast<std::uint32_t>(geometry.indices.size()), batches);
+            drawGeometry(*commands, static_cast<std::uint32_t>(geometry.indices.size()), batches, statistics);
         }
         checked(commands->endRenderPass(), "End geometry render pass");
         if (source_over) {
@@ -518,6 +526,7 @@ struct Renderer::Impl {
                     "Bind composition targets");
             const auto first_vertex = static_cast<std::uint32_t>(geometry.vertices.size() - 3);
             checked(commands->draw(3, 1, first_vertex), "Resolve straight RGBA8 pixels");
+            ++statistics.draw_calls;
             checked(commands->endRenderPass(), "End straight RGBA resolve");
         }
         checked(commands->transition(color, gfx::ResourceState::CopySource), "Transition color target for readback");
@@ -525,6 +534,8 @@ struct Renderer::Impl {
         checked(commands->end(), "Close geometry command list");
         const auto fence = checked(device->queue().submit(*commands), "Submit geometry commands");
         checked(device->queue().wait(fence), "Wait for geometry fence");
+        statistics.submissions = 1;
+        statistics.readback_bytes = footprint.size;
         // Publish the replacement only once its upload and the last use of the old atlas are complete.
         if (updated_atlas.texture) {
             glyph_texture = std::move(updated_atlas.texture);
@@ -536,7 +547,7 @@ struct Renderer::Impl {
         if (bytes.size() != footprint.size)
             throw SdkFailure{{ErrorCode::backend_failure, "SDK readback size disagrees with its reported footprint"}};
         OffscreenImage image{revision, target.width, target.height,
-            std::vector<RenderColor>(static_cast<std::size_t>(target.width) * target.height), {}};
+            std::vector<RenderColor>(static_cast<std::size_t>(target.width) * target.height), {}, statistics};
         for (std::size_t row = 0; row < target.height; ++row)
             std::memcpy(image.pixels.data() + row * target.width, bytes.data() + row * footprint.rowPitch,
                         footprint.rowBytes);

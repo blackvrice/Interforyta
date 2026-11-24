@@ -97,11 +97,18 @@ struct GeometryView {
     std::optional<TextureView> texture;
 };
 
+struct FrameStatistics {
+    std::uint64_t geometry_upload_bytes{}, texture_upload_bytes{}, readback_bytes{};
+    std::uint32_t draw_calls{}, scissor_calls{}, submissions{};
+    bool glyph_atlas_reused{}, offscreen_cache_hit{};
+};
+
 struct OffscreenImage {
     std::uint64_t tree_revision{};
     std::uint32_t width{}, height{};
     std::vector<core::RenderColor> pixels;
     std::optional<std::uint64_t> validation_errors;
+    FrameStatistics statistics;
 };
 
 struct GlyphAtlasStatistics {
