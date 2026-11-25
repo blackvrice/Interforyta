@@ -66,7 +66,7 @@ cmake --build out/sdk-adapter --config Release --target gui_sdk_settings
 & ./out/sdk-adapter/Release/gui_sdk_settings.exe --observe --recover
 ```
 
-기본 실행은 Settings 창을 열고 Core 입력으로 제어를 갱신한다. `--verify`는 숨긴 창에서 CPU 픽셀 비교와 Present 호출을 검증한다. `--observe`는 활성 창을 바꾸지 않고 짧게 창을 띄우며, 가림 여부와 연속 프레임의 서로 다른 RGB 값을 확인한다. WARP는 `--warp`로 선택한다. `--recover`는 시험 목적으로 장치 손실을 주입한다. 실제 데스크톱 시험에서는 표시 검사 지점이 창에 덮이지 않아 표시 시간은 `null`로 남았다. [P5-07 상태](ROADMAP_STATUS.md#p5-07) · [DXGI flip 모델](https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/dxgi-flip-model)
+기본 실행은 Settings 창을 열고 Core 입력으로 제어를 갱신한다. `--verify`는 숨긴 창에서 CPU 픽셀 비교와 Present 호출을 검증한다. `--observe`는 활성 창을 바꾸지 않고 짧게 창을 띄우며, 가림 여부와 연속 프레임의 서로 다른 RGB 값을 확인한다. WARP는 `--warp`로 선택한다. `--recover`는 시험 목적으로 장치 손실을 주입한다. 당시 자동 시험에서 표시 검사 지점이 창에 덮이지 않아 표시 지연은 `null)로 남았다. 2026-11-25 사용자가 데스크톱 표시를 직접 확인하여 P5-07과 Windows D3D12 G5를 통과로 기록했다. [P5-07 상태](ROADMAP_STATUS.md#p5-07) · [DXGI flip 모델](https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/dxgi-flip-model)
 
 2026-11-25 실행에서 Release CTest 50개, ASan 4개, SDK 없는 설치 소비자와 예제 4개가 통과했다. WARP와 GTX 1660 SUPER의 숨긴 창 validation에서 화면 밖 및 리사이즈·복구 후 swapchain 픽셀을 확인했고 validation 오류는 0건이었다. GPU 질의 한 표본에서 렌더 구간은 WARP 3.4201 ms, GTX 0.08768 ms였다. 두 장치 모두 표시 프레임의 CPU 픽셀 읽기량은 0바이트였다. [설정·시험 원자료](../benchmarks/results/phase5/2026-11-25/sdk-presentation-01/summary.json)
 

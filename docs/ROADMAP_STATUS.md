@@ -2,7 +2,7 @@
 
 기준일: **2026-11-24 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 105개 작업은 **완료61 · 진행중8 · 미진행36**이다. 완료는 각 행의 검증 범위를 따른다.
+현재 105개 작업은 **완료62 · 진행중7 · 미진행36**이다. 완료는 각 행의 검증 범위를 따른다.
 두 headless 제품 예제와 설치 소비자가 G4를 통과했다. P5-01~06에서 D3D12 화면 밖 렌더와 제출 자원, 숨긴 swapchain 리사이즈, 장치 복구를 검증했다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -13,7 +13,7 @@
 |---|---|---|
 | ▶ 다음 개발 포커스 | [P6-05 TableView·TreeView](#not-started) | **미진행**. 정렬·필터·계층 펼치기와 선택 보존을 구현한다. |
 | 이번 요청의 작업 | [P6-04 스크롤·가상 목록](#p6-04) | **완료**. 1만·10만 항목 모두 최대 7행·14개 그리기 명령으로 검증했다. |
-| 표시 환경 대기 | [P5-07 실제 표시·Viewport·계측](#p5-07) | **진행중**. Settings GPU 렌더와 Viewport를 검증했다. 데스크톱 관측 및 표시 지연이 남았다. |
+| 사용자 확인 완료 | [P5-07 실제 표시·Viewport·계측](#p5-07) | **완료**. 사용자가 Win32 표시를 직접 확인했다. 자동 표시 지연은 미측정이다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 별도 환경 대기 | [P1-11 실제 창 표시](#p1-11) · [P1-12 R3 idle 본 재측정](#p1-12) | 작업 PC 사용과 겹치지 않는 표시·전경 환경을 확보한 뒤 재개한다. |
@@ -21,16 +21,7 @@
 `▶`는 다음 우선 관리 과제1개다. 실제 실행과 후속 구현의 착수 여부는 반드시 별도로 적는다.
 작업을 시작·전환·완료할 때 이 표와 로드맵의 포커스 행을 함께 갱신한다.
 
-## 진행중8개 — 끝난 부분과 미완료 이유
-
-<a id="p5-07"></a>
-### P5-07 실제 표시·Viewport·계측
-
-- **끝난 부분.** Windows Settings에 외부 장면을 표시 목록 아래 합성하고 픽셀 CPU 읽기 없이 Present를 요청한다. WARP와 GTX 1660 SUPER에서 색·글리프·클립, GPU 이미지 교체와 소유권, 표면 리사이즈·복구, CPU 구간과 GPU 타임스탬프를 확인했다.
-- **완료하지 못한 이유.** 비활성 표시 시험에서 Settings 창이 데스크톱의 검사 지점 3개를 덮지 못했다. 표시 관측 지연은 `null`이고 G5는 대기 중이다.
-- **남은 작업.** 접근 가능한 데스크톱에서 `gui_sdk_settings --observe --recover`를 실행해 연속 색 변경과 리사이즈·복구 뒤 출력의 표시 픽셀을 관측한다.
-- **완료 판정.** 실제 데스크톱과 화면 밖의 Settings/Viewport 출력을 확인하고, 표시 관측 시간·CPU 제출·GPU 렌더 구간을 별도로 기록한다.
-- **근거.** [실행 절차와 계측 범위](SDK_RENDERER.md#win32-settings와-viewport) · [Release·ASan·설치 및 표시 시험 원자료](../benchmarks/results/phase5/2026-11-25/sdk-presentation-01/summary.json).
+## 진행중7개 — 끝난 부분과 미완료 이유
 
 <a id="p1-07"></a>
 ### P1-07 최초 설치·학습·구현 계측
@@ -123,7 +114,7 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
 
 <a id="completed"></a>
-## 완료61개 — 어디까지 완료인가
+## 완료62개 — 어디까지 완료인가
 
 | 작업 | 완료 근거 | 포함하지 않는 범위 |
 |---|---|---|
@@ -162,6 +153,7 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 | <a id="p5-04"></a>P5-04 | [DirectWrite 글리프 아틀라스](SDK_RENDERER.md#p5-04-검증). WARP·하드웨어·validation의 기준 2,688픽셀씩 일치. 한글 대체, 누락 표시, COLR v0 6레이어, 글리프 170개·3페이지 확장, GPU 재사용과 초기화를 검증했다. | SVG·비트맵·COLRv1, 가장자리 안티앨리어싱, 편집·IME, 부분 업로드와 렌더 비용 최적화. |
 | <a id="p5-05"></a>P5-05 | [배치와 프레임 재사용](SDK_RENDERER.md#p5-05-검증). WARP·GTX에서 8,183,808픽셀 완전 일치, 다시 그린 프레임 드로우 37→2회, 반복 프레임 제출·업로드·readback 0. 캐시 경계 14개와 하드웨어 validation 오류 0을 확인했다. | 부분 화면 갱신·부분 아틀라스 업로드, GPU timestamp·실제 표시 지연, 장치·대상 수명 전환. |
 | <a id="p5-06"></a>P5-06 | [프레임 수명 검증](SDK_RENDERER.md#p5-06-검증). 큐 티켓 4개·역순 완료·시간 초과 재시도, 숨긴 Win32 리사이즈·표면 티켓 무효화, WARP 2회·GTX 1회 복구와 종료 자원 0을 확인했다. | 실제 표시, 외부 Viewport 공유, 비정상 창 상태의 추가 전환과 Vulkan·Metal. |
+| <a id="p5-07"></a>P5-07 | 2026-11-25 사용자가 Win32 데스크톱 표시를 직접 확인해 통과로 판정했다. WARP·GTX 1660 SUPER에서 Settings 도형·글리프·클립, 같은 GPU 큐의 Viewport, 업로드·자원 소유권·리사이즈·복구와 CPU·GPU 구간을 검증했다. Windows D3D12 범위에서 **G5 PASS**. [표시·계측 계약](SDK_RENDERER.md#win32-settings와-viewport) · [자동 실행 원자료](../benchmarks/results/phase5/2026-11-25/sdk-presentation-01/summary.json) | 자동 표시 지연은 `null`. 다른 장치·큐의 공유와 Vulkan·Metal은 별도 검증 범위. |
 | <a id="p6-01"></a>P6-01 | [Core 레이아웃](CORE_API.md#layout). Flex 주축 배분·최소/최대·중첩 재측정·overflow, 균등 열 Grid, 부분 intrinsic 무효화 및 전체 재측정과 같은 박스를 검증했다. Release 45개, ASan 2개, 설치 소비자·예제 4개가 통과했다. [Grid 원자료](../benchmarks/results/phase6/2026-11-25/core-grid-intrinsic-cache-01/summary.json) · [Flex 원자료](../benchmarks/results/phase6/2026-11-25/core-flex-layout-01/summary.json) | 실제 GPU 시각, 플랫폼 글꼴·DPI 수용. |
 | <a id="p6-02"></a>P6-02 | [Core 테마·스타일](CORE_API.md#style). 토큰과 역할·클래스·상태·인스턴스 우선순위, 폭 경계, 속성별 무효화 및 잘못된 테마 게시 시 이전 프레임 보존을 검증했다. Settings의 화면 밖 렌더와 설치 소비자에서도 확인했다. [실행 원자료](../benchmarks/results/phase6/2026-11-25/core-theme-style-01/summary.json) | GCSS 제품 연결, 상속·의미 속성, 데스크톱 표시 관측. |
 | <a id="p6-03"></a>P6-03 | [기본 입력 컴포넌트](CORE_API.md#controls). Text·Button·Toggle과 Slider의 드래그·단계, ComboBox의 선택·취소, TextInput의 UTF-8 확정 및 포커스 세션 검증을 Settings에서 확인했다. [기반 실행 원자료](../benchmarks/results/phase6/2026-11-25/core-text-button-toggle-01/summary.json) · [값 입력 검증](../benchmarks/results/phase6/2026-11-25/core-value-controls-01/summary.json) | 캐럿·선택·클립보드·undo, 실제 IME와 표시 수용. |
