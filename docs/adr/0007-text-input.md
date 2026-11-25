@@ -1,6 +1,6 @@
 # ADR 0007 — 텍스트·IME·플랫폼 입력
 
-상태 **P4-04 Core 논리 입력 · P6-03 TextInput 확정 입력 적용 · P7-01 텍스트 경계 확정 · P7-02 단일 행 편집 연결**. 결정일 **2026-11-24**. 플랫폼 IME·고급 편집·접근성 수용은 P7에서 추적한다. [입력 API](../CORE_API.md#input-dispatcher) · [TextInput 계약](../CORE_API.md#controls)
+상태 **P4-04 Core 논리 입력 · P6-03 TextInput 확정 입력 적용 · P7-01 텍스트 경계 확정 · P7-02 단일 행 편집 연결 · P7-03 Win32 IMM32 자동 검증**. 결정일 **2026-11-24**. 플랫폼 IME·고급 편집·접근성 수용은 P7에서 추적한다. [입력 API](../CORE_API.md#input-dispatcher) · [TextInput 계약](../CORE_API.md#controls)
 
 ## 결정
 
@@ -16,6 +16,8 @@ P6-03의 TextInput은 포커스 세션에 연결된 전체 문자열을 검증�
 P7-01에서 Unicode 17 공식 766개와 DirectWrite 클러스터·대체 글꼴 9개 사례를 검증했다. HarfBuzz·FreeType은 격리 후보로 확인했고 Windows에는 DirectWrite를 유지한다. [텍스트 처리 기준](../TEXT_PIPELINE.md)
 
 P7-02는 Core의 단일 행 편집과 Win32 Settings의 선택·캐럿, UTF-16 클립보드 호스트를 연결했다. Core는 그래핌 범위와 포커스 세션을 검증한 뒤 변경을 호스트에 게시하고, 실패 시 기록과 선택을 보존한다. [편집 API](../CORE_API.md#text-editing)
+
+P7-03에서 Settings의 IMM32 조합 메시지와 후보창 배치를 연결했다. 조합 상태는 포커스 세션과 시작 선택에 연결되고 미리보기는 화면에서만 갱신된다. 숨긴 창 메시지와 화면 밖 검증을 통과했고 실제 IME 후보창 관찰이 남았다. [Windows IME](../WINDOWS_IME.md)
 
 ## 근거와 잠정 항목
 

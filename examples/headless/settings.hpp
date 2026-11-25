@@ -30,6 +30,11 @@ struct NameDecoration {
 };
 using DecorateName = std::function<NameDecoration(const DrawText&, TextSelection)>;
 
+struct NameComposition {
+    std::string text;
+    TextSelection caret, range;
+};
+
 inline ThemeDefinition settingsTheme(bool dark) {
     ThemeDefinition theme{{
         {"background", dark ? RenderColor{24, 32, 48} : RenderColor{242, 245, 252}},
@@ -116,7 +121,8 @@ public:
         } else if (!include_save) save_button_.reset();
     }
 
-    void render(double width, std::optional<double> height = {}, const DecorateName& decorate_name = {}) {
+    void render(double width, std::optional<double> height = {}, const DecorateName& decorate_name = {},
+                const NameComposition* composition = nullptr) {
         const bool dark = read<bool>(dark_);
         const bool allowed = read<bool>(can_save_);
         std::vector<StyleNode> targets;
@@ -184,8 +190,9 @@ public:
                 paint.push_back({item.component, false, std::span(commands[index]).first(1)});
             } else {
                 const auto heading_height = control == Control::language ? combo_row_height : bounds.height;
+                const auto text = control == Control::username && composition ? std::string(name_prefix) + composition->text : label(control);
                 commands[index][1] = checked(makeText({6, 2, std::max(0.0, bounds.width - 12), heading_height - 4},
-                    label(control), properties), "paint Settings label");
+                    text, properties), "paint Settings label");
                 if (control == Control::language && language_highlight) {
                     language_paint.assign(commands[index].begin(), commands[index].end());
                     for (std::size_t row = 0; row < languages.size(); ++row) {
@@ -199,9 +206,18 @@ public:
                     paint.push_back({item.component, true, language_paint});
                 } else if (control == Control::username && decorate_name &&
                            checked(beginNameInput(), "read focus for name paint")) {
-                    const auto decoration = decorate_name(std::get<DrawText>(commands[index][1]), nameSelection());
+                    const auto& label = std::get<DrawText>(commands[index][1]);
+                    const auto decoration = decorate_name(label, composition ? composition->caret : nameSelection());
                     name_paint.push_back(commands[index][0]);
                     for (const auto& region : decoration.selection) name_paint.emplace_back(region);
+                    if (composition) {
+                        const auto clause = decorate_name(label, composition->range);
+                        for (const auto& region : clause.selection) {
+                            const auto& rect = region.bounds;
+                            name_paint.emplace_back(FillRect{{rect.x, rect.y + std::max(0.0, rect.height - 1.5),
+                                rect.width, std::min(rect.height, 1.5)}, label.color});
+                        }
+                    }
                     name_paint.push_back(std::move(commands[index][1]));
                     name_paint.emplace_back(decoration.caret);
                     paint.push_back({item.component, true, name_paint});
@@ -285,15 +301,19 @@ public:
     [[nodiscard]] Result<bool> selectName(TextInput::EditSession session, TextSelection selection) noexcept {
         return name_input_->setSelection(session, selection);
     }
+    [[nodiscard]] Result<std::string> validateNamePreview(TextInput::EditSession session, std::string_view value) const {
+        return name_input_->commit(session, value);
+    }
     void setNameClipboard(TextEditCallbacks clipboard) {
         name_callbacks_.read_clipboard = std::move(clipboard.read_clipboard);
         name_callbacks_.write_clipboard = std::move(clipboard.write_clipboard);
     }
-    [[nodiscard]] DrawText nameDraw() const {
+    [[nodiscard]] DrawText nameDraw(const NameComposition* composition = nullptr) const {
         const auto bounds = controlBox(Control::username).bounds;
         const auto& properties = styles_.frame().find(handle(Control::username))->properties;
         return checked(makeText({bounds.x + 6, bounds.y + 2, std::max(0.0, bounds.width - 12), bounds.height - 4},
-            label(Control::username), properties), "locate Settings name label");
+            composition ? std::string(name_prefix) + composition->text : label(Control::username), properties),
+            "locate Settings name label");
     }
     [[nodiscard]] Integer saveCount() const { return read<Integer>(saves_); }
     [[nodiscard]] Integer volume() const { return read<Integer>(volume_); }

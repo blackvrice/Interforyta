@@ -1,4 +1,4 @@
-#include "settings_text.hpp"
+#include "settings_ime.hpp"
 
 #include <graphics-ui/sdk/renderer.hpp>
 
@@ -39,23 +39,7 @@ T native(sdk::Result<T> result) {
     if constexpr (!std::is_void_v<T>) return std::move(*result);
 }
 
-LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM detail) {
-    if (message == WM_CLOSE) {
-        PostQuitMessage(0);
-        return 0;
-    }
-    if (message == WM_KILLFOCUS || message == WM_CAPTURECHANGED) {
-        auto* settings = reinterpret_cast<Settings*>(GetWindowLongPtrW(window, GWLP_USERDATA));
-        if (settings && message == WM_KILLFOCUS) {
-            (void) settings->input().setFocus({});
-            if (GetCapture() == window) ReleaseCapture();
-            InvalidateRect(window, nullptr, FALSE);
-        } else if (settings) {
-            (void) settings->input().dispatchPointer({PointerAction::cancel, pointer_id});
-        }
-    }
-    return DefWindowProcW(window, message, key, detail);
-}
+LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM detail);
 
 struct DestroyWindowOnExit {
     void operator()(HWND window) const { if (IsWindow(window)) DestroyWindow(window); }
@@ -332,6 +316,152 @@ struct NameCharacters {
     }
 };
 
+struct WindowInput {
+    explicit WindowInput(Settings& settings) : settings(settings) {}
+    Settings& settings;
+    NameCharacters characters;
+    NameHitTester hits;
+    NameIme ime;
+    std::exception_ptr failure;
+    std::function<Result<ImeUpdate>(HWND, WPARAM, LPARAM)> read = readIme;
+    std::function<void(HWND, RECT, std::uint32_t)> place = placeIme;
+    std::function<void(HWND)> cancel_native = cancelIme;
+    std::function<double(HWND)> scale = [](HWND window) { return GetDpiForWindow(window) / 96.0; };
+    std::optional<RECT> last_area;
+    std::uint32_t candidates = 1;
+    bool queued_result{};
+
+    void endComposition() noexcept {
+        ime.end();
+        characters.high_surrogate = 0;
+        last_area.reset();
+        candidates = 1;
+        queued_result = false;
+    }
+
+    void cancelComposition(HWND window) {
+        if (!ime.active()) return;
+        endComposition();
+        cancel_native(window);
+        InvalidateRect(window, nullptr, FALSE);
+    }
+
+    void position(HWND window, bool force = false) {
+        if (!ime.active()) return;
+        RECT client{};
+        if (!GetClientRect(window, &client)) return;
+        const auto dpi = scale(window);
+        if (dpi <= 0) return;
+        const auto preview = ime.preview();
+        const auto caret = hits.decoration(settings.nameDraw(preview), preview ? preview->caret : settings.nameSelection(), dpi).caret.bounds;
+        const auto area = candidateArea(caret, dpi, client);
+        if (area && (force || !last_area || !EqualRect(&*last_area, &*area))) {
+            last_area = area;
+            place(window, *area, candidates);
+        }
+    }
+
+    void rethrow() {
+        if (const auto error = std::exchange(failure, {})) std::rethrow_exception(error);
+    }
+};
+
+bool recoverableImeError(ErrorCode error) noexcept {
+    return error == ErrorCode::stale_handle || error == ErrorCode::invalid_argument ||
+           error == ErrorCode::limit_exceeded || error == ErrorCode::evaluation_failed;
+}
+
+LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM detail) {
+    if (message == WM_CLOSE) {
+        PostQuitMessage(0);
+        return 0;
+    }
+    const auto input = reinterpret_cast<WindowInput*>(GetWindowLongPtrW(window, GWLP_USERDATA));
+    if (!input) return DefWindowProcW(window, message, key, detail);
+    auto& settings = input->settings;
+    try {
+        switch (message) {
+        case WM_KILLFOCUS:
+            input->cancelComposition(window);
+            checked(settings.input().setFocus({}), "clear Settings window focus");
+            if (GetCapture() == window) ReleaseCapture();
+            InvalidateRect(window, nullptr, FALSE);
+            break;
+        case WM_CAPTURECHANGED:
+            checked(settings.input().dispatchPointer({PointerAction::cancel, pointer_id}), "cancel Settings pointer capture");
+            break;
+        case WM_DPICHANGED:
+            if (const auto suggested = reinterpret_cast<const RECT*>(detail)) {
+                SetWindowPos(window, nullptr, suggested->left, suggested->top, suggested->right - suggested->left,
+                             suggested->bottom - suggested->top, SWP_NOACTIVATE | SWP_NOZORDER);
+            }
+            input->last_area.reset();
+            InvalidateRect(window, nullptr, FALSE);
+            return 0;
+        case WM_IME_SETCONTEXT:
+            // The window draws the preedit inline. The default candidate UI keeps its flags.
+            detail &= ~static_cast<LPARAM>(ISC_SHOWUICOMPOSITIONWINDOW);
+            break;
+        case WM_IME_STARTCOMPOSITION:
+            input->endComposition();
+            input->ime.start(settings);
+            input->position(window);
+            InvalidateRect(window, nullptr, FALSE);
+            return 0;
+        case WM_IME_COMPOSITION: {
+            if (input->ime.synchronize(settings)) input->endComposition();
+            if (!input->ime.active()) return 0;
+            const auto ending = std::exchange(input->queued_result, false);
+            if (detail == 0 || (ending && !(detail & GCS_RESULTSTR))) {
+                input->endComposition();
+            } else {
+                auto payload = input->read(window, key, detail);
+                if (!payload && !recoverableImeError(payload.error())) checked(std::move(payload), "read Windows IME");
+                bool continued{};
+                if (payload) {
+                    const auto outcome = input->ime.update(settings, std::move(*payload));
+                    if (!outcome && !recoverableImeError(outcome.error())) checked(outcome, "apply Windows IME");
+                    continued = outcome.has_value() && input->ime.preview();
+                }
+                if (ending && !continued) input->endComposition();
+                input->position(window);
+            }
+            InvalidateRect(window, nullptr, FALSE);
+            return 0;
+        }
+        case WM_IME_ENDCOMPOSITION: {
+            // Some IMEs enqueue a final result immediately after the end message.
+            MSG next{};
+            if (input->ime.active() && PeekMessageW(&next, window, WM_IME_STARTCOMPOSITION, WM_IME_COMPOSITION, PM_NOREMOVE) &&
+                next.message == WM_IME_COMPOSITION && (next.lParam & GCS_RESULTSTR)) {
+                input->queued_result = true;
+                return 0;
+            }
+            input->endComposition();
+            InvalidateRect(window, nullptr, FALSE);
+            return 0;
+        }
+        case WM_IME_NOTIFY:
+            if (key == IMN_OPENCANDIDATE || key == IMN_CHANGECANDIDATE) {
+                input->candidates = detail ? static_cast<std::uint32_t>(detail) : 1;
+                input->position(window, true);
+            }
+            break;
+        case WM_IME_CHAR:
+            // GCS_RESULTSTR is the commit route, including when its native session has already ended.
+            return 0;
+        case WM_CHAR:
+            if (!input->ime.active() && input->characters.append(settings, static_cast<wchar_t>(key)))
+                InvalidateRect(window, nullptr, FALSE);
+            return 0;
+        }
+    } catch (...) {
+        input->failure = std::current_exception();
+        return 0;
+    }
+    return DefWindowProcW(window, message, key, detail);
+}
+
 void verifyNameCharacters(Settings& settings) {
     settings.editName("");
     NameCharacters characters;
@@ -416,11 +546,197 @@ void verifyNameEditing(Settings& settings, sdk::Renderer& renderer, bool validat
               << ",\"adapter\":" << std::quoted(renderer.selection().adapter->name) << "}\n";
 }
 
+void verifyNameIme(HWND window, Settings& settings, sdk::Renderer& renderer, bool validation) {
+    WindowInput input(settings);
+    SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&input));
+    const SettingsWindowBinding binding{window};
+    std::optional<ImeUpdate> next;
+    unsigned reads{}, cancels{}, positions{};
+    double dpi = 1;
+    std::optional<RECT> area;
+    std::uint32_t mask{};
+    input.read = [&](HWND sender, WPARAM, LPARAM) -> Result<ImeUpdate> {
+        require(sender == window && next.has_value(), "Unexpected IMM payload read");
+        ++reads;
+        return std::move(*std::exchange(next, std::nullopt));
+    };
+    input.cancel_native = [&](HWND sender) {
+        require(sender == window && !input.ime.active(), "Native cancellation ran before retiring the edit");
+        ++cancels;
+    };
+    input.place = [&](HWND sender, RECT bounds, std::uint32_t indices) {
+        require(sender == window && bounds.left < bounds.right && bounds.top < bounds.bottom,
+                "Invalid IME candidate rectangle");
+        area = bounds;
+        mask = indices;
+        ++positions;
+    };
+    input.scale = [&](HWND) { return dpi; };
+    const auto send = [&](UINT message, WPARAM wparam = 0, LPARAM lparam = 0) {
+        SendMessageW(window, message, wparam, lparam);
+        input.rethrow();
+    };
+    const auto deliver = [&](LPARAM flags, ImeUpdate value) {
+        next = std::move(value);
+        send(WM_IME_COMPOSITION, 0, flags);
+        require(!next, "Expected IMM payload read was dropped");
+    };
+    const auto start = [&] {
+        settings.editName("AoldZ");
+        const auto session = checked(settings.beginNameInput(), "read fixture name session").value();
+        checked(settings.selectName(session, {1, 4}), "select fixture composition range");
+        settings.render(340);
+        send(WM_IME_STARTCOMPOSITION);
+        require(input.ime.active() && !input.ime.preview() && area.has_value(), "Start did not capture the selected range");
+    };
+    const auto render = [&](const DisplayList& list) {
+        const sdk::OffscreenTarget target{425, 295, sdk::Format::rgba8_unorm, background};
+        auto image = std::get<sdk::OffscreenImage>(native(renderer.render(list, target, {1.25})));
+        require(image.validation_errors.has_value() == validation && image.validation_errors.value_or(0) == 0,
+                "D3D12 validation failed for IME preedit");
+        return image;
+    };
+
+    struct Case { double dpi; std::wstring_view preedit, result; };
+    const std::array cases{
+        Case{1, L"\u314e\u314f", L"\ud55c\uae00"},
+        Case{1.25, L"\u306b\u307b\u3093", L"\u65e5\u672c\u8a9e"},
+        Case{2, L"zhong", L"\u4e2d\u6587"},
+    };
+    std::size_t changed_pixels{};
+    for (const auto& fixture : cases) {
+        dpi = fixture.dpi;
+        start();
+        const auto original = settings.displayList();
+        deliver(GCS_COMPSTR | GCS_CURSORPOS, {{}, std::wstring(fixture.preedit), fixture.preedit.size()});
+        require(input.ime.preview() && input.ime.preview()->text ==
+                "A" + checked(clipboardUtf8(fixture.preedit), "convert fixture preedit") + "Z" &&
+                settings.name() == "AoldZ" && settings.nameSelection() == TextSelection{1, 4},
+                "Preedit escaped its provisional range");
+        deliver(GCS_CURSORPOS, {{}, {}, 0});
+        require(input.ime.preview()->caret == TextSelection{1, 1}, "UTF-16 cursor-only update did not reach the preview");
+        const auto old_pos = positions;
+        send(WM_IME_NOTIFY, IMN_OPENCANDIDATE, 0x5);
+        require(positions > old_pos && mask == 0x5, "Candidate list indices were not forwarded");
+        if (dpi == 1.25) {
+            settings.render(340, {}, [&](const DrawText& draw, TextSelection selection) {
+                return input.hits.decoration(draw, selection, dpi);
+            }, input.ime.preview());
+            const auto before = render(original), after = render(settings.displayList());
+            const auto name = std::ranges::find(settings.frame().boxes(), settings.handle(Control::username), &LayoutBox::component);
+            require(name != settings.frame().boxes().end() && before.pixels.size() == after.pixels.size(),
+                    "IME fixture lost its name geometry");
+            for (std::size_t i = 0; i < before.pixels.size(); ++i) {
+                if (before.pixels[i] == after.pixels[i]) continue;
+                const auto x = (i % before.width + 0.5) / dpi, y = (i / before.width + 0.5) / dpi;
+                const auto rect = name->bounds;
+                require(x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height,
+                        "IME preview escaped the input clip");
+                ++changed_pixels;
+            }
+        }
+        send(WM_CHAR, L'x');
+        require(settings.name() == "AoldZ", "Ordinary character was admitted during composition");
+        deliver(GCS_RESULTSTR | GCS_COMPSTR, {std::wstring(fixture.result), std::wstring(L"\u3042"), 1});
+        const auto expected = "A" + checked(clipboardUtf8(fixture.result), "convert fixture result") + "Z";
+        require(settings.name() == expected && input.ime.preview() &&
+                input.ime.preview()->text == expected.substr(0, expected.size() - 1) + "\u3042Z",
+                "Combined result and new preedit did not reanchor at the commit");
+        send(WM_IME_ENDCOMPOSITION);
+        send(WM_IME_CHAR, fixture.result.front());
+        send(WM_IME_COMPOSITION, 0, GCS_RESULTSTR);
+        require(!input.ime.preview() && settings.name() == expected && settings.keyEvent({KeyAction::down, {'Z', KeyModifiers::control}}) &&
+                settings.name() == "AoldZ" && settings.nameSelection() == TextSelection{1, 4},
+                "Result appeared twice or lost its single undo boundary");
+    }
+    require(changed_pixels > 30, "D3D12 did not render the provisional text");
+
+    start();
+    deliver(GCS_COMPSTR | GCS_CURSORPOS, {{}, std::wstring(L"\xd83d\xde42"), 1});
+    require(input.ime.preview()->caret == TextSelection{1, 1}, "Composition cursor split a UTF-16 surrogate pair");
+    deliver(GCS_RESULTSTR, {std::wstring(33, L'a'), {}, {}});
+    require(settings.name() == "AoldZ" && !input.ime.preview(), "Rejected composition escaped the Settings bound");
+    deliver(GCS_COMPSTR, {{}, std::wstring(L"\xd83d"), {}});
+    require(!input.ime.preview() && settings.name() == "AoldZ", "Ill-formed UTF-16 entered the preview");
+    deliver(GCS_COMPSTR, {{}, std::wstring(L"\u4e2d"), {}});
+    const auto reads_before_blur = reads;
+    send(WM_KILLFOCUS);
+    require(!input.ime.preview() && cancels == 1 && !checked(settings.beginNameInput(), "read blurred Settings focus"),
+            "Focus loss did not cancel the active composition");
+    checked(settings.input().setFocus(settings.handle(Control::username)), "refocus Settings after IME blur");
+    send(WM_IME_COMPOSITION, 0, GCS_RESULTSTR);
+    send(WM_IME_ENDCOMPOSITION);
+    require(reads == reads_before_blur && settings.name() == "AoldZ", "Late commit crossed focus generations");
+
+    start();
+    deliver(GCS_COMPSTR, {{}, std::wstring(L"\u3042"), {}});
+    send(WM_IME_COMPOSITION);
+    require(!input.ime.preview() && settings.name() == "AoldZ", "Native cancellation committed the preedit");
+
+    dpi = 1;
+    start();
+    deliver(GCS_COMPSTR, {{}, std::wstring(L"\ud558"), {}});
+    const auto old_area = *area;
+    dpi = 1.25;
+    RECT window_rect{};
+    require(GetWindowRect(window, &window_rect), "Read IME fixture window extent");
+    send(WM_DPICHANGED, MAKEWPARAM(120, 120), reinterpret_cast<LPARAM>(&window_rect));
+    input.position(window);
+    require(area && !EqualRect(&*area, &old_area), "DPI change did not reposition the active composition");
+    next = ImeUpdate{std::wstring(L"\ud55c"), {}, {}};
+    require(PostMessageW(window, WM_IME_COMPOSITION, 0, GCS_RESULTSTR), "Queue IME result after End");
+    send(WM_IME_ENDCOMPOSITION);
+    MSG pending{};
+    require(input.ime.active() && PeekMessageW(&pending, window, WM_IME_COMPOSITION, WM_IME_COMPOSITION, PM_REMOVE),
+            "Queued result did not retain its composition lease");
+    DispatchMessageW(&pending);
+    input.rethrow();
+    require(!next && !input.ime.active() && settings.name() == "A\ud55cZ", "End-before-result lost or duplicated the commit");
+
+    start();
+    deliver(GCS_COMPSTR, {{}, std::wstring(L"\u3042"), {}});
+    const auto session = checked(settings.beginNameInput(), "read unchanged focus for selection test").value();
+    checked(settings.selectName(session, {0, 0}), "change selection during IME preview");
+    const auto before_selection_change = reads;
+    send(WM_IME_COMPOSITION, 0, GCS_RESULTSTR);
+    require(!input.ime.active() && reads == before_selection_change && settings.name() == "AoldZ",
+            "A pending commit replaced a superseded selection");
+
+    const auto unit_area = candidateArea({9.25, 13.25, 2, 11}, 1, {0, 0, 200, 200});
+    const auto scaled_area = candidateArea({9.25, 13.25, 2, 11}, 1.25, {0, 0, 200, 200});
+    const auto edge_area = candidateArea({300, 300, 2, 11}, 2, {0, 0, 200, 200});
+    const RECT unit_expected{9, 13, 12, 25}, scaled_expected{11, 16, 15, 31}, edge_expected{199, 199, 200, 200};
+    require(unit_area && EqualRect(&*unit_area, &unit_expected) && scaled_area && EqualRect(&*scaled_area, &scaled_expected) &&
+            edge_area && EqualRect(&*edge_area, &edge_expected), "Candidate placement failed DPI conversion or client clipping");
+    const auto count = GetKeyboardLayoutList(0, nullptr);
+    std::vector<HKL> layouts(static_cast<std::size_t>(std::max(count, 0)));
+    if (count > 0) layouts.resize(static_cast<std::size_t>(GetKeyboardLayoutList(count, layouts.data())));
+    const auto loaded = [&](WORD language) {
+        return std::ranges::any_of(layouts, [&](HKL layout) {
+            return PRIMARYLANGID(LOWORD(reinterpret_cast<UINT_PTR>(layout))) == language && ImmIsIME(layout);
+        });
+    };
+    const ImmContext native_context(window);
+    bool native_candidate{};
+    if (native_context.get()) {
+        placeIme(window, *scaled_area, 1);
+        CANDIDATEFORM native_form{};
+        native_candidate = ImmGetCandidateWindow(native_context.get(), 0, &native_form) &&
+            native_form.dwStyle == CFS_EXCLUDE && EqualRect(&native_form.rcArea, &*scaled_area);
+    }
+    std::cout << "{\"ime_bridge\":\"passed\",\"language_fixtures\":[\"ko\",\"ja\",\"zh\"],"
+              << "\"dpi_scales\":[1,1.25,2],\"candidate_positions\":" << positions << ",\"changed_pixels\":" << changed_pixels
+              << ",\"loaded_imm_layouts\":{\"ko\":" << std::boolalpha << loaded(LANG_KOREAN)
+              << ",\"ja\":" << loaded(LANG_JAPANESE) << ",\"zh\":" << loaded(LANG_CHINESE) << "},\"native_context\":"
+              << (native_context.get() != nullptr) << ",\"native_candidate_geometry_roundtrip\":" << native_candidate
+              << ",\"end_before_result\":true,\"active_ime_verified\":false,\"validation_errors\":"
+              << (validation ? "0" : "null") << ",\"adapter\":" << std::quoted(renderer.selection().adapter->name) << "}\n";
+}
+
 void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::uint32_t width, std::uint32_t height) {
-    SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&settings));
+    WindowInput input(settings);
+    SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&input));
     const SettingsWindowBinding window_binding{window};
-    NameCharacters name_characters;
-    const NameHitTester name_hit;
     std::optional<TextInput::EditSession> selection_drag;
     settings.setNameClipboard({{}, [window] { return readClipboard(window); },
         [window](std::string_view value) { return writeClipboard(window, value); }});
@@ -437,6 +753,7 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
              (message.message == WM_MOUSEMOVE && GetCapture() == window)) && dpi > 0) {
             const auto action = message.message == WM_LBUTTONDOWN ? PointerAction::down :
                 message.message == WM_LBUTTONUP ? PointerAction::up : PointerAction::move;
+            if (action == PointerAction::down) input.cancelComposition(window);
             const LayoutPoint point{GET_X_LPARAM(message.lParam) / dpi, GET_Y_LPARAM(message.lParam) / dpi};
             const auto name = settings.handle(Control::username);
             const auto captor = checked(settings.input().capturedPointer(pointer_id), "read previous selection capture");
@@ -449,8 +766,8 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
             } else if (captor != name || session != selection_drag) {
                 selection_drag.reset();
             }
-            if (selection_drag) {
-                const auto offset = name_hit.offsetAt(settings.nameDraw(), point, dpi);
+            if (selection_drag && !input.ime.active()) {
+                const auto offset = input.hits.offsetAt(settings.nameDraw(), point, dpi);
                 const auto shift = (static_cast<unsigned>(modifiers) & static_cast<unsigned>(KeyModifiers::shift)) != 0;
                 const auto anchor = action == PointerAction::down && !shift ? offset : settings.nameSelection().anchor;
                 checked(settings.selectName(*selection_drag, {anchor, offset}), "update Settings selection");
@@ -466,20 +783,21 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
             }
             if (action == PointerAction::up && GetCapture() == window) ReleaseCapture();
         }
-        if (message.message == WM_CHAR && GetFocus() == window &&
-            name_characters.append(settings, static_cast<wchar_t>(message.wParam)))
-            InvalidateRect(window, nullptr, FALSE);
         if ((message.message == WM_KEYDOWN || message.message == WM_KEYUP) && GetFocus() == window) {
             const bool down = message.message == WM_KEYDOWN;
             const bool repeat = down && (message.lParam & (1LL << 30));
             if (message.wParam == VK_TAB && down && (modifiers == KeyModifiers::none || modifiers == KeyModifiers::shift)) {
+                input.cancelComposition(window);
                 checked(settings.input().moveFocus(modifiers == KeyModifiers::shift ? FocusDirection::backward :
                     FocusDirection::forward), "move Settings focus");
                 InvalidateRect(window, nullptr, FALSE);
                 translate = false;
-            } else if (const auto key = logicalControlKey(message.wParam)) {
+            } else if (down && message.wParam == VK_ESCAPE && input.ime.active()) {
+                input.cancelComposition(window);
+                translate = false;
+            } else if (const auto key = logicalControlKey(message.wParam); key && !input.ime.active()) {
                 if (settings.keyEvent({down ? KeyAction::down : KeyAction::up, {*key, modifiers}, repeat})) {
-                    if (down) name_characters.high_surrogate = 0;
+                    if (down) input.characters.high_surrogate = 0;
                     InvalidateRect(window, nullptr, FALSE);
                     translate = !down;
                 }
@@ -487,6 +805,7 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
         }
         if (translate) TranslateMessage(&message);
         DispatchMessageW(&message);
+        input.rethrow();
         if (message.message != WM_PAINT || dpi <= 0 || IsIconic(window)) continue;
         RECT client{};
         require(GetClientRect(window, &client), "Read Settings client extent");
@@ -497,29 +816,34 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
             native(renderer.resizeSurface(next_width, next_height));
         width = next_width;
         height = next_height;
+        if (input.ime.synchronize(settings)) input.endComposition();
         settings.render(std::min(340.0, width / dpi), {}, [&](const DrawText& draw, TextSelection selection) {
-            return name_hit.decoration(draw, selection, dpi);
-        });
+            return input.hits.decoration(draw, selection, dpi);
+        }, input.ime.preview());
+        input.position(window);
         native(renderer.presentSurface(settings.displayList(), background, display(image, width / dpi, dpi)));
     }
+    input.rethrow();
     native(renderer.detachSurface());
 }
 } // namespace
 
 int main(int argc, char** argv) {
     try {
-        bool checking = false, checking_edit = false, observe = false, warp = false, recover = false, validation = false;
+        bool checking = false, checking_edit = false, checking_ime = false, observe = false, warp = false, recover = false, validation = false;
         for (int index = 1; index < argc; ++index) {
             const std::string_view argument(argv[index]);
             if (argument == "--verify") checking = true;
             else if (argument == "--verify-text") checking_edit = true;
+            else if (argument == "--verify-ime") checking_ime = true;
             else if (argument == "--observe") checking = observe = true;
             else if (argument == "--warp") warp = true;
             else if (argument == "--recover") recover = true;
             else if (argument == "--validation") validation = true;
-            else throw std::runtime_error("Usage: gui_sdk_settings [--verify|--verify-text|--observe] [--warp] [--recover] [--validation]");
+            else throw std::runtime_error("Usage: gui_sdk_settings [--verify|--verify-text|--verify-ime|--observe] [--warp] [--recover] [--validation]");
         }
-        require(!checking_edit || (!checking && !recover), "Choose a single Settings verification mode");
+        require(!(checking_edit || checking_ime) || (!checking && !recover && !(checking_edit && checking_ime)),
+                "Choose a single Settings verification mode");
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         auto window = createWindow(observe);
         sdk::Options options;
@@ -529,8 +853,9 @@ int main(int argc, char** argv) {
         auto renderer = native(sdk::Renderer::create(options));
         native(renderer->registerFont(1, "Segoe UI"));
         Settings settings;
-        if (checking_edit) {
-            verifyNameEditing(settings, *renderer, validation);
+        if (checking_edit || checking_ime) {
+            if (checking_ime) verifyNameIme(window.get(), settings, *renderer, validation);
+            else verifyNameEditing(settings, *renderer, validation);
             settings.close();
             return EXIT_SUCCESS;
         }

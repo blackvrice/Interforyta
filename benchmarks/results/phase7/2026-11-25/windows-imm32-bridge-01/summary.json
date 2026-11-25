@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "task_id": "P7-03",
+  "date_seoul": "2026-11-25",
+  "status": "win32_imm32_bridge_automated_pass_live_ime_pending",
+  "configuration": "Windows x64 MSVC 19.44 Release and AddressSanitizer, installed Core, pinned D3D12",
+  "parent_source_commit": "54b9f7c3a68a9744b71addaaf0cd2113337dd744",
+  "verified": [
+    "same Win32 Settings window procedure for composition start, update, result and cancellation",
+    "Korean, Japanese and Chinese synthetic strings and hidden-window Win32 message delivery",
+    "composition-only paint, UTF-16 cursor boundaries and single undo commit",
+    "queued commit after End, caret anchoring across DPI changes and candidate list mask",
+    "stale focus and selection rejection, out-of-limit and malformed inputs",
+    "offscreen clipped preedit pixels on WARP and physical GPU validation"
+  ],
+  "win32": {
+    "warp": {
+      "ime_bridge": "passed",
+      "language_fixtures": [
+        "ko",
+        "ja",
+        "zh"
+      ],
+      "dpi_scales": [
+        1,
+        1.25,
+        2
+      ],
+      "candidate_positions": 26,
+      "changed_pixels": 235,
+      "loaded_imm_layouts": {
+        "ko": true,
+        "ja": false,
+        "zh": false
+      },
+      "native_context": true,
+      "native_candidate_geometry_roundtrip": true,
+      "end_before_result": true,
+      "active_ime_verified": false,
+      "validation_errors": null,
+      "adapter": "Microsoft Basic Render Driver"
+    },
+    "validation": {
+      "ime_bridge": "passed",
+      "language_fixtures": [
+        "ko",
+        "ja",
+        "zh"
+      ],
+      "dpi_scales": [
+        1,
+        1.25,
+        2
+      ],
+      "candidate_positions": 26,
+      "changed_pixels": 235,
+      "loaded_imm_layouts": {
+        "ko": true,
+        "ja": false,
+        "zh": false
+      },
+      "native_context": true,
+      "native_candidate_geometry_roundtrip": true,
+      "end_before_result": true,
+      "active_ime_verified": false,
+      "validation_errors": 0,
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER"
+    }
+  },
+  "scope": "Hidden Win32 window, injected composition payloads, native IMM context and candidate geometry query.",
+  "pending": "Live Korean/Japanese/Chinese IME keystrokes, candidate UI observation and user acceptance.",
+  "source_files_sha256": {
+    "CMakeLists.txt": "55f0f8eaf72bf8779827468085adb99ce9853b5cde4487aec96e3365bb0975eb",
+    "examples/headless/settings.hpp": "b351bbd22b19b42764621132ff0cc25a272ca96386638dcc3fbe4f2ed360ad6f",
+    "examples/sdk/settings.cpp": "a9db9e0a4d16b55209cff88dab98bac79f0435f6bd6a50a54f5a0caa66567e4a",
+    "examples/sdk/settings_ime.hpp": "3fdf1a0ac619b910758217255cdd0ad2a74fac96c69fc7726293a374919d9312"
+  },
+  "files_sha256": {
+    "asan.xml": "bb706acc812d689581c2cd376ebf2bf5bbb2c8303b89904e8c32e768d557ddf2",
+    "installed-consumer.xml": "31dd8a789fca7cc9b717b60a05757812e90504a931312137df889ea664879db3",
+    "installed-examples.xml": "9e8a64139d1f67a4436868b6d429e8bae183d67db67608cb826a4d12a0ea97ef",
+    "release.xml": "1a990711e1551a0027868aca9688356d5bf49833bdcae75bd1815c4935340b23",
+    "sdk.xml": "dc4357d08abd8731db5b6c96a9c6d445ab49a27530d584f79a659b2ddd466a5d",
+    "settings-core.jsonl": "a627525bbd72f08778f6011ff1e6a6d245eaa718394b5f0015a17969286b9c51",
+    "validation.jsonl": "ed981ed223891ec0332b0dae8358a3de004a1a9a6c0c85d4b64257a8a98f381f",
+    "warp.jsonl": "d3fc9f0f112c530f815525e53cd5f82b53a81c1dc63351219619ee38dd8837e6"
+  },
+  "tests_passed": {
+    "release": 60,
+    "installed-consumer": 1,
+    "installed-examples": 13,
+    "asan": 5,
+    "sdk": 8
+  }
+}

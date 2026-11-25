@@ -206,6 +206,8 @@ Settings는 볼륨 Slider, 언어 ComboBox와 이름 TextInput을 사용한다. 
 
 Win32 Settings는 DirectWrite 히트를 그래핌 경계로 보정하고, 포인터 드래그나 Shift 입력으로 선택을 갱신한다. DirectWrite의 범위 사각형과 캐럿을 입력 컨트롤에 클립한다. 실제 창 실행 시 `CF_UNICODETEXT`를 사용한다. 자동 검증은 주입한 클립보드, UTF-16 변환, 숨긴 창과 D3D12 화면 밖 렌더를 사용한다. [DirectWrite 캐럿](https://learn.microsoft.com/en-us/windows/win32/api/dwrite/nf-dwrite-idwritetextlayout-hittesttextposition) · [DirectWrite 선택 범위](https://learn.microsoft.com/en-us/windows/win32/api/dwrite/nf-dwrite-idwritetextlayout-hittesttextrange) · [검증 원자료](../benchmarks/results/phase7/2026-11-25/core-text-editing-01/summary.json)
 
+Windows의 조합 입력은 동일한 TextInput 선택과 포커스 세션을 사용한다. 조합 중 미리보기는 캐럿과 밑줄을 그리며 확정 결과만 현재 값과 실행 취소 기록에 반영한다. [Windows IMM32 연동과 검증 범위](WINDOWS_IME.md)
+
 <a id="text-boundaries"></a>
 ## UTF-8 텍스트 경계
 
