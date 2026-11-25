@@ -10,6 +10,7 @@ Per-Monitor DPI Awareness V2를 사용한다. 새 창은 해당 모니터에서 
 
 - Windows x64 Release Core 62개와 SDK·Settings 테스트 10개가 통과했다. 새 WARP 검증에서 100%·125%·200% DPI의 두 swapchain, 창별 프레임 티켓, 캡처 해제, 늦은 IME 결과 거부, OLE 드롭과 창 간 Unicode 편집을 확인했다.
 - GTX 1660 SUPER에서 같은 플랫폼 검증을 실행했다. D3D12 검증 오류는 0개였다. [원자료와 검증 범위](../benchmarks/results/phase7/2026-11-25/windows-platform-01/summary.json)
+- 각 실물 모니터에 숨긴 Per-Monitor V2 조회창을 하나씩 만들었다. 두 창 모두 96 DPI를 보고해 배율이 다른 실물 모니터 사이의 이동은 실행 조건을 확보하지 못했다. [모니터 DPI 조회 결과](../benchmarks/results/phase7/2026-11-25/windows-platform-01/monitor-dpi.json)
 
 ## 실행과 재현
 
