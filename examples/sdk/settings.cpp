@@ -3,6 +3,7 @@
 #include "settings_frame_profile.hpp"
 #include "settings_inspector.hpp"
 #include "settings_platform_verify.hpp"
+#include "settings_theme_editor.hpp"
 
 #include <graphics-ui/sdk/renderer.hpp>
 
@@ -337,7 +338,7 @@ struct WindowInput {
     std::function<void(HWND)> cancel_native = cancelIme;
     std::function<double(HWND)> scale = [](HWND window) { return GetDpiForWindow(window) / 96.0; };
     double reported_scale{};
-    std::function<void()> paint, update_layout, toggle_profile, poll_profile;
+    std::function<void()> paint, update_layout, toggle_profile, poll_profile, toggle_theme;
     std::optional<RECT> last_area;
     std::uint32_t candidates = 1;
     bool queued_result{};
@@ -416,6 +417,10 @@ struct WindowInput {
     bool routeKey(HWND window, UINT message, WPARAM native_key, LPARAM detail, KeyModifiers modifiers) {
         const bool down = message == WM_KEYDOWN;
         const bool repeat = down && (detail & (1LL << 30));
+        if (native_key == VK_F9 && down && modifiers == KeyModifiers::none && toggle_theme) {
+            if (!repeat) toggle_theme();
+            return true;
+        }
         if (native_key == VK_F11 && down && modifiers == KeyModifiers::none && toggle_profile) {
             if (!repeat) toggle_profile();
             return true;
@@ -1074,6 +1079,7 @@ public:
         input_.update_layout = [this] { layout(); };
         input_.toggle_profile = [this] { toggleProfiler(); };
         input_.poll_profile = [this] { updateGpuProfile(); };
+        input_.toggle_theme = [this] { toggleThemeEditor(); };
         settings_.setNameClipboard({{}, [this] { return readClipboard(window()); },
             [this](std::string_view value) { return writeClipboard(window(), value); }});
         layout();
@@ -1098,6 +1104,7 @@ public:
     void close() {
         drop_.reset();
         input_.inspector.reset();
+        theme_editor_.reset();
         setProfileMode(FrameProfileMode::off);
         profile_panel_.reset();
         input_.cancelComposition(window());
@@ -1125,6 +1132,14 @@ public:
     const std::optional<SettingsFrameProfile>& frameProfile() const noexcept { return frame_profile_; }
     const std::optional<SettingsGpuSample>& gpuProfile() const noexcept { return gpu_profile_; }
     HWND profilerWindow() const noexcept { return profile_panel_ ? profile_panel_->window() : nullptr; }
+    HWND themeEditorWindow() const noexcept { return theme_editor_ ? theme_editor_->window() : nullptr; }
+
+    bool routeThemeEditor(MSG& message) {
+        if (!theme_editor_) return false;
+        const auto handled = theme_editor_->routeMessage(message);
+        theme_editor_->rethrow();
+        return handled;
+    }
 
     void updateGpuProfile() {
         if (profile_panel_ && !profile_panel_->visible()) {
@@ -1157,6 +1172,10 @@ private:
             [&](const DrawText& draw, TextSelection selection) { return input_.hits.decoration(draw, selection, dpi); },
             input_.ime.preview(), timing);
         input_.refreshInspector();
+        if (theme_editor_) {
+            theme_editor_->rethrow();
+            if (theme_editor_->visible()) theme_editor_->sync();
+        }
     }
 
     std::optional<sdk::DisplayListOptions> prepareFrame(SettingsFrameTiming* timing = nullptr) {
@@ -1212,6 +1231,11 @@ private:
         }
     }
 
+    void toggleThemeEditor() {
+        if (theme_editor_ && theme_editor_->visible()) theme_editor_.reset();
+        else theme_editor_ = std::make_unique<SettingsThemeEditor>(window(), settings_);
+    }
+
     void stopProfileTimer() noexcept {
         if (std::exchange(profile_timer_active_, false)) KillTimer(window(), frame_profile_timer);
     }
@@ -1241,6 +1265,7 @@ private:
     std::uint64_t profile_frame_{};
     bool profile_timer_active_{};
     std::unique_ptr<SettingsToolPanel> profile_panel_;
+    std::unique_ptr<SettingsThemeEditor> theme_editor_;
     std::optional<SettingsFrameProfile> frame_profile_;
     std::optional<SettingsGpuSample> gpu_profile_;
     std::optional<PendingProfile> pending_profile_;
@@ -1272,6 +1297,8 @@ public:
     bool empty() const noexcept { return windows_.empty(); }
 
     void dispatch(MSG& message) {
+        for (const auto& host : windows_)
+            if (host->routeThemeEditor(message)) return;
         WindowInput* input{};
         if ((message.message == WM_KEYDOWN || message.message == WM_KEYUP) && message.hwnd && GetFocus() == message.hwnd) {
             const auto host = std::ranges::find_if(windows_, [&](const auto& current) { return current->window() == message.hwnd; });
@@ -1325,6 +1352,71 @@ void awaitSettingsQueue(SettingsHost& host) {
         require(Clock::now() < deadline, "Settings profile queue did not drain");
         std::this_thread::sleep_for(1ms);
     }
+}
+
+void verifyThemeEditor(const sdk::Options& options) {
+    SettingsHost host(options, L"GraphicsUI Settings theme verification", green);
+    host.show(SW_SHOWNOACTIVATE);
+    host.settings().editName("Theme test");
+    paintSettings(host);
+    const auto original = native(host.renderer().finishFrame(host.submitReadback()));
+    require(!options.validation || original.validation_errors == 0, "Theme editor baseline has validation errors");
+    const auto save = host.settings().handle(Control::save);
+    const auto open = [&] {
+        require(host.input().routeKey(host.window(), WM_KEYDOWN, VK_F9, 0, KeyModifiers::none), "F9 did not route to the theme editor");
+        const auto dialog = host.themeEditorWindow();
+        require(dialog && IsWindowVisible(dialog) && GetWindow(dialog, GW_OWNER) == host.window(), "Theme editor was not owned by Settings");
+        return dialog;
+    };
+    const auto editor = open();
+    const auto findField = [&](const char* name) {
+        const auto theme = host.settings().editableTheme();
+        const auto found = std::ranges::find(theme.tokens, name, &ThemeToken::name);
+        require(found != theme.tokens.end(), "Find theme editor token");
+        return SettingsThemeEditor::field_id + static_cast<int>(found - theme.tokens.begin());
+    };
+    const auto background_id = findField("background"), gap_id = findField("gap");
+    const auto edit = [&](int id, const wchar_t* value) {
+        const auto field = GetDlgItem(editor, id);
+        require(field && SetWindowTextW(field, value), "Edit a native theme field");
+        paintSettings(host);
+    };
+    const auto snapshot = [&] {
+        auto result = native(host.renderer().finishFrame(host.submitReadback()));
+        require(!options.validation || result.validation_errors == 0, "Theme preview has validation errors");
+        return result;
+    };
+    const auto topLeft = [](const sdk::OffscreenImage& image) { return image.pixels[2 * image.width + 2]; };
+    edit(background_id, L"#2a7049");
+    const auto accepted = snapshot();
+    require(topLeft(original) == RenderColor{24, 32, 48} && topLeft(accepted) == RenderColor{42, 112, 73},
+        "A native theme edit did not repaint the Settings surface");
+
+    edit(background_id, L"#broken");
+    edit(gap_id, L"12");
+    wchar_t status[150]{};
+    const auto status_field = GetDlgItem(editor, SettingsThemeEditor::status_id);
+    require(status_field && GetWindowTextW(status_field, status, static_cast<int>(std::size(status))) > 0 &&
+        std::wstring_view(status).contains(L"background") && snapshot().pixels == accepted.pixels,
+        "Invalid input omitted the field diagnostic or partially repainted Settings");
+    edit(background_id, L"#304860");
+    const auto repaired = snapshot();
+    require(topLeft(repaired) == RenderColor{48, 72, 96} &&
+        host.settings().styleFrame().find(host.settings().handle(Control::root))->properties.gap == 12,
+        "A corrected draft did not publish both valid fields");
+    auto reset = GetDlgItem(editor, SettingsThemeEditor::reset_id);
+    require(reset != nullptr, "Find the theme reset button");
+    SendMessageW(reset, BM_CLICK, 0, 0);
+    paintSettings(host);
+    require(snapshot().pixels == original.pixels && host.settings().handle(Control::save) == save && host.settings().saveSubscribed() &&
+        host.settings().name() == "Theme test", "Reset changed the retained Settings state or default pixels");
+    SendMessageW(editor, WM_CLOSE, 0, 0);
+    require(!IsWindowVisible(editor) && IsWindow(host.window()), "Closing the editor affected Settings");
+    open();
+    host.close();
+    std::cout << "{\"settings_theme_editor\":\"passed\",\"invalid_pixels_preserved\":true,\"reset_pixels\":"
+              << original.pixels.size() << ",\"state_retained\":true,\"validation_errors\":" << (options.validation ? "0" : "null")
+              << ",\"adapter\":" << std::quoted(host.renderer().selection().adapter->name) << "}\n";
 }
 
 void verifyFrameProfiler(const sdk::Options& options) {
@@ -1672,7 +1764,7 @@ int main(int argc, char** argv) {
         bool checking = false, checking_edit = false, checking_ime = false, checking_accessibility = false;
         bool observe = false, warp = false, recover = false, validation = false;
         bool checking_platform = false, checking_inspector = false, multiple = false;
-        bool checking_profiler = false, measuring_profiler = false;
+        bool checking_profiler = false, measuring_profiler = false, checking_theme_editor = false;
         for (int index = 1; index < argc; ++index) {
             const std::string_view argument(argv[index]);
             if (argument == "--verify") checking = true;
@@ -1683,12 +1775,13 @@ int main(int argc, char** argv) {
             else if (argument == "--verify-inspector") checking_inspector = true;
             else if (argument == "--verify-frame-profiler") checking_profiler = true;
             else if (argument == "--profile-frames") measuring_profiler = true;
+            else if (argument == "--verify-theme-editor") checking_theme_editor = true;
             else if (argument == "--multi-window") multiple = true;
             else if (argument == "--observe") checking = observe = true;
             else if (argument == "--warp") warp = true;
             else if (argument == "--recover") recover = true;
             else if (argument == "--validation") validation = true;
-            else throw std::runtime_error("Usage: gui_sdk_settings [--multi-window|--verify|--verify-text|--verify-ime|--verify-accessibility|--verify-platform|--verify-inspector|--verify-frame-profiler|--profile-frames|--observe] [--warp] [--recover] [--validation]");
+            else throw std::runtime_error("Usage: gui_sdk_settings [--multi-window|--verify|--verify-text|--verify-ime|--verify-accessibility|--verify-platform|--verify-inspector|--verify-frame-profiler|--profile-frames|--verify-theme-editor|--observe] [--warp] [--recover] [--validation]");
         }
         require(!(checking_edit || checking_ime) || (!checking && !recover && !(checking_edit && checking_ime)),
                 "Choose a single Settings verification mode");
@@ -1699,19 +1792,24 @@ int main(int argc, char** argv) {
         require(!(checking_platform || multiple) || !(checking || checking_edit || checking_ime || checking_accessibility || recover ||
             (checking_platform && multiple)), "Choose a single Settings window or verification mode");
         const bool using_profiler = checking_profiler || measuring_profiler;
-        require(!using_profiler || !(checking || checking_edit || checking_ime || checking_accessibility || checking_platform ||
-            checking_inspector || multiple || recover || (checking_profiler && measuring_profiler)), "Choose a single Settings profiler mode");
+        require(!(using_profiler || checking_theme_editor) || !(checking || checking_edit || checking_ime || checking_accessibility || checking_platform ||
+            checking_inspector || multiple || recover || (using_profiler && checking_theme_editor) || (checking_profiler && measuring_profiler)),
+            "Choose a single Settings developer tool mode");
         if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)) {
             require(AreDpiAwarenessContextsEqual(GetThreadDpiAwarenessContext(), DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2),
                 "Settings requires Per-Monitor DPI Awareness V2");
         }
         std::optional<AutomationDesktop> desktop;
-        if (checking_accessibility || checking_platform || checking_inspector || using_profiler) desktop.emplace();
+        if (checking_accessibility || checking_platform || checking_inspector || using_profiler || checking_theme_editor) desktop.emplace();
         OleApartment ole;
         sdk::Options options;
         options.adapter_class = warp ? sdk::AdapterClass::software : sdk::AdapterClass::hardware;
         options.validation = validation;
         options.enable_device_loss_testing = recover;
+        if (checking_theme_editor) {
+            verifyThemeEditor(options);
+            return EXIT_SUCCESS;
+        }
         if (using_profiler) {
             if (checking_profiler) verifyFrameProfiler(options);
             else measureFrameProfiler(options);

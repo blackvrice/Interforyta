@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | P8-05 스타일·테마 편집기와 라이브 미리보기 | **미진행**. 편집 내용 적용과 오류 복구를 실제 미리보기에서 검증해야 한다. |
-| 이번 요청의 작업 | [P8-04 프레임 프로파일러](ROADMAP_STATUS.md#p8-04) | **완료**. Windows Settings에서 CPU 단계·GPU 패스를 구분했고 두 장치의 계측 전후 864프레임을 기록했다. |
+| ▶ 다음 개발 포커스 | P8-06 UI 회귀 및 학습 도구 | **미진행**. 외부 예제·스냅샷·재현 절차를 검증해야 한다. |
+| 이번 요청의 작업 | [P8-05 테마 편집기와 라이브 미리보기](ROADMAP_STATUS.md#p8-05) | **완료**. 실행 중인 Settings의 테마 변경, 잘못된 입력에서의 화면·상태 보존, 복구를 검증했다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](ROADMAP_STATUS.md#p7-06) | Win32 자동 검증을 마쳤고 실제 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
 | 보조기기 환경 대기 | [P7-05 접근성](ROADMAP_STATUS.md#p7-05) | Windows UI Automation 자동 검증을 마쳤고 실제 스크린 리더와 Linux·macOS 접근성 어댑터 작업이 남았다. |
 | Linux·macOS 실제 입력 대기 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | GTK4·AppKit 자동 검증을 마쳤고 실제 데스크톱 입력기 확인이 남았다. |
@@ -396,7 +396,7 @@ Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않
 
 ## 13. Phase 8 — Developer Tools와 반복 개발 경험
 
-Phase 1에서 확인한 병목과 Core 컴포넌트·레이아웃·상태 계약을 바탕으로 P8-01 컴포넌트 인스펙터, P8-02 레이아웃 디버거, P8-03 바인딩 인스펙터, P8-04 프레임 프로파일러를 완료했다.
+Phase 1에서 확인한 병목을 바탕으로 P8-01 컴포넌트 인스펙터부터 P8-05 테마 편집기와 라이브 미리보기까지 검증했다.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
@@ -404,8 +404,8 @@ Phase 1에서 확인한 병목과 Core 컴포넌트·레이아웃·상태 계약
 | P8-02 | 완료 | Core 제약·캐시 결정, Settings 프레임 재사용과 오류 재현을 검증했다. [상세](ROADMAP_STATUS.md#p8-02) | 제약·배치·무효화·캐시 진단 | [레이아웃 디버거](LAYOUT_DEBUGGER.md) | 잘못된 제약과 invalidation 원인을 실제 오류 과제에서 찾음 |
 | P8-03 | 완료 | Settings에서 실제 계산·구독 경로를 표시한다. 새 세대의 연결 누락, 정상 복구·알림과 만료 항목을 Core에서 재현했다. [상세](ROADMAP_STATUS.md#p8-03) | 평가 의존성과 구독 검사 | [바인딩 인스펙터](BINDING_INSPECTOR.md) | source→consumer 경로·끊어진 binding·잔존 구독 진단 |
 | P8-04 | 완료 | Win32 Settings에서 CPU 단계, 업로드 바이트, 비동기 D3D12 타임스탬프를 표시한다. 기본 비활성화와 WARP·GTX에서 총 864프레임의 계측 비용을 검증했다. [상세](ROADMAP_STATUS.md#p8-04) | update/layout/render/upload/GPU partition | [프레임 프로파일러](FRAME_PROFILER.md) | CPU/GPU 분리, instrumentation overhead와 disabled 상태 기록 |
-| P8-05 | 미진행 | Settings의 스타일·테마를 편집하고 마지막 정상 화면을 유지하는 미리보기 및 오류 복구를 구현해야 한다. [상세](ROADMAP_STATUS.md#not-started) | **▶ 다음 개발 포커스** · theme editor·live preview·reload | Preview 도구 | 마지막 정상 화면 유지·오류 위치·상태 보존 범위·reload 실패 복구 |
-| P8-06 | 미진행 | 안정 제품 API가 없어 외부 component docs/examples·snapshot 학습 도구를 완성하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | snapshot·component docs·API examples | UI 회귀 및 학습 도구 | deterministic snapshots, 예제 외부 빌드, 실제 수정 시간 재측정 |
+| P8-05 | 완료 | Win32 Settings 테마 토큰 편집, 오류 필드 진단, 이전 프레임 보존, 재적용과 초기화를 Core·WARP·GTX에서 검증했다. [상세](ROADMAP_STATUS.md#p8-05) | theme editor·live preview·reload | [테마 편집기](THEME_EDITOR.md) | 마지막 정상 화면 유지·오류 위치·상태 보존 범위·reload 실패 복구 |
+| P8-06 | 미진행 | 제품 API의 외부 컴포넌트 문서·예제와 스냅샷 학습 경로를 완성하고 재현해야 한다. [상세](ROADMAP_STATUS.md#not-started) | **▶ 다음 개발 포커스** · snapshot·component docs·API examples | UI 회귀 및 학습 도구 | 결정적인 스냅샷, 예제 외부 빌드, 실제 수정 시간 재측정 |
 
 **G8 통과 기준**: 도구가 실제 binding/layout/performance 오류를 재현·진단하는 데 도움이 되어야 한다.
 preview/hot reload 범위를 문법·style·C++ 구조별로 명시한다. 모든 변경의 무빌드 반영을 약속하지 않는다.

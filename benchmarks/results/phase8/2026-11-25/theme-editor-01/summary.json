@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "task_id": "P8-05",
+  "date_seoul": "2026-11-25",
+  "parent_commit": "86f55ca8c6beef40534eedf0d460b7c5844963f6",
+  "platform": "Windows x64 MSVC, Core package and D3D12 SDK, isolated Win32 desktop",
+  "tests_passed": {
+    "release.xml": 66,
+    "installed-consumer.xml": 1,
+    "installed-examples.xml": 19,
+    "sdk.xml": 13,
+    "asan.xml": 14
+  },
+  "headless": {
+    "theme_preview": "passed",
+    "invalid_draft_preserved_frame": true,
+    "invalid_rule_preserved_theme": true,
+    "separate_variants": true,
+    "application_state_retained": true
+  },
+  "warp": {
+    "settings_theme_editor": "passed",
+    "invalid_pixels_preserved": true,
+    "reset_pixels": 122720,
+    "state_retained": true,
+    "validation_errors": null,
+    "adapter": "Microsoft Basic Render Driver"
+  },
+  "hardware": {
+    "settings_theme_editor": "passed",
+    "invalid_pixels_preserved": true,
+    "reset_pixels": 122720,
+    "state_retained": true,
+    "validation_errors": 0,
+    "adapter": "NVIDIA GeForce GTX 1660 SUPER"
+  },
+  "source_files_sha256": {
+    ".github/workflows/sdk-adapter-contracts.yml": "7c344f839fc844bf28c8d4345436ec68573aa05f820a89fa3e3805d252832844",
+    "CMakeLists.txt": "3d1fa344e8ee8cf6177885ba7129909ca6cc4fa2c173398ad3709da350454cd6",
+    "examples/headless/CMakeLists.txt": "8c613b95db601e4698fb1453694e075d73f7ad0498418227fbe9228c1e05027e",
+    "examples/headless/settings.cpp": "c58ea8464b164688e0e302cabcfb1fbea200c6fea467e7711be98f88f4434c83",
+    "examples/headless/settings.hpp": "f961b983925540ea314a8c1178db7c57865273b5fd9be88fd26634231f1b9a18",
+    "examples/headless/settings_theme_draft.hpp": "edec113f0dbecbd4f5d1d612507476f32a2926e47b915349cd1656f0ce851ed6",
+    "examples/sdk/settings.cpp": "983b5ee91d5fa8b51007820df5ad9e25bfeb411514a4f6c8b498da9eeef9d013",
+    "examples/sdk/settings_theme_editor.hpp": "65608110a08db516b8733c6849cb557624fbf336e121ca00766f1d4b43f0bd4f"
+  },
+  "evidence_files_sha256": {
+    "release.xml": "cb24bd284376136d67f72280b9a6db9192873f3fb35eb6e597252f3c3d282da0",
+    "installed-consumer.xml": "9e2a93a8863a8427f180d636e4d9dc33983ade6e908950d180e2c78d0f3a2459",
+    "installed-examples.xml": "767b05f8c7bb38ce06df90a3247a1e56ca4ad7a318d3abe46019ba7828e3fa15",
+    "sdk.xml": "62c1bd6ce5297db90308df7757e2c0941794da160e9e3978115d07e68a96a948",
+    "asan.xml": "3e735897035c55e176d1cd141ee15d6d77e5027de5693e479973439dfe09200c",
+    "hardware.json": "7b091f359264c0076f11d6a3ecb144c1f2d90a226dbfd8ce22e0405ef99fd9e9"
+  }
+}

@@ -156,26 +156,22 @@ public:
             return std::chrono::duration<double, std::milli>(end - begin).count();
         };
         auto stage = timing ? Clock::now() : Clock::time_point{};
-        const bool dark = read<bool>(dark_);
-        const bool allowed = read<bool>(can_save_);
-        std::vector<StyleNode> targets;
-        targets.reserve(mounted_.components.size());
-        for (const auto& component : mounted_.components) {
-            const auto control = static_cast<Control>(component.key);
-            const auto role = control == Control::root ? "panel" : control == Control::row ? "row" : "control";
-            targets.push_back({component.handle, role, control == Control::title ? "title" : "",
-                               control == Control::save && !allowed ? "disabled" : "", {}, {}});
-        }
-        const auto styled = active_dark_ == dark ? styles_.update(mounted_, targets, width) :
-            styles_.reload(settingsTheme(dark), mounted_, targets, width);
+        const bool dark_mode = dark();
+        const auto targets = styleTargets();
+        const auto& preview = theme_previews_[dark_mode];
+        StyleResult<void> styled;
+        if (active_dark_ == dark_mode) styled = styles_.update(mounted_, targets, width);
+        else if (preview) styled = styles_.reload(*preview, mounted_, targets, width);
+        else styled = styles_.reload(settingsTheme(dark_mode), mounted_, targets, width);
         if (!styled) throw std::runtime_error("Resolve Settings style: " + styled.error().name);
-        active_dark_ = dark;
+        active_dark_ = dark_mode;
         const auto language_highlight = checked(language_combo_->highlighted(), "read language list");
         const bool initial = frame_.treeRevision() == 0;
         const bool requested = !initial && layout_diagnostics_ &&
             (layout_diagnostics_->tree_revision == 0 || layout_diagnostics_->failure.has_value());
         const SettingsLayoutUpdate update{initial, requested, layout_width_ != width || layout_height_ != height,
-            frame_.treeRevision() != mounted_.revision, styles_.frame().changed().layout, language_open_ != language_highlight.has_value()};
+            frame_.treeRevision() != mounted_.revision, theme_layout_dirty_ || styles_.frame().changed().layout,
+            language_open_ != language_highlight.has_value()};
         if (timing) {
             const auto now = Clock::now();
             timing->update_cpu_ms = elapsed(stage, now);
@@ -212,6 +208,7 @@ public:
             layout_width_ = width;
             layout_height_ = height;
             language_open_ = language_highlight.has_value();
+            theme_layout_dirty_ = false;
             if (timing) {
                 const auto now = Clock::now();
                 timing->layout_cpu_ms = elapsed(stage, now);
@@ -380,6 +377,25 @@ public:
     [[nodiscard]] const LayoutFrame& frame() const noexcept { return frame_; }
     [[nodiscard]] const StyleFrame& styleFrame() const noexcept { return styles_.frame(); }
 
+    [[nodiscard]] ThemeDefinition editableTheme() const {
+        const bool mode = dark();
+        const auto& preview = theme_previews_[mode];
+        return preview ? *preview : settingsTheme(mode);
+    }
+
+    [[nodiscard]] StyleResult<void> reloadThemePreview(std::optional<ThemeDefinition> theme) {
+        const bool mode = dark();
+        const auto targets = styleTargets();
+        auto reloaded = theme ? styles_.reload(*theme, mounted_, targets, layout_width_) :
+            styles_.reload(settingsTheme(mode), mounted_, targets, layout_width_);
+        if (!reloaded) return reloaded;
+        // The next render resolves again. Preserve this reload's layout change until it is arranged.
+        theme_layout_dirty_ |= styles_.frame().changed().layout;
+        theme_previews_[mode] = std::move(theme);
+        active_dark_ = mode;
+        return {};
+    }
+
     void captureLayoutDiagnostics(bool enabled) {
         if (enabled == layout_diagnostics_.has_value()) return;
         if (enabled) layout_diagnostics_.emplace();
@@ -488,6 +504,19 @@ private:
 
     void write(StateField field, StateValue value) {
         checked(store_->transact(std::array{StateWrite{field, std::move(value)}}), "write state");
+    }
+
+    [[nodiscard]] std::vector<StyleNode> styleTargets() const {
+        const bool allowed = read<bool>(can_save_);
+        std::vector<StyleNode> targets;
+        targets.reserve(mounted_.components.size());
+        for (const auto& component : mounted_.components) {
+            const auto control = static_cast<Control>(component.key);
+            const auto role = control == Control::root ? "panel" : control == Control::row ? "row" : "control";
+            targets.push_back({component.handle, role, control == Control::title ? "title" : "",
+                               control == Control::save && !allowed ? "disabled" : "", {}, {}});
+        }
+        return targets;
     }
 
     [[nodiscard]] std::string label(Control control) const {
@@ -622,6 +651,8 @@ private:
     ComponentSnapshot mounted_;
     StyleEngine styles_;
     std::optional<bool> active_dark_;
+    std::array<std::optional<ThemeDefinition>, 2> theme_previews_;
+    bool theme_layout_dirty_{};
     double layout_width_{};
     std::optional<double> layout_height_;
     std::optional<LayoutDiagnostics> layout_diagnostics_;

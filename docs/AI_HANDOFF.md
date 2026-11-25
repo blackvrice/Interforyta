@@ -24,6 +24,7 @@
 - **P8-02 완료.** `LayoutDiagnostics`가 부모·로컬 제약과 최종 크기, 오류 컴포넌트와 intrinsic 캐시 결정을 제공한다. Settings의 프레임 재계산 이유와 CLI `layout-probe`를 통해 재현한다. [레이아웃 디버거](LAYOUT_DEBUGGER.md) · [P8-02 상세](ROADMAP_STATUS.md#p8-02)
 - **P8-03 완료.** `StateStore::inspectBindings()`는 게시된 계산 의존 관계와 구독의 세대·수명을 반환한다. Settings의 Save 경로와 CLI `binding-probe`에서 재삽입 시 연결 누락, 복구와 만료 항목을 검증했다. [바인딩 인스펙터](BINDING_INSPECTOR.md) · [P8-03 상세](ROADMAP_STATUS.md#p8-03)
 - **P8-04 완료.** Windows Settings의 `F11`은 CPU 단계·전송량·GPU 패스 타임스탬프를 표시한다. SDK의 한 샘플 슬롯으로 펜스를 기다리지 않고 완료를 조회하며 WARP·GTX에서 세 계측 모드의 비용을 기록했다. [프레임 프로파일러](FRAME_PROFILER.md) · [P8-04 상세](ROADMAP_STATUS.md#p8-04)
+- **P8-05 완료.** Windows Settings의 `F9`가 현재 테마 토큰을 편집한다. 밝은·어두운 테마와 창별 상태를 유지하며, 오류를 고칠 때까지 마지막 정상 프레임을 보존한다. [테마 편집기](THEME_EDITOR.md) · [P8-05 상세](ROADMAP_STATUS.md#p8-05)
 - GXML/GCSS는 [GXML 문법·스키마](GXML_SPEC.md), [GCSS Core와 확장](GCSS_SPEC.md), [컴파일러·IR·Designer·LSP](GXML_COMPILER.md)부터 확인한다. CLI `tools/gxmlc.py`는 Expat과 기존 `gui_dsl_codegen`을 사용한다. 기존 DSL·마크업·Builder의 진입점을 유지한다.
 - 독립 옵션은 `GUI_BUILD_GXML_STUDY=ON`, 대상은 `gui_gxml_study`, 회귀는 `gxml_compiler_contracts`다. 지정한 실행 결과와 입력 해시는 새 출력 위치에 보존한다. Release/ASan·성능 재현 경로는 실험 보고서에 있다. [검사·빌드 명령](research/GXML_PHASE3_REPORT.md#재현)
 - GXML·GCSS **0.1.0-preview**는 P3-10~15에서 문법 초안·공통 IR 설계·최소 실행을 확인했다. 다음 언어 작업에는 공개 등록 스키마와 GCSS Core 확대가 있다. 네이티브·Binary UI·Bytecode·Hybrid 비교, 제품 저장 포맷, Designer/LSP, GCSS 확장과 실제 플랫폼 GPU의 수용 검증이 남아 있다. [후속 구현 지도](ROADMAP.md#p3-언어-보완과-후속-구현)

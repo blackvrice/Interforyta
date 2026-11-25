@@ -1,4 +1,5 @@
 #include "name_composition.hpp"
+#include "settings_theme_draft.hpp"
 
 #include <cstdlib>
 #include <locale>
@@ -110,6 +111,74 @@ void verifyStyles() {
     const auto* title = settings.styleFrame().find(settings.handle(Control::title));
     require(title && title->properties.font == StyleFont{1, 16}, "Title did not retain its class font");
     settings.close();
+}
+
+void verifyThemePreview() {
+    Settings settings;
+    settings.captureLayoutDiagnostics(true);
+    settings.render(340);
+    settings.editName("Theme draft");
+    const auto name = settings.handle(Control::username), save = settings.handle(Control::save);
+    checked(settings.selectName(checked(settings.beginNameInput(), "find theme preview edit session").value(), {1, 5}),
+        "select text before preview");
+    const auto selection = settings.nameSelection();
+    checked(settings.performSemanticAction(settings.handle(Control::volume), SemanticAction::set_number, 75.0), "set preview volume");
+    settings.render(340);
+    const auto getColor = [&] { return settings.styleFrame().find(settings.handle(Control::root))->properties.fill; };
+    const auto base_style = settings.editableTheme();
+    std::vector<std::string> values;
+    for (const auto& token : base_style.tokens) values.push_back(formatThemeToken(token));
+    const auto slot = [&](std::string_view field) {
+        return std::ranges::find(base_style.tokens, field, &ThemeToken::name) - base_style.tokens.begin();
+    };
+    const auto original = settings.frame().boxes().data();
+    values[slot("background")] = "#2a7049";
+    require(applyThemeDraft(settings, values).has_value(), "Apply a valid theme color");
+    settings.render(340);
+    require(getColor() == RenderColor{42, 112, 73} && settings.frame().boxes().data() == original &&
+        !settings.lastLayoutUpdate().rebuild(), "A color edit rebuilt layout or failed to repaint");
+    const auto color_only = settings.displayList().commands();
+    const std::vector<RenderCommand> last_valid(color_only.begin(), color_only.end());
+    const auto revision = settings.styleFrame().themeRevision();
+    const auto original_bounds = settings.frame().boxes().front().bounds;
+
+    values[slot("background")] = "#12345Z";
+    values[slot("panel.padding")] = "18 16 18 16";
+    const auto invalid = applyThemeDraft(settings, values);
+    require(!invalid && invalid.error().field == "background", "Invalid color produced no field diagnostic");
+    auto bad_rule = settings.editableTheme();
+    bad_rule.rules.front().patch.fill = StyleTokenRef<RenderColor>{"missing.palette"};
+    const auto invalid_rule = settings.reloadThemePreview(std::move(bad_rule));
+    require(!invalid_rule && invalid_rule.error().code == StyleErrorCode::unknown_token &&
+        invalid_rule.error().name == "missing.palette", "Invalid style references escaped the style engine");
+    settings.render(340);
+    require(settings.styleFrame().themeRevision() == revision && settings.frame().boxes().front().bounds == original_bounds &&
+        std::ranges::equal(settings.displayList().commands(), last_valid), "A rejected theme partially mutated the last valid preview");
+
+    values[slot("background")] = "#304860";
+    values[slot("body.font")] = "10000";
+    const auto invalid_font = applyThemeDraft(settings, values);
+    require(!invalid_font && invalid_font.error().field == "body.font", "An unrenderable font size did not name its field");
+    values[slot("body.font")] = "15";
+    require(applyThemeDraft(settings, values).has_value(), "Repair the Settings theme draft");
+    settings.render(340);
+    require(getColor() == RenderColor{48, 72, 96} && settings.lastLayoutUpdate().style &&
+        settings.frame().boxes().front().bounds.height > original_bounds.height &&
+        settings.styleFrame().find(name)->properties.font.em_size == 15, "Valid padding and font did not update live layout");
+    checked(settings.performSemanticAction(settings.handle(Control::dark), SemanticAction::toggle), "open light theme");
+    settings.render(340);
+    require(getColor() == RenderColor{242, 245, 252}, "A dark edit leaked into the light variant");
+    checked(settings.performSemanticAction(settings.handle(Control::dark), SemanticAction::toggle), "return to dark theme");
+    settings.render(340);
+    require(getColor() == RenderColor{48, 72, 96} && settings.reloadThemePreview(std::nullopt).has_value(), "Dark preview or reset was lost");
+    settings.render(340);
+    require(getColor() == RenderColor{24, 32, 48} && settings.frame().boxes().front().bounds == original_bounds &&
+        settings.handle(Control::username) == name && settings.handle(Control::save) == save && settings.saveSubscribed() &&
+        settings.name() == "Theme draft" && settings.volume() == 75 && settings.nameSelection() == selection &&
+        checked(settings.input().focus(), "read focus after preview") == name, "Reload or reset changed live Settings state");
+    settings.close();
+    std::cout << "{\"theme_preview\":\"passed\",\"invalid_draft_preserved_frame\":true,\"invalid_rule_preserved_theme\":true,"
+              << "\"separate_variants\":true,\"application_state_retained\":true}\n";
 }
 
 void verifyValueControls() {
@@ -263,11 +332,12 @@ int main(int argc, char* argv[]) {
         if (argc == 1) showSettings();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-lifetimes") verifyLifetimes();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-style") verifyStyles();
+        else if (argc == 2 && std::string_view(argv[1]) == "--verify-theme-preview") verifyThemePreview();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-values") verifyValueControls();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-editing") verifyEditing();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-composition") verifyComposition();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-accessibility") verifyAccessibility();
-        else throw std::runtime_error("Usage: gui_core_settings [--verify-lifetimes|--verify-style|--verify-values|--verify-editing|--verify-composition|--verify-accessibility]");
+        else throw std::runtime_error("Usage: gui_core_settings [--verify-lifetimes|--verify-style|--verify-theme-preview|--verify-values|--verify-editing|--verify-composition|--verify-accessibility]");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return EXIT_FAILURE;
