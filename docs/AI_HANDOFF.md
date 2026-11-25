@@ -22,6 +22,7 @@
 - **P7-06 진행중.** Win32 Settings 두 창의 표면·입력 세션, 100%·125%·200% DPI 메시지와 OLE 유니코드 드롭을 WARP·GTX 1660 SUPER에서 검증했다. 실제 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 수용이 남았다. [Windows 플랫폼 품질](WINDOWS_PLATFORM.md) · [P7-06 상세](ROADMAP_STATUS.md#p7-06)
 - **P8-01 완료.** `ComponentInspector`는 Core 트리·배치 사본과 세대 기반 선택을 제공한다. `gui_core_inspector` 콘솔과 Windows Settings의 `F12` 패널에서 실제 노드 선택·제거·재삽입을 검증한다. [컴포넌트 인스펙터](COMPONENT_INSPECTOR.md) · [P8-01 상세](ROADMAP_STATUS.md#p8-01)
 - **P8-02 완료.** `LayoutDiagnostics`가 부모·로컬 제약과 최종 크기, 오류 컴포넌트와 intrinsic 캐시 결정을 제공한다. Settings의 프레임 재계산 이유와 CLI `layout-probe`를 통해 재현한다. [레이아웃 디버거](LAYOUT_DEBUGGER.md) · [P8-02 상세](ROADMAP_STATUS.md#p8-02)
+- **P8-03 완료.** `StateStore::inspectBindings()`는 게시된 계산 의존 관계와 구독의 세대·수명을 반환한다. Settings의 Save 경로와 CLI `binding-probe`에서 재삽입 시 연결 누락, 복구와 만료 항목을 검증했다. [바인딩 인스펙터](BINDING_INSPECTOR.md) · [P8-03 상세](ROADMAP_STATUS.md#p8-03)
 - GXML/GCSS는 [GXML 문법·스키마](GXML_SPEC.md), [GCSS Core와 확장](GCSS_SPEC.md), [컴파일러·IR·Designer·LSP](GXML_COMPILER.md)부터 확인한다. CLI `tools/gxmlc.py`는 Expat과 기존 `gui_dsl_codegen`을 사용한다. 기존 DSL·마크업·Builder의 진입점을 유지한다.
 - 독립 옵션은 `GUI_BUILD_GXML_STUDY=ON`, 대상은 `gui_gxml_study`, 회귀는 `gxml_compiler_contracts`다. 지정한 실행 결과와 입력 해시는 새 출력 위치에 보존한다. Release/ASan·성능 재현 경로는 실험 보고서에 있다. [검사·빌드 명령](research/GXML_PHASE3_REPORT.md#재현)
 - GXML·GCSS **0.1.0-preview**는 P3-10~15에서 문법 초안·공통 IR 설계·최소 실행을 확인했다. 다음 언어 작업에는 공개 등록 스키마와 GCSS Core 확대가 있다. 네이티브·Binary UI·Bytecode·Hybrid 비교, 제품 저장 포맷, Designer/LSP, GCSS 확장과 실제 플랫폼 GPU의 수용 검증이 남아 있다. [후속 구현 지도](ROADMAP.md#p3-언어-보완과-후속-구현)

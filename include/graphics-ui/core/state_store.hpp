@@ -56,6 +56,27 @@ struct StateChange {
     StateValue value;
 };
 
+enum class StateSubscriptionStatus { active, target_unmounted, disconnected };
+
+struct StateBindingSubscription {
+    ComponentHandle target;
+    StateSubscriptionStatus status;
+};
+
+struct StateBindingField {
+    StateField field;
+    StateType type;
+    bool computed;
+    std::vector<StateField> dependencies;
+    std::vector<StateBindingSubscription> subscriptions;
+    std::size_t expired_subscriptions{};
+};
+
+struct StateBindingSnapshot {
+    std::uint64_t revision{};
+    std::vector<StateBindingField> fields;
+};
+
 class StateSubscription {
 public:
     // Connected subscriptions are released on the store's UI thread.
@@ -105,6 +126,8 @@ public:
     [[nodiscard]] Result<StateField> define(StateValue initial, Validator validate = {});
     [[nodiscard]] Result<StateField> defineComputed(StateType type, Computation compute);
     [[nodiscard]] Result<StateValue> read(StateField field) const;
+    // Owner-thread copy of the published graph, in field definition order. Does not evaluate or notify.
+    [[nodiscard]] Result<StateBindingSnapshot> inspectBindings() const;
 
     // Each field may be written once per transaction. No-op transactions keep the revision.
     [[nodiscard]] Result<std::uint64_t> transact(std::span<const StateWrite> writes);

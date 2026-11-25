@@ -351,6 +351,8 @@ public:
     [[nodiscard]] InputDispatcher& input() const { return *input_; }
     [[nodiscard]] const ComponentTree& tree() const noexcept { return *tree_; }
     [[nodiscard]] StateField volumeField() const noexcept { return volume_; }
+    [[nodiscard]] StateField nameField() const noexcept { return username_; }
+    [[nodiscard]] StateField saveEligibilityField() const noexcept { return can_save_; }
     [[nodiscard]] const DisplayList& displayList() const noexcept { return display_; }
     [[nodiscard]] const LayoutFrame& frame() const noexcept { return frame_; }
     [[nodiscard]] const StyleFrame& styleFrame() const noexcept { return styles_.frame(); }

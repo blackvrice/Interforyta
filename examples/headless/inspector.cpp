@@ -1,3 +1,4 @@
+#include "binding_debug_probe.hpp"
 #include "layout_debug_probe.hpp"
 
 #include <cstdlib>
@@ -19,7 +20,7 @@ void run(std::istream& input, std::ostream& output) {
         checked(inspector.refresh(settings.tree(), &settings.frame()), "capture Settings components");
     };
     reload();
-    output << "tree | select generation | pick x y | clear | resize width height | remove-save | restore-save | layout-probe | quit\n";
+    output << "tree | select generation | pick x y | clear | resize width height | name \"value\" | remove-save | restore-save | layout-probe | binding-probe | quit\n";
     writeSettingsInspection(output, inspector, settings);
     for (std::string line; std::getline(input, line);) {
         std::istringstream words(line);
@@ -32,6 +33,9 @@ void run(std::istream& input, std::ostream& output) {
         if (command == "layout-probe" && end()) {
             layoutDebugProbe(output);
             continue;
+        } else if (command == "binding-probe" && end()) {
+            bindingDebugProbe(output);
+            continue;
         } else if (command == "tree" && end()) {
             reload();
         } else if (command == "clear" && end()) {
@@ -39,6 +43,11 @@ void run(std::istream& input, std::ostream& output) {
         } else if ((command == "remove-save" || command == "restore-save") && end()) {
             settings.mount(command == "restore-save");
             reload();
+        } else if (command == "name") {
+            std::string name;
+            valid = bool(words >> std::quoted(name)) && end();
+            if (valid) valid = settings.performSemanticAction(settings.handle(Control::username), SemanticAction::set_text, std::move(name)).has_value();
+            if (valid) reload();
         } else if (command == "select") {
             std::uint64_t generation{};
             valid = bool(words >> generation) && end();
@@ -191,6 +200,24 @@ void verifyLayout() {
     std::cout << "{\"layout_debugger\":\"passed\",\"settings_frame_reuse\":true,\"constraints\":true,"
               << "\"cache_invalidation\":true,\"flex_final_offer\":true}\n";
 }
+
+void verifyBindings() {
+    std::istringstream commands("select 10\nname \"\"\nremove-save\nname Guest\nrestore-save\nselect 11\nbinding-probe\nquit\n");
+    std::ostringstream transcript;
+    run(commands, transcript);
+    const auto output = transcript.str();
+    require(output.contains("username -> can_save [computed]\ncan_save -> Save [10] active\nSave eligibility true") &&
+        output.contains("can_save -> Save [10] active\nSave eligibility false") &&
+        output.contains("can_save -> component [10] retired target\nSave is unmounted") &&
+        output.contains("can_save -> Save [11] active\nExpired subscription entries 1\nSave eligibility true"),
+        "The live Settings inspector did not track value, connection, removal and remount");
+    require(output.contains("alternate_name -> can_save [computed]") &&
+        output.contains("Binding broken [missing active subscription for Save [3]]") &&
+        output.contains("can_save -> Save [3] active") && output.contains("Expired subscription entries 1"),
+        "The binding probe could not identify the changed source, broken target, repair and expired entry");
+    std::cout << "{\"binding_inspector\":\"passed\",\"live_settings\":true,\"dynamic_dependencies\":true,"
+              << "\"rejected_update_kept_graph\":true,\"retired_generation\":true,\"broken_path_repaired\":true,\"expired_entry\":true}\n";
+}
 } // namespace
 
 int main(int argc, char** argv) try {
@@ -198,7 +225,8 @@ int main(int argc, char** argv) try {
     if (argc == 1) run(std::cin, std::cout);
     else if (argc == 2 && std::string_view(argv[1]) == "--verify") verify();
     else if (argc == 2 && std::string_view(argv[1]) == "--verify-layout") verifyLayout();
-    else throw std::runtime_error("Usage: gui_core_inspector [--verify|--verify-layout]");
+    else if (argc == 2 && std::string_view(argv[1]) == "--verify-bindings") verifyBindings();
+    else throw std::runtime_error("Usage: gui_core_inspector [--verify|--verify-layout|--verify-bindings]");
     return EXIT_SUCCESS;
 } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

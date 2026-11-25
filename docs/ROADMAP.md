@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | P8-03 바인딩 인스펙터 | **미진행**. 실제 상태·계산·구독 연결과 끊어진 바인딩 진단 과제가 남았다. |
-| 이번 요청의 작업 | [P8-02 레이아웃 디버거](ROADMAP_STATUS.md#p8-02) | **완료**. 제약·프레임 재사용·캐시 무효화 원인을 실제 레이아웃에서 추적한다. |
+| ▶ 다음 개발 포커스 | P8-04 프레임 프로파일러 | **미진행**. CPU 단계와 GPU 실행 시간을 분리하고 계측 비용을 확인해야 한다. |
+| 이번 요청의 작업 | [P8-03 바인딩 인스펙터](ROADMAP_STATUS.md#p8-03) | **완료**. 실제 상태 의존 관계와 구독 세대를 추적하고 끊어진 연결과 복구를 재현했다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](ROADMAP_STATUS.md#p7-06) | Win32 자동 검증을 마쳤고 실제 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
 | 보조기기 환경 대기 | [P7-05 접근성](ROADMAP_STATUS.md#p7-05) | Windows UI Automation 자동 검증을 마쳤고 실제 스크린 리더와 Linux·macOS 접근성 어댑터 작업이 남았다. |
 | Linux·macOS 실제 입력 대기 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | GTK4·AppKit 자동 검증을 마쳤고 실제 데스크톱 입력기 확인이 남았다. |
@@ -396,14 +396,14 @@ Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않
 
 ## 13. Phase 8 — Developer Tools와 반복 개발 경험
 
-**선행**: Phase 1에서 확인한 병목과 Core 컴포넌트·레이아웃 계약. **현재**: P8-01 인스펙터와 P8-02 레이아웃 디버거 완료.
+Phase 1에서 확인한 병목과 Core 컴포넌트·레이아웃·상태 계약을 바탕으로 P8-01 컴포넌트 인스펙터, P8-02 레이아웃 디버거, P8-03 바인딩 인스펙터를 완료했다.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
 | P8-01 | 완료 | Core 콘솔과 Windows 패널이 실제 Settings 트리에서 선택, 제거·재삽입과 새 세대를 표시한다. [상세](ROADMAP_STATUS.md#p8-01) | UI tree·identity·선택 검사 | [컴포넌트 인스펙터](COMPONENT_INSPECTOR.md) | 실제 노드 선택·생성/삭제 반영, 수명 접근 안전성 |
 | P8-02 | 완료 | Core 제약·캐시 결정, Settings 프레임 재사용과 오류 재현을 검증했다. [상세](ROADMAP_STATUS.md#p8-02) | 제약·배치·무효화·캐시 진단 | [레이아웃 디버거](LAYOUT_DEBUGGER.md) | 잘못된 제약과 invalidation 원인을 실제 오류 과제에서 찾음 |
-| P8-03 | 미진행 | Core StateStore·구독 계약은 구현됐다. 실제 참조·구독 탐색과 끊어진 경로 진단을 연결해야 한다. [상세](ROADMAP_STATUS.md#not-started) | **▶ 다음 개발 포커스** · 평가 의존성과 구독 검사 | Binding Inspector | source→consumer 경로·끊어진 binding·잔존 구독 진단 |
-| P8-04 | 미진행 | 제품 frame partition/GPU 경로가 없어 실제 Frame Profiler와 계측 오버헤드 검증이 없다. [상세](ROADMAP_STATUS.md#not-started) | update/layout/render/upload/GPU partition | Frame Profiler | CPU/GPU 분리, instrumentation overhead와 disabled 상태 기록 |
+| P8-03 | 완료 | Settings에서 실제 계산·구독 경로를 표시한다. 새 세대의 연결 누락, 정상 복구·알림과 만료 항목을 Core에서 재현했다. [상세](ROADMAP_STATUS.md#p8-03) | 평가 의존성과 구독 검사 | [바인딩 인스펙터](BINDING_INSPECTOR.md) | source→consumer 경로·끊어진 binding·잔존 구독 진단 |
+| P8-04 | 미진행 | 실제 프레임에서 CPU 단계와 GPU 실행 시간의 표시·수집, 계측 비용 및 비활성화 상태를 검증해야 한다. [상세](ROADMAP_STATUS.md#not-started) | **▶ 다음 개발 포커스** · update/layout/render/upload/GPU partition | Frame Profiler | CPU/GPU 분리, instrumentation overhead와 disabled 상태 기록 |
 | P8-05 | 미진행 | 제품 theme editor/preview UI가 없다. Hybrid 명시적 file reload는 제품 편집 도구 전체가 아니다. [상세](ROADMAP_STATUS.md#not-started) | theme editor·live preview·reload | Preview 도구 | 마지막 정상 화면 유지·오류 위치·상태 보존 범위·reload 실패 복구 |
 | P8-06 | 미진행 | 안정 제품 API가 없어 외부 component docs/examples·snapshot 학습 도구를 완성하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | snapshot·component docs·API examples | UI 회귀 및 학습 도구 | deterministic snapshots, 예제 외부 빌드, 실제 수정 시간 재측정 |
 

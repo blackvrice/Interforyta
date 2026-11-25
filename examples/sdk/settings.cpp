@@ -983,12 +983,23 @@ void verifyInspector(HWND window, Settings& settings) {
     const auto selectionLine = [&](ComponentHandle handle) {
         return L"Selection Save [" + std::to_wstring(handle.generation()) + L"]";
     };
+    const auto activeBinding = [](ComponentHandle handle) {
+        return L"can_save -> Save [" + std::to_wstring(handle.generation()) + L"] active";
+    };
     const auto save = settings.handle(Control::save);
     pickSave();
     require(report().contains(selectionLine(save)) && report().contains(L"Hit area ") && report().contains(L"Parent offer ") &&
-        report().contains(L"Box limits ") && settings.saveCount() == 0 &&
+        report().contains(L"Box limits ") && report().contains(L"username -> can_save [computed]") &&
+        report().contains(activeBinding(save)) && report().contains(L"Save eligibility true") && settings.saveCount() == 0 &&
         checked(settings.input().focus(), "read focus after inspection") == focus && GetCapture() != window,
         "Inspector picking affected the live form or omitted selected geometry");
+    settings.editName("");
+    settings.render(340);
+    input.refreshInspector();
+    require(report().contains(activeBinding(save)) && report().contains(L"Save eligibility false") &&
+        settings.performSemanticAction(save, SemanticAction::invoke) == std::unexpected(ErrorCode::invalid_argument) && settings.saveCount() == 0,
+        "Native inspector missed the published Save eligibility or the live button did not receive it");
+    settings.editName("Inspector test");
     settings.render(340, 145);
     input.refreshInspector();
     require(report().contains(selectionLine(save)) && report().contains(L"Layout rebuilt [viewport]"), "Native inspector missed a viewport resize");
@@ -1002,14 +1013,17 @@ void verifyInspector(HWND window, Settings& settings) {
         "A pending layout caused the inspector to read a retired generation");
     settings.render(340);
     input.refreshInspector();
-    require(!report().contains(L"] Save") && report().contains(L"Selection none"), "Removed component remained in the native report");
+    const auto retired = L"can_save -> component [" + std::to_wstring(save.generation()) + L"] retired target";
+    require(!report().contains(L"] Save") && report().contains(L"Selection none") && report().contains(retired) &&
+        report().contains(L"Save is unmounted"), "Removed component or its retired subscription was misreported");
     settings.mount(true);
     settings.render(340);
     input.refreshInspector();
     const auto remounted = settings.handle(Control::save);
     require(remounted != save && report().contains(L"Selection none"), "Remounted native node reused the retired selection");
     pickSave();
-    require(report().contains(selectionLine(remounted)), "Remounted component could not be picked");
+    require(report().contains(selectionLine(remounted)) && report().contains(activeBinding(remounted)) &&
+        report().contains(L"Save eligibility true") && !report().contains(activeBinding(save)), "Remounted component did not have its own binding");
 
     SendMessageW(input.inspector->window(), WM_CLOSE, 0, 0);
     require(!input.inspector->visible() && IsWindow(window), "Closing inspector affected its owner");
@@ -1019,7 +1033,7 @@ void verifyInspector(HWND window, Settings& settings) {
     require(!input.inspector && !settings.layoutDiagnostics() && IsWindow(window), "Closing the inspector with F12 did not retire the panel and its diagnostics");
     input.rethrow();
     std::cout << "{\"settings_inspector\":\"passed\",\"owned_native_panel\":true,\"read_only_pick\":true,\"retired_selection\":true,"
-              << "\"layout_diagnostics\":true}\n";
+              << "\"layout_diagnostics\":true,\"binding_diagnostics\":true}\n";
 }
 
 class SettingsHost {

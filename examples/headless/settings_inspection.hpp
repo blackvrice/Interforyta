@@ -1,5 +1,6 @@
 #pragma once
 
+#include "binding_inspection.hpp"
 #include "settings.hpp"
 
 #include <graphics-ui/core/inspection.hpp>
@@ -103,7 +104,16 @@ inline void writeSettingsInspection(std::ostream& out, const ComponentInspector&
         out << '\n';
     }
     const auto selected = inspector.selection();
-    if (!selected) { out << "Selection none\n"; return; }
+    const auto save = std::ranges::find_if(inspector.components(), [](const auto& node) { return node.component.key == key(Control::save); });
+    const auto showBinding = [&] {
+        const auto eligibility = settings.saveEligibilityField();
+        const std::array names{BindingFieldName{settings.nameField(), "username"}, BindingFieldName{eligibility, "can_save"}};
+        std::optional<ComponentHandle> expected;
+        if (save != inspector.components().end()) expected = save->component.handle;
+        writeBindingPath(out, checked(settings.state().inspectBindings(), "inspect Settings bindings"), eligibility, names, "Save", expected);
+        out << "Save eligibility " << std::boolalpha << std::get<bool>(checked(settings.state().read(eligibility), "read Save eligibility")) << '\n';
+    };
+    if (!selected) { out << "Selection none\n"; showBinding(); return; }
     const auto& node = *inspector.find(*selected);
     const auto& component = node.component;
     out << "Selection " << inspectedName(component.key) << " [" << component.handle.generation() << "]\n"
@@ -111,12 +121,14 @@ inline void writeSettingsInspection(std::ostream& out, const ComponentInspector&
     if (component.parent) out << component.parent->generation();
     else out << "none";
     out << "\nVisible " << std::boolalpha << component.visible << "  Effective " << component.effectively_visible << '\n';
-    if (!node.layout_index) { out << "Layout unavailable\n"; return; }
-    const auto& box = inspector.layout()->boxes()[*node.layout_index];
-    rect(out << "Bounds ", box.bounds) << '\n';
-    rect(out << "Hit area ", box.hit_bounds) << '\n';
-    out << "Overflow " << box.overflow.width << " x " << box.overflow.height << '\n';
-    if (traced) writeLayoutDiagnosis(out, *trace, *selected);
+    if (node.layout_index) {
+        const auto& box = inspector.layout()->boxes()[*node.layout_index];
+        rect(out << "Bounds ", box.bounds) << '\n';
+        rect(out << "Hit area ", box.hit_bounds) << '\n';
+        out << "Overflow " << box.overflow.width << " x " << box.overflow.height << '\n';
+        if (traced) writeLayoutDiagnosis(out, *trace, *selected);
+    } else out << "Layout unavailable\n";
+    if (component.key == key(Control::save) || component.key == key(Control::username)) showBinding();
 }
 
 } // namespace graphics_ui::example

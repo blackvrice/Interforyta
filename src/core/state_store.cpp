@@ -455,6 +455,36 @@ Result<StateValue> StateStore::read(StateField field) const {
     }
 }
 
+Result<StateBindingSnapshot> StateStore::inspectBindings() const {
+    const auto& data = *data_;
+    if (const auto error = data.access()) return std::unexpected(*error);
+    try {
+        StateBindingSnapshot snapshot{data.revision, {}};
+        snapshot.fields.reserve(data.fields.size());
+        for (std::size_t index = 0; index < data.fields.size(); ++index) {
+            const auto& source = data.fields[index];
+            StateBindingField field{data.handle(index), static_cast<StateType>(source.value.index()), bool(source.compute), {}, {}};
+            field.dependencies.reserve(source.dependencies.size());
+            for (const auto dependency : source.dependencies) field.dependencies.push_back(data.handle(dependency));
+            field.subscriptions.reserve(source.observers.size());
+            for (const auto& weak : source.observers) {
+                if (const auto observer = weak.lock()) {
+                    auto status = StateSubscriptionStatus::active;
+                    if (!data.mounted(observer->target)) status = StateSubscriptionStatus::target_unmounted;
+                    else if (!observer->callback) status = StateSubscriptionStatus::disconnected;
+                    field.subscriptions.push_back({observer->target, status});
+                } else {
+                    ++field.expired_subscriptions;
+                }
+            }
+            snapshot.fields.push_back(std::move(field));
+        }
+        return snapshot;
+    } catch (const std::bad_alloc&) {
+        return std::unexpected(ErrorCode::out_of_memory);
+    }
+}
+
 Result<std::uint64_t> StateStore::transact(std::span<const StateWrite> writes) {
     const auto data = data_;
     return data->apply(writes);

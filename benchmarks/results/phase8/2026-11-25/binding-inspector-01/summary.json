@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "task_id": "P8-03",
+  "date_seoul": "2026-11-25",
+  "parent_commit": "cf5b24206867c602059cb90f3278715c30045e00",
+  "status": "complete_state_graph_and_settings_binding_inspection",
+  "configuration": "Windows x64 MSVC Release, installed Core, AddressSanitizer, isolated Win32 desktop",
+  "tests_passed": {
+    "release": 65,
+    "installed-consumer": 1,
+    "installed-examples": 18,
+    "asan": 10,
+    "sdk": 11
+  },
+  "core_binding_inspector": {
+    "binding_inspector": "passed",
+    "live_settings": true,
+    "dynamic_dependencies": true,
+    "rejected_update_kept_graph": true,
+    "retired_generation": true,
+    "broken_path_repaired": true,
+    "expired_entry": true
+  },
+  "win32_panel": {
+    "settings_inspector": "passed",
+    "owned_native_panel": true,
+    "read_only_pick": true,
+    "retired_selection": true,
+    "layout_diagnostics": true,
+    "binding_diagnostics": true
+  },
+  "reproduced": {
+    "settings_old_target_generation": 10,
+    "settings_new_target_generation": 11,
+    "probe_retired_generation": 2,
+    "probe_missing_subscription_generation": 3,
+    "repaired_target_received_notification": true,
+    "expired_subscription_count_before_prune": 1
+  },
+  "validation_notes": [
+    "The initial console assertion omitted the real expired-entry line after remount; the final assertion checks it.",
+    "MSVC C1001 while compiling unchanged Scroll tests recovered with the same flags using serial compilation."
+  ],
+  "source_files_sha256": {
+    "include/graphics-ui/core/state_store.hpp": "6b73533741d6403eac8cd1815261e126bb5ea97e7c8a40e67bdd9cbe7524ade2",
+    "src/core/state_store.cpp": "6328937e5543d0cf790992ed6e9b24507342caee548377bb8f26217a3325ecb8",
+    "examples/headless/settings.hpp": "8f9dad5aba0bbc4112b808e1b5db073ff2318ecf2568a24e03e4a0d890f1a5da",
+    "examples/headless/settings_inspection.hpp": "41e0a29866da4c3faad54ea117e94b5478e56233a40a59a9f343d33010c38093",
+    "examples/headless/binding_inspection.hpp": "3e289e6c8078ee86470cef5c64c5edd6e8dc953e600cab0f45c268bb1afc147a",
+    "examples/headless/binding_debug_probe.hpp": "c295ac6e295eb10441476c24c342ab8ed14189224d21904fc46f5a2b4fa5ec1b",
+    "examples/headless/inspector.cpp": "024045b0f8cf8ac55fb85d79870666d06d2eabd8d5266ac7575d66a29e2f7912",
+    "examples/headless/CMakeLists.txt": "8c82785557249f90a658090286e3bb4eb1fa4e4fc84c7191c69c34d9093701c7",
+    "examples/sdk/settings.cpp": "02b683f2832231c90d34efeea2c72ba62725c07070631a50e0ad4780fedfcb8a"
+  },
+  "evidence_files_sha256": {
+    "release.xml": "f426fa2a2406d180c5f491c021bbdeae93342d1006761c4b5154ee0e9b29107a",
+    "installed-consumer.xml": "20364905ef8cc7952e4c3b601e5e1aa69f17e8a4977617180aabd87667840427",
+    "installed-examples.xml": "e9b27c358e2ba594f94726dae0d9527bc2962645032cb22dcc63cd0de0037004",
+    "asan.xml": "339aa9bfc56fcab57b6895ad9cf22f73602c3e80266be71ddc7242305e8f6225",
+    "sdk.xml": "8e242d4239e2bcad460b390a1cec418b4271acb10e93a8256eeef78a09ce4fa6",
+    "interactive.txt": "f491585e13ef256544473e61b975d2bcc6d77455701fe4ec4b4de282fd6cc234"
+  }
+}
