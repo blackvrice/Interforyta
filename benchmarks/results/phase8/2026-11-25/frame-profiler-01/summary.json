@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "task_id": "P8-04",
+  "date_seoul": "2026-11-25",
+  "parent_commit": "9889d38241153877744fad672a64a76d47077f44",
+  "platform": "Windows x64 MSVC Release, pinned D3D12 SDK, isolated Win32 desktop",
+  "host": {
+    "os_build": "26300",
+    "video_controllers": [
+      {
+        "Name": "NVIDIA GeForce GTX 1660 SUPER",
+        "DriverVersion": "32.0.16.2101"
+      },
+      {
+        "Name": "Intel(R) UHD Graphics 770",
+        "DriverVersion": "32.0.101.7085"
+      }
+    ]
+  },
+  "warp_verification": {
+    "settings_frame_profiler": "passed",
+    "layout_rebuild_and_reuse": true,
+    "disabled_default": true,
+    "unchanged_pixels": 122720,
+    "gpu_timestamp_supported": true,
+    "validation_errors": null,
+    "adapter": "Microsoft Basic Render Driver"
+  },
+  "hardware_verification": {
+    "settings_frame_profiler": "passed",
+    "layout_rebuild_and_reuse": true,
+    "disabled_default": true,
+    "unchanged_pixels": 122720,
+    "gpu_timestamp_supported": true,
+    "validation_errors": 0,
+    "adapter": "NVIDIA GeForce GTX 1660 SUPER"
+  },
+  "wall_time_boundary": "InvalidateRect and WM_PAINT through Present return, with panel closed and GPU polling afterward",
+  "overhead_definition": "Median of the six within-round differences of 24-frame median paint-call times",
+  "overhead_runs": {
+    "warp": {
+      "configuration": {
+        "settings_profile_run": 1,
+        "adapter": "Microsoft Basic Render Driver",
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "width": 520,
+        "height": 236,
+        "dpi": 96,
+        "validation": false,
+        "rounds": 6,
+        "samples_per_round_and_mode": 24,
+        "warmup_per_round_and_mode": 8,
+        "gpu_supported": true
+      },
+      "frames": 432,
+      "modes": {
+        "off": {
+          "frames": 144,
+          "paint_call_p50_ms": 2.1214,
+          "paint_call_p95_ms": 3.1802,
+          "paint_call_median_by_round_ms": [
+            2.1071999999999997,
+            1.95435,
+            2.459,
+            2.059,
+            2.2399,
+            2.0627
+          ],
+          "cpu_stage_medians_ms": {
+            "update_cpu_ms": null,
+            "display_list_cpu_ms": null,
+            "display_prepare_cpu_ms": null,
+            "upload_cpu_ms": null,
+            "record_cpu_ms": null,
+            "submit_cpu_ms": null,
+            "present_call_cpu_ms": null
+          },
+          "gpu_pass_p50_ms": null
+        },
+        "cpu": {
+          "frames": 144,
+          "paint_call_p50_ms": 2.1666499999999997,
+          "paint_call_p95_ms": 3.1243,
+          "paint_call_median_by_round_ms": [
+            2.24425,
+            2.0199,
+            2.485,
+            2.1666499999999997,
+            2.0909,
+            2.33785
+          ],
+          "cpu_stage_medians_ms": {
+            "update_cpu_ms": 0.0347,
+            "display_list_cpu_ms": 0.04335,
+            "display_prepare_cpu_ms": 0.38945,
+            "upload_cpu_ms": 0.15985,
+            "record_cpu_ms": 0.77365,
+            "submit_cpu_ms": 0.2036,
+            "present_call_cpu_ms": 0.29874999999999996
+          },
+          "gpu_pass_p50_ms": null
+        },
+        "cpu_gpu": {
+          "frames": 144,
+          "paint_call_p50_ms": 2.1178999999999997,
+          "paint_call_p95_ms": 3.3699,
+          "paint_call_median_by_round_ms": [
+            2.0313499999999998,
+            2.0094000000000003,
+            2.19965,
+            2.22645,
+            2.13365,
+            2.0476
+          ],
+          "cpu_stage_medians_ms": {
+            "update_cpu_ms": 0.03345,
+            "display_list_cpu_ms": 0.0401,
+            "display_prepare_cpu_ms": 0.38270000000000004,
+            "upload_cpu_ms": 0.15005000000000002,
+            "record_cpu_ms": 0.7785,
+            "submit_cpu_ms": 0.2017,
+            "present_call_cpu_ms": 0.2796
+          },
+          "gpu_pass_p50_ms": 1.4668
+        }
+      },
+      "paired_paint_call_delta_vs_off_ms": {
+        "cpu": 0.08659999999999968,
+        "cpu_gpu": -0.04547499999999993
+      }
+    },
+    "hardware": {
+      "configuration": {
+        "settings_profile_run": 1,
+        "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "width": 520,
+        "height": 236,
+        "dpi": 96,
+        "validation": false,
+        "rounds": 6,
+        "samples_per_round_and_mode": 24,
+        "warmup_per_round_and_mode": 8,
+        "gpu_supported": true
+      },
+      "frames": 432,
+      "modes": {
+        "off": {
+          "frames": 144,
+          "paint_call_p50_ms": 3.84405,
+          "paint_call_p95_ms": 5.5831,
+          "paint_call_median_by_round_ms": [
+            4.63095,
+            3.7218999999999998,
+            3.66865,
+            4.5474499999999995,
+            3.9774499999999997,
+            3.42
+          ],
+          "cpu_stage_medians_ms": {
+            "update_cpu_ms": null,
+            "display_list_cpu_ms": null,
+            "display_prepare_cpu_ms": null,
+            "upload_cpu_ms": null,
+            "record_cpu_ms": null,
+            "submit_cpu_ms": null,
+            "present_call_cpu_ms": null
+          },
+          "gpu_pass_p50_ms": null
+        },
+        "cpu": {
+          "frames": 144,
+          "paint_call_p50_ms": 3.6144,
+          "paint_call_p95_ms": 5.6799,
+          "paint_call_median_by_round_ms": [
+            3.4099500000000003,
+            3.8587,
+            3.78575,
+            4.38225,
+            3.50275,
+            3.0848
+          ],
+          "cpu_stage_medians_ms": {
+            "update_cpu_ms": 0.0177,
+            "display_list_cpu_ms": 0.0215,
+            "display_prepare_cpu_ms": 0.23425,
+            "upload_cpu_ms": 0.37885,
+            "record_cpu_ms": 2.38895,
+            "submit_cpu_ms": 0.0983,
+            "present_call_cpu_ms": 0.28385
+          },
+          "gpu_pass_p50_ms": null
+        },
+        "cpu_gpu": {
+          "frames": 144,
+          "paint_call_p50_ms": 3.46335,
+          "paint_call_p95_ms": 5.2164,
+          "paint_call_median_by_round_ms": [
+            4.0038,
+            3.32665,
+            3.9324500000000002,
+            3.2592,
+            3.7880000000000003,
+            3.1494
+          ],
+          "cpu_stage_medians_ms": {
+            "update_cpu_ms": 0.01575,
+            "display_list_cpu_ms": 0.018750000000000003,
+            "display_prepare_cpu_ms": 0.21975,
+            "upload_cpu_ms": 0.3517,
+            "record_cpu_ms": 2.26015,
+            "submit_cpu_ms": 0.0943,
+            "present_call_cpu_ms": 0.2922
+          },
+          "gpu_pass_p50_ms": 0.03072
+        }
+      },
+      "paired_paint_call_delta_vs_off_ms": {
+        "cpu": -0.25019999999999976,
+        "cpu_gpu": -0.3329249999999999
+      }
+    }
+  },
+  "tests_passed": {
+    "release.xml": 65,
+    "installed-consumer.xml": 1,
+    "installed-examples.xml": 18,
+    "sdk.xml": 12,
+    "asan.xml": 12
+  },
+  "source_files_sha256": {
+    "CMakeLists.txt": "9337a7ef26b268f1181ac5a4b6f7ccdbb12cad10236003bcbb277271d92fa1b2",
+    ".github/workflows/sdk-adapter-contracts.yml": "ff3873c2dae21d06798bcfb195250571b5dd782b0198128c268e908a45fb0e59",
+    "include/graphics-ui/sdk/renderer.hpp": "650c968fcc55fb8726af0e8479ce41e41d324c238b63ceb83595490232de2c7e",
+    "src/sdk/renderer.cpp": "7b00c956e9c0d45caa6ea20554c4e2911c3cb2657646b1b2a70925588f868882",
+    "examples/headless/settings.hpp": "5d24fda53448d2bb4e47ab1c69b950295c428f4f66c6046f00e3401502aadd0d",
+    "examples/sdk/settings.cpp": "71f6d77810446eb2ff471bb63c80758245f484b57938063b142484a48e352514",
+    "examples/sdk/settings_frame_profile.hpp": "27b1d0a70ffb447ae963b31693d1e04e18bc08c3f6eeafc72556f6359e2e3036",
+    "examples/sdk/settings_inspector.hpp": "6c4e147de27c4fd54a80c023cbdbb3ec81f20adce83a41052a4a67dc0d55efba"
+  },
+  "evidence_files_sha256": {
+    "release.xml": "5b96611cea23d82768a0856fa6b756f2d6d027711d81c471b5188a24730aee5f",
+    "installed-consumer.xml": "941daac9d19424ed7d750049fb5cea8dc3b62f48f328be8994321a89b7b382f0",
+    "installed-examples.xml": "a91d273293d7b353859f121cac63d57ec86a66f2b7e433f111118306119d14e2",
+    "sdk.xml": "37dcb9a9054868b16b91beba9534e8c70ed892e12940ca0b722d1c90a542bb36",
+    "asan.xml": "f805bb5fe89369468e5e55f86f2ab3971d36f9d89b02b3d39b7a8a7bc24d79d8",
+    "host.json": "3a1c6a2d8dd300df34041f01c42d3957c63c40c53dbdd17896b43812a2e50e79",
+    "hardware-verify.json": "12272d120c2f74d3182aa361c8abf88c40c7281f2c09e140ad729e2055384b27",
+    "hardware.jsonl": "9640dc4bad0be88926e9f17bbf4d6cc90b1cf8fff35298e1acd4b2c51f8e6298",
+    "warp.jsonl": "82a3880029ac95dc837b53a08e91fe98bf30e117b018e44e6b597a818a40013d"
+  }
+}

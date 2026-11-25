@@ -1,5 +1,6 @@
 #include "settings_ime.hpp"
 #include "settings_accessibility_verify.hpp"
+#include "settings_frame_profile.hpp"
 #include "settings_inspector.hpp"
 #include "settings_platform_verify.hpp"
 
@@ -35,6 +36,7 @@ constexpr RenderColor green{28, 182, 124};
 constexpr RenderColor orange{201, 87, 37};
 constexpr int scene_width = 520;
 constexpr int scene_height = 236;
+constexpr UINT_PTR frame_profile_timer = 1;
 
 template<class T>
 T native(sdk::Result<T> result) {
@@ -335,7 +337,7 @@ struct WindowInput {
     std::function<void(HWND)> cancel_native = cancelIme;
     std::function<double(HWND)> scale = [](HWND window) { return GetDpiForWindow(window) / 96.0; };
     double reported_scale{};
-    std::function<void()> paint, update_layout;
+    std::function<void()> paint, update_layout, toggle_profile, poll_profile;
     std::optional<RECT> last_area;
     std::uint32_t candidates = 1;
     bool queued_result{};
@@ -414,6 +416,10 @@ struct WindowInput {
     bool routeKey(HWND window, UINT message, WPARAM native_key, LPARAM detail, KeyModifiers modifiers) {
         const bool down = message == WM_KEYDOWN;
         const bool repeat = down && (detail & (1LL << 30));
+        if (native_key == VK_F11 && down && modifiers == KeyModifiers::none && toggle_profile) {
+            if (!repeat) toggle_profile();
+            return true;
+        }
         if (native_key == VK_F12 && down && modifiers == KeyModifiers::none) {
             if (!repeat) {
                 if (inspector && inspector->visible()) inspector.reset();
@@ -529,6 +535,12 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
         case WM_SIZE:
             if (input->update_layout && key != SIZE_MINIMIZED) input->update_layout();
             input->refreshAccessibility(window);
+            break;
+        case WM_TIMER:
+            if (key == frame_profile_timer && input->poll_profile) {
+                input->poll_profile();
+                return 0;
+            }
             break;
         case WM_PAINT:
             if (input->paint) {
@@ -1060,6 +1072,8 @@ public:
         input_.accessibility.emplace(window());
         input_.paint = [this] { present(); };
         input_.update_layout = [this] { layout(); };
+        input_.toggle_profile = [this] { toggleProfiler(); };
+        input_.poll_profile = [this] { updateGpuProfile(); };
         settings_.setNameClipboard({{}, [this] { return readClipboard(window()); },
             [this](std::string_view value) { return writeClipboard(window(), value); }});
         layout();
@@ -1084,6 +1098,8 @@ public:
     void close() {
         drop_.reset();
         input_.inspector.reset();
+        setProfileMode(FrameProfileMode::off);
+        profile_panel_.reset();
         input_.cancelComposition(window());
         binding_.reset();
         input_.accessibility.reset();
@@ -1098,6 +1114,32 @@ public:
         return native(renderer_->submitSurfaceFrame(settings_.displayList(), background, *frame));
     }
 
+    void setProfileMode(FrameProfileMode mode) {
+        if (mode == profile_mode_) return;
+        discardGpuProfile();
+        profile_mode_ = mode;
+        frame_profile_.reset();
+        gpu_profile_.reset();
+    }
+
+    const std::optional<SettingsFrameProfile>& frameProfile() const noexcept { return frame_profile_; }
+    const std::optional<SettingsGpuSample>& gpuProfile() const noexcept { return gpu_profile_; }
+    HWND profilerWindow() const noexcept { return profile_panel_ ? profile_panel_->window() : nullptr; }
+
+    void updateGpuProfile() {
+        if (profile_panel_ && !profile_panel_->visible()) {
+            setProfileMode(FrameProfileMode::off);
+            profile_panel_.reset();
+        }
+        if (!pending_profile_) return;
+        const auto time = native(renderer_->pollSurfaceTiming(pending_profile_->ticket));
+        if (!time) return;
+        gpu_profile_ = SettingsGpuSample{pending_profile_->frame, *time};
+        pending_profile_.reset();
+        stopProfileTimer();
+        refreshProfilePanel();
+    }
+
 private:
     std::pair<std::uint32_t, std::uint32_t> clientExtent() const {
         RECT client{};
@@ -1105,7 +1147,7 @@ private:
         return {static_cast<std::uint32_t>(client.right), static_cast<std::uint32_t>(client.bottom)};
     }
 
-    void layout() {
+    void layout(SettingsFrameTiming* timing = nullptr) {
         const auto [width, height] = clientExtent();
         const auto dpi = input_.dpiScale(window());
         if (!width || !height || dpi <= 0) return;
@@ -1113,31 +1155,80 @@ private:
         if (input_.ime.synchronize(settings_)) input_.endComposition();
         settings_.render(std::min(340.0, width / dpi), height / dpi,
             [&](const DrawText& draw, TextSelection selection) { return input_.hits.decoration(draw, selection, dpi); },
-            input_.ime.preview());
+            input_.ime.preview(), timing);
         input_.refreshInspector();
     }
 
-    std::optional<sdk::DisplayListOptions> prepareFrame() {
+    std::optional<sdk::DisplayListOptions> prepareFrame(SettingsFrameTiming* timing = nullptr) {
         if (IsIconic(window())) return {};
         const auto [width, height] = clientExtent();
         const auto dpi = input_.dpiScale(window());
         if (!width || !height || dpi <= 0) return {};
         if (width_ != width || height_ != height) {
+            discardGpuProfile();
             native(renderer_->resizeSurface(width, height));
             width_ = width;
             height_ = height;
         }
-        layout();
+        layout(timing);
         input_.position(window());
         input_.refreshAccessibility(window());
         return display(viewport_, width_ / dpi, dpi);
     }
 
     void present() {
-        if (const auto frame = prepareFrame())
-            native(renderer_->presentSurface(settings_.displayList(), background, *frame));
+        if (profile_panel_ || pending_profile_) updateGpuProfile();
+        if (profile_mode_ == FrameProfileMode::off) {
+            if (const auto frame = prepareFrame()) native(renderer_->presentSurface(settings_.displayList(), background, *frame));
+            return;
+        }
+        SettingsFrameTiming timing;
+        if (const auto frame = prepareFrame(&timing)) {
+            const auto receipt = native(renderer_->presentProfiledSurface(settings_.displayList(), background, *frame,
+                profile_mode_ == FrameProfileMode::gpu));
+            frame_profile_ = SettingsFrameProfile{++profile_frame_, timing, receipt};
+            if (receipt.gpu_timing) {
+                pending_profile_ = PendingProfile{profile_frame_, *receipt.gpu_timing};
+                if (profile_panel_) {
+                    require(SetTimer(window(), frame_profile_timer, 16, nullptr) != 0, "Schedule Settings GPU timing poll");
+                    profile_timer_active_ = true;
+                }
+            }
+            refreshProfilePanel();
+        }
     }
 
+    void toggleProfiler() {
+        if (profile_panel_ && profile_panel_->visible()) {
+            setProfileMode(FrameProfileMode::off);
+            profile_panel_.reset();
+        } else {
+            setProfileMode(FrameProfileMode::off);
+            profile_panel_ = std::make_unique<SettingsToolPanel>(window(), L"GraphicsUI Frame Profiler");
+            setProfileMode(FrameProfileMode::gpu);
+            refreshProfilePanel();
+            profile_panel_->show();
+            InvalidateRect(window(), nullptr, FALSE);
+        }
+    }
+
+    void stopProfileTimer() noexcept {
+        if (std::exchange(profile_timer_active_, false)) KillTimer(window(), frame_profile_timer);
+    }
+
+    void discardGpuProfile() {
+        stopProfileTimer();
+        if (auto pending = std::exchange(pending_profile_, {}))
+            native(renderer_->discardSurfaceTiming(pending->ticket));
+    }
+
+    void refreshProfilePanel() {
+        if (profile_panel_) profile_panel_->writeReport(frameProfileReport(frame_profile_, gpu_profile_,
+            pending_profile_ ? std::optional(pending_profile_->frame) : std::nullopt,
+            renderer_->selection().capabilities.gpu_pass_timing));
+    }
+
+    struct PendingProfile { std::uint64_t frame; sdk::FrameTicket ticket; };
     SettingsHwnd window_;
     Settings settings_;
     std::unique_ptr<sdk::Renderer> renderer_;
@@ -1146,6 +1237,13 @@ private:
     std::optional<SettingsWindowBinding> binding_;
     std::optional<NameDropRegistration> drop_;
     std::uint32_t width_{}, height_{};
+    FrameProfileMode profile_mode_ = FrameProfileMode::off;
+    std::uint64_t profile_frame_{};
+    bool profile_timer_active_{};
+    std::unique_ptr<SettingsToolPanel> profile_panel_;
+    std::optional<SettingsFrameProfile> frame_profile_;
+    std::optional<SettingsGpuSample> gpu_profile_;
+    std::optional<PendingProfile> pending_profile_;
 };
 
 class SettingsWindows {
@@ -1213,6 +1311,174 @@ void runWindows(const sdk::Options& options, bool multiple) {
         windows.dispatch(message);
         windows.retireClosed();
     }
+}
+
+void paintSettings(SettingsHost& host) {
+    InvalidateRect(host.window(), nullptr, FALSE);
+    SendMessageW(host.window(), WM_PAINT, 0, 0);
+    host.input().rethrow();
+}
+
+void awaitSettingsQueue(SettingsHost& host) {
+    const auto deadline = Clock::now() + 5s;
+    while (native(host.renderer().resourceStatistics()).native_pending_submissions != 0) {
+        require(Clock::now() < deadline, "Settings profile queue did not drain");
+        std::this_thread::sleep_for(1ms);
+    }
+}
+
+void verifyFrameProfiler(const sdk::Options& options) {
+    SettingsHost host(options, L"GraphicsUI Settings profile verification", green);
+    host.show(SW_SHOWNOACTIVATE);
+    paintSettings(host);
+    require(!host.frameProfile() && !host.gpuProfile(), "Profiling was enabled by default");
+    const auto baseline = native(host.renderer().finishFrame(host.submitReadback()));
+    require(!options.validation || baseline.validation_errors == 0, "Settings profile baseline has validation errors");
+    const auto toggle = [&] {
+        require(host.input().routeKey(host.window(), WM_KEYDOWN, VK_F11, 0, KeyModifiers::none), "F11 did not route to the profiler");
+    };
+    toggle();
+    const auto panel_window = host.profilerWindow();
+    require(panel_window && IsWindowVisible(panel_window) && GetWindow(panel_window, GW_OWNER) == host.window(),
+        "Profiler did not open its owned panel");
+    paintSettings(host);
+    const bool gpu_supported = host.renderer().selection().capabilities.gpu_pass_timing;
+    require(host.frameProfile() && !host.frameProfile()->settings.layout_cpu_ms &&
+        host.frameProfile()->presentation.statistics.readback_bytes == 0, "A stable frame rebuilt layout or read pixels");
+    const auto stable_frame = host.frameProfile()->frame;
+    awaitSettingsQueue(host);
+    SendMessageW(host.window(), WM_TIMER, frame_profile_timer, 0);
+    host.input().rethrow();
+    require(host.gpuProfile().has_value() == gpu_supported && (!host.gpuProfile() ||
+        (host.gpuProfile()->frame == stable_frame && std::isfinite(host.gpuProfile()->pass_ms) && host.gpuProfile()->pass_ms >= 0)),
+        "GPU polling did not correlate the completed timestamp with its frame");
+    if (const auto ticket = host.frameProfile()->presentation.gpu_timing) {
+        const auto consumed = host.renderer().pollSurfaceTiming(*ticket);
+        require(!consumed && consumed.error().code == sdk::ErrorCode::stale_frame, "A completed timing ticket was accepted twice");
+    }
+    const auto report = [&] {
+        const auto edit = FindWindowExW(panel_window, nullptr, L"EDIT", nullptr);
+        require(edit != nullptr, "Profiler report control is absent");
+        const auto length = GetWindowTextLengthW(edit);
+        std::wstring text(static_cast<std::size_t>(length) + 1, L'\0');
+        require(length > 0 && GetWindowTextW(edit, text.data(), length + 1) == length, "Read Settings profiler report");
+        text.resize(static_cast<std::size_t>(length));
+        return text;
+    };
+    const auto stable = report();
+    require(stable.contains(L"Layout reused") && stable.contains(L"Upload staging") && stable.contains(L"Queue submit") &&
+        stable.contains(gpu_supported ? L"GPU render pass" : L"GPU timestamps unavailable"), "Profiler report omitted a frame stage");
+    const auto profiled = native(host.renderer().finishFrame(host.submitReadback()));
+    require(profiled.pixels == baseline.pixels && (!options.validation || profiled.validation_errors == 0),
+        "Profiling changed Settings pixels or triggered validation errors");
+    require(host.settings().click(Control::language), "Open the Settings language popup");
+    paintSettings(host);
+    require(host.frameProfile() && host.frameProfile()->settings.layout_cpu_ms && report().contains(L"Layout ") &&
+        !report().contains(L"Layout reused"), "Opening the language popup did not show a layout rebuild");
+    paintSettings(host);
+    require(host.frameProfile() && !host.frameProfile()->settings.layout_cpu_ms, "The steady popup did not reuse layout");
+    SendMessageW(panel_window, WM_CLOSE, 0, 0);
+    paintSettings(host);
+    require(!host.frameProfile() && !host.gpuProfile() && !host.profilerWindow(), "Closing the panel kept profiling active");
+    toggle();
+    paintSettings(host);
+    toggle();
+    paintSettings(host);
+    require(!host.frameProfile() && !host.profilerWindow(), "Disabling capture with F11 kept a profile");
+
+    if (gpu_supported) {
+        auto& renderer = host.renderer();
+        const auto capture = [&] { return native(renderer.presentProfiledSurface(host.settings().displayList(), background)); };
+        const auto first = capture();
+        const auto busy = capture();
+        require(first.gpu_timing && !busy.gpu_timing && busy.statistics.submissions == 1 && busy.statistics.readback_bytes == 0,
+            "A queued timing prevented ordinary presentation or exceeded the slot budget");
+        const auto no_image = renderer.finishFrame(*first.gpu_timing);
+        require(!no_image && no_image.error().code == sdk::ErrorCode::stale_frame, "A timestamp was accepted as a pixel readback ticket");
+        const auto foreign = native(sdk::Renderer::create(options))->pollSurfaceTiming(*first.gpu_timing);
+        require(!foreign && foreign.error().code == sdk::ErrorCode::wrong_device, "A foreign renderer accepted the timing ticket");
+        native(renderer.discardSurfaceTiming(*first.gpu_timing));
+        const auto before_resize = capture();
+        require(before_resize.gpu_timing.has_value(), "Discarding a pending sample did not free the slot");
+        RECT client{};
+        require(GetClientRect(host.window(), &client), "Read Settings extent before timing resize");
+        native(renderer.resizeSurface(client.right + 32, client.bottom + 16));
+        const auto stale = renderer.pollSurfaceTiming(*before_resize.gpu_timing);
+        require(!stale && stale.error().code == sdk::ErrorCode::stale_frame, "Resize kept an old surface timing ticket");
+        native(renderer.resizeSurface(client.right, client.bottom));
+    }
+    awaitSettingsQueue(host);
+    std::cout << "{\"settings_frame_profiler\":\"passed\",\"layout_rebuild_and_reuse\":true,\"disabled_default\":true,"
+              << "\"unchanged_pixels\":" << baseline.pixels.size() << ",\"gpu_timestamp_supported\":" << (gpu_supported ? "true" : "false")
+              << ",\"validation_errors\":" << (options.validation ? "0" : "null")
+              << ",\"adapter\":" << std::quoted(host.renderer().selection().adapter->name) << "}\n";
+    host.close();
+}
+
+void measureFrameProfiler(const sdk::Options& options) {
+    SettingsHost host(options, L"GraphicsUI Settings frame timing", green);
+    const auto& selection = host.renderer().selection();
+    constexpr int rounds = 6, warmup = 8, samples = 24;
+    RECT client{};
+    require(GetClientRect(host.window(), &client), "Read Settings profile workload extent");
+    std::cout.imbue(std::locale::classic());
+    std::cout << std::fixed << std::setprecision(6) << "{\"settings_profile_run\":1,\"adapter\":" << std::quoted(selection.adapter->name)
+              << ",\"sdk_fingerprint\":" << std::quoted(selection.sdk_fingerprint) << ",\"width\":" << client.right
+              << ",\"height\":" << client.bottom << ",\"dpi\":" << GetDpiForWindow(host.window())
+              << ",\"validation\":" << (options.validation ? "true" : "false")
+              << ",\"rounds\":" << rounds << ",\"samples_per_round_and_mode\":" << samples
+              << ",\"warmup_per_round_and_mode\":" << warmup << ",\"gpu_supported\":"
+              << (selection.capabilities.gpu_pass_timing ? "true" : "false") << "}\n";
+    const auto write = [](std::optional<double> duration) {
+        if (duration) std::cout << *duration;
+        else std::cout << "null";
+    };
+    const auto run = [&](FrameProfileMode mode, int round) {
+        host.setProfileMode(mode);
+        for (int index = -warmup; index < samples; ++index) {
+            const auto start = Clock::now();
+            paintSettings(host);
+            const auto elapsed = std::chrono::duration<double, std::milli>(Clock::now() - start).count();
+            awaitSettingsQueue(host);
+            host.updateGpuProfile();
+            if (index < 0) continue;
+            const auto& current = host.frameProfile();
+            const auto& gpu = host.gpuProfile();
+            require(current.has_value() == (mode != FrameProfileMode::off) && gpu.has_value() ==
+                (mode == FrameProfileMode::gpu && selection.capabilities.gpu_pass_timing) && (!gpu || gpu->frame == current->frame),
+                "Timing sample was missing, unexpected or misattributed");
+            if (current) require(!current->settings.layout_cpu_ms && current->presentation.statistics.readback_bytes == 0 &&
+                current->presentation.statistics.texture_upload_bytes == 0 && current->presentation.statistics.glyph_atlas_reused,
+                "Timing workload did not preserve the warm layout and atlas");
+            const auto mode_name = mode == FrameProfileMode::off ? "off" : mode == FrameProfileMode::cpu ? "cpu" : "cpu_gpu";
+            std::cout << "{\"mode\":\"" << mode_name << "\",\"round\":" << round << ",\"sample\":" << index
+                      << ",\"paint_call_ms\":" << elapsed << ",\"update_cpu_ms\":";
+            write(current ? std::optional(current->settings.update_cpu_ms) : std::nullopt);
+            std::cout << ",\"layout_cpu_ms\":";
+            write(current ? current->settings.layout_cpu_ms : std::nullopt);
+            std::cout << ",\"display_list_cpu_ms\":";
+            write(current ? std::optional(current->settings.display_list_cpu_ms) : std::nullopt);
+            std::cout << ",\"display_prepare_cpu_ms\":";
+            write(current ? std::optional(current->presentation.display_prepare_cpu_ms) : std::nullopt);
+            std::cout << ",\"upload_cpu_ms\":";
+            write(current ? std::optional(current->presentation.upload_cpu_ms) : std::nullopt);
+            std::cout << ",\"record_cpu_ms\":";
+            write(current ? std::optional(current->presentation.record_cpu_ms) : std::nullopt);
+            std::cout << ",\"submit_cpu_ms\":";
+            write(current ? std::optional(current->presentation.submit_cpu_ms) : std::nullopt);
+            std::cout << ",\"present_call_cpu_ms\":";
+            write(current ? std::optional(current->presentation.present_call_cpu_ms) : std::nullopt);
+            std::cout << ",\"gpu_pass_ms\":";
+            write(gpu ? std::optional(gpu->pass_ms) : std::nullopt);
+            std::cout << "}\n";
+        }
+    };
+    for (int round = 0; round < rounds; ++round) {
+        const std::array modes{FrameProfileMode::off, FrameProfileMode::cpu, FrameProfileMode::gpu};
+        for (int index = 0; index < static_cast<int>(modes.size()); ++index)
+            run(modes[(round + index) % modes.size()], round);
+    }
+    host.close();
 }
 
 void verifyPlatform(const sdk::Options& options) {
@@ -1406,6 +1672,7 @@ int main(int argc, char** argv) {
         bool checking = false, checking_edit = false, checking_ime = false, checking_accessibility = false;
         bool observe = false, warp = false, recover = false, validation = false;
         bool checking_platform = false, checking_inspector = false, multiple = false;
+        bool checking_profiler = false, measuring_profiler = false;
         for (int index = 1; index < argc; ++index) {
             const std::string_view argument(argv[index]);
             if (argument == "--verify") checking = true;
@@ -1414,12 +1681,14 @@ int main(int argc, char** argv) {
             else if (argument == "--verify-accessibility") checking_accessibility = true;
             else if (argument == "--verify-platform") checking_platform = true;
             else if (argument == "--verify-inspector") checking_inspector = true;
+            else if (argument == "--verify-frame-profiler") checking_profiler = true;
+            else if (argument == "--profile-frames") measuring_profiler = true;
             else if (argument == "--multi-window") multiple = true;
             else if (argument == "--observe") checking = observe = true;
             else if (argument == "--warp") warp = true;
             else if (argument == "--recover") recover = true;
             else if (argument == "--validation") validation = true;
-            else throw std::runtime_error("Usage: gui_sdk_settings [--multi-window|--verify|--verify-text|--verify-ime|--verify-accessibility|--verify-platform|--verify-inspector|--observe] [--warp] [--recover] [--validation]");
+            else throw std::runtime_error("Usage: gui_sdk_settings [--multi-window|--verify|--verify-text|--verify-ime|--verify-accessibility|--verify-platform|--verify-inspector|--verify-frame-profiler|--profile-frames|--observe] [--warp] [--recover] [--validation]");
         }
         require(!(checking_edit || checking_ime) || (!checking && !recover && !(checking_edit && checking_ime)),
                 "Choose a single Settings verification mode");
@@ -1429,17 +1698,25 @@ int main(int argc, char** argv) {
             multiple || warp || recover || validation), "Choose the standalone inspector verification mode");
         require(!(checking_platform || multiple) || !(checking || checking_edit || checking_ime || checking_accessibility || recover ||
             (checking_platform && multiple)), "Choose a single Settings window or verification mode");
+        const bool using_profiler = checking_profiler || measuring_profiler;
+        require(!using_profiler || !(checking || checking_edit || checking_ime || checking_accessibility || checking_platform ||
+            checking_inspector || multiple || recover || (checking_profiler && measuring_profiler)), "Choose a single Settings profiler mode");
         if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)) {
             require(AreDpiAwarenessContextsEqual(GetThreadDpiAwarenessContext(), DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2),
                 "Settings requires Per-Monitor DPI Awareness V2");
         }
         std::optional<AutomationDesktop> desktop;
-        if (checking_accessibility || checking_platform || checking_inspector) desktop.emplace();
+        if (checking_accessibility || checking_platform || checking_inspector || using_profiler) desktop.emplace();
         OleApartment ole;
         sdk::Options options;
         options.adapter_class = warp ? sdk::AdapterClass::software : sdk::AdapterClass::hardware;
         options.validation = validation;
         options.enable_device_loss_testing = recover;
+        if (using_profiler) {
+            if (checking_profiler) verifyFrameProfiler(options);
+            else measureFrameProfiler(options);
+            return EXIT_SUCCESS;
+        }
         if (checking_platform) {
             verifyPlatform(options);
             return EXIT_SUCCESS;

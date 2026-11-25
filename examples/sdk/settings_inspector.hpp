@@ -14,9 +14,9 @@ struct DestroyWindowOnExit {
 };
 using SettingsHwnd = std::unique_ptr<std::remove_pointer_t<HWND>, DestroyWindowOnExit>;
 
-class SettingsInspectorPanel {
+class SettingsToolPanel {
 public:
-    explicit SettingsInspectorPanel(HWND owner) {
+    SettingsToolPanel(HWND owner, const wchar_t* title) {
         constexpr auto class_name = L"GraphicsUISettingsInspector";
         const auto instance = GetModuleHandleW(nullptr);
         static const ATOM registered = [instance, class_name] {
@@ -42,7 +42,7 @@ public:
         const auto right = host.right + 8;
         const auto x = std::clamp(right + width <= work.right ? right : host.left - width - 8, work.left, work.right - width);
         const auto y = std::clamp(host.top, work.top, work.bottom - height);
-        window_.reset(CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, class_name, L"GraphicsUI Component Inspector",
+        window_.reset(CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, class_name, title,
             WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME, x, y, width, height, owner, nullptr, instance, this));
         require(bool(window_), "Create Settings inspector panel");
         RECT client{};
@@ -52,26 +52,22 @@ public:
         require(text_ != nullptr, "Create Settings inspector report control");
         SendMessageW(text_, WM_SETFONT, reinterpret_cast<WPARAM>(GetStockObject(DEFAULT_GUI_FONT)), FALSE);
     }
-    SettingsInspectorPanel(const SettingsInspectorPanel&) = delete;
-    SettingsInspectorPanel& operator=(const SettingsInspectorPanel&) = delete;
+    SettingsToolPanel(const SettingsToolPanel&) = delete;
+    SettingsToolPanel& operator=(const SettingsToolPanel&) = delete;
 
     HWND window() const noexcept { return window_.get(); }
     bool visible() const noexcept { return IsWindowVisible(window()) != FALSE; }
-    void show(const Settings& settings) {
-        refresh(settings);
-        ShowWindow(window(), SW_SHOWNOACTIVATE);
-    }
-    void refresh(const Settings& settings) {
-        checked(inspector_.refresh(settings.tree(), &settings.frame()), "refresh native Settings inspector");
-        updateReport(settings);
-    }
-    bool pick(const Settings& settings, LayoutPoint point) {
-        const auto capture = inspector_.refresh(settings.tree(), &settings.frame());
-        if (capture == std::unexpected(ErrorCode::stale_handle)) return false;
-        checked(capture, "capture live Settings for picking");
-        checked(inspector_.pick(point), "pick native Settings component");
-        updateReport(settings);
-        return true;
+    void show() { ShowWindow(window(), SW_SHOWNOACTIVATE); }
+    void writeReport(std::string_view report) {
+        std::wstring next;
+        // Built-in report labels, identifiers and classic-locale values are ASCII.
+        for (const auto byte : report) {
+            if (byte == '\n') next.push_back(L'\r');
+            next.push_back(static_cast<wchar_t>(byte));
+        }
+        if (next == report_) return;
+        require(SetWindowTextW(text_, next.c_str()), "Publish Settings tool report");
+        report_ = std::move(next);
     }
 
 private:
@@ -80,7 +76,7 @@ private:
             const auto* create = reinterpret_cast<const CREATESTRUCTW*>(detail);
             SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(create->lpCreateParams));
         }
-        const auto self = reinterpret_cast<SettingsInspectorPanel*>(GetWindowLongPtrW(window, GWLP_USERDATA));
+        const auto self = reinterpret_cast<SettingsToolPanel*>(GetWindowLongPtrW(window, GWLP_USERDATA));
         if (message == WM_CLOSE) { ShowWindow(window, SW_HIDE); return 0; }
         if (message == WM_MOUSEACTIVATE) return MA_NOACTIVATE;
         if (message == WM_SIZE && self && self->text_) {
@@ -97,26 +93,45 @@ private:
         return DefWindowProcW(window, message, key, detail);
     }
 
+    std::wstring report_;
+    HWND text_{};
+    SettingsHwnd window_;
+};
+
+class SettingsInspectorPanel {
+public:
+    explicit SettingsInspectorPanel(HWND owner) : panel_(owner, L"GraphicsUI Component Inspector") {}
+
+    HWND window() const noexcept { return panel_.window(); }
+    bool visible() const noexcept { return panel_.visible(); }
+    void show(const Settings& settings) {
+        refresh(settings);
+        panel_.show();
+    }
+    void refresh(const Settings& settings) {
+        checked(inspector_.refresh(settings.tree(), &settings.frame()), "refresh native Settings inspector");
+        updateReport(settings);
+    }
+    bool pick(const Settings& settings, LayoutPoint point) {
+        const auto capture = inspector_.refresh(settings.tree(), &settings.frame());
+        if (capture == std::unexpected(ErrorCode::stale_handle)) return false;
+        checked(capture, "capture live Settings for picking");
+        checked(inspector_.pick(point), "pick native Settings component");
+        updateReport(settings);
+        return true;
+    }
+
+private:
     void updateReport(const Settings& settings) {
         std::ostringstream output;
         output.imbue(std::locale::classic());
         output << "Ctrl+click a Settings control to inspect it.\n\n";
         writeSettingsInspection(output, inspector_, settings);
-        std::wstring next;
-        // The built-in Settings labels, identifiers and classic-locale coordinates are ASCII.
-        for (const auto byte : output.str()) {
-            if (byte == '\n') next.push_back(L'\r');
-            next.push_back(static_cast<wchar_t>(byte));
-        }
-        if (next == report_) return;
-        require(SetWindowTextW(text_, next.c_str()), "Publish Settings inspector report");
-        report_ = std::move(next);
+        panel_.writeReport(output.str());
     }
 
     ComponentInspector inspector_;
-    std::wstring report_;
-    HWND text_{};
-    SettingsHwnd window_;
+    SettingsToolPanel panel_;
 };
 
 } // namespace graphics_ui::example::win32

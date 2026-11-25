@@ -169,6 +169,13 @@ private:
     std::uint64_t owner_{}, generation_{}, id_{};
 };
 
+struct ProfiledPresentReceipt {
+    FrameStatistics statistics;
+    double display_prepare_cpu_ms{}, upload_cpu_ms{}, record_cpu_ms{}, submit_cpu_ms{}, present_call_cpu_ms{};
+    // Empty when timing is disabled, unsupported, or a previous sample occupies the slot.
+    std::optional<FrameTicket> gpu_timing;
+};
+
 struct Win32Surface {
     void* window{}; // Borrowed HWND on the renderer's creating thread.
     std::uint32_t width{}, height{};
@@ -221,6 +228,12 @@ public:
     // the frame fence when requested and supported. Presentation acceptance does not measure display latency.
     [[nodiscard]] Result<PresentReceipt> presentSurface(const core::DisplayList& list, core::RenderColor clear,
                                                        DisplayListOptions options = {}, bool measure_gpu = false);
+    // One GPU sample may be in flight. Profiling never waits for that sample during presentation.
+    [[nodiscard]] Result<ProfiledPresentReceipt> presentProfiledSurface(const core::DisplayList& list, core::RenderColor clear,
+                                                                      DisplayListOptions options = {}, bool measure_gpu = true);
+    // An empty value means pending. Reading a completed sample consumes its ticket.
+    [[nodiscard]] Result<std::optional<double>> pollSurfaceTiming(FrameTicket ticket);
+    [[nodiscard]] Result<void> discardSurfaceTiming(FrameTicket ticket);
     [[nodiscard]] Result<RendererResourceStatistics> resourceStatistics() const;
     [[nodiscard]] Result<void> recoverDevice();
     [[nodiscard]] Result<void> removeDeviceForTesting();

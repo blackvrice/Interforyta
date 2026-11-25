@@ -22,6 +22,11 @@ namespace graphics_ui::sdk {
 namespace {
 using core::LayoutRect;
 using core::RenderColor;
+using Clock = std::chrono::steady_clock;
+
+double milliseconds(Clock::duration elapsed) noexcept {
+    return std::chrono::duration<double, std::milli>(elapsed).count();
+}
 
 ErrorCode translate(gfx::ErrorCode code) noexcept {
     switch (code) {
@@ -758,7 +763,8 @@ struct Renderer::Impl {
     }
 
     PendingFrame recordFrame(GeometryView geometry, OffscreenTarget target, std::uint64_t revision,
-                             const FrameRecording& recording = {}) {
+                             const FrameRecording& recording = {}, ProfiledPresentReceipt* profile = nullptr) {
+        auto stage = profile ? Clock::now() : Clock::time_point{};
         checked(device->checkStatus(), "Check D3D12 device");
         const bool renders_surface = bool(recording.backbuffer);
         const bool reads_pixels = recording.output == FrameOutput::readback;
@@ -774,6 +780,11 @@ struct Renderer::Impl {
         }
         auto commands = checked(device->createCommandList(), "Create geometry command list");
         checked(commands->begin(), "Begin commands");
+        if (profile) {
+            const auto now = Clock::now();
+            profile->record_cpu_ms = milliseconds(now - stage);
+            stage = now;
+        }
         FrameStatistics statistics;
         gfx::BufferPtr vertices, indices;
         if (!geometry.indices.empty()) {
@@ -790,6 +801,11 @@ struct Renderer::Impl {
             updated_atlas = uploadTexture(*device, *commands, glyph_atlas->texture());
         statistics.texture_upload_bytes = sampled.bytes + updated_atlas.bytes;
         statistics.glyph_atlas_reused = uses_glyphs && !updated_atlas.texture;
+        if (profile) {
+            const auto now = Clock::now();
+            profile->upload_cpu_ms = milliseconds(now - stage);
+            stage = now;
+        }
         if (recording.measure_gpu)
             checked(commands->writeTimestamp(0), "Timestamp before rendering");
         const auto clear = clearColor(target.clear);
@@ -864,7 +880,13 @@ struct Renderer::Impl {
         if (recording.output == FrameOutput::viewport)
             checked(commands->transition(color, gfx::ResourceState::ShaderRead), "Publish viewport for sampling on this queue");
         checked(commands->end(), "Close geometry command list");
+        if (profile) {
+            const auto now = Clock::now();
+            profile->record_cpu_ms += milliseconds(now - stage);
+            stage = now;
+        }
         const auto fence = checked(device->queue().submit(*commands), "Submit geometry commands");
+        if (profile) profile->submit_cpu_ms = milliseconds(Clock::now() - stage);
         statistics.submissions = 1;
         statistics.readback_bytes = footprint.size;
         // The same queue orders later reads after this upload. The submitted SDK batch retains
@@ -897,7 +919,9 @@ struct Renderer::Impl {
     }
 
     PendingFrame recordDisplay(const core::DisplayList& list, OffscreenTarget target, const DisplayListOptions& display,
-                               bool to_surface, FrameOutput output = FrameOutput::readback, bool measure_gpu = false) {
+                               bool to_surface, FrameOutput output = FrameOutput::readback, bool measure_gpu = false,
+                               ProfiledPresentReceipt* profile = nullptr) {
+        const auto begin = profile ? Clock::now() : Clock::time_point{};
         auto viewport = viewportTexture(display);
         core::MockRenderer reference;
         if (auto replayed = reference.replay(list); !replayed) throw SdkFailure{coreError(replayed.error())};
@@ -909,9 +933,19 @@ struct Renderer::Impl {
             checked(device->checkSurfaceSupport(surface->native), "Check the host window");
             backbuffer = checked(surface->swapchain->acquire(), "Acquire current swapchain buffer");
         }
+        if (profile) profile->display_prepare_cpu_ms = milliseconds(Clock::now() - begin);
         return recordFrame({geometry->vertices, geometry->indices, {}}, target, list.treeRevision(),
                            {geometry->batches, geometry->source_over, geometry->uses_glyphs, std::move(backbuffer),
-                            geometry->uses_viewport ? std::move(viewport) : nullptr, output, measure_gpu});
+                            geometry->uses_viewport ? std::move(viewport) : nullptr, output, measure_gpu}, profile);
+    }
+
+    PendingFrame queuePresent(const core::DisplayList& list, RenderColor clear, const DisplayListOptions& display,
+                              bool measure_gpu, ProfiledPresentReceipt* profile = nullptr) {
+        validateDpi(display);
+        auto frame = recordDisplay(list, surfaceTarget(clear), display, true, FrameOutput::present,
+                                   measure_gpu && selection.capabilities.gpu_pass_timing, profile);
+        surface->presented_fence = frame.fence;
+        return frame;
     }
 
     PendingFrame recordGeometry(GeometryView geometry, OffscreenTarget target, FrameOutput output) {
@@ -958,6 +992,14 @@ struct Renderer::Impl {
     }
 
     std::optional<PendingFrame>& findFrame(std::uint64_t ticket_owner, std::uint64_t generation, std::uint64_t id) {
+        validateFrameTicket(ticket_owner, generation, id);
+        const auto slot = std::ranges::find_if(pending, [id](const auto& frame) { return frame && frame->id == id; });
+        if (slot == pending.end())
+            throw SdkFailure{{ErrorCode::stale_frame, "Frame was already consumed, discarded or invalidated"}};
+        return *slot;
+    }
+
+    void validateFrameTicket(std::uint64_t ticket_owner, std::uint64_t generation, std::uint64_t id) const {
         requireDevice();
         if (!id)
             throw SdkFailure{{ErrorCode::invalid_argument, "Empty frame ticket"}};
@@ -965,10 +1007,13 @@ struct Renderer::Impl {
             throw SdkFailure{{ErrorCode::wrong_device, "Frame ticket belongs to another renderer"}};
         if (generation != device_generation)
             throw SdkFailure{{ErrorCode::stale_frame, "Frame ticket belongs to a retired device generation"}};
-        const auto slot = std::ranges::find_if(pending, [id](const auto& frame) { return frame && frame->id == id; });
-        if (slot == pending.end())
-            throw SdkFailure{{ErrorCode::stale_frame, "Frame was already consumed, discarded or invalidated"}};
-        return *slot;
+    }
+
+    PendingFrame& findSurfaceTiming(std::uint64_t owner, std::uint64_t generation, std::uint64_t id) {
+        validateFrameTicket(owner, generation, id);
+        if (!surface_timing || surface_timing->id != id)
+            throw SdkFailure{{ErrorCode::stale_frame, "Surface timing was already consumed, discarded or invalidated"}};
+        return *surface_timing;
     }
 
     void waitSurfaceFrames() {
@@ -1011,6 +1056,7 @@ struct Renderer::Impl {
                                           "Rebuild swapchain for recovered device");
         }
         for (auto& frame : pending) frame.reset();
+        surface_timing.reset();
         if (surface) {
             surface->swapchain = std::move(replacement_surface);
             surface->presented_fence = {};
@@ -1037,6 +1083,7 @@ struct Renderer::Impl {
     std::uint64_t uploaded_atlas_revision{}, atlas_uploads{};
     std::optional<CachedFrame> cached_frame;
     std::array<std::optional<PendingFrame>, 4> pending;
+    std::optional<PendingFrame> surface_timing;
     std::optional<AttachedSurface> surface;
 };
 
@@ -1225,6 +1272,8 @@ Result<void> Renderer::resizeSurface(std::uint32_t width, std::uint32_t height) 
         checked(impl_->device->checkSurfaceSupport(surface.native), "Check the host window before resize");
         if (surface.swapchain && surface.description.width == width && surface.description.height == height) return {};
         impl_->waitSurfaceFrames();
+        // The timing command list can still hold a reference to the old backbuffer.
+        impl_->surface_timing.reset();
         auto requested = surface.description;
         requested.width = width;
         requested.height = height;
@@ -1265,6 +1314,7 @@ Result<void> Renderer::detachSurface() {
         } catch (const SdkFailure& failure) {
             if (failure.error.code != ErrorCode::device_lost) throw;
         }
+        impl_->surface_timing.reset();
         impl_->surface.reset();
         impl_->cancelSurfaceFrames();
         return {};
@@ -1283,16 +1333,9 @@ Result<FrameTicket> Renderer::submitSurfaceFrame(const core::DisplayList& list, 
 Result<PresentReceipt> Renderer::presentSurface(const core::DisplayList& list, core::RenderColor clear,
                                                 DisplayListOptions options, bool measure_gpu) {
     return adapterOperation<PresentReceipt>([&]() -> Result<PresentReceipt> {
-        using Clock = std::chrono::steady_clock;
-        const auto milliseconds = [](Clock::duration elapsed) {
-            return std::chrono::duration<double, std::milli>(elapsed).count();
-        };
         const auto prepare_begin = Clock::now();
         impl_->requireSurface();
-        validateDpi(options);
-        auto frame = impl_->recordDisplay(list, impl_->surfaceTarget(clear), options, true, FrameOutput::present,
-                                          measure_gpu && impl_->selection.capabilities.gpu_pass_timing);
-        impl_->surface->presented_fence = frame.fence;
+        auto frame = impl_->queuePresent(list, clear, options, measure_gpu);
         const auto present_begin = Clock::now();
         checked(impl_->surface->swapchain->present(), "Present GraphicsUI backbuffer");
         const auto present_end = Clock::now();
@@ -1304,6 +1347,46 @@ Result<PresentReceipt> Renderer::presentSurface(const core::DisplayList& list, c
             receipt.gpu_pass_ms = checked(frame.timestamp_commands->elapsedGpuMilliseconds(), "Read render GPU duration");
         }
         return receipt;
+    });
+}
+
+Result<ProfiledPresentReceipt> Renderer::presentProfiledSurface(const core::DisplayList& list, core::RenderColor clear,
+                                                               DisplayListOptions options, bool measure_gpu) {
+    return adapterOperation<ProfiledPresentReceipt>([&]() -> Result<ProfiledPresentReceipt> {
+        impl_->requireSurface();
+        ProfiledPresentReceipt receipt{};
+        const bool sample = measure_gpu && !impl_->surface_timing && impl_->last_frame_id < core::detail::serial_limit;
+        auto frame = impl_->queuePresent(list, clear, options, sample, &receipt);
+        const auto begin = Clock::now();
+        checked(impl_->surface->swapchain->present(), "Present GraphicsUI backbuffer");
+        receipt.present_call_cpu_ms = milliseconds(Clock::now() - begin);
+        receipt.statistics = frame.statistics;
+        if (frame.timestamp_commands) {
+            frame.id = ++impl_->last_frame_id;
+            receipt.gpu_timing = FrameTicket{impl_->renderer_id, impl_->device_generation, frame.id};
+            impl_->surface_timing.emplace(std::move(frame));
+        }
+        return receipt;
+    });
+}
+
+Result<std::optional<double>> Renderer::pollSurfaceTiming(FrameTicket ticket) {
+    return adapterOperation<std::optional<double>>([&]() -> Result<std::optional<double>> {
+        const auto& frame = impl_->findSurfaceTiming(ticket.owner_, ticket.generation_, ticket.id_);
+        const auto complete = checked(impl_->device->queue().completedValue(), "Poll surface timing fence");
+        if (complete < frame.fence.value) return std::nullopt;
+        const auto elapsed = checked(frame.timestamp_commands->elapsedGpuMilliseconds(), "Read render GPU duration");
+        impl_->surface_timing.reset();
+        return elapsed;
+    });
+}
+
+Result<void> Renderer::discardSurfaceTiming(FrameTicket ticket) {
+    return adapterOperation<void>([&]() -> Result<void> {
+        impl_->findSurfaceTiming(ticket.owner_, ticket.generation_, ticket.id_);
+        // Submitted SDK batches retain the query heap and readback buffer through the fence.
+        impl_->surface_timing.reset();
+        return {};
     });
 }
 

@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <exception>
 #include <iostream>
@@ -50,6 +51,11 @@ using DecorateName = std::function<NameDecoration(const DrawText&, TextSelection
 struct SettingsLayoutUpdate {
     bool initial{}, capture_requested{}, viewport{}, tree{}, style{}, popup{};
     bool rebuild() const noexcept { return initial || capture_requested || viewport || tree || style || popup; }
+};
+
+struct SettingsFrameTiming {
+    double update_cpu_ms{}, display_list_cpu_ms{};
+    std::optional<double> layout_cpu_ms;
 };
 
 struct NameComposition {
@@ -144,7 +150,12 @@ public:
     }
 
     void render(double width, std::optional<double> height = {}, const DecorateName& decorate_name = {},
-                const NameComposition* composition = nullptr) {
+                const NameComposition* composition = nullptr, SettingsFrameTiming* timing = nullptr) {
+        using Clock = std::chrono::steady_clock;
+        const auto elapsed = [](Clock::time_point begin, Clock::time_point end) {
+            return std::chrono::duration<double, std::milli>(end - begin).count();
+        };
+        auto stage = timing ? Clock::now() : Clock::time_point{};
         const bool dark = read<bool>(dark_);
         const bool allowed = read<bool>(can_save_);
         std::vector<StyleNode> targets;
@@ -165,6 +176,12 @@ public:
             (layout_diagnostics_->tree_revision == 0 || layout_diagnostics_->failure.has_value());
         const SettingsLayoutUpdate update{initial, requested, layout_width_ != width || layout_height_ != height,
             frame_.treeRevision() != mounted_.revision, styles_.frame().changed().layout, language_open_ != language_highlight.has_value()};
+        if (timing) {
+            const auto now = Clock::now();
+            timing->update_cpu_ms = elapsed(stage, now);
+            timing->layout_cpu_ms.reset();
+            stage = now;
+        }
         if (update.rebuild()) {
             std::vector<LayoutNode> layout;
             layout.reserve(mounted_.components.size());
@@ -195,6 +212,11 @@ public:
             layout_width_ = width;
             layout_height_ = height;
             language_open_ = language_highlight.has_value();
+            if (timing) {
+                const auto now = Clock::now();
+                timing->layout_cpu_ms = elapsed(stage, now);
+                stage = now;
+            }
         }
         if (layout_diagnostics_) {
             last_layout_update_ = update;
@@ -253,6 +275,7 @@ public:
             }
         }
         display_ = checked(buildDisplayList(frame_, paint), "record settings");
+        if (timing) timing->display_list_cpu_ms = elapsed(stage, Clock::now());
     }
 
     void print(std::string_view name) const {
