@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 import re
 
 import gcss_syntax
-from gxml_schema import CLASS, NAME, NODE_ID
+from gxml_schema import CLASS, NAME, NODE_ID, Reference
 
 TYPES = {
     "Window": "window", "Panel": "panel", "StackPanel": "stack_panel", "Grid": "grid", "FlexPanel": "flex_panel",
@@ -29,6 +29,13 @@ class SelectorPart:
     state: str = "none"
     root: bool = False
     relation: str = "none"
+
+
+@dataclass
+class CoreRule:
+    selector: list[SelectorPart]
+    style: dict
+    span: tuple[int, int]
 
 
 def parse_selector(value, origin):
@@ -93,7 +100,7 @@ def style_value(name, value, origin, resources):
         kind = {"color": "color", "background-color": "color", "font-id": "font"}.get(name)
         known = resources.get(ref[1])
         if kind and known and known[0] == kind:
-            return known[1]
+            return Reference("resource", ref[1])
         origin.error(f"Unknown or mismatched resource {ref[1]!r} for {name!r}", "E_GCSS")
     if name in ("color", "background-color") and re.fullmatch(r"#[0-9a-fA-F]{6}", value):
         return value.lower()
@@ -113,14 +120,17 @@ def style_value(name, value, origin, resources):
 
 def parse_core_style(file, source, resources):
     staged, tokens = [], {}
-    for selector, origin, declarations in gcss_syntax.rules(file, source, HEADER, detailed=True):
+    byte_offsets = [0]
+    for character in source:
+        byte_offsets.append(byte_offsets[-1] + len(character.encode("utf-8")))
+    for selector, origin, declarations, (start, end) in gcss_syntax.rules(file, source, HEADER, detailed=True):
         parts = parse_selector(selector, origin)
         for name, value, at in declarations:
             if name.startswith("--"):
                 if not TOKEN.fullmatch(name) or parts != [SelectorPart(root=True)]:
                     at.error("Theme tokens must be defined on :root", "E_GCSS")
                 tokens[name] = (value, at)
-        staged.append((parts, declarations))
+        staged.append((parts, declarations, (byte_offsets[start], byte_offsets[end])))
     if len(tokens) > 128:
         next(iter(tokens.values()))[1].error("Theme token limit is 128", "E_LIMIT")
 
@@ -139,11 +149,11 @@ def parse_core_style(file, source, resources):
     for value, at in tokens.values():
         substitute(value, at)
     result = []
-    for parts, declarations in staged:
+    for parts, declarations, span in staged:
         styles = {}
         for name, value, at in declarations:
             if not name.startswith("--"):
                 styles[name] = style_value(name, substitute(value, at), at, resources)
         if styles:
-            result.append((parts, styles))
+            result.append(CoreRule(parts, styles, span))
     return result

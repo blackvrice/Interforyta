@@ -1,9 +1,12 @@
 #include "core.generated.hpp"
 #include "../../examples/headless/example.hpp"
 
+#include <graphics-ui/core/document_ir.hpp>
+
 #include <algorithm>
 #include <array>
 #include <cstdlib>
+#include <fstream>
 #include <iostream>
 #include <locale>
 #include <thread>
@@ -214,10 +217,82 @@ void compare(const std::vector<Frame>& generated, const std::vector<Frame>& nati
             std::ranges::equal(first.paint.draws(), second.paint.draws()), "GXML and C++ frames differ");
     }
 }
+
+std::string readBytes(const char* path) {
+    std::ifstream stream(path, std::ios::binary | std::ios::ate);
+    const auto size = stream.tellg();
+    require(size >= 0 && static_cast<std::uint64_t>(size) <= document_ir_byte_limit + 1, "Could not read bounded fixture");
+    std::string bytes(static_cast<std::size_t>(size), '\0');
+    stream.seekg(0);
+    require(static_cast<bool>(stream.read(bytes.data(), static_cast<std::streamsize>(bytes.size()))), "Could not read fixture");
+    return bytes;
+}
+
+int verifyIr(const char* const* arguments) {
+    const auto file = readBytes(arguments[0]);
+    auto loaded = checked(loadDocumentIr(std::as_bytes(std::span(file))), "load packaged Settings document");
+    const auto& ir = loaded;
+    require(ir.sources.size() == 3 && ir.resources.size() == 4 && ir.fields.size() == 3 && ir.commands.size() == 2 &&
+        ir.node_sources.size() == ir.document.nodes.size() && ir.rule_sources.size() == ir.document.rules.size(),
+        "Archive metadata and document contents differ");
+    std::array<std::string, 3> originals;
+    for (std::size_t index = 0; index < originals.size(); ++index) {
+        originals[index] = readBytes(arguments[index + 1]);
+        const auto& source = ir.sources[index];
+        require(static_cast<std::size_t>(source.kind) == index &&
+            matchesDocumentIrSource(source, std::as_bytes(std::span(originals[index]))), "Source revision did not match");
+        auto changed = originals[index];
+        changed.front() ^= 1;
+        require(!matchesDocumentIrSource(source, std::as_bytes(std::span(changed))), "Revised source matched old fingerprint");
+    }
+    const auto slice = [&](DocumentSourceSpan span) {
+        return std::string_view(originals[static_cast<std::size_t>(span.source)]).substr(span.begin, span.end - span.begin);
+    };
+    const auto node_source = [&](std::string_view id) -> const DocumentNodeSource& {
+        const auto found = std::ranges::find(ir.document.nodes, id, &DocumentNode::id);
+        require(found != ir.document.nodes.end(), "Stable ID did not survive load");
+        return ir.node_sources[static_cast<std::size_t>(found - ir.document.nodes.begin())];
+    };
+    const auto& summary = node_source("summary/status");
+    const auto& mirror = node_source("mirror/status");
+    require(slice(node_source("settings").definition) == "<Window xmlns=\"urn:graphics-ui:gxml\" id=\"settings\" width=\"280\">" &&
+        slice(summary.definition) == "<TextBlock id=\"status\" text=\"{Binding status}\"/>" &&
+        slice(mirror.definition) == slice(summary.definition) && summary.uses.size() == 2 && mirror.uses.size() == 1 &&
+        slice(summary.uses[0]).starts_with("<Use id=\"summary\"") &&
+        slice(summary.uses[1]).starts_with("<Use id=\"caption-card\"") &&
+        slice(mirror.uses[0]).starts_with("<Use id=\"mirror\""), "Template source trail differs");
+    require(slice(ir.rule_sources.front()).starts_with(":root {") && slice(ir.rule_sources.back()).ends_with("}"),
+        "GCSS rule source range differs");
+    const auto ink = std::ranges::find(ir.resources, "ink", &DocumentIrResource::id);
+    require(ink != ir.resources.end() && std::get<RenderColor>(ink->value) == RenderColor{205, 216, 239} &&
+        slice(ink->source).find("{Resource accent}") != std::string_view::npos, "Typed resource or source range differs");
+    const auto frames = run(std::move(loaded.document), false);
+    compare(frames, run(graphics_ui::generated::document_settings(), false));
+    compare(frames, run(authoredDocument(), false));
+    std::cout << "{\"document_ir\":\"passed\",\"matched_frames\":" << frames.size()
+              << ",\"entry_paths\":3,\"source_revisions\":" << originals.size() << ",\"template_source_trails\":true}\n";
+    return EXIT_SUCCESS;
+}
+
+int checkIr(const char* path) {
+    const auto file = readBytes(path);
+    const auto loaded = loadDocumentIr(std::as_bytes(std::span(file)));
+    if (loaded) {
+        std::cout << "accepted\n";
+        return EXIT_SUCCESS;
+    }
+    std::cout << (loaded.error() == ErrorCode::limit_exceeded ? "limit_exceeded" :
+        loaded.error() == ErrorCode::dependency_cycle ? "dependency_cycle" :
+        loaded.error() == ErrorCode::invalid_argument ? "invalid_argument" : "unexpected_error") << '\n';
+    return EXIT_FAILURE;
+}
 } // namespace
 
-int main() try {
+int main(int argc, char** argv) try {
     std::cout.imbue(std::locale::classic());
+    if (argc == 6 && std::string_view(argv[1]) == "--verify-ir") return verifyIr(argv + 2);
+    if (argc == 3 && std::string_view(argv[1]) == "--check-ir") return checkIr(argv[2]);
+    require(argc == 1, "Expected no arguments, --check-ir <file> or --verify-ir <file> <markup> <style> <model>");
     const auto generated = run(graphics_ui::generated::document_settings(), true);
     compare(generated, run(authoredDocument(), false));
     auto invalid = authoredDocument();

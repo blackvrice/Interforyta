@@ -1,5 +1,7 @@
 #include <graphics-ui/core/document.hpp>
 
+#include "document_validation.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -11,8 +13,6 @@
 
 namespace graphics_ui::core {
 namespace {
-constexpr std::size_t max_nodes = 512, max_rules = 128, max_parts = 8;
-
 struct Failure { ErrorCode code; };
 
 template<class T>
@@ -105,6 +105,37 @@ bool matches(const DocumentSelectorPart& part, const DocumentNode& node, const C
 }
 } // namespace
 
+Result<void> detail::validateDocument(const Document& document) {
+    return guarded([&]() -> Result<void> {
+        if (document.nodes.size() > max_document_nodes || document.rules.size() > max_document_rules)
+            return std::unexpected(ErrorCode::limit_exceeded);
+        require(!document.nodes.empty());
+        std::unordered_set<std::string_view> ids;
+        for (std::size_t index = 0; index < document.nodes.size(); ++index) {
+            const auto& node = document.nodes[index];
+            require(validType(node.type) && valid(node.style) && !node.id.empty() && ids.insert(node.id).second);
+            require((node.type == DocumentKind::window) == (index == 0) && node.parent.has_value() == (index != 0));
+            if (node.parent) require(*node.parent < index && layoutKind(document.nodes[*node.parent]) != LayoutKind::leaf);
+            require(node.type != DocumentKind::grid || node.columns > 0);
+            const bool input_node = node.type == DocumentKind::text_box || node.type == DocumentKind::button;
+            require(input_node || (node.command.empty() && node.enabled_field.empty() && node.enabled));
+            if (layoutKind(node) != LayoutKind::leaf) require(node.text.empty() && node.text_field.empty());
+        }
+        for (const auto& rule : document.rules) {
+            require(valid(rule.style) && !rule.selector.empty() && rule.selector.size() <= max_selector_parts);
+            for (std::size_t index = 0; index < rule.selector.size(); ++index) {
+                const auto& part = rule.selector[index];
+                require(!part.type || validType(*part.type));
+                require(part.state >= DocumentState::none && part.state <= DocumentState::pressed && part.classes.size() <= 8);
+                require(index == 0 ? part.relation == DocumentRelation::none :
+                    (part.relation == DocumentRelation::child || part.relation == DocumentRelation::descendant));
+                require(part.type || !part.id.empty() || !part.classes.empty() || part.state != DocumentState::none || part.root);
+            }
+        }
+        return {};
+    });
+}
+
 struct DocumentSession::Impl {
     struct Control {
         ComponentHandle handle;
@@ -118,36 +149,16 @@ struct DocumentSession::Impl {
     explicit Impl(Document input_document) : document(std::move(input_document)) {}
 
     void mount(const Setup& setup) {
-        if (document.nodes.size() > max_nodes || document.rules.size() > max_rules) throw Failure{ErrorCode::limit_exceeded};
-        require(!document.nodes.empty());
+        checked(detail::validateDocument(document));
         tree = checked(ComponentTree::create());
         std::vector<ComponentSpec> topology;
         topology.reserve(document.nodes.size());
-        std::unordered_set<std::string_view> ids;
         for (std::size_t index = 0; index < document.nodes.size(); ++index) {
             const auto& node = document.nodes[index];
-            require(validType(node.type) && valid(node.style) && !node.id.empty() && ids.insert(node.id).second);
-            require((node.type == DocumentKind::window) == (index == 0) && node.parent.has_value() == (index != 0));
-            if (node.parent) require(*node.parent < index && layoutKind(document.nodes[*node.parent]) != LayoutKind::leaf);
-            require(node.type != DocumentKind::grid || node.columns > 0);
-            const bool input_node = node.type == DocumentKind::text_box || node.type == DocumentKind::button;
-            require(input_node || (node.command.empty() && node.enabled_field.empty() && node.enabled));
-            if (layoutKind(node) != LayoutKind::leaf) require(node.text.empty() && node.text_field.empty());
             topology.push_back({node.parent, static_cast<ComponentType>(node.type) + 1, index + 1});
         }
         order.resize(document.rules.size());
         std::iota(order.begin(), order.end(), std::size_t{});
-        for (const auto& rule : document.rules) {
-            require(valid(rule.style) && !rule.selector.empty() && rule.selector.size() <= max_parts);
-            for (std::size_t index = 0; index < rule.selector.size(); ++index) {
-                const auto& part = rule.selector[index];
-                require(!part.type || validType(*part.type));
-                require(part.state >= DocumentState::none && part.state <= DocumentState::pressed && part.classes.size() <= 8);
-                require(index == 0 ? part.relation == DocumentRelation::none :
-                    (part.relation == DocumentRelation::child || part.relation == DocumentRelation::descendant));
-                require(part.type || !part.id.empty() || !part.classes.empty() || part.state != DocumentState::none || part.root);
-            }
-        }
         std::stable_sort(order.begin(), order.end(), [&](std::size_t left, std::size_t right) {
             return specificity(document.rules[left]) < specificity(document.rules[right]);
         });

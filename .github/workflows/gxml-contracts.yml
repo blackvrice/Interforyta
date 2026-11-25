@@ -45,4 +45,4 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --target gui_gxml_study gui_gxml_core_document --parallel 2
       - name: Verify headless compiler contracts
-        run: ctest --test-dir build -C Release -R '^gxml_(compiler|core_document)_contracts$' --no-tests=error --output-on-failure
+        run: ctest --test-dir build -C Release -R '^gxml_(compiler|core_document|ir)_contracts$' --no-tests=error --output-on-failure

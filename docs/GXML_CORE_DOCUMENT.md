@@ -17,7 +17,7 @@ ctest --test-dir out/core-document -C Release -R '^gxml_(compiler|core_document)
 
 GCSS는 타입·클래스·ID 복합 선택자, 자식·후손, `:root`, `:focus`, `:hover`, `:pressed`·`:active`, `:disabled`를 처리한다. ID 수, 클래스·상태·`:root` 수, 타입 수의 순서로 특이도를 비교하고 동점이면 나중에 선언한 속성이 적용된다. `color`와 글꼴이 상속되며 크기와 배경은 각 노드에서 결정한다. `:root`의 `--token`은 `var(--token)`으로 참조하고 `resource(id)`로 등록한 색상과 글꼴을 사용할 수 있다. 세션의 실제 포커스·누름·활성 여부가 상태 선택에 반영된다. [GCSS 속성과 지원 범위](GCSS_SPEC.md)
 
-0.2 Core 생성 진입점은 흐름 문서의 C++ 헤더를 제공한다. `ScrollView`와 절대 `x/y`가 포함된 문서를 이 경로로 요청하면 원본 위치에 `E_CORE`를 표시한다. 패키징할 제품 IR과 로더는 P5-08 범위다. 기존 Settings DSL AOT·Preview 경로는 기존 CLI 옵션으로 실행할 수 있다.
+0.2 Core 생성 진입점은 흐름 문서의 C++ 헤더를 제공한다. `ScrollView`와 절대 `x/y`가 포함된 문서를 이 경로로 요청하면 원본 위치에 `E_CORE`를 표시한다. 동일 문서를 파일에 저장하고 로드하는 경로는 P5-08에서 연결했다. 기존 Settings DSL AOT·Preview 경로는 기존 CLI 옵션으로 실행할 수 있다. [제품 문서 IR](GXML_DOCUMENT_IR.md)
 
 ## 검증 결과
 

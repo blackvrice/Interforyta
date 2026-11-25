@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "task_id": "P5-08",
+  "date_seoul": "2026-11-26",
+  "parent_commit": "0c56a167b575771c8d2f03626d0eb1d4efc4a61d",
+  "configuration": "Windows x64 MSVC Release, RelWithDebInfo AddressSanitizer, isolated installed Core",
+  "tests_passed": {
+    "release.xml": 78,
+    "asan.xml": 6,
+    "installed-consumer.xml": 2
+  },
+  "ir_python_cases": 6,
+  "runtime": {
+    "document_ir": "passed",
+    "matched_frames": 7,
+    "entry_paths": 3,
+    "source_revisions": 3,
+    "template_source_trails": true
+  },
+  "wire_format_version": 1,
+  "wire_schema_version": 2,
+  "settings_ir_bytes": 1361,
+  "previous_core_header_sha256": "acfa9a7d69b6adfa172c74675bba27ac748abb4b896326d31857a03431741115",
+  "previous_legacy_map_sha256": "0d22db243103c0dee0d22e59615e89f54ffd79adaacf7a77a65f5d72a981ad21",
+  "previous_legacy_artifact_sha256": {
+    "layout.gui": "294c0315f8b5988bc1b445f3387f8893edb8b0dcc75e4df27c70af4e58c9008e",
+    "layout.generated.hpp": "46a51381a5a89de64dbb4dfdc0974f1ae77dcc4be2e4a095f1fad0985081c6e9"
+  },
+  "source_files_sha256": {
+    ".github/workflows/gxml-contracts.yml": "fbd7c0cfce1e94aa6fc2ffa42782581b267fe9a4764385a5c5fe6c380ec9233a",
+    "CMakeLists.txt": "2a0fca870c4bb06fb54988ae309f4b66400e484dd65e362e52c1a668c1dc2e8d",
+    "include/graphics-ui/core/document_ir.hpp": "3bf0d66ed7496f9d1d40ac733f07999fa6cd68ff78158b9166a93f9599f08a2f",
+    "src/core/document.cpp": "4d74e344c257c239f7355e5b22bad89f3aba260d4375afa95e6f323684557e27",
+    "src/core/document_ir.cpp": "a19b46ffa2c25b89413d30c78e3f0903417a1619a7c28e4390067a644f733f67",
+    "src/core/document_validation.hpp": "2b32a7a2ee58c18e5f58c14c351fd89aaf6490d19345ab47ed09f234bdae4dcd",
+    "src/core/sha256.hpp": "c5a497b9940a586941e1a23fb96f6ceccc117c9c5c758e218e095cbe03238eee",
+    "tests/core-consumer/CMakeLists.txt": "9decea8a7043e3fb885586a20ce20c0e2c2a0e312337bc6eebde77236f43ed6c",
+    "tests/core-consumer/main.cpp": "a228e2484d55c62ea71c200c3aec1db1cf7088de30c1d0f00ff957374c2a6102",
+    "tests/test_gxml_ir.py": "8b20a4c48ce61b7993bda33360a62eef885d3c6dcf1110ff83f4969f82d1d784",
+    "tests/test_gxml_compiler.py": "b8bec6db5d13272ce7cda448a09e8f320c951f56bfaffdfbd7b66359312f19f4",
+    "prototypes/gxml/CMakeLists.txt": "7d95b3d38ac3d2732445e8382c53219570d048a0ccbf8b1b912721c588d5b009",
+    "prototypes/gxml/core_document.cpp": "a665d3dd5b2dbf7887f7dfd8994bb3f6adeb1a8d94acc249136fae55c3f10acb",
+    "prototypes/gxml/core-settings.gxml": "d9745c5a450ae8e63487a4cc87b2d5bbf5c771f343ea418daaa1e3b456b9e8cb",
+    "prototypes/gxml/core-settings.gcss": "86d6c46a6fb85aea4ffe55068a7a192ce55a177eefd9bbe3de7125b4aca95f0a",
+    "prototypes/gxml/registered.model.json": "38bc0148cd4eb939844d54e08472c7d66e2db1d3915ddde3eda0314be8e72b14",
+    "tools/gcss_core.py": "56443aa6a7155a418166202e3c986e5d1658dff508d51228d4edc6eaeef57269",
+    "tools/gcss_syntax.py": "92f0e322f9a7669c43022619471a6d85aa7954101ac2d8c6f3d68ba815478d4f",
+    "tools/gxml_core.py": "9d50e6cef83512773e77cc9e8252b7fd0652fc3fa323b53b9eceafcbdc699d7a",
+    "tools/gxml_schema.py": "9387cb6747a4d3f9ab4409f78d7a2ddc16a4f0af54b365ff57ebfdb177c36ddb",
+    "tools/gxmlc.py": "c8b56a9a52cf3ac788e36e153b4531ed19191d0854c0a677af64b299e885d34a",
+    "tools/gxml_ir.py": "a77f29523bf9f80ba9e1d07678b796a93b2659109ebd86c1d6465ab8628df5a5"
+  },
+  "evidence_files_sha256": {
+    "asan.xml": "89d2c931a7686a4329e2727244232f71c637d00e3a7bcaf80a40b9127f64601b",
+    "core.guir": "30c4e1f243bdd10ff7837931ac9ef1d2185e550fefe61230583cb6e0ce2eb8b6",
+    "installed-consumer.xml": "5030491cb6dde7cabcc4d26855047e69f5742c50c82eb1139a506ca5c831a234",
+    "installed.guir": "83b6e69fa45acace214e02446750f32235f2b0ce2adfa127ccaae167c9399419",
+    "installed.gxml": "19397937643141213d47d210b0a0094ab7185bd86f21b970daff9bf25cc844f1",
+    "release.xml": "70688095a31c7346c83ce172b602a91c71411b44bf038671cf61aac576119e67"
+  }
+}

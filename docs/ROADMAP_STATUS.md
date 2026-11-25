@@ -1,8 +1,8 @@
 # GraphicsUI 작업별 상세 현황
 
-기준일: **2026-11-25 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
+기준일: **2026-11-26 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 105개 작업은 **완료75 · 진행중11 · 미진행19**이다. 완료는 각 행의 검증 범위를 따른다.
+현재 105개 작업은 **완료76 · 진행중11 · 미진행18**이다. 완료는 각 행의 검증 범위를 따른다.
 두 headless 제품 예제와 설치 소비자가 G4를 통과했다. P5-01~06에서 D3D12 화면 밖 렌더와 제출 자원, 숨긴 swapchain 리사이즈, 장치 복구를 검증했다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -11,8 +11,8 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | P5-08 제품 IR과 검증 로더 | **미진행**. 공통 문서의 버전·등록 타입·리소스·원본 범위를 저장하고 로드할 때 검증하는 작업이 남았다. |
-| 이번 요청의 작업 | [P4-09 공통 문서와 GCSS Core](#p4-09) | **완료**. GXML 생성 문서와 독립 C++ 문서의 배치·입력·상태 스타일을 7개 프레임에서 대조했다. |
+| ▶ 다음 개발 포커스 | P5-09 AOT·배포 후보 비교 | **미진행**. 공통 문서의 C++·Binary UI·Bytecode·Hybrid 결과와 빌드·로드·실행 비용을 비교해야 한다. |
+| 이번 요청의 작업 | [P5-08 제품 IR과 검증 로더](#p5-08) | **완료**. `.guir` 생성·로드와 원본 매핑을 연결하고 Settings 7개 프레임을 세 실행 경로에서 대조했다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](#p7-06) | Win32 자동 검증을 마쳤고 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
 | 보조기기 환경 대기 | [P7-05 접근성](#p7-05) | Windows UI Automation 자동 검증을 마쳤고 실제 스크린 리더와 Linux·macOS 접근성 어댑터 작업이 남았다. |
 | Linux·macOS 실제 입력 대기 | [P7-04 Linux·macOS 텍스트 입력](#p7-04) | 두 플랫폼 자동 검증을 마쳤고 실제 데스크톱 입력기 확인이 남았다. |
@@ -129,13 +129,13 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 [G2 판정](research/G2_REVIEW.md) · [비교·평가·품질 게이트](research/PHASE3_ASSESSMENT.md) · [ADR](adr/README.md) · [기준선과 게이트별 결측](PHASE3_DESIGN_BASELINE_DRAFT.md#g3-판정과-남은-검증)
 
 <a id="not-started"></a>
-## 미진행19개 — 착수하지 않은 이유
+## 미진행18개 — 착수하지 않은 이유
 
 각 작업의 고유한 구현 부족·다음 행동은 [로드맵의 사유 컬럼](ROADMAP.md)에 적었다. 공통 선행 조건은 다음과 같다.
 
 | 작업 | 선행 조건과 현재 이유 |
 |---|---|
-| P5-08·09, P8-07·08, P9-07, P10-08 | 공유 등록 스키마와 공통 문서 실행을 검증했다. 제품 IR, AOT 비교 및 각 소비자·플랫폼 검증이 필요하다. [버전과 선행 조건](ROADMAP.md#p3-언어-보완과-후속-구현) |
+| P5-09, P8-07·08, P9-07, P10-08 | 공유 등록 스키마·공통 문서·IR 로더를 검증했다. AOT 후보 비교와 각 소비자·플랫폼 검증이 필요하다. [버전과 선행 조건](ROADMAP.md#p3-언어-보완과-후속-구현) |
 | P9-01~06 | 제품 API·컴포넌트·플랫폼 품질 선행. 경쟁 Editor의 고정3-pane는 제품 docking/media/game 통합 데모가 아님 |
 | P10-01~07 | 제품 baseline·안정 API·출시 범위가 없음. Research install/helper·SDK pin 정책은 제품 배포/성능/장시간 gate 완료를 뜻하지 않음 |
 
@@ -143,11 +143,12 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
 
 <a id="completed"></a>
-## 완료75개 — 어디까지 완료인가
+## 완료76개 — 어디까지 완료인가
 
 | 작업 | 완료 근거 | 포함하지 않는 범위 |
 |---|---|---|
-| <a id="p4-09"></a>P4-09 | [공통 문서와 GCSS Core](GXML_CORE_DOCUMENT.md). 템플릿·바인딩·리소스와 실제 포커스·비활성·누름을 포함한 Settings 7개 프레임의 배치와 DisplayList가 C++ 작성 경로와 일치했다. Windows Release 77/77, ASan 5/5, 설치 Core 1/1 통과. | Core 0.2 흐름 문서와 Mock 출력 범위다. 제품 IR 로더는 P5-08에 속한다. |
+| <a id="p5-08"></a>P5-08 | [제품 IR과 검증 로더](GXML_DOCUMENT_IR.md). 버전·해시·타입·참조·원본 범위 검증과 Settings의 IR·생성 C++·직접 C++ 7개 프레임을 대조했다. Windows Release 78/78, ASan 6/6, 설치 Core 2/2 통과. | 0.3 Core 문서 후보와 Mock 출력 범위다. AOT 비용 비교와 GCSS Graphics의 백엔드별 검증은 후속이다. |
+| <a id="p4-09"></a>P4-09 | [공통 문서와 GCSS Core](GXML_CORE_DOCUMENT.md). 템플릿·바인딩·리소스와 실제 포커스·비활성·누름을 포함한 Settings 7개 프레임의 배치와 DisplayList가 C++ 작성 경로와 일치했다. Windows Release 77/77, ASan 5/5, 설치 Core 1/1 통과. | Core 0.2 흐름 문서와 Mock 출력 범위다. 제품 IR 로더는 P5-08에서 검증했다. |
 | <a id="p4-08"></a>P4-08 | [GXML 등록 스키마](GXML_SCHEMA.md). 12개 등록 타입, 중첩·슬롯·이름공간·입력 한도, 참조 타입과 세 종류 순환을 검증했다. 기존 Settings의 소스 맵과 AOT·Preview 각각 5개 프레임이 기준과 일치했다. | 0.2 문서 실행은 P4-09에서 검증했다. |
 | <a id="p8-06"></a>P8-06 | [카운터 스냅샷 실습](SNAPSHOT_LEARNING.md). 설치 Core 독립 빌드, 두 실행과 기준 비교, 첫 불일치 진단, 실제 캡션 수정·검증·복구 4회를 기록했다. | GPU 픽셀 회귀와 사람의 학습·수정 시간은 별도 실험 범위다. |
 | <a id="p8-05"></a>P8-05 | [테마 편집기](THEME_EDITOR.md). F9 토큰 편집을 실제 Settings에 적용하며 오류 필드, 상태와 마지막 정상 픽셀 보존, 입력 수정과 초기화를 검증했다. | GCSS 파일 감시·언어 서비스는 P8-07에 속한다. |
@@ -207,7 +208,7 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 | ID | 기능 | 설계 | 구현 | 테스트 | 문서 | 최종 상태 |
 |---|---|---|---|---|---|---|
 | GXML-001 | XML 파싱·이름공간·입력 제한 | 완료 · 0.2 등록 검증 | 등록 타입 및 슬롯 | 0.2 Windows Release·ASan, 기존 0.1 Windows·Linux·macOS headless CI | [GXML 등록 스키마](GXML_SCHEMA.md) | 흐름 문서의 Core 실행은 P4-09에서 검증 |
-| GXML-002 | 바인딩·등록 명령·컴포넌트 | 완료 · 0.2 Core 흐름 문서 | Component/Template, 타입 필드·명령 연결 | Settings OneWay·TwoWay·Save와 인스턴스 ID 검증 | [공통 문서](GXML_CORE_DOCUMENT.md) | 제품 IR 파싱·수용은 P5-08 범위 |
+| GXML-002 | 바인딩·등록 명령·컴포넌트 | 완료 · 0.3 Core 문서 후보 | Component/Template, 타입 필드·명령 연결, 파일 로더 | Settings OneWay·TwoWay·Save 및 인스턴스 ID를 세 실행 경로에서 검증 | [공통 문서](GXML_CORE_DOCUMENT.md) · [제품 IR](GXML_DOCUMENT_IR.md) | AOT 출력과 비용 비교는 P5-09 범위 |
 | GCSS-001 | Core 선택자와 cascade | 완료 · 0.2 Core | 선택·특이도·상속, 타입 토큰·리소스 | 7개 C++ 동등 프레임과 잘못된 규칙의 출력 보존 검증 | [GCSS 규격](GCSS_SPEC.md) | Graphics·Game 확장과 플랫폼별 수용은 후속 |
 | GCSS-002 | Native·Graphics·Game | 진행 중 · 확장 초안 | Core TextBox·Button의 포커스·활성·눌림 연결 | Settings의 상태 전환 검증 | [네 계층](GCSS_SPEC.md) | 플랫폼 전용 Native 규칙, Graphics·Game 수용 검증 대기 |
 | GXMLC-001 | 공통 IR·AOT·원본 맵 | 진행 중 · 출력 후보 정의 | 부분 구현 | 해석·C++ AOT와 ASan 확인 | [컴파일러](GXML_COMPILER.md) | Binary UI·Bytecode·Hybrid 미측정 |

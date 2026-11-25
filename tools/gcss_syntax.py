@@ -26,6 +26,7 @@ def rules(file, source, selector, *, detailed=False):
         match = selector.match(source, cursor)
         if not match or count == 128:
             at().error("Expected a selector (limit 128 rules)", code)
+        start = cursor
         name, origin = match[0], at()
         cursor = SPACING.match(source, match.end()).end()
         if source[cursor:cursor + 1] != "{":
@@ -45,4 +46,7 @@ def rules(file, source, selector, *, detailed=False):
         if not declarations:
             at().error("Empty GCSS declaration block", code)
         count += 1
-        yield name, origin, declarations
+        if detailed:
+            yield name, origin, declarations, (start, cursor)
+        else:
+            yield name, origin, declarations

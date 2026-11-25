@@ -1,5 +1,6 @@
 """Lower validated GXML and GCSS into a typed, in-memory Core Document."""
 
+from dataclasses import dataclass
 import json
 
 import gcss_core
@@ -17,7 +18,24 @@ def resolved_resources(nodes):
     return values
 
 
-def expand(nodes, resources):
+@dataclass
+class CoreNode:
+    id: str
+    parent: int | None
+    kind: str
+    classes: tuple[str, ...]
+    aliases: tuple[str, ...]
+    horizontal: bool
+    columns: int
+    style: dict
+    text: str | Reference
+    enabled: bool | Reference
+    command: str
+    span: tuple[int, int]
+    use_spans: tuple[tuple[int, int], ...]
+
+
+def expand(nodes):
     children = [[] for _ in nodes]
     for index, node in enumerate(nodes):
         parent = node.element.parent
@@ -27,7 +45,7 @@ def expand(nodes, resources):
                  if node.element.tag in ("Component", "Template")}
     expanded = []
 
-    def append(index, parent, prefix, depth, instance=None, overrides=None, classes=(), aliases=()):
+    def append(index, parent, prefix, depth, instance=None, overrides=None, classes=(), aliases=(), use_spans=()):
         node = nodes[index]
         element = node.element
         at, name = element.origin, element.attributes["id"]
@@ -44,26 +62,24 @@ def expand(nodes, resources):
         if element.tag == "Use":
             target = templates[node.properties["component"]]
             return append(target, parent, prefix, depth, identity,
-                          {key: properties[key] for key in ("width", "height") if key in properties}, passed_classes, aliases)
+                          {key: properties[key] for key in ("width", "height") if key in properties},
+                          passed_classes, aliases, (*use_spans, element.span))
         kind = gcss_core.TYPES.get(element.tag)
         if not kind:
             at.error(f"No Core document runtime for {element.tag!r}", "E_CORE")
 
-        def resolved(key, default=None):
-            raw = properties.get(key, default)
-            return resources[raw.name][1] if isinstance(raw, Reference) and raw.category == "resource" else raw
-
-        style = {key: resolved(key) for key in ("width", "height", "color", "font") if key in properties}
+        style = {key: properties[key] for key in ("width", "height", "color", "font") if key in properties}
         if "font" in style:
             style["font-id"] = style.pop("font")
-        text, enabled = resolved("text", ""), resolved("enabled", True)
+        text, enabled = properties.get("text", ""), properties.get("enabled", True)
         command = properties.get("onChange") or properties.get("onClick")
         emitted = len(expanded)
-        expanded.append((identity, parent, kind, passed_classes, aliases, properties.get("orientation") == "horizontal",
-                         properties.get("columns", 1), style, text, enabled, command.name if command else ""))
+        expanded.append(CoreNode(identity, parent, kind, passed_classes, aliases, properties.get("orientation") == "horizontal",
+                                 properties.get("columns", 1), style, text, enabled, command.name if command else "",
+                                 element.span, use_spans))
         for child in children[index]:
             if nodes[child].slot == "content":
-                append(child, emitted, identity if instance else prefix, depth + 1)
+                append(child, emitted, identity if instance else prefix, depth + 1, use_spans=use_spans)
 
     append(0, None, "", 1)
     return expanded
@@ -77,10 +93,14 @@ def strings(values):
     return "{" + ", ".join(map(string, values)) + "}"
 
 
-def style_initializer(properties):
+def resolve(value, resources):
+    return resources[value.name][1] if isinstance(value, Reference) and value.category == "resource" else value
+
+
+def style_initializer(properties, resources):
     values = []
     for name in ("width", "height", "gap", "font-size", "padding", "color", "background-color", "font-id"):
-        value = properties.get(name)
+        value = resolve(properties.get(name), resources)
         if value is None:
             values.append("{}")
         elif name == "padding":
@@ -94,36 +114,33 @@ def style_initializer(properties):
     return "{" + ", ".join(values) + "}"
 
 
-def node_initializer(node):
-    identity, parent, kind, classes, aliases, horizontal, columns, style, text, enabled, command = node
+def node_initializer(node, resources):
+    text, enabled = resolve(node.text, resources), node.enabled
     text_field = text.name if isinstance(text, Reference) else ""
     enabled_field = enabled.name if isinstance(enabled, Reference) else ""
-    fields = [string(identity), str(parent) if parent is not None else "{}", "DocumentKind::" + kind, strings(classes),
-              strings(aliases), str(horizontal).lower(), str(columns), style_initializer(style),
-              string("" if text_field else text), string(text_field), string(enabled_field), string(command),
+    fields = [string(node.id), str(node.parent) if node.parent is not None else "{}", "DocumentKind::" + node.kind,
+              strings(node.classes), strings(node.aliases), str(node.horizontal).lower(), str(node.columns),
+              style_initializer(node.style, resources), string("" if text_field else text), string(text_field),
+              string(enabled_field), string(node.command),
               str(bool(enabled)).lower()]
     return "            {" + ", ".join(fields) + "},"
 
 
-def rule_initializer(rule):
-    parts, style = rule
+def rule_initializer(rule, resources):
     selector = []
-    for part in parts:
+    for part in rule.selector:
         fields = ["DocumentKind::" + part.kind if part.kind else "{}", string(part.id), strings(part.classes),
                   "DocumentState::" + part.state, str(part.root).lower(), "DocumentRelation::" + part.relation]
         selector.append("{" + ", ".join(fields) + "}")
-    return "            {{" + ", ".join(selector) + "}, " + style_initializer(style) + "},"
+    return "            {{" + ", ".join(selector) + "}, " + style_initializer(rule.style, resources) + "},"
 
 
-def emit_header(nodes, css_file, css):
-    resources = resolved_resources(nodes)
-    expanded = expand(nodes, resources)
-    rules = gcss_core.parse_core_style(css_file, css, resources)
-    symbol = "document_" + expanded[0][0].replace("-", "_")
+def emit_header(expanded, rules, resources):
+    symbol = "document_" + expanded[0].id.replace("-", "_")
     return "\n".join([
         "// Generated from validated GXML/GCSS by gxmlc --compile-core.",
         "#pragma once", "#include <graphics-ui/core/document.hpp>", "",
         "namespace graphics_ui::generated {", f"inline core::Document {symbol}() {{", "    using namespace core;",
-        "    return {", "        {", *map(node_initializer, expanded), "        },",
-        "        {", *map(rule_initializer, rules), "        }", "    };", "}", "}", "",
+        "    return {", "        {", *(node_initializer(node, resources) for node in expanded), "        },",
+        "        {", *(rule_initializer(rule, resources) for rule in rules), "        }", "    };", "}", "}", "",
     ])

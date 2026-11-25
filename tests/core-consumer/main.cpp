@@ -1,25 +1,40 @@
 #include <graphics-ui/core/controls.hpp>
 #include <graphics-ui/core/document.hpp>
+#include <graphics-ui/core/document_ir.hpp>
 #include <graphics-ui/core/render.hpp>
 #include <graphics-ui/core/state_store.hpp>
 #include <graphics-ui/core/style.hpp>
 #include <graphics-ui/core/text.hpp>
 
 #include <array>
+#include <fstream>
 
 using namespace graphics_ui::core;
 static_assert(version.major == 0 && version.minor == 0 && version.patch == 1);
 
-int main() {
+int main(int argc, char** argv) {
+    if (loadDocumentIr({}) != std::unexpected(ErrorCode::invalid_argument)) return 1;
     Document document;
-    auto& window = document.nodes.emplace_back();
-    window.id = "root";
-    window.type = DocumentKind::window;
-    auto& label_node = document.nodes.emplace_back();
-    label_node.id = "content";
-    label_node.parent = 0;
-    label_node.type = DocumentKind::text_block;
-    label_node.text = "Installed document";
+    if (argc == 2) {
+        std::ifstream input(argv[1], std::ios::binary | std::ios::ate);
+        const auto size = input.tellg();
+        if (size <= 0 || static_cast<std::uint64_t>(size) > document_ir_byte_limit) return 1;
+        std::string bytes(static_cast<std::size_t>(size), '\0');
+        input.seekg(0);
+        if (!input.read(bytes.data(), static_cast<std::streamsize>(bytes.size()))) return 1;
+        auto loaded = loadDocumentIr(std::as_bytes(std::span(bytes)));
+        if (!loaded || loaded->sources.size() != 1 || loaded->document.nodes.front().id != "root") return 1;
+        document = std::move(loaded->document);
+    } else {
+        auto& window = document.nodes.emplace_back();
+        window.id = "root";
+        window.type = DocumentKind::window;
+        auto& label_node = document.nodes.emplace_back();
+        label_node.id = "content";
+        label_node.parent = 0;
+        label_node.type = DocumentKind::text_block;
+        label_node.text = "Installed document";
+    }
     auto session = DocumentSession::create(std::move(document));
     MockRenderer document_paint;
     if (!session || !(*session)->render() || !document_paint.replay((*session)->display()) ||

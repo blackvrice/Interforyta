@@ -223,20 +223,25 @@ class CoreFrontend(unittest.TestCase):
     def nodes(xml=CORE_XML):
         return schema.validate_document("core.gxml", xml, schema.parse_model("model.json", MODEL_SOURCE))
 
+    @staticmethod
+    def header(nodes, css):
+        resources = gxml_core.resolved_resources(nodes)
+        return gxml_core.emit_header(gxml_core.expand(nodes), gcss_core.parse_core_style("app.gcss", css, resources), resources)
+
     def test_expanded_component_template_and_resource_types(self):
         nodes = self.nodes()
         resources = gxml_core.resolved_resources(nodes)
         self.assertEqual(resources["ink"], ("color", "#cdd8ef"))
         self.assertEqual((resources["ui-font"], resources["save-label"]), (("font", 2), ("text", "Save")))
-        cpp = gxml_core.emit_header(nodes, "core.gcss", CORE_CSS)
+        cpp = self.header(nodes, CORE_CSS)
         self.assertIn('document_settings()', cpp)
         self.assertIn('"summary", 1, DocumentKind::stack_panel, {"featured"}, {"caption-card", "card-template"}', cpp)
         self.assertIn('"summary/status"', cpp)
         self.assertIn('"mirror/status"', cpp)
         modified = CORE_XML.replace('component="summary-card" class="featured"', 'component="summary-card" class="featured" width="120"')
-        lowered = gxml_core.expand(self.nodes(modified), resources)
-        self.assertEqual(next(node for node in lowered if node[0] == "summary")[7]["width"], 120)
-        self.assertNotIn("width", next(node for node in lowered if node[0] == "mirror")[7])
+        lowered = {node.id: node for node in gxml_core.expand(self.nodes(modified))}
+        self.assertEqual(lowered["summary"].style["width"], 120)
+        self.assertNotIn("width", lowered["mirror"].style)
 
     def test_gcss_tokens_and_selectors(self):
         css = (':root { --primary: #aabbcc; --ink: var(--primary); }\n'
@@ -244,9 +249,11 @@ class CoreFrontend(unittest.TestCase):
                '.featured TextBlock { font-id: resource(ui-font); gap: 0; }')
         resources = {"ui-font": ("font", 2)}
         first, second = gcss_core.parse_core_style("app.gcss", css, resources)
-        self.assertEqual((first[0][1].relation, first[0][1].state, first[0][1].classes), ("child", "focus", ["field"]))
-        self.assertEqual(first[1], {"color": "#aabbcc", "padding": [4, 1, 2, 3]})
-        self.assertEqual((second[0][1].relation, second[1]), ("descendant", {"font-id": 2, "gap": 0}))
+        self.assertEqual((first.selector[1].relation, first.selector[1].state, first.selector[1].classes),
+                         ("child", "focus", ["field"]))
+        self.assertEqual(first.style, {"color": "#aabbcc", "padding": [4, 1, 2, 3]})
+        self.assertEqual((second.selector[1].relation, second.style),
+                         ("descendant", {"font-id": schema.Reference("resource", "ui-font"), "gap": 0}))
         for value, code in (
             ('Button > > Panel { width: 1px; }', 'E_GCSS'),
             ('Button, Panel { width: 1px; }', 'E_GCSS'),
@@ -270,11 +277,11 @@ class CoreFrontend(unittest.TestCase):
         nodes = self.nodes(bounded_xml)
         self.assertLess(len(nodes), schema.MAX_NODES)
         with self.assertRaisesRegex(gxmlc.Diagnostic, r"E_LIMIT: Expanded document"):
-            gxml_core.emit_header(nodes, "app.gcss", "")
+            self.header(nodes, "")
         with self.assertRaisesRegex(gxmlc.Diagnostic, r"E_CORE: No Core document runtime for 'ScrollView'"):
-            gxml_core.emit_header(self.nodes(REGISTERED), "app.gcss", "")
+            self.header(self.nodes(REGISTERED), "")
         with self.assertRaisesRegex(gxmlc.Diagnostic, r"E_CORE: Core documents use flow layout"):
-            gxml_core.emit_header(self.nodes(XML), "app.gcss", "")
+            self.header(self.nodes(XML), "")
 
     def test_core_cli_keeps_the_previous_header_on_failure(self):
         with tempfile.TemporaryDirectory() as directory:

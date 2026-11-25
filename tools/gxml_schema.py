@@ -18,6 +18,7 @@ CLASS = re.compile(r"[A-Za-z_][A-Za-z_0-9]{0,63}")
 BINDING = re.compile(rf"\{{Binding ({NAME})(?:, Mode=(OneWay|TwoWay))?\}}")
 RESOURCE = re.compile(rf"\{{Resource ({NODE_ID.pattern})\}}")
 MODEL_NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]{0,63}")
+OPEN_TAG = re.compile(rb'''<(?:[^"'<>]|"[^"]*"|'[^']*')*>''')
 VALUE_TYPES = frozenset(("text", "bool", "integer", "number"))
 RESOURCE_TYPES = frozenset(("text", "color", "font"))
 
@@ -117,15 +118,16 @@ class Element:
     attributes: dict[str, str]
     origin: Origin
     parent: int | None
+    span: tuple[int, int] | None
 
 
 def parse_elements(file, source, *, legacy=False):
     initial = Origin(file, 1, None if legacy else 1)
     try:
-        size = len(source.encode("utf-8"))
+        encoded = source.encode("utf-8")
     except UnicodeError:
         initial.error("Expected UTF-8", None if legacy else "E_XML")
-    if size > MAX_BYTES:
+    if len(encoded) > MAX_BYTES:
         initial.error("GXML source exceeds 64 KiB", None if legacy else "E_LIMIT")
     parser = expat.ParserCreate(encoding="UTF-8", namespace_separator="|")
     parser.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
@@ -144,7 +146,11 @@ def parse_elements(file, source, *, legacy=False):
             at.error(f"Element limits are {MAX_NODES} nodes, depth {MAX_DEPTH} and {MAX_ATTRIBUTES} attributes", "E_LIMIT")
         parent = parents[-1] if parents else None
         parents.append(len(elements))
-        elements.append(Element(uri, tag, attrs, at, parent))
+        span = None
+        if not legacy:
+            start_byte = parser.CurrentByteIndex
+            span = (start_byte, OPEN_TAG.match(encoded, start_byte).end())
+        elements.append(Element(uri, tag, attrs, at, parent, span))
 
     def characters(value):
         if value.strip():

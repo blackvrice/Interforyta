@@ -285,6 +285,8 @@ const auto draws = mock.recording()->draws();
 
 `graphics-ui/core/document.hpp`의 `Document`는 타입·부모·스타일 규칙·필드와 명령 이름을 담는다. C++을 직접 작성하거나 `gxmlc.py --compile-core`로 생성한다. `DocumentSession`은 호스트의 typed 필드·명령 등록을 받아 같은 트리·입력·배치·렌더 API로 실행한다. [공통 문서의 생성과 실행](GXML_CORE_DOCUMENT.md)
 
+`graphics-ui/core/document_ir.hpp`의 `loadDocumentIr()`는 버전형 `.guir` 바이트를 검증하고 소유권이 있는 `Document`와 레지스트리·원본 정보를 돌려준다. 원본을 읽는 도구는 `matchesDocumentIrSource()`로 개정을 검증할 수 있다. [제품 IR 계약](GXML_DOCUMENT_IR.md)
+
 두 예제는 `GraphicsUI::Core`의 공개 헤더로 컴포넌트를 마운트하고, 측정·배치한 뒤 Mock Renderer의 기록을 표준 출력으로 보낸다. Settings는 실제 hit-test·논리 포인터·Ctrl+S를 사용한다. 이름 편집은 호스트가 전달한 확정 문자열을 모사한다. `Save`는 예제의 상태 카운터를 갱신한다. [Hello World 소스](../examples/headless/hello_world.cpp) · [Settings 소스](../examples/headless/settings.cpp)
 
 ```powershell

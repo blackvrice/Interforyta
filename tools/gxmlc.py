@@ -191,16 +191,35 @@ def compile_ui(markup, style, codegen, output):
                 file.replace(target)
 
 
-def compile_core(markup, style, model_path, output):
-    from gxml_core import emit_header
+def compile_core(markup, style, model_path, output, ir=False):
+    import gcss_core
+    import gxml_core
 
-    if markup.suffix != ".gxml" or (style and style.suffix != ".gcss") or output.suffix != ".hpp":
-        raise Diagnostic("Expected .gxml and optional .gcss inputs with a .hpp output")
-    model = gxml_schema.parse_model(model_path.name, load(model_path)[1]) if model_path else None
-    nodes = gxml_schema.validate_document(markup.name, load(markup)[1], model)
-    source = emit_header(nodes, style.name if style else markup.name, load(style)[1] if style else "")
-    data = source.encode("utf-8")
-    if output.is_file() and output.read_bytes() == data:
+    suffix = ".guir" if ir else ".hpp"
+    if markup.suffix != ".gxml" or (style and style.suffix != ".gcss") or output.suffix != suffix:
+        raise Diagnostic(f"Expected .gxml and optional .gcss inputs with a {suffix} output")
+    markup_bytes, markup_source = load(markup)
+    style_bytes, style_source = load(style) if style else (b"", "")
+    model_bytes, model_source = load(model_path) if model_path else (b"", "")
+    model = gxml_schema.parse_model(model_path.name, model_source) if model_path else gxml_schema.Model()
+    nodes = gxml_schema.validate_document(markup.name, markup_source, model)
+    resources = gxml_core.resolved_resources(nodes)
+    expanded = gxml_core.expand(nodes)
+    rules = gcss_core.parse_core_style(style.name if style else markup.name, style_source, resources)
+    if ir:
+        import gxml_ir
+
+        raw_sources = [(0, markup.name, markup_bytes)]
+        if style:
+            raw_sources.append((1, style.name, style_bytes))
+        if model_path:
+            raw_sources.append((2, model_path.name, model_bytes))
+        resource_spans = {node.element.attributes["id"]: node.element.span
+                          for node in nodes if node.element.tag == "Resource"}
+        data = gxml_ir.encode(expanded, rules, model, resources, resource_spans, raw_sources)
+    else:
+        data = gxml_core.emit_header(expanded, rules, resources).encode("utf-8")
+    if output.is_file() and output.stat().st_size == len(data) and output.read_bytes() == data:
         return
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
@@ -215,6 +234,7 @@ def main():
     mode.add_argument("--describe-schema", action="store_true", help="Print the registered types and properties as JSON")
     mode.add_argument("--validate", action="store_true", help="Check the 0.2 schema without generating native code")
     mode.add_argument("--compile-core", action="store_true", help="Generate a C++ source header for a shared Core document")
+    mode.add_argument("--compile-ir", action="store_true", help="Generate a validated, versioned Core .guir file")
     for option in ("markup", "style", "codegen", "output", "model"):
         parser.add_argument(f"--{option}", type=Path)
     args = parser.parse_args()
@@ -232,10 +252,10 @@ def main():
             print(json.dumps({"schema": gxml_schema.VERSION, "nodes": len(nodes),
                               "components": sum(node.element.tag in ("Component", "Template") for node in nodes),
                               "resources": sum(node.element.tag == "Resource" for node in nodes)}))
-        elif args.compile_core:
+        elif args.compile_core or args.compile_ir:
             if not args.markup or not args.output or args.codegen:
-                parser.error("--compile-core requires --markup and --output, with optional --style and --model")
-            compile_core(args.markup, args.style, args.model, args.output)
+                parser.error("Core compilation requires --markup and --output, with optional --style and --model")
+            compile_core(args.markup, args.style, args.model, args.output, ir=args.compile_ir)
         else:
             if not args.markup or not all(native) or args.model:
                 parser.error("Native compilation requires --markup, --style, --codegen and --output")
