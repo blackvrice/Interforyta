@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "task_id": "P8-01",
+  "date_seoul": "2026-11-25",
+  "parent_commit": "d53f900a9d8ff865514117142cad076da5297e57",
+  "status": "complete_core_and_win32_component_inspector",
+  "configuration": "Windows MSVC x64 Release and AddressSanitizer, installed Core and isolated Win32 desktop",
+  "tests_passed": {
+    "release": 63,
+    "installed-consumer": 1,
+    "installed-examples": 16,
+    "asan": 8,
+    "sdk-final": 11
+  },
+  "core_inspector": {
+    "component_inspector": "passed",
+    "live_settings": true,
+    "remount_generation_changed": true,
+    "hidden_selection": true,
+    "wrong_thread_rejected": true,
+    "interactive_commands": true
+  },
+  "win32_panel": {
+    "settings_inspector": "passed",
+    "owned_native_panel": true,
+    "read_only_pick": true,
+    "retired_selection": true
+  },
+  "scope": "Interactive Settings tree, clipped layout hit testing, visibility and component generation lifetime. Native messages and a Win32 report HWND are exercised in an isolated desktop.",
+  "source_files_sha256": {
+    ".github/workflows/core-contracts.yml": "00b4a2c5ab779b54d6b1ab3a08f3326d7cdf9ccbe993b286040759a8b05baf3a",
+    ".github/workflows/sdk-adapter-contracts.yml": "32cf934936d4ec8d06c37ed9ee389e490da40901e35beadb187dbd7b64d42b16",
+    "CMakeLists.txt": "04a5704cd679a4b8562182974555c534ac81ea9240fb7004dfa74dc56a57fac9",
+    "examples/headless/CMakeLists.txt": "99c47f2b707b884cde1d541303e779aeec3fd428f603b168c52feb3e9e6de092",
+    "examples/headless/settings.hpp": "f00d627c24170d25ba7ae2f815c15d479831a61d24c8f004f2b5b7e6bbcbd6de",
+    "examples/headless/settings_inspection.hpp": "49d1132f86e7193249ce8828f86b6cf156f41c0246705514483b1082afeb623c",
+    "examples/headless/inspector.cpp": "abed7666dac1f8a692b1ee8b3c9147a9f00af483faa4e020e8632040a816d670",
+    "examples/sdk/settings.cpp": "56ada65b04883bf2aaa944144540dc02cb4c8653a1eef39ee46f08e0354d00e2",
+    "examples/sdk/settings_inspector.hpp": "a265fc7fcd148e75b721b4addaec2097fb7456e13a12d2a175c80c1cfff75c28",
+    "include/graphics-ui/core/inspection.hpp": "3f8a0d87f98b8e6c022b7ba4cfd0fcfc3f697ec5b0ae5b1938f5737042fcd28c",
+    "src/core/inspection.cpp": "37e4e08731e17d5488eee1c3627d8d238bde4db6b14fd7b7d6f98158db9fd780"
+  },
+  "evidence_files_sha256": {
+    "asan.xml": "5bc9c886830ab79ab8df0cbf57e281efdfcd1cf3f45a8d7a0a7109e0fa0ffd2c",
+    "installed-consumer.xml": "fecb9c2bc1b101e1bd6cfdc06141098a10156b1e84b02339a73a0ecf026b030e",
+    "installed-examples.xml": "1b8c72d350deaab63efedbda887ed80d0e95becb8821adc9be5ee6aec2ad20b5",
+    "interactive.txt": "2813655dee09997d1c12297d2dcd771b862bc6aae2c5f61dd387759b98b0b969",
+    "release.xml": "06ca8e3f3cd7172c9abe95688cb8a47289d75c28df646d6e30e8cd077c785c73",
+    "sdk-final.xml": "9dbcbfb149b0f2f3db285911095cf7ca9bb86b891f3a27163ef3824f26b6fb34"
+  }
+}

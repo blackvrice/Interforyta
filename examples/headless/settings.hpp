@@ -338,6 +338,7 @@ public:
     [[nodiscard]] bool saveSubscribed() const noexcept { return save_watch_.active(); }
     [[nodiscard]] StateStore& state() const { return *store_; }
     [[nodiscard]] InputDispatcher& input() const { return *input_; }
+    [[nodiscard]] const ComponentTree& tree() const noexcept { return *tree_; }
     [[nodiscard]] StateField volumeField() const noexcept { return volume_; }
     [[nodiscard]] const DisplayList& displayList() const noexcept { return display_; }
     [[nodiscard]] const LayoutFrame& frame() const noexcept { return frame_; }

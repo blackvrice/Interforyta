@@ -1,5 +1,6 @@
 #include "settings_ime.hpp"
 #include "settings_accessibility_verify.hpp"
+#include "settings_inspector.hpp"
 #include "settings_platform_verify.hpp"
 
 #include <graphics-ui/sdk/renderer.hpp>
@@ -42,11 +43,6 @@ T native(sdk::Result<T> result) {
 }
 
 LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM detail);
-
-struct DestroyWindowOnExit {
-    void operator()(HWND window) const { if (IsWindow(window)) DestroyWindow(window); }
-};
-using SettingsHwnd = std::unique_ptr<std::remove_pointer_t<HWND>, DestroyWindowOnExit>;
 
 SettingsHwnd createWindow(bool observe, const wchar_t* title = L"GraphicsUI Settings") {
     constexpr auto class_name = L"GraphicsUISettings";
@@ -332,6 +328,7 @@ struct WindowInput {
     NameIme ime;
     std::optional<TextInput::EditSession> selection_drag;
     std::optional<SettingsAccessibility> accessibility;
+    std::unique_ptr<SettingsInspectorPanel> inspector;
     std::exception_ptr failure;
     std::function<Result<ImeUpdate>(HWND, WPARAM, LPARAM)> read = readIme;
     std::function<void(HWND, RECT, std::uint32_t)> place = placeIme;
@@ -343,11 +340,16 @@ struct WindowInput {
     std::uint32_t candidates = 1;
     bool queued_result{};
     bool managed{}, close_requested{};
+    bool inspector_click{};
 
     double dpiScale(HWND window) const { return reported_scale > 0 ? reported_scale : scale(window); }
 
     void refreshAccessibility(HWND window) {
         if (accessibility) accessibility->refresh(settings, dpiScale(window));
+    }
+
+    void refreshInspector() {
+        if (inspector && inspector->visible()) inspector->refresh(settings);
     }
 
     bool nameDropHit(HWND window, POINTL screen) const {
@@ -372,6 +374,14 @@ struct WindowInput {
     }
 
     void routePointer(HWND window, PointerAction action, LayoutPoint point, KeyModifiers modifiers, double dpi) {
+        if (action == PointerAction::up && std::exchange(inspector_click, false)) return;
+        if (action == PointerAction::down && modifiers == KeyModifiers::control && GetCapture() != window &&
+            inspector && inspector->visible()) {
+            if (!inspector->pick(settings, point)) InvalidateRect(window, nullptr, FALSE);
+            inspector_click = true;
+            return;
+        }
+        if (action == PointerAction::down) inspector_click = false;
         if (action == PointerAction::down) cancelComposition(window);
         const auto name = settings.handle(Control::username);
         const auto captor = checked(settings.input().capturedPointer(pointer_id), "read previous selection capture");
@@ -404,6 +414,16 @@ struct WindowInput {
     bool routeKey(HWND window, UINT message, WPARAM native_key, LPARAM detail, KeyModifiers modifiers) {
         const bool down = message == WM_KEYDOWN;
         const bool repeat = down && (detail & (1LL << 30));
+        if (native_key == VK_F12 && down && modifiers == KeyModifiers::none) {
+            if (!repeat) {
+                if (inspector && inspector->visible()) inspector.reset();
+                else {
+                    if (!inspector) inspector = std::make_unique<SettingsInspectorPanel>(window);
+                    inspector->show(settings);
+                }
+            }
+            return true;
+        }
         if (native_key == VK_TAB && down && (modifiers == KeyModifiers::none || modifiers == KeyModifiers::shift)) {
             cancelComposition(window);
             checked(settings.input().moveFocus(modifiers == KeyModifiers::shift ? FocusDirection::backward :
@@ -531,6 +551,7 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
             break;
         case WM_KILLFOCUS:
             input->cancelComposition(window);
+            input->inspector_click = false;
             input->characters.high_surrogate = 0;
             input->selection_drag.reset();
             checked(settings.input().setFocus({}), "clear Settings window focus");
@@ -921,6 +942,72 @@ void verifyAccessibility(HWND window, Settings& settings, HDESK desktop) {
               << "\"native_value_event\":true,\"native_invoke_event\":true,\"retired_provider\":true,\"screen_reader_observed\":false}\n";
 }
 
+void verifyInspector(HWND window, Settings& settings) {
+    WindowInput input(settings);
+    input.managed = true;
+    SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&input));
+    const SettingsWindowBinding binding{window};
+    settings.render(340);
+    ShowWindow(window, SW_SHOWNOACTIVATE);
+    SetFocus(window);
+    settings.editName("Inspector test");
+    const auto focus = checked(settings.input().focus(), "read original inspector focus");
+
+    const auto toggle = [&] {
+        require(input.routeKey(window, WM_KEYDOWN, VK_F12, 0, KeyModifiers::none), "F12 did not route to the Settings inspector");
+    };
+    toggle();
+    require(input.inspector && input.inspector->visible() && GetWindow(input.inspector->window(), GW_OWNER) == window &&
+        GetFocus() == window, "Inspector did not open as a nonactivating owned window");
+    const auto report = [&] {
+        const auto edit = FindWindowExW(input.inspector->window(), nullptr, L"EDIT", nullptr);
+        require(edit != nullptr, "Inspector report control is absent");
+        const auto length = GetWindowTextLengthW(edit);
+        std::wstring text(static_cast<std::size_t>(length) + 1, L'\0');
+        require(length > 0 && GetWindowTextW(edit, text.data(), length + 1) == length, "Read native Settings inspector report");
+        text.resize(static_cast<std::size_t>(length));
+        return text;
+    };
+    require(report().contains(L"Tree revision 1") && report().contains(L"Selection none"), "Native inspector did not show the mounted tree");
+    const auto pickSave = [&] {
+        const auto point = settings.point(Control::save);
+        const auto dpi = input.dpiScale(window);
+        input.routePointer(window, PointerAction::down, point, KeyModifiers::control, dpi);
+        input.routePointer(window, PointerAction::up, point, KeyModifiers::control, dpi);
+    };
+    const auto selectionLine = [&](ComponentHandle handle) {
+        return L"Selection Save [" + std::to_wstring(handle.generation()) + L"]";
+    };
+    const auto save = settings.handle(Control::save);
+    pickSave();
+    require(report().contains(selectionLine(save)) && report().contains(L"Hit area ") && settings.saveCount() == 0 &&
+        checked(settings.input().focus(), "read focus after inspection") == focus && GetCapture() != window,
+        "Inspector picking affected the live form or omitted selected geometry");
+
+    settings.mount(false);
+    require(!input.inspector->pick(settings, {1, 1}) && report().contains(selectionLine(save)),
+        "A pending layout caused the inspector to read a retired generation");
+    settings.render(340);
+    input.refreshInspector();
+    require(!report().contains(L"] Save") && report().contains(L"Selection none"), "Removed component remained in the native report");
+    settings.mount(true);
+    settings.render(340);
+    input.refreshInspector();
+    const auto remounted = settings.handle(Control::save);
+    require(remounted != save && report().contains(L"Selection none"), "Remounted native node reused the retired selection");
+    pickSave();
+    require(report().contains(selectionLine(remounted)), "Remounted component could not be picked");
+
+    SendMessageW(input.inspector->window(), WM_CLOSE, 0, 0);
+    require(!input.inspector->visible() && IsWindow(window), "Closing inspector affected its owner");
+    toggle();
+    require(input.inspector->visible() && report().contains(selectionLine(remounted)), "Reopening Inspector lost the selected live node");
+    toggle();
+    require(!input.inspector && IsWindow(window), "Closing the inspector with F12 did not retire just the panel");
+    input.rethrow();
+    std::cout << "{\"settings_inspector\":\"passed\",\"owned_native_panel\":true,\"read_only_pick\":true,\"retired_selection\":true}\n";
+}
+
 class SettingsHost {
 public:
     SettingsHost(const sdk::Options& options, const wchar_t* title, RenderColor viewport_color)
@@ -968,6 +1055,7 @@ public:
 
     void close() {
         drop_.reset();
+        input_.inspector.reset();
         input_.cancelComposition(window());
         binding_.reset();
         input_.accessibility.reset();
@@ -997,6 +1085,7 @@ private:
         settings_.render(std::min(340.0, width / dpi), height / dpi,
             [&](const DrawText& draw, TextSelection selection) { return input_.hits.decoration(draw, selection, dpi); },
             input_.ime.preview());
+        input_.refreshInspector();
     }
 
     std::optional<sdk::DisplayListOptions> prepareFrame() {
@@ -1287,7 +1376,7 @@ int main(int argc, char** argv) {
     try {
         bool checking = false, checking_edit = false, checking_ime = false, checking_accessibility = false;
         bool observe = false, warp = false, recover = false, validation = false;
-        bool checking_platform = false, multiple = false;
+        bool checking_platform = false, checking_inspector = false, multiple = false;
         for (int index = 1; index < argc; ++index) {
             const std::string_view argument(argv[index]);
             if (argument == "--verify") checking = true;
@@ -1295,17 +1384,20 @@ int main(int argc, char** argv) {
             else if (argument == "--verify-ime") checking_ime = true;
             else if (argument == "--verify-accessibility") checking_accessibility = true;
             else if (argument == "--verify-platform") checking_platform = true;
+            else if (argument == "--verify-inspector") checking_inspector = true;
             else if (argument == "--multi-window") multiple = true;
             else if (argument == "--observe") checking = observe = true;
             else if (argument == "--warp") warp = true;
             else if (argument == "--recover") recover = true;
             else if (argument == "--validation") validation = true;
-            else throw std::runtime_error("Usage: gui_sdk_settings [--multi-window|--verify|--verify-text|--verify-ime|--verify-accessibility|--verify-platform|--observe] [--warp] [--recover] [--validation]");
+            else throw std::runtime_error("Usage: gui_sdk_settings [--multi-window|--verify|--verify-text|--verify-ime|--verify-accessibility|--verify-platform|--verify-inspector|--observe] [--warp] [--recover] [--validation]");
         }
         require(!(checking_edit || checking_ime) || (!checking && !recover && !(checking_edit && checking_ime)),
                 "Choose a single Settings verification mode");
         require(!checking_accessibility || !(checking || checking_edit || checking_ime || warp || recover || validation),
                 "Choose the standalone accessibility verification mode");
+        require(!checking_inspector || !(checking || checking_edit || checking_ime || checking_accessibility || checking_platform ||
+            multiple || warp || recover || validation), "Choose the standalone inspector verification mode");
         require(!(checking_platform || multiple) || !(checking || checking_edit || checking_ime || checking_accessibility || recover ||
             (checking_platform && multiple)), "Choose a single Settings window or verification mode");
         if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)) {
@@ -1313,7 +1405,7 @@ int main(int argc, char** argv) {
                 "Settings requires Per-Monitor DPI Awareness V2");
         }
         std::optional<AutomationDesktop> desktop;
-        if (checking_accessibility || checking_platform) desktop.emplace();
+        if (checking_accessibility || checking_platform || checking_inspector) desktop.emplace();
         OleApartment ole;
         sdk::Options options;
         options.adapter_class = warp ? sdk::AdapterClass::software : sdk::AdapterClass::hardware;
@@ -1323,14 +1415,15 @@ int main(int argc, char** argv) {
             verifyPlatform(options);
             return EXIT_SUCCESS;
         }
-        if (!(checking || checking_accessibility || checking_edit || checking_ime)) {
+        if (!(checking || checking_accessibility || checking_inspector || checking_edit || checking_ime)) {
             runWindows(options, multiple);
             return EXIT_SUCCESS;
         }
         auto window = createWindow(observe);
         Settings settings;
         if (desktop) {
-            verifyAccessibility(window.get(), settings, desktop->current);
+            if (checking_inspector) verifyInspector(window.get(), settings);
+            else verifyAccessibility(window.get(), settings, desktop->current);
             settings.close();
             return EXIT_SUCCESS;
         }

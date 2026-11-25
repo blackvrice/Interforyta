@@ -81,6 +81,6 @@ jobs:
       - name: Build the Windows screens, lifetime and profiling executables
         if: runner.os == 'Windows'
         run: cmake --build build --config Release --target gui_sdk_settings gui_sdk_common_screens gui_sdk_adapter_lifetime_tests gui_sdk_adapter_profile --parallel 2
-      - name: Verify Settings UI Automation and multiple windows
+      - name: Verify Settings UI Automation, multiple windows and inspector
         if: runner.os == 'Windows'
-        run: ctest --test-dir build -C Release -R '^sdk_settings_(accessibility|warp_platform)$' --no-tests=error --output-on-failure
+        run: ctest --test-dir build -C Release -R '^sdk_settings_(accessibility|warp_platform|inspector)$' --no-tests=error --output-on-failure
