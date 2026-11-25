@@ -17,7 +17,7 @@
 - `textBoundaries()`는 원문의 스칼라·확장 그래핌 바이트 오프셋을 돌려준다. 그래핌은 편집 논리 경계에 쓰고 DirectWrite의 UTF-16 클러스터는 화면 배치에 사용한다. [텍스트 처리 기준](TEXT_PIPELINE.md)
 - `TextInput::edit()`은 현재 포커스 세션에서 그래핌 범위를 편집하고 호스트의 값 게시가 수락된 경우에 저장한다. Win32 Settings는 DirectWrite의 히트와 UTF-16 클립보드 어댑터를 연결한다. [편집 API](CORE_API.md#text-editing)
 - Win32 Settings는 조합을 미리보기로 그리고, 확정 시에만 TextInput의 선택을 교체한다. 포커스 세션과 DPI를 확인하는 자동 실행과 실제 IME 재현 경로를 기록했다. [Windows IME](WINDOWS_IME.md)
-- **P7-04 진행중.** Linux GTK4·macOS AppKit의 선택형 이름 입력 예제를 구현했다. 네이티브 검증과 실제 데스크톱 입력기 상태는 상세 로드맵에서 관리한다. [네이티브 입력](NATIVE_TEXT_INPUT.md) · [P7-04 상세](ROADMAP_STATUS.md#p7-04)
+- **P7-04 진행중.** Linux GTK4·macOS AppKit 이름 입력 예제의 자동 검증을 마쳤다. Linux 내장 입력의 키 시퀀스와 macOS AppKit 클라이언트의 조합·선택을 확인했다. 실제 데스크톱의 언어별 입력기와 후보창 관찰이 남았다. [네이티브 입력](NATIVE_TEXT_INPUT.md) · [P7-04 상세](ROADMAP_STATUS.md#p7-04)
 - GXML/GCSS는 [GXML 문법·스키마](GXML_SPEC.md), [GCSS Core와 확장](GCSS_SPEC.md), [컴파일러·IR·Designer·LSP](GXML_COMPILER.md)부터 확인한다. CLI `tools/gxmlc.py`는 Expat과 기존 `gui_dsl_codegen`을 사용한다. 기존 DSL·마크업·Builder의 진입점을 유지한다.
 - 독립 옵션은 `GUI_BUILD_GXML_STUDY=ON`, 대상은 `gui_gxml_study`, 회귀는 `gxml_compiler_contracts`다. 지정한 실행 결과와 입력 해시는 새 출력 위치에 보존한다. Release/ASan·성능 재현 경로는 실험 보고서에 있다. [검사·빌드 명령](research/GXML_PHASE3_REPORT.md#재현)
 - GXML·GCSS **0.1.0-preview**는 P3-10~15에서 문법 초안·공통 IR 설계·최소 실행을 확인했다. 다음 언어 작업에는 공개 등록 스키마와 GCSS Core 확대가 있다. 네이티브·Binary UI·Bytecode·Hybrid 비교, 제품 저장 포맷, Designer/LSP, GCSS 확장과 실제 플랫폼 GPU의 수용 검증이 남아 있다. [후속 구현 지도](ROADMAP.md#p3-언어-보완과-후속-구현)

@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | **진행중**. GTK4·AppKit 브리지 구현과 플랫폼별 검증을 추적한다. |
-| 이번 요청의 작업 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | Settings 이름 필드의 조합·선택·확정·취소와 후보 위치 연결을 구현했다. |
+| ▶ 다음 개발 포커스 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | **진행중 · 실제 데스크톱 입력기 확인 대기**. GTK4·AppKit 자동 검증을 마쳤다. |
+| 이번 요청의 작업 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | Settings 조합·선택·확정·취소를 GTK4와 AppKit에 연결하고 두 플랫폼의 자동 검증을 통과했다. |
 | Windows 실제 입력 대기 | [P7-03 Windows IME 조합](ROADMAP_STATUS.md#p7-03) | 자동 검증을 마쳤고 실제 세 언어 입력과 후보창 표시 확인이 남았다. |
 | 사용자 확인 완료 | [P5-07 실제 표시·Viewport·계측](ROADMAP_STATUS.md#p5-07) | **완료**. 사용자가 Win32 표시를 직접 확인했다. 자동 표시 지연은 미측정이다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](ROADMAP_STATUS.md#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**이며 게이트별 제품 검증을 계속 추적한다. |
@@ -383,7 +383,7 @@ Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않
 | P7-01 | 완료 | UTF-8 바이트 기준으로 스칼라·그래핌 경계를 제공한다. Windows에는 DirectWrite를 유지하고 이식형 후보를 격리 검증했다. [상세](ROADMAP_STATUS.md#p7-01) | Unicode·grapheme·shaping·fallback 정책 | [텍스트 처리 기준과 라이선스](TEXT_PIPELINE.md) | Unicode 17 공식 766개, DirectWrite 9개, HarfBuzz 7회·FreeType 래스터 3개 |
 | P7-02 | 완료 | 그래핌 단위 편집을 Settings에 연결했다. 거부된 붙여넣기·이전 포커스의 입력을 검증했고 Win32에서 선택·캐럿의 픽셀 클립을 확인했다. [상세](ROADMAP_STATUS.md#p7-02) | 캐럿·선택·삭제·클립보드·undo/redo | [TextInput 편집 API](CORE_API.md#text-editing) | 조합 문자·emoji ZWJ·Indic 삭제, 범위 교체·복사·붙여넣기, 실행 취소와 선택 복원 |
 | P7-03 | 진행중 | 제품 IMM32 조합·후보창을 연결하고 세 언어 입력 fixture를 검증했다. 실제 IME 입력과 후보창 관찰이 남았다. [상세](ROADMAP_STATUS.md#p7-03) | Windows IME 실기 검증 | [Settings 조합 예제](WINDOWS_IME.md) | 조합·확정·취소·포커스·DPI 자동 통과, 실제 한국어·일본어·중국어 입력 대기 |
-| P7-04 | 진행중 | GTK4와 AppKit 입력 예제를 구현했다. 네이티브 자동 검증과 실제 입력기·후보창 확인을 추적한다. [상세](ROADMAP_STATUS.md#p7-04) | **▶ 다음 개발 포커스** · Linux/macOS text-input bridge | [플랫폼별 입력 예제](NATIVE_TEXT_INPUT.md) | 실제 환경에서 조합·선택·포커스 이동과 후보 위치 기록 |
+| P7-04 | 진행중 | GTK4 내장 입력과 AppKit 클라이언트 자동 검증을 통과했다. 실제 입력기의 조합과 후보창 관찰이 남았다. [상세](ROADMAP_STATUS.md#p7-04) | **▶ 다음 개발 포커스** · Linux/macOS text-input bridge | [플랫폼별 입력 예제](NATIVE_TEXT_INPUT.md) | 실제 환경에서 조합·선택·포커스 이동과 후보 위치 기록 |
 | P7-05 | 미진행 | P2-10에서 읽기 전용 UI Automation 조회를 검증했다. 제품 semantics tree 통합, 접근성 동작·알림 및 screen reader/keyboard 실제 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | semantics tree·keyboard navigation·OS bridge | 접근성 Adapter | role/name/value/state/focus와 screen reader 실제 확인 |
 | P7-06 | 미진행 | 제품 multi-window/DPI/국제화 경로가 없다. 모니터 이동·drag/drop·입력 수명 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | multi-DPI/multi-window·drag/drop·국제화 | 플랫폼 품질 예제 | monitor 이동·scale 변경·clipboard·입력 수명·문자 방향 검토 |
 

@@ -6,6 +6,16 @@ Settings 이름 필드의 선택형 네이티브 예제는 Linux의 GTK4와 macO
 - macOS에서 이름 필드는 `NSTextInputClient`를 구현한다. AppKit의 UTF-16 범위를 Core의 UTF-8 바이트로 변환하고 surrogate 쌍 내부의 오프셋을 거부한다. `unmarkText`는 남은 조합을 확정한다. 포커스 이동과 Escape는 미리보기를 취소한다. 후보창 앵커는 Core Text로 배치한 캐럿에서 계산해 화면 좌표로 반환한다. [AppKit NSTextInputClient](https://developer.apple.com/documentation/appkit/nstextinputclient) · [AppKit unmarkText](https://developer.apple.com/documentation/appkit/nstextinputclient/unmarktext())
 - `GUI_BUILD_NATIVE_TEXT_EXAMPLE`의 기본값은 `OFF`다. GTK4, AppKit, Core Text는 예제의 비공개 링크 의존성이다. Core 단독 설치 소비자는 기존 `GraphicsUI::Core`만 필요하다.
 
+## 검증 결과
+
+| 환경 | 실제 실행 |
+|---|---|
+| Ubuntu 24.04 · GTK4 · Docker/Xvfb | 네이티브 및 공통 조합 테스트 2개 통과. `GtkIMContextSimple`에 Ctrl+Shift+U와 `d55c` 키를 전달해 preedit 콜백과 `한` 확정을 확인했다. 주변 선택 바이트 오프셋, 삭제, 포커스를 잃은 뒤 확정 거부도 확인했다. |
+| GitHub Actions Ubuntu 24.04 · macOS 15 | 두 네이티브 작업 통과. AppKit 숨긴 창에서 UTF-16 조합 범위, 부분 교체, 조합을 가로지르는 확정, 후보 위치 계산과 responder 이탈을 확인했다. |
+| Windows x64 MSVC | Release 61개, 설치 소비자 1개와 설치 예제 14개, AddressSanitizer 6개, 기존 Win32 IME·SDK/WARP 회귀 8개 통과. |
+
+Linux 컨테이너는 Xvfb의 DRI3와 데스크톱 세션 버스가 없다는 경고를 남겼다. 내장 GTK 입력과 AppKit 클라이언트의 자동 호출을 검증했다. 실제 Linux 데스크톱의 입력기 모듈과 macOS의 시스템 입력 소스에서 언어별 후보창을 관찰하는 작업이 남아 있다. [원자료와 검증 범위](../benchmarks/results/phase7/2026-11-25/native-text-bridge-01/summary.json)
+
 ## 재현
 
 Linux는 GTK 4.6 이상과 pkg-config가 필요하다. macOS는 Xcode Command Line Tools가 필요하다. 저장소 루트에서 실행한다.

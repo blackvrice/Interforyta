@@ -1,0 +1,41 @@
+4.14.5
+Internal ctest changing into directory: /tmp/graphicsui
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+Test project /tmp/graphicsui
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 54
+    Start 54: core_settings_composition_contracts
+
+54: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-composition"
+54: Working Directory: /tmp/graphicsui/examples/headless
+54: Test timeout computed to be: 60
+54: Settings composition contracts passed
+1/2 Test #54: core_settings_composition_contracts ...   Passed    0.00 sec
+test 62
+    Start 62: native_text_input_contracts
+
+62: Test command: /tmp/graphicsui/examples/native-text/gui_native_text_input "--verify"
+62: Working Directory: /tmp/graphicsui/examples/native-text
+62: Test timeout computed to be: 30
+62: libEGL warning: DRI3 error: Could not get DRI3 device
+62: libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+62: 
+62: (process:1698): Gtk-WARNING **: 04:48:43.735: Unable to acquire session bus: Failed to execute child process ?dbus-launch? (No such file or directory)
+62: GTK text input contracts passed
+2/2 Test #62: native_text_input_contracts ...........   Passed    0.48 sec
+
+The following tests passed:
+	core_settings_composition_contracts
+	native_text_input_contracts
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.48 sec

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "task_id": "P7-04",
+  "date_seoul": "2026-11-25",
+  "tested_commit": "7da96ed7afaf1c7038d964c93f8cf341dffcd509",
+  "status": "native_automated_contracts_pass_live_desktop_IME_pending",
+  "windows_msvc_x64": {
+    "release": 61,
+    "installed-consumer": 1,
+    "installed-examples": 14,
+    "asan": 6,
+    "sdk": 8
+  },
+  "ubuntu_docker": {
+    "gtk_version": "4.14.5",
+    "ctest_passed": 2,
+    "display": "Xvfb",
+    "input_module": "GtkIMContextSimple",
+    "input_sequence": "Ctrl+Shift+U d55c Return",
+    "environment_notes": "The initial apt mirror attempts failed integrity checks. An HTTPS mirror verified the packages. The Xvfb server had no DRI3 device or desktop session bus."
+  },
+  "native_github_actions": {
+    "url": "https://github.com/blackvrice/GraphicsUI/actions/runs/45549120105",
+    "jobs": {
+      "native-bridge (macos-15)": "https://github.com/blackvrice/GraphicsUI/actions/runs/45549120105/job/138985766959",
+      "native-bridge (ubuntu-24.04)": "https://github.com/blackvrice/GraphicsUI/actions/runs/45549120105/job/138985767264"
+    }
+  },
+  "macos_live_input_source_verified": false,
+  "linux_desktop_input_method_verified": false,
+  "live_candidate_window_observed": false,
+  "source_files_sha256": {
+    "CMakeLists.txt": "81b0bf0056582ff170f1ac2ecaa1aebde6301c68b686206a546ff26ccedb1477",
+    "include/graphics-ui/core/controls.hpp": "30c04eaf9219fdae7f4cb8b80efa3b88617c4818f27cc4b5420a33345eb258c7",
+    "src/core/text_input.cpp": "076d2cd17b7fb904bc8a09b8d06b483226d2f837271b7f08dfe0bec7baa5131f",
+    "examples/headless/CMakeLists.txt": "505cafa02e5b4bd7145656c33e97be97ba1e583b0c6e4dffd1ff5c4b68d68d27",
+    "examples/headless/settings.cpp": "9141aa48d5924ff3ba63fc9b3795d490fcd0cda09daa1bf9585a1b4edeeff316",
+    "examples/headless/settings.hpp": "b351bbd22b19b42764621132ff0cc25a272ca96386638dcc3fbe4f2ed360ad6f",
+    "examples/headless/name_composition.hpp": "c3f1a5f9876108093981c87e1a92afc882213ab192bb4ddea4f45686dc17fbd1",
+    "examples/native-text/CMakeLists.txt": "cd821d8a0475d1aef02032789070f3f3d453a66518b6b1944382e81e57b7549a",
+    "examples/native-text/name_field.hpp": "dfba8c8cbb4596f6d5b8c7cf63eecdade58d0bb2845722bbd95da7c1ffaec53b",
+    "examples/native-text/gtk.cpp": "3858c5fcb7c63321b46158c6a91f5a2002ef2029636fc3a03e2864dd06856e73",
+    "examples/native-text/appkit.mm": "9fa9cd4dc6a3ae98cde158c20aa4f943ff18402248d9418ad026afcc29b42cd2",
+    ".github/workflows/native-text-input.yml": "1a2557f0e80e840a8f51fcff142038355c6278dc9e35b3bf4b8e7ebd983f01e8"
+  },
+  "evidence_files_sha256": {
+    "hosted-native-run.json": "4223c83abb327a01225f8645d6444eff2a452285e8cefa6b6e7c89a93aedf6fc",
+    "macos-hosted-ctest-excerpt.txt": "16bf1da8b74cdabe7cc74193e23f4c06fa1fb599665699c38f81cb09ba2bbb5b",
+    "ubuntu-docker-ctest.txt": "b2634bb907c8a99ae19c6ba01e2142edb8af35b56930466fc81643d53264ea87",
+    "windows-asan.xml": "f9b04e90fe9e503b899d4e672d88949e80fa660669513974c5aa200a0def7da4",
+    "windows-installed-consumer.xml": "356924aaf6ecb30255c0e4be0ef49a2ee63a828634464037926b5bde7ff75fa0",
+    "windows-installed-examples.xml": "8ccb6f61f978315463394663212808aa02746e566684605c454c04cc421d58e7",
+    "windows-release.xml": "44922887cba02f5dcd5bed5171149cc9c1e64f00565c6fe990c36edd82a173f1",
+    "windows-sdk.xml": "e6cfae452ac2248f009687712e81ca0dcbd22a7cdbf4b6c7c81d2315190ca6a6"
+  }
+}
