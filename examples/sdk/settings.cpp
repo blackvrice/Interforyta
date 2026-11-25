@@ -1124,18 +1124,26 @@ void verifyPlatform(const sdk::Options& options) {
     const auto chrome_width = current_outer.right - current_outer.left - current_client.right;
     const auto chrome_height = current_outer.bottom - current_outer.top - current_client.bottom;
     const auto sibling_scale = second.input().dpiScale(second_window);
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> dpi_extents;
     const auto resizeFirst = [&](UINT dpi) {
-        const auto wanted_width = MulDiv(scene_width, dpi, 96), wanted_height = MulDiv(scene_height, dpi, 96);
+        // Keep the 200% outer rectangle within small hosted desktops to avoid native track-size limits.
+        constexpr int fixture_width = 384;
+        const auto wanted_width = MulDiv(fixture_width, dpi, 96), wanted_height = MulDiv(scene_height, dpi, 96);
         const RECT suggested{current_outer.left, current_outer.top, current_outer.left + wanted_width + chrome_width,
             current_outer.top + wanted_height + chrome_height};
         SendMessageW(first_window, WM_DPICHANGED, MAKEWPARAM(dpi, dpi), reinterpret_cast<LPARAM>(&suggested));
         first.input().rethrow();
         require(first.input().dpiScale(first_window) == dpi / 96.0 && second.input().dpiScale(second_window) == sibling_scale,
             "DPI change did not remain local to its Settings window");
+        RECT actual_outer{}, actual_client{};
+        require(GetWindowRect(first_window, &actual_outer) && EqualRect(&actual_outer, &suggested) &&
+            GetClientRect(first_window, &actual_client) && actual_client.right > 0 && actual_client.bottom > 0,
+            "DPI change did not apply the suggested Win32 window rectangle");
         const auto image = native(first.renderer().finishFrame(first.submitReadback()));
-        require(image.width == static_cast<std::uint32_t>(wanted_width) && image.height == static_cast<std::uint32_t>(wanted_height),
-            "DPI resize did not produce the suggested client extent");
+        require(image.width == static_cast<std::uint32_t>(actual_client.right) && image.height == static_cast<std::uint32_t>(actual_client.bottom),
+            "DPI resize did not match the native client rectangle");
         pixel(image, dpi / 96.0, green);
+        dpi_extents.emplace_back(image.width, image.height);
     };
     resizeFirst(96);
     const auto old_ticket = first.submitReadback();
@@ -1262,7 +1270,13 @@ void verifyPlatform(const sdk::Options& options) {
     SendMessageW(second_window, WM_CLOSE, 0, 0);
     windows.retireClosed();
     require(windows.empty() && !IsWindow(second_window), "Last Settings window did not retire");
-    std::cout << "{\"settings_platform\":\"passed\",\"independent_hwnds\":2,\"dpi_percent\":[100,125,200],"
+    std::cout << "{\"settings_platform\":\"passed\",\"independent_hwnds\":2,\"dpi_percent\":[100,125,200],\"client_extents\":[";
+    for (std::size_t index = 0; index < dpi_extents.size(); ++index) {
+        if (index != 0) std::cout << ',';
+        const auto [width, height] = dpi_extents[index];
+        std::cout << '[' << width << ',' << height << ']';
+    }
+    std::cout << "],"
               << "\"drag_drop\":\"registered_ole_fixture\",\"clipboard\":\"utf16_fixture\",\"physical_monitor_move\":false,"
               << "\"adapter\":" << std::quoted(adapter) << ",\"validation_errors\":" << (options.validation ? "0" : "null") << "}\n";
 }

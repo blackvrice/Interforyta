@@ -29,7 +29,7 @@
 <a id="p7-06"></a>
 ### P7-06 플랫폼 품질
 
-- **끝난 부분.** 두 Win32 Settings 창의 표면과 입력 세션을 분리했다. WARP와 GTX 1660 SUPER에서 100%·125%·200% DPI, 포커스·캡처·IME 수명, 혼합 문자의 그래핌 경계와 OLE 드롭을 검증했다. [동작과 재현](WINDOWS_PLATFORM.md) · [자동 검증 결과](../benchmarks/results/phase7/2026-11-25/windows-platform-01/summary.json)
+- **끝난 부분.** 두 Win32 Settings 창의 표면과 입력 세션을 분리했다. WARP와 GTX 1660 SUPER에서 100%·125%·200% DPI, 포커스·캡처·IME 수명, 혼합 문자의 그래핌 경계와 OLE 드롭을 검증했다. [동작과 재현](WINDOWS_PLATFORM.md) · [자동 검증 결과](../benchmarks/results/phase7/2026-11-25/windows-platform-02/summary.json)
 - **미완료 이유.** DPI 자동 검증은 창에 배율 메시지를 전달한다. OLE 자동 검증은 등록된 대상에 테스트 데이터 객체를 전달한다. 실제 다중 모니터 이동과 외부 창에서 마우스로 드롭하는 절차, 시스템 클립보드, Linux·macOS 플랫폼 품질 경로가 남아 있다.
 - **완료 판정.** 실제 다중 배율과 창 전환, OS별 텍스트 전송에서 배치·포커스·캡처·입력 세션 수명·혼합 문자 방향을 확인한다.
 

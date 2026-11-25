@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "task_id": "P7-06",
+  "date_seoul": "2026-11-25",
+  "status": "wm_dpi_outer_rectangle_and_native_client_extent_verified_locally",
+  "prior_evidence": "../windows-platform-01/summary.json",
+  "hosted_first_attempt": "https://github.com/blackvrice/GraphicsUI/actions/runs/45579053627/job/139084154810",
+  "fixture_change": "The injected RECT is verified separately from the actual client area used by the swapchain. The 200% fixture fits a small hosted desktop.",
+  "tested_source_sha256": "2a4e71b25e0da9c6eb4a184b193a6d5dbd89519b6fa515b567aa863fb5a79438",
+  "tests_passed": {
+    "sdk": 10
+  },
+  "warp": {
+    "settings_platform": "passed",
+    "independent_hwnds": 2,
+    "dpi_percent": [
+      100,
+      125,
+      200
+    ],
+    "client_extents": [
+      [
+        384,
+        236
+      ],
+      [
+        480,
+        295
+      ],
+      [
+        768,
+        472
+      ]
+    ],
+    "drag_drop": "registered_ole_fixture",
+    "clipboard": "utf16_fixture",
+    "physical_monitor_move": false,
+    "adapter": "Microsoft Basic Render Driver",
+    "validation_errors": null
+  },
+  "physical_gpu": {
+    "settings_platform": "passed",
+    "independent_hwnds": 2,
+    "dpi_percent": [
+      100,
+      125,
+      200
+    ],
+    "client_extents": [
+      [
+        384,
+        236
+      ],
+      [
+        480,
+        295
+      ],
+      [
+        768,
+        472
+      ]
+    ],
+    "drag_drop": "registered_ole_fixture",
+    "clipboard": "utf16_fixture",
+    "physical_monitor_move": false,
+    "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+    "validation_errors": 0
+  },
+  "evidence_files_sha256": {
+    "hardware.jsonl": "2ba542c2055b7ce695e5c3e0997883cca6be93bfc2485230066783abf867bf6e",
+    "hosted-first-attempt-excerpt.txt": "fcf5911def4e134158bdc940fdadc272fcb5cb55a13762cbd914934dd9581ac1",
+    "sdk.xml": "6987d399abb5c76d85d54c6b6dc5e1ba7a2405ccd5a4fd633fb36a9acd52d395"
+  }
+}

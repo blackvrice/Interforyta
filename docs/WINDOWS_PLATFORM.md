@@ -9,7 +9,7 @@ Per-Monitor DPI Awareness V2를 사용한다. 새 창은 해당 모니터에서 
 ## 검증 결과
 
 - Windows x64 Release Core 62개와 SDK·Settings 테스트 10개가 통과했다. 새 WARP 검증에서 100%·125%·200% DPI의 두 swapchain, 창별 프레임 티켓, 캡처 해제, 늦은 IME 결과 거부, OLE 드롭과 창 간 Unicode 편집을 확인했다.
-- GTX 1660 SUPER에서 같은 플랫폼 검증을 실행했다. D3D12 검증 오류는 0개였다. [원자료와 검증 범위](../benchmarks/results/phase7/2026-11-25/windows-platform-01/summary.json)
+- GTX 1660 SUPER에서 같은 플랫폼 검증을 실행했다. D3D12 검증 오류는 0개였다. [원자료와 검증 범위](../benchmarks/results/phase7/2026-11-25/windows-platform-02/summary.json)
 - 각 실물 모니터에 숨긴 Per-Monitor V2 조회창을 하나씩 만들었다. 두 창 모두 96 DPI를 보고해 배율이 다른 실물 모니터 사이의 이동은 실행 조건을 확보하지 못했다. [모니터 DPI 조회 결과](../benchmarks/results/phase7/2026-11-25/windows-platform-01/monitor-dpi.json)
 
 ## 실행과 재현
@@ -21,7 +21,7 @@ cmake --build build --config Release --target gui_sdk_settings
 ctest --test-dir build -C Release -R '^sdk_settings_warp_platform$' --no-tests=error --output-on-failure
 ```
 
-- `sdk_settings_warp_platform`은 별도 데스크톱에 두 HWND와 swapchain을 만든다. 100%·125%·200% DPI 메시지를 전달하고 크기, 픽셀, 프레임 티켓 수명, 포커스·캡처 이전과 등록된 `IDropTarget`을 검사한다. 드롭 데이터는 `IDataObject` fixture에서 공급한다.
+- `sdk_settings_warp_platform`은 별도 데스크톱에 두 HWND와 swapchain을 만든다. 100%·125%·200% DPI 메시지를 전달해 제안된 창 사각형이 적용됐는지, readback 크기가 운영체제가 보고한 실제 클라이언트 크기와 일치하는지 각각 검사한다. 픽셀, 프레임 티켓 수명, 포커스·캡처 이전, 등록된 `IDropTarget`도 확인한다. 드롭 데이터는 `IDataObject` fixture에서 공급한다.
 - 같은 테스트는 메모리에 둔 UTF-16 데이터로 창 간 복사·붙여넣기와 수신 창의 입력 세션을 검사한다. 별도 윈도우 스테이션은 이름 지정에 필요한 권한이 없었고, 이름 생략 시 이미 존재하는 스테이션이 반환될 조건이었다. 활성 시스템 클립보드를 사용한 테스트는 대기 상태다. [Windows 윈도우 스테이션 생성 규약](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-createwindowstationw)
 - `gui_sdk_settings --verify-platform --validation`은 플랫폼 검사를 물리 GPU의 D3D12 검증과 함께 실행한다. `gui_sdk_settings --multi-window`로 일반 창 두 개를 열 수 있다.
 
