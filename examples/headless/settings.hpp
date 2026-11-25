@@ -108,7 +108,7 @@ public:
         } else if (!include_save) save_button_.reset();
     }
 
-    void render(double width) {
+    void render(double width, std::optional<double> height = {}) {
         const bool dark = read<bool>(dark_);
         const bool allowed = read<bool>(can_save_);
         std::vector<StyleNode> targets;
@@ -124,7 +124,7 @@ public:
         if (!styled) throw std::runtime_error("Resolve Settings style: " + styled.error().name);
         active_dark_ = dark;
         const auto language_highlight = checked(language_combo_->highlighted(), "read language list");
-        layout_dirty_ = layout_dirty_ || layout_width_ != width ||
+        layout_dirty_ = layout_dirty_ || layout_width_ != width || layout_height_ != height ||
             frame_.treeRevision() != mounted_.revision || styles_.frame().changed().layout ||
             language_open_ != language_highlight.has_value();
         if (layout_dirty_) {
@@ -133,7 +133,7 @@ public:
             for (const auto& component : mounted_.components) {
                 const auto control = static_cast<Control>(component.key);
                 switch (control) {
-                case Control::root: layout.push_back(box(component.handle, LayoutKind::column, width)); break;
+                case Control::root: layout.push_back(box(component.handle, LayoutKind::column, width, height)); break;
                 case Control::row:
                     layout.push_back({component.handle, {}, {}});
                     layout.back().style.kind = LayoutKind::row;
@@ -154,6 +154,7 @@ public:
             }
             frame_ = checked(arrangeLayout(checked(measureLayout(mounted_, layout), "measure settings")), "arrange settings");
             layout_width_ = width;
+            layout_height_ = height;
             language_open_ = language_highlight.has_value();
             layout_dirty_ = false;
         }
@@ -250,9 +251,14 @@ public:
         return name_input_->beginInput();
     }
     [[nodiscard]] std::string name() const { return read<std::string>(username_); }
+    [[nodiscard]] bool notifications() const { return read<bool>(notifications_); }
+    [[nodiscard]] std::string language() const { return read<std::string>(language_); }
+    [[nodiscard]] bool dark() const { return read<bool>(dark_); }
     [[nodiscard]] Result<void> commitName(TextInput::EditSession session, std::string_view value) {
         auto proposed = name_input_->commit(session, value);
         if (!proposed) return std::unexpected(proposed.error());
+        if (std::ranges::count_if(*proposed, [](unsigned char byte) { return (byte & 0xc0u) != 0x80u; }) > 32)
+            return std::unexpected(ErrorCode::limit_exceeded);
         const auto committed = store_->transact(std::array{StateWrite{username_, std::move(*proposed)}});
         if (!committed) return std::unexpected(committed.error());
         rethrowInputError();
@@ -388,7 +394,7 @@ private:
         }), "bind Settings language");
 
         const auto name_handle = handle(Control::username);
-        name_input_.emplace(*input_, name_handle, 96);
+        name_input_.emplace(*input_, name_handle, 32 * 4);
         checked(name_input_->setEnabled(true), "enable Settings name");
         checked(input_->setHandler(name_handle, [this](const RoutedEvent& event) noexcept {
             return onInput([&] { return checked(name_input_->handle(event), "handle Settings name"); });
@@ -409,6 +415,7 @@ private:
     StyleEngine styles_;
     std::optional<bool> active_dark_;
     double layout_width_{};
+    std::optional<double> layout_height_;
     bool layout_dirty_ = true;
     bool language_open_{};
     LayoutFrame frame_;

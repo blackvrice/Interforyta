@@ -262,13 +262,36 @@ ctest --test-dir $b -C Release -R '^core_(hello_world_snapshot|settings_snapshot
 
 검사는 Hello World의 프레임과 Settings의 초기·저장 거부·저장 후 크기 변경 프레임을 등록 스냅샷과 대조한다. Windows 줄바꿈은 LF로 맞춰 비교한다. 수명 검사는 64회에 걸쳐 저장 버튼의 구독·포커스·캡처 해제, 이전 프레임 입력·대기 작업 거부, 새 세대의 저장과 유지된 볼륨 입력을 확인한다. 스타일 검사는 밝은/어두운 색 전환 시 이전 배치를 재사용하고 폭 280을 기준으로 간격이 바뀌는 것을 확인한다. 값 컨트롤 검사는 범위를 벗어난 볼륨 드래그, 언어 목록의 실제 항목 hit, 이름 값 검증과 이전 포커스 입력 거부를 확인한다. 운영체제 창·실제 IME·픽셀 출력과 영구 설정 저장은 이후 계층에서 다룬다. [기준 스냅샷](../examples/headless/snapshots)
 
-설치 소비자로 실행하려면 아래 설치 절차의 `$prefix`를 사용한다. `examples/headless` 디렉터리만 복사한 경우에도 동일한 CMake 명령을 사용할 수 있다.
+설치 소비자로 실행하려면 아래 설치 절차의 `$prefix`를 사용한다. `examples/headless` 디렉터리만 복사해도 기존 예제를 빌드할 수 있다. 공통 화면을 함께 빌드하려면 저장소의 `fixtures`와 `tools`를 포함한 소스 트리와 Python 3.11 이상을 사용한다.
 
 ```powershell
 cmake -S examples/headless -B out/installed-examples -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$prefix"
 cmake --build out/installed-examples --config Release
 ctest --test-dir out/installed-examples -C Release --no-tests=error --output-on-failure
 ```
+
+<a id="common-screens"></a>
+## Settings·Dashboard·Editor 공통 화면과 M1
+
+`gui_core_screens`는 `settings`, `dashboard`, `editor`, `m1` 중 하나를 실행한다. `--snapshot`을 추가하면 실제 Core DisplayList를 재생한 프레임과 클립을 볼 수 있다. 빌드 시 공통 JSON을 C++ 입력으로 생성한다. 설치한 `GraphicsUI::Core`로도 같은 fixture를 실행한다.
+
+- Settings는 원본 입력 8개와 저장 결과를 검증한다. 32 Unicode 스칼라까지 입력할 수 있고 빈 이름은 저장을 막는다.
+- Dashboard는 Grid와 ListView로 1,440px/800px 레이아웃과 10만 행을 검증한다. 400px 뷰포트에는 프레임당 최대 10행을 그렸다. 스크롤·변경·오류 복구 뒤에도 선택한 키와 바뀐 텍스트를 보존한다.
+- Editor는 240/900/300px 고정 패널과 TreeView를 사용한다. 포커스 세션으로 좌표를 편집하고 논리 포인터 캡처로 드롭을 배달한다. 실제 파일 저장과 GPU Viewport를 연결하는 지점은 예제의 저장 카운터와 플레이스홀더로 제시한다.
+- M1은 같은 MetricCard 렌더 함수를 네 번 사용한다. 4/2열, 20px 간격, 18px 본문과 보라색 강조를 검증했고, Latency가 24ms에서 42ms로 바뀐 뒤 테마 전환·오류·Retry를 거쳐서도 값이 유지됐다.
+
+Dashboard와 Editor는 공통 예제 코드에서 트리 게시·스타일 적용·논리 입력·레이아웃·그리기 명령 게시를 재사용한다. 화면별로 남는 코드는 패널 구조, 렌더 내용과 편집/드롭 규칙이다. Dashboard와 M1의 차이는 변형에 해당하는 토큰과 상태 필드로 표현한다. 이 검토는 API 사용 구조를 대상으로 한다.
+
+```powershell
+$b = 'out/core-common-screens'
+cmake -S . -B $b -DGUI_BUILD_CORE_EXAMPLES=ON -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build $b --config Release --target gui_core_screens
+ctest --test-dir $b -C Release -R '^core_(settings|dashboard|editor|m1)_fixture_contracts$' --no-tests=error --output-on-failure
+```
+
+Windows의 고정 SDK 구성에서는 `GUI_BUILD_SDK_ADAPTER=ON`으로 `gui_sdk_common_screens`를 빌드하고 `--warp [새 출력 폴더]` 또는 `--validation`으로 실행한다. WARP가 저장한 19개 화면과 GTX 1660 SUPER validation의 색상 표본을 검사했다. 검증 범위는 호스트 논리 입력과 화면 밖 캡처다. [원자료](../benchmarks/results/phase6/2026-11-25/core-common-screens-01/summary.json) · [Dashboard 캡처](../benchmarks/results/phase6/2026-11-25/core-common-screens-01/dashboard-end-dark.png) · [Editor 캡처](../benchmarks/results/phase6/2026-11-25/core-common-screens-01/editor-final-light.png) · [M1 캡처](../benchmarks/results/phase6/2026-11-25/core-common-screens-01/m1-narrow-light.png)
+
+기존 WARP 장치 복구 테스트가 첫 실행에서 한 번 충돌했다. 이전 커밋과 현재 빌드의 격리 재현에서는 모두 통과했고, 현재 SDK 검사 6개 전체 재실행도 통과했다. 최초 실패와 재실행 원자료를 모두 보존했다. [검증 원자료](../benchmarks/results/phase6/2026-11-25/core-common-screens-01/summary.json)
 
 ## 설치 및 검증
 

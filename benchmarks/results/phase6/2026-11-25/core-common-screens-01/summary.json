@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "task_id": "P6-07",
+  "date_seoul": "2026-11-25",
+  "status": "core_common_screens_and_m1_contracts_passed",
+  "configuration": "Windows x64, MSVC 19.44 Release and AddressSanitizer, installed Core, and pinned D3D12 offscreen",
+  "parent_source_commit": "70814ae4954071d8c76c5ce437d334d953f1f83a",
+  "fixtures_sha256": {
+    "fixtures/settings.json": "7bdb0aba21b78a153ff28776488a7cb535e5307b068a5512d979a8e938ead778",
+    "fixtures/dashboard.json": "9078b66d17eec6c8e5dbc5fc006899a4eb8c83b5a6d8a26f417b9a3d08fc37b2",
+    "fixtures/editor.json": "e8609bfd1f8446c4360cc52e4c62d11f355cf2bf9405c17088e263736959dbe8",
+    "fixtures/m1-dashboard.json": "944334b5c93b4bd70394f0d2526f9c54a614bd146f7b35dd44a2aa7ddacb9104",
+    "fixtures/tokens.json": "e78b0fef6e2d842c633cbd9d6a7900f4bb085b2853b49e97200851d8aff44b36"
+  },
+  "headless": [
+    {
+      "screen": "settings",
+      "events": 8,
+      "saves": 1,
+      "username_scalar_limit": 32,
+      "status": "passed"
+    },
+    {
+      "screen": "dashboard",
+      "model_rows": 100000,
+      "peak_submitted_rows": 10,
+      "selected": 99999,
+      "wide_columns": 3,
+      "latency_ms": null,
+      "status": "passed"
+    },
+    {
+      "screen": "editor",
+      "saves": 3,
+      "drops": 2,
+      "selected": "Cube",
+      "x": 2.5,
+      "status": "passed"
+    },
+    {
+      "screen": "m1",
+      "model_rows": 100000,
+      "peak_submitted_rows": 10,
+      "selected": 99999,
+      "wide_columns": 4,
+      "latency_ms": 42,
+      "status": "passed"
+    }
+  ],
+  "d3d12": {
+    "warp": {
+      "route": "d3d12",
+      "adapter": "Microsoft Basic Render Driver",
+      "captures": 19,
+      "pixels_read": 19380000,
+      "color_probes": 32,
+      "validation_errors": null
+    },
+    "validation": {
+      "route": "d3d12",
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "captures": 19,
+      "pixels_read": 19380000,
+      "color_probes": 32,
+      "validation_errors": 0
+    }
+  },
+  "images": [
+    {
+      "file": "dashboard-end-dark.png",
+      "size": [
+        1440,
+        900
+      ],
+      "raw_ppm_sha256": "d654f0d9ac6194c6b88343f47a6329a27efea461be4497f42923cf34a4bef55b"
+    },
+    {
+      "file": "dashboard-error-light.png",
+      "size": [
+        800,
+        900
+      ],
+      "raw_ppm_sha256": "abf6b891b9474ff4b9ac0aff4e48c2996994abc7dc5f0ff7a41720e828a6543e"
+    },
+    {
+      "file": "dashboard-narrow-dark.png",
+      "size": [
+        800,
+        900
+      ],
+      "raw_ppm_sha256": "af507433dde22f45d0e8db5e86444bc90ad8a1d4917decb78caee59b02d5f195"
+    },
+    {
+      "file": "dashboard-narrow-light.png",
+      "size": [
+        800,
+        900
+      ],
+      "raw_ppm_sha256": "9f234ca63dedc45ef128376caf967d7c86592d1c48cfef827549e806dfb926aa"
+    },
+    {
+      "file": "dashboard-wide-dark.png",
+      "size": [
+        1440,
+        900
+      ],
+      "raw_ppm_sha256": "f22c06e4682c6312753f2b7a6e6284a63e208b50a80768b3f065c05b285484cb"
+    },
+    {
+      "file": "dashboard-wide-light.png",
+      "size": [
+        1440,
+        900
+      ],
+      "raw_ppm_sha256": "88e0fed2f0c6f6b15f9f3ca0d9a68a5c37f7cfd057eb9199ad29a5a480ce9095"
+    },
+    {
+      "file": "editor-drop-dark.png",
+      "size": [
+        1440,
+        900
+      ],
+      "raw_ppm_sha256": "2756550ea3043642c502cda1a7e61e8fb96639c3432a4c6db333359b0bef139e"
+    },
+    {
+      "file": "editor-final-light.png",
+      "size": [
+        1440,
+        900
+      ],
+      "raw_ppm_sha256": "a990c04f55bc9798a49bdf794639142f45de2c2b736ec21e04796127f167884e"
+    },
+    {
+      "file": "editor-initial-dark.png",
+      "size": [
+        1440,
+        900
+      ],
+      "raw_ppm_sha256": "74b53060524b6cf947edaae15544787a493e3ab04d98c5b7721dfa1fb97822e3"
+    },
+    {
+      "file": "editor-selected-dark.png",
+      "size": [
+        1440,
+        900
+      ],
+      "raw_ppm_sha256": "4747d39842ca6672aca1ff5ebdf26d7e0425137e1b98f7bcd1fc4e91ad30db38"
+    },
+    {
+      "file": "m1-bound-dark.png",
+      "size": [
+        1440,
+        900
+      ],
+      "raw_ppm_sha256": "4b9067c16e23e8b50472aa8ccf34bb2a15bca1600ff660e28e2c6532a46d221b"
+    },
+    {
+      "file": "m1-error-light.png",
+      "size": [
+        800,
+        900
+      ],
+      "raw_ppm_sha256": "f67891421ff6d1069f5135bf68e3b8b9016f3addab57bd135aed8f8c86186423"
+    },
+    {
+      "file": "m1-narrow-dark.png",
+      "size": [
+        800,
+        900
+      ],
+      "raw_ppm_sha256": "3124625d2724ce0b1ca6daa5d521081b9910c33fb73bcd318b79711793913533"
+    },
+    {
+      "file": "m1-narrow-light.png",
+      "size": [
+        800,
+        900
+      ],
+      "raw_ppm_sha256": "d106d55ed8e8691952e2a22d1431d9787a6f419b21f5bdba91e5be094ad6ed40"
+    },
+    {
+      "file": "m1-wide-dark.png",
+      "size": [
+        1440,
+        900
+      ],
+      "raw_ppm_sha256": "8fd882a87560b3da68811ddbd49f580bddc42810c1b790df8f28d3ef163e6310"
+    },
+    {
+      "file": "m1-wide-light.png",
+      "size": [
+        1440,
+        900
+      ],
+      "raw_ppm_sha256": "0e034be16280fc045ce022cc751c0c1aa9d5c31c7517231420e763118d8fdc01"
+    },
+    {
+      "file": "settings-initial-dark.png",
+      "size": [
+        1000,
+        700
+      ],
+      "raw_ppm_sha256": "79bcd91725ec17d6e4208686d551b61d5efa873308913a9921f5618a45675267"
+    },
+    {
+      "file": "settings-invalid-dark.png",
+      "size": [
+        1000,
+        700
+      ],
+      "raw_ppm_sha256": "1a155312fc849a198bce20d61c10ab1fd46dd0a79c90905caa313e0dc37cebb2"
+    },
+    {
+      "file": "settings-saved-light.png",
+      "size": [
+        1000,
+        700
+      ],
+      "raw_ppm_sha256": "2f6bcac6f536cbba62e00f403a52421d555572f9ff60de8d1abcbd828d6f3e9a"
+    }
+  ],
+  "sdk_lifetime_discrepancy": {
+    "initial": "sdk.xml",
+    "failure": "sdk_adapter_warp_lifetime SEGFAULT",
+    "application_error": {
+      "exception": "c0000005",
+      "module": "unknown"
+    },
+    "baseline_and_current_isolated": [
+      "sdk-lifetime-baseline.xml",
+      "sdk-lifetime-current.xml"
+    ],
+    "full_recheck": "sdk-recheck.xml",
+    "reproduced_in_comparison": false
+  },
+  "scope": "Core input and state; offscreen D3D12 capture; placeholder Editor viewport; no OS interaction or M1 authoring timing",
+  "source_files_sha256": {
+    ".github/workflows/core-contracts.yml": "85ab00cac559449133f4f3b87f8c942dcb232d8ba61b22720e412e7eda750eeb",
+    ".github/workflows/sdk-adapter-contracts.yml": "c5ef83a492a666e731983d0fd82d09f95c12609c62817f7b284995d74cab3d57",
+    "CMakeLists.txt": "eebaa37ac49eaf5bdf706efd7b1d23b29c0e4fa2ecef67f33afc928f7a48f902",
+    "examples/headless/CMakeLists.txt": "a94d4f9f088b2c7305879cec0b6011483e959ffeeabac82839db33b93e659622",
+    "examples/headless/settings.hpp": "e36d77c567c073db60a076444faf0d0a0d938b16cc4cff34902ac8dd67a124e6",
+    "examples/headless/settings_fixture.cpp": "375faf92b59a2efe8bfae142e98b2bb529bb6535107eecac6b2026dccea28e5a",
+    "examples/headless/dashboard.cpp": "6481f62c414489614178c7f3d204e4b7d67202ed35769f93f136b679385f0be6",
+    "examples/headless/editor.cpp": "7d485e37de4b445d3258cc418af3b7c7aa6dc62579e1b3dfb22202de41f8c3ae",
+    "examples/headless/screens_main.cpp": "4d1dff2fd79b2024c54a5a32623eba926b9a3c7db1e9ce719318ddd30e1c531a",
+    "examples/headless/screens.hpp": "b784db7a30e5d56e5f3ff4b179eb01a8bf695346063b3c1911e7151cbefe3031",
+    "examples/headless/screen.hpp": "45c716f212469afea892e3967f7f105919a3016bc3afdac408cd8461bed19933",
+    "examples/sdk/common_screens.cpp": "588101e444903c04107349b73d3eaf67d820cc3aa57b96ba27de79b760a811cd",
+    "tools/fixture_codegen.py": "6ca60fe952cd0b60415aa740b06654ad5dc98d7c2b2c284d90fb796de34045da",
+    "tools/dashboard_assets.py": "56b19fe08dfb8db4f6094918e22b3f1e1409a72614013bed425e72baa1cf22ae",
+    "tools/editor_assets.py": "3448aef424d86c323bc7f42e4ed76ce656cc3ca7908e595ac38893abee70465e",
+    "tools/m1_assets.py": "72493b710bab9c67211f008ad31e1570bdbea4851d7101c51a71735c4638aedb"
+  },
+  "files_sha256": {
+    "asan.xml": "0ebe0c77490f9494c16bc092ceebd80d63206d1495688199f8e39eefe11d8d3e",
+    "copied-examples.xml": "38a2d2366efcc78967a60dcc70f3d9ef42c35ae70a436ce6f7831be86147b996",
+    "dashboard-end-dark.png": "85f26959e8336ce4517bee49cde82f64170aa2c809815f5ea30c200bdc75bddf",
+    "dashboard-error-light.png": "ba1012cb2416a2264b44e715da6c85927a577381346846a5ddbb773d16a65f6d",
+    "dashboard-narrow-dark.png": "1e6c2f51b6c9e30405caf95aa003a8830d338d70b44ec55b89b95b2421f7f995",
+    "dashboard-narrow-light.png": "6c6ac4d524ce153b86e83ed7d005e2ea2093537bbf7edd1d9be2a86e57f0d90d",
+    "dashboard-wide-dark.png": "cf4c49f2f7fc7084225c63ba10109ed8372c520c89fa0b45174d95a4d430606c",
+    "dashboard-wide-light.png": "2ca238cf4ae50a57a8aca12901685bc7bb5625583c5f8ac72d574b00dfc086b1",
+    "editor-drop-dark.png": "90d715e0c781ffa5a62ec54c0566654c18f5583057250b41b9085c6f80c2ab31",
+    "editor-final-light.png": "868797304d15d520fd8cd78c1c8ff64ac1bb325f4cedc2126acf622ed32af3e2",
+    "editor-initial-dark.png": "ee0c4170a26f4463f7db8f28889654fe2208a096b608b249ffa863ae38d89a9c",
+    "editor-selected-dark.png": "a67b6eaef7ddb90b71eb429e4c5c20e5ea386f8b97ebaecced9f7a1b9f5b7c3d",
+    "fixture-recheck.xml": "5d337388d62359214e7a9220afa144a1266faeaf5845ab3080d0959426ea8688",
+    "headless.jsonl": "7303fa01ce510698979addb09832baf403b705977861b5383906c70f4e92e2ea",
+    "installed-consumer.xml": "fecc6a9c2e55fe8d15cd699b5e95c0bff35a64f663d967bfc5d24230df68a21d",
+    "installed-examples.xml": "a94c1e9547431211239f279adce957082980417a605ed068cf6a437b7277fa85",
+    "m1-bound-dark.png": "0955c7f1376c22e53546c92f0e02b3b03adf673757782846ecf7f2e9c8459caa",
+    "m1-error-light.png": "57760cd1c3776bb08889eb14e07579d1334d537cd21148421adf24fe2abd412e",
+    "m1-narrow-dark.png": "9c330b3fdf691690bce74b33a9235ece6c15e4758ae1d2b7f887e8fb8f254e44",
+    "m1-narrow-light.png": "41823265a8354be18857a3b788686ebd3f59e62e660b188f494451bb117a316c",
+    "m1-wide-dark.png": "2bd26c7fd1d7b46b747c05c4bfbb0a39eefcbc49135f7a1b75f0c1bcdb97fc9d",
+    "m1-wide-light.png": "d64a73d393404bad3f406fb0fec4119ac192bd08666badb9b95c3d575d22245d",
+    "release.xml": "88128937d059a66f8d4049b9bbaec30d2139ea3ed7946cefd9b700cf8698cea0",
+    "sdk-lifetime-baseline.xml": "9c570b75f0ce632c18efd14a6d346647c942331035dd277e39080e3659bab7b0",
+    "sdk-lifetime-current.xml": "11d922bbf702ab5257d8b1820ac643279952c41dfbd90ffbc56d3baa3d3456e2",
+    "sdk-recheck.xml": "44c783169bdcf7676c7645db7c4837724b29a272eedfed3abe421fa5d6df5e2e",
+    "sdk.xml": "a2b0c9a924109b1b22a8a25f0c0d1dd8d14343e6501379af71427139e0f83a61",
+    "settings-initial-dark.png": "8dcb07cdc5474c1b8a4a235bdebc4378e47e4d190bb9bf99df7a9b5bad85d2f3",
+    "settings-invalid-dark.png": "1b6481321085cf654c81b29e6d176e432699e6c15ad34ba967da4413dc45fca0",
+    "settings-saved-light.png": "7c6934e984dcf3034902aaffc9846f12b071e13c6d6593dcfccfb80dddb7fc77",
+    "validation.jsonl": "ed4282ae01d892976d72e99291302987470c1c25e2f3efd79063396ea3801f1f",
+    "warp.jsonl": "e177f5e92fbb18d6485b22e3e027fb20066f34a17e674336c0edd74c9ddb87ad"
+  },
+  "tests_passed": {
+    "release": 58,
+    "installed-consumer": 1,
+    "installed-examples": 12,
+    "asan": 6,
+    "copied-examples": 8,
+    "sdk": 6
+  }
+}

@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P6-07 공통 화면·M1 통합](ROADMAP_STATUS.md#not-started) | **미진행**. Settings·Dashboard·Editor를 제품 Core 컴포넌트로 연결하고 공통 fixture와 변경 과제를 검증한다. |
-| 이번 요청의 작업 | [P6-06 표현·애니메이션](ROADMAP_STATUS.md#p6-06) | **완료**. 그라데이션·그림자·이동·배율·불투명도, D3D12 픽셀, 재생·취소와 유휴 재기록 0회를 확인했다. |
+| ▶ 다음 개발 포커스 | [P7-01 텍스트 처리 기준](ROADMAP_STATUS.md#not-started) | **미진행**. Unicode 경계·텍스트 shaping·글꼴 대체의 지원 기준과 검증 조건을 정한다. |
+| 이번 요청의 작업 | [P6-07 공통 화면·M1 통합](ROADMAP_STATUS.md#p6-07) | **완료 · G6 PASS**. Settings·Dashboard·Editor 공통 fixture와 M1을 통과하고 화면 밖 캡처 19개를 확인했다. |
 | 사용자 확인 완료 | [P5-07 실제 표시·Viewport·계측](ROADMAP_STATUS.md#p5-07) | **완료**. 사용자가 Win32 표시를 직접 확인했다. 자동 표시 지연은 미측정이다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](ROADMAP_STATUS.md#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**이며 게이트별 제품 검증을 계속 추적한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
@@ -368,9 +368,9 @@ SDK 기능 부족이 발견되면 `GRAPHICSSDK_REQUIREMENTS.md`에 기록하고 
 | P6-04 | 완료 | 1만·10만 항목의 각 257프레임에서 최대 7행을 실현하고, 스크롤·삽입·재정렬·삭제 뒤 키 기반 선택과 위치를 확인했다. [상세](ROADMAP_STATUS.md#p6-04) | ScrollView/ListView와 stable selection | [가상 목록](CORE_API.md#scroll) | 두 축 스크롤·소수 경계·대량 키 선택 및 모델 갱신 |
 | P6-05 | 완료 | 정렬·필터·계층 펼치기와 모델 갱신 뒤 키 기반 선택을 검증했다. 10만 항목에서 보이는 행은 프레임당 최대 7개였다. [상세](ROADMAP_STATUS.md#p6-05) | TableView·TreeView | [데이터 뷰 API](CORE_API.md#data-views) | 1만·10만 항목, 계층 이동·재정렬·삭제 뒤 선택 검증 |
 | P6-06 | 완료 | 자식 클립·그리기 순서와 D3D12 픽셀을 확인했다. 재생·재시작·취소가 동작하며 유휴 상태에서는 재기록이 없었다. [상세](ROADMAP_STATUS.md#p6-06) | 그라데이션·그림자·이동/균등 배율·불투명도·애니메이션 | [Core 표현 API](CORE_API.md#visual-effects) | DPI별 색·알파·클립 비교, 유휴 재기록 0회와 CPU 프레임 비용 기록 |
-| P6-07 | 미진행 | Core의 간단한 Settings를 검증했다. 제품 컴포넌트로 세 공통 화면과 M1 변경 과제를 통합해야 한다. [상세](ROADMAP_STATUS.md#not-started) | **▶ 다음 개발 포커스** · 세 공통 화면을 GraphicsUI API로 완성 | Settings/Dashboard/Editor 예제 | 공통 fixture와 M1 변경 과제 통과, API boilerplate 검토 |
+| P6-07 | 완료 | 공통 fixture와 M1을 제품 Core로 실행했다. 테마·800px 재배치·10만 행 가상화와 D3D12 화면 19개를 확인했다. [상세](ROADMAP_STATUS.md#p6-07) | Settings·Dashboard·Editor와 M1 | [공통 화면 예제](CORE_API.md#common-screens) | 입력·레이아웃·테마·가상화·M1 상태/화면과 공통 API 검토 |
 
-**G6 통과 기준**: 세 화면을 재사용 가능한 API로 만들고 theme/반응형/가상화가 검증되어야 한다.
+**G6 PASS** · 공통 fixture의 세 화면을 재사용 가능한 Core API로 구성했다. 테마·반응형·가상화와 M1의 변경·오류·복구를 논리 입력 및 D3D12 화면 밖 렌더에서 검증했다. [완료 범위](ROADMAP_STATUS.md#p6-07)
 Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않는다.
 
 ## 12. Phase 7 — Text·한글 IME·접근성·플랫폼 품질
@@ -379,7 +379,7 @@ Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P7-01 | 미진행 | UTF-8 검사만으로 grapheme/shaping/fallback을 보증할 수 없다. text 의존성 선택·실험이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | Unicode·grapheme·shaping·fallback 정책 | text pipeline·의존성/폰트 license 표 | byte/codepoint/grapheme 경계 분리, HarfBuzz/FreeType 등 실제 선택 근거 |
+| P7-01 | 미진행 | UTF-8 검사만으로 grapheme/shaping/fallback을 보증할 수 없다. text 의존성 선택·실험이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | **▶ 다음 개발 포커스** · Unicode·grapheme·shaping·fallback 정책 | text pipeline·의존성/폰트 license 표 | byte/codepoint/grapheme 경계 분리, HarfBuzz/FreeType 등 실제 선택 근거 |
 | P7-02 | 미진행 | P6-03은 TextInput의 전체 확정 문자열을 검증한다. caret/selection/clipboard/undo와 복합 문자 편집 경계가 남았다. [상세](ROADMAP_STATUS.md#not-started) | caret/selection/edit/clipboard/undo | TextInput 편집 엔진 | 조합 문자·emoji·복합 스크립트·선택 삭제·복사/붙여넣기 검사 |
 | P7-03 | 미진행 | P2-10에서 Win32 조합 메시지와 IMM32 읽기 경계를 검증했다. 제품 입력 연결, 실제 한글·일본어·중국어 조합, caret·후보창·DPI 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | Windows IME composition bridge | 한글/일본어/중국어 입력 예제 | 조합 시작/갱신/확정/취소, focus 이동, 후보창/caret 위치, DPI 검사 |
 | P7-04 | 미진행 | Linux/macOS text-input bridge·실제 환경 검증이 없다. Windows 결과를 플랫폼 지원으로 확대하지 않는다. [상세](ROADMAP_STATUS.md#not-started) | Linux/macOS text-input bridge | 플랫폼별 입력 Adapter | 실제 환경의 composition/selection/focus 결과 기록 |

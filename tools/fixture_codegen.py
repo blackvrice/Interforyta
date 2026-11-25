@@ -66,7 +66,7 @@ def model_expression(model):
         str(model[k]).lower() for k, t in MODEL_TYPES.items()) + "}"
 
 
-def generate(cases):
+def generate(cases, core=False):
     settings = cases["settings"]
     events = []
     for event in settings["events"]:
@@ -76,9 +76,16 @@ def generate(cases):
             value if type(value) is int else 0,
             str(value).lower() if type(value) is bool else "false",
             str(event.get("expected_accepted", False)).lower()))
+    types = ("#include <string>\n#include <string_view>\n"
+             "namespace graphics_ui::example::fixture_case {\n"
+             "struct SettingsModel { int volume; bool notifications; std::string language, username; "
+             "bool dark; int save_count; bool operator==(const SettingsModel&) const = default; };\n"
+             f"inline constexpr std::array<int, 2> size{{{settings['size'][0]}, {settings['size'][1]}}};\n"
+             "inline constexpr std::array languages{"
+             + ", ".join(f"std::string_view{{{cpp_string(value)}}}" for value in settings["languages"]) + "};\n"
+             if core else "#include <graphics-ui/research/fixtures.hpp>\nnamespace graphics_ui::research::fixture_case {\n")
     return ("// Generated from fixtures/settings.json; do not edit.\n#pragma once\n"
-            "#include <array>\n#include <graphics-ui/research/fixtures.hpp>\n"
-            "namespace graphics_ui::research::fixture_case {\n"
+            "#include <array>\n" + types +
             "enum class Action { set_volume, set_notifications, set_language, set_username, set_dark, save };\n"
             "struct Event { Action action; std::string_view text; int number; bool boolean; bool accepted; };\n"
             f"inline SettingsModel initial() {{ return {model_expression(settings['initial'])}; }}\n"
@@ -86,13 +93,32 @@ def generate(cases):
             f"inline constexpr std::array<Event, {len(events)}> events = {{{{\n" + ",\n".join(events) + "\n}};\n}\n")
 
 
+def generate_core_tokens(tokens):
+    roles = ("background", "surface", "text", "accent", "error")
+    palettes = {mode: "{ " + ", ".join(f"0x{tokens[mode][key][1:]}" for key in roles) + " }"
+                for mode in ("dark", "light")}
+    sizing = {"small": tokens["spacing"]["small"], "medium": tokens["spacing"]["medium"],
+              "body": tokens["font"]["body_px"], "heading": tokens["font"]["heading_px"]}
+    require(all(type(n) is int and n > 0 for n in sizing.values()), "tokens: invalid screen metric")
+    return ("#pragma once\n#include <cstdint>\nnamespace graphics_ui::example::screen_tokens {\n"
+            "struct Palette { std::uint32_t background, surface, ink, accent, error; };\n"
+            f"inline constexpr Palette dark{palettes['dark']}, light{palettes['light']};\n"
+            + "".join(f"inline constexpr int {key} = {value};\n" for key, value in sizing.items()) + "}\n")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--fixtures", type=Path, default=Path(__file__).resolve().parents[1] / "fixtures")
     p.add_argument("--output", type=Path)
+    p.add_argument("--core", action="store_true")
+    p.add_argument("--core-tokens", type=Path)
     a = p.parse_args()
     try:
-        content = generate(load_fixtures(a.fixtures))
+        cases = load_fixtures(a.fixtures)
+        content = generate(cases, a.core)
+        if a.core_tokens:
+            a.core_tokens.parent.mkdir(parents=True, exist_ok=True)
+            a.core_tokens.write_text(generate_core_tokens(cases["tokens"]), encoding="utf-8")
     except (ValueError, KeyError, OSError) as e:
         p.exit(1, f"Fixture validation failed: {e}\n")
     if a.output:
