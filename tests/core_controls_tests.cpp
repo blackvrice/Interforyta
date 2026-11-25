@@ -264,6 +264,108 @@ void textInputValidatesHostSession() {
           text.commit(visible, "name") == std::unexpected(ErrorCode::stale_handle) && text.setEnabled(false).has_value(),
           "Hidden or disabled TextInput retained a session");
 }
+
+void textInputEditsGraphemesAndHistory() {
+    using Action = TextEditAction;
+    auto tree = ComponentTree::create().value();
+    const std::array specs{ComponentSpec{std::nullopt, 1, 1}};
+    check(tree->commit(specs) == 1, "Editing fixture failed to mount");
+    const auto target = tree->snapshot()->components.front().handle;
+    auto input = InputDispatcher::create(*tree).value();
+    TextInput editor(*input, target, 128);
+    check(editor.setEnabled(true).has_value() && input->setFocus(target).has_value(), "Editing fixture failed to focus");
+    const auto session = editor.beginInput()->value();
+    const std::string combining = "e\xcc\x81";
+    const std::string emoji = "\xf0\x9f\x91\xa9\xe2\x80\x8d\xf0\x9f\x92\xbb";
+    const std::string indic = "\u0915\u094d\u0937\u093f";
+    const std::string original = "A" + combining + emoji + indic + "\u05e9\u05dc";
+    std::string host, clipboard;
+    unsigned writes{};
+    bool reject{}, fail_clipboard{};
+    TextEditCallbacks callbacks{
+        [&](std::string_view value) -> Result<void> {
+            ++writes;
+            check(editor.edit(session, {Action::select_all}) == std::unexpected(ErrorCode::busy), "Reentrant edit ran during publication");
+            if (reject) return std::unexpected(ErrorCode::limit_exceeded);
+            host.assign(value);
+            return {};
+        },
+        [&]() -> Result<std::string> { return clipboard; },
+        [&](std::string_view value) -> Result<void> {
+            if (fail_clipboard) return std::unexpected(ErrorCode::busy);
+            clipboard.assign(value);
+            return {};
+        },
+    };
+    check(input->setHandler(target, [&](const RoutedEvent& event) noexcept {
+        return editor.handle(event, callbacks).value_or(EventReply{});
+    }).has_value(), "Text edit handler failed to bind");
+    const auto key = [&](KeyCode code, KeyModifiers modifiers = KeyModifiers::none, bool repeat = false) {
+        return input->dispatchKey({KeyAction::down, {code, modifiers}, repeat})->handled;
+    };
+    const auto edit = [&](Action action, std::string_view value = {}) { return editor.edit(session, {action, value}, callbacks); };
+    const auto select = [&](std::size_t anchor, std::size_t caret) { return editor.setSelection(session, {anchor, caret}); };
+
+    check(edit(Action::replace_all, original) == true && editor.text() == host, "Text did not publish through the host");
+    check(key(home_key) && key(right_key) && editor.selection() == TextSelection{1, 1} &&
+          key(right_key, KeyModifiers::shift) && editor.selection() == TextSelection{1, 4} &&
+          key(right_key, KeyModifiers::shift, true) && editor.selection() == TextSelection{1, 15} &&
+          select(2, 15) == std::unexpected(ErrorCode::invalid_argument) && editor.selection() == TextSelection{1, 15},
+          "Movement or extension split a grapheme");
+    check(key('C', KeyModifiers::control) && clipboard == combining + emoji && editor.text() == original && writes == 1,
+          "Copy mutated the underlying value or split a cluster");
+    fail_clipboard = true;
+    check(edit(Action::cut) == std::unexpected(ErrorCode::busy) && editor.text() == original &&
+          editor.selection() == TextSelection{1, 15} && writes == 1, "Clipboard failure changed a cut");
+    fail_clipboard = false;
+    check(key('X', KeyModifiers::control) && editor.text() == "A" + indic + "\u05e9\u05dc" &&
+          editor.selection() == TextSelection{1, 1}, "Cut did not remove the selected range");
+    check(key('X', KeyModifiers::control, true) && editor.text() == host && clipboard == combining + emoji,
+          "Repeating the clipboard shortcut changed the buffer");
+    check(key('V', KeyModifiers::control) && editor.text() == original && editor.selection() == TextSelection{15, 15},
+          "Paste did not restore the selected graphemes at the caret");
+    check(key(delete_key) && editor.text() == "A" + combining + emoji + "\u05e9\u05dc" &&
+          key(backspace_key) && editor.text() == "A" + combining + "\u05e9\u05dc",
+          "Delete split an Indic conjunct or an emoji ZWJ sequence");
+    check(key('Z', KeyModifiers::control) && editor.text() == "A" + combining + emoji + "\u05e9\u05dc" &&
+          editor.selection() == TextSelection{15, 15} && key('Z', KeyModifiers::control | KeyModifiers::shift) &&
+          editor.selection() == TextSelection{4, 4}, "Undo or redo did not restore the respective selection");
+    check(key('Z', KeyModifiers::control) && key(home_key) && key('Y', KeyModifiers::control) &&
+          editor.text() == "A" + combining + "\u05e9\u05dc", "Caret movement discarded redo");
+    check(key('Z', KeyModifiers::control) && edit(Action::replace_selection, "x") == true &&
+          edit(Action::redo) == false, "A new edit did not invalidate redo");
+
+    check(key('A', KeyModifiers::control) && editor.selection().caret == editor.text().size(), "Select All missed the whole value");
+    const auto before = host;
+    const auto prior_selection = editor.selection();
+    reject = true;
+    check(edit(Action::replace_selection, "Rejected") == std::unexpected(ErrorCode::limit_exceeded) &&
+          edit(Action::undo) == std::unexpected(ErrorCode::limit_exceeded) && host == before &&
+          editor.text() == before && editor.selection() == prior_selection, "Host rejection changed text, history or selection");
+    reject = false;
+    for (const std::string malformed : {std::string("\xed\xa0\x80"), std::string("line\n"), std::string(129, 'x')}) {
+        clipboard = malformed;
+        check(!edit(Action::paste) && editor.text() == before && editor.selection() == prior_selection, "Invalid paste changed the selection");
+    }
+    clipboard.clear();
+    check(edit(Action::paste) == false && editor.selection() == prior_selection, "Empty clipboard deleted a selection");
+    check(edit(Action::undo) == true && editor.text() == "A" + combining + emoji + "\u05e9\u05dc",
+          "A rejected edit disturbed the existing undo record");
+
+    check(editor.setText("\xcc\x81" "b").has_value() && select(0, 0) == true &&
+          editor.edit(session, {Action::replace_selection, "e"}) == true &&
+          editor.text() == combining + "b" && editor.selection() == TextSelection{3, 3},
+          "Caret stopped inside a cluster formed across an insertion");
+    check(editor.setText("").has_value() && editor.edit(session, {Action::undo}) == false, "External reset kept stale history");
+    for (int i = 0; i != 34; ++i)
+        check(editor.edit(session, {Action::replace_selection, "x"}) == true, "History fixture could not type");
+    for (int i = 0; i != 32; ++i)
+        check(editor.edit(session, {Action::undo}) == true, "Undo history was shorter than its limit");
+    check(editor.edit(session, {Action::undo}) == false && editor.text() == "xx", "Undo history exceeded its limit");
+    check(input->setFocus({}).has_value() && input->setFocus(target).has_value() &&
+          select(0, 0) == std::unexpected(ErrorCode::stale_handle) && edit(Action::paste) == std::unexpected(ErrorCode::stale_handle),
+          "An old focus session was allowed to change the buffer");
+}
 } // namespace
 
 int main() {
@@ -274,6 +376,7 @@ int main() {
         sliderTrackAndKeyboard();
         comboSelectionAndFocus();
         textInputValidatesHostSession();
+        textInputEditsGraphemesAndHistory();
     } catch (const std::exception& failure) {
         std::cerr << failure.what() << '\n';
         return EXIT_FAILURE;

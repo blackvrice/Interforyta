@@ -1,4 +1,4 @@
-#include "../headless/settings.hpp"
+#include "settings_text.hpp"
 
 #include <graphics-ui/sdk/renderer.hpp>
 
@@ -11,12 +11,15 @@
 #include <windows.h>
 #include <windowsx.h>
 
+#undef DrawText
+
 #include <cmath>
 #include <cstdlib>
 #include <thread>
 
 namespace {
 using namespace graphics_ui::example;
+using namespace graphics_ui::example::win32;
 namespace sdk = graphics_ui::sdk;
 using Clock = std::chrono::steady_clock;
 using namespace std::chrono_literals;
@@ -269,6 +272,7 @@ struct SettingsWindowBinding {
 
 std::optional<KeyCode> logicalControlKey(WPARAM key) noexcept {
     switch (key) {
+    case VK_BACK: return backspace_key;
     case VK_RETURN: return enter_key;
     case VK_SPACE: return space_key;
     case VK_ESCAPE: return escape_key;
@@ -278,8 +282,18 @@ std::optional<KeyCode> logicalControlKey(WPARAM key) noexcept {
     case VK_UP: return up_key;
     case VK_RIGHT: return right_key;
     case VK_DOWN: return down_key;
+    case VK_DELETE: return delete_key;
+    case 'A': case 'C': case 'S': case 'V': case 'X': case 'Y': case 'Z': return static_cast<KeyCode>(key);
     default: return {};
     }
+}
+
+KeyModifiers keyModifiers() noexcept {
+    auto modifiers = KeyModifiers::none;
+    if (GetKeyState(VK_SHIFT) < 0) modifiers = modifiers | KeyModifiers::shift;
+    if (GetKeyState(VK_CONTROL) < 0) modifiers = modifiers | KeyModifiers::control;
+    if (GetKeyState(VK_MENU) < 0) modifiers = modifiers | KeyModifiers::alt;
+    return modifiers;
 }
 
 struct NameCharacters {
@@ -298,14 +312,7 @@ struct NameCharacters {
             return false;
         }
         const auto high = std::exchange(high_surrogate, wchar_t{});
-        if (code == L'\b') {
-            auto value = settings.name();
-            if (value.empty()) return false;
-            auto end = value.size() - 1;
-            while (end && (static_cast<unsigned char>(value[end]) & 0xc0) == 0x80) --end;
-            value.resize(end);
-            return publish(settings, value);
-        }
+        if (code == L'\b') return apply(settings, {TextEditAction::erase_previous});
         if (code < 32 || code == 127) return false;
         const bool low = code >= 0xdc00 && code <= 0xdfff;
         if (low && !high) return false;
@@ -314,17 +321,14 @@ struct NameCharacters {
         const auto count = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, low ? encoded : encoded + 1, low ? 2 : 1,
                                                bytes, static_cast<int>(sizeof(bytes)), nullptr, nullptr);
         if (!count) return false;
-        auto value = settings.name();
-        value.append(bytes, static_cast<std::size_t>(count));
-        return publish(settings, value);
+        return apply(settings, {TextEditAction::replace_selection, {bytes, static_cast<std::size_t>(count)}});
     }
 
-    bool publish(Settings& settings, std::string_view value) const {
-        auto committed = settings.commitName(*session, value);
-        if (!committed && (committed.error() == ErrorCode::invalid_argument || committed.error() == ErrorCode::limit_exceeded ||
-                           committed.error() == ErrorCode::stale_handle)) return false;
-        checked(std::move(committed), "commit Settings name input");
-        return true;
+    bool apply(Settings& settings, TextEdit edit) const {
+        auto changed = settings.editName(*session, edit);
+        if (!changed && (changed.error() == ErrorCode::invalid_argument || changed.error() == ErrorCode::limit_exceeded ||
+                         changed.error() == ErrorCode::stale_handle)) return false;
+        return checked(std::move(changed), "edit Settings name input");
     }
 };
 
@@ -342,22 +346,117 @@ void verifyNameCharacters(Settings& settings) {
     checked(settings.input().setFocus({}), "reset Settings host input focus");
 }
 
+void verifyNameEditing(Settings& settings, sdk::Renderer& renderer, bool validation) {
+    constexpr double dpi = 1.25;
+    constexpr std::string_view value = "e\xcc\x81" "\xf0\x9f\x91\xa9\xe2\x80\x8d\xf0\x9f\x92\xbb" "\u0633\u0644\u0627\u0645";
+    const NameHitTester hits;
+    settings.editName(std::string(value));
+    const auto session = checked(settings.beginNameInput(), "begin Settings editing verification").value();
+    require(settings.keyEvent({KeyAction::down, {home_key}}) &&
+            settings.keyEvent({KeyAction::down, {right_key, KeyModifiers::shift}}) &&
+            settings.nameSelection() == TextSelection{0, 3}, "Win32 fixture broke a combining grapheme");
+    settings.render(340);
+    const auto draw = settings.nameDraw();
+    const auto selected = hits.decoration(draw, settings.nameSelection(), dpi);
+    require(!selected.selection.empty() && selected.selection.front().bounds.width > 0 &&
+            selected.caret.bounds.height > 0, "DirectWrite did not return visible caret and selection geometry");
+    const auto edges = checked(textBoundaries(value), "read Win32 fixture boundaries");
+    for (int x = -5; x < 140; ++x) {
+        const auto at = hits.offsetAt(draw, {draw.bounds.x + x, draw.bounds.y + 6}, dpi);
+        require(std::ranges::binary_search(edges.graphemes, at), "DirectWrite hit split a grapheme");
+    }
+    require(hits.offsetAt(draw, {draw.bounds.x - 5, draw.bounds.y + 6}, dpi) == 0 &&
+            settings.selectName(session, {0, value.size()}).has_value() &&
+            hits.decoration(draw, settings.nameSelection(), dpi).selection.size() >= 2, "Mixed bidi selection lost its rectangles");
+    const auto wide = checked(nameUtf16(value), "convert UTF-8 clipboard fixture");
+    const wchar_t broken[]{0xd83d};
+    require(clipboardUtf8(wide) == value && clipboardUtf8(std::wstring_view(broken, 1)) == std::unexpected(ErrorCode::invalid_argument) &&
+            clipboardUtf8(std::wstring(name_max_bytes + 1, L'x')) == std::unexpected(ErrorCode::limit_exceeded), "UTF-16 clipboard conversion failed");
+    std::wstring clipboard;
+    settings.setNameClipboard({{}, [&] { return clipboardUtf8(clipboard); },
+        [&](std::string_view input) -> Result<void> {
+            auto converted = nameUtf16(input);
+            if (!converted) return std::unexpected(converted.error());
+            clipboard = std::move(*converted);
+            return {};
+        }});
+    require(settings.keyEvent({KeyAction::down, {'X', KeyModifiers::control}}) && settings.name().empty() && clipboard == wide &&
+            settings.keyEvent({KeyAction::down, {'V', KeyModifiers::control}}) && settings.name() == value &&
+            settings.keyEvent({KeyAction::down, {'Z', KeyModifiers::control}}) && settings.name().empty(),
+            "Win32 UTF-16 clipboard round-trip and undo failed");
+    settings.setNameClipboard({});
+    settings.editName(std::string(value));
+    checked(settings.selectName(session, {0, value.size()}), "select text for Win32 pixel verification");
+    const auto plain = settings.displayList();
+    settings.render(340, {}, [&](const DrawText& name, TextSelection selection) { return hits.decoration(name, selection, dpi); });
+    const auto render = [&](const DisplayList& list) {
+        const sdk::OffscreenTarget target{425, 295, sdk::Format::rgba8_unorm, background};
+        auto image = std::get<sdk::OffscreenImage>(native(renderer.render(list, target, {dpi})));
+        require(image.validation_errors.has_value() == validation && image.validation_errors.value_or(0) == 0,
+                "D3D12 validation failed for Settings edit overlay");
+        return image;
+    };
+    const auto before = render(plain);
+    const auto after = render(settings.displayList());
+    const auto name_box = std::ranges::find(settings.frame().boxes(), settings.handle(Control::username), &LayoutBox::component);
+    require(name_box != settings.frame().boxes().end() && before.pixels.size() == after.pixels.size(),
+            "Settings edit fixture lost its pixel bounds");
+    std::size_t changed{};
+    for (std::size_t index = 0; index < before.pixels.size(); ++index) {
+        if (before.pixels[index] == after.pixels[index]) continue;
+        const auto x = (index % before.width + 0.5) / dpi, y = (index / before.width + 0.5) / dpi;
+        const auto rect = name_box->bounds;
+        require(x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height,
+                "Settings edit overlay escaped the clipped input");
+        ++changed;
+    }
+    require(changed > 30, "D3D12 did not draw the Settings caret and selection");
+    std::cout << "{\"text_editing\":\"passed\",\"grapheme_hit_probes\":145,\"changed_pixels\":" << changed
+              << ",\"clipboard\":\"injected_utf16\",\"validation_errors\":" << (validation ? "0" : "null")
+              << ",\"adapter\":" << std::quoted(renderer.selection().adapter->name) << "}\n";
+}
+
 void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::uint32_t width, std::uint32_t height) {
     SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&settings));
     const SettingsWindowBinding window_binding{window};
     NameCharacters name_characters;
+    const NameHitTester name_hit;
+    std::optional<TextInput::EditSession> selection_drag;
+    settings.setNameClipboard({{}, [window] { return readClipboard(window); },
+        [window](std::string_view value) { return writeClipboard(window, value); }});
+    const auto initial_dpi = std::max(1u, GetDpiForWindow(window)) / 96.0;
+    settings.render(std::min(340.0, width / initial_dpi));
     ShowWindow(window, SW_SHOW);
     InvalidateRect(window, nullptr, FALSE);
     auto image = makeViewport(renderer, green);
     for (MSG message{}; GetMessageW(&message, nullptr, 0, 0) > 0;) {
         const auto dpi = GetDpiForWindow(window) / 96.0;
+        const auto modifiers = keyModifiers();
+        bool translate = true;
         if ((message.message == WM_LBUTTONDOWN || message.message == WM_LBUTTONUP ||
              (message.message == WM_MOUSEMOVE && GetCapture() == window)) && dpi > 0) {
             const auto action = message.message == WM_LBUTTONDOWN ? PointerAction::down :
                 message.message == WM_LBUTTONUP ? PointerAction::up : PointerAction::move;
-            if (settings.pointer(action,
-                                 {GET_X_LPARAM(message.lParam) / dpi, GET_Y_LPARAM(message.lParam) / dpi}))
-                InvalidateRect(window, nullptr, FALSE);
+            const LayoutPoint point{GET_X_LPARAM(message.lParam) / dpi, GET_Y_LPARAM(message.lParam) / dpi};
+            const auto name = settings.handle(Control::username);
+            const auto captor = checked(settings.input().capturedPointer(pointer_id), "read previous selection capture");
+            const bool handled = settings.pointer(action, point, modifiers);
+            const auto session = checked(settings.beginNameInput(), "read selection focus");
+            if (action == PointerAction::down) {
+                const auto captured = checked(settings.input().capturedPointer(pointer_id), "read new selection capture");
+                selection_drag = handled && captured == name && settings.frame().hitTest(point) == name
+                    ? session : std::nullopt;
+            } else if (captor != name || session != selection_drag) {
+                selection_drag.reset();
+            }
+            if (selection_drag) {
+                const auto offset = name_hit.offsetAt(settings.nameDraw(), point, dpi);
+                const auto shift = (static_cast<unsigned>(modifiers) & static_cast<unsigned>(KeyModifiers::shift)) != 0;
+                const auto anchor = action == PointerAction::down && !shift ? offset : settings.nameSelection().anchor;
+                checked(settings.selectName(*selection_drag, {anchor, offset}), "update Settings selection");
+            }
+            if (action == PointerAction::up) selection_drag.reset();
+            if (handled) InvalidateRect(window, nullptr, FALSE);
             if (action == PointerAction::down &&
                 checked(settings.input().capturedPointer(pointer_id), "read Settings pointer capture") &&
                 GetCapture() != window) {
@@ -370,22 +469,23 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
         if (message.message == WM_CHAR && GetFocus() == window &&
             name_characters.append(settings, static_cast<wchar_t>(message.wParam)))
             InvalidateRect(window, nullptr, FALSE);
-        if (message.message == WM_KEYDOWN || message.message == WM_KEYUP) {
+        if ((message.message == WM_KEYDOWN || message.message == WM_KEYUP) && GetFocus() == window) {
             const bool down = message.message == WM_KEYDOWN;
             const bool repeat = down && (message.lParam & (1LL << 30));
-            if (message.wParam == VK_TAB && down) {
-                checked(settings.input().moveFocus(GetKeyState(VK_SHIFT) < 0 ? FocusDirection::backward :
+            if (message.wParam == VK_TAB && down && (modifiers == KeyModifiers::none || modifiers == KeyModifiers::shift)) {
+                checked(settings.input().moveFocus(modifiers == KeyModifiers::shift ? FocusDirection::backward :
                     FocusDirection::forward), "move Settings focus");
                 InvalidateRect(window, nullptr, FALSE);
-            } else if (const auto key = logicalControlKey(message.wParam);
-                       key && GetKeyState(VK_SHIFT) >= 0 && GetKeyState(VK_CONTROL) >= 0 && GetKeyState(VK_MENU) >= 0) {
-                if (settings.keyEvent({down ? KeyAction::down : KeyAction::up, {*key}, repeat}))
+                translate = false;
+            } else if (const auto key = logicalControlKey(message.wParam)) {
+                if (settings.keyEvent({down ? KeyAction::down : KeyAction::up, {*key, modifiers}, repeat})) {
+                    if (down) name_characters.high_surrogate = 0;
                     InvalidateRect(window, nullptr, FALSE);
-            } else if (down && message.wParam == 'S' && GetKeyState(VK_CONTROL) < 0 && settings.saveWithShortcut()) {
-                InvalidateRect(window, nullptr, FALSE);
+                    translate = !down;
+                }
             }
         }
-        TranslateMessage(&message);
+        if (translate) TranslateMessage(&message);
         DispatchMessageW(&message);
         if (message.message != WM_PAINT || dpi <= 0 || IsIconic(window)) continue;
         RECT client{};
@@ -397,7 +497,9 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
             native(renderer.resizeSurface(next_width, next_height));
         width = next_width;
         height = next_height;
-        settings.render(std::min(340.0, width / dpi));
+        settings.render(std::min(340.0, width / dpi), {}, [&](const DrawText& draw, TextSelection selection) {
+            return name_hit.decoration(draw, selection, dpi);
+        });
         native(renderer.presentSurface(settings.displayList(), background, display(image, width / dpi, dpi)));
     }
     native(renderer.detachSurface());
@@ -406,16 +508,18 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
 
 int main(int argc, char** argv) {
     try {
-        bool checking = false, observe = false, warp = false, recover = false, validation = false;
+        bool checking = false, checking_edit = false, observe = false, warp = false, recover = false, validation = false;
         for (int index = 1; index < argc; ++index) {
             const std::string_view argument(argv[index]);
             if (argument == "--verify") checking = true;
+            else if (argument == "--verify-text") checking_edit = true;
             else if (argument == "--observe") checking = observe = true;
             else if (argument == "--warp") warp = true;
             else if (argument == "--recover") recover = true;
             else if (argument == "--validation") validation = true;
-            else throw std::runtime_error("Usage: gui_sdk_settings [--verify|--observe] [--warp] [--recover] [--validation]");
+            else throw std::runtime_error("Usage: gui_sdk_settings [--verify|--verify-text|--observe] [--warp] [--recover] [--validation]");
         }
+        require(!checking_edit || (!checking && !recover), "Choose a single Settings verification mode");
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         auto window = createWindow(observe);
         sdk::Options options;
@@ -424,12 +528,17 @@ int main(int argc, char** argv) {
         options.enable_device_loss_testing = recover;
         auto renderer = native(sdk::Renderer::create(options));
         native(renderer->registerFont(1, "Segoe UI"));
+        Settings settings;
+        if (checking_edit) {
+            verifyNameEditing(settings, *renderer, validation);
+            settings.close();
+            return EXIT_SUCCESS;
+        }
         RECT client{};
         require(GetClientRect(window.get(), &client), "Read Settings client extent");
         const auto width = static_cast<std::uint32_t>(client.right);
         const auto height = static_cast<std::uint32_t>(client.bottom);
         native(renderer->attachSurface({window.get(), width, height}));
-        Settings settings;
         if (checking) {
             verifyNameCharacters(settings);
             verify(window.get(), *renderer, settings, observe, recover);

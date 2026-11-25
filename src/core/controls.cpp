@@ -1,7 +1,6 @@
 #include <graphics-ui/core/controls.hpp>
 
 #include "layout_geometry.hpp"
-#include "utf8.hpp"
 
 #include <cmath>
 #include <new>
@@ -213,38 +212,6 @@ Result<ComboInteraction> ComboBox::handle(const RoutedEvent& event, std::size_t 
     highlight_ = next;
     result.reply = handled.reply;
     return result;
-}
-
-Result<EventReply> TextInput::handle(const RoutedEvent& event) {
-    if (!std::holds_alternative<PointerEvent>(event.input)) return EventReply{};
-    const auto press = button_.handle(event);
-    if (!press) return std::unexpected(press.error());
-    return press->reply;
-}
-
-Result<std::optional<TextInput::EditSession>> TextInput::beginInput() const noexcept {
-    if (!button_.enabled()) return std::nullopt;
-    const auto focus = button_.focusIdentity();
-    if (!focus) return std::unexpected(focus.error());
-    if (!*focus) return std::nullopt;
-    return std::optional{EditSession(*focus)};
-}
-
-Result<std::string> TextInput::commit(EditSession session, std::string_view utf8) const {
-    const auto current = beginInput();
-    if (!current) return std::unexpected(current.error());
-    if (*current != session) return std::unexpected(ErrorCode::stale_handle);
-    if (utf8.size() > max_bytes_) return std::unexpected(ErrorCode::limit_exceeded);
-    if (!detail::validUtf8(utf8) || utf8.find_first_of(std::string_view("\0\r\n\v\f", 5)) != std::string_view::npos ||
-        utf8.contains("\xc2\x85") || utf8.contains("\xe2\x80\xa8") || utf8.contains("\xe2\x80\xa9"))
-        return std::unexpected(ErrorCode::invalid_argument);
-    try {
-        return std::string(utf8);
-    } catch (const std::bad_alloc&) {
-        return std::unexpected(ErrorCode::out_of_memory);
-    } catch (const std::length_error&) {
-        return std::unexpected(ErrorCode::limit_exceeded);
-    }
 }
 
 } // namespace graphics_ui::core

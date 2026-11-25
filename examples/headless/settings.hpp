@@ -18,9 +18,17 @@ enum class Control : ComponentKey { root, title, row, volume, notifications, lan
 constexpr auto key(Control control) { return static_cast<ComponentKey>(control); }
 constexpr KeyChord save_shortcut{83, KeyModifiers::control};
 constexpr PointerId pointer_id = 1;
+constexpr std::string_view name_prefix = "Name: ";
+constexpr std::size_t name_max_bytes = 32 * 4;
 constexpr std::array<std::string_view, 3> languages{"English", "한국어", "日本語"};
 constexpr SliderRange volume_range{0, 100, 25};
 constexpr double combo_row_height = 24;
+
+struct NameDecoration {
+    std::vector<FillRect> selection;
+    FillRect caret;
+};
+using DecorateName = std::function<NameDecoration(const DrawText&, TextSelection)>;
 
 inline ThemeDefinition settingsTheme(bool dark) {
     ThemeDefinition theme{{
@@ -108,7 +116,7 @@ public:
         } else if (!include_save) save_button_.reset();
     }
 
-    void render(double width, std::optional<double> height = {}) {
+    void render(double width, std::optional<double> height = {}, const DecorateName& decorate_name = {}) {
         const bool dark = read<bool>(dark_);
         const bool allowed = read<bool>(can_save_);
         std::vector<StyleNode> targets;
@@ -161,6 +169,7 @@ public:
         const auto boxes = frame_.boxes();
         std::vector<std::array<DrawCommand, 2>> commands(boxes.size());
         std::vector<DrawCommand> language_paint;
+        std::vector<DrawCommand> name_paint;
         std::vector<RenderNode> paint;
         paint.reserve(boxes.size());
         for (std::size_t index = 0; index < boxes.size(); ++index) {
@@ -188,6 +197,14 @@ public:
                             combo_row_height - 4}, languages[row], row_style), "paint language option"));
                     }
                     paint.push_back({item.component, true, language_paint});
+                } else if (control == Control::username && decorate_name &&
+                           checked(beginNameInput(), "read focus for name paint")) {
+                    const auto decoration = decorate_name(std::get<DrawText>(commands[index][1]), nameSelection());
+                    name_paint.push_back(commands[index][0]);
+                    for (const auto& region : decoration.selection) name_paint.emplace_back(region);
+                    name_paint.push_back(std::move(commands[index][1]));
+                    name_paint.emplace_back(decoration.caret);
+                    paint.push_back({item.component, true, name_paint});
                 } else paint.push_back({item.component, true, commands[index]});
             }
         }
@@ -214,12 +231,12 @@ public:
         return {bounds.x + 2, bounds.y + 2};
     }
 
-    [[nodiscard]] bool pointer(PointerAction action, LayoutPoint point) {
+    [[nodiscard]] bool pointer(PointerAction action, LayoutPoint point, KeyModifiers modifiers = KeyModifiers::none) {
         const auto hit = frame_.hitTest(point);
         const bool dismissed = action == PointerAction::down && hit != handle(Control::language) &&
             checked(language_combo_->highlighted(), "read open language list").has_value();
         if (dismissed) language_combo_->dismiss();
-        const auto result = checked(input_->dispatchPointer({action, pointer_id, point.x, point.y, PointerButton::primary},
+        const auto result = checked(input_->dispatchPointer({action, pointer_id, point.x, point.y, PointerButton::primary, modifiers},
                                                             hit), "dispatch settings pointer");
         rethrowInputError();
         return result.handled || dismissed;
@@ -255,14 +272,28 @@ public:
     [[nodiscard]] std::string language() const { return read<std::string>(language_); }
     [[nodiscard]] bool dark() const { return read<bool>(dark_); }
     [[nodiscard]] Result<void> commitName(TextInput::EditSession session, std::string_view value) {
-        auto proposed = name_input_->commit(session, value);
-        if (!proposed) return std::unexpected(proposed.error());
-        if (std::ranges::count_if(*proposed, [](unsigned char byte) { return (byte & 0xc0u) != 0x80u; }) > 32)
-            return std::unexpected(ErrorCode::limit_exceeded);
-        const auto committed = store_->transact(std::array{StateWrite{username_, std::move(*proposed)}});
-        if (!committed) return std::unexpected(committed.error());
-        rethrowInputError();
+        const auto result = editName(session, {TextEditAction::replace_all, value});
+        if (!result) return std::unexpected(result.error());
         return {};
+    }
+    [[nodiscard]] Result<bool> editName(TextInput::EditSession session, TextEdit edit) {
+        auto result = name_input_->edit(session, edit, name_callbacks_);
+        rethrowInputError();
+        return result;
+    }
+    [[nodiscard]] TextSelection nameSelection() const noexcept { return name_input_->selection(); }
+    [[nodiscard]] Result<bool> selectName(TextInput::EditSession session, TextSelection selection) noexcept {
+        return name_input_->setSelection(session, selection);
+    }
+    void setNameClipboard(TextEditCallbacks clipboard) {
+        name_callbacks_.read_clipboard = std::move(clipboard.read_clipboard);
+        name_callbacks_.write_clipboard = std::move(clipboard.write_clipboard);
+    }
+    [[nodiscard]] DrawText nameDraw() const {
+        const auto bounds = controlBox(Control::username).bounds;
+        const auto& properties = styles_.frame().find(handle(Control::username))->properties;
+        return checked(makeText({bounds.x + 6, bounds.y + 2, std::max(0.0, bounds.width - 12), bounds.height - 4},
+            label(Control::username), properties), "locate Settings name label");
     }
     [[nodiscard]] Integer saveCount() const { return read<Integer>(saves_); }
     [[nodiscard]] Integer volume() const { return read<Integer>(volume_); }
@@ -304,7 +335,7 @@ private:
         case Control::volume: return "Volume: " + std::to_string(volume());
         case Control::notifications: return read<bool>(notifications_) ? "Notifications: on" : "Notifications: off";
         case Control::language: return "Language: " + read<std::string>(language_);
-        case Control::username: return "Name: " + read<std::string>(username_);
+        case Control::username: return std::string(name_prefix) + name();
         case Control::dark: return read<bool>(dark_) ? "Theme: dark" : "Theme: light";
         case Control::status: return read<bool>(can_save_) ? "Saved: " + std::to_string(saveCount()) : "Enter a name to save";
         case Control::save: return read<bool>(can_save_) ? "Save" : "Save unavailable";
@@ -394,10 +425,25 @@ private:
         }), "bind Settings language");
 
         const auto name_handle = handle(Control::username);
-        name_input_.emplace(*input_, name_handle, 32 * 4);
+        name_input_.emplace(*input_, name_handle, name_max_bytes);
+        checked(name_input_->setText(name()), "initialize Settings name buffer");
+        name_callbacks_.publish = [this](std::string_view value) -> Result<void> {
+            if (std::ranges::count_if(value, [](unsigned char byte) { return (byte & 0xc0u) != 0x80u; }) > 32)
+                return std::unexpected(ErrorCode::limit_exceeded);
+            const auto result = store_->transact(std::array{StateWrite{username_, std::string(value)}});
+            if (!result) return std::unexpected(result.error());
+            return {};
+        };
         checked(name_input_->setEnabled(true), "enable Settings name");
         checked(input_->setHandler(name_handle, [this](const RoutedEvent& event) noexcept {
-            return onInput([&] { return checked(name_input_->handle(event), "handle Settings name"); });
+            return onInput([&] {
+                auto result = name_input_->handle(event, name_callbacks_);
+                if (!result && std::holds_alternative<KeyEvent>(event.input) &&
+                    (result.error() == ErrorCode::invalid_argument || result.error() == ErrorCode::limit_exceeded ||
+                     result.error() == ErrorCode::busy || result.error() == ErrorCode::evaluation_failed))
+                    return EventReply{true, true};
+                return checked(std::move(result), "handle Settings name");
+            });
         }), "bind Settings name");
     }
 
@@ -409,6 +455,7 @@ private:
     std::optional<Slider> volume_slider_;
     std::optional<ComboBox> language_combo_;
     std::optional<TextInput> name_input_;
+    TextEditCallbacks name_callbacks_;
     StateField volume_, notifications_, language_, username_, dark_, saves_, can_save_;
     unsigned gate_notices_{};
     ComponentSnapshot mounted_;

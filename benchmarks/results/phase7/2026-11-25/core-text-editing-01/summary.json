@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "task_id": "P7-02",
+  "date_seoul": "2026-11-25",
+  "status": "grapheme_editing_and_win32_settings_verified",
+  "configuration": "Windows x64 MSVC 19.44 Release and AddressSanitizer, installed Core, pinned D3D12",
+  "parent_source_commit": "1046b5227fb790f3e6024c0bdfdf5fa1bd7f4a53",
+  "verified": [
+    "grapheme caret movement, directed selections and insertion",
+    "combining marks, emoji ZWJ, Indic conjunct and Hebrew/Arabic fixture text",
+    "forward and backward deletion, copy, cut, paste, capped undo and redo",
+    "stale session, invalid clipboard content, buffer limit, host rejection and reentrancy",
+    "Win32 DirectWrite caret/selection geometry and clipped D3D12 pixels at 125% DPI"
+  ],
+  "win32": {
+    "warp": {
+      "text_editing": "passed",
+      "grapheme_hit_probes": 145,
+      "changed_pixels": 929,
+      "clipboard": "injected_utf16",
+      "validation_errors": null,
+      "adapter": "Microsoft Basic Render Driver"
+    },
+    "validation": {
+      "text_editing": "passed",
+      "grapheme_hit_probes": 145,
+      "changed_pixels": 929,
+      "clipboard": "injected_utf16",
+      "validation_errors": 0,
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER"
+    }
+  },
+  "scope": "host logical input, injected clipboard, Win32 UTF-16 conversion, and offscreen rendering. Live OS clipboard and IME observance not included.",
+  "source_files_sha256": {
+    "CMakeLists.txt": "4862f62e8477205230473440177a88e89b4ff46f7fff4e662cddf09c3b214f0c",
+    "examples/headless/CMakeLists.txt": "08f5c828692139625a41a3744e611d02ab3c78d048958acaffda2c080632df9d",
+    "examples/headless/settings.cpp": "357fb86adf268b79e4f6d2a15be61a907aa43b69fb64a6f05d64fc7391b9c566",
+    "examples/headless/settings.hpp": "75da0fd47a27669d09b0ba8488b3c8b1ea87806373176c16080bbb43515e9745",
+    "examples/sdk/settings.cpp": "5861dc2589e1a82fa24632c53ca4cddfebb974ec9f9fdee9a500628d728213d1",
+    "examples/sdk/settings_text.hpp": "e3f60517aa58549ed14a968e7ff08c3d8e7ab82c55a0d5a0d583d03211ba1ef3",
+    "include/graphics-ui/core/controls.hpp": "3a8a5c08dda9c3f50359c076e37fe02d736082238c80c48beff0a99af6bf2bf7",
+    "src/core/controls.cpp": "92880837670ce85bae659cf1fa393b123cab2ca1c491b479e9df1f7d167e7b7f",
+    "src/core/text_input.cpp": "12252acf40e5781065dc2cbf4b8537fb800878e8272c2cf60a18e1a9ef03c1bf",
+    "tests/core_controls_tests.cpp": "758477893f78b1e39336bc0b32bf479d22992a39ffdc9f5c7d2b2654d56f465d"
+  },
+  "files_sha256": {
+    "asan.xml": "d98a77a21a9b8c63cd5f04de7ad3e7e35df927c29be7660afee5bf505e36ebab",
+    "installed-consumer.xml": "952c52c23d702a1028046d4e143244bf87ea26249099e623bad92a31a996298f",
+    "installed-examples.xml": "8d6f0e6af4c04834a1f96bb8566e9ddf99a7d4df3ec257fc4e6c0d95b572bcb6",
+    "release.xml": "be8e7736c32adfc9c10d0e3eec46a3d4f5287b2a0417e317389af158285bc781",
+    "sdk.xml": "4927093310b168969a242ddbc28f9f1c69896973200aaea7101244c27e58b51e",
+    "settings-core.jsonl": "a627525bbd72f08778f6011ff1e6a6d245eaa718394b5f0015a17969286b9c51",
+    "validation.jsonl": "82524dd00e9e0eae19b53e17370c09276e466d2a17e14fafe3e486964fabbcd5",
+    "warp.jsonl": "835adf7342a2b429c6a8de25eff4c8b583f0545717fca5071fb65a2cc5a8f2e4"
+  },
+  "tests_passed": {
+    "release": 60,
+    "installed-consumer": 1,
+    "installed-examples": 13,
+    "asan": 5,
+    "sdk": 7
+  }
+}

@@ -193,7 +193,18 @@ if (!binding) return 1;
 - `ComboBox::handle()`은 호스트가 제공한 항목 수와 현재 선택을 받는다. Enter·Space 또는 헤더 클릭으로 목록을 열고 화살표·Home·End로 미리 선택한다. 열린 목록에서 Enter·Space 또는 호스트가 알려 준 행 클릭으로 값을 제안한다. Escape와 포커스 상실로 미리 선택을 폐기한다. 열린 동안 호스트는 항목 순서를 유지하며, 목록을 교체할 때는 `dismiss()`를 호출한다.
 - `TextInput::beginInput()`은 활성·포커스 상태의 세션을 발행한다. `commit(session, utf8)`은 호스트가 전달한 전체 값을 UTF-8·단일행·바이트 길이 규칙으로 검증해 복사한다. 비활성화, 가시성·포커스 변경, 다른 디스패처의 세션은 `stale_handle`로 거부한다. 반환한 값은 호스트가 상태 트랜잭션에 게시한다.
 
-Settings는 볼륨 Slider, 언어 ComboBox와 이름 TextInput을 사용한다. Save는 계산된 유효성에 따라 포커스·활성 상태를 갱신한다. Win32 예제는 Tab·Shift+Tab, 활성화 및 탐색 키, 논리 포인터 캡처, `WM_CHAR`의 UTF-16을 Core에 전달한다. 예제의 문자 입력은 끝에 추가하거나 마지막 Unicode 스칼라를 지운다. 캐럿·선택·클립보드·undo와 플랫폼 IME는 P7에서 추적한다. [Text·Button·Toggle 기록](../benchmarks/results/phase6/2026-11-25/core-text-button-toggle-01/summary.json) · [Slider·ComboBox·TextInput 기록](../benchmarks/results/phase6/2026-11-25/core-value-controls-01/summary.json)
+Settings는 볼륨 Slider, 언어 ComboBox와 이름 TextInput을 사용한다. Save는 계산된 유효성에 따라 포커스·활성 상태를 갱신한다. Win32 예제는 Tab·Shift+Tab, 활성화·탐색 키, 포인터 캡처와 `WM_CHAR`의 UTF-16을 Core에 전달한다. 이름은 현재 선택에 입력하며 Backspace·Delete는 그래핌 단위로 동작한다. [Text·Button·Toggle 기록](../benchmarks/results/phase6/2026-11-25/core-text-button-toggle-01/summary.json) · [Slider·ComboBox·TextInput 기록](../benchmarks/results/phase6/2026-11-25/core-value-controls-01/summary.json)
+
+<a id="text-editing"></a>
+### TextInput 편집 엔진
+
+`setText()`는 호스트가 소유한 전체 값을 동기화하고, 캐럿을 끝에 두며 편집 기록을 초기화한다. `setSelection(session, {anchor, caret})`는 두 방향의 선택을 받는다. 오프셋은 UTF-8 바이트 단위이고 두 끝점 모두 그래핌 경계여야 한다. 새 결합 부호나 이어진 문자가 경계를 바꾸면 편집 뒤 캐럿은 새 그래핌의 다음 경계로 이동한다.
+
+`edit()`은 입력·삭제·클립보드·실행 취소를 현재 포커스 세션에서 처리한다. `handle(event, callbacks)`는 좌우·Home·End와 Shift 선택, Backspace·Delete, Ctrl+A/C/X/V/Z/Y 및 Ctrl+Shift+Z를 라우팅한다. 좌우 키는 원문의 논리 순서로 이동한다. `commit()`은 기존 전체 값 검증 API다.
+
+호스트의 `publish`는 새 값을 수락하거나 거부한다. 실패하면 텍스트·선택·이력을 보존한다. 실행 취소와 다시 실행은 각각 이전 값과 방향 있는 선택을 복원하며 최대 32단계를 보관한다. 새 텍스트 변경은 redo를 비운다. 잘라내기는 클립보드 복사 후 값을 게시하므로, 게시가 거부돼도 원문이 남는다. 선택 없는 복사·잘라내기와 빈 클립보드 붙여넣기는 편집을 생성하지 않는다.
+
+Win32 Settings는 DirectWrite 히트를 그래핌 경계로 보정하고, 포인터 드래그나 Shift 입력으로 선택을 갱신한다. DirectWrite의 범위 사각형과 캐럿을 입력 컨트롤에 클립한다. 실제 창 실행 시 `CF_UNICODETEXT`를 사용한다. 자동 검증은 주입한 클립보드, UTF-16 변환, 숨긴 창과 D3D12 화면 밖 렌더를 사용한다. [DirectWrite 캐럿](https://learn.microsoft.com/en-us/windows/win32/api/dwrite/nf-dwrite-idwritetextlayout-hittesttextposition) · [DirectWrite 선택 범위](https://learn.microsoft.com/en-us/windows/win32/api/dwrite/nf-dwrite-idwritetextlayout-hittesttextrange) · [검증 원자료](../benchmarks/results/phase7/2026-11-25/core-text-editing-01/summary.json)
 
 <a id="text-boundaries"></a>
 ## UTF-8 텍스트 경계

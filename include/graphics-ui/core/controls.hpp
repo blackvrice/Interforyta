@@ -3,12 +3,14 @@
 #include <graphics-ui/core/input_dispatcher.hpp>
 #include <graphics-ui/core/style.hpp>
 
+#include <functional>
 #include <limits>
 
 namespace graphics_ui::core {
 
 [[nodiscard]] Result<DrawText> makeText(LayoutRect bounds, std::string_view utf8, const StyleProperties& style);
 
+inline constexpr KeyCode backspace_key = 8;
 inline constexpr KeyCode enter_key = 13;
 inline constexpr KeyCode escape_key = 27;
 inline constexpr KeyCode space_key = 32;
@@ -18,6 +20,7 @@ inline constexpr KeyCode left_key = 37;
 inline constexpr KeyCode up_key = 38;
 inline constexpr KeyCode right_key = 39;
 inline constexpr KeyCode down_key = 40;
+inline constexpr KeyCode delete_key = 46;
 
 struct ControlVisualState {
     bool enabled{}, hovered{}, focused{}, pressed{};
@@ -121,6 +124,29 @@ private:
     std::uint64_t open_focus_{};
 };
 
+struct TextSelection {
+    std::size_t anchor{}, caret{};
+    bool operator==(const TextSelection&) const = default;
+};
+
+enum class TextEditAction {
+    previous, next, start, end, select_all, replace_selection, replace_all,
+    erase_previous, erase_next, copy, cut, paste, undo, redo,
+};
+
+struct TextEdit {
+    TextEditAction action;
+    std::string_view utf8{};
+    bool extend{};
+};
+
+struct TextEditCallbacks {
+    // A failed publication must leave the host value intact. Arguments are borrowed during the call.
+    std::function<Result<void>(std::string_view)> publish;
+    std::function<Result<std::string>()> read_clipboard;
+    std::function<Result<void>(std::string_view)> write_clipboard;
+};
+
 class TextInput {
 public:
     class EditSession {
@@ -138,17 +164,43 @@ public:
         : button_(input, target), max_bytes_(max_bytes) {}
     [[nodiscard]] Result<void> setEnabled(bool enabled) { return button_.setEnabled(enabled); }
     [[nodiscard]] Result<EventReply> handle(const RoutedEvent& event);
+    // Routes standard editing keys through the current focus session and host callbacks.
+    [[nodiscard]] Result<EventReply> handle(const RoutedEvent& event, const TextEditCallbacks& callbacks);
     // A successful result contains a session only while enabled and focused.
     [[nodiscard]] Result<std::optional<EditSession>> beginInput() const noexcept;
     // Validate and copy a complete single-line UTF-8 value from the host.
     [[nodiscard]] Result<std::string> commit(EditSession session, std::string_view utf8) const;
+    // Synchronize an external value, putting the caret at the end and discarding edit history.
+    [[nodiscard]] Result<void> setText(std::string_view utf8);
+    [[nodiscard]] std::string_view text() const & noexcept { return current_.text; }
+    std::string_view text() const && = delete;
+    [[nodiscard]] TextSelection selection() const noexcept { return current_.selection; }
+    // Both offsets are UTF-8 byte offsets at extended grapheme boundaries.
+    [[nodiscard]] Result<bool> setSelection(EditSession session, TextSelection selection) noexcept;
+    // Reports any change to the value or selection, including undo and redo.
+    [[nodiscard]] Result<bool> edit(EditSession session, TextEdit edit, const TextEditCallbacks& callbacks = {});
     [[nodiscard]] Result<ControlVisualState> visualState(std::optional<ComponentHandle> hit = {}) const noexcept {
         return button_.visualState(hit);
     }
 
 private:
+    struct EditState {
+        std::string text;
+        std::vector<std::size_t> graphemes;
+        TextSelection selection;
+    };
+
+    [[nodiscard]] Result<void> validateSession(EditSession session) const noexcept;
+    [[nodiscard]] Result<EditState> analyze(std::string text, std::size_t target) const;
+    [[nodiscard]] Result<bool> restore(std::vector<EditState>& from, std::vector<EditState>& to,
+        const TextEditCallbacks& callbacks);
+    void remember(std::vector<EditState>& history) noexcept;
+
     Button button_;
     std::size_t max_bytes_;
+    EditState current_;
+    std::vector<EditState> undo_, redo_;
+    bool editing_{};
 };
 
 } // namespace graphics_ui::core

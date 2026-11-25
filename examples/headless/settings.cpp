@@ -144,6 +144,39 @@ void verifyValueControls() {
             settings.name() == "홍길동", "Settings accepted input from a retired name session");
     settings.close();
 }
+
+void verifyEditing() {
+    Settings settings;
+    std::string clipboard;
+    settings.setNameClipboard({{}, [&]() -> Result<std::string> { return clipboard; },
+        [&](std::string_view value) -> Result<void> { clipboard = value; return {}; }});
+    settings.render(340);
+    const std::string decomposed = "e\xcc\x81";
+    const std::string emoji = "\xf0\x9f\x91\xa9\xe2\x80\x8d\xf0\x9f\x92\xbb";
+    const auto key = [&](KeyCode code, KeyModifiers mods = KeyModifiers::none) {
+        return settings.keyEvent({KeyAction::down, {code, mods}});
+    };
+    settings.editName(decomposed + emoji);
+    require(key(home_key) && key(right_key, KeyModifiers::shift) && settings.nameSelection() == TextSelection{0, 3} &&
+            key('C', KeyModifiers::control) && clipboard == decomposed && key(delete_key) && settings.name() == emoji,
+            "Settings input failed to select, copy or delete the combining grapheme");
+    require(key('V', KeyModifiers::control) && settings.name() == decomposed + emoji &&
+            key(end_key) && key(backspace_key) && settings.name() == decomposed,
+            "Settings input failed to paste and delete the emoji grapheme");
+    require(key('Z', KeyModifiers::control) && settings.name() == decomposed + emoji &&
+            key('Y', KeyModifiers::control) && settings.name() == decomposed,
+            "Settings undo or redo did not update its StateStore");
+    require(key('A', KeyModifiers::control) && key('X', KeyModifiers::control) &&
+            settings.name().empty() && !settings.saveWithShortcut() && clipboard == decomposed, "Cut did not disable Save");
+    require(key('Z', KeyModifiers::control) && settings.name() == decomposed &&
+            settings.nameSelection() == TextSelection{0, 3} && settings.saveWithShortcut() && settings.saveCount() == 1,
+            "Undo did not restore text, selection and Save eligibility");
+    clipboard = std::string(33, 'a');
+    require(key('V', KeyModifiers::control) && settings.name() == decomposed && settings.nameSelection() == TextSelection{0, 3},
+            "Rejected paste changed the selection or domain value");
+    settings.close();
+    std::cout << "{\"settings_editing\":\"passed\",\"clipboard\":\"in_memory\",\"saved\":1}\n";
+}
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -153,7 +186,8 @@ int main(int argc, char* argv[]) {
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-lifetimes") verifyLifetimes();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-style") verifyStyles();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-values") verifyValueControls();
-        else throw std::runtime_error("Usage: gui_core_settings [--verify-lifetimes|--verify-style|--verify-values]");
+        else if (argc == 2 && std::string_view(argv[1]) == "--verify-editing") verifyEditing();
+        else throw std::runtime_error("Usage: gui_core_settings [--verify-lifetimes|--verify-style|--verify-values|--verify-editing]");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return EXIT_FAILURE;
