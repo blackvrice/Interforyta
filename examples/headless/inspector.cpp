@@ -1,4 +1,4 @@
-#include "settings_inspection.hpp"
+#include "layout_debug_probe.hpp"
 
 #include <cstdlib>
 #include <limits>
@@ -12,14 +12,15 @@ using namespace graphics_ui::example;
 void run(std::istream& input, std::ostream& output) {
     Settings settings;
     ComponentInspector inspector;
+    settings.captureLayoutDiagnostics(true);
     double width = 340, height = 260;
     const auto reload = [&] {
         settings.render(width, height);
         checked(inspector.refresh(settings.tree(), &settings.frame()), "capture Settings components");
     };
     reload();
-    output << "tree | select generation | pick x y | clear | resize width height | remove-save | restore-save | quit\n";
-    writeSettingsInspection(output, inspector);
+    output << "tree | select generation | pick x y | clear | resize width height | remove-save | restore-save | layout-probe | quit\n";
+    writeSettingsInspection(output, inspector, settings);
     for (std::string line; std::getline(input, line);) {
         std::istringstream words(line);
         words.imbue(std::locale::classic());
@@ -28,7 +29,10 @@ void run(std::istream& input, std::ostream& output) {
         bool valid = true;
         const auto end = [&] { return (words >> std::ws).eof(); };
         if (command == "quit" && end()) break;
-        if (command == "tree" && end()) {
+        if (command == "layout-probe" && end()) {
+            layoutDebugProbe(output);
+            continue;
+        } else if (command == "tree" && end()) {
             reload();
         } else if (command == "clear" && end()) {
             inspector.clearSelection();
@@ -57,7 +61,7 @@ void run(std::istream& input, std::ostream& output) {
                 reload();
             }
         } else valid = false;
-        if (valid) writeSettingsInspection(output, inspector);
+        if (valid) writeSettingsInspection(output, inspector, settings);
         else output << "Invalid command or arguments\n";
     }
     settings.close();
@@ -164,13 +168,37 @@ void verify() {
     std::cout << "{\"component_inspector\":\"passed\",\"live_settings\":true,\"remount_generation_changed\":true,"
               << "\"hidden_selection\":true,\"wrong_thread_rejected\":true,\"interactive_commands\":true}\n";
 }
+
+void verifyLayout() {
+    std::istringstream commands("select 10\nresize 180 145\ntree\nremove-save\nrestore-save\nlayout-probe\nquit\n");
+    std::ostringstream transcript;
+    run(commands, transcript);
+    const auto output = transcript.str();
+    require(output.contains("Layout rebuilt [viewport]") && output.contains("Layout reused\nLast rebuild [viewport]") &&
+        output.contains("Layout rebuilt [tree]") && output.contains("Parent offer [0,") &&
+        output.contains("Parent offer overrides local width limits") && output.contains("Intrinsic cache content offer changed") &&
+        output.contains("Rejected invalid style on generation 2"), "Inspector did not explain the live frame and diagnostic fixture");
+    Settings settings;
+    settings.captureLayoutDiagnostics(true);
+    settings.render(340, 260);
+    require(settings.click(Control::language), "open Settings language popup");
+    settings.render(340, 260);
+    require(settings.lastLayoutUpdate().popup && settings.lastLayoutUpdate().rebuild(), "Inspector missed popup layout invalidation");
+    settings.captureLayoutDiagnostics(false);
+    settings.render(340, 260);
+    require(!settings.layoutDiagnostics(), "Settings retained diagnostics after disabling capture");
+    settings.close();
+    std::cout << "{\"layout_debugger\":\"passed\",\"settings_frame_reuse\":true,\"constraints\":true,"
+              << "\"cache_invalidation\":true,\"flex_final_offer\":true}\n";
+}
 } // namespace
 
 int main(int argc, char** argv) try {
     std::cout.imbue(std::locale::classic());
     if (argc == 1) run(std::cin, std::cout);
     else if (argc == 2 && std::string_view(argv[1]) == "--verify") verify();
-    else throw std::runtime_error("Usage: gui_core_inspector [--verify]");
+    else if (argc == 2 && std::string_view(argv[1]) == "--verify-layout") verifyLayout();
+    else throw std::runtime_error("Usage: gui_core_inspector [--verify|--verify-layout]");
     return EXIT_SUCCESS;
 } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

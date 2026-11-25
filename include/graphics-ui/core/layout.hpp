@@ -61,6 +61,43 @@ struct LayoutNode {
     std::optional<std::uint64_t> intrinsic_revision;
 };
 
+enum class LayoutCacheDecision { uncached, cold, visibility_changed, revision_changed, offer_changed, hit, same_pass };
+
+struct LayoutIntrinsicDiagnostic {
+    ComponentHandle component;
+    LayoutConstraints content_offer;
+    LayoutCacheDecision decision;
+};
+
+struct LayoutNodeDiagnostic {
+    ComponentHandle component;
+    LayoutStyle style;
+    LayoutConstraints parent_offer, box_limits, content_offer;
+    LayoutSize natural, measured;
+};
+
+enum class LayoutFailureReason {
+    invalid_viewport, descriptor_count, invalid_tree, stale_descriptor, duplicate_descriptor,
+    invalid_style, intrinsic_on_container, leaf_with_children, intrinsic_measurement, measurement,
+};
+
+struct LayoutFailure {
+    ErrorCode error;
+    LayoutFailureReason reason;
+    std::optional<ComponentHandle> component;
+};
+
+// A successful trace owns the final node measurements and intrinsic cache decisions in evaluation order.
+// A failed trace contains the location and error, with both collections empty.
+// A reentrant LayoutCache call rejected as busy leaves the trace untouched.
+struct LayoutDiagnostics {
+    std::uint64_t tree_revision{};
+    LayoutConstraints viewport;
+    std::vector<LayoutNodeDiagnostic> nodes;
+    std::vector<LayoutIntrinsicDiagnostic> intrinsic;
+    std::optional<LayoutFailure> failure;
+};
+
 class LayoutMeasurement {
 public:
     [[nodiscard]] std::uint64_t treeRevision() const noexcept { return tree_revision_; }
@@ -91,9 +128,13 @@ public:
     // Use on a single thread. The cache retains dimensions from the last successful measurement.
     [[nodiscard]] Result<LayoutMeasurement> measure(const ComponentSnapshot& tree,
         std::span<const LayoutNode> nodes, LayoutConstraints viewport = {});
+    [[nodiscard]] Result<LayoutMeasurement> measure(const ComponentSnapshot& tree,
+        std::span<const LayoutNode> nodes, LayoutConstraints viewport, LayoutDiagnostics& diagnostics);
 
 private:
     friend struct detail::LayoutPass;
+    [[nodiscard]] Result<LayoutMeasurement> measureImpl(const ComponentSnapshot& tree,
+        std::span<const LayoutNode> nodes, LayoutConstraints viewport, LayoutDiagnostics* diagnostics);
     struct IntrinsicEntry {
         ComponentHandle component;
         std::uint64_t visibility_revision, revision;
@@ -129,6 +170,8 @@ private:
 // Supply one descriptor per mounted component. Descriptors can be in any order.
 [[nodiscard]] Result<LayoutMeasurement> measureLayout(const ComponentSnapshot& tree, std::span<const LayoutNode> nodes,
                                                       LayoutConstraints viewport = {});
+[[nodiscard]] Result<LayoutMeasurement> measureLayout(const ComponentSnapshot& tree, std::span<const LayoutNode> nodes,
+                                                      LayoutConstraints viewport, LayoutDiagnostics& diagnostics);
 // Arrange a measurement at a logical origin. Re-measure if size constraints change.
 [[nodiscard]] Result<LayoutFrame> arrangeLayout(const LayoutMeasurement& measurement, LayoutPoint origin = {});
 

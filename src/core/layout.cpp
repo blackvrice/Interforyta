@@ -143,6 +143,12 @@ Result<LayoutSize> intrinsicSize(const LayoutNode& node, const LayoutConstraints
 } // namespace
 
 struct LayoutPass {
+    static std::unexpected<ErrorCode> fail(LayoutDiagnostics* trace, LayoutFailureReason reason, ErrorCode error,
+                                          std::optional<ComponentHandle> component = {}) noexcept {
+        if (trace) trace->failure = LayoutFailure{error, reason, component};
+        return std::unexpected(error);
+    }
+
     struct WorkNode {
         std::size_t parent = no_index;
         std::size_t output = no_index;
@@ -199,22 +205,41 @@ struct LayoutPass {
 
     static Result<LayoutSize> measureLeaf(const WorkNode& work, const ComponentInfo& component, const LayoutConstraints& offer,
                                          LayoutCache* cache,
-                                         std::vector<LayoutCache::IntrinsicEntry>& next) {
+                                         std::vector<LayoutCache::IntrinsicEntry>& next, LayoutDiagnostics* trace) {
         const auto& descriptor = *work.descriptor;
-        if (!cache || !descriptor.intrinsic || !descriptor.intrinsic_revision)
-            return intrinsicSize(descriptor, offer);
+        const auto evaluate = [&]() -> Result<LayoutSize> {
+            auto size = intrinsicSize(descriptor, offer);
+            if (!size) return fail(trace, LayoutFailureReason::intrinsic_measurement, size.error(), component.handle);
+            return size;
+        };
+        if (!descriptor.intrinsic) return LayoutSize{};
+        if (!cache || !descriptor.intrinsic_revision) {
+            if (trace) trace->intrinsic.push_back({component.handle, offer, LayoutCacheDecision::uncached});
+            return evaluate();
+        }
 
         const auto generation = component.handle.generation();
         auto saved = std::ranges::lower_bound(cache->entries_, generation, {},
             [](const auto& entry) { return entry.component.generation(); });
+        const auto previous = saved;
         for (; saved != cache->entries_.end() && saved->component == component.handle; ++saved) {
             if (saved->visibility_revision == component.visibility_revision &&
                 saved->revision == *descriptor.intrinsic_revision && saved->offer == offer) {
                 next.push_back(*saved);
+                if (trace) trace->intrinsic.push_back({component.handle, offer, LayoutCacheDecision::hit});
                 return saved->size;
             }
         }
-        auto size = intrinsicSize(descriptor, offer);
+        if (trace) {
+            auto decision = LayoutCacheDecision::cold;
+            if (previous != saved) {
+                if (previous->visibility_revision != component.visibility_revision) decision = LayoutCacheDecision::visibility_changed;
+                else if (previous->revision != *descriptor.intrinsic_revision) decision = LayoutCacheDecision::revision_changed;
+                else decision = LayoutCacheDecision::offer_changed;
+            }
+            trace->intrinsic.push_back({component.handle, offer, decision});
+        }
+        auto size = evaluate();
         if (size)
             next.push_back({component.handle, component.visibility_revision, *descriptor.intrinsic_revision, offer, *size});
         return size;
@@ -244,6 +269,7 @@ struct LayoutPass {
         std::span<const ComponentInfo> components;
         LayoutCache* cache;
         std::vector<LayoutCache::IntrinsicEntry>& next;
+        LayoutDiagnostics* trace;
         std::vector<std::size_t> sources{}, heads{};
         std::vector<Evaluation> evaluations{};
         std::vector<Choice> choices{};
@@ -277,9 +303,11 @@ struct LayoutPass {
             heads[index] = id;
             if (node.kind == LayoutKind::leaf) {
                 if (!saved_leaf) {
-                    const auto size = measureLeaf(data, components[sources[index]], content, cache, next);
+                    const auto size = measureLeaf(data, components[sources[index]], content, cache, next, trace);
                     if (!size) return std::unexpected(size.error());
                     saved_leaf = withPadding(*size, node.padding);
+                } else if (trace && data.descriptor->intrinsic) {
+                    trace->intrinsic.push_back({node.component, content, LayoutCacheDecision::same_pass});
                 }
                 if (!nonnegative(saved_leaf->width) || !nonnegative(saved_leaf->height))
                     return std::unexpected(ErrorCode::limit_exceeded);
@@ -389,14 +417,32 @@ struct LayoutPass {
             // The alternative offers were measured against the same topology. Publish only the
             // measurements selected by the root, then compute grid offsets from those sizes.
             heads.front() = *root;
+            if (trace) trace->nodes.front().parent_offer = viewport;
             for (std::size_t index = 0; index < nodes.size(); ++index) {
                 auto& node = nodes[index];
                 const auto& selected = evaluations[heads[index]];
                 node.size = selected.size;
                 node.natural = selected.natural;
                 auto slot = selected.children;
-                for (auto child = node.first_child; child != no_index; child = nodes[child].next_sibling)
-                    heads[child] = choices[slot++].evaluation;
+                if (trace) {
+                    auto& entry = trace->nodes[index];
+                    const auto& data = source(index);
+                    entry = {node.component, data.descriptor->style, entry.parent_offer, selected.box,
+                             contentFor(selected.box, data.padding), selected.natural, selected.size};
+                    const auto offer = childOffer(node.kind, entry.content_offer, data);
+                    for (auto child = node.first_child; child != no_index; child = nodes[child].next_sibling) {
+                        auto& child_offer = trace->nodes[child].parent_offer;
+                        child_offer = offer;
+                        if (isFlex(node.kind)) {
+                            const auto extent = choices[slot].extent;
+                            (isRow(node.kind) ? child_offer.width : child_offer.height) = {extent, extent};
+                        }
+                        heads[child] = choices[slot++].evaluation;
+                    }
+                } else {
+                    for (auto child = node.first_child; child != no_index; child = nodes[child].next_sibling)
+                        heads[child] = choices[slot++].evaluation;
+                }
             }
             for (std::size_t index = 0; index < nodes.size(); ++index)
                 if (nodes[index].kind == LayoutKind::grid)
@@ -406,9 +452,10 @@ struct LayoutPass {
     };
 
     static Result<LayoutMeasurement> measure(const ComponentSnapshot& tree, std::span<const LayoutNode> descriptors,
-                                             const LayoutConstraints& viewport, LayoutCache* cache = nullptr) {
-        if (!valid(viewport) || tree.components.size() != descriptors.size())
-            return std::unexpected(ErrorCode::invalid_argument);
+                                             const LayoutConstraints& viewport, LayoutCache* cache, LayoutDiagnostics* trace) {
+        using Reason = LayoutFailureReason;
+        if (!valid(viewport)) return fail(trace, Reason::invalid_viewport, ErrorCode::invalid_argument);
+        if (tree.components.size() != descriptors.size()) return fail(trace, Reason::descriptor_count, ErrorCode::invalid_argument);
         LayoutMeasurement result;
         result.tree_revision_ = tree.revision;
         if (descriptors.empty()) {
@@ -427,27 +474,28 @@ struct LayoutPass {
             const auto generation = component.handle.generation();
             if (owner == 0 || component.handle.owner_ != owner || generation == 0 ||
                 component.parent.has_value() != (index != 0) || !indices.emplace(generation, index).second)
-                return std::unexpected(ErrorCode::invalid_argument);
+                return fail(trace, Reason::invalid_tree, ErrorCode::invalid_argument, component.handle);
             bool effective = component.visible;
             if (component.parent) {
                 const auto parent = indices.find(component.parent->generation());
                 if (parent == indices.end() || parent->second >= index || components[parent->second].handle != *component.parent)
-                    return std::unexpected(ErrorCode::invalid_argument);
+                    return fail(trace, Reason::invalid_tree, ErrorCode::invalid_argument, component.handle);
                 work[index].parent = parent->second;
                 effective = effective && components[parent->second].effectively_visible;
             }
-            if (component.effectively_visible != effective) return std::unexpected(ErrorCode::invalid_argument);
+            if (component.effectively_visible != effective) return fail(trace, Reason::invalid_tree, ErrorCode::invalid_argument, component.handle);
             if (effective) ++visible_count;
         }
         for (const auto& descriptor : descriptors) {
             const auto found = indices.find(descriptor.component.generation());
             if (found == indices.end() || components[found->second].handle != descriptor.component)
-                return std::unexpected(ErrorCode::stale_handle);
+                return fail(trace, Reason::stale_descriptor, ErrorCode::stale_handle, descriptor.component);
             auto& node = work[found->second];
             const auto& style = descriptor.style;
-            if (node.descriptor || !valid(style) ||
-                (style.kind != LayoutKind::leaf && (descriptor.intrinsic || descriptor.intrinsic_revision)))
-                return std::unexpected(ErrorCode::invalid_argument);
+            if (node.descriptor) return fail(trace, Reason::duplicate_descriptor, ErrorCode::invalid_argument, descriptor.component);
+            if (!valid(style)) return fail(trace, Reason::invalid_style, ErrorCode::invalid_argument, descriptor.component);
+            if (style.kind != LayoutKind::leaf && (descriptor.intrinsic || descriptor.intrinsic_revision))
+                return fail(trace, Reason::intrinsic_on_container, ErrorCode::invalid_argument, descriptor.component);
             node.descriptor = &descriptor;
             node.padding = {style.padding.left + style.padding.right, style.padding.top + style.padding.bottom};
             if (!std::isfinite(node.padding.width) || !std::isfinite(node.padding.height))
@@ -460,7 +508,8 @@ struct LayoutPass {
         for (std::size_t index = 0; index < components.size(); ++index) {
             auto& node = work[index];
             auto* parent = node.parent == no_index ? nullptr : &work[node.parent];
-            if (parent && parent->descriptor->style.kind == LayoutKind::leaf) return std::unexpected(ErrorCode::invalid_argument);
+            if (parent && parent->descriptor->style.kind == LayoutKind::leaf)
+                return fail(trace, Reason::leaf_with_children, ErrorCode::invalid_argument, parent->descriptor->component);
             if (!components[index].effectively_visible) continue;
             const auto& style = node.descriptor->style;
             has_flex |= isFlex(style.kind);
@@ -483,10 +532,11 @@ struct LayoutPass {
 
         std::vector<LayoutCache::IntrinsicEntry> next;
         if (cache) next.reserve(std::min(cache->entries_.size(), visible_count));
+        if (trace) trace->nodes.resize(visible_count);
         if (has_flex) {
             // Flex needs both natural and assigned offers. Keep alternative measurements local
             // to this pass so the ordinary Row/Column/Grid path keeps its single traversal.
-            FlexPass flex{result.nodes_, work, components, cache, next};
+            FlexPass flex{result.nodes_, work, components, cache, next, trace};
             if (auto measured = flex.run(viewport); !measured) return std::unexpected(measured.error());
         } else {
             for (std::size_t work_index = work.size(); work_index-- > 0;) {
@@ -495,7 +545,7 @@ struct LayoutPass {
                 auto& node = result.nodes_[work_node.output];
                 LayoutSize content;
                 if (node.kind == LayoutKind::leaf) {
-                    const auto size = measureLeaf(work_node, components[work_index], work_node.content, cache, next);
+                    const auto size = measureLeaf(work_node, components[work_index], work_node.content, cache, next, trace);
                     if (!size) return std::unexpected(size.error());
                     content = *size;
                 } else if (node.kind == LayoutKind::grid) {
@@ -507,11 +557,37 @@ struct LayoutPass {
                 if (!std::isfinite(node.natural.width) || !std::isfinite(node.natural.height))
                     return std::unexpected(ErrorCode::limit_exceeded);
                 node.size = {fit(node.natural.width, work_node.box.width), fit(node.natural.height, work_node.box.height)};
+                if (trace) {
+                    const auto* parent = work_node.parent == no_index ? nullptr : &work[work_node.parent];
+                    const auto offer = parent ? childOffer(parent->descriptor->style.kind, parent->content, *parent) : viewport;
+                    trace->nodes[work_node.output] = {node.component, work_node.descriptor->style, offer,
+                        work_node.box, work_node.content, node.natural, node.size};
+                }
             }
         }
         if (cache) {
             std::ranges::sort(next, {}, [](const auto& entry) { return entry.component.generation(); });
             cache->entries_.swap(next);
+        }
+        return result;
+    }
+
+    static Result<LayoutMeasurement> run(const ComponentSnapshot& tree, std::span<const LayoutNode> descriptors,
+                                         const LayoutConstraints& viewport, LayoutCache* cache, LayoutDiagnostics* trace) {
+        if (trace) *trace = LayoutDiagnostics{tree.revision, viewport, {}, {}, {}};
+        auto result = [&]() -> Result<LayoutMeasurement> {
+            try {
+                return measure(tree, descriptors, viewport, cache, trace);
+            } catch (const std::bad_alloc&) {
+                return std::unexpected(ErrorCode::out_of_memory);
+            } catch (const std::length_error&) {
+                return std::unexpected(ErrorCode::limit_exceeded);
+            }
+        }();
+        if (trace && !result) {
+            trace->nodes.clear();
+            trace->intrinsic.clear();
+            if (!trace->failure) fail(trace, LayoutFailureReason::measurement, result.error());
         }
         return result;
     }
@@ -599,13 +675,12 @@ std::optional<ComponentHandle> LayoutFrame::hitTest(LayoutPoint point) const noe
 
 Result<LayoutMeasurement> measureLayout(const ComponentSnapshot& tree, std::span<const LayoutNode> nodes,
                                         LayoutConstraints viewport) {
-    try {
-        return detail::LayoutPass::measure(tree, nodes, viewport);
-    } catch (const std::bad_alloc&) {
-        return std::unexpected(ErrorCode::out_of_memory);
-    } catch (const std::length_error&) {
-        return std::unexpected(ErrorCode::limit_exceeded);
-    }
+    return detail::LayoutPass::run(tree, nodes, viewport, nullptr, nullptr);
+}
+
+Result<LayoutMeasurement> measureLayout(const ComponentSnapshot& tree, std::span<const LayoutNode> nodes,
+                                        LayoutConstraints viewport, LayoutDiagnostics& diagnostics) {
+    return detail::LayoutPass::run(tree, nodes, viewport, nullptr, &diagnostics);
 }
 
 Result<LayoutFrame> arrangeLayout(const LayoutMeasurement& measurement, LayoutPoint origin) {
@@ -620,19 +695,23 @@ Result<LayoutFrame> arrangeLayout(const LayoutMeasurement& measurement, LayoutPo
 
 Result<LayoutMeasurement> LayoutCache::measure(const ComponentSnapshot& tree, std::span<const LayoutNode> nodes,
                                                LayoutConstraints viewport) {
+    return measureImpl(tree, nodes, viewport, nullptr);
+}
+
+Result<LayoutMeasurement> LayoutCache::measure(const ComponentSnapshot& tree, std::span<const LayoutNode> nodes,
+                                               LayoutConstraints viewport, LayoutDiagnostics& diagnostics) {
+    return measureImpl(tree, nodes, viewport, &diagnostics);
+}
+
+Result<LayoutMeasurement> LayoutCache::measureImpl(const ComponentSnapshot& tree, std::span<const LayoutNode> nodes,
+                                                   LayoutConstraints viewport, LayoutDiagnostics* diagnostics) {
     if (measuring_) return std::unexpected(ErrorCode::busy);
     measuring_ = true;
     struct Reset {
         bool& measuring;
         ~Reset() { measuring = false; }
     } reset{measuring_};
-    try {
-        return detail::LayoutPass::measure(tree, nodes, viewport, this);
-    } catch (const std::bad_alloc&) {
-        return std::unexpected(ErrorCode::out_of_memory);
-    } catch (const std::length_error&) {
-        return std::unexpected(ErrorCode::limit_exceeded);
-    }
+    return detail::LayoutPass::run(tree, nodes, viewport, this, diagnostics);
 }
 
 } // namespace graphics_ui::core

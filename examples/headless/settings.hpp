@@ -47,6 +47,11 @@ struct NameDecoration {
 };
 using DecorateName = std::function<NameDecoration(const DrawText&, TextSelection)>;
 
+struct SettingsLayoutUpdate {
+    bool initial{}, capture_requested{}, viewport{}, tree{}, style{}, popup{};
+    bool rebuild() const noexcept { return initial || capture_requested || viewport || tree || style || popup; }
+};
+
 struct NameComposition {
     std::string text;
     TextSelection caret, range;
@@ -155,10 +160,12 @@ public:
         if (!styled) throw std::runtime_error("Resolve Settings style: " + styled.error().name);
         active_dark_ = dark;
         const auto language_highlight = checked(language_combo_->highlighted(), "read language list");
-        layout_dirty_ = layout_dirty_ || layout_width_ != width || layout_height_ != height ||
-            frame_.treeRevision() != mounted_.revision || styles_.frame().changed().layout ||
-            language_open_ != language_highlight.has_value();
-        if (layout_dirty_) {
+        const bool initial = frame_.treeRevision() == 0;
+        const bool requested = !initial && layout_diagnostics_ &&
+            (layout_diagnostics_->tree_revision == 0 || layout_diagnostics_->failure.has_value());
+        const SettingsLayoutUpdate update{initial, requested, layout_width_ != width || layout_height_ != height,
+            frame_.treeRevision() != mounted_.revision, styles_.frame().changed().layout, language_open_ != language_highlight.has_value()};
+        if (update.rebuild()) {
             std::vector<LayoutNode> layout;
             layout.reserve(mounted_.components.size());
             for (const auto& component : mounted_.components) {
@@ -183,11 +190,15 @@ public:
                 layout.back().style.padding = properties.padding;
                 layout.back().style.gap = properties.gap;
             }
-            frame_ = checked(arrangeLayout(checked(measureLayout(mounted_, layout), "measure settings")), "arrange settings");
+            auto measurement = layout_diagnostics_ ? measureLayout(mounted_, layout, {}, *layout_diagnostics_) : measureLayout(mounted_, layout);
+            frame_ = checked(arrangeLayout(checked(std::move(measurement), "measure settings")), "arrange settings");
             layout_width_ = width;
             layout_height_ = height;
             language_open_ = language_highlight.has_value();
-            layout_dirty_ = false;
+        }
+        if (layout_diagnostics_) {
+            last_layout_update_ = update;
+            if (update.rebuild()) last_layout_rebuild_ = update;
         }
         const auto boxes = frame_.boxes();
         std::vector<std::array<DrawCommand, 2>> commands(boxes.size());
@@ -343,6 +354,15 @@ public:
     [[nodiscard]] const DisplayList& displayList() const noexcept { return display_; }
     [[nodiscard]] const LayoutFrame& frame() const noexcept { return frame_; }
     [[nodiscard]] const StyleFrame& styleFrame() const noexcept { return styles_.frame(); }
+
+    void captureLayoutDiagnostics(bool enabled) {
+        if (enabled == layout_diagnostics_.has_value()) return;
+        if (enabled) layout_diagnostics_.emplace();
+        else layout_diagnostics_.reset();
+    }
+    [[nodiscard]] const std::optional<LayoutDiagnostics>& layoutDiagnostics() const noexcept { return layout_diagnostics_; }
+    [[nodiscard]] SettingsLayoutUpdate lastLayoutUpdate() const noexcept { return last_layout_update_; }
+    [[nodiscard]] SettingsLayoutUpdate lastLayoutRebuild() const noexcept { return last_layout_rebuild_; }
 
     [[nodiscard]] std::vector<SemanticNode> semantics() const {
         const auto focus = checked(input_->focus(), "read Settings semantic focus");
@@ -579,7 +599,8 @@ private:
     std::optional<bool> active_dark_;
     double layout_width_{};
     std::optional<double> layout_height_;
-    bool layout_dirty_ = true;
+    std::optional<LayoutDiagnostics> layout_diagnostics_;
+    SettingsLayoutUpdate last_layout_update_, last_layout_rebuild_;
     bool language_open_{};
     LayoutFrame frame_;
     DisplayList display_;

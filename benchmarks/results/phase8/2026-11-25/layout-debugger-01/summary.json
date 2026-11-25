@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "task_id": "P8-02",
+  "date_seoul": "2026-11-25",
+  "parent_commit": "09c659304e80691b542bf6492f27814630323424",
+  "status": "complete_core_layout_diagnostics_and_settings_integration",
+  "configuration": "Windows x64 MSVC Release, standalone installed examples, AddressSanitizer, isolated Win32 desktop",
+  "tests_passed": {
+    "release": 64,
+    "installed-consumer": 1,
+    "installed-examples": 17,
+    "asan": 10,
+    "sdk": 11
+  },
+  "core_layout_debugger": {
+    "layout_debugger": "passed",
+    "settings_frame_reuse": true,
+    "constraints": true,
+    "cache_invalidation": true,
+    "flex_final_offer": true
+  },
+  "win32_panel": {
+    "settings_inspector": "passed",
+    "owned_native_panel": true,
+    "read_only_pick": true,
+    "retired_selection": true,
+    "layout_diagnostics": true
+  },
+  "reproduced": {
+    "child_minimum_width": 120,
+    "parent_maximum_width": 80,
+    "measured_child_width": 80,
+    "arranged_child_overflow_width": 40,
+    "invalid_style_component_generation": 2,
+    "cache_decisions": [
+      "cold",
+      "hit",
+      "offer_changed",
+      "revision_changed",
+      "visibility_changed"
+    ]
+  },
+  "source_files_sha256": {
+    "include/graphics-ui/core/layout.hpp": "8266da87dd0aba9b9b7bbfff52e86fee77d50dca55d0ac4a4b463f9f7ca41bb7",
+    "src/core/layout.cpp": "9c5cc62518f9611485267f6238b7b954df08267f119e80988833e2abed6165b8",
+    "examples/headless/settings.hpp": "4ff6f266fad1ec2eeb5d0c0a7e5cd1c145cbe77b40aa45e1b6fa08b2252062d1",
+    "examples/headless/settings_inspection.hpp": "2077721b5435539920c5d65649a201c3265b6d0a2a45f1c5832d7fb80dcd3703",
+    "examples/headless/layout_debug_probe.hpp": "2e03082fb09156d09e311805110ef0af51da16e31a3671d6e56f47b29627df15",
+    "examples/headless/inspector.cpp": "dc46d51c47da08556c12e5d90538c94e2d767223ec1cad58d625ad49bdb917bb",
+    "examples/headless/CMakeLists.txt": "94cd8c5819ad8bc20477e7e891ca5309bc20edf50ceac910e4f411f4cdc16fba",
+    "examples/sdk/settings.cpp": "53cc38ca434a3c9eb5706b7097f1701c14b6d01d8ab5b60e459504dea67d5d3d",
+    "examples/sdk/settings_inspector.hpp": "bf73ad1887508407855388d7c3e51cb3ba0a613512a1d52b7cb877b63fb6d50f"
+  },
+  "evidence_files_sha256": {
+    "asan.xml": "6e103f24e45e96638e64553b21c02c1d0939e26eeb3368a70fb0a7b62e147e3d",
+    "installed-consumer.xml": "6326220ff61dbd3ed441f729f1d276d76c589445840659bb161eee4c9188b6b7",
+    "installed-examples.xml": "4f9c4496185aef8258308bbe80ef1909a6786d499db897c4d31e1b713528f7eb",
+    "interactive.txt": "cbcc489a740dbdc22fd8d3fabc6dd6ae74435fc6c32cf6ce5aefb1d09bc8216b",
+    "release.xml": "7852b7cb5cb9e3195f018372faed86b09dc14128b83e19c6b7f37f768ccd982a",
+    "sdk.xml": "4a59a624de08354b2ec5928b4dca23a1002cf27d2dd9d77deb6aa79304fead97"
+  }
+}

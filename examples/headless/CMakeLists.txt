@@ -73,6 +73,7 @@ if(BUILD_TESTING)
   add_test(NAME core_settings_composition_contracts COMMAND gui_core_settings --verify-composition)
   add_test(NAME core_settings_accessibility_contracts COMMAND gui_core_settings --verify-accessibility)
   add_test(NAME core_inspector_contracts COMMAND gui_core_inspector --verify)
+  add_test(NAME core_layout_debugger_contracts COMMAND gui_core_inspector --verify-layout)
   add_test(NAME core_virtual_list_contracts COMMAND gui_core_virtual_list)
   add_test(NAME core_data_view_scale_contracts COMMAND gui_core_data_views)
   add_test(NAME core_visual_effects_contracts COMMAND gui_core_visual_effects)
@@ -85,5 +86,5 @@ if(BUILD_TESTING)
   set_tests_properties(core_hello_world_snapshot_contracts core_settings_snapshot_contracts
     core_example_lifetime_contracts core_settings_style_contracts core_settings_value_contracts core_settings_editing_contracts
     core_settings_composition_contracts core_settings_accessibility_contracts core_virtual_list_contracts
-    core_data_view_scale_contracts core_visual_effects_contracts core_inspector_contracts PROPERTIES TIMEOUT 60)
+    core_data_view_scale_contracts core_visual_effects_contracts core_inspector_contracts core_layout_debugger_contracts PROPERTIES TIMEOUT 60)
 endif()

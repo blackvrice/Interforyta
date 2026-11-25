@@ -421,6 +421,8 @@ struct WindowInput {
                     if (!inspector) inspector = std::make_unique<SettingsInspectorPanel>(window);
                     inspector->show(settings);
                 }
+                settings.captureLayoutDiagnostics(inspector && inspector->visible());
+                InvalidateRect(window, nullptr, FALSE);
             }
             return true;
         }
@@ -959,6 +961,8 @@ void verifyInspector(HWND window, Settings& settings) {
     toggle();
     require(input.inspector && input.inspector->visible() && GetWindow(input.inspector->window(), GW_OWNER) == window &&
         GetFocus() == window, "Inspector did not open as a nonactivating owned window");
+    settings.render(340);
+    input.refreshInspector();
     const auto report = [&] {
         const auto edit = FindWindowExW(input.inspector->window(), nullptr, L"EDIT", nullptr);
         require(edit != nullptr, "Inspector report control is absent");
@@ -968,7 +972,8 @@ void verifyInspector(HWND window, Settings& settings) {
         text.resize(static_cast<std::size_t>(length));
         return text;
     };
-    require(report().contains(L"Tree revision 1") && report().contains(L"Selection none"), "Native inspector did not show the mounted tree");
+    require(report().contains(L"Tree revision 1") && report().contains(L"Selection none") && report().contains(L"Layout rebuilt [capture]"),
+        "Native inspector did not show the mounted tree and its initial diagnostic capture");
     const auto pickSave = [&] {
         const auto point = settings.point(Control::save);
         const auto dpi = input.dpiScale(window);
@@ -980,9 +985,17 @@ void verifyInspector(HWND window, Settings& settings) {
     };
     const auto save = settings.handle(Control::save);
     pickSave();
-    require(report().contains(selectionLine(save)) && report().contains(L"Hit area ") && settings.saveCount() == 0 &&
+    require(report().contains(selectionLine(save)) && report().contains(L"Hit area ") && report().contains(L"Parent offer ") &&
+        report().contains(L"Box limits ") && settings.saveCount() == 0 &&
         checked(settings.input().focus(), "read focus after inspection") == focus && GetCapture() != window,
         "Inspector picking affected the live form or omitted selected geometry");
+    settings.render(340, 145);
+    input.refreshInspector();
+    require(report().contains(selectionLine(save)) && report().contains(L"Layout rebuilt [viewport]"), "Native inspector missed a viewport resize");
+    settings.render(340, 145);
+    input.refreshInspector();
+    require(report().contains(L"Layout reused") && report().contains(L"Last rebuild [viewport]"),
+        "Native inspector missed frame reuse or forgot the preceding rebuild cause");
 
     settings.mount(false);
     require(!input.inspector->pick(settings, {1, 1}) && report().contains(selectionLine(save)),
@@ -1003,9 +1016,10 @@ void verifyInspector(HWND window, Settings& settings) {
     toggle();
     require(input.inspector->visible() && report().contains(selectionLine(remounted)), "Reopening Inspector lost the selected live node");
     toggle();
-    require(!input.inspector && IsWindow(window), "Closing the inspector with F12 did not retire just the panel");
+    require(!input.inspector && !settings.layoutDiagnostics() && IsWindow(window), "Closing the inspector with F12 did not retire the panel and its diagnostics");
     input.rethrow();
-    std::cout << "{\"settings_inspector\":\"passed\",\"owned_native_panel\":true,\"read_only_pick\":true,\"retired_selection\":true}\n";
+    std::cout << "{\"settings_inspector\":\"passed\",\"owned_native_panel\":true,\"read_only_pick\":true,\"retired_selection\":true,"
+              << "\"layout_diagnostics\":true}\n";
 }
 
 class SettingsHost {
@@ -1081,6 +1095,7 @@ private:
         const auto [width, height] = clientExtent();
         const auto dpi = input_.dpiScale(window());
         if (!width || !height || dpi <= 0) return;
+        settings_.captureLayoutDiagnostics(input_.inspector && input_.inspector->visible());
         if (input_.ime.synchronize(settings_)) input_.endComposition();
         settings_.render(std::min(340.0, width / dpi), height / dpi,
             [&](const DrawText& draw, TextSelection selection) { return input_.hits.decoration(draw, selection, dpi); },

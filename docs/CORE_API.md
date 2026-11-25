@@ -142,6 +142,8 @@ if (!routed) return 1;
 
 연속 프레임에서 같은 `LayoutCache`를 보유하고 `cache.measure(snapshot, layout_nodes, viewport)`를 호출한다. 캐시를 적용할 leaf에 `LayoutNode::intrinsic_revision`을 지정하고, 측정 함수 또는 글자·DPI·글꼴처럼 출력에 영향을 주는 입력이 바뀔 때 값을 갱신한다. 동일 핸들·가시성 개정·내용 개정·양축 내용 제안의 intrinsic 크기를 재사용한다. 개정값이 없는 leaf는 계속 매번 측정한다.
 
+두 측정 함수는 `LayoutDiagnostics&`를 추가로 받는다. 진단은 입력 제약·최종 크기와 cache 결정, 잘못된 설명의 세대와 오류 이유를 담는다. Settings 인스펙터는 이 기록을 조회하고 프레임 재계산 이유를 표시한다. [레이아웃 디버거와 오류 재현](LAYOUT_DEBUGGER.md)
+
 컨테이너와 최종 배치 좌표는 매번 계산한다. 캐시는 마지막 성공한 측정의 보이는 leaf에서 사용한 각 내용 제안을 보유한다. Flex의 예비 측정과 배분 후 재측정은 각각 같은 제안이 반복될 때 재사용된다. 측정 오류 뒤에는 기존 캐시를 재사용할 수 있다. 캐시는 하나의 스레드에서 사용한다. 같은 캐시로 콜백 중 재진입하면 `busy`를 반환한다. [Grid·캐시 검증 원자료](../benchmarks/results/phase6/2026-11-25/core-grid-intrinsic-cache-01/summary.json)
 
 <a id="style"></a>

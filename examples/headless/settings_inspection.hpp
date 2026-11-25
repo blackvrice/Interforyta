@@ -22,8 +22,79 @@ inline std::string_view inspectedName(ComponentKey component) noexcept {
     return "Component";
 }
 
-inline void writeSettingsInspection(std::ostream& out, const ComponentInspector& inspector) {
+inline std::string_view cacheDecisionName(LayoutCacheDecision decision) noexcept {
+    switch (decision) {
+    case LayoutCacheDecision::uncached: return "uncached";
+    case LayoutCacheDecision::cold: return "cold";
+    case LayoutCacheDecision::visibility_changed: return "visibility changed";
+    case LayoutCacheDecision::revision_changed: return "intrinsic revision changed";
+    case LayoutCacheDecision::offer_changed: return "content offer changed";
+    case LayoutCacheDecision::hit: return "hit";
+    case LayoutCacheDecision::same_pass: return "same-pass reuse";
+    }
+    return {};
+}
+
+inline void writeLimits(std::ostream& out, std::string_view label, const LayoutConstraints& limits) {
+    const auto axis = [&](const LayoutLimits& range) {
+        out << '[' << range.minimum << ',';
+        if (range.maximum) out << *range.maximum;
+        else out << "unbounded";
+        out << ']';
+    };
+    out << label << ' ';
+    axis(limits.width);
+    out << " x ";
+    axis(limits.height);
+    out << '\n';
+}
+
+inline void writeLayoutDiagnosis(std::ostream& out, const LayoutDiagnostics& trace, ComponentHandle target) {
+    const auto node = std::ranges::find(trace.nodes, target, &LayoutNodeDiagnostic::component);
+    if (node == trace.nodes.end()) return;
+    writeLimits(out, "Local limits", node->style.limits);
+    const auto preferred = [&](std::optional<double> size) {
+        if (size) out << *size;
+        else out << "auto";
+    };
+    out << "Preferred ";
+    preferred(node->style.preferred_width);
+    out << " x ";
+    preferred(node->style.preferred_height);
+    out << '\n';
+    writeLimits(out, "Parent offer", node->parent_offer);
+    writeLimits(out, "Box limits", node->box_limits);
+    writeLimits(out, "Content offer", node->content_offer);
+    const auto& padding = node->style.padding;
+    out << "Padding (L,T,R,B) " << padding.left << ',' << padding.top << ',' << padding.right << ',' << padding.bottom
+        << "  Gap " << node->style.gap << '\n';
+    out << "Natural " << node->natural.width << " x " << node->natural.height << "  Measured " << node->measured.width << " x " << node->measured.height << '\n';
+    const auto disjoint = [](const LayoutLimits& parent, const LayoutLimits& local) {
+        return (parent.maximum && local.minimum > *parent.maximum) || (local.maximum && *local.maximum < parent.minimum);
+    };
+    if (disjoint(node->parent_offer.width, node->style.limits.width)) out << "Parent offer overrides local width limits\n";
+    if (disjoint(node->parent_offer.height, node->style.limits.height)) out << "Parent offer overrides local height limits\n";
+    for (const auto& entry : trace.intrinsic)
+        if (entry.component == target) out << "Intrinsic cache " << cacheDecisionName(entry.decision) << '\n';
+}
+
+inline void writeSettingsInspection(std::ostream& out, const ComponentInspector& inspector, const Settings& settings) {
     out << "Tree revision " << inspector.treeRevision() << '\n';
+    const auto& trace = settings.layoutDiagnostics();
+    const bool traced = trace && trace->tree_revision == inspector.treeRevision() && !trace->failure;
+    if (traced) {
+        const bool rebuilt = settings.lastLayoutUpdate().rebuild();
+        const auto update = settings.lastLayoutRebuild();
+        if (!rebuilt) out << "Layout reused\n";
+        out << (rebuilt ? "Layout rebuilt" : "Last rebuild");
+        if (update.initial) out << " [initial]";
+        if (update.capture_requested) out << " [capture]";
+        if (update.viewport) out << " [viewport]";
+        if (update.tree) out << " [tree]";
+        if (update.style) out << " [style]";
+        if (update.popup) out << " [language popup]";
+        out << '\n';
+    }
     for (const auto& node : inspector.components()) {
         const auto& component = node.component;
         out << (inspector.selection() == component.handle ? '>' : ' ') << ' '
@@ -45,6 +116,7 @@ inline void writeSettingsInspection(std::ostream& out, const ComponentInspector&
     rect(out << "Bounds ", box.bounds) << '\n';
     rect(out << "Hit area ", box.hit_bounds) << '\n';
     out << "Overflow " << box.overflow.width << " x " << box.overflow.height << '\n';
+    if (traced) writeLayoutDiagnosis(out, *trace, *selected);
 }
 
 } // namespace graphics_ui::example

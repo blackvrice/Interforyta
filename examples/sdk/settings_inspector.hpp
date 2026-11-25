@@ -63,14 +63,14 @@ public:
     }
     void refresh(const Settings& settings) {
         checked(inspector_.refresh(settings.tree(), &settings.frame()), "refresh native Settings inspector");
-        updateReport();
+        updateReport(settings);
     }
     bool pick(const Settings& settings, LayoutPoint point) {
         const auto capture = inspector_.refresh(settings.tree(), &settings.frame());
         if (capture == std::unexpected(ErrorCode::stale_handle)) return false;
         checked(capture, "capture live Settings for picking");
         checked(inspector_.pick(point), "pick native Settings component");
-        updateReport();
+        updateReport(settings);
         return true;
     }
 
@@ -97,11 +97,11 @@ private:
         return DefWindowProcW(window, message, key, detail);
     }
 
-    void updateReport() {
+    void updateReport(const Settings& settings) {
         std::ostringstream output;
         output.imbue(std::locale::classic());
         output << "Ctrl+click a Settings control to inspect it.\n\n";
-        writeSettingsInspection(output, inspector_);
+        writeSettingsInspection(output, inspector_, settings);
         std::wstring next;
         // The built-in Settings labels, identifiers and classic-locale coordinates are ASCII.
         for (const auto byte : output.str()) {
