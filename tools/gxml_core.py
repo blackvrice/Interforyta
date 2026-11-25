@@ -114,15 +114,17 @@ def style_initializer(properties, resources):
     return "{" + ", ".join(values) + "}"
 
 
+def shape_initializer(node):
+    return [string(node.id), str(node.parent) if node.parent is not None else "{}", "DocumentKind::" + node.kind,
+            strings(node.classes), strings(node.aliases), str(node.horizontal).lower(), str(node.columns)]
+
+
 def node_initializer(node, resources):
     text, enabled = resolve(node.text, resources), node.enabled
     text_field = text.name if isinstance(text, Reference) else ""
     enabled_field = enabled.name if isinstance(enabled, Reference) else ""
-    fields = [string(node.id), str(node.parent) if node.parent is not None else "{}", "DocumentKind::" + node.kind,
-              strings(node.classes), strings(node.aliases), str(node.horizontal).lower(), str(node.columns),
-              style_initializer(node.style, resources), string("" if text_field else text), string(text_field),
-              string(enabled_field), string(node.command),
-              str(bool(enabled)).lower()]
+    fields = [*shape_initializer(node), style_initializer(node.style, resources), string("" if text_field else text),
+              string(text_field), string(enabled_field), string(node.command), str(bool(enabled)).lower()]
     return "            {" + ", ".join(fields) + "},"
 
 
@@ -143,4 +145,17 @@ def emit_header(expanded, rules, resources):
         "namespace graphics_ui::generated {", f"inline core::Document {symbol}() {{", "    using namespace core;",
         "    return {", "        {", *(node_initializer(node, resources) for node in expanded), "        },",
         "        {", *(rule_initializer(rule, resources) for rule in rules), "        }", "    };", "}", "}", "",
+    ])
+
+
+def emit_topology_header(expanded, fingerprint):
+    symbol = "topology_" + expanded[0].id.replace("-", "_")
+    digest = ", ".join(f"std::byte{{0x{byte:02x}}}" for byte in fingerprint)
+    return "\n".join([
+        "// Generated from validated GXML/GCSS by gxmlc --compile-hybrid-header.",
+        "#pragma once", "#include <graphics-ui/core/document_ir.hpp>", "",
+        "namespace graphics_ui::generated {", f"inline core::DocumentTopology {symbol}() {{", "    using namespace core;",
+        "    return {", "        {" + digest + "},", "        {",
+        *("            {" + ", ".join(shape_initializer(node)) + "}," for node in expanded),
+        "        }", "    };", "}", "}", "",
     ])

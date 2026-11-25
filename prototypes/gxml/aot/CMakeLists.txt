@@ -1,0 +1,81 @@
+cmake_minimum_required(VERSION 3.25)
+
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+  project(GraphicsUIAotCandidates LANGUAGES CXX)
+  include(CTest)
+  find_package(GraphicsUI 0.0.1 EXACT CONFIG REQUIRED)
+endif()
+find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
+get_filename_component(aot_root "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
+set(GUI_GXML_AOT_INPUT_DIR "${aot_root}/prototypes/gxml" CACHE PATH "Settings GXML, GCSS and model input directory")
+set(GUI_GXML_AOT_CACHE_DIR "${CMAKE_CURRENT_BINARY_DIR}/cache" CACHE PATH "Trusted local GXML compiler cache")
+set(aot_markup "${GUI_GXML_AOT_INPUT_DIR}/core-settings.gxml")
+set(aot_style "${GUI_GXML_AOT_INPUT_DIR}/core-settings.gcss")
+set(aot_model "${GUI_GXML_AOT_INPUT_DIR}/registered.model.json")
+set(aot_generated "${CMAKE_CURRENT_BINARY_DIR}/generated")
+set(aot_tools "${aot_root}/tools")
+set(aot_frontend "${aot_tools}/gxmlc.py" "${aot_tools}/gxml_schema.py" "${aot_tools}/gxml_core.py"
+  "${aot_tools}/gcss_core.py" "${aot_tools}/gcss_syntax.py" "${aot_tools}/gxml_ir.py")
+
+function(aot_artifact filename mode)
+  set(artifact "${aot_generated}/${filename}")
+  add_custom_command(OUTPUT "${artifact}.stamp"
+    BYPRODUCTS "${artifact}"
+    COMMAND "${Python3_EXECUTABLE}" "${aot_tools}/gxmlc.py" "${mode}" --markup "${aot_markup}"
+      --style "${aot_style}" --model "${aot_model}" --cache-dir "${GUI_GXML_AOT_CACHE_DIR}" --output "${artifact}"
+    COMMAND "${CMAKE_COMMAND}" -E touch "${artifact}.stamp"
+    DEPENDS ${aot_frontend} "${aot_markup}" "${aot_style}" "${aot_model}"
+    VERBATIM)
+endfunction()
+
+aot_artifact(native.hpp --compile-core)
+aot_artifact(document.guir --compile-ir)
+aot_artifact(document.guib --compile-bytecode)
+aot_artifact(topology.hpp --compile-hybrid-header)
+aot_artifact(document.guih --compile-hybrid-data)
+
+function(aot_candidate mode number header data)
+  set(target "gui_gxml_aot_${mode}")
+  set(wrapper "${aot_generated}/${mode}.cpp")
+  file(GENERATE OUTPUT "${wrapper}" CONTENT "#define GUI_AOT_MODE ${number}\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/runner.cpp\"\n")
+  set(dependencies "${CMAKE_CURRENT_SOURCE_DIR}/runner.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/../settings_model.hpp"
+    "${aot_root}/examples/headless/example.hpp")
+  set(stamps "")
+  if(header)
+    list(APPEND dependencies "${aot_generated}/${header}")
+    list(APPEND stamps "${aot_generated}/${header}.stamp")
+  endif()
+  if(data)
+    set(package "${aot_generated}/${data}")
+    list(APPEND stamps "${package}.stamp")
+  else()
+    set(package "-")
+  endif()
+  set_source_files_properties("${wrapper}" PROPERTIES OBJECT_DEPENDS "${dependencies}")
+  add_custom_target("${target}_data" DEPENDS ${stamps})
+  add_executable("${target}" "${wrapper}")
+  add_dependencies("${target}" "${target}_data")
+  target_include_directories("${target}" PRIVATE "${aot_generated}")
+  target_link_libraries("${target}" PRIVATE GraphicsUI::Core)
+  if(MSVC)
+    target_compile_options("${target}" PRIVATE /utf-8 /permissive- /W4)
+    target_compile_definitions("${target}" PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+  endif()
+  if(WIN32)
+    target_link_libraries("${target}" PRIVATE psapi)
+  endif()
+  set(aot_manifest "${aot_manifest}${mode}\t$<TARGET_FILE:${target}>\t${package}\n" PARENT_SCOPE)
+endfunction()
+
+aot_candidate(cpp 0 native.hpp "")
+aot_candidate(binary 1 "" document.guir)
+aot_candidate(bytecode 2 "" document.guib)
+aot_candidate(hybrid 3 topology.hpp document.guih)
+add_custom_target(gui_gxml_aot DEPENDS gui_gxml_aot_cpp gui_gxml_aot_binary gui_gxml_aot_bytecode gui_gxml_aot_hybrid)
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/aot-$<CONFIG>.txt" CONTENT "${aot_manifest}")
+
+if(BUILD_TESTING)
+  add_test(NAME gxml_aot_contracts COMMAND "${Python3_EXECUTABLE}" "${aot_root}/tools/gxml_aot_study.py"
+    --check "${CMAKE_CURRENT_BINARY_DIR}/aot-$<CONFIG>.txt" --inputs "${GUI_GXML_AOT_INPUT_DIR}")
+  set_tests_properties(gxml_aot_contracts PROPERTIES TIMEOUT 90)
+endif()

@@ -10,7 +10,7 @@
 
 namespace graphics_ui::core {
 namespace {
-constexpr std::string_view magic = "GUIIR\r\n\x1a";
+constexpr std::string_view binary_magic = "GUIIR\r\n\x1a", bytecode_magic = "GUIBC\r\n\x1a", hybrid_magic = "GUIHY\r\n\x1a";
 constexpr std::uint16_t format_version = 1, schema_version = 2, absent = 0xffff;
 constexpr std::size_t max_source_bytes = 65536, max_registry_entries = 128, max_depth = 32, max_children = 128;
 constexpr std::array source_kinds{DocumentSourceKind::markup, DocumentSourceKind::style, DocumentSourceKind::model};
@@ -22,6 +22,7 @@ constexpr std::array relations{DocumentRelation::none, DocumentRelation::child, 
 constexpr std::array field_types{StateType::text, StateType::boolean, StateType::integer, StateType::number};
 
 struct Failure { ErrorCode code; };
+enum class Opcode : std::uint8_t { stop, source, field, command, resource, node, rule };
 
 void require(bool condition, ErrorCode code = ErrorCode::invalid_argument) {
     if (!condition) throw Failure{code};
@@ -98,11 +99,31 @@ public:
     }
 
     std::string string(std::size_t limit) {
+        if (!uses_string_pool) return std::string(inlineString(limit));
+        const auto index = word();
+        require(index < string_pool.size());
+        const auto value = string_pool[index];
+        require(value.size() <= limit, ErrorCode::limit_exceeded);
+        return std::string(value);
+    }
+
+    void beginBytecode() {
+        const auto count = word();
+        string_pool.reserve(count);
+        for (std::size_t index = 0; index < count; ++index) string_pool.push_back(inlineString(max_source_bytes));
+        uses_string_pool = true;
+    }
+
+    void opcode(Opcode expected) {
+        if (uses_string_pool) require(byte() == static_cast<std::uint8_t>(expected));
+    }
+
+    std::string_view inlineString(std::size_t limit) {
         const auto size = offset();
         require(size <= limit, ErrorCode::limit_exceeded);
         const auto value = rawString(size);
         require(textBytes(value));
-        return std::string(value);
+        return value;
     }
 
     std::size_t count(std::size_t limit) {
@@ -126,6 +147,10 @@ public:
     }
 
     std::span<const std::byte> remaining;
+
+private:
+    bool uses_string_pool{};
+    std::vector<std::string_view> string_pool;
 };
 
 template<class Collection>
@@ -153,14 +178,16 @@ class DocumentReader {
 public:
     explicit DocumentReader(std::span<const std::byte> payload) : read(payload) {}
 
-    DocumentIr load() {
+    DocumentIr load(bool bytecode, DocumentTopology* topology) {
+        if (bytecode) read.beginBytecode();
         require(read.byte() == 0); // Core profile.
         sources();
         fieldRegistry();
         commandRegistry();
         resourceRegistry();
-        nodes();
+        nodes(topology);
         rules();
+        read.opcode(Opcode::stop);
         require(read.remaining.empty());
         const auto valid = detail::validateDocument(ir.document);
         if (!valid) throw Failure{valid.error()};
@@ -177,6 +204,7 @@ private:
         require(count > 0 && count <= source_kinds.size());
         int previous = -1;
         for (std::size_t index = 0; index < count; ++index) {
+            read.opcode(Opcode::source);
             const auto role = read.byte();
             require(role < source_kinds.size() && role > previous && (index != 0 || role == 0));
             previous = role;
@@ -204,6 +232,7 @@ private:
         require(count == 0 || source_sizes[2] != 0);
         ir.fields.reserve(count);
         for (std::size_t index = 0; index < count; ++index) {
+            read.opcode(Opcode::field);
             auto name = read.string(64);
             require(modelName(name) && (ir.fields.empty() || ir.fields.back().name < name));
             const auto type = entry(field_types, read.byte());
@@ -229,6 +258,7 @@ private:
         require(count == 0 || source_sizes[2] != 0);
         ir.commands.reserve(count);
         for (std::size_t index = 0; index < count; ++index) {
+            read.opcode(Opcode::command);
             auto name = read.string(64);
             require(modelName(name) && (ir.commands.empty() || ir.commands.back().name < name));
             DocumentIrCommand command{std::move(name), {}, {}};
@@ -248,6 +278,7 @@ private:
         const auto count = read.count(max_registry_entries);
         ir.resources.reserve(count);
         for (std::size_t index = 0; index < count; ++index) {
+            read.opcode(Opcode::resource);
             auto id = read.string(64);
             require(nodeId(id) && (ir.resources.empty() || ir.resources.back().id < id));
             const auto kind = read.byte();
@@ -334,28 +365,34 @@ private:
         node.command = command.name;
     }
 
-    void nodes() {
+    DocumentTopologyNode readShape() {
+        auto id = read.string(max_depth * 65 - 1);
+        std::optional<std::size_t> parent;
+        const auto parent_index = read.word();
+        if (parent_index != absent) parent = parent_index;
+        return {std::move(id), parent, entry(types, read.byte()), names(8 * detail::max_document_nodes, modelName),
+            names(detail::max_document_nodes, nodeId), read.boolean(), read.byte()};
+    }
+
+    void nodes(DocumentTopology* topology) {
+        if (topology) require(std::ranges::equal(read.take(topology->fingerprint.size()), topology->fingerprint));
         const auto count = read.count(detail::max_document_nodes);
+        if (topology) require(topology->nodes.size() == count);
         ir.document.nodes.reserve(count);
         ir.node_sources.reserve(count);
         std::array<std::size_t, detail::max_document_nodes> depths{}, children{};
         for (std::size_t index = 0; index < count; ++index) {
-            DocumentNode node;
-            node.id = read.string(max_depth * 65 - 1);
+            read.opcode(Opcode::node);
+            auto shape = topology ? std::move(topology->nodes[index]) : readShape();
+            DocumentNode node{std::move(shape.id), shape.parent, shape.type, std::move(shape.classes),
+                std::move(shape.template_ids), shape.horizontal, shape.columns};
             require(index == 0 ? nodeId(node.id) : qualifiedId(node.id));
-            const auto parent = read.word();
             depths[index] = 1;
-            if (parent != absent) {
-                require(parent < index);
-                depths[index] += depths[parent];
-                require(depths[index] <= max_depth && ++children[parent] <= max_children, ErrorCode::limit_exceeded);
-                node.parent = parent;
+            if (node.parent) {
+                require(*node.parent < index);
+                depths[index] += depths[*node.parent];
+                require(depths[index] <= max_depth && ++children[*node.parent] <= max_children, ErrorCode::limit_exceeded);
             }
-            node.type = entry(types, read.byte());
-            node.classes = names(8 * detail::max_document_nodes, modelName);
-            node.template_ids = names(detail::max_document_nodes, nodeId);
-            node.horizontal = read.boolean();
-            node.columns = read.byte();
             require(!node.horizontal || node.type == DocumentKind::stack_panel || node.type == DocumentKind::flex_panel);
             require(node.type == DocumentKind::grid ? 1 <= node.columns && node.columns <= 64 : node.columns == 1);
             node.style = style(leaf(node.type) ? 0xa3 : 0x03);
@@ -374,6 +411,7 @@ private:
         ir.document.rules.reserve(count);
         ir.rule_sources.reserve(count);
         for (std::size_t index = 0; index < count; ++index) {
+            read.opcode(Opcode::rule);
             const auto parts = read.byte();
             require(parts > 0 && parts <= detail::max_selector_parts);
             DocumentRule rule;
@@ -396,9 +434,7 @@ private:
         }
     }
 };
-} // namespace
-
-Result<DocumentIr> loadDocumentIr(std::span<const std::byte> bytes) {
+Result<DocumentIr> loadDocument(std::span<const std::byte> bytes, std::string_view magic, DocumentTopology* topology = nullptr) {
     try {
         require(bytes.size() <= document_ir_byte_limit, ErrorCode::limit_exceeded);
         Reader file(bytes);
@@ -408,7 +444,7 @@ Result<DocumentIr> loadDocumentIr(std::span<const std::byte> bytes) {
         const auto digest = file.take(32);
         require(size == file.remaining.size());
         require(std::ranges::equal(digest, detail::sha256(file.remaining)));
-        return DocumentReader(file.remaining).load();
+        return DocumentReader(file.remaining).load(magic == bytecode_magic, topology);
     } catch (const Failure& failure) {
         return std::unexpected(failure.code);
     } catch (const std::bad_alloc&) {
@@ -416,6 +452,19 @@ Result<DocumentIr> loadDocumentIr(std::span<const std::byte> bytes) {
     } catch (const std::length_error&) {
         return std::unexpected(ErrorCode::limit_exceeded);
     }
+}
+} // namespace
+
+Result<DocumentIr> loadDocumentIr(std::span<const std::byte> bytes) {
+    return loadDocument(bytes, binary_magic);
+}
+
+Result<DocumentIr> loadDocumentBytecode(std::span<const std::byte> bytes) {
+    return loadDocument(bytes, bytecode_magic);
+}
+
+Result<DocumentIr> loadDocumentHybrid(std::span<const std::byte> bytes, DocumentTopology topology) {
+    return loadDocument(bytes, hybrid_magic, &topology);
 }
 
 bool matchesDocumentIrSource(const DocumentSource& source, std::span<const std::byte> bytes) noexcept {

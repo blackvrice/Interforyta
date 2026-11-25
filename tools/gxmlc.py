@@ -191,34 +191,7 @@ def compile_ui(markup, style, codegen, output):
                 file.replace(target)
 
 
-def compile_core(markup, style, model_path, output, ir=False):
-    import gcss_core
-    import gxml_core
-
-    suffix = ".guir" if ir else ".hpp"
-    if markup.suffix != ".gxml" or (style and style.suffix != ".gcss") or output.suffix != suffix:
-        raise Diagnostic(f"Expected .gxml and optional .gcss inputs with a {suffix} output")
-    markup_bytes, markup_source = load(markup)
-    style_bytes, style_source = load(style) if style else (b"", "")
-    model_bytes, model_source = load(model_path) if model_path else (b"", "")
-    model = gxml_schema.parse_model(model_path.name, model_source) if model_path else gxml_schema.Model()
-    nodes = gxml_schema.validate_document(markup.name, markup_source, model)
-    resources = gxml_core.resolved_resources(nodes)
-    expanded = gxml_core.expand(nodes)
-    rules = gcss_core.parse_core_style(style.name if style else markup.name, style_source, resources)
-    if ir:
-        import gxml_ir
-
-        raw_sources = [(0, markup.name, markup_bytes)]
-        if style:
-            raw_sources.append((1, style.name, style_bytes))
-        if model_path:
-            raw_sources.append((2, model_path.name, model_bytes))
-        resource_spans = {node.element.attributes["id"]: node.element.span
-                          for node in nodes if node.element.tag == "Resource"}
-        data = gxml_ir.encode(expanded, rules, model, resources, resource_spans, raw_sources)
-    else:
-        data = gxml_core.emit_header(expanded, rules, resources).encode("utf-8")
+def publish_file(output, data):
     if output.is_file() and output.stat().st_size == len(data) and output.read_bytes() == data:
         return
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -228,18 +201,79 @@ def compile_core(markup, style, model_path, output, ir=False):
         staged.replace(output)
 
 
+def cache_path(directory, mode, sources):
+    tools = Path(__file__).resolve().parent
+    compiler_inputs = ("gxmlc.py", "gxml_schema.py", "gxml_core.py", "gcss_syntax.py", "gcss_core.py", "gxml_ir.py")
+    identity = [mode, list(sys.version_info[:3]), [(name, sha((tools / name).read_bytes())) for name in compiler_inputs],
+                [(role, name, sha(raw)) for role, name, raw in sources]]
+    return directory / (sha(json.dumps(identity, ensure_ascii=False).encode("utf-8")) + ".cache")
+
+
+def compile_core(markup, style, model_path, output, mode, cache):
+    import gcss_core
+    import gxml_core
+    import gxml_ir
+
+    suffix = {"native": ".hpp", "binary": ".guir", "bytecode": ".guib", "hybrid": ".guih", "topology": ".hpp"}[mode]
+    if markup.suffix != ".gxml" or (style and style.suffix != ".gcss") or output.suffix != suffix:
+        raise Diagnostic(f"Expected .gxml and optional .gcss inputs with a {suffix} output")
+    markup_bytes, markup_source = load(markup)
+    style_bytes, style_source = load(style) if style else (b"", "")
+    model_bytes, model_source = load(model_path) if model_path else (b"", "")
+    raw_sources = [(0, markup.name, markup_bytes)]
+    if style:
+        raw_sources.append((1, style.name, style_bytes))
+    if model_path:
+        raw_sources.append((2, model_path.name, model_bytes))
+    entry = cache_path(cache, mode, raw_sources) if cache else None
+    cache_limit = 64 * 1024 * 1024
+    if entry and entry.is_file():
+        with entry.open("rb") as stream:
+            cached = stream.read(cache_limit + 33)
+        if 32 < len(cached) <= cache_limit + 32 and cached[:32] == hashlib.sha256(cached[32:]).digest():
+            publish_file(output, cached[32:])
+            print("Core cache hit")
+            return
+    model = gxml_schema.parse_model(model_path.name, model_source) if model_path else gxml_schema.Model()
+    nodes = gxml_schema.validate_document(markup.name, markup_source, model)
+    resources = gxml_core.resolved_resources(nodes)
+    expanded = gxml_core.expand(nodes)
+    rules = gcss_core.parse_core_style(style.name if style else markup.name, style_source, resources)
+    if mode == "native":
+        data = gxml_core.emit_header(expanded, rules, resources).encode("utf-8")
+    elif mode == "topology":
+        data = gxml_core.emit_topology_header(expanded, gxml_ir.topology_hash(expanded)).encode("utf-8")
+    else:
+        resource_spans = {node.element.attributes["id"]: node.element.span
+                          for node in nodes if node.element.tag == "Resource"}
+        data = gxml_ir.encode(expanded, rules, model, resources, resource_spans, raw_sources, mode=mode)
+    if entry and len(data) <= cache_limit:
+        publish_file(entry, hashlib.sha256(data).digest() + data)
+        print("Core cache miss")
+    publish_file(output, data)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--describe-schema", action="store_true", help="Print the registered types and properties as JSON")
     mode.add_argument("--validate", action="store_true", help="Check the 0.2 schema without generating native code")
-    mode.add_argument("--compile-core", action="store_true", help="Generate a C++ source header for a shared Core document")
-    mode.add_argument("--compile-ir", action="store_true", help="Generate a validated, versioned Core .guir file")
+    for flag, value, description in (
+        ("--compile-core", "native", "Generate the Core C++ document header"),
+        ("--compile-ir", "binary", "Generate a versioned Core .guir file"),
+        ("--compile-bytecode", "bytecode", "Generate a Core .guib construction program"),
+        ("--compile-hybrid-header", "topology", "Generate a C++ header with the Hybrid topology"),
+        ("--compile-hybrid-data", "hybrid", "Generate the paired Hybrid .guih data"),
+    ):
+        mode.add_argument(flag, dest="deployment", action="store_const", const=value, help=description)
     for option in ("markup", "style", "codegen", "output", "model"):
         parser.add_argument(f"--{option}", type=Path)
+    parser.add_argument("--cache-dir", type=Path, help="Reuse compiled results from a trusted local build cache")
     args = parser.parse_args()
     native = args.style, args.codegen, args.output
     try:
+        if args.cache_dir and not args.deployment:
+            parser.error("--cache-dir requires a Core compilation mode")
         if args.describe_schema:
             if args.markup or args.model or any(native):
                 parser.error("--describe-schema takes no input or output paths")
@@ -252,10 +286,10 @@ def main():
             print(json.dumps({"schema": gxml_schema.VERSION, "nodes": len(nodes),
                               "components": sum(node.element.tag in ("Component", "Template") for node in nodes),
                               "resources": sum(node.element.tag == "Resource" for node in nodes)}))
-        elif args.compile_core or args.compile_ir:
+        elif args.deployment:
             if not args.markup or not args.output or args.codegen:
                 parser.error("Core compilation requires --markup and --output, with optional --style and --model")
-            compile_core(args.markup, args.style, args.model, args.output, ir=args.compile_ir)
+            compile_core(args.markup, args.style, args.model, args.output, args.deployment, args.cache_dir)
         else:
             if not args.markup or not all(native) or args.model:
                 parser.error("Native compilation requires --markup, --style, --codegen and --output")

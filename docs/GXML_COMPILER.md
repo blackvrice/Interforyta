@@ -34,12 +34,14 @@ P5-08의 `gxmlc.py --compile-ir`는 같은 공통 문서를 버전형 `.guir`로
 
 | 후보 | 장점과 비용 | 현재 근거 |
 |---|---|---|
-| C++ 생성 | 기존 typed host·컴파일러·디버거와 연결하기 쉽다. C++ 컴파일·링크 비용과 코드 크기를 측정해야 한다. | GXML/GCSS Settings의 실제 네이티브 실행 및 해석 경로와 동등성 |
-| Binary UI | 검증한 구조와 테이블을 로드하고 데이터만 증분 배포할 수 있다. 버전·정렬·엔디언·경계 검사와 마이그레이션을 평가한다. | P5-08 Core IR과 로더 구현 · P5-09 비용 비교 대기 |
-| Bytecode | 변경 파일을 유연하게 배포할 수 있다. 검증기·실행기·opcode 호환성과 디스패치 비용이 생긴다. | 미구현 · 미측정 |
-| Hybrid | native C++ 동작과 검증된 바이너리 문서의 증분 장점을 비교할 수 있다. 두 포맷과 경계 유지 비용이 있다. | 우선 비교 후보 · 미구현 · 미측정 |
+| C++ 생성 | 생성 문서를 실행 파일에 포함한다. UI를 변경하면 필요한 번역 단위와 실행 파일을 다시 빌드한다. | P5-09의 10개·500개 노드 비교 및 C++ 증분 기록 |
+| Binary UI | 버전형 `.guir`로 외부 문서를 배포하고 검증 로더로 구성한다. | P5-08 공통 IR, P5-09 로드·크기·증분 비교 |
+| Bytecode | 문자열을 공유하고 `.guib` 문서 명령을 실행한다. | P5-09 opcode·문자열 경계 및 실행 비용 검증 |
+| Hybrid | C++ 토폴로지와 `.guih`의 스타일·바인딩·리소스를 배포한다. | P5-09 지문 검증 및 스타일 변경 시 데이터 재생성 |
 
-비교는 동일 node/paint·명령·리소스, 100/1,000/10,000 요소 및 100,000+ 가상 행, Grid/Dock·다중 창·차트·동시 애니메이션·DPI·게임 HUD와 월드 UI를 사용한다. 시작과 UI 로드, RAM/VRAM·유휴/작업 CPU·GPU, frame P50/P95/P99·FPS·1% low, layout/style/binding/input→표시·draw call, 전체/증분 빌드·바이너리·Hot Reload 경과를 분리한다. WPF·WinUI 3·Qt Widgets/Quick·Avalonia·Flutter Desktop·Electron·Dear ImGui·Unity UI Toolkit과 기존 C++ Builder에 동일 시나리오를 맞춘다. 실행 품질과 호스트 차이 및 미측정은 원자료에 남긴다. 초기 실험은 같은 Settings의 해석·C++ AOT만 측정한다. [벤치마크와 재현](research/GXML_PHASE3_REPORT.md)
+P5-09는 동일 문서와 상태 전이의 7개 Mock 프레임을 네 후보에서 대조했다. C++ 호스트와 설치 Core를 고정하고 빌드·문서 구성·마운트·입력/렌더·프로세스 메모리를 기록했다. [배포 후보 포맷과 결과](GXML_AOT_DEPLOYMENT.md)
+
+제품 부하 비교에서는 1,000·10,000 요소와 100,000+ 가상 행, Grid/Dock·다중 창·차트·동시 애니메이션·DPI·게임 HUD와 월드 UI를 다룬다. 시작과 UI 로드, RAM/VRAM·유휴/작업 CPU·GPU, frame P50/P95/P99·FPS·1% low, layout/style/binding/input→표시·draw call, 전체/증분 빌드·바이너리·Hot Reload 경과를 분리한다. WPF·WinUI 3·Qt Widgets/Quick·Avalonia·Flutter Desktop·Electron·Dear ImGui·Unity UI Toolkit과 기존 C++ Builder에 동일 시나리오를 맞춘다. [초기 실험](research/GXML_PHASE3_REPORT.md)
 
 현재 생성 C++도 동적 값은 기존 환경의 이름 기반 조회로 읽는다. 후속 AOT에서는 정적 트리·스타일/선택자 인덱스·ID 할당·문자열과 스타일 중복 제거·상수 계산·리소스 그래프 정리·정적 바인딩·이벤트 연결·데이터 정렬/압축을 실험한다. 결정론적 생성과 소스 맵을 기준으로 콘텐츠 키·증분·독립 소스 병렬화를 평가한다. 동적 데이터·창 크기·테마·애니메이션·조건/반복은 런타임에 남는다.
 

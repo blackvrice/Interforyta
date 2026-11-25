@@ -2,6 +2,8 @@
 
 `gxmlc.py --compile-ir`는 GXML·GCSS를 검증하고 템플릿을 펼친 뒤 버전형 `.guir` 파일을 만든다. 기존 `--compile-core`와 같은 정규화 문서에서 노드 순서, 한정 ID, 바인딩, 리소스, 선택자와 스타일을 가져온다. 출력은 같은 입력에서 결정적이며, 생성 오류나 무변경 빌드에서는 이전 파일과 수정 시각을 보존한다.
 
+같은 레코드를 사용하는 Bytecode와 Hybrid의 추가 파일 계약과 비용은 P5-09에서 확인했다. [AOT·배포 후보](GXML_AOT_DEPLOYMENT.md)
+
 ```powershell
 python tools/gxmlc.py --compile-ir --markup prototypes/gxml/core-settings.gxml --style prototypes/gxml/core-settings.gcss --model prototypes/gxml/registered.model.json --output out/settings.guir
 cmake -S . -B out/document-ir -DGUI_BUILD_GXML_STUDY=ON -DBUILD_TESTING=ON

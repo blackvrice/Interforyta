@@ -30,5 +30,6 @@
 - **P4-08 완료.** `tools/gxml_schema.py`의 공유 레지스트리는 `--validate`와 기존 Settings 파서에 연결된다. 0.2 중첩 슬롯·참조 검증과 기존 Settings의 5개 AOT·Preview 프레임, 생성물 지문을 대조했다. [등록 검증](GXML_SCHEMA.md) · [P4-08 상세](ROADMAP_STATUS.md#p4-08)
 - **P4-09 완료.** `--compile-core`가 GXML·GCSS에서 `Document` 작성 헤더를 만든다. `DocumentSession`은 실제 Core 컨트롤과 GCSS 상태 선택을 연결한다. 독립 C++ 문서와 Settings 7개 프레임의 배치·출력이 일치했다. [공통 문서](GXML_CORE_DOCUMENT.md) · [P4-09 상세](ROADMAP_STATUS.md#p4-09)
 - **P5-08 완료.** `--compile-ir`가 버전형 `.guir`를 생성하고 설치 Core의 `loadDocumentIr()`가 바이트·레지스트리·원본 범위를 검증한다. Settings의 IR·생성 C++·직접 C++ 경로에서 7개 프레임을 대조했다. [포맷과 검증](GXML_DOCUMENT_IR.md) · [P5-08 상세](ROADMAP_STATUS.md#p5-08)
-- `GUI_BUILD_GXML_STUDY=ON`에서 `gui_gxml_study`와 `gui_gxml_core_document`를 빌드한다. 회귀 테스트는 `gxml_compiler_contracts`, `gxml_core_document_contracts`, `gxml_ir_contracts`다. [검사·빌드 명령](GXML_DOCUMENT_IR.md)
-- 다음 언어 작업은 P5-09 AOT·배포 후보 비교다. 네이티브·Binary UI·Bytecode·Hybrid의 결과·비용 검증, Designer/LSP와 GCSS 확장 및 플랫폼별 수용 검증이 남아 있다. [후속 구현 지도](ROADMAP.md#p3-언어-보완과-후속-구현)
+- **P5-09 완료.** 네 후보를 같은 Core의 10개·500개 노드에서 검증했다. 스타일 변경은 데이터 후보의 산출물을 갱신하고 Hybrid 토폴로지와 실행 파일을 재사용한다. 캐시와 비교 수치는 Windows 설치 Core 기준이다. [형식과 측정 재현](GXML_AOT_DEPLOYMENT.md) · [P5-09 상세](ROADMAP_STATUS.md#p5-09)
+- `GUI_BUILD_GXML_STUDY=ON`에서 `gui_gxml_study`, `gui_gxml_core_document`, `gui_gxml_aot`를 빌드한다. 회귀는 `gxml_compiler_contracts`, `gxml_core_document_contracts`, `gxml_ir_contracts`, `gxml_aot_contracts`다. [검사·빌드 명령](GXML_AOT_DEPLOYMENT.md)
+- 다음 언어 작업은 P8-07 IDE 언어 서비스다. 등록 스키마와 원본 지문·범위를 LSP 및 편집기에 연결한다. [후속 구현 지도](ROADMAP.md#p3-언어-보완과-후속-구현)

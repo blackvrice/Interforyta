@@ -1,0 +1,66 @@
+{
+  "task_id": "P5-09",
+  "date_seoul": "2026-11-26",
+  "parent_commit": "1edb86ff9cf18c4d811f87dd57606c7007bdbb5f",
+  "platform": "Windows x64 build 26300.10075 / Intel Core i7-14700K / MSVC 19.44.35228.0 / Ninja Multi-Config",
+  "config": "Release, RelWithDebInfo AddressSanitizer and isolated installed CMake Core consumers",
+  "tests_passed": {
+    "release.xml": 79,
+    "asan.xml": 7,
+    "installed-consumer.xml": 2
+  },
+  "compatibility_sha256": {
+    "core.generated.hpp": "acfa9a7d69b6adfa172c74675bba27ac748abb4b896326d31857a03431741115",
+    "core.guir": "30c4e1f243bdd10ff7837931ac9ef1d2185e550fefe61230583cb6e0ce2eb8b6",
+    "layout.map.json": "0d22db243103c0dee0d22e59615e89f54ffd79adaacf7a77a65f5d72a981ad21"
+  },
+  "contract": {
+    "aot_contracts": "passed",
+    "candidates": [
+      "cpp",
+      "binary",
+      "bytecode",
+      "hybrid"
+    ],
+    "matched_frames": 7,
+    "trace_sha256": "f3dff0aa30d11486e3838a666ff716310b2d3c698ae2e42e573979efeda563b5",
+    "bytecode_checks": 5,
+    "hybrid_checks": 3,
+    "cache_checks": "passed"
+  },
+  "runtime_processes": 32,
+  "runtime_samples": 3072,
+  "source_files_sha256": {
+    ".github/workflows/gxml-contracts.yml": "28e8c84279ee9f0cd8fbadc278582b7cb7e527456d6b3cb650470c48bbf16ea2",
+    "include/graphics-ui/core/document_ir.hpp": "8f9ce6553accbbb550291102f932264904691abda0aa685dce842388189c0149",
+    "prototypes/gxml/CMakeLists.txt": "88d85350a82505344696bc60ace47c058684d5d4878101c889d31475fba71a85",
+    "prototypes/gxml/aot/CMakeLists.txt": "0ef045e8ca0b07df9a1928bc429073d88f63554d440f9e2d72aebbee37168629",
+    "prototypes/gxml/aot/runner.cpp": "ff8ff9c7c2b8fe275a07b1893590cd39805411678fea6c8beb979501c378c94b",
+    "prototypes/gxml/core-settings.gxml": "d9745c5a450ae8e63487a4cc87b2d5bbf5c771f343ea418daaa1e3b456b9e8cb",
+    "prototypes/gxml/core-settings.gcss": "86d6c46a6fb85aea4ffe55068a7a192ce55a177eefd9bbe3de7125b4aca95f0a",
+    "prototypes/gxml/registered.model.json": "38bc0148cd4eb939844d54e08472c7d66e2db1d3915ddde3eda0314be8e72b14",
+    "prototypes/gxml/core_document.cpp": "65654092c73f2f686832e32dc77a7759a9d9eb573b313f521d25bb5a0914e089",
+    "prototypes/gxml/settings_model.hpp": "116b560d2f813b28b70c6fec2c935160518303d07733a105e164b0f7b32ef431",
+    "src/core/document_ir.cpp": "f17d08210edc393846e835bcf759812a74b2dfec2bba3f0ee44f57f62b81b7b6",
+    "tools/gcss_core.py": "56443aa6a7155a418166202e3c986e5d1658dff508d51228d4edc6eaeef57269",
+    "tools/gcss_syntax.py": "92f0e322f9a7669c43022619471a6d85aa7954101ac2d8c6f3d68ba815478d4f",
+    "tools/gxml_aot_study.py": "88df91cb8278c1de8f9d267757cc6a2301a90f51c13a5ef4ee6ba6a686fe3b77",
+    "tools/gxml_core.py": "f8ab04d3b52604a14b8eb501ec5142d0f18cefba82a35d8d5300b0a2f8396295",
+    "tools/gxml_ir.py": "6621824242cc340e952cdda2f193a87a4b082a42e48b46f422b21f5351903d61",
+    "tools/gxml_schema.py": "9387cb6747a4d3f9ab4409f78d7a2ddc16a4f0af54b365ff57ebfdb177c36ddb",
+    "tools/gxmlc.py": "0825eea93675682f58943ab35e8a81f0ab9778d74c23ceb5115f36bb8a28d8f7"
+  },
+  "evidence_files_sha256": {
+    "asan.xml": "79303432a4a0dc26989cf6e1ae06eae406fc6323a1d8b089d94096638d875d6b",
+    "builds.json": "2b08d56801f6f5f2882451542ab4fb7d1ae8ee69c5381d39e2cfc24dcb75f11c",
+    "installed-consumer.xml": "f2c31f9b8041cb0cb53102850b62481ec1d41bf2f1c6aa0c7befd56b69d774cc",
+    "release.xml": "c3cb22d69fbe01a71c691134e26dab0e98a59f5b13a42fcd42975fcb5f70d213",
+    "runtime.json": "33e91bb50ed5675eaa894bb0c8ffed454253e8e51f778d91b1e0a9396cba4818",
+    "scale-trace.txt": "21f83a191533dbb01621386abb4d1442172a8c4888764fa5ac29d33dd35f48e0",
+    "settings-trace.txt": "f3dff0aa30d11486e3838a666ff716310b2d3c698ae2e42e573979efeda563b5",
+    "settings.guib": "00a799af952c196e842bd512243f96b0a81f336b108d877e7f5f5301969cbd73",
+    "settings.guih": "fb2f5019df8b9bb25097f6ea06c4a72ac9443dc61617ab6334276834404e88f5",
+    "settings.guir": "30c4e1f243bdd10ff7837931ac9ef1d2185e550fefe61230583cb6e0ce2eb8b6",
+    "summary.json": "8861c5336678916b97ec5e4c2f7cceefa93934a8add1b05164dc9adae00643ee"
+  }
+}

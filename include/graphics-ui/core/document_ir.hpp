@@ -58,6 +58,26 @@ struct DocumentIr {
 // Loads an owned Core document after validating the entire file. No host or filesystem callbacks are invoked.
 [[nodiscard]] Result<DocumentIr> loadDocumentIr(std::span<const std::byte> bytes);
 
+// The bytecode executes bounded document construction instructions, then shares the Core contract.
+[[nodiscard]] Result<DocumentIr> loadDocumentBytecode(std::span<const std::byte> bytes);
+
+struct DocumentTopologyNode {
+    std::string id;
+    std::optional<std::size_t> parent;
+    DocumentKind type = DocumentKind::panel;
+    std::vector<std::string> classes, template_ids;
+    bool horizontal{};
+    std::uint32_t columns = 1;
+};
+
+struct DocumentTopology {
+    std::array<std::byte, 32> fingerprint{};
+    std::vector<DocumentTopologyNode> nodes;
+};
+
+// Use the generated native topology together with external hybrid data from the same shape.
+[[nodiscard]] Result<DocumentIr> loadDocumentHybrid(std::span<const std::byte> bytes, DocumentTopology topology);
+
 // Checks the revision before a tool uses any stored offsets against external source bytes.
 [[nodiscard]] bool matchesDocumentIrSource(const DocumentSource& source, std::span<const std::byte> bytes) noexcept;
 

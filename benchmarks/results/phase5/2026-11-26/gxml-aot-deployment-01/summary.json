@@ -1,0 +1,385 @@
+{
+  "system": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "toolchain": "Ninja Multi-Config",
+  "config": "Release",
+  "repeats": 4,
+  "workloads": {
+    "settings": 10,
+    "scale": 500
+  },
+  "runtime_metrics": {
+    "settings": {
+      "cpp": {
+        "materialize_ns": {
+          "median": 2600.0,
+          "p95": 3200,
+          "samples": 640
+        },
+        "mount_ns": {
+          "median": 6900.0,
+          "p95": 13500,
+          "samples": 640
+        },
+        "first_frame_ns": {
+          "median": 7900.0,
+          "p95": 11600,
+          "samples": 640
+        },
+        "input_render_ns": {
+          "median": 53400.0,
+          "p95": 63400,
+          "samples": 640
+        },
+        "file_read_ns": null,
+        "first_materialize_to_frame_ns": {
+          "median": 107450.0,
+          "p95": 117700,
+          "samples": 4
+        },
+        "process_cpu_ns_per_scenario": {
+          "median": 97656.25,
+          "p95": 97656.25,
+          "samples": 4
+        },
+        "startup_load_process_ns": {
+          "median": 15974350.0,
+          "p95": 16609800,
+          "samples": 4
+        },
+        "peak_working_set_bytes": {
+          "median": 6006784.0,
+          "p95": 6033408,
+          "samples": 4
+        }
+      },
+      "binary": {
+        "materialize_ns": {
+          "median": 9500.0,
+          "p95": 11100,
+          "samples": 640
+        },
+        "mount_ns": {
+          "median": 7000.0,
+          "p95": 8900,
+          "samples": 640
+        },
+        "first_frame_ns": {
+          "median": 7750.0,
+          "p95": 10200,
+          "samples": 640
+        },
+        "input_render_ns": {
+          "median": 52250.0,
+          "p95": 60600,
+          "samples": 640
+        },
+        "file_read_ns": {
+          "median": 187400.0,
+          "p95": 198600,
+          "samples": 4
+        },
+        "first_materialize_to_frame_ns": {
+          "median": 126100.0,
+          "p95": 135000,
+          "samples": 4
+        },
+        "process_cpu_ns_per_scenario": {
+          "median": 97656.25,
+          "p95": 97656.25,
+          "samples": 4
+        },
+        "startup_load_process_ns": {
+          "median": 16875850.0,
+          "p95": 18501300,
+          "samples": 4
+        },
+        "peak_working_set_bytes": {
+          "median": 6203392.0,
+          "p95": 6213632,
+          "samples": 4
+        }
+      },
+      "bytecode": {
+        "materialize_ns": {
+          "median": 9600.0,
+          "p95": 12900,
+          "samples": 640
+        },
+        "mount_ns": {
+          "median": 7000.0,
+          "p95": 10900,
+          "samples": 640
+        },
+        "first_frame_ns": {
+          "median": 7700.0,
+          "p95": 11800,
+          "samples": 640
+        },
+        "input_render_ns": {
+          "median": 51500.0,
+          "p95": 60800,
+          "samples": 640
+        },
+        "file_read_ns": {
+          "median": 185650.0,
+          "p95": 201000,
+          "samples": 4
+        },
+        "first_materialize_to_frame_ns": {
+          "median": 126500.0,
+          "p95": 140600,
+          "samples": 4
+        },
+        "process_cpu_ns_per_scenario": {
+          "median": 97656.25,
+          "p95": 97656.25,
+          "samples": 4
+        },
+        "startup_load_process_ns": {
+          "median": 16550200.0,
+          "p95": 18282000,
+          "samples": 4
+        },
+        "peak_working_set_bytes": {
+          "median": 6205440.0,
+          "p95": 6246400,
+          "samples": 4
+        }
+      },
+      "hybrid": {
+        "materialize_ns": {
+          "median": 8900.0,
+          "p95": 10000,
+          "samples": 640
+        },
+        "mount_ns": {
+          "median": 7000.0,
+          "p95": 9700,
+          "samples": 640
+        },
+        "first_frame_ns": {
+          "median": 7800.0,
+          "p95": 11300,
+          "samples": 640
+        },
+        "input_render_ns": {
+          "median": 52200.0,
+          "p95": 62600,
+          "samples": 640
+        },
+        "file_read_ns": {
+          "median": 186050.0,
+          "p95": 211500,
+          "samples": 4
+        },
+        "first_materialize_to_frame_ns": {
+          "median": 125200.0,
+          "p95": 127200,
+          "samples": 4
+        },
+        "process_cpu_ns_per_scenario": {
+          "median": 97656.25,
+          "p95": 97656.25,
+          "samples": 4
+        },
+        "startup_load_process_ns": {
+          "median": 16315950.0,
+          "p95": 17210700,
+          "samples": 4
+        },
+        "peak_working_set_bytes": {
+          "median": 6211584.0,
+          "p95": 6258688,
+          "samples": 4
+        }
+      }
+    },
+    "scale": {
+      "cpp": {
+        "materialize_ns": {
+          "median": 101900.0,
+          "p95": 117300,
+          "samples": 128
+        },
+        "mount_ns": {
+          "median": 162700.0,
+          "p95": 176200,
+          "samples": 128
+        },
+        "first_frame_ns": {
+          "median": 441600.0,
+          "p95": 499400,
+          "samples": 128
+        },
+        "input_render_ns": {
+          "median": 2745700.0,
+          "p95": 3067200,
+          "samples": 128
+        },
+        "file_read_ns": null,
+        "first_materialize_to_frame_ns": {
+          "median": 1024550.0,
+          "p95": 1051100,
+          "samples": 4
+        },
+        "process_cpu_ns_per_scenario": {
+          "median": 3662109.375,
+          "p95": 3906250.0,
+          "samples": 4
+        },
+        "startup_load_process_ns": {
+          "median": 17213600.0,
+          "p95": 18836300,
+          "samples": 4
+        },
+        "peak_working_set_bytes": {
+          "median": 8206336.0,
+          "p95": 8228864,
+          "samples": 4
+        }
+      },
+      "binary": {
+        "materialize_ns": {
+          "median": 229450.0,
+          "p95": 259600,
+          "samples": 128
+        },
+        "mount_ns": {
+          "median": 162450.0,
+          "p95": 188300,
+          "samples": 128
+        },
+        "first_frame_ns": {
+          "median": 448800.0,
+          "p95": 511100,
+          "samples": 128
+        },
+        "input_render_ns": {
+          "median": 2750850.0,
+          "p95": 3078800,
+          "samples": 128
+        },
+        "file_read_ns": {
+          "median": 213900.0,
+          "p95": 243000,
+          "samples": 4
+        },
+        "first_materialize_to_frame_ns": {
+          "median": 1076250.0,
+          "p95": 1098400,
+          "samples": 4
+        },
+        "process_cpu_ns_per_scenario": {
+          "median": 3417968.75,
+          "p95": 3906250.0,
+          "samples": 4
+        },
+        "startup_load_process_ns": {
+          "median": 17223000.0,
+          "p95": 17817400,
+          "samples": 4
+        },
+        "peak_working_set_bytes": {
+          "median": 7966720.0,
+          "p95": 7995392,
+          "samples": 4
+        }
+      },
+      "bytecode": {
+        "materialize_ns": {
+          "median": 218200.0,
+          "p95": 255200,
+          "samples": 128
+        },
+        "mount_ns": {
+          "median": 156500.0,
+          "p95": 177000,
+          "samples": 128
+        },
+        "first_frame_ns": {
+          "median": 444600.0,
+          "p95": 511700,
+          "samples": 128
+        },
+        "input_render_ns": {
+          "median": 2735350.0,
+          "p95": 3025000,
+          "samples": 128
+        },
+        "file_read_ns": {
+          "median": 215200.0,
+          "p95": 227700,
+          "samples": 4
+        },
+        "first_materialize_to_frame_ns": {
+          "median": 1040350.0,
+          "p95": 1058900,
+          "samples": 4
+        },
+        "process_cpu_ns_per_scenario": {
+          "median": 3417968.75,
+          "p95": 3906250.0,
+          "samples": 4
+        },
+        "startup_load_process_ns": {
+          "median": 17512100.0,
+          "p95": 17803500,
+          "samples": 4
+        },
+        "peak_working_set_bytes": {
+          "median": 8087552.0,
+          "p95": 8122368,
+          "samples": 4
+        }
+      },
+      "hybrid": {
+        "materialize_ns": {
+          "median": 219800.0,
+          "p95": 265600,
+          "samples": 128
+        },
+        "mount_ns": {
+          "median": 157400.0,
+          "p95": 174400,
+          "samples": 128
+        },
+        "first_frame_ns": {
+          "median": 446450.0,
+          "p95": 520600,
+          "samples": 128
+        },
+        "input_render_ns": {
+          "median": 2729650.0,
+          "p95": 3001400,
+          "samples": 128
+        },
+        "file_read_ns": {
+          "median": 203300.0,
+          "p95": 211400,
+          "samples": 4
+        },
+        "first_materialize_to_frame_ns": {
+          "median": 1085650.0,
+          "p95": 1114300,
+          "samples": 4
+        },
+        "process_cpu_ns_per_scenario": {
+          "median": 3662109.375,
+          "p95": 3906250.0,
+          "samples": 4
+        },
+        "startup_load_process_ns": {
+          "median": 17030900.0,
+          "p95": 18124000,
+          "samples": 4
+        },
+        "peak_working_set_bytes": {
+          "median": 8126464.0,
+          "p95": 8253440,
+          "samples": 4
+        }
+      }
+    }
+  }
+}
