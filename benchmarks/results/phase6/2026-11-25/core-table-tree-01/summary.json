@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "task_id": "P6-05",
+  "date_seoul": "2026-11-25",
+  "status": "core_table_tree_contracts_passed",
+  "configuration": "Windows x64, MSVC 19.44, Core Release and AddressSanitizer, plus pinned Win32 D3D12 WARP",
+  "parent_source_commit": "4b104101619bd7b1c740946abf874e81d09b736d",
+  "verified": [
+    "stable typed table sort, text filter and two-axis cell clipping",
+    "iterative tree projection, descendant filtering and preserved expansion preference",
+    "selection identity on hidden rows, reparenting, reordering and deletion",
+    "invalid model rollback and cycle rejection",
+    "bounded rendering and a 100000-node tree path",
+    "installed API and WARP regression"
+  ],
+  "viewport": {
+    "width": 180,
+    "height": 96,
+    "row_height": 18
+  },
+  "scale": [
+    {
+      "items": 10000,
+      "scroll_frames_per_view": 33,
+      "table_peak_rows": 6,
+      "table_peak_draws": 24,
+      "tree_peak_rows": 6,
+      "tree_peak_draws": 12,
+      "identity_checks_passed": true
+    },
+    {
+      "items": 100000,
+      "scroll_frames_per_view": 33,
+      "table_peak_rows": 7,
+      "table_peak_draws": 28,
+      "tree_peak_rows": 7,
+      "tree_peak_draws": 14,
+      "identity_checks_passed": true
+    }
+  ],
+  "source_files_sha256": {
+    ".github/workflows/core-contracts.yml": "592ec6a68ff662ed310b15300d5dc39426a3d32738b8135d8fe6592a4e65ab56",
+    "CMakeLists.txt": "3385c7b6df635618f7053391bc73784ee6bcc6f812661923028ebc93c3895213",
+    "examples/headless/CMakeLists.txt": "8d20b96e64eaeab43014cead6d9915f7b63c44a27b912406546803df9db56c2c",
+    "examples/headless/data_views.cpp": "7957b71a3e28d8b93260acd440d828eae6d840519a0782148c5f0337f269d00b",
+    "include/graphics-ui/core/data_views.hpp": "2fabf99f9b92615244fa9833a23dde29e3fab577d23de6c540763878da352fb0",
+    "src/core/data_views.cpp": "80660ce623e240b84f223df4fe693df13b7898adc2704330bce72022ab7d2c3a",
+    "tests/core_data_view_tests.cpp": "f27ec9088158ed136e41710ffa32479931c2cfde3b3b803fac54af94b81ad76e"
+  },
+  "files_sha256": {
+    "asan.xml": "8f4a42367af4858a041f8808e23e9794281b562c2429bc4e77c6e9108234a3cd",
+    "data-view-scale.jsonl": "6826b119c92931633a7515592ea17014b0c7b72a641049364e5c5b51c75c6a6b",
+    "installed-consumer.xml": "d5a2808a8ba9dce603cc930163ee5b684adbb7b754b815bce9f59bcc40c82789",
+    "installed-examples.xml": "a062dde8fcd67bd82db9d4e72a3fa2b7eeece2fba58f63e3afd12269e2ec2512",
+    "release.xml": "03b3d2a7b0532ea93d4ec20f4f9d06d3adf43d0fd432c5b77a85b979e0140f29",
+    "sdk.xml": "08c45a2a891b232e4cda9a938f3b28071b1c6eb5884a5ba3869de2ed2f19ea88"
+  },
+  "tests_passed": {
+    "release": 53,
+    "installed-consumer": 1,
+    "installed-examples": 7,
+    "asan": 4,
+    "sdk": 5
+  }
+}

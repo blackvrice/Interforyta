@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="7"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="sliveriver"
+	time="0"
+	timestamp="2026-11-25T09:44:01"
+	>
+	<testcase name="core_hello_world_snapshot_contracts" classname="core_hello_world_snapshot_contracts" time="0.0410317" status="run">
+		<properties/>
+		<system-out>-- Matched D:/source/GraphicsUI/examples/headless/snapshots/hello_world.txt
+</system-out>
+	</testcase>
+	<testcase name="core_settings_snapshot_contracts" classname="core_settings_snapshot_contracts" time="0.0454613" status="run">
+		<properties/>
+		<system-out>-- Matched D:/source/GraphicsUI/examples/headless/snapshots/settings.txt
+</system-out>
+	</testcase>
+	<testcase name="core_example_lifetime_contracts" classname="core_example_lifetime_contracts" time="0.0128799" status="run">
+		<properties/>
+		<system-out>Verified 64 complete Settings create/remove/remount/close cycles
+</system-out>
+	</testcase>
+	<testcase name="core_settings_style_contracts" classname="core_settings_style_contracts" time="0.0103128" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_settings_value_contracts" classname="core_settings_value_contracts" time="0.0095198" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_virtual_list_contracts" classname="core_virtual_list_contracts" time="0.0455962" status="run">
+		<properties/>
+		<system-out>{"items":10000,"frames":257,"row_bound":7,"max_realized_rows":7,"max_recorded_draws":14,"total_realized_rows":1612,"selection_checks_passed":true}
+{"items":100000,"frames":257,"row_bound":7,"max_realized_rows":7,"max_recorded_draws":14,"total_realized_rows":1620,"selection_checks_passed":true}
+</system-out>
+	</testcase>
+	<testcase name="core_data_view_scale_contracts" classname="core_data_view_scale_contracts" time="0.147928" status="run">
+		<properties/>
+		<system-out>{"items":10000,"scroll_frames_per_view":33,"table_peak_rows":6,"table_peak_draws":24,"tree_peak_rows":6,"tree_peak_draws":12,"identity_checks_passed":true}
+{"items":100000,"scroll_frames_per_view":33,"table_peak_rows":7,"table_peak_draws":28,"tree_peak_rows":7,"tree_peak_draws":14,"identity_checks_passed":true}
+</system-out>
+	</testcase>
+</testsuite>

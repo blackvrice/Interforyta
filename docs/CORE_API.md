@@ -206,6 +206,17 @@ Settings는 볼륨 Slider, 언어 ComboBox와 이름 TextInput을 사용한다. 
 
 Headless 예제 `gui_core_virtual_list`는 전체 목록의 키를 보유하고 현재 스크롤 범위의 행만 그린다. 240×96 뷰포트와 높이 18에서 각각 257프레임을 검증했다. 1만 행과 10만 행 모두 프레임당 최대 7행·14개 그리기 명령을 기록했다. 포인터를 누른 뒤 스크롤로 그 위치의 키가 바뀌면 새 행을 선택하지 않는다. 키보드로 첫·마지막 행을 표시하고 삽입·재정렬·삭제 뒤 선택과 위치를 확인한다. [예제 소스](../examples/headless/virtual_list.cpp) · [프레임 수와 원자료](../benchmarks/results/phase6/2026-11-25/core-virtual-list-01/summary.json)
 
+<a id="data-views"></a>
+## TableView와 TreeView
+
+`graphics-ui/core/data_views.hpp`의 두 뷰는 고정 높이의 행을 사용한다. 두 뷰 모두 `rows().visibleRange()`로 현재 보이는 행만 순회할 수 있다. `select()`는 전체 모델에서 고유 키 하나를 선택하며, 필터나 접기로 가려져도 해당 키를 보존한다. 모델에서 키가 삭제되면 선택을 해제한다. `reveal()`은 현재 결과에 포함된 키로 세로 스크롤을 이동한다.
+
+`TableView::setModel()`은 양수 폭을 가진 정수 또는 UTF-8 텍스트 열과 그 형식에 맞는 셀을 받는다. `setQuery()`는 열 하나를 오름차순·내림차순으로 정렬하고 텍스트 열 하나에 대소문자를 구분하는 부분 문자열 필터를 적용한다. 같은 값의 행은 모델 순서를 유지한다. `visibleCell()`은 현재 결과의 행·열 인덱스를 받아 가로 스크롤을 반영한 좌표와 뷰포트 안의 영역을 제공한다. 셀 값 포인터는 모델 교체 전까지 빌려 쓸 수 있다.
+
+`TreeView::setModel()`은 입력 순서에 관계없이 부모 키를 해석하고 형제는 모델 입력 순서로 표시한다. 부모 누락, 자기 참조, 순환, 중복 키를 거부한다. `setExpanded()`로 키별 펼침 상태를 제어하고, `setFilter()`는 일치 항목과 조상을 표시한다. 필터를 지우면 저장된 펼침 상태가 적용된다. `visibleRow()`는 행 좌표와 깊이, 표시 텍스트, 하위 항목과 펼침 여부를 제공한다. 텍스트 뷰는 모델 교체 전까지 빌려 쓸 수 있다. 두 뷰 모두 유효하지 않은 모델·검색 조건을 거부할 때 이전 결과를 보존한다.
+
+`gui_core_data_views`는 같은 두 뷰를 설치된 Core에서도 실행한다. 180×96 뷰포트와 높이 18에서 1만·10만 항목을 각각 뷰마다 33프레임씩 검사했다. 10만 항목에서 프레임당 최대 7행을 그렸고, Mock Renderer의 최대 그리기 명령은 TableView 28개, TreeView 14개였다. 계층 이동·정렬·필터·삭제 뒤 선택도 확인했다. [예제 소스](../examples/headless/data_views.cpp) · [실행 원자료](../benchmarks/results/phase6/2026-11-25/core-table-tree-01/summary.json)
+
 <a id="rendering"></a>
 ## 렌더 명령과 Mock Renderer
 

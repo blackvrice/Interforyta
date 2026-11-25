@@ -1,8 +1,8 @@
 # GraphicsUI 작업별 상세 현황
 
-기준일: **2026-11-24 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
+기준일: **2026-11-25 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 105개 작업은 **완료62 · 진행중7 · 미진행36**이다. 완료는 각 행의 검증 범위를 따른다.
+현재 105개 작업은 **완료63 · 진행중7 · 미진행35**이다. 완료는 각 행의 검증 범위를 따른다.
 두 headless 제품 예제와 설치 소비자가 G4를 통과했다. P5-01~06에서 D3D12 화면 밖 렌더와 제출 자원, 숨긴 swapchain 리사이즈, 장치 복구를 검증했다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -11,8 +11,8 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P6-05 TableView·TreeView](#not-started) | **미진행**. 정렬·필터·계층 펼치기와 선택 보존을 구현한다. |
-| 이번 요청의 작업 | [P6-04 스크롤·가상 목록](#p6-04) | **완료**. 1만·10만 항목 모두 최대 7행·14개 그리기 명령으로 검증했다. |
+| ▶ 다음 개발 포커스 | [P6-06 표현·애니메이션](#not-started) | **미진행**. gradient·shadow·transform·opacity와 애니메이션을 렌더·상태 경로에 연결한다. |
+| 이번 요청의 작업 | [P6-05 TableView·TreeView](#p6-05) | **완료**. 정렬·필터·계층 갱신 뒤 선택을 확인했고, 1만·10만 항목에서 두 뷰 모두 프레임당 최대 7행을 그렸다. |
 | 사용자 확인 완료 | [P5-07 실제 표시·Viewport·계측](#p5-07) | **완료**. 사용자가 Win32 표시를 직접 확인했다. 자동 표시 지연은 미측정이다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
@@ -97,14 +97,14 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 [G2 판정](research/G2_REVIEW.md) · [비교·평가·품질 게이트](research/PHASE3_ASSESSMENT.md) · [ADR](adr/README.md) · [기준선과 게이트별 결측](PHASE3_DESIGN_BASELINE_DRAFT.md#g3-판정과-남은-검증)
 
 <a id="not-started"></a>
-## 미진행36개 — 착수하지 않은 이유
+## 미진행35개 — 착수하지 않은 이유
 
 각 작업의 고유한 구현 부족·다음 행동은 [로드맵의 사유 컬럼](ROADMAP.md)에 적었다. 공통 선행 조건은 다음과 같다.
 
 | 작업 | 선행 조건과 현재 이유 |
 |---|---|
 | P4-08·09, P5-08·09, P8-07·08, P9-07, P10-08 | GXML·GCSS 실험 범위 이후의 제품 언어 작업이다. 공통 등록 스키마, 제품 Core/IR, AOT 비교 및 해당 소비자·플랫폼 근거가 필요하다. [버전과 선행 조건](ROADMAP.md#p3-언어-보완과-후속-구현) |
-| P6-05~07 | Core 기본 입력·가상 목록, 트리·상태·스타일 해석을 확보했다. TableView·TreeView, 표현 효과와 제품 데모가 남았다. |
+| P6-06~07 | Core 입력·데이터 뷰·트리·상태·스타일 해석을 확보했다. 표현 효과와 세 제품 데모의 통합이 남았다. |
 | P7-01~06 | P2-10 Windows 입력·접근성 연구와 UTF-8 기준이 있다. 제품 text editing/shaping·실사용 IME·접근성 bridge 통합과 보조기기 검증이 남았다. |
 | P8-01~06 | Core 트리를 확보했다. binding/layout/render 계약과 이를 관찰하는 제품 Inspector/Profiler가 남았다. |
 | P9-01~06 | 제품 API·컴포넌트·플랫폼 품질 선행. 경쟁 Editor의 고정3-pane는 제품 docking/media/game 통합 데모가 아님 |
@@ -114,7 +114,7 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
 
 <a id="completed"></a>
-## 완료62개 — 어디까지 완료인가
+## 완료63개 — 어디까지 완료인가
 
 | 작업 | 완료 근거 | 포함하지 않는 범위 |
 |---|---|---|
@@ -158,6 +158,7 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 | <a id="p6-02"></a>P6-02 | [Core 테마·스타일](CORE_API.md#style). 토큰과 역할·클래스·상태·인스턴스 우선순위, 폭 경계, 속성별 무효화 및 잘못된 테마 게시 시 이전 프레임 보존을 검증했다. Settings의 화면 밖 렌더와 설치 소비자에서도 확인했다. [실행 원자료](../benchmarks/results/phase6/2026-11-25/core-theme-style-01/summary.json) | GCSS 제품 연결, 상속·의미 속성, 데스크톱 표시 관측. |
 | <a id="p6-03"></a>P6-03 | [기본 입력 컴포넌트](CORE_API.md#controls). Text·Button·Toggle과 Slider의 드래그·단계, ComboBox의 선택·취소, TextInput의 UTF-8 확정 및 포커스 세션 검증을 Settings에서 확인했다. [기반 실행 원자료](../benchmarks/results/phase6/2026-11-25/core-text-button-toggle-01/summary.json) · [값 입력 검증](../benchmarks/results/phase6/2026-11-25/core-value-controls-01/summary.json) | 캐럿·선택·클립보드·undo, 실제 IME와 표시 수용. |
 | <a id="p6-04"></a>P6-04 | [ScrollView·ListView](CORE_API.md#scroll). 두 축 스크롤, 고정 높이 목록과 클립, 삽입·재정렬·삭제 뒤 키 기반 선택을 검증했다. 1만·10만 항목에서 각각 257프레임, 프레임당 최대 7행과 14개 그리기 명령을 확인했다. [실행 원자료](../benchmarks/results/phase6/2026-11-25/core-virtual-list-01/summary.json) | 가변 높이 행, 실제 창의 스크롤 표시와 지연. |
+| <a id="p6-05"></a>P6-05 | [TableView·TreeView](CORE_API.md#data-views). 정렬·필터·펼치기, 두 축 셀 클립, 키 기반 선택과 잘못된 모델의 거부를 검증했다. 1만·10만 항목에서 뷰마다 33프레임씩 확인했고 모두 최대 7행을 그렸다. [실행 원자료](../benchmarks/results/phase6/2026-11-25/core-table-tree-01/summary.json) | 실제 창에서의 조작·표시, 열 헤더와 셀 편집, 가변 높이 행. |
 
 <a id="gxml-gcss"></a>
 ### GXML·GCSS 기능별 체크
