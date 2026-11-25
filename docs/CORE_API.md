@@ -237,6 +237,17 @@ const auto draws = mock.recording()->draws();
 - 사각형은 유한한 좌표와 0 이상의 크기를 받는다. `RenderColor`는 곱셈 전 RGBA 8비트 채널을 사용한다. `DrawText`는 0이 아닌 논리 글꼴 ID, 양의 글꼴 크기, 유효한 UTF-8을 받는다. Windows SDK 어댑터에서 글꼴 ID를 등록하면 DirectWrite가 수평 텍스트를 배치하고 화면 밖으로 출력한다. 편집과 국제화 검증은 Phase 7에서 추적한다. [어댑터 글꼴 등록](SDK_RENDERER.md#글꼴-등록과-글리프-아틀라스) · [Unicode UTF-8 정의와 표 3-7](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/)
 - `MockRenderer::replay()`는 display list 또는 절대 좌표 명령을 재생한다. 각 draw의 원본 명령, 누적 clip, 보이는 사각형을 기록한다. 완전히 잘렸거나 투명한 draw와 빈 텍스트는 기록에서 빠진다. 잘못된 명령·UTF-8·clip 스택은 오류를 반환하고 직전 유효 기록을 보존한다. `recording()`은 다음 성공 재생까지 유효하며, 동일한 입력은 같은 순서와 내용으로 기록된다. [렌더 결정](adr/0005-rendering.md)
 
+<a id="visual-effects"></a>
+## 표현 효과와 애니메이션
+
+`LinearGradient`는 사각형의 가로 또는 세로 축에 두 RGBA 색을 보간한다. D3D12는 클립 전 사각형을 픽셀 경계에 맞춘 뒤 표시 영역을 잘라 그라데이션 위치를 유지한다. `DropShadow`의 `bounds`는 그림자의 진한 사각형이다. 호출자가 사각형을 원하는 위치에 두고 `radius`로 바깥쪽 선형 감쇠 범위를 정한다. 두 명령은 지정한 순서대로 그려진다. 카드 뒤에 그림자를 넣으려면 그림자 명령을 먼저 배치한다.
+
+`RenderNode::visual`은 좌상단 기준 이동, 양수 균등 배율과 0~1 불투명도를 받는다. 자식들의 위치·배율·불투명도가 조상 값과 합성되며 글꼴 크기와 그림자 반경도 배율을 따른다. 자식 클립은 변환된 경계를 쓰고 루트 뷰포트는 레이아웃 좌표를 유지한다. 불투명도는 각 그리기 명령의 알파에 곱해진다. 이 API의 좌표 범위는 렌더링이며 입력은 `LayoutFrame`의 히트 영역을 사용한다.
+
+`graphics-ui/core/animation.hpp`의 `VisualAnimation`은 현재 값에서 목표 `VisualState`까지 선형 또는 smoothstep으로 보간한다. 호스트가 단조 증가하는 나노초 시각을 `advance()`에 넘긴다. 반환값의 `changed`가 참이면 현재 값을 `RenderNode::visual`로 기록할 수 있고 `needs_tick`이 참이면 다음 샘플을 예약할 수 있다. `play()`를 다시 호출하면 마지막 샘플에서 새 전환을 시작한다. 0초 재생은 목표를 즉시 적용하며 `cancel()`은 마지막 샘플을 유지하고 예약을 끝낸다.
+
+[headless 예제](../examples/headless/visual_effects.cpp)는 장면을 다시 배치하지 않고 이 값을 페인트에 연결한다. 실행마다 재생 240프레임과 종료 후 240회 갱신을 확인하며, 유휴 구간의 빌드·재생 호출은 0회였다. CPU 계측 범위는 시간 샘플링과 DisplayList 생성·Mock 재생이다. D3D12는 DPI 1.0·1.25·2.0에서 가로·세로 그라데이션, 그림자와 클립의 전체 픽셀을 비교했다. [실행 원자료](../benchmarks/results/phase6/2026-11-25/core-visual-animation-01/summary.json)
+
 <a id="headless-examples"></a>
 ## Hello World·Settings 예제
 

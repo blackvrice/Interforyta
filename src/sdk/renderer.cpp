@@ -114,16 +114,22 @@ Accumulated accumulate(float4 color) {
     result.transmission = float4(0.0, 0.0, 0.0, color.a * (2.0 - color.a));
     return result;
 }
-Accumulated AccumulatePS(Fragment input) { return accumulate(input.color); }
-Accumulated GlyphPS(Fragment input) {
+float4 visualColor(Fragment input) {
     float4 color = input.color;
+    // Shadow quads carry two separable feather ramps in a disjoint negative UV range.
+    if (input.uv.x <= -6.0) color.a *= saturate(min(input.uv.x + 8.0, input.uv.y));
+    return color;
+}
+Accumulated AccumulatePS(Fragment input) { return accumulate(visualColor(input)); }
+Accumulated GlyphPS(Fragment input) {
+    float4 color = visualColor(input);
     if (input.uv.x >= 0.0) color.a *= image.Load(int3(int2(input.uv), 0)).a;
     return accumulate(color);
 }
 Accumulated ViewportPS(Fragment input) {
-    if (input.uv.x <= -2.0)
+    if (input.uv.x <= -2.0 && input.uv.x > -6.0)
         return accumulate(image.SampleLevel(pointClamp, float2(-3.0 - input.uv.x, input.uv.y), 0.0));
-    float4 color = input.color;
+    float4 color = visualColor(input);
     if (input.uv.x >= 0.0) color.a *= opacity.Load(int3(int2(input.uv), 0)).a;
     return accumulate(color);
 }
@@ -216,13 +222,18 @@ PixelRect intersect(PixelRect first, PixelRect second) noexcept {
             std::min(first.right, second.right), std::min(first.bottom, second.bottom)};
 }
 
-PixelRect toPixels(LayoutRect bounds, OffscreenTarget target, double scale) noexcept {
+double snapEdge(double logical, double scale) noexcept {
     // A pixel is covered when its center is in the half-open logical rectangle.
-    const auto edge = [scale](double logical, std::uint32_t limit) {
-        return static_cast<std::uint32_t>(std::clamp(std::ceil(logical * scale - 0.5), 0.0, double(limit)));
-    };
-    return {edge(bounds.x, target.width), edge(bounds.y, target.height),
-            edge(bounds.x + bounds.width, target.width), edge(bounds.y + bounds.height, target.height)};
+    return std::ceil(logical * scale - 0.5);
+}
+
+std::uint32_t clippedEdge(double logical, double scale, std::uint32_t limit) noexcept {
+    return static_cast<std::uint32_t>(std::clamp(snapEdge(logical, scale), 0.0, double(limit)));
+}
+
+PixelRect toPixels(LayoutRect bounds, OffscreenTarget target, double scale) noexcept {
+    return {clippedEdge(bounds.x, scale, target.width), clippedEdge(bounds.y, scale, target.height),
+            clippedEdge(bounds.x + bounds.width, scale, target.width), clippedEdge(bounds.y + bounds.height, scale, target.height)};
 }
 
 struct DrawBatch {
@@ -276,8 +287,12 @@ struct AttachedSurface {
     gfx::Fence presented_fence{};
 };
 
+struct QuadUv {
+    float left = -1.0f, top{}, right = -1.0f, bottom{};
+};
+
 Result<void> appendQuad(DisplayGeometry& geometry, LayoutRect bounds, PixelRect clip, OffscreenTarget target,
-                        RenderColor color, std::optional<PixelRect> atlas = {}) {
+                        const std::array<RenderColor, 4>& colors, QuadUv uv) {
     if (geometry.vertices.size() > max_buffer_view_bytes / sizeof(GeometryVertex) - 4 ||
         geometry.indices.size() > max_buffer_view_bytes / sizeof(std::uint32_t) - 6)
         return std::unexpected(Error{ErrorCode::limit_exceeded, "Display geometry exceeds the SDK buffer view sizes"});
@@ -285,19 +300,107 @@ Result<void> appendQuad(DisplayGeometry& geometry, LayoutRect bounds, PixelRect 
     const auto [clip_right, clip_bottom] = clipPosition(bounds.x + bounds.width, bounds.y + bounds.height, target);
     const auto left = static_cast<float>(clip_left), right = static_cast<float>(clip_right);
     const auto top = static_cast<float>(clip_top), bottom = static_cast<float>(clip_bottom);
-    // A negative atlas coordinate marks a solid quadrilateral when both draw types share the glyph pipeline.
-    const auto u0 = atlas ? static_cast<float>(atlas->left) : -1.0f;
-    const auto v0 = atlas ? static_cast<float>(atlas->top) : 0.0f;
-    const auto u1 = atlas ? static_cast<float>(atlas->right) : -1.0f;
-    const auto v1 = atlas ? static_cast<float>(atlas->bottom) : 0.0f;
     const auto base = static_cast<std::uint32_t>(geometry.vertices.size());
     geometry.vertices.insert(geometry.vertices.end(), {
-        {left, top, u0, v0, color}, {right, top, u1, v0, color},
-        {right, bottom, u1, v1, color}, {left, bottom, u0, v1, color}});
+        {left, top, uv.left, uv.top, colors[0]}, {right, top, uv.right, uv.top, colors[1]},
+        {right, bottom, uv.right, uv.bottom, colors[2]}, {left, bottom, uv.left, uv.bottom, colors[3]}});
     if (geometry.batches.empty() || geometry.batches.back().clip != clip)
         geometry.batches.push_back({clip, static_cast<std::uint32_t>(geometry.indices.size()), 0});
     geometry.batches.back().index_count += 6;
     geometry.indices.insert(geometry.indices.end(), {base, base + 1, base + 2, base, base + 2, base + 3});
+    return {};
+}
+
+Result<void> appendQuad(DisplayGeometry& geometry, LayoutRect bounds, PixelRect clip, OffscreenTarget target,
+                        RenderColor color, std::optional<PixelRect> atlas = {}) {
+    QuadUv uv;
+    if (atlas) uv = {float(atlas->left), float(atlas->top), float(atlas->right), float(atlas->bottom)};
+    return appendQuad(geometry, bounds, clip, target, {color, color, color, color}, uv);
+}
+
+LayoutRect pixelBounds(PixelRect rect) noexcept {
+    return {double(rect.left), double(rect.top), double(rect.right - rect.left), double(rect.bottom - rect.top)};
+}
+
+Result<void> requireComposition(DisplayGeometry& geometry, bool supported) {
+    if (!supported)
+        return std::unexpected(Error{ErrorCode::unsupported_command, "The device lacks the display-list composition path"});
+    geometry.source_over = true;
+    return {};
+}
+
+RenderColor mixColor(RenderColor from, RenderColor to, double fraction) noexcept {
+    const auto mix = [fraction](auto a, auto b) { return std::uint8_t(std::lround(std::lerp(double(a), double(b), fraction))); };
+    return {mix(from.red, to.red), mix(from.green, to.green), mix(from.blue, to.blue), mix(from.alpha, to.alpha)};
+}
+
+Result<void> appendGradient(DisplayGeometry& geometry, const core::LinearGradient& gradient, PixelRect visible,
+                            PixelRect viewport, OffscreenTarget target, double dpi_scale, bool supports_source_over) {
+    if (gradient.start.alpha != 255 || gradient.end.alpha != 255) {
+        if (auto blend = requireComposition(geometry, supports_source_over); !blend) return blend;
+    }
+    const auto horizontal = gradient.axis == core::GradientAxis::horizontal;
+    const auto origin = horizontal ? gradient.bounds.x : gradient.bounds.y;
+    const auto extent = horizontal ? gradient.bounds.width : gradient.bounds.height;
+    const auto first = horizontal ? visible.left : visible.top;
+    const auto past = horizontal ? visible.right : visible.bottom;
+    const auto start_edge = snapEdge(origin, dpi_scale);
+    const auto pixel_span = snapEdge(origin + extent, dpi_scale) - start_edge;
+    const auto sample = [&](double pixel) {
+        // Interpolate over the original snapped span, so changing the clip does not restart the gradient.
+        const auto fraction = std::isfinite(pixel_span) && pixel_span > 0
+            ? (pixel - start_edge) / pixel_span
+            : (pixel / dpi_scale - origin) / extent;
+        return mixColor(gradient.start, gradient.end, std::clamp(fraction, 0.0, 1.0));
+    };
+    const auto left = sample(first + (past - first == 1 ? 0.5 : 0));
+    const auto right = past - first == 1 ? left : sample(past);
+    const auto colors = horizontal ? std::array{left, right, right, left} : std::array{left, left, right, right};
+    return appendQuad(geometry, pixelBounds(visible), viewport, target, colors, {});
+}
+
+std::pair<float, float> shadowRamp(std::uint32_t first, std::uint32_t past, double low, double high,
+                                   double dpi_scale, std::size_t band) noexcept {
+    if (band == 1) return {1, 1};
+    const auto sample = [&](double pixel) {
+        // Extend the line to the quad edges. The covered pixel centers are inside the logical band.
+        const auto fraction = std::clamp((pixel / dpi_scale - low) / (high - low), -0.5, 1.5);
+        return float(band == 0 ? fraction : 1 - fraction);
+    };
+    if (past - first == 1) {
+        const auto center = sample(first + 0.5);
+        return {center, center};
+    }
+    return {sample(first), sample(past)};
+}
+
+Result<void> appendShadow(DisplayGeometry& geometry, const core::DropShadow& shadow, PixelRect clip,
+                          PixelRect viewport, OffscreenTarget target, double dpi_scale, bool supports_source_over) {
+    if (shadow.radius != 0 || shadow.color.alpha != 255) {
+        if (auto blend = requireComposition(geometry, supports_source_over); !blend) return blend;
+    }
+    const auto& [x, y, width, height] = shadow.bounds;
+    const std::array xs{x - shadow.radius, x, x + width, x + width + shadow.radius};
+    const std::array ys{y - shadow.radius, y, y + height, y + height + shadow.radius};
+    std::array<std::uint32_t, 4> px{}, py{};
+    for (std::size_t edge = 0; edge < px.size(); ++edge) {
+        px[edge] = clippedEdge(xs[edge], dpi_scale, target.width);
+        py[edge] = clippedEdge(ys[edge], dpi_scale, target.height);
+    }
+    const std::array colors{shadow.color, shadow.color, shadow.color, shadow.color};
+    for (std::size_t row = 0; row < 3; ++row) {
+        for (std::size_t column = 0; column < 3; ++column) {
+            const auto visible = intersect(PixelRect{px[column], py[row], px[column + 1], py[row + 1]}, clip);
+            if (visible.left >= visible.right || visible.top >= visible.bottom) continue;
+            QuadUv uv;
+            if (row != 1 || column != 1) {
+                const auto [left, right] = shadowRamp(visible.left, visible.right, xs[column], xs[column + 1], dpi_scale, column);
+                const auto [top, bottom] = shadowRamp(visible.top, visible.bottom, ys[row], ys[row + 1], dpi_scale, row);
+                uv = {left - 8, top, right - 8, bottom};
+            }
+            if (auto drawn = appendQuad(geometry, pixelBounds(visible), viewport, target, colors, uv); !drawn) return drawn;
+        }
+    }
     return {};
 }
 
@@ -340,6 +443,13 @@ Result<DisplayGeometry> prepare(const core::RenderRecording& recording, Offscree
     }
     for (const auto& draw : recording.draws()) {
         const auto clip = draw.clip ? toPixels(*draw.clip, target, options.dpi_scale) : viewport;
+        if (const auto* shadow = std::get_if<core::DropShadow>(&draw.command)) {
+            const auto extent = toPixels(draw.visible_bounds, target, options.dpi_scale);
+            if (extent.left >= extent.right || extent.top >= extent.bottom) continue;
+            if (auto result = appendShadow(geometry, *shadow, clip, viewport, target, options.dpi_scale, supports_source_over); !result)
+                return std::unexpected(std::move(result.error()));
+            continue;
+        }
         const auto bounds = std::visit([&](const auto& command) {
             return toPixels(command.bounds, target, options.dpi_scale);
         }, draw.command);
@@ -347,14 +457,14 @@ Result<DisplayGeometry> prepare(const core::RenderRecording& recording, Offscree
         if (visible.left >= visible.right || visible.top >= visible.bottom) continue;
         if (const auto* fill = std::get_if<core::FillRect>(&draw.command)) {
             if (fill->color.alpha != 255) {
-                if (!supports_source_over)
-                    return std::unexpected(Error{ErrorCode::unsupported_command, "The device lacks the display-list composition path"});
-                geometry.source_over = true;
+                if (auto blend = requireComposition(geometry, supports_source_over); !blend)
+                    return std::unexpected(std::move(blend.error()));
             }
             // The solid has no varying texture coordinates, so clipping its pixel edges preserves coverage.
-            const LayoutRect pixels{double(visible.left), double(visible.top), double(visible.right - visible.left),
-                                    double(visible.bottom - visible.top)};
-            if (auto result = appendQuad(geometry, pixels, viewport, target, fill->color); !result)
+            if (auto result = appendQuad(geometry, pixelBounds(visible), viewport, target, fill->color); !result)
+                return std::unexpected(std::move(result.error()));
+        } else if (const auto* gradient = std::get_if<core::LinearGradient>(&draw.command)) {
+            if (auto result = appendGradient(geometry, *gradient, visible, viewport, target, options.dpi_scale, supports_source_over); !result)
                 return std::unexpected(std::move(result.error()));
         } else {
             if (!glyph_atlas)

@@ -29,6 +29,23 @@ struct DrawText {
     bool operator==(const DrawText&) const = default;
 };
 
+enum class GradientAxis { horizontal, vertical };
+
+struct LinearGradient {
+    LayoutRect bounds;
+    RenderColor start, end;
+    GradientAxis axis = GradientAxis::horizontal;
+    bool operator==(const LinearGradient&) const = default;
+};
+
+struct DropShadow {
+    // Bounds describe the shifted solid area. The feather extends radius units outside it.
+    LayoutRect bounds;
+    RenderColor color;
+    double radius{};
+    bool operator==(const DropShadow&) const = default;
+};
+
 struct PushClip {
     LayoutRect bounds;
     bool operator==(const PushClip&) const = default;
@@ -38,14 +55,28 @@ struct PopClip {
     bool operator==(const PopClip&) const = default;
 };
 
-using DrawCommand = std::variant<FillRect, DrawText>;
-using RenderCommand = std::variant<PushClip, PopClip, FillRect, DrawText>;
+using DrawCommand = std::variant<FillRect, DrawText, LinearGradient, DropShadow>;
+using RenderCommand = std::variant<PushClip, PopClip, FillRect, DrawText, LinearGradient, DropShadow>;
+
+struct PaintTransform {
+    LayoutPoint translation;
+    double scale = 1;
+    bool operator==(const PaintTransform&) const = default;
+};
+
+struct VisualState {
+    PaintTransform transform;
+    double opacity = 1;
+    bool operator==(const VisualState&) const = default;
+};
 
 struct RenderNode {
     ComponentHandle component;
     bool clip_to_bounds{};
     // Commands are in component-local logical coordinates and copied during recording.
     std::span<const DrawCommand> draws;
+    // The transform and per-draw opacity apply to this component and its descendants.
+    VisualState visual{};
 };
 
 class DisplayList {

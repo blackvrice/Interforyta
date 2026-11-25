@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "task_id": "P6-06",
+  "date_seoul": "2026-11-25",
+  "status": "core_visual_and_d3d12_pixel_contracts_passed",
+  "configuration": "Windows x64, MSVC 19.44, Core Release and AddressSanitizer, pinned Win32 D3D12",
+  "parent_source_commit": "6d5e824c13b9d33faf2f83465438ca6400219a32",
+  "verified": [
+    "depth-first paint order and transformed child clip with fixed root viewport",
+    "two-stop RGBA gradient and rectangular feathered shadow",
+    "inherited per-draw opacity and uniform scale including text and shadow radius",
+    "deterministic play, retargeting, cancellation and zero idle rebuilds",
+    "pixel reference at DPI 1.0, 1.25 and 2.0"
+  ],
+  "timing_scope": "CPU host clock, active sample plus display-list build and Mock replay; no GPU timing",
+  "active_frame_p50_ns_range": [
+    1300,
+    1400
+  ],
+  "active_frame_p95_ns_range": [
+    1400,
+    1500
+  ],
+  "timing_runs": 5,
+  "d3d12": {
+    "warp": {
+      "adapter": "Microsoft Basic Render Driver",
+      "validation_errors": null,
+      "visual_pixels_checked": 2420,
+      "visual_max_channel_delta": 1,
+      "visual_max_geometry_upload_bytes": 1204
+    },
+    "hardware": {
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "validation_errors": null,
+      "visual_pixels_checked": 2420,
+      "visual_max_channel_delta": 1,
+      "visual_max_geometry_upload_bytes": 1204
+    },
+    "validation": {
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "validation_errors": 0,
+      "visual_pixels_checked": 2420,
+      "visual_max_channel_delta": 1,
+      "visual_max_geometry_upload_bytes": 1204
+    }
+  },
+  "source_files_sha256": {
+    ".github/workflows/core-contracts.yml": "70eaef8e42ac962578ed1689b9fd04b2689a86f1f3daa601a71035607ebb0491",
+    "CMakeLists.txt": "5cf3881ff5bae6e8ca49d3864c590a8a3477bc0b230393af0b974a47b503d3f0",
+    "examples/headless/CMakeLists.txt": "f52af5af0fec2bf1519c250bcac166a7ab6505ef54132346b18c56efafd06dc0",
+    "examples/headless/example.hpp": "f3b44e37b8001939cff566a436524a6d4348e6fddee4e28cabd6aca8ff4fd01b",
+    "examples/headless/visual_effects.cpp": "568393824b8b91e089823c8746c9afdc91f6751d724f62cfa7abdc99a7e4dee8",
+    "include/graphics-ui/core/render.hpp": "510de1be46b37376a45c75a2b8343d2e416840870e6ca5022211cb16add1590d",
+    "include/graphics-ui/core/animation.hpp": "28367504aab3be4deff97a7d9b6313b151f0014a722d42571f76b229615b2d76",
+    "src/core/paint_geometry.hpp": "35a1f4bd8c689ba1c6c6fc5b98762e76a0135690048f35f402df7d844f1105ea",
+    "src/core/animation.cpp": "566ecb1480aa8811481d1655ef722053aad0a25a3e6afb20834f55cf15c2fd06",
+    "src/core/render.cpp": "36a5695ba293f425ebfb9406620837614ec1268fbafc197b42b6c16bfc98bcee",
+    "src/sdk/renderer.cpp": "086da4024f0b25a5b0ab8e04e96bafd32cf18861eddcbb08a3e907d65792d994",
+    "tests/core_render_tests.cpp": "16e8141afcb6e61471307be4c5c1beb878bc1d67c4a0d5f8135ae9a61bbe004c",
+    "tests/sdk_adapter_tests.cpp": "a69a8625c770be207c974dda8cb61ef2aa998a50c2c8a74d4c8719e609f682d5"
+  },
+  "files_sha256": {
+    "animation-cost.jsonl": "48ece10c6abee1f0676468b9ffca62563a60449b7ecf723e92ba141d47776c1e",
+    "asan.xml": "e1c8b8c613dbfe6f6262c282975bd516f27f3e40a4d50fc7b2f14d7625d641ea",
+    "hardware.json": "9139aed2061b85b2cdd00f1d9970c54b75c366f7c70b142712086904ec0246e4",
+    "installed-consumer.xml": "e146c4e08d421bbb86e60696953c475ce0130de988d11a27aef2d65b95b28e3e",
+    "installed-examples.xml": "867ba8b22ec7a3f4b523793f0e19841c5cf4b8aa06e288c3584820792f2f3aae",
+    "release.xml": "d39504d60f2054158ae43e0668d8346f71968370db4c5fde359531c2d00e5acb",
+    "sdk.xml": "d19c465fe7517f01fe0871f8b7b16694fc0516e397edf3daa3a57a0887add5ca",
+    "validation.json": "77f7a2b805983d6bcf4e30fd7c37ccead12d5bbd644cf10e3a61004022c5f1ad",
+    "warp.json": "9d5ea5bda104051b62e3a40fffc05d2fd5fddce349ab05f3cd27ce57ce7ceaf4"
+  },
+  "tests_passed": {
+    "release": 54,
+    "installed-consumer": 1,
+    "installed-examples": 8,
+    "asan": 4,
+    "sdk": 5
+  }
+}

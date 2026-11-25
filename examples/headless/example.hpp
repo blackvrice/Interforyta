@@ -47,11 +47,23 @@ inline void snapshot(std::ostream& out, std::string_view name, const LayoutFrame
         << " draws=" << recording.draws().size() << '\n';
     for (const auto& value : recording.draws()) {
         std::visit([&](const auto& draw) {
-            if constexpr (std::is_same_v<std::decay_t<decltype(draw)>, DrawText>)
+            using Draw = std::decay_t<decltype(draw)>;
+            if constexpr (std::is_same_v<Draw, LinearGradient>) {
+                out << "gradient " << (draw.axis == GradientAxis::horizontal ? "horizontal" : "vertical");
+            } else if constexpr (std::is_same_v<Draw, DropShadow>) {
+                out << "shadow radius=" << draw.radius;
+            } else if constexpr (std::is_same_v<Draw, DrawText>) {
                 out << "text " << std::quoted(draw.utf8) << " font=" << draw.font << " em=" << draw.em_size;
-            else out << "rect";
+            } else {
+                out << "rect";
+            }
             rect(out << " bounds=", draw.bounds);
-            color(out << " rgba=", draw.color);
+            if constexpr (std::is_same_v<Draw, LinearGradient>) {
+                color(out << " start=", draw.start);
+                color(out << " end=", draw.end);
+            } else {
+                color(out << " rgba=", draw.color);
+            }
         }, value.command);
         out << " clip=";
         if (value.clip) rect(out, *value.clip);

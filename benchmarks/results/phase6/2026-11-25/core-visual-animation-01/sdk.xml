@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="5"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="sliveriver"
+	time="4"
+	timestamp="2026-11-25T12:16:10"
+	>
+	<testcase name="sdk_settings_warp_viewport" classname="sdk_settings_warp_viewport" time="0.203224" status="run">
+		<properties/>
+		<system-out>{"prepare_submit_cpu_ms":0.8908,"present_call_cpu_ms":0.5341,"gpu_pass_ms":1.2477,"gpu_query_wait_cpu_ms":0.7695,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+{"prepare_submit_cpu_ms":1.0363,"present_call_cpu_ms":0.2148,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+{"prepare_submit_cpu_ms":1.3814,"present_call_cpu_ms":0.0764,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+{"prepare_submit_cpu_ms":0.8334,"present_call_cpu_ms":0.1423,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+{"prepare_submit_cpu_ms":0.7125,"present_call_cpu_ms":0.225,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upl...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_mock_contracts" classname="sdk_adapter_mock_contracts" time="0.0296755" status="run">
+		<properties/>
+		<system-out>{"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true,"invalid_geometry_cases":18,"invalid_dpi_cases":4}
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_pin_rejection" classname="sdk_adapter_pin_rejection" time="3.42417" status="run">
+		<properties/>
+		<system-out>Expected rejection: changed SDK header blocked during CMake configuration; original snapshot preserved
+Expected rejection: product adapter refuses compatibility mode
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_warp_contracts" classname="sdk_adapter_warp_contracts" time="0.27023" status="run">
+		<properties/>
+		<system-out>{"route":"d3d12","adapter":"Microsoft Basic Render Driver","adapter_id":106790,"software":true,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation_errors":null,"pixels_checked":652,"geometry_pixels_checked":712,"invalid_geometry_cases":18,"invalid_dpi_cases":4,"frame_cache_checks":14,"composition_pixels_checked":1004,"composition_pixels_exact":790,"composition_max_channel_delta":1,"visual_pixels_checked":2420,"visual_max_channel_delta":1,"visual_max_geometry_upload_bytes":1204,"deep_opacity_layers":1024,"deep_opacity_alpha":251,"glyph_reference_pixels":2688,"glyph_atlas_pages":3,"glyph_cached_entries":170,"glyph_color_layers":6,"glyph_texture_uploads":6}
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_warp_lifetime" classname="sdk_adapter_warp_lifetime" time="0.394645" status="run">
+		<properties/>
+		<system-out>{"adapter":"Microsoft Basic Render Driver","adapter_id":106790,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","hidden_surface":true,"present_calls":0,"pixels_checked":347378,"native_pending_peak":2,"retained_pending_peak":4,"zero_poll_timeout":true,"recoveries":2,"device_generation":3,"blocked_recovery_native_code":-2005270523,"final_native_resources":0,"validation_errors":null}
+</system-out>
+	</testcase>
+</testsuite>

@@ -1,4 +1,4 @@
-#include <graphics-ui/core/render.hpp>
+#include <graphics-ui/core/animation.hpp>
 
 #include <algorithm>
 #include <array>
@@ -166,6 +166,93 @@ void invalidPaintAndCoordinateOverflow() {
     check(unpainted.commands().size() == 2 && blank.commands().empty() &&
           buildDisplayList(LayoutFrame{}, input) == std::unexpected(ErrorCode::stale_handle), "Empty frame or viewport scope was inconsistent");
 }
+
+void visualScopesAndEffects() {
+    auto tree = ComponentTree::create().value();
+    const std::array<ComponentSpec, 4> components{{
+        {std::nullopt, 1, 0}, {0, 2, 1}, {1, 3, 2}, {0, 4, 3},
+    }};
+    check(tree->commit(components) == 1, "Visual fixture could not mount");
+    const auto snapshot = tree->snapshot().value();
+    const auto root = snapshot.components[0].handle;
+    const auto parent = snapshot.components[1].handle;
+    const auto child = snapshot.components[2].handle;
+    const auto sibling = snapshot.components[3].handle;
+    const std::array nodes{fixedBox(root, 40, 20, LayoutKind::row), fixedBox(parent, 8, 6, LayoutKind::row),
+        fixedBox(child, 3, 2), fixedBox(sibling, 2, 2)};
+    const auto frame = arrangeLayout(measureLayout(snapshot, nodes).value(), {10, 12}).value();
+    constexpr auto shadow_color = RenderColor{10, 20, 30, 100};
+    const std::array<DrawCommand, 2> panel_draws{
+        DropShadow{{1, 1, 4, 2}, shadow_color, 2},
+        LinearGradient{{0, 0, 8, 6}, panel_color, white, GradientAxis::vertical},
+    };
+    const std::array<DrawCommand, 1> text{DrawText{{0, 0, 2, 1}, 2, 8, "child", white}};
+    const std::array<DrawCommand, 1> marker{FillRect{{0, 0, 2, 2}, accent}};
+    std::array paint{RenderNode{sibling, false, marker}, RenderNode{child, false, text, {{{1, 1}, 0.5}, 0.5}},
+        RenderNode{parent, true, panel_draws, {{{2, 3}, 2}, 0.5}}};
+    const auto list = buildDisplayList(frame, paint).value();
+    const std::array<RenderCommand, 8> expected{
+        PushClip{{10, 12, 40, 20}}, PushClip{{12, 15, 16, 12}},
+        DropShadow{{14, 17, 8, 4}, {10, 20, 30, 50}, 4},
+        LinearGradient{{12, 15, 16, 12}, {200, 50, 30, 64}, {255, 255, 255, 128}, GradientAxis::vertical},
+        DrawText{{14, 17, 2, 1}, 2, 8, "child", {255, 255, 255, 64}}, PopClip{},
+        FillRect{{18, 12, 2, 2}, accent}, PopClip{},
+    };
+    check(std::ranges::equal(list.commands(), expected), "Visual composition lost order, scaling, scope or attenuation");
+    MockRenderer mock;
+    check(mock.replay(list).has_value(), "Visual list failed replay");
+    const auto* last = mock.recording();
+    check(last->draws().size() == 4 && last->draws()[0].visible_bounds == LayoutRect{12, 15, 14, 10} &&
+          last->draws()[3].clip == LayoutRect{10, 12, 40, 20}, "Shadow extent or sibling clip was wrong");
+
+    paint[2].visual.opacity = -1;
+    check(buildDisplayList(frame, paint) == std::unexpected(ErrorCode::invalid_argument), "Invalid opacity was accepted");
+    paint[2].visual = {{{}, std::numeric_limits<double>::max()}, 1};
+    check(buildDisplayList(frame, paint) == std::unexpected(ErrorCode::limit_exceeded), "Visual overflow was accepted");
+    const std::array<RenderCommand, 1> invalid{DropShadow{{1, 1, 2, 2}, white, -1}};
+    check(mock.replay(invalid) == std::unexpected(ErrorCode::invalid_argument) && mock.recording() == last,
+          "Invalid shadow was accepted or overwrote prior recording");
+    const std::array<RenderCommand, 1> invalid_axis{LinearGradient{{1, 1, 2, 2}, white, accent, static_cast<GradientAxis>(99)}};
+    check(mock.replay(invalid_axis) == std::unexpected(ErrorCode::invalid_argument) && mock.recording() == last,
+          "Invalid gradient axis was accepted or overwrote prior recording");
+
+    const auto shifted = buildDisplayList(frame, std::array{RenderNode{root, false, marker, {{{60, 0}, 1}, 1}}}).value();
+    check(std::get<PushClip>(shifted.commands().front()).bounds == frame.boxes().front().bounds &&
+          mock.replay(shifted).has_value() && mock.recording()->draws().empty(), "Root transform moved the viewport");
+}
+
+void animationPublication() {
+    using namespace std::chrono_literals;
+    VisualAnimation track;
+    const auto check_frame = [](Result<AnimationFrame> frame, bool changed, bool active) {
+        check(frame && frame->changed == changed && frame->needs_tick == active, "Unexpected redraw or scheduling decision");
+    };
+    constexpr VisualState target{{{16, 8}, 2}, 0};
+    constexpr VisualState quarter{{{4, 2}, 1.25}, 0.75};
+    check_frame(track.advance(20ms), false, false);
+    check_frame(track.play(target, 20ms), false, true);
+    check_frame(track.advance(25ms), true, true);
+    check(track.value() == quarter, "Linear sample ignored the play epoch");
+    check_frame(track.advance(25ms), false, true);
+    check(track.advance(24ms) == std::unexpected(ErrorCode::invalid_argument) && track.value() == quarter,
+          "Backwards clock changed the sample");
+    track.cancel();
+    check_frame(track.advance(28ms), false, false);
+    check(track.value() == quarter && !track.needsTick(), "Cancellation did not freeze the current value");
+    check_frame(track.play(target, 8ms, AnimationEasing::smoothstep), false, true);
+    check_frame(track.advance(30ms), true, true);
+    check(track.value().transform.translation.x == 5.875, "Smoothstep restart did not use the frozen sample");
+    check_frame(track.play({}, 8ms), false, true);
+    check(track.value().transform.translation.x == 5.875, "Retarget jumped before the next sample");
+    check(track.play(target, -1ms) == std::unexpected(ErrorCode::invalid_argument) &&
+          track.play(target, AnimationTime::max()) == std::unexpected(ErrorCode::limit_exceeded) && track.needsTick(),
+          "Invalid play changed an active transition");
+    check_frame(track.advance(40ms), true, false);
+    check(track.value() == VisualState{} && !track.needsTick(), "Completion missed the exact retargeted endpoint");
+    check_frame(track.play(target, 0ms), true, false);
+    check_frame(track.play(target, 20ms), false, false);
+    check_frame(track.advance(AnimationTime::max()), false, false);
+}
 } // namespace
 
 int main() {
@@ -173,6 +260,8 @@ int main() {
         layoutOrderClippingAndOwnership();
         rawReplayAndFailedPublication();
         invalidPaintAndCoordinateOverflow();
+        visualScopesAndEffects();
+        animationPublication();
     } catch (const std::exception& failure) {
         std::cerr << failure.what() << '\n';
         return EXIT_FAILURE;

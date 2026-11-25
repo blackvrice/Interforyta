@@ -29,6 +29,8 @@ add_executable(gui_core_virtual_list virtual_list.cpp)
 target_link_libraries(gui_core_virtual_list PRIVATE GraphicsUI::Core)
 add_executable(gui_core_data_views data_views.cpp)
 target_link_libraries(gui_core_data_views PRIVATE GraphicsUI::Core)
+add_executable(gui_core_visual_effects visual_effects.cpp)
+target_link_libraries(gui_core_visual_effects PRIVATE GraphicsUI::Core)
 
 if(BUILD_TESTING)
   add_test(NAME core_example_lifetime_contracts COMMAND gui_core_settings --verify-lifetimes)
@@ -36,7 +38,8 @@ if(BUILD_TESTING)
   add_test(NAME core_settings_value_contracts COMMAND gui_core_settings --verify-values)
   add_test(NAME core_virtual_list_contracts COMMAND gui_core_virtual_list)
   add_test(NAME core_data_view_scale_contracts COMMAND gui_core_data_views)
+  add_test(NAME core_visual_effects_contracts COMMAND gui_core_visual_effects)
   set_tests_properties(core_hello_world_snapshot_contracts core_settings_snapshot_contracts
     core_example_lifetime_contracts core_settings_style_contracts core_settings_value_contracts
-    core_virtual_list_contracts core_data_view_scale_contracts PROPERTIES TIMEOUT 60)
+    core_virtual_list_contracts core_data_view_scale_contracts core_visual_effects_contracts PROPERTIES TIMEOUT 60)
 endif()

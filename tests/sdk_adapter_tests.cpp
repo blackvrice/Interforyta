@@ -601,6 +601,94 @@ CompositionObservation compositionContracts(sdk::Renderer& renderer, bool valida
     return observation;
 }
 
+struct VisualObservation {
+    std::size_t pixels{};
+    int max_channel_delta{};
+    std::uint64_t max_geometry_upload{};
+};
+
+VisualObservation visualContracts(sdk::Renderer& renderer, bool validation) {
+    const Scene scene;
+    constexpr core::RenderColor background{19, 31, 49};
+    constexpr core::RenderColor shade{18, 9, 38, 192};
+    constexpr core::RenderColor start{20, 130, 210, 160}, end{230, 72, 60, 224};
+    const std::array<core::DrawCommand, 1> overlay{core::FillRect{{0, 4, 2, 1}, blue}};
+    const auto inside = [](core::LayoutRect rect, double x, double y) {
+        return x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height;
+    };
+    VisualObservation observation;
+    for (const auto axis : {core::GradientAxis::horizontal, core::GradientAxis::vertical}) {
+        const std::array<core::DrawCommand, 2> effects{
+            core::DropShadow{{1, 1, 4, 3}, shade, 1.5},
+            core::LinearGradient{{-1, 0.5, 7, 2.5}, start, end, axis},
+        };
+        const std::array nodes{core::RenderNode{scene.tile, true, effects, {{{1.25, 1.5}, 1.5}, 0.5}},
+            core::RenderNode{scene.overlay, false, overlay}};
+        const auto list = core::buildDisplayList(scene.frame, nodes).value();
+        for (const auto dpi : {1.0, 1.25, 2.0}) {
+            const sdk::OffscreenTarget requested{static_cast<std::uint32_t>(17 * dpi), static_cast<std::uint32_t>(11 * dpi),
+                sdk::Format::rgba8_unorm, background};
+            const auto output = must(renderer.render(list, requested, {dpi}));
+            const auto* image = std::get_if<sdk::OffscreenImage>(&output);
+            check(image && image->pixels.size() == std::size_t(requested.width) * requested.height &&
+                  image->validation_errors.has_value() == validation && image->validation_errors.value_or(0) == 0,
+                  "Visual effects did not produce a validated GPU image");
+            constexpr auto max_upload = 11 * (4 * sizeof(sdk::GeometryVertex) + 6 * sizeof(std::uint32_t)) +
+                3 * sizeof(sdk::GeometryVertex);
+            check(image->statistics.submissions == 1 && image->statistics.geometry_upload_bytes <= max_upload,
+                  "Visual effects exceeded the fixed 11-quad geometry budget");
+            observation.max_geometry_upload = std::max(observation.max_geometry_upload, image->statistics.geometry_upload_bytes);
+            for (std::uint32_t row = 0; row < requested.height; ++row) {
+                for (std::uint32_t column = 0; column < requested.width; ++column) {
+                    const double x = (column + 0.5) / dpi, y = (row + 0.5) / dpi;
+                    std::array<double, 3> reference{background.red, background.green, background.blue};
+                    const auto blend = [&](std::array<double, 3> source, double alpha) {
+                        for (std::size_t i = 0; i < source.size(); ++i)
+                            reference[i] = reference[i] * (1 - alpha) + source[i] * alpha;
+                    };
+                    bool affected{};
+                    if (inside({5.25, 1.5, 10.5, 9}, x, y)) {
+                        const auto distance = std::max({6.75 - x, x - 12.75, 3.0 - y, y - 7.5, 0.0});
+                        if (distance < 2.25) {
+                            blend({shade.red, shade.green, shade.blue}, 96 / 255.0 * (1 - distance / 2.25));
+                            affected = true;
+                        }
+                        if (inside({3.75, 2.25, 10.5, 3.75}, x, y)) {
+                            const auto horizontal = axis == core::GradientAxis::horizontal;
+                            const auto first = std::ceil((horizontal ? 3.75 : 2.25) * dpi - 0.5);
+                            const auto past = std::ceil((horizontal ? 14.25 : 6.0) * dpi - 0.5);
+                            const auto fraction = ((horizontal ? column : row) + 0.5 - first) / (past - first);
+                            blend({std::lerp(20.0, 230.0, fraction), std::lerp(130.0, 72.0, fraction),
+                                   std::lerp(210.0, 60.0, fraction)}, std::lerp(80.0, 112.0, fraction) / 255);
+                            affected = true;
+                        }
+                    }
+                    if (inside({11, 4, 2, 1}, x, y)) {
+                        blend({blue.red, blue.green, blue.blue}, 1);
+                        affected = false;
+                    }
+                    const auto pixel = image->pixels[std::size_t(row) * requested.width + column];
+                    const auto delta = std::max({std::abs(int(pixel.red) - int(std::lround(reference[0]))),
+                        std::abs(int(pixel.green) - int(std::lround(reference[1]))),
+                        std::abs(int(pixel.blue) - int(std::lround(reference[2]))), std::abs(int(pixel.alpha) - 255)});
+                    // The vertex endpoints are RGBA8 and source-over uses half-float intermediate attachments.
+                    if (delta > (affected ? 2 : 0))
+                        throw std::runtime_error("Visual RGBA mismatch at DPI " + std::to_string(dpi) + " pixel " +
+                            std::to_string(column) + "," + std::to_string(row) + " delta " + std::to_string(delta));
+                    observation.max_channel_delta = std::max(observation.max_channel_delta, delta);
+                    ++observation.pixels;
+                }
+            }
+        }
+    }
+    const auto single = scene.with(core::LinearGradient{{0.375, 0.375, 0.875, 0.875}, {20, 40, 60}, {220, 240, 200}});
+    const auto pixels = std::get<sdk::OffscreenImage>(must(renderer.render(single, {2, 2, sdk::Format::rgba8_unorm, background})));
+    check(pixels.pixels == std::vector<core::RenderColor>{{120, 140, 130}, background, background, background},
+          "An opaque one-pixel gradient failed to sample its midpoint");
+    observation.pixels += pixels.pixels.size();
+    return observation;
+}
+
 #ifdef _WIN32
 struct TextScene {
     TextScene() {
@@ -822,6 +910,7 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
     const auto geometry_pixels = geometryContracts(*renderer, validation);
     const auto invalid_dpi = verifyDpiRejections(*renderer, list);
     const auto composition = compositionContracts(*renderer, validation);
+    const auto visual = visualContracts(*renderer, validation);
     const auto cache_checks = frameCacheContracts(*renderer, validation);
 #ifdef _WIN32
     check(selection.capabilities.display_list_text, "D3D12 adapter did not advertise DirectWrite text");
@@ -836,6 +925,9 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
               << ",\"frame_cache_checks\":" << cache_checks
               << ",\"composition_pixels_checked\":" << composition.compared << ",\"composition_pixels_exact\":" << composition.exact
               << ",\"composition_max_channel_delta\":" << composition.max_channel_delta
+              << ",\"visual_pixels_checked\":" << visual.pixels
+              << ",\"visual_max_channel_delta\":" << visual.max_channel_delta
+              << ",\"visual_max_geometry_upload_bytes\":" << visual.max_geometry_upload
               << ",\"deep_opacity_layers\":" << deep_layer_count << ",\"deep_opacity_alpha\":" << composition.deep_alpha
 #ifdef _WIN32
               << ",\"glyph_reference_pixels\":" << glyphs.reference_pixels << ",\"glyph_atlas_pages\":" << glyphs.atlas_pages

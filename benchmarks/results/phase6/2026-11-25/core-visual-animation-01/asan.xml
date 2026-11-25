@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="4"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="sliveriver"
+	time="2"
+	timestamp="2026-11-25T12:15:33"
+	>
+	<testcase name="core_render_contracts" classname="core_render_contracts" time="0.0502021" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_data_view_contracts" classname="core_data_view_contracts" time="0.0480248" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_data_view_scale_contracts" classname="core_data_view_scale_contracts" time="2.3686" status="run">
+		<properties/>
+		<system-out>{"items":10000,"scroll_frames_per_view":33,"table_peak_rows":6,"table_peak_draws":24,"tree_peak_rows":6,"tree_peak_draws":12,"identity_checks_passed":true}
+{"items":100000,"scroll_frames_per_view":33,"table_peak_rows":7,"table_peak_draws":28,"tree_peak_rows":7,"tree_peak_draws":14,"identity_checks_passed":true}
+</system-out>
+	</testcase>
+	<testcase name="core_visual_effects_contracts" classname="core_visual_effects_contracts" time="0.0630115" status="run">
+		<properties/>
+		<system-out>{"active_frames":240,"idle_ticks":240,"idle_rebuilds":0,"forced_idle_rebuilds":240,"draws_per_frame":4,"active_frame_p50_ns":36100,"active_frame_p95_ns":42800,"idle_sample_total_ns":33500,"forced_idle_total_ns":8997100,"completion_and_cancel_passed":true}
+</system-out>
+	</testcase>
+</testsuite>

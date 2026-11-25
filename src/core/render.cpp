@@ -1,6 +1,6 @@
 #include <graphics-ui/core/controls.hpp>
 
-#include "layout_geometry.hpp"
+#include "paint_geometry.hpp"
 #include "utf8.hpp"
 
 #include <new>
@@ -22,15 +22,47 @@ bool validDraw(const DrawText& draw) noexcept {
     return validText(draw.bounds, draw.font, draw.em_size, draw.utf8);
 }
 
-Result<RenderCommand> translate(const DrawCommand& draw, const LayoutRect& origin) {
+bool validDraw(const LinearGradient& draw) noexcept {
+    return detail::validRect(draw.bounds) && (draw.axis == GradientAxis::horizontal || draw.axis == GradientAxis::vertical);
+}
+
+bool validDraw(const DropShadow& draw) noexcept {
+    return detail::validRect(draw.bounds) && draw.radius >= 0 && detail::validRect(detail::shadowExtent(draw));
+}
+
+LayoutRect place(LayoutRect bounds, const PaintTransform& placement) noexcept {
+    const auto& [origin, scale] = placement;
+    return {origin.x + bounds.x * scale, origin.y + bounds.y * scale, bounds.width * scale, bounds.height * scale};
+}
+
+void attenuate(RenderColor& color, double opacity) noexcept {
+    color.alpha = static_cast<std::uint8_t>(std::lround(color.alpha * opacity));
+}
+
+Result<RenderCommand> translate(const DrawCommand& draw, const VisualState& placement) {
     if (draw.valueless_by_exception()) return std::unexpected(ErrorCode::invalid_argument);
     return std::visit([&](const auto& primitive) -> Result<RenderCommand> {
         if (!validDraw(primitive)) return std::unexpected(ErrorCode::invalid_argument);
-        const auto& bounds = primitive.bounds;
-        const LayoutRect placed{origin.x + bounds.x, origin.y + bounds.y, bounds.width, bounds.height};
-        if (!detail::validRect(placed)) return std::unexpected(ErrorCode::limit_exceeded);
         auto result = primitive;
-        result.bounds = placed;
+        result.bounds = place(result.bounds, placement.transform);
+        if (!detail::validRect(result.bounds)) return std::unexpected(ErrorCode::limit_exceeded);
+        using Primitive = std::decay_t<decltype(result)>;
+        if constexpr (std::is_same_v<Primitive, DrawText>) {
+            result.em_size *= placement.transform.scale;
+            if (!(result.em_size > 0 && std::isfinite(result.em_size))) return std::unexpected(ErrorCode::limit_exceeded);
+        }
+        if constexpr (std::is_same_v<Primitive, DropShadow>) {
+            result.radius *= placement.transform.scale;
+            if (!detail::validRect(detail::shadowExtent(result))) return std::unexpected(ErrorCode::limit_exceeded);
+        }
+        if (placement.opacity != 1) {
+            if constexpr (std::is_same_v<Primitive, LinearGradient>) {
+                attenuate(result.start, placement.opacity);
+                attenuate(result.end, placement.opacity);
+            } else {
+                attenuate(result.color, placement.opacity);
+            }
+        }
         return result;
     }, draw);
 }
@@ -38,11 +70,20 @@ Result<RenderCommand> translate(const DrawCommand& draw, const LayoutRect& origi
 template<class Draw>
 bool record(const Draw& draw, std::optional<LayoutRect> clip, std::vector<RecordedDraw>& output) {
     if (!validDraw(draw)) return false;
+    auto extent = draw.bounds;
     if constexpr (std::is_same_v<Draw, DrawText>) {
         if (draw.utf8.empty()) return true;
     }
-    if (draw.color.alpha == 0) return true;
-    const auto visible = clip ? detail::intersectRects(draw.bounds, *clip) : draw.bounds;
+    if constexpr (std::is_same_v<Draw, LinearGradient>) {
+        if (draw.start.alpha == 0 && draw.end.alpha == 0) return true;
+    } else {
+        if (draw.color.alpha == 0) return true;
+    }
+    if constexpr (std::is_same_v<Draw, DropShadow>) {
+        if (draw.bounds.width == 0 || draw.bounds.height == 0) return true;
+        extent = detail::shadowExtent(draw);
+    }
+    const auto visible = clip ? detail::intersectRects(extent, *clip) : extent;
     if (visible.width > 0 && visible.height > 0) output.push_back({draw, clip, visible});
     return true;
 }
@@ -84,7 +125,11 @@ Result<DisplayList> buildDisplayList(const LayoutFrame& frame, std::span<const R
             paint[found->second] = &node;
         }
 
-        struct Scope { std::size_t index; bool clip; };
+        struct Scope {
+            std::size_t index;
+            bool clip;
+            VisualState placement;
+        };
         std::vector<Scope> stack(0);
         const auto closeScope = [&] {
             if (stack.back().clip) list.commands_.emplace_back(PopClip{});
@@ -94,17 +139,39 @@ Result<DisplayList> buildDisplayList(const LayoutFrame& frame, std::span<const R
             const auto& box = boxes[index];
             const auto* node = paint[index];
             while (!stack.empty() && box.parent_index != stack.back().index) closeScope();
-            // The root provides a viewport clip. Other scopes clip their subtree only when requested.
+            const auto local = node ? node->visual : VisualState{};
+            if (!detail::validVisual(local)) return std::unexpected(ErrorCode::invalid_argument);
+            const LayoutPoint layout_origin{box.bounds.x, box.bounds.y};
+            auto placement = local;
+            auto& [origin, scale] = placement.transform;
+            origin = {layout_origin.x + origin.x, layout_origin.y + origin.y};
+            if (!stack.empty()) {
+                const auto& parent = stack.back();
+                const auto& [parent_origin, parent_scale] = parent.placement.transform;
+                const auto& layout = boxes[parent.index].bounds;
+                if (parent_scale != 1 || parent_origin != LayoutPoint{layout.x, layout.y}) {
+                    origin = {parent_origin.x + (layout_origin.x - layout.x + local.transform.translation.x) * parent_scale,
+                              parent_origin.y + (layout_origin.y - layout.y + local.transform.translation.y) * parent_scale};
+                }
+                scale *= parent_scale;
+                placement.opacity *= parent.placement.opacity;
+            }
+            if (!detail::validVisual(placement)) return std::unexpected(ErrorCode::limit_exceeded);
+            // The root viewport stays in layout coordinates while child clips follow their paint transform.
             const bool clip = index == 0 || (node && node->clip_to_bounds);
-            if (clip) list.commands_.emplace_back(PushClip{box.bounds});
+            if (clip) {
+                const auto bounds = index == 0 ? box.bounds : place({0, 0, box.bounds.width, box.bounds.height}, placement.transform);
+                if (!detail::validRect(bounds)) return std::unexpected(ErrorCode::limit_exceeded);
+                list.commands_.emplace_back(PushClip{bounds});
+            }
             if (node) {
                 for (const auto& draw : node->draws) {
-                    auto command = translate(draw, box.bounds);
+                    auto command = translate(draw, placement);
                     if (!command) return std::unexpected(command.error());
                     list.commands_.push_back(std::move(*command));
                 }
             }
-            stack.push_back({index, clip});
+            stack.push_back({index, clip, placement});
         }
         while (!stack.empty()) closeScope();
         return list;
@@ -134,8 +201,13 @@ Result<void> MockRenderer::replay(std::span<const RenderCommand> commands, std::
                 clips.pop_back();
             } else {
                 const auto active = clips.empty() ? std::nullopt : std::optional{clips.back()};
-                const auto* rect = std::get_if<FillRect>(&command);
-                const bool valid = rect ? record(*rect, active, next->draws_) : record(std::get<DrawText>(command), active, next->draws_);
+                const bool valid = std::visit([&](const auto& draw) {
+                    using Draw = std::decay_t<decltype(draw)>;
+                    if constexpr (std::is_same_v<Draw, PushClip> || std::is_same_v<Draw, PopClip>)
+                        return false;
+                    else
+                        return record(draw, active, next->draws_);
+                }, command);
                 if (!valid) return std::unexpected(ErrorCode::invalid_argument);
             }
         }

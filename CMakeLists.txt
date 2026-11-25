@@ -51,7 +51,7 @@ else()
 endif()
 add_library(GraphicsUICore STATIC src/core/byte_buffer.cpp src/core/component_tree.cpp src/core/state_store.cpp
   src/core/input_dispatcher.cpp src/core/layout.cpp src/core/render.cpp src/core/style.cpp src/core/controls.cpp
-  src/core/scroll.cpp src/core/data_views.cpp)
+  src/core/scroll.cpp src/core/data_views.cpp src/core/animation.cpp)
 add_library(GraphicsUI::Core ALIAS GraphicsUICore)
 set_target_properties(GraphicsUICore PROPERTIES EXPORT_NAME Core CXX_EXTENSIONS OFF)
 target_compile_features(GraphicsUICore PUBLIC cxx_std_23)
