@@ -124,13 +124,14 @@ Result<void> TextInput::setText(std::string_view utf8) try {
 
 Result<bool> TextInput::setSelection(EditSession session, TextSelection selection) noexcept {
     if (const auto valid = validateSession(session); !valid) return std::unexpected(valid.error());
-    const auto boundary = [&](std::size_t offset) {
-        return offset == 0 || std::ranges::binary_search(current_.graphemes, offset);
-    };
-    if (!boundary(selection.anchor) || !boundary(selection.caret)) return std::unexpected(ErrorCode::invalid_argument);
+    if (!isBoundary(selection.anchor) || !isBoundary(selection.caret)) return std::unexpected(ErrorCode::invalid_argument);
     const bool changed = current_.selection != selection;
     current_.selection = selection;
     return changed;
+}
+
+bool TextInput::isBoundary(std::size_t offset) const noexcept {
+    return offset == 0 || std::ranges::binary_search(current_.graphemes, offset);
 }
 
 void TextInput::remember(std::vector<EditState>& history) noexcept {
@@ -160,6 +161,13 @@ Result<bool> TextInput::edit(EditSession session, TextEdit request, const TextEd
     const auto selection = current_.selection;
     const auto [first_selected, past_selected] = std::minmax(selection.anchor, selection.caret);
     auto first = first_selected, past = past_selected;
+    if (request.replacement) {
+        const auto range = *request.replacement;
+        if (request.action != Action::replace_selection || !isBoundary(range.anchor) || !isBoundary(range.caret))
+            return std::unexpected(ErrorCode::invalid_argument);
+        first = std::min(range.anchor, range.caret);
+        past = std::max(range.anchor, range.caret);
+    }
     const auto old_caret = selection.caret;
     const auto length = current_.text.size();
     const auto previous = [&] {

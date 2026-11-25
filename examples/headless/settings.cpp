@@ -1,4 +1,4 @@
-#include "settings.hpp"
+#include "name_composition.hpp"
 
 #include <cstdlib>
 #include <locale>
@@ -177,6 +177,34 @@ void verifyEditing() {
     settings.close();
     std::cout << "{\"settings_editing\":\"passed\",\"clipboard\":\"in_memory\",\"saved\":1}\n";
 }
+void verifyComposition() {
+    Settings settings;
+    NameCompositionSession composition;
+    settings.editName("e\xcc\x81🙂G");
+    const auto session = checked(settings.beginNameInput(), "read composition test focus").value();
+    const auto boundaries = checked(textBoundaries(settings.name()), "read UTF boundaries");
+    require(utf16ToByte(boundaries, 2) == 3 && !utf16ToByte(boundaries, 3) && utf16ToByte(boundaries, 4) == 7 &&
+            byteToUtf16(boundaries, 7) == 4 && !byteToUtf16(boundaries, 6), "surrogate pair conversion failed");
+    checked(settings.selectName(session, {7, 8}), "select original text");
+    composition.start(settings);
+    require(composition.update(settings, "한", {3, 3}, TextSelection{0, 1}) ==
+            std::unexpected(ErrorCode::invalid_argument) && !composition.preview(), "accepted a split grapheme replacement");
+    require(checked(composition.update(settings, "한", {0, 3}, TextSelection{0, 3}), "apply preview") &&
+            composition.preview()->text == "한🙂G" && composition.markedBytes() == TextSelection{0, 3} &&
+            settings.name() == "e\xcc\x81🙂G" && settings.nameSelection() == TextSelection{7, 8}, "preview published model state");
+    require(checked(composition.commit(settings, "漢"), "commit composition") && settings.name() == "漢🙂G" &&
+            settings.nameSelection() == TextSelection{3, 3} && !composition.preview(), "explicit replacement did not commit");
+    require(checked(settings.editName(session, {TextEditAction::undo}), "undo replacement") &&
+            settings.name() == "e\xcc\x81🙂G" && settings.nameSelection() == TextSelection{7, 8}, "undo lost original selection");
+    composition.start(settings);
+    require(checked(composition.update(settings, "日", {3, 3}), "show next preview"), "next preview was not applied");
+    checked(settings.input().setFocus(std::nullopt), "blur composition control");
+    checked(settings.input().setFocus(settings.handle(Control::username)), "refocus composition control");
+    require(composition.commit(settings, " stale") == std::unexpected(ErrorCode::stale_handle) &&
+            !composition.preview() && settings.name() == "e\xcc\x81🙂G", "retired session committed across focus changes");
+    settings.close();
+    std::cout << "Settings composition contracts passed\n";
+}
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -187,7 +215,8 @@ int main(int argc, char* argv[]) {
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-style") verifyStyles();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-values") verifyValueControls();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-editing") verifyEditing();
-        else throw std::runtime_error("Usage: gui_core_settings [--verify-lifetimes|--verify-style|--verify-values|--verify-editing]");
+        else if (argc == 2 && std::string_view(argv[1]) == "--verify-composition") verifyComposition();
+        else throw std::runtime_error("Usage: gui_core_settings [--verify-lifetimes|--verify-style|--verify-values|--verify-editing|--verify-composition]");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return EXIT_FAILURE;

@@ -1,0 +1,50 @@
+name: GraphicsUI native text input
+
+on:
+  push:
+    paths:
+      - '.github/workflows/native-text-input.yml'
+      - 'CMakeLists.txt'
+      - 'src/core/**'
+      - 'include/graphics-ui/core/**'
+      - 'examples/headless/*.hpp'
+      - 'examples/native-text/**'
+  pull_request:
+    paths:
+      - '.github/workflows/native-text-input.yml'
+      - 'CMakeLists.txt'
+      - 'src/core/**'
+      - 'include/graphics-ui/core/**'
+      - 'examples/headless/*.hpp'
+      - 'examples/native-text/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-bridge:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install GTK4 and Xvfb
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev xvfb xauth
+      - name: Configure and build native bridge
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DGUI_BUILD_NATIVE_TEXT_EXAMPLE=ON
+          cmake --build build --target gui_native_text_input --parallel 2
+      - name: GTK input contracts under Xvfb
+        if: runner.os == 'Linux'
+        run: xvfb-run -a ctest --test-dir build -R '^native_text_input_contracts$' --no-tests=error --output-on-failure
+      - name: AppKit input contracts with a hidden window
+        if: runner.os == 'macOS'
+        run: ctest --test-dir build -R '^native_text_input_contracts$' --no-tests=error --output-on-failure

@@ -138,6 +138,9 @@ struct TextEdit {
     TextEditAction action;
     std::string_view utf8{};
     bool extend{};
+    // An input method can replace an explicit grapheme range without moving the current selection.
+    // Applies to replace_selection only and uses the original UTF-8 byte offsets.
+    std::optional<TextSelection> replacement{};
 };
 
 struct TextEditCallbacks {
@@ -191,6 +194,7 @@ private:
     };
 
     [[nodiscard]] Result<void> validateSession(EditSession session) const noexcept;
+    [[nodiscard]] bool isBoundary(std::size_t offset) const noexcept;
     [[nodiscard]] Result<EditState> analyze(std::string text, std::size_t target) const;
     [[nodiscard]] Result<bool> restore(std::vector<EditState>& from, std::vector<EditState>& to,
         const TextEditCallbacks& callbacks);
