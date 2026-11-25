@@ -1,0 +1,26 @@
+Test project D:/source/GraphicsUI/out/p8-06-snapshot-edit-03/round-03/build
+    Start 1: core_learning_counter_snapshot_contracts
+1/1 Test #1: core_learning_counter_snapshot_contracts ...***Failed    0.13 sec
+CMake Error at D:/source/GraphicsUI/out/p8-06-snapshot-edit-03/round-03/source/compare_snapshot.cmake:66 (message):
+  Snapshot differs from
+  D:/source/GraphicsUI/out/p8-06-snapshot-edit-03/round-03/source/counter.txt.
+  Actual output is in
+  D:/source/GraphicsUI/out/p8-06-snapshot-edit-03/round-03/build/counter-Release.actual.txt
+
+  First differing line 4
+
+    expected | text "Count: 0" font=1 em=16 bounds=(12,8,160,24) rgba=244,248,255,255 clip=(12,8,160,24) visible=(12,8,160,24)
+    actual   | text "Total: 0" font=1 em=16 bounds=(12,8,160,24) rgba=244,248,255,255 clip=(12,8,160,24) visible=(12,8,160,24)
+Call Stack (most recent call first):
+  D:/source/GraphicsUI/out/p8-06-snapshot-edit-03/round-03/source/compare_snapshot.cmake:77 (check_snapshot)
+
+
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.13 sec
+
+The following tests FAILED:
+	  1 - core_learning_counter_snapshot_contracts (Failed)
+Errors while running CTest

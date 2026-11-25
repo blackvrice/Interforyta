@@ -296,6 +296,8 @@ ctest --test-dir $b -C Release -R '^core_(hello_world_snapshot|settings_snapshot
 
 설치 소비자로 실행하려면 아래 설치 절차의 `$prefix`를 사용한다. `examples/headless` 디렉터리만 복사해도 기존 예제를 빌드할 수 있다. 공통 화면을 함께 빌드하려면 저장소의 `fixtures`와 `tools`를 포함한 소스 트리와 Python 3.11 이상을 사용한다.
 
+`CoreExamples` 설치 항목의 카운터 실습은 별도 프로젝트에서 `GraphicsUI::Core`만 연결한다. 버튼 입력부터 상태·배치·그리기 기록까지 실행하고, 스냅샷의 첫 번째 차이를 찾아 승인하는 과정을 따라 할 수 있다. [설치와 카운터 스냅샷 실습](SNAPSHOT_LEARNING.md)
+
 ```powershell
 cmake -S examples/headless -B out/installed-examples -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$prefix"
 cmake --build out/installed-examples --config Release

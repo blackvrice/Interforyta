@@ -78,7 +78,7 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
       - name: Build and verify Core
         run: |
-          cmake --build build --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests gui_core_layout_tests gui_core_render_tests gui_core_style_tests gui_core_controls_tests gui_core_scroll_tests gui_core_data_view_tests gui_core_text_tests gui_core_hello_world gui_core_settings gui_core_virtual_list gui_core_data_views gui_core_visual_effects gui_core_screens gui_core_inspector --parallel 2
+          cmake --build build --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests gui_core_layout_tests gui_core_render_tests gui_core_style_tests gui_core_controls_tests gui_core_scroll_tests gui_core_data_view_tests gui_core_text_tests gui_core_hello_world gui_core_settings gui_core_virtual_list gui_core_data_views gui_core_visual_effects gui_core_screens gui_core_inspector gui_core_snapshot_learning --parallel 2
           ctest --test-dir build -C Release -R '^core_.*contracts$' --no-tests=error --output-on-failure
       - name: Install and verify an external consumer
         run: |
@@ -92,4 +92,12 @@ jobs:
           cmake -S examples/headless -B installed-examples -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/stage"
           cmake --build installed-examples --config Release --parallel 2
           ctest --test-dir installed-examples -C Release --no-tests=error --output-on-failure
+        shell: bash
+      - name: Build the packaged snapshot example from a detached source directory
+        run: |
+          cmake --install build --config Release --component CoreExamples --prefix "$PWD/stage"
+          cmake -E copy_directory "$PWD/stage/share/GraphicsUI/examples/snapshot" "$PWD/detached-source"
+          cmake -S detached-source -B detached-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/stage"
+          cmake --build detached-build --config Release --parallel 2
+          ctest --test-dir detached-build -C Release --no-tests=error --output-on-failure
         shell: bash

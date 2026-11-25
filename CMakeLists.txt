@@ -470,6 +470,10 @@ write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/GraphicsUIConfigVe
   VERSION "${PROJECT_VERSION}" COMPATIBILITY ExactVersion)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/GraphicsUIConfig.cmake" "${CMAKE_CURRENT_BINARY_DIR}/GraphicsUIConfigVersion.cmake"
   DESTINATION "${gui_core_config_dir}" COMPONENT Core)
+install(FILES examples/headless/learning/CMakeLists.txt examples/headless/learning/counter.cpp
+  examples/headless/learning/counter.txt examples/headless/learning/README.md
+  examples/headless/example.hpp examples/headless/compare_snapshot.cmake
+  DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/examples/snapshot" COMPONENT CoreExamples)
 install(TARGETS GraphicsUIResearch EXPORT GraphicsUIResearchTargets)
 install(DIRECTORY include/graphics-ui/research DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui")
 install(EXPORT GraphicsUIResearchTargets NAMESPACE GraphicsUI:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUIResearch)

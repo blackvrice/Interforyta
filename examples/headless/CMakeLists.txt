@@ -25,6 +25,8 @@ foreach(example IN ITEMS hello_world settings)
   endif()
 endforeach()
 
+add_subdirectory(learning)
+
 add_executable(gui_core_virtual_list virtual_list.cpp)
 target_link_libraries(gui_core_virtual_list PRIVATE GraphicsUI::Core)
 add_executable(gui_core_data_views data_views.cpp)

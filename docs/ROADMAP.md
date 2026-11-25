@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | P8-06 UI 회귀 및 학습 도구 | **미진행**. 외부 예제·스냅샷·재현 절차를 검증해야 한다. |
-| 이번 요청의 작업 | [P8-05 테마 편집기와 라이브 미리보기](ROADMAP_STATUS.md#p8-05) | **완료**. 실행 중인 Settings의 테마 변경, 잘못된 입력에서의 화면·상태 보존, 복구를 검증했다. |
+| ▶ 다음 개발 포커스 | P4-08 GXML 등록 스키마 | **미진행**. P8-07 언어 도구에 앞서 P4-08·09와 P5-08·09가 필요하다. |
+| 이번 요청의 작업 | [P8-06 UI 회귀 및 학습 도구](ROADMAP_STATUS.md#p8-06) | **완료**. 설치 패키지의 외부 예제, 결정적 스냅샷, 수정·차이 탐지·원본 복구를 검증했다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](ROADMAP_STATUS.md#p7-06) | Win32 자동 검증을 마쳤고 실제 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
 | 보조기기 환경 대기 | [P7-05 접근성](ROADMAP_STATUS.md#p7-05) | Windows UI Automation 자동 검증을 마쳤고 실제 스크린 리더와 Linux·macOS 접근성 어댑터 작업이 남았다. |
 | Linux·macOS 실제 입력 대기 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | GTK4·AppKit 자동 검증을 마쳤고 실제 데스크톱 입력기 확인이 남았다. |
@@ -317,7 +317,7 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 
 | 작업 ID | 상태 | 언어 버전 후보 | 선행·수용 조건 |
 |---|---|---|---|
-| P4-08 | 미진행 | 0.2 스키마 | P4-01 공개 Core를 기반으로 등록 경계를 정의한다. GXML Parser·Semantic Analyzer의 등록 타입/슬롯·이름공간·입력 한도·순환·리소스 검증. |
+| P4-08 | 미진행 | **▶ 다음 개발 포커스** · 0.2 스키마 | P4-01 공개 Core를 기반으로 등록 경계를 정의한다. GXML Parser·Semantic Analyzer의 등록 타입/슬롯·이름공간·입력 한도·순환·리소스 검증. |
 | P4-09 | 미진행 | 0.2 공통 문서·GCSS Core | P4-02~05 및 P6-01·02와 연계. 선택·cascade·상속, Component/Template, 타입 바인딩·이벤트·테마·리소스 통합과 C++ 동등성. Native 규칙은 실제 Control 동작에 연계. |
 | P5-08 | 미진행 | 0.3 제품 IR 후보 | P4-08·09. 버전·정적 ID·typed 레지스트리·리소스와 원본 범위가 일치하는 IR과 검증 로더. P5의 Graphics 확장은 지원표·fallback·펜스/자원 수용에 연결. |
 | P5-09 | 미진행 | 0.3 AOT·배포 후보 | P5-08. C++/Binary UI/Bytecode/Hybrid의 동일 출력 및 부하 비교, 네이티브 코드/데이터 생성, 최적화·캐시·CMake·증분 빌드. |
@@ -396,7 +396,7 @@ Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않
 
 ## 13. Phase 8 — Developer Tools와 반복 개발 경험
 
-Phase 1에서 확인한 병목을 바탕으로 P8-01 컴포넌트 인스펙터부터 P8-05 테마 편집기와 라이브 미리보기까지 검증했다.
+Phase 1에서 확인한 병목을 바탕으로 P8-01 컴포넌트 인스펙터부터 P8-06 UI 회귀 및 학습 도구까지 검증했다. P8-07부터는 제품 언어 스키마와 IR이 선행한다.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
@@ -405,7 +405,7 @@ Phase 1에서 확인한 병목을 바탕으로 P8-01 컴포넌트 인스펙터�
 | P8-03 | 완료 | Settings에서 실제 계산·구독 경로를 표시한다. 새 세대의 연결 누락, 정상 복구·알림과 만료 항목을 Core에서 재현했다. [상세](ROADMAP_STATUS.md#p8-03) | 평가 의존성과 구독 검사 | [바인딩 인스펙터](BINDING_INSPECTOR.md) | source→consumer 경로·끊어진 binding·잔존 구독 진단 |
 | P8-04 | 완료 | Win32 Settings에서 CPU 단계, 업로드 바이트, 비동기 D3D12 타임스탬프를 표시한다. 기본 비활성화와 WARP·GTX에서 총 864프레임의 계측 비용을 검증했다. [상세](ROADMAP_STATUS.md#p8-04) | update/layout/render/upload/GPU partition | [프레임 프로파일러](FRAME_PROFILER.md) | CPU/GPU 분리, instrumentation overhead와 disabled 상태 기록 |
 | P8-05 | 완료 | Win32 Settings 테마 토큰 편집, 오류 필드 진단, 이전 프레임 보존, 재적용과 초기화를 Core·WARP·GTX에서 검증했다. [상세](ROADMAP_STATUS.md#p8-05) | theme editor·live preview·reload | [테마 편집기](THEME_EDITOR.md) | 마지막 정상 화면 유지·오류 위치·상태 보존 범위·reload 실패 복구 |
-| P8-06 | 미진행 | 제품 API의 외부 컴포넌트 문서·예제와 스냅샷 학습 경로를 완성하고 재현해야 한다. [상세](ROADMAP_STATUS.md#not-started) | **▶ 다음 개발 포커스** · snapshot·component docs·API examples | UI 회귀 및 학습 도구 | 결정적인 스냅샷, 예제 외부 빌드, 실제 수정 시간 재측정 |
+| P8-06 | 완료 | 설치 Core로 카운터 실습을 빌드하고 초기·클릭·축소의 스냅샷을 대조했다. 수정·차이 탐지·원본 복구 4회를 검증했다. [상세](ROADMAP_STATUS.md#p8-06) | snapshot·component docs·API examples | [UI 회귀 및 학습 도구](SNAPSHOT_LEARNING.md) | 결정적인 스냅샷, 예제 외부 빌드, 실제 수정 시간 재측정 |
 
 **G8 통과 기준**: 도구가 실제 binding/layout/performance 오류를 재현·진단하는 데 도움이 되어야 한다.
 preview/hot reload 범위를 문법·style·C++ 구조별로 명시한다. 모든 변경의 무빌드 반영을 약속하지 않는다.

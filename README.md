@@ -4,6 +4,8 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 
 **P5-06 프레임 수명·리사이즈·장치 복구를 검증했습니다.** Windows D3D12에서 프레임 티켓을 펜스로 완료하고 숨긴 Win32 swapchain의 크기를 변경할 수 있습니다. 다음 작업은 실제 화면 표시와 외부 Viewport입니다. `GraphicsUI::Core` 0.0.1은 SDK 없이 설치하고 Hello World와 Settings 예제를 실행할 수 있습니다. [SDK 렌더 어댑터](docs/SDK_RENDERER.md) · [Core API와 빌드·설치](docs/CORE_API.md) · [Hello World·Settings 실행](docs/CORE_API.md#headless-examples)
 
+설치된 Core로 버튼 상태와 배치를 검증하는 첫 예제를 만들 수 있습니다. [카운터 스냅샷 실습](docs/SNAPSHOT_LEARNING.md)
+
 - **[상세 단계별 개발 로드맵](docs/ROADMAP.md)** — Phase 0~10, 작업 ID, 선행 조건, 산출물, 품질 gate, 다음 실행 순서.
 - [원본 요구사항](docs/PROJECT_BRIEF.ko.md)
 - [G2 판정과 재검증](docs/research/G2_REVIEW.md) · [Phase 3 독립 후보 비교·평가](docs/research/PHASE3_ASSESSMENT.md) · [설계 기준선과 G3 승인 조건](docs/PHASE3_DESIGN_BASELINE_DRAFT.md)

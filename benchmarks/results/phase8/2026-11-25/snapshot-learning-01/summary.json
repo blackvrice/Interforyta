@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "task_id": "P8-06",
+  "date_seoul": "2026-11-25",
+  "parent_commit": "43256730bb77bad5800878a4d35b685ecd82b5ae",
+  "platform": "Windows x64 MSVC 19.44, Ninja Multi-Config, Release installed GraphicsUI::Core 0.0.1",
+  "tests_passed": {
+    "release.xml": 67,
+    "installed-consumer.xml": 1,
+    "installed-examples.xml": 20,
+    "detached-example.xml": 1,
+    "asan.xml": 5
+  },
+  "snapshot_failure_cases": [
+    "repeat_output_differs",
+    "baseline_alias_rejected"
+  ],
+  "measurement_rounds": 4,
+  "median_ms": {
+    "change_to_verified_snapshot_ms": 2028.8723499979824,
+    "incremental_build_ms": 1736.6578499968455,
+    "stale_reference_check_ms": 143.74039999893284,
+    "updated_reference_check_ms": 128.50614999842946
+  },
+  "source_files_sha256": {
+    ".github/workflows/core-contracts.yml": "fdbd5b496e0d8116f3f0920fcf10d3a48579b35885e8dd0f0caf85bdffda5a26",
+    "CMakeLists.txt": "00443f547552e5bfea4d7f791047940df6b7fe8a7fa1c5987c1c22755b2591c7",
+    "examples/headless/CMakeLists.txt": "582da0756d9e2e75940205b3edb23e314a73fe8260a9388831f62ba2c407e161",
+    "examples/headless/example.hpp": "f3b44e37b8001939cff566a436524a6d4348e6fddee4e28cabd6aca8ff4fd01b",
+    "examples/headless/compare_snapshot.cmake": "b726e698925e178c78a545fd0536298823657e0fad6ceedd32dc080809ad762f",
+    "examples/headless/learning/CMakeLists.txt": "0e9374482fb22af8dfa72033b06b90609c5fe66288fdeb314365e355670ba6df",
+    "examples/headless/learning/counter.cpp": "b4b791914a11fa4ffb8b1dd7ad41d78e03bd10f12c2a40d68b0356ecb49feb1e",
+    "examples/headless/learning/counter.txt": "873a364da76e14cd81bfffcf26f69302622937b4935be524d1eb8cc874b13ed3",
+    "tools/run_snapshot_learning.py": "c08d803af189162994bffc3389e6a05f45531f63ce6e10bdaea179d182775984"
+  },
+  "evidence_files_sha256": {
+    "asan.xml": "d7c70087405f33e29856e529a20e9f2bd1df5652cf4b7e419600dd39d1ecbf8f",
+    "baseline-alias.log": "fad04c3c27bcd6d76e1b681d32f906661def8e79c99c43d9e552a0cbc78af4ce",
+    "changed-snapshot.txt": "33c85369073a5b27e75a90c22cec4e782b91d2aba8c984d78380d146644d154d",
+    "detached-example.xml": "88090ac50360d0c9974e242b2dcdf238053c825749504bd611cc3e72326ae662",
+    "edit-timings.json": "f16e6398cb0ec040849edd983755c58db9c9c1822c4e4c2ee1f456de82043349",
+    "installed-consumer.xml": "818a201be2551f4e0ca1e225b2a30c44510a7348aa9698b7025d0394aa2db4b9",
+    "installed-examples.xml": "91cebfd8cd3cf019b9c3c0986099f17f8ea9b46b2f6370a60908b7865fc32f33",
+    "nondeterministic.log": "1d4450ca988b1fd4deec93b3dd2f89707eb218a042a450ea58d8e03e55b23130",
+    "release.xml": "74daa46ae6325a72c2acf07ce7e3663d0572cdeb9652029018a3491ac78d4142",
+    "round-01-stale-reference.log": "c8bd83738a0636f69b2521e0234f46338531f0eb49ec4774a96cc443d2fe4609",
+    "round-02-stale-reference.log": "3b4fda00b4097edb4435a4f01fc8d02276ec8b9dda17e270226f5c36f542f120",
+    "round-03-stale-reference.log": "24eb111af4a3d03ef1981fa05de105478d5634d650d85c41462c6f995cda8a72",
+    "round-04-stale-reference.log": "1741f355f152ae8a45934d597763341c77b415580a77d7f0eaf792cbeda4f621",
+    "unstable.actual.txt": "a4babc2b5dc0079614d62b6fb25d9d362ddb6b9076d5d9e451148d2ebe623d51",
+    "unstable.actual.txt.repeat": "d1e3db1b9c146f63d74b8a404afcf63cbd641ca70833e01a99fd0342604e30ba"
+  }
+}
