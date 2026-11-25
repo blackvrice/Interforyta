@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P6-04 스크롤·가상 목록](ROADMAP_STATUS.md#not-started) | **미진행**. ScrollView·ListView와 안정적인 선택을 구현한다. |
-| 이번 요청의 작업 | [P6-03 기본 입력 컴포넌트](ROADMAP_STATUS.md#p6-03) | **완료**. 여섯 Core 컴포넌트를 Settings에 연결하고 검증했다. |
+| ▶ 다음 개발 포커스 | [P6-05 TableView·TreeView](ROADMAP_STATUS.md#not-started) | **미진행**. 정렬·필터·계층 펼치기와 선택 보존을 구현한다. |
+| 이번 요청의 작업 | [P6-04 스크롤·가상 목록](ROADMAP_STATUS.md#p6-04) | **완료**. 1만·10만 항목 모두 최대 7행을 생성하고 모델 갱신 뒤 선택을 검증했다. |
 | 표시 환경 대기 | [P5-07 실제 표시·Viewport·계측](ROADMAP_STATUS.md#p5-07) | **진행중**. Windows D3D12 합성·Present 호출·GPU 계측을 검증했다. 데스크톱 픽셀과 표시 지연 관측이 남았다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](ROADMAP_STATUS.md#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**이며 게이트별 제품 검증을 계속 추적한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
@@ -358,15 +358,15 @@ SDK 기능 부족이 발견되면 `GRAPHICSSDK_REQUIREMENTS.md`에 기록하고 
 
 ## 11. Phase 6 — Layout·Theme·기본/데이터 컴포넌트
 
-**선행**: G4의 Core/layout 계약. GPU 시각 검증은 G5 필요. **현재**: P6-01~03을 완료했다.
+**선행**: G4의 Core/layout 계약. GPU 시각 검증은 G5 필요. **현재**: P6-01~04를 완료했다.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
 | P6-01 | 완료 | Flex 배분과 하위 트리 재측정, 균등 열 Grid, 부분 intrinsic 무효화 및 전체 측정과 일치하는 배치를 검증했다. [상세](ROADMAP_STATUS.md#p6-01) | flex/grid/intrinsic/min-max/overflow | [고급 레이아웃](CORE_API.md#layout) | 중첩 제약·부분 무효화·resize 참조 검증 |
 | P6-02 | 완료 | Core의 간격·글꼴·색상 토큰과 폭 규칙, 무효화 및 테마 변경 실패 시 상태 보존을 검증했다. Settings에서 색상 전환은 배치를 재사용한다. [상세](ROADMAP_STATUS.md#p6-02) | responsive rules·spacing/font/color tokens | [테마와 반응형 스타일](CORE_API.md#style) | light/dark·폭 변경·테마 재게시와 무효화 |
 | P6-03 | 완료 | Text·Button·Toggle·Slider·ComboBox·TextInput을 Settings에 연결했다. 포커스·캡처, 키보드·목록 선택, 확정 입력 검증을 확인했다. [상세](ROADMAP_STATUS.md#p6-03) | Text/Button/Toggle/Slider/ComboBox/TextInput | [기본 입력 컴포넌트](CORE_API.md#controls) | enabled/disabled/hover/focus/keyboard/validation 일관성 |
-| P6-04 | 미진행 | 제품 scroll/virtualization 미구현. 경쟁 대상의 bounded list 검증은 자체 ListView 구현이 아니다. [상세](ROADMAP_STATUS.md#not-started) | **▶ 다음 개발 포커스** · ScrollView/ListView와 stable selection | 가상화 UI | 10k/100k에서 realized rows 제한·스크롤/선택/모델 갱신 |
-| P6-05 | 미진행 | 제품 Table/Tree 모델·선택 계약이 없다. 정렬/필터/삭제 뒤 identity 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | TableView/TreeView·sorting/filter/expand | 데이터 컴포넌트 | 큰 데이터·재정렬·삭제 후 identity와 selection 보존 |
+| P6-04 | 완료 | 1만·10만 항목의 각 257프레임에서 최대 7행을 실현하고, 스크롤·삽입·재정렬·삭제 뒤 키 기반 선택과 위치를 확인했다. [상세](ROADMAP_STATUS.md#p6-04) | ScrollView/ListView와 stable selection | [가상 목록](CORE_API.md#scroll) | 두 축 스크롤·소수 경계·대량 키 선택 및 모델 갱신 |
+| P6-05 | 미진행 | 제품 Table/Tree 모델·선택 계약이 없다. 정렬/필터/삭제 뒤 identity 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | **▶ 다음 개발 포커스** · TableView/TreeView·sorting/filter/expand | 데이터 컴포넌트 | 큰 데이터·재정렬·삭제 후 identity와 selection 보존 |
 | P6-06 | 미진행 | 제품 clip/render/state 경로 미완. gradient/shadow/transform/animation API는 미구현이다. [상세](ROADMAP_STATUS.md#not-started) | gradient/shadow/transform/opacity/animation | 표현 및 animation API | clip/order·재생/취소·idle invalidation·frame cost 검사 |
 | P6-07 | 미진행 | Core의 간단한 Settings를 검증했다. 제품 컴포넌트로 세 공통 화면과 M1 변경 과제를 통합해야 한다. [상세](ROADMAP_STATUS.md#not-started) | 세 공통 화면을 GraphicsUI API로 완성 | Settings/Dashboard/Editor 예제 | 공통 fixture와 M1 변경 과제 통과, API boilerplate 검토 |
 

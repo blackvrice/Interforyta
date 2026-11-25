@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "task_id": "P6-04",
+  "date_seoul": "2026-11-25",
+  "status": "scroll_list_contracts_passed",
+  "configuration": "Windows x64, MSVC 19.44, Core Release and AddressSanitizer, plus pinned Win32 D3D12 WARP",
+  "parent_source_commit": "1a8ccfbe242c750bc2af2ba3927995e18870d301",
+  "verified": [
+    "two-axis ScrollView offset clamping and reveal",
+    "half-open fractional viewport and render clipping",
+    "ListView bounded row realization across 10000/100000 keys",
+    "stable-key pointer and keyboard selection",
+    "retained scroll anchor on model update",
+    "recycled row release and removed selection rejection",
+    "failed model update rollback",
+    "installed API and WARP regression"
+  ],
+  "list_viewport": {
+    "width": 240,
+    "height": 96,
+    "row_height": 18
+  },
+  "scale": [
+    {
+      "items": 10000,
+      "frames": 257,
+      "row_bound": 7,
+      "max_realized_rows": 7,
+      "max_recorded_draws": 14,
+      "total_realized_rows": 1612,
+      "selection_checks_passed": true
+    },
+    {
+      "items": 100000,
+      "frames": 257,
+      "row_bound": 7,
+      "max_realized_rows": 7,
+      "max_recorded_draws": 14,
+      "total_realized_rows": 1620,
+      "selection_checks_passed": true
+    }
+  ],
+  "source_files_sha256": {
+    ".github/workflows/core-contracts.yml": "1f53599ca12b64904cda398d94f1507daa04fd1877c1aea3c18d76d79884e4cf",
+    "CMakeLists.txt": "8b8868b61a1e06ddfc73d2136bbed02b63bb34db3872c80165376bf4c19310fc",
+    "examples/headless/CMakeLists.txt": "e96b2bde2c652b82b73b33e5c0e6f467b73307696f393bb54202920de275decd",
+    "examples/headless/virtual_list.cpp": "8fe26863f81d4fe76637d6e7346baac51e9285f7deb5a9b9faa1b7c5e4668024",
+    "include/graphics-ui/core/scroll.hpp": "415d2b475fbf3b96bcbcface5f0c8723c9ad7b4240ad3400b6fc33e66263d3ce",
+    "src/core/scroll.cpp": "6ed306dbdb6682d1d541eddd2690a410d854acb30549b52508ed8423851fd80d",
+    "tests/core_scroll_tests.cpp": "9afae2ac3d2f63f05131269af8ba1e13e4ca78e58e6684afafd2a96760e15324"
+  },
+  "files_sha256": {
+    "asan.xml": "88ca4abd6bce15c6cc94fac4d05c6c113df7aac8c78ccb221f19085e52a63dca",
+    "installed-consumer.xml": "97abd7e64ab19929998d7a9a3a7c5509c71d0ca3b1801a8f5ca3a769c9773398",
+    "installed-examples.xml": "9cce541e517cea5a53a57622f0e667fe4c96ea14cfa69074314e190674d8e0ac",
+    "list-scale.jsonl": "ef850538f2e2cb580bee486b7243cbdb6ba12e8061d6ea45f4cd8f0e44a34896",
+    "release.xml": "519ce0598d632a967ab22b74253ad9bf2632a223d1271154ef317d8c9c7c9705",
+    "sdk.xml": "6643790f882aa946651ec1ed9936d0c590877b4dd76a0cc2d8d96a9f731dd35a"
+  },
+  "tests_passed": {
+    "release": 51,
+    "installed-consumer": 1,
+    "installed-examples": 6,
+    "asan": 4,
+    "sdk": 5
+  }
+}

@@ -195,6 +195,17 @@ if (!binding) return 1;
 
 Settings는 볼륨 Slider, 언어 ComboBox와 이름 TextInput을 사용한다. Save는 계산된 유효성에 따라 포커스·활성 상태를 갱신한다. Win32 예제는 Tab·Shift+Tab, 활성화 및 탐색 키, 논리 포인터 캡처, `WM_CHAR`의 UTF-16을 Core에 전달한다. 예제의 문자 입력은 끝에 추가하거나 마지막 Unicode 스칼라를 지운다. 캐럿·선택·클립보드·undo와 플랫폼 IME는 P7에서 추적한다. [Text·Button·Toggle 기록](../benchmarks/results/phase6/2026-11-25/core-text-button-toggle-01/summary.json) · [Slider·ComboBox·TextInput 기록](../benchmarks/results/phase6/2026-11-25/core-value-controls-01/summary.json)
 
+<a id="scroll"></a>
+## ScrollView와 가상 ListView
+
+`graphics-ui/core/scroll.hpp`의 `ScrollView`는 논리 단위의 뷰포트·콘텐츠 크기와 두 축의 오프셋을 보유한다. `resize()`, `scrollTo()`, `scrollBy()`는 오프셋을 유효 범위로 제한한다. `reveal()`은 콘텐츠 사각형이 보이도록 최소 이동하며, 뷰포트보다 큰 사각형은 시작 모서리를 맞춘다. `contentPoint()`는 뷰포트의 오른쪽·아래 경계 및 빈 영역을 제외하고 콘텐츠 좌표를 반환한다.
+
+`ListView`는 고정 높이의 세로 행, 순서에 독립적인 고유 키, 단일 선택을 제공한다. `setItems()`는 키의 순서를 게시하며 중복 키를 거부한다. 항목 데이터와 행 표현은 호스트가 보유한다. `visibleRange()`의 반열린 범위만 순회하고 `visibleRow(index)`에서 뷰포트 기준 좌표와 잘린 hit 영역을 읽는다. 첫 행과 마지막 행은 부분적으로 보일 수 있다. 실제 그리기에서는 기존 `RenderNode`의 뷰포트 클립을 적용한다. `hitTest()`는 같은 뷰포트 좌표에서 포인터가 가리키는 행을 찾는다.
+
+스크롤로 화면 밖에 나간 선택은 키로 보존되고, 키가 모델에서 제거되면 해제된다. 목록 갱신 시 맨 위 행의 키가 유지되면 행 안의 위치도 보존하며, 줄어든 콘텐츠에 대해 마지막 오프셋을 제한한다. `select()`와 `reveal()`을 따로 호출할 수 있다. 뷰포트 갱신과 개별 행 조회는 전체 목록을 순회하지 않는다. 전체 키 교체에는 검증과 조회 인덱스 생성이 필요하다.
+
+Headless 예제 `gui_core_virtual_list`는 전체 목록의 키를 보유하고 현재 스크롤 범위의 행만 그린다. 240×96 뷰포트와 높이 18에서 각각 257프레임을 검증했다. 1만 행과 10만 행 모두 프레임당 최대 7행·14개 그리기 명령을 기록했다. 포인터를 누른 뒤 스크롤로 그 위치의 키가 바뀌면 새 행을 선택하지 않는다. 키보드로 첫·마지막 행을 표시하고 삽입·재정렬·삭제 뒤 선택과 위치를 확인한다. [예제 소스](../examples/headless/virtual_list.cpp) · [프레임 수와 원자료](../benchmarks/results/phase6/2026-11-25/core-virtual-list-01/summary.json)
+
 <a id="rendering"></a>
 ## 렌더 명령과 Mock Renderer
 

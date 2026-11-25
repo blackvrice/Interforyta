@@ -50,7 +50,8 @@ else()
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 add_library(GraphicsUICore STATIC src/core/byte_buffer.cpp src/core/component_tree.cpp src/core/state_store.cpp
-  src/core/input_dispatcher.cpp src/core/layout.cpp src/core/render.cpp src/core/style.cpp src/core/controls.cpp)
+  src/core/input_dispatcher.cpp src/core/layout.cpp src/core/render.cpp src/core/style.cpp src/core/controls.cpp
+  src/core/scroll.cpp)
 add_library(GraphicsUI::Core ALIAS GraphicsUICore)
 set_target_properties(GraphicsUICore PROPERTIES EXPORT_NAME Core CXX_EXTENSIONS OFF)
 target_compile_features(GraphicsUICore PUBLIC cxx_std_23)
@@ -96,6 +97,10 @@ if(BUILD_TESTING)
   target_link_libraries(gui_core_controls_tests PRIVATE GraphicsUI::Core)
   add_test(NAME core_controls_contracts COMMAND gui_core_controls_tests)
   set_tests_properties(core_controls_contracts PROPERTIES TIMEOUT 60)
+  add_executable(gui_core_scroll_tests tests/core_scroll_tests.cpp)
+  target_link_libraries(gui_core_scroll_tests PRIVATE GraphicsUI::Core)
+  add_test(NAME core_scroll_contracts COMMAND gui_core_scroll_tests)
+  set_tests_properties(core_scroll_contracts PROPERTIES TIMEOUT 60)
   set(fixture_header "${CMAKE_CURRENT_BINARY_DIR}/generated/settings_fixture.hpp")
   add_custom_command(OUTPUT "${fixture_header}"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/fixture_codegen.py" --fixtures "${CMAKE_CURRENT_SOURCE_DIR}/fixtures" --output "${fixture_header}"

@@ -25,10 +25,15 @@ foreach(example IN ITEMS hello_world settings)
   endif()
 endforeach()
 
+add_executable(gui_core_virtual_list virtual_list.cpp)
+target_link_libraries(gui_core_virtual_list PRIVATE GraphicsUI::Core)
+
 if(BUILD_TESTING)
   add_test(NAME core_example_lifetime_contracts COMMAND gui_core_settings --verify-lifetimes)
   add_test(NAME core_settings_style_contracts COMMAND gui_core_settings --verify-style)
   add_test(NAME core_settings_value_contracts COMMAND gui_core_settings --verify-values)
+  add_test(NAME core_virtual_list_contracts COMMAND gui_core_virtual_list)
   set_tests_properties(core_hello_world_snapshot_contracts core_settings_snapshot_contracts
-    core_example_lifetime_contracts core_settings_style_contracts core_settings_value_contracts PROPERTIES TIMEOUT 60)
+    core_example_lifetime_contracts core_settings_style_contracts core_settings_value_contracts
+    core_virtual_list_contracts PROPERTIES TIMEOUT 60)
 endif()
