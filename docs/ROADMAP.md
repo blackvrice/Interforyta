@@ -10,15 +10,16 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | **진행중 · 실제 데스크톱 입력기 확인 대기**. GTK4·AppKit 자동 검증을 마쳤다. |
-| 이번 요청의 작업 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | Settings 조합·선택·확정·취소를 GTK4와 AppKit에 연결하고 두 플랫폼의 자동 검증을 통과했다. |
+| ▶ 다음 개발 포커스 | [P7-05 접근성](ROADMAP_STATUS.md#p7-05) | **진행중**. Settings의 Windows 접근성 어댑터와 보조기기 검증을 추적한다. |
+| 이번 요청의 작업 | [P7-05 접근성](ROADMAP_STATUS.md#p7-05) | Settings 의미 구조, 키보드 순회와 Windows UI Automation 동작·알림을 구현하고 자동 검증했다. |
+| Linux·macOS 실제 입력 대기 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | GTK4·AppKit 자동 검증을 마쳤고 실제 데스크톱 입력기 확인이 남았다. |
 | Windows 실제 입력 대기 | [P7-03 Windows IME 조합](ROADMAP_STATUS.md#p7-03) | 자동 검증을 마쳤고 실제 세 언어 입력과 후보창 표시 확인이 남았다. |
 | 사용자 확인 완료 | [P5-07 실제 표시·Viewport·계측](ROADMAP_STATUS.md#p5-07) | **완료**. 사용자가 Win32 표시를 직접 확인했다. 자동 표시 지연은 미측정이다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](ROADMAP_STATUS.md#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**이며 게이트별 제품 검증을 계속 추적한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
-[진행중9개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
+[진행중10개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
 `▶`는 다음 우선 관리 과제1개다. 실제 실행 여부와 착수대기/완료 상태는 위 표에서 별도로 표시한다.
 
 ## 1. 목표와 완료의 정의
@@ -383,8 +384,8 @@ Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않
 | P7-01 | 완료 | UTF-8 바이트 기준으로 스칼라·그래핌 경계를 제공한다. Windows에는 DirectWrite를 유지하고 이식형 후보를 격리 검증했다. [상세](ROADMAP_STATUS.md#p7-01) | Unicode·grapheme·shaping·fallback 정책 | [텍스트 처리 기준과 라이선스](TEXT_PIPELINE.md) | Unicode 17 공식 766개, DirectWrite 9개, HarfBuzz 7회·FreeType 래스터 3개 |
 | P7-02 | 완료 | 그래핌 단위 편집을 Settings에 연결했다. 거부된 붙여넣기·이전 포커스의 입력을 검증했고 Win32에서 선택·캐럿의 픽셀 클립을 확인했다. [상세](ROADMAP_STATUS.md#p7-02) | 캐럿·선택·삭제·클립보드·undo/redo | [TextInput 편집 API](CORE_API.md#text-editing) | 조합 문자·emoji ZWJ·Indic 삭제, 범위 교체·복사·붙여넣기, 실행 취소와 선택 복원 |
 | P7-03 | 진행중 | 제품 IMM32 조합·후보창을 연결하고 세 언어 입력 fixture를 검증했다. 실제 IME 입력과 후보창 관찰이 남았다. [상세](ROADMAP_STATUS.md#p7-03) | Windows IME 실기 검증 | [Settings 조합 예제](WINDOWS_IME.md) | 조합·확정·취소·포커스·DPI 자동 통과, 실제 한국어·일본어·중국어 입력 대기 |
-| P7-04 | 진행중 | GTK4 내장 입력과 AppKit 클라이언트 자동 검증을 통과했다. 실제 입력기의 조합과 후보창 관찰이 남았다. [상세](ROADMAP_STATUS.md#p7-04) | **▶ 다음 개발 포커스** · Linux/macOS text-input bridge | [플랫폼별 입력 예제](NATIVE_TEXT_INPUT.md) | 실제 환경에서 조합·선택·포커스 이동과 후보 위치 기록 |
-| P7-05 | 미진행 | P2-10에서 읽기 전용 UI Automation 조회를 검증했다. 제품 semantics tree 통합, 접근성 동작·알림 및 screen reader/keyboard 실제 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | semantics tree·keyboard navigation·OS bridge | 접근성 Adapter | role/name/value/state/focus와 screen reader 실제 확인 |
+| P7-04 | 진행중 | GTK4 내장 입력과 AppKit 클라이언트 자동 검증을 통과했다. 실제 입력기의 조합과 후보창 관찰이 남았다. [상세](ROADMAP_STATUS.md#p7-04) | Linux/macOS text-input bridge | [플랫폼별 입력 예제](NATIVE_TEXT_INPUT.md) | 실제 환경에서 조합·선택·포커스 이동과 후보 위치 기록 |
+| P7-05 | 진행중 | Windows UI Automation 조회·동작·알림과 키보드 순회 자동 검증을 통과했다. 실제 스크린 리더와 Linux·macOS 어댑터 확인이 남았다. [상세](ROADMAP_STATUS.md#p7-05) | **▶ 다음 개발 포커스** · 의미 구조·키보드 탐색·OS 접근성 어댑터 | [Windows 접근성](WINDOWS_ACCESSIBILITY.md) | 역할·이름·값·상태·포커스와 실제 스크린 리더 확인 |
 | P7-06 | 미진행 | 제품 multi-window/DPI/국제화 경로가 없다. 모니터 이동·drag/drop·입력 수명 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | multi-DPI/multi-window·drag/drop·국제화 | 플랫폼 품질 예제 | monitor 이동·scale 변경·clipboard·입력 수명·문자 방향 검토 |
 
 **G7 통과 기준**: 한글 문자열이 보이는 수준을 넘어 실제 IME composition과 편집이 동작해야 한다.

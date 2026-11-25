@@ -365,6 +365,13 @@ Result<std::uint64_t> InputDispatcher::focusIdentity(ComponentHandle target) con
     return focused && focused->handle == target ? data_->focus_identity : 0;
 }
 
+Result<void> InputDispatcher::validateVisibleTarget(ComponentHandle target) const noexcept {
+    if (const auto error = data_->access()) return std::unexpected(*error);
+    const auto info = data_->locate(target);
+    if (!info || !info->effectively_visible) return std::unexpected(ErrorCode::stale_handle);
+    return {};
+}
+
 Result<DispatchResult> InputDispatcher::dispatchPointer(PointerEvent event, std::optional<ComponentHandle> hit) {
     const auto data = data_;
     if (const auto error = data->access()) return std::unexpected(*error);

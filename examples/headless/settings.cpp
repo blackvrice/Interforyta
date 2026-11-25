@@ -205,6 +205,56 @@ void verifyComposition() {
     settings.close();
     std::cout << "Settings composition contracts passed\n";
 }
+
+void verifyAccessibility() {
+    Settings settings;
+    settings.render(320, 210);
+    const auto root = settings.handle(Control::root);
+    const auto name = settings.handle(Control::username);
+    const auto old_save = settings.handle(Control::save);
+    auto nodes = settings.semantics();
+    require(nodes.size() == 9 && nodes.front().target == root && !nodes.front().parent &&
+            std::ranges::all_of(std::span(nodes).subspan(1), [&](const auto& node) { return node.parent == root; }),
+            "Settings accessibility hierarchy exposed layout-only containers or omitted controls");
+    const auto lookup = [&](Control control) -> const SemanticNode& {
+        const auto found = std::ranges::find(nodes, control, &SemanticNode::control);
+        require(found != nodes.end(), "Settings accessibility element absent");
+        return *found;
+    };
+    require(lookup(Control::username).role == SemanticRole::edit && lookup(Control::username).name == "Name" &&
+            lookup(Control::username).value == SemanticValue{"Guest"} && lookup(Control::save).focusable,
+            "Settings accessibility name, role, value or focus eligibility mismatch");
+    const auto volume = settings.handle(Control::volume);
+    require(checked(settings.input().moveFocus(FocusDirection::forward), "Tab from start") == volume &&
+            checked(settings.input().moveFocus(FocusDirection::forward), "Tab to notifications") == settings.handle(Control::notifications) &&
+            checked(settings.input().moveFocus(FocusDirection::backward), "Shift+Tab to volume") == volume,
+            "Settings keyboard navigation did not follow semantics order");
+    checked(settings.performSemanticAction(name, SemanticAction::set_text, std::string("한🙂")), "set accessible text without focus");
+    require(settings.name() == "한🙂" && checked(settings.input().focus(), "read unaffected focus") == volume &&
+            settings.performSemanticAction(name, SemanticAction::set_text, std::string("bad\nname")) ==
+                std::unexpected(ErrorCode::invalid_argument) && settings.name() == "한🙂", "Setting an accessible value moved focus or accepted invalid data");
+    checked(settings.performSemanticAction(name, SemanticAction::focus), "focus accessible text");
+    require(settings.keyEvent({KeyAction::down, {'Z', KeyModifiers::control}}) && settings.name() == "Guest", "Accessible value did not join undo history");
+    checked(settings.performSemanticAction(name, SemanticAction::set_text, std::string{}), "clear accessible text");
+    nodes = settings.semantics();
+    require(lookup(Control::username).focused && !lookup(Control::save).enabled && !lookup(Control::save).focusable &&
+            !settings.performSemanticAction(old_save, SemanticAction::invoke) && settings.saveCount() == 0,
+            "Disabled Save remained accessible for activation or focus");
+    checked(settings.performSemanticAction(name, SemanticAction::set_text, std::string("Restored")), "restore accessible value");
+    checked(settings.performSemanticAction(settings.handle(Control::dark), SemanticAction::toggle), "toggle theme");
+    checked(settings.performSemanticAction(volume, SemanticAction::set_number, 75.0), "set accessible range");
+    require(!settings.performSemanticAction(volume, SemanticAction::set_number, 75.5) && settings.volume() == 75 && !settings.dark(),
+            "Accessible slider range or toggle did not match the domain state");
+    settings.mount(false);
+    require(std::ranges::none_of(settings.semantics(), [&](const auto& node) { return node.target == old_save; }), "Removed button remained accessible");
+    settings.mount(true);
+    require(settings.performSemanticAction(old_save, SemanticAction::invoke) == std::unexpected(ErrorCode::stale_handle),
+            "Retired button identity invoked a remounted control");
+    checked(settings.performSemanticAction(settings.handle(Control::save), SemanticAction::invoke), "invoke remounted Save");
+    require(settings.saveCount() == 1, "Accessible invocation did not share Save state");
+    settings.close();
+    std::cout << "Settings accessibility contracts passed\n";
+}
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -216,7 +266,8 @@ int main(int argc, char* argv[]) {
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-values") verifyValueControls();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-editing") verifyEditing();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-composition") verifyComposition();
-        else throw std::runtime_error("Usage: gui_core_settings [--verify-lifetimes|--verify-style|--verify-values|--verify-editing|--verify-composition]");
+        else if (argc == 2 && std::string_view(argv[1]) == "--verify-accessibility") verifyAccessibility();
+        else throw std::runtime_error("Usage: gui_core_settings [--verify-lifetimes|--verify-style|--verify-values|--verify-editing|--verify-composition|--verify-accessibility]");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return EXIT_FAILURE;

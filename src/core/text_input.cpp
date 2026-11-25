@@ -152,8 +152,20 @@ Result<bool> TextInput::restore(std::vector<EditState>& from, std::vector<EditSt
     return true;
 }
 
-Result<bool> TextInput::edit(EditSession session, TextEdit request, const TextEditCallbacks& callbacks) try {
+Result<bool> TextInput::edit(EditSession session, TextEdit request, const TextEditCallbacks& callbacks) {
     if (const auto valid = validateSession(session); !valid) return std::unexpected(valid.error());
+    return applyEdit(request, callbacks);
+}
+
+Result<bool> TextInput::replaceValue(std::string_view utf8, const TextEditCallbacks& callbacks) {
+    if (const auto target = button_.input_.validateVisibleTarget(button_.target_); !target)
+        return std::unexpected(target.error());
+    if (!button_.enabled()) return std::unexpected(ErrorCode::invalid_argument);
+    if (editing_) return std::unexpected(ErrorCode::busy);
+    return applyEdit({TextEditAction::replace_all, utf8}, callbacks);
+}
+
+Result<bool> TextInput::applyEdit(TextEdit request, const TextEditCallbacks& callbacks) try {
     editing_ = true;
     struct Editing { bool& active; ~Editing() { active = false; } } editing{editing_};
 

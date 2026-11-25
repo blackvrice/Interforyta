@@ -182,6 +182,9 @@ public:
     [[nodiscard]] Result<bool> setSelection(EditSession session, TextSelection selection) noexcept;
     // Reports any change to the value or selection, including undo and redo.
     [[nodiscard]] Result<bool> edit(EditSession session, TextEdit edit, const TextEditCallbacks& callbacks = {});
+    // Host actions can replace the value of a mounted, visible and enabled input without moving focus.
+    // Uses the same publication and undo history as a keyboard edit.
+    [[nodiscard]] Result<bool> replaceValue(std::string_view utf8, const TextEditCallbacks& callbacks = {});
     [[nodiscard]] Result<ControlVisualState> visualState(std::optional<ComponentHandle> hit = {}) const noexcept {
         return button_.visualState(hit);
     }
@@ -194,6 +197,7 @@ private:
     };
 
     [[nodiscard]] Result<void> validateSession(EditSession session) const noexcept;
+    [[nodiscard]] Result<bool> applyEdit(TextEdit request, const TextEditCallbacks& callbacks);
     [[nodiscard]] bool isBoundary(std::size_t offset) const noexcept;
     [[nodiscard]] Result<EditState> analyze(std::string text, std::size_t target) const;
     [[nodiscard]] Result<bool> restore(std::vector<EditState>& from, std::vector<EditState>& to,

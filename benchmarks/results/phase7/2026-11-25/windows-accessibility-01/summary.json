@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "task_id": "P7-05",
+  "date_seoul": "2026-11-25",
+  "parent_commit": "cee93fc1c35701b77886a3bf9c0fd977da729c6d",
+  "configuration": "Windows x64 MSVC 19.44 Release and AddressSanitizer, installed Core, pinned GraphicsSDK, User32 isolated desktop",
+  "status": "windows_semantics_and_uia_pass_screen_reader_and_other_platforms_pending",
+  "tests_passed": {
+    "release": 62,
+    "installed-consumer": 1,
+    "installed-examples": 15,
+    "asan": 7,
+    "uia": 1,
+    "sdk": 8
+  },
+  "native_uia": {
+    "settings_uia": "passed",
+    "isolated_desktop": true,
+    "keyboard_focus": true,
+    "native_value_event": true,
+    "native_invoke_event": true,
+    "retired_provider": true,
+    "screen_reader_observed": false
+  },
+  "scope": "Native HWND, Windows UI Automation MTA client and COM event subscriptions. The product keyboard path received supplied Tab and Shift+Tab parameters on the HWND thread.",
+  "pending": "Physical screen reader output and keyboard walkthrough, Linux and macOS accessibility adapters, native language option nodes.",
+  "verification_adjustments": [
+    "Used UI Automation 8 to disable the client-side focus request in tests for actions independent of focus.",
+    "Recorded both runtime IDs while their providers were alive because a retired Windows UIA element denies identity queries.",
+    "Used a fresh final build after the Korean compiler include prefix prevented incremental detection of a verification-header update."
+  ],
+  "source_files_sha256": {
+    ".github/workflows/sdk-adapter-contracts.yml": "2419cff3060d2d7a0de82b5021aaa218b29760c4d1ab96125970b2138364c60c",
+    "CMakeLists.txt": "96af4b10618b03831d57d495ce7876bbf90d5be1339c82b3f3e76bf1f131447d",
+    "examples/headless/CMakeLists.txt": "bfd37617c0c9616f2168f0af0da074b3ba888b0a652dec718c931e13467085bf",
+    "examples/headless/settings.cpp": "67f56f6947d18c740366305cfba0c65b46328b799b2c34d4a3b9ca5330a7a961",
+    "examples/headless/settings.hpp": "dadd59d3589434438f83e29cbe5a3c7f791149f1a74bd545ffbc0bdd5ea4b9d3",
+    "examples/sdk/settings.cpp": "0b2dff7b61d7362c93c2049963a7a175f7572e7ab1969fdcc5ef2de84fbf7230",
+    "examples/sdk/settings_accessibility.cpp": "df049bd678675c1719f04ed5d5e83a7644d9beff3483ede68e4c50203ef1f2af",
+    "examples/sdk/settings_accessibility.hpp": "e635f2cf790e62a29312ad0d4327b4490d3be9e5ab67afee4f438c94a5fb0558",
+    "examples/sdk/settings_accessibility_verify.hpp": "973e2bed9a756a2250666c0dd2c733d199481aaf9980bea512879b26e9f1b007",
+    "include/graphics-ui/core/controls.hpp": "1931921f4eaead0d1bca0364b817c71c17ff46cca2836dfefbec3d2aa648b183",
+    "include/graphics-ui/core/input_dispatcher.hpp": "ddd3ced866ec160cea97027ce69ae24c83d0e2b4c534697de32d060f76a313bc",
+    "src/core/input_dispatcher.cpp": "ed42d816a5f224976fbe5ec54f63a701603917bfea318ce4ed39123f37f8a0f6",
+    "src/core/text_input.cpp": "c12c3dff52029b6183b6bc4949efafb333262c99b8a07e18ee83b8c39a0f04e2"
+  },
+  "evidence_files_sha256": {
+    "asan.xml": "3235a37e5568eda80f8b26476561853be199fad03dfae023d3dfda4b0f013c75",
+    "installed-consumer.xml": "984a5154f951cda06f8f637ea34ae170b0801bf04ff05a4939dcf0869eabd4f0",
+    "installed-examples.xml": "38d1fd9c443d445510c138414cdbcd29c4e2d32d93e5a91caac2d0f6020871e9",
+    "release.xml": "4a97f2b308292d483ec8cd33077ead06912ac5246c9c5f11b5d2affacba5e677",
+    "sdk.xml": "af57762a0eb01b8d6922160a52765d8e3a417a607b951ec051c5fe6efd3899ec",
+    "uia.xml": "1c634f5d95e83db0cead236d1b4761564c0645db51ece2c8be13206e9ceb7664"
+  }
+}

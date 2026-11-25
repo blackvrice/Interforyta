@@ -208,6 +208,8 @@ Win32 Settings는 DirectWrite 히트를 그래핌 경계로 보정하고, 포인
 
 `TextEdit::replacement`는 `replace_selection`에서 선택적으로 두 UTF-8 그래핌 경계를 지정한다. 네이티브 입력기가 지정한 범위를 한 번에 교체하며 실행 취소는 편집 전 현재 선택을 복원한다. 다른 편집 동작에 범위를 전달하거나 그래핌을 분할하면 `invalid_argument`를 반환한다.
 
+`TextInput::replaceValue()`는 호스트 접근성 동작에서 현재 포커스를 이동하지 않고 값을 교체한다. UI 소유 스레드에서 마운트되고 표시된 활성 입력에 사용할 수 있다. 일반 편집과 같은 값 게시 콜백과 실행 취소 기록을 사용한다. [Windows 접근성 예제](WINDOWS_ACCESSIBILITY.md)
+
 네이티브 조합 입력은 동일한 TextInput 모델과 포커스 세션을 사용한다. 조합 중 미리보기는 캐럿과 밑줄을 그리며 확정 결과만 현재 값과 실행 취소 기록에 반영한다. [Windows IMM32 연동](WINDOWS_IME.md) · [Linux GTK4·macOS AppKit 예제](NATIVE_TEXT_INPUT.md)
 
 <a id="text-boundaries"></a>

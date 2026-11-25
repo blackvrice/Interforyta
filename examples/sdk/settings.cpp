@@ -1,4 +1,5 @@
 #include "settings_ime.hpp"
+#include "settings_accessibility_verify.hpp"
 
 #include <graphics-ui/sdk/renderer.hpp>
 
@@ -322,6 +323,7 @@ struct WindowInput {
     NameCharacters characters;
     NameHitTester hits;
     NameIme ime;
+    std::optional<SettingsAccessibility> accessibility;
     std::exception_ptr failure;
     std::function<Result<ImeUpdate>(HWND, WPARAM, LPARAM)> read = readIme;
     std::function<void(HWND, RECT, std::uint32_t)> place = placeIme;
@@ -330,6 +332,28 @@ struct WindowInput {
     std::optional<RECT> last_area;
     std::uint32_t candidates = 1;
     bool queued_result{};
+
+    void refreshAccessibility(HWND window) {
+        if (accessibility) accessibility->refresh(settings, scale(window));
+    }
+
+    bool routeKey(HWND window, UINT message, WPARAM native_key, LPARAM detail, KeyModifiers modifiers) {
+        const bool down = message == WM_KEYDOWN;
+        const bool repeat = down && (detail & (1LL << 30));
+        if (native_key == VK_TAB && down && (modifiers == KeyModifiers::none || modifiers == KeyModifiers::shift)) {
+            cancelComposition(window);
+            checked(settings.input().moveFocus(modifiers == KeyModifiers::shift ? FocusDirection::backward :
+                FocusDirection::forward), "move Settings focus");
+        } else if (down && native_key == VK_ESCAPE && ime.active()) {
+            cancelComposition(window);
+        } else if (const auto key = logicalControlKey(native_key); key && !ime.active()) {
+            if (!settings.keyEvent({down ? KeyAction::down : KeyAction::up, {*key, modifiers}, repeat})) return false;
+            if (down) characters.high_surrogate = 0;
+        } else return false;
+        refreshAccessibility(window);
+        InvalidateRect(window, nullptr, FALSE);
+        return down;
+    }
 
     void endComposition() noexcept {
         ime.end();
@@ -381,10 +405,44 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
     auto& settings = input->settings;
     try {
         switch (message) {
+        case WM_GETOBJECT:
+            if (input->accessibility && static_cast<LONG>(detail) == UiaRootObjectId)
+                return input->accessibility->getObject(key, detail);
+            break;
+        case accessibility_action_message:
+            if (!input->accessibility) return UIA_E_ELEMENTNOTAVAILABLE;
+            return input->accessibility->dispatch(key, [&](ComponentHandle target, SemanticAction action, const SemanticValue& value) -> HRESULT {
+                const auto result = settings.performSemanticAction(target, action, value);
+                if (!result) {
+                    switch (result.error()) {
+                    case ErrorCode::stale_handle: return UIA_E_ELEMENTNOTAVAILABLE;
+                    case ErrorCode::invalid_argument:
+                    case ErrorCode::limit_exceeded: return E_INVALIDARG;
+                    case ErrorCode::out_of_memory: return E_OUTOFMEMORY;
+                    default: return E_FAIL;
+                    }
+                }
+                if (action == SemanticAction::focus || action == SemanticAction::set_text) {
+                    input->cancelComposition(window);
+                    input->characters.high_surrogate = 0;
+                }
+                input->refreshAccessibility(window);
+                InvalidateRect(window, nullptr, FALSE);
+                return S_OK;
+            });
+        case accessibility_events_message:
+            if (input->accessibility) input->accessibility->announce();
+            return 0;
+        case WM_MOVE:
+        case WM_SHOWWINDOW:
+        case WM_SIZE:
+            input->refreshAccessibility(window);
+            break;
         case WM_KILLFOCUS:
             input->cancelComposition(window);
             checked(settings.input().setFocus({}), "clear Settings window focus");
             if (GetCapture() == window) ReleaseCapture();
+            input->refreshAccessibility(window);
             InvalidateRect(window, nullptr, FALSE);
             break;
         case WM_CAPTURECHANGED:
@@ -396,6 +454,7 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
                              suggested->bottom - suggested->top, SWP_NOACTIVATE | SWP_NOZORDER);
             }
             input->last_area.reset();
+            input->refreshAccessibility(window);
             InvalidateRect(window, nullptr, FALSE);
             return 0;
         case WM_IME_SETCONTEXT:
@@ -451,13 +510,15 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
             // GCS_RESULTSTR is the commit route, including when its native session has already ended.
             return 0;
         case WM_CHAR:
-            if (!input->ime.active() && input->characters.append(settings, static_cast<wchar_t>(key)))
+            if (!input->ime.active() && input->characters.append(settings, static_cast<wchar_t>(key))) {
+                input->refreshAccessibility(window);
                 InvalidateRect(window, nullptr, FALSE);
+            }
             return 0;
         }
     } catch (...) {
         input->failure = std::current_exception();
-        return 0;
+        return message == accessibility_action_message ? E_FAIL : 0;
     }
     return DefWindowProcW(window, message, key, detail);
 }
@@ -733,8 +794,39 @@ void verifyNameIme(HWND window, Settings& settings, sdk::Renderer& renderer, boo
               << (validation ? "0" : "null") << ",\"adapter\":" << std::quoted(renderer.selection().adapter->name) << "}\n";
 }
 
+void verifyAccessibility(HWND window, Settings& settings, HDESK desktop) {
+    WindowInput input(settings);
+    input.accessibility.emplace(window);
+    SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&input));
+    const SettingsWindowBinding binding{window};
+    settings.render(340);
+    ShowWindow(window, SW_SHOWNOACTIVATE);
+    SetFocus(window);
+    require(GetFocus() == window, "Settings cannot focus on isolated accessibility desktop");
+    input.refreshAccessibility(window);
+    require(input.routeKey(window, WM_KEYDOWN, VK_TAB, 0, KeyModifiers::none) &&
+        checked(settings.input().focus(), "read Tab focus") == settings.handle(Control::volume) &&
+        input.routeKey(window, WM_KEYDOWN, VK_TAB, 0, KeyModifiers::none) &&
+        checked(settings.input().focus(), "read next Tab focus") == settings.handle(Control::notifications) &&
+        input.routeKey(window, WM_KEYDOWN, VK_TAB, 0, KeyModifiers::shift) &&
+        checked(settings.input().focus(), "read Shift+Tab focus") == settings.handle(Control::volume),
+        "Win32 Settings keyboard navigation disagrees with the dispatcher");
+    verifyFromAutomationClient(desktop, window, [&] {
+        settings.mount(false);
+        settings.mount(true);
+        settings.render(340);
+        input.refreshAccessibility(window);
+    });
+    input.rethrow();
+    require(settings.name() == "Restored" && settings.volume() == 75 && !settings.notifications() && settings.saveCount() == 1,
+        "Windows accessibility actions did not reach the shared Settings model exactly once");
+    std::cout << "{\"settings_uia\":\"passed\",\"isolated_desktop\":true,\"keyboard_focus\":true,"
+              << "\"native_value_event\":true,\"native_invoke_event\":true,\"retired_provider\":true,\"screen_reader_observed\":false}\n";
+}
+
 void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::uint32_t width, std::uint32_t height) {
     WindowInput input(settings);
+    input.accessibility.emplace(window);
     SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&input));
     const SettingsWindowBinding window_binding{window};
     std::optional<TextInput::EditSession> selection_drag;
@@ -743,6 +835,7 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
     const auto initial_dpi = std::max(1u, GetDpiForWindow(window)) / 96.0;
     settings.render(std::min(340.0, width / initial_dpi));
     ShowWindow(window, SW_SHOW);
+    input.refreshAccessibility(window);
     InvalidateRect(window, nullptr, FALSE);
     auto image = makeViewport(renderer, green);
     for (MSG message{}; GetMessageW(&message, nullptr, 0, 0) > 0;) {
@@ -783,26 +876,8 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
             }
             if (action == PointerAction::up && GetCapture() == window) ReleaseCapture();
         }
-        if ((message.message == WM_KEYDOWN || message.message == WM_KEYUP) && GetFocus() == window) {
-            const bool down = message.message == WM_KEYDOWN;
-            const bool repeat = down && (message.lParam & (1LL << 30));
-            if (message.wParam == VK_TAB && down && (modifiers == KeyModifiers::none || modifiers == KeyModifiers::shift)) {
-                input.cancelComposition(window);
-                checked(settings.input().moveFocus(modifiers == KeyModifiers::shift ? FocusDirection::backward :
-                    FocusDirection::forward), "move Settings focus");
-                InvalidateRect(window, nullptr, FALSE);
-                translate = false;
-            } else if (down && message.wParam == VK_ESCAPE && input.ime.active()) {
-                input.cancelComposition(window);
-                translate = false;
-            } else if (const auto key = logicalControlKey(message.wParam); key && !input.ime.active()) {
-                if (settings.keyEvent({down ? KeyAction::down : KeyAction::up, {*key, modifiers}, repeat})) {
-                    if (down) input.characters.high_surrogate = 0;
-                    InvalidateRect(window, nullptr, FALSE);
-                    translate = !down;
-                }
-            }
-        }
+        if ((message.message == WM_KEYDOWN || message.message == WM_KEYUP) && GetFocus() == window)
+            translate = !input.routeKey(window, message.message, message.wParam, message.lParam, modifiers);
         if (translate) TranslateMessage(&message);
         DispatchMessageW(&message);
         input.rethrow();
@@ -821,6 +896,7 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
             return input.hits.decoration(draw, selection, dpi);
         }, input.ime.preview());
         input.position(window);
+        input.refreshAccessibility(window);
         native(renderer.presentSurface(settings.displayList(), background, display(image, width / dpi, dpi)));
     }
     input.rethrow();
@@ -830,29 +906,41 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
 
 int main(int argc, char** argv) {
     try {
-        bool checking = false, checking_edit = false, checking_ime = false, observe = false, warp = false, recover = false, validation = false;
+        bool checking = false, checking_edit = false, checking_ime = false, checking_accessibility = false;
+        bool observe = false, warp = false, recover = false, validation = false;
         for (int index = 1; index < argc; ++index) {
             const std::string_view argument(argv[index]);
             if (argument == "--verify") checking = true;
             else if (argument == "--verify-text") checking_edit = true;
             else if (argument == "--verify-ime") checking_ime = true;
+            else if (argument == "--verify-accessibility") checking_accessibility = true;
             else if (argument == "--observe") checking = observe = true;
             else if (argument == "--warp") warp = true;
             else if (argument == "--recover") recover = true;
             else if (argument == "--validation") validation = true;
-            else throw std::runtime_error("Usage: gui_sdk_settings [--verify|--verify-text|--verify-ime|--observe] [--warp] [--recover] [--validation]");
+            else throw std::runtime_error("Usage: gui_sdk_settings [--verify|--verify-text|--verify-ime|--verify-accessibility|--observe] [--warp] [--recover] [--validation]");
         }
         require(!(checking_edit || checking_ime) || (!checking && !recover && !(checking_edit && checking_ime)),
                 "Choose a single Settings verification mode");
+        require(!checking_accessibility || !(checking || checking_edit || checking_ime || warp || recover || validation),
+                "Choose the standalone accessibility verification mode");
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        std::optional<AutomationDesktop> desktop;
+        if (checking_accessibility) desktop.emplace();
+        AutomationApartment automation_com(COINIT_APARTMENTTHREADED);
         auto window = createWindow(observe);
+        Settings settings;
+        if (desktop) {
+            verifyAccessibility(window.get(), settings, desktop->current);
+            settings.close();
+            return EXIT_SUCCESS;
+        }
         sdk::Options options;
         options.adapter_class = warp ? sdk::AdapterClass::software : sdk::AdapterClass::hardware;
         options.validation = validation;
         options.enable_device_loss_testing = recover;
         auto renderer = native(sdk::Renderer::create(options));
         native(renderer->registerFont(1, "Segoe UI"));
-        Settings settings;
         if (checking_edit || checking_ime) {
             if (checking_ime) verifyNameIme(window.get(), settings, *renderer, validation);
             else verifyNameEditing(settings, *renderer, validation);

@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <exception>
 #include <iostream>
 
@@ -15,6 +16,22 @@ namespace graphics_ui::example {
 using Integer = std::int64_t;
 
 enum class Control : ComponentKey { root, title, row, volume, notifications, language, username, dark, save, status };
+enum class SemanticRole { window, label, slider, toggle, combo, edit, button };
+enum class SemanticAction { focus, invoke, toggle, set_text, set_number };
+using SemanticValue = std::variant<std::monostate, bool, double, std::string>;
+
+struct SemanticNode {
+    ComponentHandle target;
+    std::optional<ComponentHandle> parent;
+    Control control;
+    SemanticRole role;
+    std::string name;
+    SemanticValue value;
+    LayoutRect bounds;
+    bool enabled{true};
+    bool focusable{};
+    bool focused{};
+};
 constexpr auto key(Control control) { return static_cast<ComponentKey>(control); }
 constexpr KeyChord save_shortcut{83, KeyModifiers::control};
 constexpr PointerId pointer_id = 1;
@@ -325,6 +342,84 @@ public:
     [[nodiscard]] const DisplayList& displayList() const noexcept { return display_; }
     [[nodiscard]] const LayoutFrame& frame() const noexcept { return frame_; }
     [[nodiscard]] const StyleFrame& styleFrame() const noexcept { return styles_.frame(); }
+
+    [[nodiscard]] std::vector<SemanticNode> semantics() const {
+        const auto focus = checked(input_->focus(), "read Settings semantic focus");
+        const auto root = handle(Control::root);
+        const auto boxes = frame_.boxes();
+        std::vector<SemanticNode> nodes;
+        nodes.reserve(mounted_.components.size());
+        for (const auto& component : mounted_.components) {
+            const auto control = static_cast<Control>(component.key);
+            if (!component.effectively_visible || control == Control::row) continue;
+            const auto box = std::ranges::find(boxes, component.handle, &LayoutBox::component);
+            const auto bounds = box != boxes.end() ? box->hit_bounds : LayoutRect{};
+            SemanticNode node{component.handle, root, control, SemanticRole::label, {}, {}, bounds};
+            switch (control) {
+            case Control::root:
+                node.parent.reset(); node.role = SemanticRole::window; node.name = "GraphicsUI Settings";
+                break;
+            case Control::title:
+            case Control::status: node.name = label(control); break;
+            case Control::volume:
+                node.role = SemanticRole::slider; node.name = "Volume"; node.value = static_cast<double>(volume());
+                break;
+            case Control::notifications:
+                node.role = SemanticRole::toggle; node.name = "Notifications"; node.value = notifications();
+                break;
+            case Control::language:
+                node.role = SemanticRole::combo; node.name = "Language"; node.value = language();
+                break;
+            case Control::username:
+                node.role = SemanticRole::edit; node.name = "Name"; node.value = name();
+                break;
+            case Control::dark:
+                node.role = SemanticRole::toggle; node.name = "Dark theme"; node.value = dark();
+                break;
+            case Control::save:
+                node.role = SemanticRole::button; node.name = "Save"; node.enabled = save_button_->enabled();
+                break;
+            case Control::row: continue;
+            }
+            node.focusable = node.enabled && node.role != SemanticRole::label && node.role != SemanticRole::window;
+            node.focused = focus == component.handle;
+            nodes.push_back(std::move(node));
+        }
+        return nodes;
+    }
+
+    [[nodiscard]] Result<void> performSemanticAction(ComponentHandle target, SemanticAction action, const SemanticValue& value = {}) {
+        const auto found = std::ranges::find(mounted_.components, target, &ComponentInfo::handle);
+        if (found == mounted_.components.end() || !found->effectively_visible) return std::unexpected(ErrorCode::stale_handle);
+        const auto control = static_cast<Control>(found->key);
+        switch (action) {
+        case SemanticAction::focus: return input_->setFocus(target);
+        case SemanticAction::invoke:
+            if (control == Control::save && activateSave()) return {};
+            break;
+        case SemanticAction::toggle:
+            if (control == Control::notifications) { write(notifications_, !notifications()); return {}; }
+            if (control == Control::dark) { write(dark_, !dark()); return {}; }
+            break;
+        case SemanticAction::set_text:
+            if (const auto* text = std::get_if<std::string>(&value); control == Control::username && text) {
+                const auto result = name_input_->replaceValue(*text, name_callbacks_);
+                rethrowInputError();
+                if (!result) return std::unexpected(result.error());
+                return {};
+            }
+            break;
+        case SemanticAction::set_number:
+            if (const auto* number = std::get_if<double>(&value); control == Control::volume && number &&
+                std::isfinite(*number) && *number >= volume_range.minimum && *number <= volume_range.maximum &&
+                *number == std::trunc(*number)) {
+                write(volume_, static_cast<Integer>(*number));
+                return {};
+            }
+            break;
+        }
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
 
     void close() {
         checked(tree_->close(), "close settings tree");
