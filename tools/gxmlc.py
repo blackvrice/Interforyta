@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import gcss_syntax
 import gxml_schema
 from gxml_schema import BINDING, CLASS, Diagnostic, MAX_BYTES, NAME, NODE_ID, Origin
 from gxml_schema import LEGACY_MAX_NODES as MAX_NODES
@@ -45,46 +46,10 @@ def dimension(value, at, minimum):
 
 
 def parse_gcss(file, source):
-    if len(source.encode("utf-8")) > MAX_BYTES:
-        Origin(file, 1).error("GCSS source exceeds 64 KiB")
-    spacing = re.compile(r"(?:[ \t\r\n\f]+|/\*[^*]*(?:\*(?!/)[^*]*)*\*/)*")
-    declaration = re.compile(r"([a-z-]+)[ \t]*:[ \t]*([^;{}\r\n]+);")
     rules = []
-    cursor = 0
-
-    def at():
-        return Origin(file, source.count("\n", 0, cursor) + 1)
-
-    def skip():
-        nonlocal cursor
-        cursor = spacing.match(source, cursor).end()
-
-    while True:
-        skip()
-        if cursor == len(source):
-            return rules
-        selector = SELECTOR.match(source, cursor)
-        if not selector or len(rules) == 128:
-            at().error("Expected a single type, class or ID selector (limit 128 rules)")
-        name = selector[0]
-        cursor = selector.end()
-        skip()
-        if source[cursor:cursor + 1] != "{":
-            at().error("Expected a GCSS declaration block")
-        cursor += 1
-
+    for name, _, declarations in gcss_syntax.rules(file, source, SELECTOR):
         values = {}
-        declarations = 0
-        while True:
-            skip()
-            if source[cursor:cursor + 1] == "}":
-                cursor += 1
-                break
-            match = declaration.match(source, cursor)
-            if not match or declarations == 16:
-                at().error("Expected a property and ';' (limit 16 declarations per rule)")
-            key, value = match[1], match[2].strip()
-            origin = at()
+        for key, value, origin in declarations:
             if key == "color" and re.fullmatch(r"#[0-9a-fA-F]{6}", value):
                 value = value.lower()
             elif key in ("width", "height") and value.endswith("px"):
@@ -92,12 +57,8 @@ def parse_gcss(file, source):
             else:
                 origin.error(f"Unsupported GCSS property or value for {key}")
             values[key] = (value, origin)
-            cursor = match.end()
-            declarations += 1
-
-        if not values:
-            at().error("Empty GCSS declaration block")
         rules.append(Rule(name, values))
+    return rules
 
 
 def cascade(node, rules):
@@ -230,11 +191,30 @@ def compile_ui(markup, style, codegen, output):
                 file.replace(target)
 
 
+def compile_core(markup, style, model_path, output):
+    from gxml_core import emit_header
+
+    if markup.suffix != ".gxml" or (style and style.suffix != ".gcss") or output.suffix != ".hpp":
+        raise Diagnostic("Expected .gxml and optional .gcss inputs with a .hpp output")
+    model = gxml_schema.parse_model(model_path.name, load(model_path)[1]) if model_path else None
+    nodes = gxml_schema.validate_document(markup.name, load(markup)[1], model)
+    source = emit_header(nodes, style.name if style else markup.name, load(style)[1] if style else "")
+    data = source.encode("utf-8")
+    if output.is_file() and output.read_bytes() == data:
+        return
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as temp:
+        staged = Path(temp) / output.name
+        staged.write_bytes(data)
+        staged.replace(output)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--describe-schema", action="store_true", help="Print the registered types and properties as JSON")
     mode.add_argument("--validate", action="store_true", help="Check the 0.2 schema without generating native code")
+    mode.add_argument("--compile-core", action="store_true", help="Generate a C++ source header for a shared Core document")
     for option in ("markup", "style", "codegen", "output", "model"):
         parser.add_argument(f"--{option}", type=Path)
     args = parser.parse_args()
@@ -250,8 +230,12 @@ def main():
             model = gxml_schema.parse_model(args.model.name, load(args.model)[1]) if args.model else None
             nodes = gxml_schema.validate_document(args.markup.name, load(args.markup)[1], model)
             print(json.dumps({"schema": gxml_schema.VERSION, "nodes": len(nodes),
-                              "components": sum(node.element.tag == "Component" for node in nodes),
+                              "components": sum(node.element.tag in ("Component", "Template") for node in nodes),
                               "resources": sum(node.element.tag == "Resource" for node in nodes)}))
+        elif args.compile_core:
+            if not args.markup or not args.output or args.codegen:
+                parser.error("--compile-core requires --markup and --output, with optional --style and --model")
+            compile_core(args.markup, args.style, args.model, args.output)
         else:
             if not args.markup or not all(native) or args.model:
                 parser.error("Native compilation requires --markup, --style, --codegen and --output")

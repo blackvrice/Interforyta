@@ -26,6 +26,8 @@ flowchart LR
 
 P4-08의 `gxmlc.py --validate`는 공유 레지스트리에서 0.2 타입, 속성, 슬롯과 중첩 경계를 검사한다. 로컬 컴포넌트, 리소스와 호스트 필드의 참조 그래프 및 이벤트 계약을 검증하며, CLI `--describe-schema`가 같은 등록 정보를 JSON으로 제공한다. [등록 문법과 실행](GXML_SCHEMA.md)
 
+P4-09의 `gxmlc.py --compile-core`는 검증한 템플릿을 펼쳐 C++에서 직접 작성할 수 있는 `Document`를 생성한다. 같은 Core 세션으로 상태와 명령을 연결하고 GCSS 특이도·상속 및 실제 컨트롤 상태를 적용한다. [공통 문서와 입력 실행](GXML_CORE_DOCUMENT.md)
+
 ## AOT 출력 후보와 측정 계획
 
 | 후보 | 장점과 비용 | 현재 근거 |

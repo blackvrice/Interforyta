@@ -1,4 +1,5 @@
 #include <graphics-ui/core/controls.hpp>
+#include <graphics-ui/core/document.hpp>
 #include <graphics-ui/core/render.hpp>
 #include <graphics-ui/core/state_store.hpp>
 #include <graphics-ui/core/style.hpp>
@@ -10,6 +11,21 @@ using namespace graphics_ui::core;
 static_assert(version.major == 0 && version.minor == 0 && version.patch == 1);
 
 int main() {
+    Document document;
+    auto& window = document.nodes.emplace_back();
+    window.id = "root";
+    window.type = DocumentKind::window;
+    auto& label_node = document.nodes.emplace_back();
+    label_node.id = "content";
+    label_node.parent = 0;
+    label_node.type = DocumentKind::text_block;
+    label_node.text = "Installed document";
+    auto session = DocumentSession::create(std::move(document));
+    MockRenderer document_paint;
+    if (!session || !(*session)->render() || !document_paint.replay((*session)->display()) ||
+        document_paint.recording()->draws().size() != 1 ||
+        std::get<DrawText>(document_paint.recording()->draws()[0].command).utf8 != "Installed document") return 1;
+
     const auto text_offsets = textBoundaries("e\xcc\x81");
     if (!text_offsets || text_offsets->scalars != std::vector<std::size_t>{0, 1, 3} ||
         text_offsets->graphemes != std::vector<std::size_t>{0, 3}) return 1;

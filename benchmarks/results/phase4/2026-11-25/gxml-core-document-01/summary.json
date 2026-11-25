@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "task_id": "P4-09",
+  "date_seoul": "2026-11-25",
+  "parent_commit": "62dc90270353db686f2421be61f533b8176ed71a",
+  "configuration": "Windows x64 MSVC Release and installed Core, RelWithDebInfo AddressSanitizer with /EHsc",
+  "tests_passed": {
+    "release.xml": 77,
+    "asan.xml": 5,
+    "installed-consumer.xml": 1
+  },
+  "python_cases": 15,
+  "runtime": {
+    "core_document": "passed",
+    "matched_frames": 7,
+    "runtime_controls": true,
+    "templates": true,
+    "cascade_and_inheritance": true
+  },
+  "matched_frame_names": [
+    "initial",
+    "focused",
+    "cleared",
+    "edited",
+    "pressed",
+    "saved",
+    "narrow"
+  ],
+  "legacy_map_sha256": "0d22db243103c0dee0d22e59615e89f54ffd79adaacf7a77a65f5d72a981ad21",
+  "legacy_unchanged_artifact_hashes": {
+    "layout.gui": "294c0315f8b5988bc1b445f3387f8893edb8b0dcc75e4df27c70af4e58c9008e",
+    "layout.generated.hpp": "46a51381a5a89de64dbb4dfdc0974f1ae77dcc4be2e4a095f1fad0985081c6e9"
+  },
+  "source_files_sha256": {
+    ".github/workflows/gxml-contracts.yml": "b6733c3c28f44081245ec51040d0fe98c039956877cf2d5df24165d11abb29ce",
+    "CMakeLists.txt": "db2d1ceb4aba5ffd5b7e19fa8365a705e9e1ad73dbaf0ee367cf3b7832f61347",
+    "include/graphics-ui/core/document.hpp": "e81873898be7c80aac6f89b97c04e6f7797f2c7c7ed13de7b14ea1ea39fc7095",
+    "src/core/document.cpp": "c4096e8a3aa78c932c858f5fe7e5d58a6e12f9be5f8d32eb0a54fdb0fae2a769",
+    "tools/gxmlc.py": "83ef822a2af23da3a8e74dc3e3ae64ee1305193b67b6896477c1ea918296988c",
+    "tools/gxml_schema.py": "e809d3023f9e959726ffa8d858b6f3f7afd26c34b35c19f8e79e534fd34d1c62",
+    "tools/gxml_core.py": "68ac50965b3fbe89f56ab8413c82fe58aa8ebe75b0684eb1533fe6e442c79be5",
+    "tools/gcss_core.py": "546e424665b5212ddbd388136606c2d32fab0c34a0958ba184124caf8fafca3d",
+    "tools/gcss_syntax.py": "c67360990b236c103bf6484b76a9c761944c9ceecae9c3cf54d52f485fe68cd3",
+    "tests/core-consumer/main.cpp": "2e7c2e5b4a8ea1376adc645764eb3d9368d6965901137421ec46fbf31ae4107c",
+    "tests/test_gxml_compiler.py": "fe6bf50e47a062b586d5c062e9777632776947f274be70400ca7fe974f7a0d3a",
+    "prototypes/gxml/CMakeLists.txt": "d0a8fd7486f5a10a8977971788b2ea308afbdec2bbcfa9d4f7a9d84ccc66e793",
+    "prototypes/gxml/core-settings.gxml": "d9745c5a450ae8e63487a4cc87b2d5bbf5c771f343ea418daaa1e3b456b9e8cb",
+    "prototypes/gxml/core-settings.gcss": "86d6c46a6fb85aea4ffe55068a7a192ce55a177eefd9bbe3de7125b4aca95f0a",
+    "prototypes/gxml/core_document.cpp": "a9f3e9ce2976d442eed1d3165bdf1c6c0da2edc4f2b4d6f44770554370c81d5d",
+    "prototypes/gxml/registered.model.json": "38bc0148cd4eb939844d54e08472c7d66e2db1d3915ddde3eda0314be8e72b14"
+  },
+  "evidence_files_sha256": {
+    "asan.xml": "63dbc87ad82118cc0e411642bfc0b0435bd6fd4efb4295a973d1c7be11844797",
+    "core.generated.hpp": "acfa9a7d69b6adfa172c74675bba27ac748abb4b896326d31857a03431741115",
+    "document-frames.txt": "91e3968d58ba7d316e8be4c7528d440bcd4df64205696993eabe858894091bb7",
+    "installed-consumer.xml": "b09e0bcf4201cf6498c2ea4644ab3543af741685ad356027e1098064528c5f31",
+    "release.xml": "e5044edf55f359779a93022c8d8cd3f52deba406f9b78c8872ef46030585015d"
+  }
+}

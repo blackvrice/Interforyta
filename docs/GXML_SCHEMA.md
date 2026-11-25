@@ -19,7 +19,7 @@ python tools/gxmlc.py --validate --markup prototypes/gxml/registered.gxml --mode
 | `Panel`, `StackPanel`, `Grid`, `FlexPanel` | 시각 자식을 받는 `content`. `StackPanel`·`FlexPanel`의 기본 방향은 `vertical`, `Grid`의 기본 열 수는 `1` |
 | `ScrollView` | `content` 시각 자식 정확히 하나 |
 | `TextBlock`, `TextBox`, `Button` | 자식 없는 컨트롤. 문자열, 글꼴 ID, 색상과 타입별 바인딩·이벤트 계약 |
-| `Component`, `Use` | `Component`에 시각 루트 하나를 등록한다. `Use`의 `component`는 해당 문서의 컴포넌트 ID를 가리킨다. 전방 참조를 확인하고 순환 경로를 진단한다. |
+| `Component`, `Template`, `Use` | `Component`나 `Template`에 시각 루트 하나를 등록한다. `Use`의 `component`는 해당 문서의 선언 ID를 가리킨다. 전방 참조를 확인하고 순환 경로를 진단한다. |
 | `Resource` | `text`, `color`, `font` 값 또는 동일 타입의 `{Resource id}` 별칭. 색은 `#RRGGBB`, 글꼴은 호스트의 양수 글꼴 ID |
 
 생략된 `slot`은 자식 타입에 따라 `content` 또는 `definitions`가 된다. 명시한 슬롯은 부모의 등록과 자식 범주를 둘 다 충족해야 한다. 일반 슬롯은 최대 128개를 받는다. 원본마다 UTF-8 64 KiB, XML 요소 512개, 깊이 32, 시작 태그당 일반 속성 16개를 적용한다. DTD, 사용자 엔터티, 외부 엔터티, 처리 명령을 거부한다. 리소스 참조는 문서 안에 등록된 타입과 ID를 통해 해석한다.
@@ -30,7 +30,7 @@ python tools/gxmlc.py --validate --markup prototypes/gxml/registered.gxml --mode
 
 `TextBox.text`는 문자열 `TwoWay` 바인딩과 같은 필드를 쓰는 `onChange` 명령을 요구한다. `TextBlock.text`와 `Button.text`는 리터럴 또는 문자열 `OneWay`를 사용한다. `Button.enabled`는 불리언 리터럴 또는 같은 타입의 `OneWay`를 사용한다. `Button.onClick`에는 인자 없는 등록 명령이 필요하다.
 
-P4-08의 0.2 진입점은 위 문서의 구조와 의미를 검증한다. 컴포넌트 인스턴스 확장, GCSS Core 통합과 C++ 동등 실행은 P4-09 범위다. Settings의 실행 증거는 기존 0.1 네이티브·Preview 경로에 속한다.
+`--validate`는 등록된 문서의 구조와 의미를 검증한다. `--compile-core`가 실행을 지원하는 타입의 템플릿을 펼치고 GCSS를 적용한다. [공통 문서 생성과 실행](GXML_CORE_DOCUMENT.md)
 
 ## 검증 결과
 

@@ -11,6 +11,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import gxmlc
+import gcss_core
+import gxml_core
 import gxml_schema as schema
 
 SAMPLE = ROOT / "prototypes/gxml"
@@ -18,6 +20,8 @@ XML = (SAMPLE / "settings.gxml").read_text(encoding="utf-8")
 CSS = (SAMPLE / "settings.gcss").read_text(encoding="utf-8")
 REGISTERED = (SAMPLE / "registered.gxml").read_text(encoding="utf-8")
 MODEL_SOURCE = (SAMPLE / "registered.model.json").read_text(encoding="utf-8")
+CORE_XML = (SAMPLE / "core-settings.gxml").read_text(encoding="utf-8")
+CORE_CSS = (SAMPLE / "core-settings.gcss").read_text(encoding="utf-8")
 
 
 class Frontend(unittest.TestCase):
@@ -212,6 +216,87 @@ class RegisteredSchema(unittest.TestCase):
         missing_model = run([*cli, "--validate", "--markup", SAMPLE / "registered.gxml"])
         self.assertEqual(missing_model.returncode, 1)
         self.assertRegex(missing_model.stderr, r"^registered\.gxml:8:7: E_REFERENCE: Unknown binding field 'status'")
+
+
+class CoreFrontend(unittest.TestCase):
+    @staticmethod
+    def nodes(xml=CORE_XML):
+        return schema.validate_document("core.gxml", xml, schema.parse_model("model.json", MODEL_SOURCE))
+
+    def test_expanded_component_template_and_resource_types(self):
+        nodes = self.nodes()
+        resources = gxml_core.resolved_resources(nodes)
+        self.assertEqual(resources["ink"], ("color", "#cdd8ef"))
+        self.assertEqual((resources["ui-font"], resources["save-label"]), (("font", 2), ("text", "Save")))
+        cpp = gxml_core.emit_header(nodes, "core.gcss", CORE_CSS)
+        self.assertIn('document_settings()', cpp)
+        self.assertIn('"summary", 1, DocumentKind::stack_panel, {"featured"}, {"caption-card", "card-template"}', cpp)
+        self.assertIn('"summary/status"', cpp)
+        self.assertIn('"mirror/status"', cpp)
+        modified = CORE_XML.replace('component="summary-card" class="featured"', 'component="summary-card" class="featured" width="120"')
+        lowered = gxml_core.expand(self.nodes(modified), resources)
+        self.assertEqual(next(node for node in lowered if node[0] == "summary")[7]["width"], 120)
+        self.assertNotIn("width", next(node for node in lowered if node[0] == "mirror")[7])
+
+    def test_gcss_tokens_and_selectors(self):
+        css = (':root { --primary: #aabbcc; --ink: var(--primary); }\n'
+               'Grid /* a brace { } */ > TextBox.field:focus { color: var(--ink); padding: 1px 2px 3px 4px; }\n'
+               '.featured TextBlock { font-id: resource(ui-font); gap: 0; }')
+        resources = {"ui-font": ("font", 2)}
+        first, second = gcss_core.parse_core_style("app.gcss", css, resources)
+        self.assertEqual((first[0][1].relation, first[0][1].state, first[0][1].classes), ("child", "focus", ["field"]))
+        self.assertEqual(first[1], {"color": "#aabbcc", "padding": [4, 1, 2, 3]})
+        self.assertEqual((second[0][1].relation, second[1]), ("descendant", {"font-id": 2, "gap": 0}))
+        for value, code in (
+            ('Button > > Panel { width: 1px; }', 'E_GCSS'),
+            ('Button, Panel { width: 1px; }', 'E_GCSS'),
+            ('Button:hover:pressed { width: 1px; }', 'E_GCSS'),
+            ('Button { color: resource(ui-font); }', 'E_GCSS'),
+            ('Button { color: url(https://example.invalid/color); }', 'E_GCSS'),
+            ('Button { --ink: #111111; }', 'E_GCSS'),
+            ('Button { color: var(--unknown); }', 'E_GCSS'),
+            (':root { --a: var(--b); --b: var(--a); }', 'E_CYCLE'),
+        ):
+            with self.subTest(value=value), self.assertRaisesRegex(gxmlc.Diagnostic, rf"^app\.gcss:1:\d+: {code}:"):
+                gcss_core.parse_core_style("app.gcss", value, resources)
+
+    def test_expansion_limits_and_unavailable_runtime_type(self):
+        templates = ['<Template id="t-0"><TextBlock id="leaf"/></Template>']
+        for level in range(1, 10):
+            templates.append(f'<Template id="t-{level}"><Panel id="p-{level}">'
+                             f'<Use id="left-{level}" component="t-{level - 1}"/>'
+                             f'<Use id="right-{level}" component="t-{level - 1}"/></Panel></Template>')
+        bounded_xml = RegisteredSchema.document("".join(templates) + '<Use id="instance" component="t-9"/>')
+        nodes = self.nodes(bounded_xml)
+        self.assertLess(len(nodes), schema.MAX_NODES)
+        with self.assertRaisesRegex(gxmlc.Diagnostic, r"E_LIMIT: Expanded document"):
+            gxml_core.emit_header(nodes, "app.gcss", "")
+        with self.assertRaisesRegex(gxmlc.Diagnostic, r"E_CORE: No Core document runtime for 'ScrollView'"):
+            gxml_core.emit_header(self.nodes(REGISTERED), "app.gcss", "")
+        with self.assertRaisesRegex(gxmlc.Diagnostic, r"E_CORE: Core documents use flow layout"):
+            gxml_core.emit_header(self.nodes(XML), "app.gcss", "")
+
+    def test_core_cli_keeps_the_previous_header_on_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            style = folder / "local.gcss"
+            target = folder / "screen.hpp"
+            style.write_text(CORE_CSS, encoding="utf-8")
+            cli = [sys.executable, ROOT / "tools/gxmlc.py", "--compile-core", "--markup", SAMPLE / "core-settings.gxml",
+                   "--style", style, "--model", SAMPLE / "registered.model.json", "--output", target]
+            compiled = run(cli)
+            self.assertEqual((compiled.returncode, compiled.stderr), (0, ""))
+            baseline, mtime = target.read_bytes(), target.stat().st_mtime_ns
+            self.assertEqual(run(cli).returncode, 0)
+            self.assertEqual(target.stat().st_mtime_ns, mtime)
+            style.write_text("\nButton { color: var(--missing); }", encoding="utf-8")
+            rejected = run(cli)
+            self.assertEqual(rejected.returncode, 1)
+            self.assertRegex(rejected.stderr, r"^local\.gcss:2:\d+: E_GCSS: Unknown theme token")
+            self.assertEqual((target.read_bytes(), target.stat().st_mtime_ns), (baseline, mtime))
+            style.write_text(CORE_CSS.replace("100px", "101px"), encoding="utf-8")
+            self.assertEqual(run(cli).returncode, 0)
+            self.assertNotEqual(target.read_bytes(), baseline)
 
 
 def run(arguments, *, cwd=None):

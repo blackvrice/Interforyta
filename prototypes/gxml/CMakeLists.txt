@@ -12,7 +12,8 @@ add_custom_command(OUTPUT "${stamp}"
   COMMAND "${Python3_EXECUTABLE}" "${compiler}" --markup "${markup}" --style "${style}"
     --codegen "$<TARGET_FILE:gui_dsl_codegen>" --output "${generated}"
   COMMAND "${CMAKE_COMMAND}" -E touch "${stamp}"
-  DEPENDS gui_dsl_codegen "${compiler}" "${PROJECT_SOURCE_DIR}/tools/gxml_schema.py" "${markup}" "${style}"
+  DEPENDS gui_dsl_codegen "${compiler}" "${PROJECT_SOURCE_DIR}/tools/gxml_schema.py"
+    "${PROJECT_SOURCE_DIR}/tools/gcss_syntax.py" "${markup}" "${style}"
   VERBATIM)
 add_custom_target(gui_gxml_sources DEPENDS "${stamp}")
 
@@ -23,9 +24,32 @@ target_include_directories(gui_gxml_study PRIVATE "${generated}")
 target_link_libraries(gui_gxml_study PRIVATE gui_declarative_dsl)
 add_dependencies(gui_gxml_study gui_gxml_sources)
 
+set(core_header "${generated}/core.generated.hpp")
+set(core_markup "${CMAKE_CURRENT_SOURCE_DIR}/core-settings.gxml")
+set(core_style "${CMAKE_CURRENT_SOURCE_DIR}/core-settings.gcss")
+set(core_model "${CMAKE_CURRENT_SOURCE_DIR}/registered.model.json")
+set(core_tools "${PROJECT_SOURCE_DIR}/tools")
+set(core_stamp "${generated}/core.stamp")
+add_custom_command(OUTPUT "${core_stamp}"
+  BYPRODUCTS "${core_header}"
+  COMMAND "${Python3_EXECUTABLE}" "${compiler}" --compile-core --markup "${core_markup}" --style "${core_style}"
+    --model "${core_model}" --output "${core_header}"
+  COMMAND "${CMAKE_COMMAND}" -E touch "${core_stamp}"
+  DEPENDS "${compiler}" "${core_tools}/gxml_schema.py" "${core_tools}/gxml_core.py" "${core_tools}/gcss_syntax.py"
+    "${core_tools}/gcss_core.py" "${core_markup}" "${core_style}" "${core_model}"
+  VERBATIM)
+add_custom_target(gui_gxml_core_sources DEPENDS "${core_stamp}")
+add_executable(gui_gxml_core_document core_document.cpp)
+set_property(SOURCE core_document.cpp APPEND PROPERTY OBJECT_DEPENDS "${core_header}")
+target_include_directories(gui_gxml_core_document PRIVATE "${generated}")
+target_link_libraries(gui_gxml_core_document PRIVATE GraphicsUI::Core)
+add_dependencies(gui_gxml_core_document gui_gxml_core_sources)
+
 if(BUILD_TESTING)
   add_test(NAME gxml_compiler_contracts
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_gxml_compiler.py"
       --codegen "$<TARGET_FILE:gui_dsl_codegen>" --executable "$<TARGET_FILE:gui_gxml_study>" --generated "${generated}")
   set_tests_properties(gxml_compiler_contracts PROPERTIES TIMEOUT 90)
+  add_test(NAME gxml_core_document_contracts COMMAND gui_gxml_core_document)
+  set_tests_properties(gxml_core_document_contracts PROPERTIES TIMEOUT 60)
 endif()

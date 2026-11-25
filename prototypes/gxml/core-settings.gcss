@@ -1,0 +1,21 @@
+:root {
+  --surface: #182030;
+  --ink: resource(ink);
+  --action: #304880;
+  background-color: var(--surface);
+  color: var(--ink);
+  font-id: resource(ui-font);
+  font-size: 14px;
+}
+Panel#main { padding: 8px 12px; gap: 4px; }
+StackPanel { gap: 2px; }
+.featured TextBlock { color: #55CCFF; }
+#caption-card > TextBlock { color: #F9C07A; }
+#username { width: 208px; }
+.field { width: 200px; font-size: 15px; }
+Grid > TextBox.field { height: 28px; background-color: #26384D; }
+Grid > TextBox.field:focus { background-color: #415873; }
+Button { width: 100px; height: 28px; background-color: var(--action); }
+Button:hover { background-color: #496BB1; }
+Button:pressed { background-color: #284567; }
+Button:disabled { background-color: #424651; color: #ACB4C8; }

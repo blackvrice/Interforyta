@@ -95,6 +95,8 @@ TYPES = {
                             "onClick": EVENT}, legacy_role="button", legacy_properties=("text", "enabled", "onClick")),
     "Component": ComponentType({"id": IDENTITY["id"], "slot": IDENTITY["slot"]},
                                {"content": Slot("visual", 1, 1)}, "definition"),
+    "Template": ComponentType({"id": IDENTITY["id"], "slot": IDENTITY["slot"]},
+                              {"content": Slot("visual", 1, 1)}, "definition"),
     "Use": ComponentType({**IDENTITY, **GEOMETRY, "component": Property("id", required=True)}),
     "Resource": ComponentType({"id": IDENTITY["id"], "slot": IDENTITY["slot"], "type": Property("resource_type", required=True),
                               "value": Property("resource_value", required=True)}, category="definition"),
@@ -405,7 +407,7 @@ def validate_document(file, source, model=None):
             counts[key] = counts.get(key, 0) + 1
             if counts[key] > slot.maximum:
                 at.error(f"{parent.tag} slot {selected!r} accepts at most {slot.maximum} children", "E_SLOT")
-        if node.tag == "Component":
+        if node.tag in ("Component", "Template"):
             owner = identifier
             components[identifier] = []
         if node.tag == "Resource":

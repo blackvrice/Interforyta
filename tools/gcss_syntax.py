@@ -1,0 +1,48 @@
+"""Bounded GCSS token scanning shared by the Settings and Core front ends."""
+
+import re
+
+from gxml_schema import MAX_BYTES, Origin
+
+COMMENT = r"/\*[^*]*(?:\*(?!/)[^*]*)*\*/"
+SPACING = re.compile(rf"(?:[ \t\r\n\f]+|{COMMENT})*")
+DECLARATION = re.compile(r"([a-z-][a-z0-9-]*)[ \t]*:[ \t]*([^;{}\r\n]+);")
+
+
+def rules(file, source, selector, *, detailed=False):
+    code = "E_GCSS" if detailed else None
+    if len(source.encode("utf-8")) > MAX_BYTES:
+        Origin(file, 1, 1 if detailed else None).error("GCSS source exceeds 64 KiB", code)
+    cursor, count = 0, 0
+
+    def at():
+        column = cursor - source.rfind("\n", 0, cursor) if detailed else None
+        return Origin(file, source.count("\n", 0, cursor) + 1, column)
+
+    while True:
+        cursor = SPACING.match(source, cursor).end()
+        if cursor == len(source):
+            return
+        match = selector.match(source, cursor)
+        if not match or count == 128:
+            at().error("Expected a selector (limit 128 rules)", code)
+        name, origin = match[0], at()
+        cursor = SPACING.match(source, match.end()).end()
+        if source[cursor:cursor + 1] != "{":
+            at().error("Expected a GCSS declaration block", code)
+        cursor += 1
+        declarations = []
+        while True:
+            cursor = SPACING.match(source, cursor).end()
+            if source[cursor:cursor + 1] == "}":
+                cursor += 1
+                break
+            property_match = DECLARATION.match(source, cursor)
+            if not property_match or len(declarations) == 16:
+                at().error("Expected a property and ';' (limit 16 declarations per rule)", code)
+            declarations.append((property_match[1], property_match[2].strip(), at()))
+            cursor = property_match.end()
+        if not declarations:
+            at().error("Empty GCSS declaration block", code)
+        count += 1
+        yield name, origin, declarations

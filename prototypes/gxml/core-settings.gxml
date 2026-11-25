@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Window xmlns="urn:graphics-ui:gxml" id="settings" width="280">
+  <Resource id="accent" type="color" value="#CDD8EF"/>
+  <Resource id="ink" type="color" value="{Resource accent}"/>
+  <Resource id="ui-font" type="font" value="2"/>
+  <Resource id="save-label" type="text" value="Save"/>
+  <Component id="card">
+    <StackPanel id="card-template"><TextBlock id="status" text="{Binding status}"/></StackPanel>
+  </Component>
+  <Template id="summary-card"><Use id="caption-card" component="card"/></Template>
+  <Panel id="main">
+    <Use id="summary" component="summary-card" class="featured"/>
+    <Use id="mirror" component="card"/>
+    <Grid id="form" columns="1">
+      <TextBox id="username" class="field" text="{Binding username, Mode=TwoWay}" onChange="set_username"/>
+      <FlexPanel id="actions" orientation="horizontal">
+        <Button id="save" text="{Resource save-label}" enabled="{Binding valid}" onClick="save"/>
+      </FlexPanel>
+    </Grid>
+  </Panel>
+</Window>
