@@ -1,0 +1,9 @@
+
+  2026-11-25T09:10:15.2391540Z       |                 ;
+> 2026-11-25T09:10:15.2398410Z /Users/runner/work/GraphicsUI/GraphicsUI/examples/headless/inspector.cpp:85:10: error: no member named 'jthread' in namespace 'std'
+  2026-11-25T09:10:15.2399550Z    85 |     std::jthread other([&] { other_thread = inspector.refresh(settings.tree(), &settings.frame()); });
+  2026-11-25T09:10:15.2400020Z       |     ~~~~~^
+  2026-11-25T09:10:15.2507530Z /Users/runner/work/GraphicsUI/GraphicsUI/examples/headless/inspector.cpp:85:18: error: use of undeclared identifier 'other'
+  2026-11-25T09:10:15.2508780Z    85 |     std::jthread other([&] { other_thread = inspector.refresh(settings.tree(), &settings.frame()); });
+
+

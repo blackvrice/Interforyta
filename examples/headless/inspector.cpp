@@ -82,7 +82,7 @@ void verifyLiveSelection() {
     require(inspector.pick({std::numeric_limits<double>::infinity(), 0}) == std::unexpected(ErrorCode::invalid_argument) &&
         inspector.selection() == volume, "An invalid point modified selection");
     Result<void> other_thread;
-    std::jthread other([&] { other_thread = inspector.refresh(settings.tree(), &settings.frame()); });
+    std::thread other([&] { other_thread = inspector.refresh(settings.tree(), &settings.frame()); });
     other.join();
     require(other_thread == std::unexpected(ErrorCode::wrong_thread) && inspector.selection() == volume, "Wrong-thread capture changed the view");
     require(!checked(inspector.pick({-1, -1}), "pick outside frame") && !inspector.selection(), "Empty space kept selection");

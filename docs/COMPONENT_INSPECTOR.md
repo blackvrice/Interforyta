@@ -28,3 +28,5 @@ ctest --test-dir build -C Release -R '^sdk_settings_inspector$' --no-tests=error
 Core 테스트는 Settings의 실제 트리와 배치에서 히트 선택, 클립, 제거·재삽입을 확인한다. 별도 트리로 상위 노드 숨김, 수명 종료 뒤 값 복사 유지와 잘못된 스레드 호출의 거부를 확인한다. Windows 테스트는 격리 데스크톱의 네이티브 패널에서 보고서와 선택 갱신, 포커스 유지, 패널 닫기와 재열기를 검증한다.
 
 Windows Release 63개, 설치 소비자 1개와 설치 예제 16개, AddressSanitizer 8개, SDK·Settings 회귀 11개를 통과했다. 콘솔 실행에서 Save 세대 10을 선택하고 제거했다. 세대 10의 선택이 거부됐고 재삽입된 Save는 세대 11로 표시됐다. [검증 원자료와 콘솔 기록](../benchmarks/results/phase8/2026-11-25/component-inspector-01/summary.json)
+
+macOS 러너의 표준 라이브러리 환경에 맞춰 스레드 위반 검사는 `std::thread`로 실행한다. [최초 CI 진단과 수정 후 Windows 재검증](../benchmarks/results/phase8/2026-11-25/component-inspector-02/summary.json)

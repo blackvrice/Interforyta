@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "P8-01",
+  "date_seoul": "2026-11-25",
+  "scope": "The validation worker uses std::thread to retain the same wrong-thread contract on libc++.",
+  "base_evidence": "../component-inspector-01/summary.json",
+  "first_macos_attempt": "https://github.com/blackvrice/GraphicsUI/actions/runs/45582603858/job/139096121913",
+  "windows_rechecked": {
+    "release": 1,
+    "installed": 1,
+    "asan": 1
+  },
+  "tested_source_sha256": {
+    "examples/headless/inspector.cpp": "db8ced3267c991d80c1580f58515575a27855bfffcc5e1dd56b38c9224a27aab"
+  },
+  "evidence_files_sha256": {
+    "asan.xml": "f99f0f4019d83cb89a865b5298bc19faec3cd156aad4ff151f0996c07a933afc",
+    "installed.xml": "bb0eef7d6bea5cb325c99202151712926e30053130771ce5d36f8604b3728808",
+    "macos-first-attempt-excerpt.txt": "bcadeff7dc77918928df3c6bec927da60643edeb406c3d35ce8ca9277c5c22cc",
+    "release.xml": "cdc4bb54e470e81e2a4fc47be5912f9ce0299a70a1980368ccf13f23dfe7b192"
+  }
+}
