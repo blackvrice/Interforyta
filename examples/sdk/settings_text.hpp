@@ -48,11 +48,7 @@ private:
     bool open_;
 };
 
-inline Result<std::string> readClipboard(HWND window) {
-    const ClipboardLease clipboard(window);
-    if (!clipboard) return std::unexpected(ErrorCode::busy);
-    if (!IsClipboardFormatAvailable(CF_UNICODETEXT)) return std::string{};
-    const auto data = GetClipboardData(CF_UNICODETEXT);
+inline Result<std::string> readNameText(HGLOBAL data) {
     if (!data) return std::unexpected(ErrorCode::evaluation_failed);
     const auto units = GlobalSize(data) / sizeof(wchar_t);
     const auto* start = static_cast<const wchar_t*>(GlobalLock(data));
@@ -62,6 +58,13 @@ inline Result<std::string> readClipboard(HWND window) {
     const auto end = std::find(start, stop, L'\0');
     if (end == stop) return std::unexpected(units > name_max_bytes ? ErrorCode::limit_exceeded : ErrorCode::invalid_argument);
     return clipboardUtf8(std::wstring_view(start, end));
+}
+
+inline Result<std::string> readClipboard(HWND window) {
+    const ClipboardLease clipboard(window);
+    if (!clipboard) return std::unexpected(ErrorCode::busy);
+    if (!IsClipboardFormatAvailable(CF_UNICODETEXT)) return std::string{};
+    return readNameText(GetClipboardData(CF_UNICODETEXT));
 }
 
 inline Result<void> writeClipboard(HWND window, std::string_view value) {

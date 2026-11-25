@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "task_id": "P7-06",
+  "date_seoul": "2026-11-25",
+  "parent_commit": "6ae34de78839a1781bce51d5ed766c0c9da3b2d4",
+  "status": "win32_window_dpi_and_drop_contracts_pass_physical_acceptance_pending",
+  "configuration": "Windows x64 MSVC 19.44 Release, pinned GraphicsSDK, separate Win32 desktop",
+  "tests_passed": {
+    "core": 62,
+    "sdk": 10
+  },
+  "warp": {
+    "settings_platform": "passed",
+    "independent_hwnds": 2,
+    "dpi_percent": [
+      100,
+      125,
+      200
+    ],
+    "drag_drop": "registered_ole_fixture",
+    "clipboard": "utf16_fixture",
+    "physical_monitor_move": false,
+    "adapter": "Microsoft Basic Render Driver",
+    "validation_errors": null
+  },
+  "physical_gpu": {
+    "settings_platform": "passed",
+    "independent_hwnds": 2,
+    "dpi_percent": [
+      100,
+      125,
+      200
+    ],
+    "drag_drop": "registered_ole_fixture",
+    "clipboard": "utf16_fixture",
+    "physical_monitor_move": false,
+    "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+    "validation_errors": 0
+  },
+  "clipboard_station_probe": {
+    "status": "blocked_before_accessing_clipboard",
+    "win32_error": 183,
+    "detail": "Create-only rejected the logon session's existing unnamed station. The earlier named station also failed in the current account."
+  },
+  "scope": "Actual HWNDs, separate swapchains, injected WM_DPICHANGED and IME payload, registered OLE drop target exercised through IDataObject fixtures.",
+  "pending": "Physical monitor switch, desktop drag from an external application, actual system clipboard, and Linux/macOS platform quality.",
+  "source_files_sha256": {
+    ".github/workflows/sdk-adapter-contracts.yml": "7dbac0437ff52a7a0f1f9ff7809ec93e4f1433af46c2dd21b7cd090b3e99b047",
+    "CMakeLists.txt": "1b5ad2083cf9940ff4d15bbbbc1147e5acd8f2d949d51adf2b1a0aef3addf64d",
+    "examples/sdk/settings.cpp": "fe5dfbb0315b0802973bea940f6c530674a4aac91ce2d35b067e545b5f00de76",
+    "examples/sdk/settings_text.hpp": "8efd1193affc150f5662048b33cac6168806682bd9eb89b5cbacb90f032412a9",
+    "examples/sdk/settings_drop.hpp": "e54302cb44845f0efa7d03c9eea0b88185578b35d3a145bbbc5bfe336cb36836",
+    "examples/sdk/settings_platform_verify.hpp": "6437ed24e443145b33f1d42368dc3ba354d5521317f4b0834d23bba42cff31c5"
+  },
+  "evidence_files_sha256": {
+    "clipboard-station-probe.xml": "a05e971552f2329841b32dd8b95de0066f572bf23e5607fb4adfe58d705c106b",
+    "core.xml": "abc55f81e81907307cb908a66c7b5a36cdce5f47337df591621e8190b1ee9cee",
+    "hardware.jsonl": "c96859993862ca34a09446070d0e2ce178323a0238aa34b986e07a24feef3a4a",
+    "sdk.xml": "6696fadab47570849c85a12e4a60a0ff8c8a5544ea56cb1bf670ffa3b33a13d6"
+  }
+}

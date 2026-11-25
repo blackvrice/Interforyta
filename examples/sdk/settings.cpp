@@ -1,5 +1,6 @@
 #include "settings_ime.hpp"
 #include "settings_accessibility_verify.hpp"
+#include "settings_platform_verify.hpp"
 
 #include <graphics-ui/sdk/renderer.hpp>
 
@@ -45,22 +46,28 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
 struct DestroyWindowOnExit {
     void operator()(HWND window) const { if (IsWindow(window)) DestroyWindow(window); }
 };
+using SettingsHwnd = std::unique_ptr<std::remove_pointer_t<HWND>, DestroyWindowOnExit>;
 
-auto createWindow(bool observe) {
-    WNDCLASSW kind{};
-    kind.style = CS_HREDRAW | CS_VREDRAW;
-    kind.lpfnWndProc = handleWindow;
-    kind.hInstance = GetModuleHandleW(nullptr);
-    kind.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
-    kind.lpszClassName = L"GraphicsUISettings";
-    require(RegisterClassW(&kind) != 0, "Register Settings window");
+SettingsHwnd createWindow(bool observe, const wchar_t* title = L"GraphicsUI Settings") {
+    constexpr auto class_name = L"GraphicsUISettings";
+    const auto instance = GetModuleHandleW(nullptr);
+    static const ATOM registered = [instance, class_name] {
+        WNDCLASSW kind{};
+        kind.style = CS_HREDRAW | CS_VREDRAW;
+        kind.lpfnWndProc = handleWindow;
+        kind.hInstance = instance;
+        kind.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
+        kind.lpszClassName = class_name;
+        return RegisterClassW(&kind);
+    }();
+    require(registered != 0, "Register Settings window");
     const DWORD style = observe ? WS_POPUP : WS_OVERLAPPEDWINDOW;
     const DWORD extended = observe ? WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW : 0;
     RECT extent{0, 0, scene_width, scene_height};
     require(AdjustWindowRectEx(&extent, style, FALSE, extended), "Size Settings window");
-    std::unique_ptr<std::remove_pointer_t<HWND>, DestroyWindowOnExit> window(CreateWindowExW(extended,
-        kind.lpszClassName, L"GraphicsUI Settings", style, observe ? 40 : CW_USEDEFAULT, observe ? 40 : CW_USEDEFAULT,
-        extent.right - extent.left, extent.bottom - extent.top, nullptr, nullptr, kind.hInstance, nullptr));
+    SettingsHwnd window(CreateWindowExW(extended, class_name, title, style,
+        observe ? 40 : CW_USEDEFAULT, observe ? 40 : CW_USEDEFAULT,
+        extent.right - extent.left, extent.bottom - extent.top, nullptr, nullptr, instance, nullptr));
     require(bool(window), "Create Settings window");
     return window;
 }
@@ -323,18 +330,75 @@ struct WindowInput {
     NameCharacters characters;
     NameHitTester hits;
     NameIme ime;
+    std::optional<TextInput::EditSession> selection_drag;
     std::optional<SettingsAccessibility> accessibility;
     std::exception_ptr failure;
     std::function<Result<ImeUpdate>(HWND, WPARAM, LPARAM)> read = readIme;
     std::function<void(HWND, RECT, std::uint32_t)> place = placeIme;
     std::function<void(HWND)> cancel_native = cancelIme;
     std::function<double(HWND)> scale = [](HWND window) { return GetDpiForWindow(window) / 96.0; };
+    double reported_scale{};
+    std::function<void()> paint, update_layout;
     std::optional<RECT> last_area;
     std::uint32_t candidates = 1;
     bool queued_result{};
+    bool managed{}, close_requested{};
+
+    double dpiScale(HWND window) const { return reported_scale > 0 ? reported_scale : scale(window); }
 
     void refreshAccessibility(HWND window) {
-        if (accessibility) accessibility->refresh(settings, scale(window));
+        if (accessibility) accessibility->refresh(settings, dpiScale(window));
+    }
+
+    bool nameDropHit(HWND window, POINTL screen) const {
+        if (close_requested || !IsWindowVisible(window) || IsIconic(window)) return false;
+        POINT client_point{screen.x, screen.y};
+        RECT client{};
+        const auto dpi = dpiScale(window);
+        if (dpi <= 0 || !ScreenToClient(window, &client_point) || !GetClientRect(window, &client) || !PtInRect(&client, client_point)) return false;
+        const LayoutPoint point{client_point.x / dpi, client_point.y / dpi};
+        return settings.frame().hitTest(point) == settings.handle(Control::username);
+    }
+
+    bool dropName(HWND window, std::string_view text) {
+        const auto result = settings.performSemanticAction(settings.handle(Control::username), SemanticAction::set_text, std::string(text));
+        if (!result && (result.error() == ErrorCode::invalid_argument || result.error() == ErrorCode::limit_exceeded)) return false;
+        checked(result, "Apply dropped Settings name");
+        cancelComposition(window);
+        characters.high_surrogate = 0;
+        refreshAccessibility(window);
+        InvalidateRect(window, nullptr, FALSE);
+        return true;
+    }
+
+    void routePointer(HWND window, PointerAction action, LayoutPoint point, KeyModifiers modifiers, double dpi) {
+        if (action == PointerAction::down) cancelComposition(window);
+        const auto name = settings.handle(Control::username);
+        const auto captor = checked(settings.input().capturedPointer(pointer_id), "read previous selection capture");
+        const bool handled = settings.pointer(action, point, modifiers);
+        const auto session = checked(settings.beginNameInput(), "read selection focus");
+        if (action == PointerAction::down) {
+            const auto captured = checked(settings.input().capturedPointer(pointer_id), "read new selection capture");
+            selection_drag = handled && captured == name && settings.frame().hitTest(point) == name ? session : std::nullopt;
+        } else if (captor != name || session != selection_drag) selection_drag.reset();
+        if (selection_drag && !ime.active()) {
+            const auto offset = hits.offsetAt(settings.nameDraw(), point, dpi);
+            const auto shift = (static_cast<unsigned>(modifiers) & static_cast<unsigned>(KeyModifiers::shift)) != 0;
+            const auto anchor = action == PointerAction::down && !shift ? offset : settings.nameSelection().anchor;
+            checked(settings.selectName(*selection_drag, {anchor, offset}), "update Settings selection");
+        }
+        if (action == PointerAction::up) selection_drag.reset();
+        if (handled) {
+            refreshAccessibility(window);
+            InvalidateRect(window, nullptr, FALSE);
+        }
+        if (action == PointerAction::down && checked(settings.input().capturedPointer(pointer_id), "read Settings capture") &&
+            GetCapture() != window) {
+            SetCapture(window);
+            if (GetCapture() != window)
+                checked(settings.input().dispatchPointer({PointerAction::cancel, pointer_id}), "cancel uncaptured Settings pointer");
+        }
+        if (action == PointerAction::up && GetCapture() == window) ReleaseCapture();
     }
 
     bool routeKey(HWND window, UINT message, WPARAM native_key, LPARAM detail, KeyModifiers modifiers) {
@@ -374,7 +438,7 @@ struct WindowInput {
         if (!ime.active()) return;
         RECT client{};
         if (!GetClientRect(window, &client)) return;
-        const auto dpi = scale(window);
+        const auto dpi = dpiScale(window);
         if (dpi <= 0) return;
         const auto preview = ime.preview();
         const auto caret = hits.decoration(settings.nameDraw(preview), preview ? preview->caret : settings.nameSelection(), dpi).caret.bounds;
@@ -396,11 +460,14 @@ bool recoverableImeError(ErrorCode error) noexcept {
 }
 
 LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM detail) {
+    const auto input = reinterpret_cast<WindowInput*>(GetWindowLongPtrW(window, GWLP_USERDATA));
     if (message == WM_CLOSE) {
-        PostQuitMessage(0);
+        if (input && input->managed) {
+            input->close_requested = true;
+            PostMessageW(window, WM_NULL, 0, 0);
+        } else PostQuitMessage(0);
         return 0;
     }
-    const auto input = reinterpret_cast<WindowInput*>(GetWindowLongPtrW(window, GWLP_USERDATA));
     if (!input) return DefWindowProcW(window, message, key, detail);
     auto& settings = input->settings;
     try {
@@ -410,7 +477,7 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
                 return input->accessibility->getObject(key, detail);
             break;
         case accessibility_action_message:
-            if (!input->accessibility) return UIA_E_ELEMENTNOTAVAILABLE;
+            if (!input->accessibility || input->close_requested) return UIA_E_ELEMENTNOTAVAILABLE;
             return input->accessibility->dispatch(key, [&](ComponentHandle target, SemanticAction action, const SemanticValue& value) -> HRESULT {
                 const auto result = settings.performSemanticAction(target, action, value);
                 if (!result) {
@@ -435,25 +502,55 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
             return 0;
         case WM_MOVE:
         case WM_SHOWWINDOW:
-        case WM_SIZE:
             input->refreshAccessibility(window);
+            break;
+        case WM_SIZE:
+            if (input->update_layout && key != SIZE_MINIMIZED) input->update_layout();
+            input->refreshAccessibility(window);
+            break;
+        case WM_PAINT:
+            if (input->paint) {
+                PAINTSTRUCT paint{};
+                BeginPaint(window, &paint);
+                EndPaint(window, &paint);
+                if (!input->close_requested) input->paint();
+                return 0;
+            }
+            break;
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONUP:
+        case WM_MOUSEMOVE:
+            if (input->managed && !input->close_requested && (message != WM_MOUSEMOVE || GetCapture() == window)) {
+                const auto dpi = input->dpiScale(window);
+                if (dpi <= 0) break;
+                const auto action = message == WM_LBUTTONDOWN ? PointerAction::down :
+                    message == WM_LBUTTONUP ? PointerAction::up : PointerAction::move;
+                input->routePointer(window, action, {GET_X_LPARAM(detail) / dpi, GET_Y_LPARAM(detail) / dpi}, keyModifiers(), dpi);
+                return 0;
+            }
             break;
         case WM_KILLFOCUS:
             input->cancelComposition(window);
+            input->characters.high_surrogate = 0;
+            input->selection_drag.reset();
             checked(settings.input().setFocus({}), "clear Settings window focus");
             if (GetCapture() == window) ReleaseCapture();
             input->refreshAccessibility(window);
             InvalidateRect(window, nullptr, FALSE);
             break;
         case WM_CAPTURECHANGED:
+            input->selection_drag.reset();
             checked(settings.input().dispatchPointer({PointerAction::cancel, pointer_id}), "cancel Settings pointer capture");
             break;
         case WM_DPICHANGED:
+            if (const auto dpi = HIWORD(key); dpi > 0) input->reported_scale = dpi / 96.0;
             if (const auto suggested = reinterpret_cast<const RECT*>(detail)) {
-                SetWindowPos(window, nullptr, suggested->left, suggested->top, suggested->right - suggested->left,
-                             suggested->bottom - suggested->top, SWP_NOACTIVATE | SWP_NOZORDER);
+                require(SetWindowPos(window, nullptr, suggested->left, suggested->top, suggested->right - suggested->left,
+                    suggested->bottom - suggested->top, SWP_NOACTIVATE | SWP_NOZORDER), "Apply Settings DPI bounds");
             }
             input->last_area.reset();
+            if (input->update_layout) input->update_layout();
+            input->position(window);
             input->refreshAccessibility(window);
             InvalidateRect(window, nullptr, FALSE);
             return 0;
@@ -824,110 +921,398 @@ void verifyAccessibility(HWND window, Settings& settings, HDESK desktop) {
               << "\"native_value_event\":true,\"native_invoke_event\":true,\"retired_provider\":true,\"screen_reader_observed\":false}\n";
 }
 
-void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::uint32_t width, std::uint32_t height) {
-    WindowInput input(settings);
-    input.accessibility.emplace(window);
-    SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&input));
-    const SettingsWindowBinding window_binding{window};
-    std::optional<TextInput::EditSession> selection_drag;
-    settings.setNameClipboard({{}, [window] { return readClipboard(window); },
-        [window](std::string_view value) { return writeClipboard(window, value); }});
-    const auto initial_dpi = std::max(1u, GetDpiForWindow(window)) / 96.0;
-    settings.render(std::min(340.0, width / initial_dpi));
-    ShowWindow(window, SW_SHOW);
-    input.refreshAccessibility(window);
-    InvalidateRect(window, nullptr, FALSE);
-    auto image = makeViewport(renderer, green);
-    for (MSG message{}; GetMessageW(&message, nullptr, 0, 0) > 0;) {
-        const auto dpi = GetDpiForWindow(window) / 96.0;
-        const auto modifiers = keyModifiers();
-        bool translate = true;
-        if ((message.message == WM_LBUTTONDOWN || message.message == WM_LBUTTONUP ||
-             (message.message == WM_MOUSEMOVE && GetCapture() == window)) && dpi > 0) {
-            const auto action = message.message == WM_LBUTTONDOWN ? PointerAction::down :
-                message.message == WM_LBUTTONUP ? PointerAction::up : PointerAction::move;
-            if (action == PointerAction::down) input.cancelComposition(window);
-            const LayoutPoint point{GET_X_LPARAM(message.lParam) / dpi, GET_Y_LPARAM(message.lParam) / dpi};
-            const auto name = settings.handle(Control::username);
-            const auto captor = checked(settings.input().capturedPointer(pointer_id), "read previous selection capture");
-            const bool handled = settings.pointer(action, point, modifiers);
-            const auto session = checked(settings.beginNameInput(), "read selection focus");
-            if (action == PointerAction::down) {
-                const auto captured = checked(settings.input().capturedPointer(pointer_id), "read new selection capture");
-                selection_drag = handled && captured == name && settings.frame().hitTest(point) == name
-                    ? session : std::nullopt;
-            } else if (captor != name || session != selection_drag) {
-                selection_drag.reset();
-            }
-            if (selection_drag && !input.ime.active()) {
-                const auto offset = input.hits.offsetAt(settings.nameDraw(), point, dpi);
-                const auto shift = (static_cast<unsigned>(modifiers) & static_cast<unsigned>(KeyModifiers::shift)) != 0;
-                const auto anchor = action == PointerAction::down && !shift ? offset : settings.nameSelection().anchor;
-                checked(settings.selectName(*selection_drag, {anchor, offset}), "update Settings selection");
-            }
-            if (action == PointerAction::up) selection_drag.reset();
-            if (handled) InvalidateRect(window, nullptr, FALSE);
-            if (action == PointerAction::down &&
-                checked(settings.input().capturedPointer(pointer_id), "read Settings pointer capture") &&
-                GetCapture() != window) {
-                SetCapture(window);
-                if (GetCapture() != window)
-                    checked(settings.input().dispatchPointer({PointerAction::cancel, pointer_id}), "cancel uncaptured Settings pointer");
-            }
-            if (action == PointerAction::up && GetCapture() == window) ReleaseCapture();
+class SettingsHost {
+public:
+    SettingsHost(const sdk::Options& options, const wchar_t* title, RenderColor viewport_color)
+        : window_(createWindow(false, title)), renderer_(native(sdk::Renderer::create(options))), input_(settings_) {
+        // The initial HWND chooses its monitor. Preserve the desired logical client size on that monitor.
+        const auto dpi = GetDpiForWindow(window());
+        RECT outer{0, 0, MulDiv(scene_width, dpi, 96), MulDiv(scene_height, dpi, 96)};
+        const auto style = static_cast<DWORD>(GetWindowLongPtrW(window(), GWL_STYLE));
+        const auto extended = static_cast<DWORD>(GetWindowLongPtrW(window(), GWL_EXSTYLE));
+        require(dpi && AdjustWindowRectExForDpi(&outer, style, FALSE, extended, dpi) &&
+                SetWindowPos(window(), nullptr, 0, 0, outer.right - outer.left, outer.bottom - outer.top,
+                             SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE), "Size Settings window for its DPI");
+        const auto [width, height] = clientExtent();
+        require(width && height, "Settings window has an empty initial client extent");
+        width_ = width;
+        height_ = height;
+        native(renderer_->registerFont(1, "Segoe UI"));
+        native(renderer_->attachSurface({window(), width_, height_}));
+        viewport_ = makeViewport(*renderer_, viewport_color);
+
+        input_.managed = true;
+        input_.accessibility.emplace(window());
+        input_.paint = [this] { present(); };
+        input_.update_layout = [this] { layout(); };
+        settings_.setNameClipboard({{}, [this] { return readClipboard(window()); },
+            [this](std::string_view value) { return writeClipboard(window(), value); }});
+        layout();
+        SetWindowLongPtrW(window(), GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&input_));
+        binding_.emplace(window());
+        drop_.emplace(window(), [this](POINTL point) { return input_.nameDropHit(window(), point); },
+            [this](std::string_view value) { return input_.dropName(window(), value); });
+    }
+
+    HWND window() const noexcept { return window_.get(); }
+    Settings& settings() noexcept { return settings_; }
+    WindowInput& input() noexcept { return input_; }
+    sdk::Renderer& renderer() noexcept { return *renderer_; }
+    IDropTarget& dropTarget() const noexcept { return drop_->target(); }
+
+    void show(int command) {
+        ShowWindow(window(), command);
+        input_.refreshAccessibility(window());
+        InvalidateRect(window(), nullptr, FALSE);
+    }
+
+    void close() {
+        drop_.reset();
+        input_.cancelComposition(window());
+        binding_.reset();
+        input_.accessibility.reset();
+        checked(settings_.input().setFocus({}), "Retire Settings window focus");
+        native(renderer_->detachSurface());
+        settings_.close();
+    }
+
+    [[nodiscard]] sdk::FrameTicket submitReadback() {
+        const auto frame = prepareFrame();
+        require(frame.has_value(), "Cannot read back an empty Settings window");
+        return native(renderer_->submitSurfaceFrame(settings_.displayList(), background, *frame));
+    }
+
+private:
+    std::pair<std::uint32_t, std::uint32_t> clientExtent() const {
+        RECT client{};
+        require(GetClientRect(window(), &client), "Read Settings client extent");
+        return {static_cast<std::uint32_t>(client.right), static_cast<std::uint32_t>(client.bottom)};
+    }
+
+    void layout() {
+        const auto [width, height] = clientExtent();
+        const auto dpi = input_.dpiScale(window());
+        if (!width || !height || dpi <= 0) return;
+        if (input_.ime.synchronize(settings_)) input_.endComposition();
+        settings_.render(std::min(340.0, width / dpi), height / dpi,
+            [&](const DrawText& draw, TextSelection selection) { return input_.hits.decoration(draw, selection, dpi); },
+            input_.ime.preview());
+    }
+
+    std::optional<sdk::DisplayListOptions> prepareFrame() {
+        if (IsIconic(window())) return {};
+        const auto [width, height] = clientExtent();
+        const auto dpi = input_.dpiScale(window());
+        if (!width || !height || dpi <= 0) return {};
+        if (width_ != width || height_ != height) {
+            native(renderer_->resizeSurface(width, height));
+            width_ = width;
+            height_ = height;
         }
-        if ((message.message == WM_KEYDOWN || message.message == WM_KEYUP) && GetFocus() == window)
-            translate = !input.routeKey(window, message.message, message.wParam, message.lParam, modifiers);
+        layout();
+        input_.position(window());
+        input_.refreshAccessibility(window());
+        return display(viewport_, width_ / dpi, dpi);
+    }
+
+    void present() {
+        if (const auto frame = prepareFrame())
+            native(renderer_->presentSurface(settings_.displayList(), background, *frame));
+    }
+
+    SettingsHwnd window_;
+    Settings settings_;
+    std::unique_ptr<sdk::Renderer> renderer_;
+    WindowInput input_;
+    sdk::ViewportImage viewport_;
+    std::optional<SettingsWindowBinding> binding_;
+    std::optional<NameDropRegistration> drop_;
+    std::uint32_t width_{}, height_{};
+};
+
+class SettingsWindows {
+public:
+    explicit SettingsWindows(sdk::Options options) : options_(options) {}
+
+    SettingsHost& open(int show_command) {
+        const auto title = L"GraphicsUI Settings · " + std::to_wstring(next_window_);
+        auto host = std::make_unique<SettingsHost>(options_, title.c_str(), next_window_ % 2 ? green : orange);
+        host->show(show_command);
+        host->input().rethrow();
+        windows_.push_back(std::move(host));
+        ++next_window_;
+        return *windows_.back();
+    }
+
+    void retireClosed() {
+        std::erase_if(windows_, [](const auto& host) {
+            host->input().rethrow();
+            if (!host->input().close_requested) return false;
+            host->close();
+            return true;
+        });
+    }
+
+    bool empty() const noexcept { return windows_.empty(); }
+
+    void dispatch(MSG& message) {
+        WindowInput* input{};
+        if ((message.message == WM_KEYDOWN || message.message == WM_KEYUP) && message.hwnd && GetFocus() == message.hwnd) {
+            const auto host = std::ranges::find_if(windows_, [&](const auto& current) { return current->window() == message.hwnd; });
+            if (host != windows_.end()) input = &(*host)->input();
+        }
+        bool translate = true;
+        if (input && !input->close_requested) {
+            const auto modifiers = keyModifiers();
+            if (message.message == WM_KEYDOWN && message.wParam == 'N' && modifiers == KeyModifiers::control && !input->ime.active()) {
+                if (!(message.lParam & (1LL << 30))) {
+                    try { open(SW_SHOW); }
+                    catch (const std::exception& error) { std::cerr << "Open Settings window: " << error.what() << '\n'; }
+                }
+                return;
+            }
+            translate = !input->routeKey(message.hwnd, message.message, message.wParam, message.lParam, modifiers);
+        }
         if (translate) TranslateMessage(&message);
         DispatchMessageW(&message);
-        input.rethrow();
-        if (message.message != WM_PAINT || dpi <= 0 || IsIconic(window)) continue;
-        RECT client{};
-        require(GetClientRect(window, &client), "Read Settings client extent");
-        if (client.right <= 0 || client.bottom <= 0) continue;
-        const auto next_width = static_cast<std::uint32_t>(client.right);
-        const auto next_height = static_cast<std::uint32_t>(client.bottom);
-        if (next_width != width || next_height != height)
-            native(renderer.resizeSurface(next_width, next_height));
-        width = next_width;
-        height = next_height;
-        if (input.ime.synchronize(settings)) input.endComposition();
-        settings.render(std::min(340.0, width / dpi), {}, [&](const DrawText& draw, TextSelection selection) {
-            return input.hits.decoration(draw, selection, dpi);
-        }, input.ime.preview());
-        input.position(window);
-        input.refreshAccessibility(window);
-        native(renderer.presentSurface(settings.displayList(), background, display(image, width / dpi, dpi)));
     }
-    input.rethrow();
-    native(renderer.detachSurface());
+
+private:
+    sdk::Options options_;
+    std::vector<std::unique_ptr<SettingsHost>> windows_;
+    unsigned next_window_ = 1;
+};
+
+void runWindows(const sdk::Options& options, bool multiple) {
+    SettingsWindows windows(options);
+    windows.open(SW_SHOW);
+    if (multiple) windows.open(SW_SHOW);
+    while (!windows.empty()) {
+        MSG message{};
+        const auto result = GetMessageW(&message, nullptr, 0, 0);
+        require(result >= 0, "Read Settings window message");
+        if (!result) break;
+        windows.dispatch(message);
+        windows.retireClosed();
+    }
 }
+
+void verifyPlatform(const sdk::Options& options) {
+    SettingsWindows windows(options);
+    auto& first = windows.open(SW_SHOWNOACTIVATE);
+    auto& second = windows.open(SW_SHOWNOACTIVATE);
+    const auto first_window = first.window(), second_window = second.window();
+    const auto adapter = first.renderer().selection().adapter->name;
+    require(first_window != second_window && IsWindow(first_window) && IsWindow(second_window), "Separate Settings HWNDs are required");
+    const auto pixel = [&](const sdk::OffscreenImage& image, double dpi, RenderColor viewport) {
+        const auto inset = static_cast<std::uint32_t>(24 * dpi), row = static_cast<std::uint32_t>(150 * dpi);
+        require(image.width > inset && image.height > row && image.pixels[std::size_t(row) * image.width + image.width - inset] == viewport &&
+            (!image.validation_errors || *image.validation_errors == 0) && (!options.validation || image.validation_errors == 0),
+            "A Settings surface returned incorrect pixels or validation errors");
+    };
+
+    SendMessageW(first_window, WM_PAINT, 0, 0);
+    SendMessageW(second_window, WM_PAINT, 0, 0);
+    first.input().rethrow();
+    second.input().rethrow();
+    const auto sibling_ticket = second.submitReadback();
+    const auto wrong_owner = first.renderer().finishFrame(sibling_ticket);
+    require(!wrong_owner && wrong_owner.error().code == sdk::ErrorCode::wrong_device, "A frame ticket crossed Windows renderers");
+
+    RECT current_client{}, current_outer{};
+    require(GetClientRect(first_window, &current_client) && GetWindowRect(first_window, &current_outer), "Read initial Settings target geometry");
+    const auto chrome_width = current_outer.right - current_outer.left - current_client.right;
+    const auto chrome_height = current_outer.bottom - current_outer.top - current_client.bottom;
+    const auto sibling_scale = second.input().dpiScale(second_window);
+    const auto resizeFirst = [&](UINT dpi) {
+        const auto wanted_width = MulDiv(scene_width, dpi, 96), wanted_height = MulDiv(scene_height, dpi, 96);
+        const RECT suggested{current_outer.left, current_outer.top, current_outer.left + wanted_width + chrome_width,
+            current_outer.top + wanted_height + chrome_height};
+        SendMessageW(first_window, WM_DPICHANGED, MAKEWPARAM(dpi, dpi), reinterpret_cast<LPARAM>(&suggested));
+        first.input().rethrow();
+        require(first.input().dpiScale(first_window) == dpi / 96.0 && second.input().dpiScale(second_window) == sibling_scale,
+            "DPI change did not remain local to its Settings window");
+        const auto image = native(first.renderer().finishFrame(first.submitReadback()));
+        require(image.width == static_cast<std::uint32_t>(wanted_width) && image.height == static_cast<std::uint32_t>(wanted_height),
+            "DPI resize did not produce the suggested client extent");
+        pixel(image, dpi / 96.0, green);
+    };
+    resizeFirst(96);
+    const auto old_ticket = first.submitReadback();
+    resizeFirst(120);
+    const auto stale = first.renderer().finishFrame(old_ticket);
+    require(!stale && stale.error().code == sdk::ErrorCode::stale_frame, "A resized window kept its old surface ticket");
+    resizeFirst(192);
+    pixel(native(second.renderer().finishFrame(sibling_ticket)), sibling_scale, orange);
+
+    // Focus and capture use the real HWNDs. Composition content is supplied by the fixture.
+    SetFocus(first_window);
+    first.settings().editName("source");
+    first.input().read = [](HWND, WPARAM, LPARAM) -> Result<ImeUpdate> { return ImeUpdate{{}, L"\ud55c", 1}; };
+    SendMessageW(first_window, WM_IME_STARTCOMPOSITION, 0, 0);
+    SendMessageW(first_window, WM_IME_COMPOSITION, 0, GCS_COMPSTR);
+    require(first.input().ime.preview() && !second.input().ime.preview(), "Composition started on the wrong window");
+    SetFocus(second_window);
+    require(GetFocus() == second_window && !first.input().ime.preview() &&
+        !checked(first.settings().beginNameInput(), "Read retired window's input session"),
+        "Focus transfer left a name session in the previous window");
+    SendMessageW(first_window, WM_IME_COMPOSITION, 0, GCS_RESULTSTR);
+    require(first.settings().name() == "source" && second.settings().name() == "Guest", "A late IME result crossed Windows");
+
+    SetFocus(first_window);
+    first.settings().editName("");
+    SendMessageW(first_window, WM_CHAR, 0xd83d, 0);
+    SetFocus(second_window);
+    second.settings().editName("receiver");
+    SendMessageW(second_window, WM_CHAR, 0xde42, 0);
+    SendMessageW(first_window, WM_CHAR, 0xde42, 0);
+    require(first.settings().name().empty() && second.settings().name() == "receiver", "Partial surrogate survived a window transfer");
+
+    const auto clientPoint = [](SettingsHost& host, Control control) {
+        const auto point = host.settings().point(control);
+        const auto dpi = host.input().dpiScale(host.window());
+        return POINT{std::lround(point.x * dpi), std::lround(point.y * dpi)};
+    };
+    const auto onScreen = [&](SettingsHost& host, Control control) {
+        auto client = clientPoint(host, control);
+        require(ClientToScreen(host.window(), &client), "Convert Settings drop point to screen coordinates");
+        return POINTL{client.x, client.y};
+    };
+    SetFocus(first_window);
+    const auto click = clientPoint(first, Control::username);
+    SendMessageW(first_window, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(click.x, click.y));
+    require(GetCapture() == first_window && checked(first.settings().input().capturedPointer(pointer_id), "Read scaled capture") == first.settings().handle(Control::username),
+        "200 percent scale did not map pointer capture to the name field");
+    SetCapture(second_window);
+    require(!checked(first.settings().input().capturedPointer(pointer_id), "Read retired capture") && !first.input().selection_drag,
+        "Lost native capture retained Settings selection state");
+    ReleaseCapture();
+
+    auto mixed = Microsoft::WRL::Make<DropTextFixture>(L"\u05e9\u05dc\u05d5\u05dd 12 \ud55c\xd83d\xde42");
+    auto multiline = Microsoft::WRL::Make<DropTextFixture>(L"bad\nname");
+    auto invalid_utf16 = Microsoft::WRL::Make<DropTextFixture>(L"\xd83d");
+    auto without_nul = Microsoft::WRL::Make<DropTextFixture>(L"unterminated", true, false);
+    auto unsupported = Microsoft::WRL::Make<DropTextFixture>(L"unsupported", false);
+    auto too_long = Microsoft::WRL::Make<DropTextFixture>(std::wstring(33, L'x'));
+    require(mixed && multiline && invalid_utf16 && without_nul && unsupported && too_long, "Create OLE Unicode data fixtures");
+    const auto receiver = onScreen(first, Control::username);
+    const auto outside = onScreen(first, Control::title);
+    auto& target = first.dropTarget();
+    DWORD effect = DROPEFFECT_COPY | DROPEFFECT_MOVE;
+    require(target.DragEnter(mixed.Get(), 0, outside, &effect) == S_OK && effect == DROPEFFECT_NONE && first.settings().name().empty(),
+        "DragEnter accepted the title or committed the payload");
+    effect = DROPEFFECT_COPY | DROPEFFECT_MOVE;
+    require(target.DragOver(0, receiver, &effect) == S_OK && effect == DROPEFFECT_COPY, "Scaled Settings name did not accept text drag-over");
+    require(target.DragLeave() == S_OK, "Leave Settings drop target");
+    effect = DROPEFFECT_COPY;
+    require(target.Drop(mixed.Get(), 0, receiver, &effect) == S_OK && effect == DROPEFFECT_NONE, "Canceled drag committed a Settings value");
+    const auto drop = [&](IDataObject* data, POINTL point, DWORD allowed = DROPEFFECT_COPY) {
+        DWORD response = allowed;
+        require(target.DragEnter(data, 0, point, &response) == S_OK, "Route Settings OLE DragEnter");
+        response = allowed;
+        require(target.Drop(data, 0, point, &response) == S_OK, "Route Settings OLE Drop");
+        return response;
+    };
+    for (auto* data : {multiline.Get(), invalid_utf16.Get(), without_nul.Get(), unsupported.Get(), too_long.Get()})
+        require(drop(data, receiver) == DROPEFFECT_NONE && first.settings().name().empty(), "Invalid native drop mutated a Settings value");
+    require(drop(mixed.Get(), outside) == DROPEFFECT_NONE && drop(mixed.Get(), receiver, DROPEFFECT_MOVE) == DROPEFFECT_NONE &&
+        first.settings().name().empty(), "Drop accepted an invalid target or a move-only source");
+    const auto unicode = "\u05e9\u05dc\u05d5\u05dd 12 \ud55c\U0001f642";
+    require(drop(mixed.Get(), receiver) == DROPEFFECT_COPY && first.settings().name() == unicode && second.settings().name() == "receiver",
+        "Valid mixed-direction drop did not update exactly its target window");
+    effect = DROPEFFECT_COPY;
+    require(target.Drop(mixed.Get(), 0, receiver, &effect) == S_OK && effect == DROPEFFECT_NONE, "Repeated Drop reused an expired drag");
+    const auto boundaries = checked(textBoundaries(first.settings().name()), "Read mixed-direction grapheme boundaries");
+    const auto draw = first.settings().nameDraw();
+    for (double x = draw.bounds.x; x < draw.bounds.x + draw.bounds.width; x += 4) {
+        const auto hit = first.input().hits.offsetAt(draw, {x, draw.bounds.y + 3}, 2.0);
+        require(std::ranges::binary_search(boundaries.graphemes, hit), "Mixed-direction hit left a valid grapheme boundary");
+    }
+
+    std::wstring fixture_clipboard;
+    first.settings().setNameClipboard({{}, {}, [&](std::string_view value) -> Result<void> {
+        auto encoded = nameUtf16(value);
+        if (!encoded) return std::unexpected(encoded.error());
+        fixture_clipboard = std::move(*encoded);
+        return {};
+    }});
+    second.settings().setNameClipboard({{}, [&] { return clipboardUtf8(fixture_clipboard); }, {}});
+    const auto shortcut = [](SettingsHost& host, WPARAM key) {
+        require(host.input().routeKey(host.window(), WM_KEYDOWN, key, 0, KeyModifiers::control), "Run Settings edit shortcut");
+    };
+    shortcut(first, 'A');
+    shortcut(first, 'C');
+    shortcut(first, 'Z');
+    require(first.settings().name().empty(), "Dropped name did not create exactly one undo step");
+    SetFocus(second_window);
+    second.settings().editName("receiver");
+    shortcut(second, 'A');
+    shortcut(second, 'V');
+    require(first.settings().name().empty() && second.settings().name() == unicode, "Clipboard fixture did not use the focused window's edit session");
+
+    Microsoft::WRL::ComPtr<IDropTarget> retired_target(&target);
+    const auto survivor = second.submitReadback();
+    SendMessageW(first_window, WM_CLOSE, 0, 0);
+    windows.retireClosed();
+    require(!IsWindow(first_window) && IsWindow(second_window) && !windows.empty(), "Closing one Settings window terminated the other");
+    effect = DROPEFFECT_COPY;
+    require(retired_target->DragEnter(mixed.Get(), 0, receiver, &effect) == S_OK && effect == DROPEFFECT_NONE,
+        "A retired OLE target accessed its former window");
+    pixel(native(second.renderer().finishFrame(survivor)), sibling_scale, orange);
+    SendMessageW(second_window, WM_CLOSE, 0, 0);
+    windows.retireClosed();
+    require(windows.empty() && !IsWindow(second_window), "Last Settings window did not retire");
+    std::cout << "{\"settings_platform\":\"passed\",\"independent_hwnds\":2,\"dpi_percent\":[100,125,200],"
+              << "\"drag_drop\":\"registered_ole_fixture\",\"clipboard\":\"utf16_fixture\",\"physical_monitor_move\":false,"
+              << "\"adapter\":" << std::quoted(adapter) << ",\"validation_errors\":" << (options.validation ? "0" : "null") << "}\n";
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     try {
         bool checking = false, checking_edit = false, checking_ime = false, checking_accessibility = false;
         bool observe = false, warp = false, recover = false, validation = false;
+        bool checking_platform = false, multiple = false;
         for (int index = 1; index < argc; ++index) {
             const std::string_view argument(argv[index]);
             if (argument == "--verify") checking = true;
             else if (argument == "--verify-text") checking_edit = true;
             else if (argument == "--verify-ime") checking_ime = true;
             else if (argument == "--verify-accessibility") checking_accessibility = true;
+            else if (argument == "--verify-platform") checking_platform = true;
+            else if (argument == "--multi-window") multiple = true;
             else if (argument == "--observe") checking = observe = true;
             else if (argument == "--warp") warp = true;
             else if (argument == "--recover") recover = true;
             else if (argument == "--validation") validation = true;
-            else throw std::runtime_error("Usage: gui_sdk_settings [--verify|--verify-text|--verify-ime|--verify-accessibility|--observe] [--warp] [--recover] [--validation]");
+            else throw std::runtime_error("Usage: gui_sdk_settings [--multi-window|--verify|--verify-text|--verify-ime|--verify-accessibility|--verify-platform|--observe] [--warp] [--recover] [--validation]");
         }
         require(!(checking_edit || checking_ime) || (!checking && !recover && !(checking_edit && checking_ime)),
                 "Choose a single Settings verification mode");
         require(!checking_accessibility || !(checking || checking_edit || checking_ime || warp || recover || validation),
                 "Choose the standalone accessibility verification mode");
-        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        require(!(checking_platform || multiple) || !(checking || checking_edit || checking_ime || checking_accessibility || recover ||
+            (checking_platform && multiple)), "Choose a single Settings window or verification mode");
+        if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)) {
+            require(AreDpiAwarenessContextsEqual(GetThreadDpiAwarenessContext(), DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2),
+                "Settings requires Per-Monitor DPI Awareness V2");
+        }
         std::optional<AutomationDesktop> desktop;
-        if (checking_accessibility) desktop.emplace();
-        AutomationApartment automation_com(COINIT_APARTMENTTHREADED);
+        if (checking_accessibility || checking_platform) desktop.emplace();
+        OleApartment ole;
+        sdk::Options options;
+        options.adapter_class = warp ? sdk::AdapterClass::software : sdk::AdapterClass::hardware;
+        options.validation = validation;
+        options.enable_device_loss_testing = recover;
+        if (checking_platform) {
+            verifyPlatform(options);
+            return EXIT_SUCCESS;
+        }
+        if (!(checking || checking_accessibility || checking_edit || checking_ime)) {
+            runWindows(options, multiple);
+            return EXIT_SUCCESS;
+        }
         auto window = createWindow(observe);
         Settings settings;
         if (desktop) {
@@ -935,10 +1320,6 @@ int main(int argc, char** argv) {
             settings.close();
             return EXIT_SUCCESS;
         }
-        sdk::Options options;
-        options.adapter_class = warp ? sdk::AdapterClass::software : sdk::AdapterClass::hardware;
-        options.validation = validation;
-        options.enable_device_loss_testing = recover;
         auto renderer = native(sdk::Renderer::create(options));
         native(renderer->registerFont(1, "Segoe UI"));
         if (checking_edit || checking_ime) {
@@ -952,10 +1333,8 @@ int main(int argc, char** argv) {
         const auto width = static_cast<std::uint32_t>(client.right);
         const auto height = static_cast<std::uint32_t>(client.bottom);
         native(renderer->attachSurface({window.get(), width, height}));
-        if (checking) {
-            verifyNameCharacters(settings);
-            verify(window.get(), *renderer, settings, observe, recover);
-        } else runWindow(window.get(), *renderer, settings, width, height);
+        verifyNameCharacters(settings);
+        verify(window.get(), *renderer, settings, observe, recover);
         settings.close();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
