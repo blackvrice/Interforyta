@@ -1,6 +1,7 @@
 #include <graphics-ui/core/controls.hpp>
 
 #include "layout_geometry.hpp"
+#include "utf8.hpp"
 
 #include <new>
 #include <stdexcept>
@@ -11,30 +12,10 @@
 
 namespace graphics_ui::core {
 namespace {
-bool validUtf8(std::string_view text) noexcept {
-    // Unicode Table 3-7. Only the second byte has a restricted continuation range.
-    std::size_t index{};
-    while (index < text.size()) {
-        const auto lead = static_cast<unsigned char>(text[index++]);
-        if (lead < 0x80) continue;
-        if (lead < 0xc2 || lead > 0xf4) return false;
-        const std::size_t tails = lead <= 0xdf ? 1 : (lead <= 0xef ? 2 : 3);
-        if (tails > text.size() - index) return false;
-        const auto second = static_cast<unsigned char>(text[index]);
-        if ((lead == 0xe0 && second < 0xa0) || (lead == 0xed && second > 0x9f) ||
-            (lead == 0xf0 && second < 0x90) || (lead == 0xf4 && second > 0x8f)) return false;
-        for (std::size_t tail = 0; tail < tails; ++tail) {
-            const auto byte = static_cast<unsigned char>(text[index++]);
-            if (byte < 0x80 || byte > 0xbf) return false;
-        }
-    }
-    return true;
-}
-
 bool validDraw(const FillRect& draw) noexcept { return detail::validRect(draw.bounds); }
 
 bool validText(LayoutRect bounds, FontId font, double em_size, std::string_view text) noexcept {
-    return detail::validRect(bounds) && font != 0 && std::isfinite(em_size) && em_size > 0 && validUtf8(text);
+    return detail::validRect(bounds) && font != 0 && std::isfinite(em_size) && em_size > 0 && detail::validUtf8(text);
 }
 
 bool validDraw(const DrawText& draw) noexcept {

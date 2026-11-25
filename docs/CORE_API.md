@@ -184,10 +184,16 @@ if (!binding) return 1;
 ```
 
 - 주 버튼 누르기는 포커스를 옮기고 포인터를 캡처한다. 같은 캡처로 실제 대상 위에서 놓았을 때 한 번 활성화한다. 취소, 바깥에서 놓기, 새 캡처로의 교체 및 가시성 변경은 이전 누르기를 활성화하지 않는다. `RoutedEvent::pointer_hit`은 실제 보이는 hit 대상이고 `pointer_capture`는 이벤트 시작 시점의 식별자다. 캡처가 없거나 키 이벤트이면 식별자는 0이다.
-- 포커스가 있는 활성 컨트롤은 수정키가 없는 `enter_key`와 `space_key`의 첫 key-down에 반응한다. 반복 key-down은 소비하며 추가 활성화를 일으키지 않는다. 비활성화하면 포커스를 제외하고 그 컨트롤이 획득한 캡처를 정리한다.
+- 포커스가 있는 Button·Toggle은 수정키가 없는 `enter_key`와 `space_key`의 첫 key-down에 반응한다. 반복 key-down은 소비하며 추가 활성화를 일으키지 않는다. 비활성화하면 포커스를 제외하고 그 컨트롤이 획득한 캡처를 정리한다.
 - `visualState(hit)`은 현재 hit와 디스패처에 따라 enabled·hovered·focused·pressed를 반환한다. `Toggle::handle(event, checked)`는 현재 값을 입력으로 받아 반대 값의 제안을 반환한다. 제안은 호스트가 `StateStore::transact()` 등으로 검증하고 게시한다.
 
-Settings는 재사용 버튼·토글과 Text를 사용하며, Save의 계산된 유효성이 바뀌면 포커스·활성 상태를 갱신한다. Win32 예제는 Tab·Shift+Tab·Enter·Space를 이 Core 경로에 전달한다. Slider·ComboBox·TextInput은 [P6-03](ROADMAP_STATUS.md#p6-03)에서 이어서 구현한다. [실행 원자료](../benchmarks/results/phase6/2026-11-25/core-text-button-toggle-01/summary.json)
+### Slider, ComboBox와 TextInput
+
+- `Slider::handle(event, track, range, current)`는 가로 트랙과 32비트 정수 범위·단계를 받는다. 드래그 좌표를 가장 가까운 단계로 맞추고 양 끝에서 제한한다. 단계가 범위를 정확히 나누지 않아도 마지막 끝값에 도달할 수 있다. 화살표는 단계 이동을 반복할 수 있고 Home·End는 끝값을 선택한다. 취소는 이후 제안을 중단한다. 이미 게시한 드래그 값은 상태 모델에 남는다.
+- `ComboBox::handle()`은 호스트가 제공한 항목 수와 현재 선택을 받는다. Enter·Space 또는 헤더 클릭으로 목록을 열고 화살표·Home·End로 미리 선택한다. 열린 목록에서 Enter·Space 또는 호스트가 알려 준 행 클릭으로 값을 제안한다. Escape와 포커스 상실로 미리 선택을 폐기한다. 열린 동안 호스트는 항목 순서를 유지하며, 목록을 교체할 때는 `dismiss()`를 호출한다.
+- `TextInput::beginInput()`은 활성·포커스 상태의 세션을 발행한다. `commit(session, utf8)`은 호스트가 전달한 전체 값을 UTF-8·단일행·바이트 길이 규칙으로 검증해 복사한다. 비활성화, 가시성·포커스 변경, 다른 디스패처의 세션은 `stale_handle`로 거부한다. 반환한 값은 호스트가 상태 트랜잭션에 게시한다.
+
+Settings는 볼륨 Slider, 언어 ComboBox와 이름 TextInput을 사용한다. Save는 계산된 유효성에 따라 포커스·활성 상태를 갱신한다. Win32 예제는 Tab·Shift+Tab, 활성화 및 탐색 키, 논리 포인터 캡처, `WM_CHAR`의 UTF-16을 Core에 전달한다. 예제의 문자 입력은 끝에 추가하거나 마지막 Unicode 스칼라를 지운다. 캐럿·선택·클립보드·undo와 플랫폼 IME는 P7에서 추적한다. [Text·Button·Toggle 기록](../benchmarks/results/phase6/2026-11-25/core-text-button-toggle-01/summary.json) · [Slider·ComboBox·TextInput 기록](../benchmarks/results/phase6/2026-11-25/core-value-controls-01/summary.json)
 
 <a id="rendering"></a>
 ## 렌더 명령과 Mock Renderer
@@ -218,10 +224,10 @@ const auto draws = mock.recording()->draws();
 $b = 'out/core-examples'
 cmake -S . -B $b -DGUI_BUILD_CORE_EXAMPLES=ON -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build $b --config Release --target gui_core_hello_world gui_core_settings
-ctest --test-dir $b -C Release -R '^core_(hello_world_snapshot|settings_snapshot|settings_style|example_lifetime)_contracts$' --no-tests=error --output-on-failure
+ctest --test-dir $b -C Release -R '^core_(hello_world_snapshot|settings_snapshot|settings_style|settings_value|example_lifetime)_contracts$' --no-tests=error --output-on-failure
 ```
 
-검사는 Hello World의 프레임과 Settings의 초기·저장 거부·저장 후 크기 변경 프레임을 등록 스냅샷과 대조한다. Windows 줄바꿈은 LF로 맞춰 비교한다. 수명 검사는 64회에 걸쳐 저장 버튼의 구독·포커스·캡처 해제, 이전 프레임 입력·대기 작업 거부, 새 세대의 저장과 유지된 볼륨 입력을 확인한다. 스타일 검사는 밝은/어두운 색 전환 시 이전 배치를 재사용하고 폭 280을 기준으로 간격이 바뀌는 것을 확인한다. 운영체제 창·실제 IME·픽셀 출력과 영구 설정 저장은 이후 계층에서 다룬다. [기준 스냅샷](../examples/headless/snapshots)
+검사는 Hello World의 프레임과 Settings의 초기·저장 거부·저장 후 크기 변경 프레임을 등록 스냅샷과 대조한다. Windows 줄바꿈은 LF로 맞춰 비교한다. 수명 검사는 64회에 걸쳐 저장 버튼의 구독·포커스·캡처 해제, 이전 프레임 입력·대기 작업 거부, 새 세대의 저장과 유지된 볼륨 입력을 확인한다. 스타일 검사는 밝은/어두운 색 전환 시 이전 배치를 재사용하고 폭 280을 기준으로 간격이 바뀌는 것을 확인한다. 값 컨트롤 검사는 범위를 벗어난 볼륨 드래그, 언어 목록의 실제 항목 hit, 이름 값 검증과 이전 포커스 입력 거부를 확인한다. 운영체제 창·실제 IME·픽셀 출력과 영구 설정 저장은 이후 계층에서 다룬다. [기준 스냅샷](../examples/headless/snapshots)
 
 설치 소비자로 실행하려면 아래 설치 절차의 `$prefix`를 사용한다. `examples/headless` 디렉터리만 복사한 경우에도 동일한 CMake 명령을 사용할 수 있다.
 

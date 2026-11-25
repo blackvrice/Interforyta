@@ -1,6 +1,6 @@
 # ADR 0007 — 텍스트·IME·플랫폼 입력
 
-상태 **P4-04 Core 논리 입력 적용**. 결정일 **2026-11-24**. 제품 OS 입력·IME·접근성 연결은 후속 검증에 남아 있다. [입력 API](../CORE_API.md#input-dispatcher)
+상태 **P4-04 Core 논리 입력 · P6-03 TextInput 확정 입력 적용**. 결정일 **2026-11-24**. 플랫폼 IME·고급 편집·접근성 수용은 P7에서 추적한다. [입력 API](../CORE_API.md#input-dispatcher) · [TextInput 계약](../CORE_API.md#controls)
 
 ## 결정
 
@@ -10,6 +10,8 @@
 - Core는 role·name·value·state·action·bounds를 포함하는 불변 접근성 스냅샷을 발행한다. 호스트가 이를 네이티브 제공자로 연결한다. 액션은 UI 스레드의 typed 명령으로 요청하고 대상 세대와 활성 여부를 확인한다.
 
 직접 OS 메시지를 Core에 전달하는 구성과 공통 호스트 계약을 비교했다. 공통 계약은 입력 재현과 이전 세대 거부를 테스트할 수 있고 각 플랫폼에서 문자 인덱스·좌표·이벤트 순서를 변환하고 검증하는 비용이 든다.
+
+P6-03의 TextInput은 포커스 세션에 연결된 전체 문자열을 검증한다. Win32 Settings의 기본 문자 입력은 UTF-16 쌍을 UTF-8로 변환하고 같은 세션에서 받은 값만 상태에 반영한다. 숨긴 창의 시험에서 완성된 쌍과 포커스 변경 뒤 이어진 이전 쌍을 검증했다. [P6-03 실행 원자료](../benchmarks/results/phase6/2026-11-25/core-value-controls-01/summary.json)
 
 ## 근거와 잠정 항목
 

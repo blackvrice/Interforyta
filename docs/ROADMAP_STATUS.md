@@ -2,7 +2,7 @@
 
 기준일: **2026-11-24 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 105개 작업은 **완료59 · 진행중9 · 미진행37**이다. 완료는 각 행의 검증 범위를 따른다.
+현재 105개 작업은 **완료60 · 진행중8 · 미진행37**이다. 완료는 각 행의 검증 범위를 따른다.
 두 headless 제품 예제와 설치 소비자가 G4를 통과했다. P5-01~06에서 D3D12 화면 밖 렌더와 제출 자원, 숨긴 swapchain 리사이즈, 장치 복구를 검증했다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -11,7 +11,8 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 작업 | [P6-03 기본 입력 컴포넌트](#p6-03) | **진행중**. Text·Button·Toggle을 구현했다. Slider·ComboBox·TextInput이 남았다. |
+| ▶ 다음 개발 포커스 | [P6-04 스크롤·가상 목록](#not-started) | **미진행**. ScrollView·ListView의 대량 항목, 스크롤 및 선택을 검증한다. |
+| 이번 요청의 작업 | [P6-03 기본 입력 컴포넌트](#p6-03) | **완료**. 여섯 입력 컴포넌트를 Settings와 설치 예제에 연결했다. |
 | 표시 환경 대기 | [P5-07 실제 표시·Viewport·계측](#p5-07) | **진행중**. Settings GPU 렌더와 Viewport를 검증했다. 데스크톱 관측 및 표시 지연이 남았다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
@@ -20,16 +21,7 @@
 `▶`는 다음 우선 관리 과제1개다. 실제 실행과 후속 구현의 착수 여부는 반드시 별도로 적는다.
 작업을 시작·전환·완료할 때 이 표와 로드맵의 포커스 행을 함께 갱신한다.
 
-## 진행중9개 — 끝난 부분과 미완료 이유
-
-<a id="p6-03"></a>
-### P6-03 기본 입력 컴포넌트
-
-- **끝난 부분.** 스타일 기반 Text와 Button·Toggle을 Core에 추가해 Settings에 연결했다. 포커스·hover·비활성화, 캡처 교체와 취소, Enter·Space의 반복 입력, 상태 검증 실패 시 Toggle 제안 거부를 확인했다.
-- **완료하지 못한 이유.** Slider·ComboBox·TextInput의 제품 Core 동작이 남았다.
-- **남은 작업.** Slider의 범위·단계·드래그, ComboBox의 키보드·항목 선택, TextInput의 호스트 확정값·검증을 구현하고 실제 예제에 연결한다. 플랫폼 IME와 세부 텍스트 편집은 P7에서 추적한다.
-- **완료 판정.** 여섯 컴포넌트에 공통 입력 상태와 키보드·검증을 적용하고, Settings 및 설치 소비자에서 회귀를 확인한다.
-- **근거.** [기본 입력 계약](CORE_API.md#controls) · [Text·Button·Toggle 실행 원자료](../benchmarks/results/phase6/2026-11-25/core-text-button-toggle-01/summary.json).
+## 진행중8개 — 끝난 부분과 미완료 이유
 
 <a id="p5-07"></a>
 ### P5-07 실제 표시·Viewport·계측
@@ -131,7 +123,7 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
 
 <a id="completed"></a>
-## 완료59개 — 어디까지 완료인가
+## 완료60개 — 어디까지 완료인가
 
 | 작업 | 완료 근거 | 포함하지 않는 범위 |
 |---|---|---|
@@ -172,6 +164,7 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 | <a id="p5-06"></a>P5-06 | [프레임 수명 검증](SDK_RENDERER.md#p5-06-검증). 큐 티켓 4개·역순 완료·시간 초과 재시도, 숨긴 Win32 리사이즈·표면 티켓 무효화, WARP 2회·GTX 1회 복구와 종료 자원 0을 확인했다. | 실제 표시, 외부 Viewport 공유, 비정상 창 상태의 추가 전환과 Vulkan·Metal. |
 | <a id="p6-01"></a>P6-01 | [Core 레이아웃](CORE_API.md#layout). Flex 주축 배분·최소/최대·중첩 재측정·overflow, 균등 열 Grid, 부분 intrinsic 무효화 및 전체 재측정과 같은 박스를 검증했다. Release 45개, ASan 2개, 설치 소비자·예제 4개가 통과했다. [Grid 원자료](../benchmarks/results/phase6/2026-11-25/core-grid-intrinsic-cache-01/summary.json) · [Flex 원자료](../benchmarks/results/phase6/2026-11-25/core-flex-layout-01/summary.json) | 실제 GPU 시각, 플랫폼 글꼴·DPI 수용. |
 | <a id="p6-02"></a>P6-02 | [Core 테마·스타일](CORE_API.md#style). 토큰과 역할·클래스·상태·인스턴스 우선순위, 폭 경계, 속성별 무효화 및 잘못된 테마 게시 시 이전 프레임 보존을 검증했다. Settings의 화면 밖 렌더와 설치 소비자에서도 확인했다. [실행 원자료](../benchmarks/results/phase6/2026-11-25/core-theme-style-01/summary.json) | GCSS 제품 연결, 상속·의미 속성, 데스크톱 표시 관측. |
+| <a id="p6-03"></a>P6-03 | [기본 입력 컴포넌트](CORE_API.md#controls). Text·Button·Toggle과 Slider의 드래그·단계, ComboBox의 선택·취소, TextInput의 UTF-8 확정 및 포커스 세션 검증을 Settings에서 확인했다. [기반 실행 원자료](../benchmarks/results/phase6/2026-11-25/core-text-button-toggle-01/summary.json) · [값 입력 검증](../benchmarks/results/phase6/2026-11-25/core-value-controls-01/summary.json) | 캐럿·선택·클립보드·undo, 실제 IME와 표시 수용. |
 
 <a id="gxml-gcss"></a>
 ### GXML·GCSS 기능별 체크

@@ -19,6 +19,8 @@ constexpr auto key(Control control) { return static_cast<ComponentKey>(control);
 constexpr KeyChord save_shortcut{83, KeyModifiers::control};
 constexpr PointerId pointer_id = 1;
 constexpr std::array<std::string_view, 3> languages{"English", "한국어", "日本語"};
+constexpr SliderRange volume_range{0, 100, 25};
+constexpr double combo_row_height = 24;
 
 inline ThemeDefinition settingsTheme(bool dark) {
     ThemeDefinition theme{{
@@ -76,13 +78,11 @@ public:
                 return !std::get<std::string>(*value).empty();
             }), "define save eligibility");
         mount(true);
-        bindButton(Control::volume, volume_button_);
-        bindButton(Control::language, language_button_);
-        bindButton(Control::username, username_button_);
+        bindValueControls();
         bindToggle(Control::notifications, notifications_, notifications_toggle_);
         bindToggle(Control::dark, dark_, theme_toggle_);
         checked(input_->setShortcut(handle(Control::root), save_shortcut, [this](const KeyEvent&) noexcept {
-            return onInput([&] { return activateButton(Control::save); });
+            return onInput([&] { return activateSave(); });
         }), "bind Ctrl+S");
     }
 
@@ -97,7 +97,7 @@ public:
                 "mount settings components");
         mounted_ = checked(tree_->snapshot(), "read current tree");
         if (include_save && !save_button_) {
-            bindButton(Control::save, save_button_, read<bool>(can_save_));
+            bindSaveButton();
             save_watch_ = checked(store_->subscribe(can_save_, handle(Control::save), [this](const StateChange& change) noexcept {
                 ++gate_notices_;
                 onInput([&] {
@@ -123,8 +123,10 @@ public:
             styles_.reload(settingsTheme(dark), mounted_, targets, width);
         if (!styled) throw std::runtime_error("Resolve Settings style: " + styled.error().name);
         active_dark_ = dark;
+        const auto language_highlight = checked(language_combo_->highlighted(), "read language list");
         layout_dirty_ = layout_dirty_ || layout_width_ != width ||
-            frame_.treeRevision() != mounted_.revision || styles_.frame().changed().layout;
+            frame_.treeRevision() != mounted_.revision || styles_.frame().changed().layout ||
+            language_open_ != language_highlight.has_value();
         if (layout_dirty_) {
             std::vector<LayoutNode> layout;
             layout.reserve(mounted_.components.size());
@@ -139,6 +141,10 @@ public:
                 case Control::title: layout.push_back(box(component.handle, LayoutKind::leaf, 300, 26)); break;
                 case Control::volume: layout.push_back(box(component.handle, LayoutKind::leaf, 118, 24)); break;
                 case Control::notifications: layout.push_back(box(component.handle, LayoutKind::leaf, 124, 24)); break;
+                case Control::language:
+                    layout.push_back(box(component.handle, LayoutKind::leaf, 300,
+                        combo_row_height * (language_highlight ? languages.size() + 1 : 1)));
+                    break;
                 case Control::status: layout.push_back(box(component.handle, LayoutKind::leaf, 300, 20)); break;
                 default: layout.push_back(box(component.handle, LayoutKind::leaf, 300, 24)); break;
                 }
@@ -148,10 +154,12 @@ public:
             }
             frame_ = checked(arrangeLayout(checked(measureLayout(mounted_, layout), "measure settings")), "arrange settings");
             layout_width_ = width;
+            language_open_ = language_highlight.has_value();
             layout_dirty_ = false;
         }
         const auto boxes = frame_.boxes();
         std::vector<std::array<DrawCommand, 2>> commands(boxes.size());
+        std::vector<DrawCommand> language_paint;
         std::vector<RenderNode> paint;
         paint.reserve(boxes.size());
         for (std::size_t index = 0; index < boxes.size(); ++index) {
@@ -165,9 +173,21 @@ public:
             if (control == Control::root) {
                 paint.push_back({item.component, false, std::span(commands[index]).first(1)});
             } else {
-                commands[index][1] = checked(makeText({6, 2, std::max(0.0, bounds.width - 12), bounds.height - 4},
+                const auto heading_height = control == Control::language ? combo_row_height : bounds.height;
+                commands[index][1] = checked(makeText({6, 2, std::max(0.0, bounds.width - 12), heading_height - 4},
                     label(control), properties), "paint Settings label");
-                paint.push_back({item.component, true, commands[index]});
+                if (control == Control::language && language_highlight) {
+                    language_paint.assign(commands[index].begin(), commands[index].end());
+                    for (std::size_t row = 0; row < languages.size(); ++row) {
+                        auto row_style = properties;
+                        if (row == *language_highlight) std::swap(row_style.fill, row_style.ink);
+                        const auto y = (row + 1) * combo_row_height;
+                        language_paint.emplace_back(FillRect{{0, y, bounds.width, combo_row_height}, row_style.fill});
+                        language_paint.emplace_back(checked(makeText({6, y + 2, std::max(0.0, bounds.width - 12),
+                            combo_row_height - 4}, languages[row], row_style), "paint language option"));
+                    }
+                    paint.push_back({item.component, true, language_paint});
+                } else paint.push_back({item.component, true, commands[index]});
             }
         }
         display_ = checked(buildDisplayList(frame_, paint), "record settings");
@@ -189,17 +209,19 @@ public:
     }
 
     [[nodiscard]] LayoutPoint point(Control control) const {
-        const auto boxes = frame_.boxes();
-        const auto found = std::ranges::find(boxes, handle(control), &LayoutBox::component);
-        require(found != boxes.end(), "Control has no layout box");
-        return {found->bounds.x + 2, found->bounds.y + 2};
+        const auto& bounds = controlBox(control).bounds;
+        return {bounds.x + 2, bounds.y + 2};
     }
 
     [[nodiscard]] bool pointer(PointerAction action, LayoutPoint point) {
+        const auto hit = frame_.hitTest(point);
+        const bool dismissed = action == PointerAction::down && hit != handle(Control::language) &&
+            checked(language_combo_->highlighted(), "read open language list").has_value();
+        if (dismissed) language_combo_->dismiss();
         const auto result = checked(input_->dispatchPointer({action, pointer_id, point.x, point.y, PointerButton::primary},
-                                                            frame_.hitTest(point)), "dispatch settings pointer");
+                                                            hit), "dispatch settings pointer");
         rethrowInputError();
-        return result.handled;
+        return result.handled || dismissed;
     }
 
     [[nodiscard]] bool click(Control control) {
@@ -218,8 +240,23 @@ public:
     [[nodiscard]] bool saveWithShortcut() { return keyEvent({KeyAction::down, save_shortcut}); }
 
     void editName(std::string name) {
-        write(username_, std::move(name));
+        checked(input_->setFocus(handle(Control::username)), "focus Settings name");
+        const auto session = checked(name_input_->beginInput(), "begin Settings name input");
+        require(session.has_value(), "Settings name input has no active session");
+        checked(commitName(*session, name), "commit Settings name");
         rethrowInputError();
+    }
+    [[nodiscard]] Result<std::optional<TextInput::EditSession>> beginNameInput() const noexcept {
+        return name_input_->beginInput();
+    }
+    [[nodiscard]] std::string name() const { return read<std::string>(username_); }
+    [[nodiscard]] Result<void> commitName(TextInput::EditSession session, std::string_view value) {
+        auto proposed = name_input_->commit(session, value);
+        if (!proposed) return std::unexpected(proposed.error());
+        const auto committed = store_->transact(std::array{StateWrite{username_, std::move(*proposed)}});
+        if (!committed) return std::unexpected(committed.error());
+        rethrowInputError();
+        return {};
     }
     [[nodiscard]] Integer saveCount() const { return read<Integer>(saves_); }
     [[nodiscard]] Integer volume() const { return read<Integer>(volume_); }
@@ -241,6 +278,13 @@ public:
     }
 
 private:
+    [[nodiscard]] const LayoutBox& controlBox(Control control) const {
+        const auto boxes = frame_.boxes();
+        const auto found = std::ranges::find(boxes, handle(control), &LayoutBox::component);
+        require(found != boxes.end(), "Control has no layout box");
+        return *found;
+    }
+
     template<class T>
     [[nodiscard]] T read(StateField field) const { return std::get<T>(checked(store_->read(field), "read state")); }
 
@@ -262,23 +306,10 @@ private:
         }
     }
 
-    [[nodiscard]] bool activateButton(Control control) {
-        switch (control) {
-        case Control::volume: write(volume_, std::min(Integer{100}, volume() + 25)); return true;
-        case Control::language: {
-            const auto language = read<std::string>(language_);
-            const auto active = std::ranges::find(languages, std::string_view(language));
-            const auto index = static_cast<std::size_t>(active - languages.begin());
-            write(language_, std::string(languages[(index + 1) % languages.size()]));
-            return true;
-        }
-        case Control::username: return true;
-        case Control::save:
-            if (!save_button_ || !save_button_->enabled()) return false;
-            write(saves_, saveCount() + 1);
-            return true;
-        default: return false;
-        }
+    [[nodiscard]] bool activateSave() {
+        if (!save_button_ || !save_button_->enabled()) return false;
+        write(saves_, saveCount() + 1);
+        return true;
     }
 
     template<class Function>
@@ -291,14 +322,14 @@ private:
         if (const auto failure = std::exchange(input_error_, {})) std::rethrow_exception(failure);
     }
 
-    void bindButton(Control control, std::optional<Button>& slot, bool enabled = true) {
-        const auto target = handle(control);
-        auto& button = slot.emplace(*input_, target);
-        checked(button.setEnabled(enabled), "set Settings button eligibility");
-        checked(input_->setHandler(target, [this, control, &slot](const RoutedEvent& event) noexcept {
+    void bindSaveButton() {
+        const auto target = handle(Control::save);
+        auto& button = save_button_.emplace(*input_, target);
+        checked(button.setEnabled(read<bool>(can_save_)), "set Settings button eligibility");
+        checked(input_->setHandler(target, [this](const RoutedEvent& event) noexcept {
             return onInput([&] {
-                auto action = checked(slot->handle(event), "handle Settings button");
-                if (action.activated) action.reply.handled = activateButton(control);
+                auto action = checked(save_button_->handle(event), "handle Settings button");
+                if (action.activated) action.reply.handled = activateSave();
                 return action.reply;
             });
         }), "bind Settings button");
@@ -318,11 +349,60 @@ private:
         }), "bind Settings toggle");
     }
 
+    void bindValueControls() {
+        const auto volume_handle = handle(Control::volume);
+        volume_slider_.emplace(*input_, volume_handle);
+        checked(volume_slider_->setEnabled(true), "enable Settings volume");
+        checked(input_->setHandler(volume_handle, [this](const RoutedEvent& event) noexcept -> EventReply {
+            if (event.phase != EventPhase::target) return {};
+            return onInput([&] {
+                const auto action = checked(volume_slider_->handle(event, controlBox(Control::volume).hit_bounds,
+                    volume_range, static_cast<std::int32_t>(volume())), "handle Settings volume");
+                if (action.proposed) write(volume_, Integer{*action.proposed});
+                return action.reply;
+            });
+        }), "bind Settings volume");
+
+        const auto language_handle = handle(Control::language);
+        language_combo_.emplace(*input_, language_handle);
+        checked(language_combo_->setEnabled(true), "enable Settings language");
+        checked(input_->setHandler(language_handle, [this](const RoutedEvent& event) noexcept -> EventReply {
+            if (event.phase != EventPhase::target) return {};
+            return onInput([&] {
+                const auto language = read<std::string>(language_);
+                const auto active = std::ranges::find(languages, std::string_view(language));
+                std::optional<std::size_t> selected;
+                if (active != languages.end()) selected = static_cast<std::size_t>(active - languages.begin());
+                std::optional<std::size_t> item_hit;
+                if (const auto* pointer = std::get_if<PointerEvent>(&event.input);
+                    pointer && pointer->action == PointerAction::up && event.pointer_hit == event.target && language_open_) {
+                    const auto offset = pointer->y - controlBox(Control::language).bounds.y;
+                    if (offset >= combo_row_height && offset < (languages.size() + 1) * combo_row_height)
+                        item_hit = static_cast<std::size_t>(offset / combo_row_height) - 1;
+                }
+                const auto action = checked(language_combo_->handle(event, languages.size(), selected, item_hit),
+                    "handle Settings language");
+                if (action.proposed) write(language_, std::string(languages[*action.proposed]));
+                return action.reply;
+            });
+        }), "bind Settings language");
+
+        const auto name_handle = handle(Control::username);
+        name_input_.emplace(*input_, name_handle, 96);
+        checked(name_input_->setEnabled(true), "enable Settings name");
+        checked(input_->setHandler(name_handle, [this](const RoutedEvent& event) noexcept {
+            return onInput([&] { return checked(name_input_->handle(event), "handle Settings name"); });
+        }), "bind Settings name");
+    }
+
     std::unique_ptr<ComponentTree> tree_;
     std::unique_ptr<StateStore> store_;
     std::unique_ptr<InputDispatcher> input_;
-    std::optional<Button> volume_button_, language_button_, username_button_, save_button_;
+    std::optional<Button> save_button_;
     std::optional<Toggle> notifications_toggle_, theme_toggle_;
+    std::optional<Slider> volume_slider_;
+    std::optional<ComboBox> language_combo_;
+    std::optional<TextInput> name_input_;
     StateField volume_, notifications_, language_, username_, dark_, saves_, can_save_;
     unsigned gate_notices_{};
     ComponentSnapshot mounted_;
@@ -330,6 +410,7 @@ private:
     std::optional<bool> active_dark_;
     double layout_width_{};
     bool layout_dirty_ = true;
+    bool language_open_{};
     LayoutFrame frame_;
     DisplayList display_;
     std::exception_ptr input_error_;

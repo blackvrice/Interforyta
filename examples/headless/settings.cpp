@@ -12,8 +12,11 @@ void showSettings() {
     require(settings.frame().boxes().size() == 10 && settings.frame().boxes().front().bounds == LayoutRect{0, 0, 340, 218},
             "Unexpected Settings geometry");
     settings.print("initial");
-    require(settings.click(Control::volume) && settings.click(Control::notifications) && settings.click(Control::language) &&
-            settings.click(Control::username), "An edit control did not consume its input");
+    checked(settings.input().setFocus(settings.handle(Control::volume)), "focus volume");
+    require(settings.keyEvent({KeyAction::down, {right_key}}) && settings.click(Control::notifications) &&
+            settings.click(Control::language) && settings.keyEvent({KeyAction::down, {down_key}}) &&
+            settings.keyEvent({KeyAction::down, {enter_key}}) && settings.click(Control::username),
+            "An edit control did not consume its input");
     settings.editName("");
     require(!settings.click(Control::save) && !settings.saveWithShortcut() && settings.saveCount() == 0 && settings.gateNotices() == 1,
             "Invalid form accepted Save");
@@ -69,11 +72,13 @@ void verifyLifetimes() {
                 settings.keyEvent({KeyAction::down, {space_key}, true}) && settings.saveCount() == 2,
                 "Focused Save did not activate exactly once on the keyboard");
         settings.editName("");
-        require(!checked(settings.input().focus(), "read disabled Save focus") &&
+        require(checked(settings.input().focus(), "read disabled Save focus") == name &&
                 !settings.keyEvent({KeyAction::down, {enter_key}}) &&
                 !settings.click(Control::save) && settings.saveCount() == 2,
                 "Disabled Save retained focus or allowed activation");
-        require(settings.click(Control::volume) && settings.volume() == 75, "Remount discarded a retained input binding");
+        checked(settings.input().setFocus(settings.handle(Control::volume)), "focus remounted volume");
+        require(settings.keyEvent({KeyAction::down, {right_key}}) && settings.volume() == 75,
+                "Remount discarded a retained input binding");
         settings.close();
         require(sender.post(save, delayed) == std::unexpected(ErrorCode::closed), "Closed example accepted queued work");
     }
@@ -106,6 +111,39 @@ void verifyStyles() {
     require(title && title->properties.font == StyleFont{1, 16}, "Title did not retain its class font");
     settings.close();
 }
+
+void verifyValueControls() {
+    Settings settings;
+    settings.render(340);
+    const auto track = settings.point(Control::volume);
+    require(settings.pointer(PointerAction::down, track) && settings.volume() == 0 &&
+            settings.pointer(PointerAction::move, {track.x + 140, track.y}) && settings.volume() == 100 &&
+            settings.pointer(PointerAction::up, {track.x + 90, track.y}) && settings.volume() == 75,
+            "Settings volume did not track a captured pointer");
+    require(settings.click(Control::language), "Settings language list did not open");
+    settings.render(340);
+    require(settings.frame().boxes().front().bounds.height == 290,
+            "Language options did not take part in layout");
+    const auto header = settings.point(Control::language);
+    const LayoutPoint korean_row{header.x, header.y + 2 * combo_row_height};
+    require(settings.pointer(PointerAction::down, korean_row) && settings.pointer(PointerAction::up, korean_row),
+            "Language option pointer input was not handled");
+    settings.render(340);
+    require(settings.frame().boxes().front().bounds.height == 218 &&
+            std::ranges::any_of(settings.displayList().commands(), [](const auto& command) {
+                const auto* label = std::get_if<DrawText>(&command);
+                return label && label->utf8 == "Language: 한국어";
+            }), "Language selection did not update the rendered label");
+    require(settings.click(Control::username), "Settings name input did not focus");
+    const auto session = checked(settings.beginNameInput(), "read Settings edit session").value();
+    require(settings.commitName(session, "invalid\nname") == std::unexpected(ErrorCode::invalid_argument) &&
+            settings.name() == "Guest" && settings.commitName(session, "홍길동").has_value() &&
+            settings.name() == "홍길동", "Settings name validation did not preserve the accepted value");
+    require(settings.click(Control::notifications) &&
+            settings.commitName(session, "stale") == std::unexpected(ErrorCode::stale_handle) &&
+            settings.name() == "홍길동", "Settings accepted input from a retired name session");
+    settings.close();
+}
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -114,7 +152,8 @@ int main(int argc, char* argv[]) {
         if (argc == 1) showSettings();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-lifetimes") verifyLifetimes();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-style") verifyStyles();
-        else throw std::runtime_error("Usage: gui_core_settings [--verify-lifetimes|--verify-style]");
+        else if (argc == 2 && std::string_view(argv[1]) == "--verify-values") verifyValueControls();
+        else throw std::runtime_error("Usage: gui_core_settings [--verify-lifetimes|--verify-style|--verify-values]");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return EXIT_FAILURE;

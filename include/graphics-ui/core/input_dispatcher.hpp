@@ -99,6 +99,7 @@ private:
     explicit InputDispatcher(std::shared_ptr<detail::InputData> data) noexcept;
     [[nodiscard]] Result<std::uint64_t> acquirePointer(PointerId pointer, ComponentHandle target);
     [[nodiscard]] Result<std::uint64_t> captureIdentity(PointerId pointer) const noexcept;
+    [[nodiscard]] Result<std::uint64_t> focusIdentity(ComponentHandle target) const noexcept;
 
     std::shared_ptr<detail::InputData> data_;
 };

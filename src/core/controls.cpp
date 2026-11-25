@@ -1,9 +1,43 @@
 #include <graphics-ui/core/controls.hpp>
 
+#include "layout_geometry.hpp"
+#include "utf8.hpp"
+
+#include <cmath>
+#include <new>
+#include <stdexcept>
+
 namespace graphics_ui::core {
 namespace {
 constexpr ButtonInteraction handled{{true, true}, false};
 constexpr ButtonInteraction activated{{true, true}, true};
+
+std::int32_t sliderAt(LayoutRect track, SliderRange range, double x) noexcept {
+    if (x <= track.x) return range.minimum;
+    if (x >= track.x + track.width) return range.maximum;
+    const std::int64_t span = std::int64_t{range.maximum} - range.minimum;
+    const double offset = ((x - track.x) / track.width) * static_cast<double>(span);
+    const auto low = std::min(span, static_cast<std::int64_t>(offset / range.step) * range.step);
+    const auto high = std::min(span, low + range.step);
+    const auto nearest = offset - static_cast<double>(low) < static_cast<double>(high) - offset ? low : high;
+    return static_cast<std::int32_t>(range.minimum + nearest);
+}
+
+std::optional<std::int32_t> sliderKey(KeyCode key, SliderRange range, std::int32_t current) noexcept {
+    const auto offset = std::int64_t{current} - range.minimum;
+    switch (key) {
+    case home_key: return range.minimum;
+    case end_key: return range.maximum;
+    case right_key:
+    case up_key:
+        return static_cast<std::int32_t>(std::min<std::int64_t>(range.maximum,
+            range.minimum + (offset / range.step + 1) * range.step));
+    case left_key:
+    case down_key:
+        return offset ? static_cast<std::int32_t>(range.minimum + ((offset - 1) / range.step) * range.step) : range.minimum;
+    default: return {};
+    }
+}
 } // namespace
 
 Result<void> Button::setEnabled(bool enabled) {
@@ -20,9 +54,12 @@ Result<void> Button::setEnabled(bool enabled) {
     return {};
 }
 
+bool Button::accepts(const RoutedEvent& event) const noexcept {
+    return enabled_ && event.phase == EventPhase::target && event.target == target_ && event.receiver == target_;
+}
+
 Result<ButtonInteraction> Button::handle(const RoutedEvent& event) {
-    if (!enabled_ || event.phase != EventPhase::target || event.target != target_ || event.receiver != target_)
-        return ButtonInteraction{};
+    if (!accepts(event)) return ButtonInteraction{};
     if (const auto* key = std::get_if<KeyEvent>(&event.input)) {
         if (key->chord.modifiers != KeyModifiers::none ||
             (key->chord.key != enter_key && key->chord.key != space_key))
@@ -87,6 +124,127 @@ Result<ToggleInteraction> Toggle::handle(const RoutedEvent& event, bool checked)
     ToggleInteraction result{press->reply, {}};
     if (press->activated) result.proposed = !checked;
     return result;
+}
+
+Result<SliderInteraction> Slider::handle(const RoutedEvent& event, LayoutRect track, SliderRange range,
+                                         std::int32_t current) {
+    if (!button_.accepts(event)) return SliderInteraction{};
+    if (range.minimum > range.maximum || range.step <= 0 || current < range.minimum || current > range.maximum)
+        return std::unexpected(ErrorCode::invalid_argument);
+    if (const auto* key = std::get_if<KeyEvent>(&event.input)) {
+        if (key->action != KeyAction::down || key->chord.modifiers != KeyModifiers::none) return SliderInteraction{};
+        const auto focus = button_.focusIdentity();
+        if (!focus) return std::unexpected(focus.error());
+        if (!*focus) return SliderInteraction{};
+        auto value = sliderKey(key->chord.key, range, current);
+        if (!value) return SliderInteraction{};
+        if (*value == current) value.reset();
+        return SliderInteraction{handled.reply, value};
+    }
+
+    const auto& pointer = std::get<PointerEvent>(event.input);
+    if (!detail::validRect(track) || !std::isfinite(pointer.x)) return std::unexpected(ErrorCode::invalid_argument);
+    const auto interaction = button_.handle(event);
+    if (!interaction) return std::unexpected(interaction.error());
+    SliderInteraction result{interaction->reply, {}};
+    if (result.reply.handled && track.width > 0 &&
+        (pointer.action == PointerAction::move || pointer.action == PointerAction::down ||
+         (pointer.action == PointerAction::up && pointer.button == PointerButton::primary))) {
+        const auto value = sliderAt(track, range, pointer.x);
+        if (value != current) result.proposed = value;
+    }
+    return result;
+}
+
+Result<void> ComboBox::setEnabled(bool enabled) {
+    auto changed = button_.setEnabled(enabled);
+    if (changed && !enabled) dismiss();
+    return changed;
+}
+
+Result<std::optional<std::size_t>> ComboBox::highlighted() const noexcept {
+    if (!button_.enabled() || !highlight_) return std::nullopt;
+    const auto focus = button_.focusIdentity();
+    if (!focus) return std::unexpected(focus.error());
+    return *focus == open_focus_ ? highlight_ : std::nullopt;
+}
+
+Result<ComboInteraction> ComboBox::handle(const RoutedEvent& event, std::size_t item_count,
+    std::optional<std::size_t> selected, std::optional<std::size_t> item_hit) {
+    if (!button_.accepts(event)) return ComboInteraction{};
+    if ((selected && *selected >= item_count) || (item_hit && *item_hit >= item_count))
+        return std::unexpected(ErrorCode::invalid_argument);
+    const auto press = button_.handle(event);
+    if (!press) return std::unexpected(press.error());
+    const auto* key = std::get_if<KeyEvent>(&event.input);
+    const auto focus = button_.focusIdentity();
+    if (!focus) return std::unexpected(focus.error());
+    if (!*focus || *focus != open_focus_ || (highlight_ && *highlight_ >= item_count)) dismiss();
+    ComboInteraction result{press->reply, {}};
+    if (!*focus || !item_count) return result;
+
+    if (press->activated) {
+        if (!highlight_) {
+            open_focus_ = *focus;
+            highlight_ = selected.value_or(0);
+        } else {
+            const auto selection = key ? highlight_ : item_hit;
+            if (selection != selected) result.proposed = selection;
+            dismiss();
+        }
+        return result;
+    }
+
+    if (!key || key->action != KeyAction::down || key->chord.modifiers != KeyModifiers::none) return result;
+    if (key->chord.key == escape_key) {
+        if (highlight_) result.reply = handled.reply;
+        dismiss();
+        return result;
+    }
+    auto next = highlight_.value_or(selected.value_or(0));
+    switch (key->chord.key) {
+    case home_key: next = 0; break;
+    case end_key: next = item_count - 1; break;
+    case up_key: if (next) --next; break;
+    case down_key: if (next < item_count - 1) ++next; break;
+    default: return result;
+    }
+    open_focus_ = *focus;
+    highlight_ = next;
+    result.reply = handled.reply;
+    return result;
+}
+
+Result<EventReply> TextInput::handle(const RoutedEvent& event) {
+    if (!std::holds_alternative<PointerEvent>(event.input)) return EventReply{};
+    const auto press = button_.handle(event);
+    if (!press) return std::unexpected(press.error());
+    return press->reply;
+}
+
+Result<std::optional<TextInput::EditSession>> TextInput::beginInput() const noexcept {
+    if (!button_.enabled()) return std::nullopt;
+    const auto focus = button_.focusIdentity();
+    if (!focus) return std::unexpected(focus.error());
+    if (!*focus) return std::nullopt;
+    return std::optional{EditSession(*focus)};
+}
+
+Result<std::string> TextInput::commit(EditSession session, std::string_view utf8) const {
+    const auto current = beginInput();
+    if (!current) return std::unexpected(current.error());
+    if (*current != session) return std::unexpected(ErrorCode::stale_handle);
+    if (utf8.size() > max_bytes_) return std::unexpected(ErrorCode::limit_exceeded);
+    if (!detail::validUtf8(utf8) || utf8.find_first_of(std::string_view("\0\r\n\v\f", 5)) != std::string_view::npos ||
+        utf8.contains("\xc2\x85") || utf8.contains("\xe2\x80\xa8") || utf8.contains("\xe2\x80\xa9"))
+        return std::unexpected(ErrorCode::invalid_argument);
+    try {
+        return std::string(utf8);
+    } catch (const std::bad_alloc&) {
+        return std::unexpected(ErrorCode::out_of_memory);
+    } catch (const std::length_error&) {
+        return std::unexpected(ErrorCode::limit_exceeded);
+    }
 }
 
 } // namespace graphics_ui::core

@@ -1,5 +1,7 @@
 #include <graphics-ui/core/input_dispatcher.hpp>
 
+#include "owner_id.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <exception>
@@ -106,6 +108,15 @@ struct InputData : std::enable_shared_from_this<InputData> {
         return std::nullopt;
     }
 
+    [[nodiscard]] Result<void> focusTarget(const ComponentInfo& info) noexcept {
+        if (const auto current = currentFocus(); current && current->handle == info.handle) return {};
+        const auto identity = allocateOwner();
+        if (!identity) return std::unexpected(ErrorCode::limit_exceeded);
+        focused = lease(info);
+        focus_identity = identity;
+        return {};
+    }
+
     [[nodiscard]] std::optional<Capture> capture(PointerId pointer) const noexcept {
         const auto entry = captures.find(pointer);
         if (entry != captures.end() && alive(entry->second.target)) return entry->second;
@@ -168,6 +179,7 @@ struct InputData : std::enable_shared_from_this<InputData> {
     const std::weak_ptr<ComponentTree::State> tree;
     std::optional<Registrations> registrations{std::in_place};
     std::optional<Lease> focused;
+    std::uint64_t focus_identity{};
     std::map<PointerId, Capture> captures;
     std::uint64_t last_capture{};
     bool dispatching{};
@@ -269,8 +281,7 @@ Result<void> InputDispatcher::setFocus(std::optional<ComponentHandle> target) {
     const auto info = data_->locate(*target);
     if (!info) return std::unexpected(ErrorCode::stale_handle);
     if (!info->effectively_visible || !data_->focusable(*target)) return std::unexpected(ErrorCode::invalid_argument);
-    data_->focused = detail::InputData::lease(*info);
-    return {};
+    return data_->focusTarget(*info);
 }
 
 Result<std::optional<ComponentHandle>> InputDispatcher::focus() const noexcept {
@@ -299,7 +310,7 @@ Result<std::optional<ComponentHandle>> InputDispatcher::moveFocus(FocusDirection
             index = forwards ? (index + 1) % size : (index == 0 ? size - 1 : index - 1);
             const auto& candidate = components[index];
             if (!candidate.effectively_visible || !data_->focusable(candidate.handle)) continue;
-            data_->focused = detail::InputData::lease(candidate);
+            if (auto focused = data_->focusTarget(candidate); !focused) return std::unexpected(focused.error());
             return std::optional{candidate.handle};
         }
     }
@@ -346,6 +357,12 @@ Result<std::uint64_t> InputDispatcher::captureIdentity(PointerId pointer) const 
     if (const auto error = data_->access()) return std::unexpected(*error);
     const auto captor = data_->capture(pointer);
     return captor ? captor->identity : 0;
+}
+
+Result<std::uint64_t> InputDispatcher::focusIdentity(ComponentHandle target) const noexcept {
+    if (const auto error = data_->access()) return std::unexpected(*error);
+    const auto focused = data_->currentFocus();
+    return focused && focused->handle == target ? data_->focus_identity : 0;
 }
 
 Result<DispatchResult> InputDispatcher::dispatchPointer(PointerEvent event, std::optional<ComponentHandle> hit) {

@@ -41,6 +41,16 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
         PostQuitMessage(0);
         return 0;
     }
+    if (message == WM_KILLFOCUS || message == WM_CAPTURECHANGED) {
+        auto* settings = reinterpret_cast<Settings*>(GetWindowLongPtrW(window, GWLP_USERDATA));
+        if (settings && message == WM_KILLFOCUS) {
+            (void) settings->input().setFocus({});
+            if (GetCapture() == window) ReleaseCapture();
+            InvalidateRect(window, nullptr, FALSE);
+        } else if (settings) {
+            (void) settings->input().dispatchPointer({PointerAction::cancel, pointer_id});
+        }
+    }
     return DefWindowProcW(window, message, key, detail);
 }
 
@@ -249,18 +259,117 @@ void verify(HWND window, sdk::Renderer& renderer, Settings& settings, bool obser
               << ",\"sdk_fingerprint\":" << std::quoted(renderer.selection().sdk_fingerprint) << "}\n";
 }
 
+struct SettingsWindowBinding {
+    HWND window;
+    ~SettingsWindowBinding() {
+        if (GetCapture() == window) ReleaseCapture();
+        SetWindowLongPtrW(window, GWLP_USERDATA, 0);
+    }
+};
+
+std::optional<KeyCode> logicalControlKey(WPARAM key) noexcept {
+    switch (key) {
+    case VK_RETURN: return enter_key;
+    case VK_SPACE: return space_key;
+    case VK_ESCAPE: return escape_key;
+    case VK_HOME: return home_key;
+    case VK_END: return end_key;
+    case VK_LEFT: return left_key;
+    case VK_UP: return up_key;
+    case VK_RIGHT: return right_key;
+    case VK_DOWN: return down_key;
+    default: return {};
+    }
+}
+
+struct NameCharacters {
+    std::optional<TextInput::EditSession> session;
+    wchar_t high_surrogate{};
+
+    bool append(Settings& settings, wchar_t code) {
+        const auto current = checked(settings.beginNameInput(), "read Settings name input session");
+        if (session != current) {
+            session = current;
+            high_surrogate = 0;
+        }
+        if (!session) return false;
+        if (code >= 0xd800 && code <= 0xdbff) {
+            high_surrogate = code;
+            return false;
+        }
+        const auto high = std::exchange(high_surrogate, wchar_t{});
+        if (code == L'\b') {
+            auto value = settings.name();
+            if (value.empty()) return false;
+            auto end = value.size() - 1;
+            while (end && (static_cast<unsigned char>(value[end]) & 0xc0) == 0x80) --end;
+            value.resize(end);
+            return publish(settings, value);
+        }
+        if (code < 32 || code == 127) return false;
+        const bool low = code >= 0xdc00 && code <= 0xdfff;
+        if (low && !high) return false;
+        const wchar_t encoded[]{high, code};
+        char bytes[4]{};
+        const auto count = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, low ? encoded : encoded + 1, low ? 2 : 1,
+                                               bytes, static_cast<int>(sizeof(bytes)), nullptr, nullptr);
+        if (!count) return false;
+        auto value = settings.name();
+        value.append(bytes, static_cast<std::size_t>(count));
+        return publish(settings, value);
+    }
+
+    bool publish(Settings& settings, std::string_view value) const {
+        auto committed = settings.commitName(*session, value);
+        if (!committed && (committed.error() == ErrorCode::invalid_argument || committed.error() == ErrorCode::limit_exceeded ||
+                           committed.error() == ErrorCode::stale_handle)) return false;
+        checked(std::move(committed), "commit Settings name input");
+        return true;
+    }
+};
+
+void verifyNameCharacters(Settings& settings) {
+    settings.editName("");
+    NameCharacters characters;
+    require(!characters.append(settings, 0xd83d) && characters.append(settings, 0xde42) &&
+            settings.name() == "\xf0\x9f\x99\x82" && characters.append(settings, L'\b') && settings.name().empty(),
+            "Settings host did not commit and remove a complete UTF-16 pair");
+    require(!characters.append(settings, 0xd83d), "Settings host committed an incomplete UTF-16 pair");
+    checked(settings.input().setFocus({}), "clear Settings host input focus");
+    checked(settings.input().setFocus(settings.handle(Control::username)), "refocus Settings host input");
+    require(!characters.append(settings, 0xde42) && settings.name().empty(), "Settings host reused a stale surrogate");
+    settings.editName("Guest");
+    checked(settings.input().setFocus({}), "reset Settings host input focus");
+}
+
 void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::uint32_t width, std::uint32_t height) {
+    SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&settings));
+    const SettingsWindowBinding window_binding{window};
+    NameCharacters name_characters;
     ShowWindow(window, SW_SHOW);
     InvalidateRect(window, nullptr, FALSE);
     auto image = makeViewport(renderer, green);
     for (MSG message{}; GetMessageW(&message, nullptr, 0, 0) > 0;) {
         const auto dpi = GetDpiForWindow(window) / 96.0;
-        if ((message.message == WM_LBUTTONDOWN || message.message == WM_LBUTTONUP) && dpi > 0) {
-            const bool down = message.message == WM_LBUTTONDOWN;
-            if (settings.pointer(down ? PointerAction::down : PointerAction::up,
+        if ((message.message == WM_LBUTTONDOWN || message.message == WM_LBUTTONUP ||
+             (message.message == WM_MOUSEMOVE && GetCapture() == window)) && dpi > 0) {
+            const auto action = message.message == WM_LBUTTONDOWN ? PointerAction::down :
+                message.message == WM_LBUTTONUP ? PointerAction::up : PointerAction::move;
+            if (settings.pointer(action,
                                  {GET_X_LPARAM(message.lParam) / dpi, GET_Y_LPARAM(message.lParam) / dpi}))
                 InvalidateRect(window, nullptr, FALSE);
+            if (action == PointerAction::down &&
+                checked(settings.input().capturedPointer(pointer_id), "read Settings pointer capture") &&
+                GetCapture() != window) {
+                SetCapture(window);
+                if (GetCapture() != window)
+                    checked(settings.input().dispatchPointer({PointerAction::cancel, pointer_id}), "cancel uncaptured Settings pointer");
+            }
+            if (action == PointerAction::up && GetCapture() == window) ReleaseCapture();
         }
+        if (message.message == WM_CHAR && GetFocus() == window &&
+            name_characters.append(settings, static_cast<wchar_t>(message.wParam)))
+            InvalidateRect(window, nullptr, FALSE);
         if (message.message == WM_KEYDOWN || message.message == WM_KEYUP) {
             const bool down = message.message == WM_KEYDOWN;
             const bool repeat = down && (message.lParam & (1LL << 30));
@@ -268,10 +377,9 @@ void runWindow(HWND window, sdk::Renderer& renderer, Settings& settings, std::ui
                 checked(settings.input().moveFocus(GetKeyState(VK_SHIFT) < 0 ? FocusDirection::backward :
                     FocusDirection::forward), "move Settings focus");
                 InvalidateRect(window, nullptr, FALSE);
-            } else if ((message.wParam == VK_RETURN || message.wParam == VK_SPACE) &&
-                       GetKeyState(VK_SHIFT) >= 0 && GetKeyState(VK_CONTROL) >= 0 && GetKeyState(VK_MENU) >= 0) {
-                const auto key = message.wParam == VK_RETURN ? enter_key : space_key;
-                if (settings.keyEvent({down ? KeyAction::down : KeyAction::up, {key}, repeat}))
+            } else if (const auto key = logicalControlKey(message.wParam);
+                       key && GetKeyState(VK_SHIFT) >= 0 && GetKeyState(VK_CONTROL) >= 0 && GetKeyState(VK_MENU) >= 0) {
+                if (settings.keyEvent({down ? KeyAction::down : KeyAction::up, {*key}, repeat}))
                     InvalidateRect(window, nullptr, FALSE);
             } else if (down && message.wParam == 'S' && GetKeyState(VK_CONTROL) < 0 && settings.saveWithShortcut()) {
                 InvalidateRect(window, nullptr, FALSE);
@@ -322,8 +430,10 @@ int main(int argc, char** argv) {
         const auto height = static_cast<std::uint32_t>(client.bottom);
         native(renderer->attachSurface({window.get(), width, height}));
         Settings settings;
-        if (checking) verify(window.get(), *renderer, settings, observe, recover);
-        else runWindow(window.get(), *renderer, settings, width, height);
+        if (checking) {
+            verifyNameCharacters(settings);
+            verify(window.get(), *renderer, settings, observe, recover);
+        } else runWindow(window.get(), *renderer, settings, width, height);
         settings.close();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

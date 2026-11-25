@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "task_id": "P6-03",
+  "date_seoul": "2026-11-25",
+  "status": "core_controls_contracts_passed",
+  "configuration": "Windows x64, MSVC 19.44, Core Release and AddressSanitizer, plus pinned Win32 D3D12 WARP",
+  "parent_source_commit": "d68e3d41d0659329da57c0f4bbde165e97e11469",
+  "verified": [
+    "all six Core controls",
+    "stepped Slider snapping, captured drag and keyboard clamps",
+    "ComboBox preview, pointer selection, keyboard commit and focus reset",
+    "UTF-8 TextInput validity, single-line rules, byte limit and session rejection",
+    "Settings layout and render updates, retained snapshots and Save validation",
+    "Win32 UTF-16 character conversion in hidden Settings test",
+    "installed API and WARP regression"
+  ],
+  "source_files_sha256": {
+    "examples/headless/CMakeLists.txt": "50d4203c98ec6e36628071cf9e46a44f0877ccb7c95fd1fec94169b1d6d6057f",
+    "examples/headless/settings.cpp": "e62a95c27f7c6496539202752343327a5dab654463586edb0d818131217165db",
+    "examples/headless/settings.hpp": "b19e5ecfefe8cd217e14871f9d9c82720afc3892ce0c0db38a93eb0df59d5bd2",
+    "examples/sdk/settings.cpp": "74c5b66db9021a04dde9afa694bd4a04af1bf26d33db9e4769db44a9fb87950c",
+    "include/graphics-ui/core/controls.hpp": "ea0d6acf8697da5f7ee4a177c67657cd3fff2c8c40d886b0fc493f9bd6518131",
+    "include/graphics-ui/core/input_dispatcher.hpp": "8b55f9685da7f867ebf8bd50fdfbea3f5cc20f49082eeccd670f7a0ffd511261",
+    "src/core/controls.cpp": "3c2901ec1cedea3978d4b1125f2c144a187c727adc1555ad52e2b111b3e27fa0",
+    "src/core/input_dispatcher.cpp": "cfffb0d2532f762cee8d53a6ac1eafc3cfab2c797cd44455980eeb107e145e14",
+    "src/core/render.cpp": "ede9a7664bbf6870b67bfb9d1236759a59c060da85e236c510fe699991c63e51",
+    "src/core/utf8.hpp": "d5316cd28ee03f025e75d3ce79eef66e37f4b81e6d8571f6d7b35e5e9f671389",
+    "tests/core_controls_tests.cpp": "5113eee1ca4f8d9fe710fc3364e5eee1deba3612bc6c503f0699c88f4c564068"
+  },
+  "files_sha256": {
+    "asan.xml": "3617d36fcff998652a75195b00c6217a8f409e5f6b504031435995487d5cb6aa",
+    "installed-consumer.xml": "82b0c1377e214e44e993328ea1cc0ddec3a63e3f3004f44b2bf0859dba941f21",
+    "installed-examples.xml": "a8d064fc001986df23638dd44736787bb6776b25d340e12aaef3c3fd735c2c92",
+    "release.xml": "bdc973226b84e5dc7fea0b630d527f68fdb9dd305f4a555b6f738ac21ff8708f",
+    "sdk.xml": "07299c5dfe65c0fa9ed7e232311e2627646ca8b2cff0b7ebbc58584df60f8b72"
+  },
+  "tests_passed": {
+    "release": 49,
+    "installed-consumer": 1,
+    "installed-examples": 5,
+    "asan": 5,
+    "sdk": 5
+  }
+}
