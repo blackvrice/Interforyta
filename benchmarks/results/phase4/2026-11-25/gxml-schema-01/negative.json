@@ -1,0 +1,50 @@
+[
+  {
+    "case": "component-cycle",
+    "code": "E_CYCLE",
+    "exit_code": 1,
+    "diagnostic": "component-cycle.gxml:1:127: E_CYCLE: component cycle: x -> y -> x"
+  },
+  {
+    "case": "resource-cycle",
+    "code": "E_CYCLE",
+    "exit_code": 1,
+    "diagnostic": "resource-cycle.gxml:4:3: E_CYCLE: resource cycle: accent -> caption-color -> accent"
+  },
+  {
+    "case": "binding-cycle",
+    "code": "E_CYCLE",
+    "exit_code": 1,
+    "diagnostic": "cycle.model.json:1:1: E_CYCLE: binding cycle: username -> status -> username"
+  },
+  {
+    "case": "wrong-slot",
+    "code": "E_SLOT",
+    "exit_code": 1,
+    "diagnostic": "wrong-slot.gxml:11:3: E_SLOT: Grid is not allowed in Window slot 'definitions'"
+  },
+  {
+    "case": "resource-type",
+    "code": "E_TYPE",
+    "exit_code": 1,
+    "diagnostic": "resource-type.gxml:8:7: E_TYPE: Resource 'body-font' has the wrong type for 'color'"
+  },
+  {
+    "case": "wrong-namespace",
+    "code": "E_NAMESPACE",
+    "exit_code": 1,
+    "diagnostic": "wrong-namespace.gxml:2:1: E_NAMESPACE: Unregistered namespace 'urn:other'"
+  },
+  {
+    "case": "deep-document",
+    "code": "E_LIMIT",
+    "exit_code": 1,
+    "diagnostic": "deep-document.gxml:1:565: E_LIMIT: Element limits are 512 nodes, depth 32 and 16 attributes"
+  },
+  {
+    "case": "unknown-command",
+    "code": "E_REFERENCE",
+    "exit_code": 1,
+    "diagnostic": "unknown-command.gxml:15:7: E_REFERENCE: Unknown command 'unregistered'"
+  }
+]

@@ -1,6 +1,6 @@
 # GXML 언어 및 스키마
 
-GXML(.gxml)은 GraphicsUI의 공식 선언형 작성 형식이다. 이 문서는 **0.1.0 실험판과 제품 문법 초안**을 정의한다. C++ Builder와 GXML은 동일한 UI 문서·등록 타입·명령 계약을 목표로 한다. XML 1.0의 네임스페이스와 문자 인코딩을 사용하고 XML 구문 분석과 GXML 의미 검사를 분리한다. [XML 1.0](https://www.w3.org/TR/xml/) · [Expat 파서](https://docs.python.org/3/library/pyexpat.html) · [작성 방식 ADR](adr/0010-gxml-gcss.md)
+GXML(.gxml)은 GraphicsUI의 공식 선언형 작성 형식이다. 이 문서는 0.1.0 Settings 실행 문법과 0.2 개발 범위를 설명한다. C++ Builder와 GXML은 동일한 UI 문서·등록 타입·명령 계약을 목표로 한다. XML 1.0의 네임스페이스와 문자 인코딩을 사용하고 XML 구문 분석과 GXML 의미 검사를 분리한다. [0.2 등록 스키마와 검증](GXML_SCHEMA.md) · [XML 1.0](https://www.w3.org/TR/xml/) · [Expat 파서](https://docs.python.org/3/library/pyexpat.html) · [작성 방식 ADR](adr/0010-gxml-gcss.md)
 
 ## 실행 가능한 문법
 
@@ -41,5 +41,5 @@ GXML(.gxml)은 GraphicsUI의 공식 선언형 작성 형식이다. 이 문서는
 
 - `Panel`, `Grid`, `StackPanel`, `FlexPanel`, `DockPanel`, `Canvas`, `ScrollView`와 여러 Window는 슬롯 및 레이아웃 스키마에 등록한다. Grid의 행·열·span, Stack의 방향, Flex의 정렬, Dock의 영역을 자료로 선언한다.
 - `Component`, `Template`, 조건·키 반복, 가상화, `Resource`, 다국어 키, 접근성 role·name·action, 사용자 컨트롤과 모듈 네임스페이스는 제품 후보 문법이다. 호스트 상태 변경과 가상화 동작은 Runtime이 소유한다.
-- XML 시작 태그·속성과 GCSS 선언에 원본 범위를 부여한다. 스키마에서 속성·자식·리소스 타입을 확인하고 컴포넌트·바인딩·리소스의 순환을 별도로 검사한다. 제품 스키마는 Designer·Compiler·LSP에 같은 레지스트리를 제공한다.
-- 현재 컴파일러는 각 원본 64 KiB, Window 하나와 leaf 128개를 제한한다. DTD·사용자 엔터티 선언·외부 엔터티·처리 명령을 거부한다. 외부 스타일·파일·네트워크를 문서 문구에서 해석하지 않으며 입력 파일은 신뢰된 호출자가 지정한다. 등록 명령과 색상·크기 문법만 허용한다. 제품 런타임은 패키지 리소스 할당량과 권한을 별도로 검증해야 한다. [보안·리소스 설계](GXML_COMPILER.md#리소스와-보안)
+- 0.2 검증은 등록 속성·슬롯·리소스 타입과 컴포넌트·바인딩·리소스의 순환을 검사한다. 0.2 GXML 오류에는 시작 태그의 줄과 열이 있다. 속성 및 GCSS의 상세 범위, Designer·LSP에서의 같은 레지스트리 사용은 후속 범위다. [0.2 등록 스키마와 검증](GXML_SCHEMA.md)
+- Settings 네이티브 생성은 각 원본 64 KiB, Window 하나와 leaf 128개를 적용한다. DTD·사용자 엔터티 선언·외부 엔터티·처리 명령을 거부한다. 입력 파일은 신뢰된 호출자가 지정한다. 제품 런타임은 패키지 리소스 할당량과 권한을 별도로 검증해야 한다. [보안·리소스 설계](GXML_COMPILER.md#리소스와-보안)

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:Window xmlns:ui="urn:graphics-ui:gxml" id="registered-window" width="800" height="600">
+  <ui:Resource id="accent" type="color" value="#3366AA"/>
+  <ui:Resource id="caption-color" type="color" value="{Resource accent}"/>
+  <ui:Resource id="body-font" type="font" value="1"/>
+  <ui:Component id="summary-card">
+    <ui:StackPanel id="card-content">
+      <ui:TextBlock id="status" text="{Binding status}" color="{Resource caption-color}" font="{Resource body-font}"/>
+    </ui:StackPanel>
+  </ui:Component>
+  <ui:Grid id="settings" columns="2">
+    <ui:ScrollView id="summary"><ui:Use id="current-summary" component="summary-card"/></ui:ScrollView>
+    <ui:Panel id="form">
+      <ui:TextBox id="username" text="{Binding username, Mode=TwoWay}" onChange="set_username"/>
+      <ui:Button id="save" text="Save" enabled="{Binding valid}" onClick="save"/>
+    </ui:Panel>
+  </ui:Grid>
+</ui:Window>

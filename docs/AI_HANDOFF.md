@@ -27,5 +27,6 @@
 - **P8-05 완료.** Windows Settings의 `F9`가 현재 테마 토큰을 편집한다. 밝은·어두운 테마와 창별 상태를 유지하며, 오류를 고칠 때까지 마지막 정상 프레임을 보존한다. [테마 편집기](THEME_EDITOR.md) · [P8-05 상세](ROADMAP_STATUS.md#p8-05)
 - **P8-06 완료.** `CoreExamples` 설치 항목에서 카운터를 따로 빌드할 수 있다. 스냅샷 두 실행과 기준 비교, 첫 불일치 표시, 실제 수정·갱신·복구 4회를 검증했다. [카운터 실습](SNAPSHOT_LEARNING.md) · [P8-06 상세](ROADMAP_STATUS.md#p8-06)
 - GXML/GCSS는 [GXML 문법·스키마](GXML_SPEC.md), [GCSS Core와 확장](GCSS_SPEC.md), [컴파일러·IR·Designer·LSP](GXML_COMPILER.md)부터 확인한다. CLI `tools/gxmlc.py`는 Expat과 기존 `gui_dsl_codegen`을 사용한다. 기존 DSL·마크업·Builder의 진입점을 유지한다.
+- **P4-08 완료.** `tools/gxml_schema.py`의 공유 레지스트리는 `--validate`와 기존 Settings 파서에 연결된다. 0.2 중첩 슬롯·참조 검증과 기존 Settings의 5개 AOT·Preview 프레임, 생성물 지문을 대조했다. [등록 검증](GXML_SCHEMA.md) · [P4-08 상세](ROADMAP_STATUS.md#p4-08)
 - 독립 옵션은 `GUI_BUILD_GXML_STUDY=ON`, 대상은 `gui_gxml_study`, 회귀는 `gxml_compiler_contracts`다. 지정한 실행 결과와 입력 해시는 새 출력 위치에 보존한다. Release/ASan·성능 재현 경로는 실험 보고서에 있다. [검사·빌드 명령](research/GXML_PHASE3_REPORT.md#재현)
-- GXML·GCSS **0.1.0-preview**는 P3-10~15에서 문법 초안·공통 IR 설계·최소 실행을 확인했다. 다음 언어 작업에는 공개 등록 스키마와 GCSS Core 확대가 있다. 네이티브·Binary UI·Bytecode·Hybrid 비교, 제품 저장 포맷, Designer/LSP, GCSS 확장과 실제 플랫폼 GPU의 수용 검증이 남아 있다. [후속 구현 지도](ROADMAP.md#p3-언어-보완과-후속-구현)
+- GXML·GCSS **0.1.0-preview**는 P3-10~15에서 문법 초안·공통 IR 설계·최소 실행을 확인했다. 다음 언어 작업은 P4-09 공통 문서와 GCSS Core 실행이다. 네이티브·Binary UI·Bytecode·Hybrid 비교, 제품 저장 포맷, Designer/LSP, GCSS 확장과 실제 플랫폼 GPU의 수용 검증이 남아 있다. [후속 구현 지도](ROADMAP.md#p3-언어-보완과-후속-구현)

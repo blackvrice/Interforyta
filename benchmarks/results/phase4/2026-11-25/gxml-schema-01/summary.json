@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "task_id": "P4-08",
+  "date_seoul": "2026-11-25",
+  "parent_commit": "3af05b7ee28207db500973b64322c052758af234",
+  "configuration": "Windows x64 MSVC Release and AddressSanitizer, Python 3.14",
+  "tests_passed": {
+    "release.xml": 76,
+    "asan.xml": 1
+  },
+  "python_gxml_cases": 11,
+  "validation": {
+    "schema": "0.2-schema-preview",
+    "nodes": 13,
+    "components": 1,
+    "resources": 3
+  },
+  "registry_type_count": 12,
+  "limits": {
+    "source_bytes": 65536,
+    "nodes": 512,
+    "depth": 32,
+    "attributes": 16
+  },
+  "legacy_map_sha256": "0d22db243103c0dee0d22e59615e89f54ffd79adaacf7a77a65f5d72a981ad21",
+  "legacy_artifacts_sha256": {
+    "layout.gui": "294c0315f8b5988bc1b445f3387f8893edb8b0dcc75e4df27c70af4e58c9008e",
+    "layout.generated.hpp": "46a51381a5a89de64dbb4dfdc0974f1ae77dcc4be2e4a095f1fad0985081c6e9"
+  },
+  "legacy_compatibility_reference": "benchmarks/results/phase3/2026-11-24/gxml-compiler-01",
+  "unchanged_legacy_frames_per_route": 5,
+  "source_files_sha256": {
+    "tools/gxmlc.py": "a5006aee774c49e858c30d59df623df9c0a525f1eeed57fa0ddc379dbaa8a406",
+    "tools/gxml_schema.py": "ac12fd22a7205d7c4b073486de73b94945dec01ed4f41c051901f35190175787",
+    "tests/test_gxml_compiler.py": "da669b651c6698b3af324a11e386457e82fc4c5890d9db750268bfff16bd2b02",
+    "prototypes/gxml/CMakeLists.txt": "eb5f885abb3876dd5753f4fc0a19fbd8147f6ffe7cf28aabac9aa92a84dd94de",
+    "prototypes/gxml/registered.gxml": "05a50185a14101fa0bf0b789d88bad03b54033870a9edbb19ae62174306b24fb",
+    "prototypes/gxml/registered.model.json": "38bc0148cd4eb939844d54e08472c7d66e2db1d3915ddde3eda0314be8e72b14"
+  },
+  "evidence_files_sha256": {
+    "aot.json": "261d93259fb075588efd9b0785cde50e3aafc6b6079969df61a4bc40f65322e5",
+    "asan.xml": "5088d8a229edec0e8ecebfa03465fd43f060372beecdbb1819457766b6265699",
+    "negative.json": "1484ecfa655b69b28e46e99c077fb91a8d4d308a0ab9de0461a5c10cb4bc23f5",
+    "preview.json": "339dbbbb377afd73a4956dbbaca22afb9460df59ea8bc7f0d3852bd6709e3565",
+    "registered.json": "061709cc984e90e5acfc0efb1eb625d3318d204685a1f2006a5081c8746a70d4",
+    "release.xml": "4bd85620fb5a8081d86192c0f9031e2e4db461aa70afa0f1cc4f7dcdb50d0de1"
+  }
+}

@@ -1,4 +1,4 @@
-"""Compile the Phase 3 GXML/GCSS subset using the existing native DSL backend."""
+"""Validate registered GXML documents or compile the Settings GXML/GCSS subset."""
 import argparse
 from dataclasses import dataclass
 import hashlib
@@ -8,44 +8,11 @@ import re
 import subprocess
 import sys
 import tempfile
-from xml.parsers import expat
+import gxml_schema
+from gxml_schema import BINDING, CLASS, Diagnostic, MAX_BYTES, NAME, NODE_ID, Origin
+from gxml_schema import LEGACY_MAX_NODES as MAX_NODES
 
-NAMESPACE = "urn:graphics-ui:gxml"
-MAX_BYTES = 65536
-MAX_NODES = 129  # One Window and 128 leaf elements.
-NAME = r"[A-Za-z_][A-Za-z_0-9]*"
-NODE_ID = re.compile(r"[a-z][a-z0-9-]{0,63}")
-CLASS = re.compile(r"[A-Za-z_][A-Za-z_0-9-]{0,63}")
 SELECTOR = re.compile(rf"#(?:{NODE_ID.pattern})|\.(?:{CLASS.pattern})|{NAME}")
-BINDING = re.compile(rf"\{{Binding ({NAME})(?:, Mode=(OneWay|TwoWay))?\}}")
-ROLES = {"Window": "canvas", "TextBlock": "label", "TextBox": "input", "Button": "button"}
-ATTRIBUTES = {
-    "Window": {"id", "class"},
-    "TextBlock": {"text"},
-    "TextBox": {"text", "onChange"},
-    "Button": {"text", "enabled", "onClick"},
-}
-GEOMETRY = {"x", "y", "width", "height"}
-
-
-class Diagnostic(ValueError):
-    pass
-
-
-@dataclass(frozen=True)
-class Origin:
-    file: str
-    line: int
-
-    def error(self, message):
-        raise Diagnostic(f"{self.file}:{self.line}: {message}")
-
-
-@dataclass(frozen=True)
-class Node:
-    tag: str
-    attributes: dict[str, str]
-    origin: Origin
 
 
 @dataclass(frozen=True)
@@ -68,62 +35,7 @@ def load(path):
 
 
 def parse_gxml(file, source):
-    if len(source.encode("utf-8")) > MAX_BYTES:
-        Origin(file, 1).error("GXML source exceeds 64 KiB")
-    parser = expat.ParserCreate(encoding="UTF-8", namespace_separator="|")
-    parser.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
-    depth = 0
-    nodes, ids = [], set()
-
-    def origin():
-        return Origin(file, parser.CurrentLineNumber)
-
-    def start(qname, attrs):
-        nonlocal depth
-        uri, _, tag = qname.rpartition("|")
-        at = origin()
-        if uri != NAMESPACE or tag not in ROLES:
-            at.error(f"Unsupported GXML element {qname}")
-        if (depth == 0) != (tag == "Window") or depth >= 2 or len(nodes) == MAX_NODES:
-            at.error("Expected one Window with at most 128 leaf children")
-        allowed = ATTRIBUTES[tag] if tag == "Window" else ATTRIBUTES[tag] | GEOMETRY | {"id", "class"}
-        if unexpected := attrs.keys() - allowed:
-            at.error(f"Unsupported {tag} attribute {min(unexpected)}")
-        identifier = attrs.get("id", "")
-        if not NODE_ID.fullmatch(identifier) or identifier in ids:
-            at.error(f"Missing, invalid or duplicate id {identifier!r}")
-        classes = attrs.get("class", "").split()
-        if len(classes) > 8 or any(not CLASS.fullmatch(item) for item in classes):
-            at.error("Expected up to eight simple class names")
-        ids.add(identifier)
-        nodes.append(Node(tag, attrs, at))
-        depth += 1
-
-    def end(_):
-        nonlocal depth
-        depth -= 1
-
-    def characters(value):
-        if value.strip():
-            origin().error("Set visible content with the text attribute")
-
-    def disallowed(*_):
-        origin().error("DTD, entities and processing instructions are prohibited")
-
-    def declaration(version, encoding, _):
-        if version != "1.0" or (encoding and encoding.lower() != "utf-8"):
-            origin().error("Expected XML 1.0 with UTF-8 encoding")
-
-    parser.StartElementHandler, parser.EndElementHandler = start, end
-    parser.CharacterDataHandler = characters
-    parser.StartDoctypeDeclHandler = parser.EntityDeclHandler = disallowed
-    parser.ExternalEntityRefHandler = parser.ProcessingInstructionHandler = disallowed
-    parser.XmlDeclHandler = declaration
-    try:
-        parser.Parse(source, True)
-    except expat.ExpatError as error:
-        Origin(file, error.lineno).error(str(error))
-    return nodes
+    return gxml_schema.validate_legacy(file, source)
 
 
 def dimension(value, at, minimum):
@@ -225,7 +137,7 @@ def lower(nodes, rules):
     for node in nodes:
         attrs, at = node.attributes, node.origin
         styles = cascade(node, rules)
-        emit(f"  {ROLES[node.tag]} {json.dumps(attrs['id'])} {{", at)
+        emit(f"  {gxml_schema.TYPES[node.tag].legacy_role} {json.dumps(attrs['id'])} {{", at)
         if node.tag == "Window":
             if styles:
                 next(iter(styles.values()))[1].error("Window style is outside the prototype subset")
@@ -320,13 +232,30 @@ def compile_ui(markup, style, codegen, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--markup", type=Path, required=True)
-    parser.add_argument("--style", type=Path, required=True)
-    parser.add_argument("--codegen", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--describe-schema", action="store_true", help="Print the registered types and properties as JSON")
+    mode.add_argument("--validate", action="store_true", help="Check the 0.2 schema without generating native code")
+    for option in ("markup", "style", "codegen", "output", "model"):
+        parser.add_argument(f"--{option}", type=Path)
     args = parser.parse_args()
+    native = args.style, args.codegen, args.output
     try:
-        compile_ui(args.markup, args.style, args.codegen, args.output)
+        if args.describe_schema:
+            if args.markup or args.model or any(native):
+                parser.error("--describe-schema takes no input or output paths")
+            print(json.dumps(gxml_schema.describe_schema(), indent=2))
+        elif args.validate:
+            if not args.markup or args.markup.suffix != ".gxml" or any(native):
+                parser.error("--validate requires --markup <file.gxml> and accepts an optional --model <file.json>")
+            model = gxml_schema.parse_model(args.model.name, load(args.model)[1]) if args.model else None
+            nodes = gxml_schema.validate_document(args.markup.name, load(args.markup)[1], model)
+            print(json.dumps({"schema": gxml_schema.VERSION, "nodes": len(nodes),
+                              "components": sum(node.element.tag == "Component" for node in nodes),
+                              "resources": sum(node.element.tag == "Resource" for node in nodes)}))
+        else:
+            if not args.markup or not all(native) or args.model:
+                parser.error("Native compilation requires --markup, --style, --codegen and --output")
+            compile_ui(args.markup, args.style, args.codegen, args.output)
     except (OSError, Diagnostic, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"{error}\n")
 

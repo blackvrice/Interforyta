@@ -24,6 +24,8 @@ flowchart LR
 
 0.1.0은 GXML을 파싱해 타입·이름·입력 크기를 1차 검사한 뒤 기존 `layout.gui`의 Program과 C++ 검사기로 내린다. GCSS의 정적 크기·색상은 그 과정에서 해석한다. 기존 생성기는 스키마·명령을 검증해 `layout.generated.hpp`와 프레임 함수·메타데이터를 만든다. `layout.map.json`에는 원본과 산출물 SHA-256, 중간 줄과 네이티브 줄의 GXML/GCSS 출처가 있다. 원본은 현재 줄 단위로 제공한다. 산출물은 임시 폴더에서 검증 후 파일 단위로 교체하고 맵을 마지막에 게시한다. 소비 도구는 맵과 산출물의 해시를 대조한다. 이 실험 IR은 교환용 제품 포맷을 확정하기 위한 비교 입력이다.
 
+P4-08의 `gxmlc.py --validate`는 공유 레지스트리에서 0.2 타입, 속성, 슬롯과 중첩 경계를 검사한다. 로컬 컴포넌트, 리소스와 호스트 필드의 참조 그래프 및 이벤트 계약을 검증하며, CLI `--describe-schema`가 같은 등록 정보를 JSON으로 제공한다. [등록 문법과 실행](GXML_SCHEMA.md)
+
 ## AOT 출력 후보와 측정 계획
 
 | 후보 | 장점과 비용 | 현재 근거 |
@@ -63,4 +65,4 @@ Windows EXE·Linux ELF·macOS Mach-O/APP Bundle에 native UI를 연결할 계획
 
 기존 Builder·`.gui`·XML/CSS 연구 예제를 계속 빌드할 수 있다. 새로운 언어를 시도하려면 기존 상태·명령 구현을 유지하고 우선 Window의 표시 상자·입력·버튼을 GXML로 옮긴다. 스타일은 GCSS 단순 규칙부터 매핑하고, 이름·타입 진단과 프레임 기록을 이전 화면과 대조한다. 큰 문서의 자동 변환과 호환 정책은 새 스키마 버전의 납품 과제다. [마크업·스타일 예제](../prototypes/gxml/settings.gxml) · [로컬 빌드](research/GXML_PHASE3_REPORT.md#재현)
 
-언어 증거의 버전은 `0.1.0-preview`, 산출물 매핑 포맷은 `1`이다. 제품 CMake 개발 버전 `0.0.1`은 기존 패키지 수명에 맞춘다. 다음 언어 버전은 스키마·Core 스타일과 실행 증거, IR/출력 후보, 도구, 확장·배포 순서로 올린다. [기존 Phase와 버전 대응](ROADMAP.md#p3-언어-보완과-후속-구현)
+Settings 생성 경로의 언어 버전은 `0.1.0-preview`, 산출물 매핑 포맷은 `1`이다. 등록 검증은 `0.2-schema-preview`를 보고하고 CMake 패키지는 `0.0.1`을 유지한다. 다음 단계는 공통 문서와 GCSS Core 실행이다. [기존 Phase와 버전 대응](ROADMAP.md#p3-언어-보완과-후속-구현)

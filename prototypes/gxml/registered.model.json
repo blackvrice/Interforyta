@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "fields": {
+    "username": {"type": "text"},
+    "valid": {"type": "bool", "depends": ["username"]},
+    "status": {"type": "text", "depends": ["username", "valid"]}
+  },
+  "commands": {
+    "set_username": {"argument": "text", "writes": "username"},
+    "save": {"argument": null}
+  }
+}

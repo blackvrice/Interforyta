@@ -12,7 +12,7 @@ add_custom_command(OUTPUT "${stamp}"
   COMMAND "${Python3_EXECUTABLE}" "${compiler}" --markup "${markup}" --style "${style}"
     --codegen "$<TARGET_FILE:gui_dsl_codegen>" --output "${generated}"
   COMMAND "${CMAKE_COMMAND}" -E touch "${stamp}"
-  DEPENDS gui_dsl_codegen "${compiler}" "${markup}" "${style}"
+  DEPENDS gui_dsl_codegen "${compiler}" "${PROJECT_SOURCE_DIR}/tools/gxml_schema.py" "${markup}" "${style}"
   VERBATIM)
 add_custom_target(gui_gxml_sources DEPENDS "${stamp}")
 

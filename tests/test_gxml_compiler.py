@@ -11,10 +11,13 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import gxmlc
+import gxml_schema as schema
 
 SAMPLE = ROOT / "prototypes/gxml"
 XML = (SAMPLE / "settings.gxml").read_text(encoding="utf-8")
 CSS = (SAMPLE / "settings.gcss").read_text(encoding="utf-8")
+REGISTERED = (SAMPLE / "registered.gxml").read_text(encoding="utf-8")
+MODEL_SOURCE = (SAMPLE / "registered.model.json").read_text(encoding="utf-8")
 
 
 class Frontend(unittest.TestCase):
@@ -84,6 +87,133 @@ class Frontend(unittest.TestCase):
                     self.assertEqual(result, self.check_lower(**args))
 
 
+class RegisteredSchema(unittest.TestCase):
+    @staticmethod
+    def document(children=""):
+        return f'<Window xmlns="{schema.NAMESPACE}" id="root">{children}</Window>'
+
+    def check(self, xml=REGISTERED, model=MODEL_SOURCE):
+        return schema.validate_document("ui.gxml", xml, schema.parse_model("model.json", model))
+
+    def test_registered_types_slots_defaults_and_typed_references(self):
+        nodes = self.check()
+        self.assertEqual(len(nodes), 13)
+        by_id = {node.element.attributes["id"]: node for node in nodes}
+        self.assertEqual(by_id["settings"].properties, {"columns": 2})
+        self.assertEqual(by_id["card-content"].properties, {"orientation": "vertical"})
+        self.assertEqual(by_id["summary-card"].slot, "definitions")
+        self.assertEqual(by_id["current-summary"].slot, "content")
+        self.assertEqual(by_id["accent"].properties["value"], "#3366aa")
+        self.assertEqual(by_id["body-font"].properties["value"], 1)
+        self.assertEqual(by_id["caption-color"].properties["value"], schema.Reference("resource", "accent"))
+        self.assertEqual(by_id["username"].properties["text"], schema.Reference("binding", "username", "TwoWay"))
+        self.assertEqual(by_id["status"].properties["font"], schema.Reference("resource", "body-font"))
+        descriptions = schema.describe_schema()
+        self.assertEqual(descriptions["types"]["ScrollView"]["slots"]["content"]["maximum"], 1)
+        self.assertEqual(descriptions["types"]["TextBlock"]["legacy_role"], "label")
+        change = descriptions["types"]["TextBox"]["properties"]["onChange"]
+        self.assertEqual((change["argument"], change["writes_binding"]), ("text", "text"))
+
+    def test_registered_location_namespace_property_and_slot_errors(self):
+        for xml, code in (
+            (self.document('\n  <TextBlock xmlns="urn:foreign" id="a"/>'), "E_NAMESPACE"),
+            (self.document('\n  <Unregistered id="a"/>'), "E_TYPE"),
+            (self.document('\n  <TextBlock id="a" xmlns:x="urn:extra" x:text="text"/>'), "E_PROPERTY"),
+            (self.document('\n  <TextBox id="a"/>'), "E_PROPERTY"),
+            (self.document('\n  <Grid id="a" columns="0"/>'), "E_VALUE"),
+            (self.document('\n  <Panel id="root"/>'), "E_ID"),
+            (self.document('\n  <Panel id="a" slot="definitions"/>'), "E_SLOT"),
+            (self.document('\n  <ScrollView id="a"/>'), "E_SLOT"),
+            (self.document('\n  <Panel id="a"><Resource id="r" type="color" value="#123456"/></Panel>'), "E_SLOT"),
+            (self.document('\n  <TextBlock id="a"><TextBlock id="b"/></TextBlock>'), "E_SLOT"),
+            (self.document('\n  <ScrollView id="a"><Panel id="b"/><Panel id="c"/></ScrollView>'), "E_SLOT"),
+        ):
+            with self.subTest(code=code, xml=xml), self.assertRaisesRegex(gxmlc.Diagnostic, rf"^ui\.gxml:2:\d+: {code}:"):
+                self.check(xml)
+        with self.assertRaisesRegex(gxmlc.Diagnostic, r"^ui\.gxml:2:3: E_TYPE:"):
+            self.check(self.document('\n  <Unknown id="new"/>'))
+
+    def test_reference_and_event_types(self):
+        for before, after, code in (
+            ('{Resource caption-color}', '{Resource missing-color}', 'E_REFERENCE'),
+            ('{Resource caption-color}', '{Resource body-font}', 'E_TYPE'),
+            ('value="#3366AA"', 'value="https://example.invalid/asset"', 'E_VALUE'),
+            ('value="#3366AA"', 'value="{Resource body-font}"', 'E_TYPE'),
+            ('component="summary-card"', 'component="missing-card"', 'E_REFERENCE'),
+            ('onClick="save"', 'onClick="set_username"', 'E_TYPE'),
+            ('onClick="save"', 'onClick="unregistered"', 'E_REFERENCE'),
+            ('{Binding valid}', '{Binding username}', 'E_TYPE'),
+            ('{Binding status}', '{Binding missing}', 'E_REFERENCE'),
+            ('{Binding username, Mode=TwoWay}', '{Binding status, Mode=TwoWay}', 'E_TYPE'),
+            ('{Binding username, Mode=TwoWay}', '{Binding username}', 'E_BINDING'),
+        ):
+            with self.subTest(after=after), self.assertRaisesRegex(gxmlc.Diagnostic, rf"^ui\.gxml:\d+:\d+: {code}:"):
+                self.check(REGISTERED.replace(before, after))
+        model = json.loads(MODEL_SOURCE)
+        model["fields"]["other"] = {"type": "text"}
+        model["commands"]["set_username"]["writes"] = "other"
+        with self.assertRaisesRegex(gxmlc.Diagnostic, "E_BINDING: TwoWay binding requires"):
+            self.check(model=json.dumps(model))
+
+    def test_component_resource_and_binding_cycles(self):
+        loop = self.document('<Component id="first"><Use id="next" component="second"/></Component>'
+                             '<Component id="second"><Use id="back" component="first"/></Component>')
+        with self.assertRaisesRegex(gxmlc.Diagnostic, "E_CYCLE: component cycle: first -> second -> first"):
+            self.check(loop)
+        with self.assertRaisesRegex(gxmlc.Diagnostic, "E_CYCLE: resource cycle: accent -> caption-color -> accent"):
+            self.check(REGISTERED.replace('#3366AA', '{Resource caption-color}'))
+        model = json.loads(MODEL_SOURCE)
+        model["fields"]["username"]["depends"] = ["status"]
+        with self.assertRaisesRegex(gxmlc.Diagnostic, "E_CYCLE: binding cycle: username -> status -> username"):
+            self.check(model=json.dumps(model))
+        with self.assertRaisesRegex(gxmlc.Diagnostic, "E_REFERENCE: Unknown component 'missing'"):
+            self.check(loop.replace('component="first"', 'component="missing"'))
+
+    def test_limits_and_rejects_external_markup(self):
+        nested = self.document("".join(f'<Panel id="p-{n}">' for n in range(31)) + "</Panel>" * 31)
+        self.assertEqual(len(self.check(nested)), schema.MAX_DEPTH)
+        for invalid, code in (
+            (nested.replace('</Panel>', '<Panel id="last"/></Panel>', 1), 'E_LIMIT'),
+            (self.document('<TextBlock id="a" ' + ' '.join(f'a{n}="x"' for n in range(16)) + '/>'), 'E_LIMIT'),
+            (self.document() + " " * schema.MAX_BYTES, 'E_LIMIT'),
+            ('<!DOCTYPE Window SYSTEM "https://example.invalid/model.dtd">' + self.document(), 'E_XML'),
+            ('<?xml-stylesheet href="unsafe.gcss"?>' + self.document(), 'E_XML'),
+        ):
+            with self.subTest(code=code), self.assertRaisesRegex(gxmlc.Diagnostic, f"{code}:"):
+                self.check(invalid)
+        panels = ['<Panel id="p-{0}">{1}</Panel>'.format(group, ''.join(
+            f'<TextBlock id="n-{group}-{index}"/>' for index in range(count)))
+            for group, count in enumerate((128, 128, 128, 123))]
+        self.assertEqual(len(self.check(self.document("".join(panels)))), schema.MAX_NODES)
+        panels[-1] = panels[-1].replace('</Panel>', '<TextBlock id="extra"/></Panel>')
+        with self.assertRaisesRegex(gxmlc.Diagnostic, "E_LIMIT:"):
+            self.check(self.document("".join(panels)))
+
+    def test_untrusted_model_shape_and_dependencies(self):
+        for bad, code in (
+            ('{"format":1,"format":1,"fields":{},"commands":{}}', 'E_MODEL'),
+            ('{"format":true,"fields":{},"commands":{}}', 'E_MODEL'),
+            ('{"format":1,"fields":{"valid":{"type":"bool","depends":["missing"]}},"commands":{}}', 'E_REFERENCE'),
+            ('{"format":1,"fields":{"valid":{"type":[]}},"commands":{}}', 'E_MODEL'),
+            ('{"format":1,"fields":{},"commands":{"save":{"argument":null,"writes":[]}}}', 'E_MODEL'),
+            (' ' * (schema.MAX_BYTES + 1), 'E_LIMIT'),
+        ):
+            with self.subTest(code=code, preview=bad[:100]), self.assertRaisesRegex(gxmlc.Diagnostic, rf"model\.json:1:1: {code}:"):
+                schema.parse_model("model.json", bad)
+
+    def test_schema_cli(self):
+        cli = [sys.executable, ROOT / "tools/gxmlc.py"]
+        description = checked([*cli, "--describe-schema"])
+        self.assertEqual(description, json.loads(json.dumps(schema.describe_schema())))
+        result = checked([*cli, "--validate", "--markup", SAMPLE / "registered.gxml", "--model", SAMPLE / "registered.model.json"])
+        self.assertEqual(result, {"schema": schema.VERSION, "nodes": 13, "components": 1, "resources": 3})
+        settings = checked([*cli, "--validate", "--markup", SAMPLE / "settings.gxml", "--model", SAMPLE / "registered.model.json"])
+        self.assertEqual(settings, {"schema": schema.VERSION, "nodes": 5, "components": 0, "resources": 0})
+        missing_model = run([*cli, "--validate", "--markup", SAMPLE / "registered.gxml"])
+        self.assertEqual(missing_model.returncode, 1)
+        self.assertRegex(missing_model.stderr, r"^registered\.gxml:8:7: E_REFERENCE: Unknown binding field 'status'")
+
+
 def run(arguments, *, cwd=None):
     return subprocess.run([str(arg) for arg in arguments], cwd=cwd, capture_output=True,
                           encoding="utf-8", errors="replace", timeout=20)
@@ -139,6 +269,10 @@ def integration(codegen, exe, generated):
             with unittest.TestCase().assertRaisesRegex(gxmlc.Diagnostic, rf"^settings\.gxml:\d+: {diagnostic}:"):
                 gxmlc.compile_ui(markup, style, codegen, result)
             assert original == {name: (result / name).read_bytes() for name in names}
+        markup.write_text(REGISTERED, encoding="utf-8", newline="\n")
+        with unittest.TestCase().assertRaisesRegex(gxmlc.Diagnostic, r"^settings\.gxml:\d+: Expected one Window"):
+            gxmlc.compile_ui(markup, style, codegen, result)
+        assert original == {name: (result / name).read_bytes() for name in names}
         markup.write_text(XML, encoding="utf-8", newline="\n")
         style.write_text(CSS.replace("320px", "312px"), encoding="utf-8", newline="\n")
         gxmlc.compile_ui(markup, style, codegen, result)
@@ -152,7 +286,7 @@ def main():
     for flag in ("codegen", "executable", "generated"):
         parser.add_argument(f"--{flag}", type=Path, required=True)
     args = parser.parse_args()
-    suite = unittest.defaultTestLoader.loadTestsFromTestCase(Frontend)
+    suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
     if not unittest.TextTestRunner(stream=sys.stdout).run(suite).wasSuccessful():
         raise SystemExit(1)
     integration(args.codegen.resolve(), args.executable.resolve(), args.generated.resolve())
