@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "task_id": "P7-01",
+  "date_seoul": "2026-11-25",
+  "status": "unicode_edit_boundaries_and_text_backend_scope_verified",
+  "configuration": "Windows x64 MSVC 19.44 Release and AddressSanitizer, installed Core, DirectWrite and WARP",
+  "parent_source_commit": "bea35cb772daad7a29c0d376e7bd19c4422e58e2",
+  "unicode": {
+    "unicode": "17.0.0",
+    "corpus_cases": 766,
+    "uax29_revision": 47,
+    "generated_ranges": 833,
+    "license_installed": true
+  },
+  "directwrite": {
+    "cases": 9,
+    "dll_version": "10.0.26100.9949 (WinBuild.160101.0800)",
+    "jamo_graphemes": 1,
+    "jamo_layout_clusters": 3,
+    "observed_fallback_families": [
+      "Malgun Gothic",
+      "Nirmala UI",
+      "Segoe UI Emoji"
+    ],
+    "missing_glyph_observed": true
+  },
+  "candidate": {
+    "harfbuzz": "12.3.2",
+    "freetype": "2.13.3",
+    "shaping_runs": 7,
+    "raster_cases": 3
+  },
+  "scope": "UTF-8 byte boundaries and Windows shaping qualification. Candidate shaping and grayscale raster components run in isolation.",
+  "source_files_sha256": {
+    ".gitattributes": "4b8211b30be5a3e7373921fe9a906bac60556fbcbfc39f2aa87e8182ab7d0e71",
+    ".github/workflows/core-contracts.yml": "a7d58be9bde8275e366e4117cc3f702b5322142923ff672ba4af89da3e1886a6",
+    "CMakeLists.txt": "363e4378424369f22d8c07e33676ee8e98c4ce5298cdd81abb67c1df1508edae",
+    "include/graphics-ui/core/text.hpp": "363e197f2e23659da704aa0c38e4aabd7b49096045cfb23a987a7d92035b997a",
+    "src/core/text.cpp": "66ad35b73f38f2c3f98b4854a0c3d9933b4cab315234488b0f240c25490b57e4",
+    "src/core/utf8.hpp": "01c4c940dff7ea7a5067860c494de89e6c52b88a9190391169d46bd61f053833",
+    "src/core/unicode_graphemes.inc": "7f17dc6cf45d631176297f821795165663d707245f4efe347559fb6232957c90",
+    "tests/core_text_tests.cpp": "3e9756aa178000083d58430abe691357e19d8ca17f0d71c20858b9ed5c1ca603",
+    "tests/core-consumer/main.cpp": "940762443eb4f1d4f70f4fc6ce552f414d841af1e51e12f801accaa5ec539db8",
+    "tests/win32_text_probe.cpp": "69a8918e69a19c8407dac4f387a22ce12546e04f2f7f0ec4b8657dffd8597574",
+    "third_party/unicode/17.0.0/SOURCES.json": "87661a2922613f5c73df88518d0cbc9378b2d9d277ea3f41dd1473ea6815c433",
+    "third_party/unicode/17.0.0/GraphemeBreakTest.txt": "e2d134d2c52919bace503ebb6a551c1855fe1a1faec18478c78fff254a1793ec",
+    "third_party/unicode/17.0.0/license.txt": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+    "tools/generate_unicode_graphemes.py": "f25b8400bb339a4a8cb0bf2e38f233b4c918a937b526f5b3cdd7f4c1e5c50439",
+    "tools/probe_text_candidate.py": "4b4eb8b57dd40c0f2b164e436db9bac5bafdb73e52dd874e79bd1c48e27e1980",
+    "prototypes/text-pipeline/CMakeLists.txt": "c8af1717a60bef1ea23908683ef5d9f3d0259cd380c5d45dd159d9b5b9b93d7f",
+    "prototypes/text-pipeline/freetype_probe.cpp": "2c08e3c3a21283489ef94c9b47c26fc33542f6ed97281a3891f3d147f718ecd1"
+  },
+  "files_sha256": {
+    "asan.xml": "b10120c33f6f0a41c175aa009ac69e4975f5ec8d1b33fee53878390068ea3d02",
+    "candidate.json": "000426cd78643d4dd05f804ef674b4e4192d85a2717fed574bbca28cc2443cdb",
+    "directwrite.jsonl": "b5792fd0347d90b4daefce81b72d6e1aebbfa8cee24b03678c3223e8f5c689dd",
+    "installed-consumer.xml": "80b8b166201d32131fe4e994db21a86fa265dc08ea3bca3c0c8c279d1516158a",
+    "installed-examples.xml": "0219197040a1a5f7cc59eeec481be08c95285ad745cad95cf22199d1372deba1",
+    "release.xml": "8dcc239523ef1bc96f05a1436c9c938d0bc0be7b81c2c2912e7e533b1cb02ee4",
+    "sdk.xml": "e39a9908c2b9ea1e14c56f8209921585b67806da80d6f186cc702b85b63b9705",
+    "unicode-core.jsonl": "1f0d299cdf6512eb5c56c1b6e5c4f8b1a2bfd5b9f6e3e0eb437dd9d4ade26a07"
+  },
+  "tests_passed": {
+    "release": 59,
+    "installed-consumer": 1,
+    "installed-examples": 12,
+    "asan": 5,
+    "sdk": 6
+  }
+}

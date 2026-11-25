@@ -2,6 +2,7 @@
 #include <graphics-ui/core/render.hpp>
 #include <graphics-ui/core/state_store.hpp>
 #include <graphics-ui/core/style.hpp>
+#include <graphics-ui/core/text.hpp>
 
 #include <array>
 
@@ -9,6 +10,10 @@ using namespace graphics_ui::core;
 static_assert(version.major == 0 && version.minor == 0 && version.patch == 1);
 
 int main() {
+    const auto text_offsets = textBoundaries("e\xcc\x81");
+    if (!text_offsets || text_offsets->scalars != std::vector<std::size_t>{0, 1, 3} ||
+        text_offsets->graphemes != std::vector<std::size_t>{0, 3}) return 1;
+
     auto buffer = ByteBuffer::create(8);
     if (!buffer || buffer->bytes().size() != 8 || buffer->bytes().front() != std::byte{0}) return 1;
     buffer->bytes().back() = std::byte{42};

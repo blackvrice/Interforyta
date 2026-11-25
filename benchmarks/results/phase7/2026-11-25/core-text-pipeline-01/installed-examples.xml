@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="12"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="sliveriver"
+	time="0"
+	timestamp="2026-11-25T12:54:46"
+	>
+	<testcase name="core_hello_world_snapshot_contracts" classname="core_hello_world_snapshot_contracts" time="0.061785" status="run">
+		<properties/>
+		<system-out>-- Matched D:/source/GraphicsUI/examples/headless/snapshots/hello_world.txt
+</system-out>
+	</testcase>
+	<testcase name="core_settings_snapshot_contracts" classname="core_settings_snapshot_contracts" time="0.056547" status="run">
+		<properties/>
+		<system-out>-- Matched D:/source/GraphicsUI/examples/headless/snapshots/settings.txt
+</system-out>
+	</testcase>
+	<testcase name="core_example_lifetime_contracts" classname="core_example_lifetime_contracts" time="0.0120951" status="run">
+		<properties/>
+		<system-out>Verified 64 complete Settings create/remove/remount/close cycles
+</system-out>
+	</testcase>
+	<testcase name="core_settings_style_contracts" classname="core_settings_style_contracts" time="0.0094692" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_settings_value_contracts" classname="core_settings_value_contracts" time="0.0100602" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_virtual_list_contracts" classname="core_virtual_list_contracts" time="0.0479151" status="run">
+		<properties/>
+		<system-out>{"items":10000,"frames":257,"row_bound":7,"max_realized_rows":7,"max_recorded_draws":14,"total_realized_rows":1612,"selection_checks_passed":true}
+{"items":100000,"frames":257,"row_bound":7,"max_realized_rows":7,"max_recorded_draws":14,"total_realized_rows":1620,"selection_checks_passed":true}
+</system-out>
+	</testcase>
+	<testcase name="core_data_view_scale_contracts" classname="core_data_view_scale_contracts" time="0.159649" status="run">
+		<properties/>
+		<system-out>{"items":10000,"scroll_frames_per_view":33,"table_peak_rows":6,"table_peak_draws":24,"tree_peak_rows":6,"tree_peak_draws":12,"identity_checks_passed":true}
+{"items":100000,"scroll_frames_per_view":33,"table_peak_rows":7,"table_peak_draws":28,"tree_peak_rows":7,"tree_peak_draws":14,"identity_checks_passed":true}
+</system-out>
+	</testcase>
+	<testcase name="core_visual_effects_contracts" classname="core_visual_effects_contracts" time="0.0155085" status="run">
+		<properties/>
+		<system-out>{"active_frames":240,"idle_ticks":240,"idle_rebuilds":0,"forced_idle_rebuilds":240,"draws_per_frame":4,"active_frame_p50_ns":1400,"active_frame_p95_ns":1500,"idle_sample_total_ns":1100,"forced_idle_total_ns":330200,"completion_and_cancel_passed":true}
+</system-out>
+	</testcase>
+	<testcase name="core_settings_fixture_contracts" classname="core_settings_fixture_contracts" time="0.0177969" status="run">
+		<properties/>
+		<system-out>{"screen":"settings","events":8,"saves":1,"username_scalar_limit":32,"status":"passed"}
+</system-out>
+	</testcase>
+	<testcase name="core_dashboard_fixture_contracts" classname="core_dashboard_fixture_contracts" time="0.0202795" status="run">
+		<properties/>
+		<system-out>{"screen":"dashboard","model_rows":100000,"peak_submitted_rows":10,"selected":99999,"wide_columns":3,"latency_ms":null,"status":"passed"}
+</system-out>
+	</testcase>
+	<testcase name="core_editor_fixture_contracts" classname="core_editor_fixture_contracts" time="0.0099019" status="run">
+		<properties/>
+		<system-out>{"screen":"editor","saves":3,"drops":2,"selected":"Cube","x":2.5,"status":"passed"}
+</system-out>
+	</testcase>
+	<testcase name="core_m1_fixture_contracts" classname="core_m1_fixture_contracts" time="0.0204357" status="run">
+		<properties/>
+		<system-out>{"screen":"m1","model_rows":100000,"peak_submitted_rows":10,"selected":99999,"wide_columns":4,"latency_ms":42,"status":"passed"}
+</system-out>
+	</testcase>
+</testsuite>

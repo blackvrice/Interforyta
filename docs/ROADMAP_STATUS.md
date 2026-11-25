@@ -2,7 +2,7 @@
 
 기준일: **2026-11-25 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 105개 작업은 **완료65 · 진행중7 · 미진행33**이다. 완료는 각 행의 검증 범위를 따른다.
+현재 105개 작업은 **완료66 · 진행중7 · 미진행32**이다. 완료는 각 행의 검증 범위를 따른다.
 두 headless 제품 예제와 설치 소비자가 G4를 통과했다. P5-01~06에서 D3D12 화면 밖 렌더와 제출 자원, 숨긴 swapchain 리사이즈, 장치 복구를 검증했다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -11,8 +11,8 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P7-01 텍스트 처리 기준](#not-started) | **미진행**. Unicode 경계·텍스트 shaping·글꼴 대체의 지원 기준과 검증 조건을 정한다. |
-| 이번 요청의 작업 | [P6-07 공통 화면·M1 통합](#p6-07) | **완료 · G6 PASS**. Settings·Dashboard·Editor 공통 fixture와 M1을 통과하고 화면 밖 캡처 19개를 확인했다. |
+| ▶ 다음 개발 포커스 | [P7-02 TextInput 편집 엔진](#not-started) | **미진행**. Unicode 그래핌 경계에 캐럿·선택·삭제·클립보드·undo를 연결한다. |
+| 이번 요청의 작업 | [P7-01 텍스트 처리 기준](#p7-01) | **완료**. Unicode 공식 766개 분할과 DirectWrite 9개 사례, HarfBuzz·FreeType 후보를 검증했다. |
 | 사용자 확인 완료 | [P5-07 실제 표시·Viewport·계측](#p5-07) | **완료**. 사용자가 Win32 표시를 직접 확인했다. 자동 표시 지연은 미측정이다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
@@ -97,14 +97,14 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 [G2 판정](research/G2_REVIEW.md) · [비교·평가·품질 게이트](research/PHASE3_ASSESSMENT.md) · [ADR](adr/README.md) · [기준선과 게이트별 결측](PHASE3_DESIGN_BASELINE_DRAFT.md#g3-판정과-남은-검증)
 
 <a id="not-started"></a>
-## 미진행33개 — 착수하지 않은 이유
+## 미진행32개 — 착수하지 않은 이유
 
 각 작업의 고유한 구현 부족·다음 행동은 [로드맵의 사유 컬럼](ROADMAP.md)에 적었다. 공통 선행 조건은 다음과 같다.
 
 | 작업 | 선행 조건과 현재 이유 |
 |---|---|
 | P4-08·09, P5-08·09, P8-07·08, P9-07, P10-08 | GXML·GCSS 실험 범위 이후의 제품 언어 작업이다. 공통 등록 스키마, 제품 Core/IR, AOT 비교 및 해당 소비자·플랫폼 근거가 필요하다. [버전과 선행 조건](ROADMAP.md#p3-언어-보완과-후속-구현) |
-| P7-01~06 | P2-10 Windows 입력·접근성 연구와 UTF-8 기준이 있다. 제품 text editing/shaping·실사용 IME·접근성 bridge 통합과 보조기기 검증이 남았다. |
+| P7-02~06 | Unicode 17 그래핌과 Windows shaping·글꼴 대체 기준을 확보했다. 편집 엔진, 실제 IME·접근성 bridge와 보조기기, 플랫폼별 입력·DPI가 필요하다. |
 | P8-01~06 | Core 트리를 확보했다. binding/layout/render 계약과 이를 관찰하는 제품 Inspector/Profiler가 남았다. |
 | P9-01~06 | 제품 API·컴포넌트·플랫폼 품질 선행. 경쟁 Editor의 고정3-pane는 제품 docking/media/game 통합 데모가 아님 |
 | P10-01~07 | 제품 baseline·안정 API·출시 범위가 없음. Research install/helper·SDK pin 정책은 제품 배포/성능/장시간 gate 완료를 뜻하지 않음 |
@@ -113,7 +113,7 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
 
 <a id="completed"></a>
-## 완료65개 — 어디까지 완료인가
+## 완료66개 — 어디까지 완료인가
 
 | 작업 | 완료 근거 | 포함하지 않는 범위 |
 |---|---|---|
@@ -160,6 +160,7 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 | <a id="p6-05"></a>P6-05 | [TableView·TreeView](CORE_API.md#data-views). 정렬·필터·펼치기, 두 축 셀 클립, 키 기반 선택과 잘못된 모델의 거부를 검증했다. 1만·10만 항목에서 뷰마다 33프레임씩 확인했고 모두 최대 7행을 그렸다. [실행 원자료](../benchmarks/results/phase6/2026-11-25/core-table-tree-01/summary.json) | 실제 창에서의 조작·표시, 열 헤더와 셀 편집, 가변 높이 행. |
 | <a id="p6-06"></a>P6-06 | [표현 효과·애니메이션](CORE_API.md#visual-effects). 클립·순서·재생·재시작·취소를 검증했다. WARP, 물리 D3D12 GPU, validation에서 각 2,420픽셀을 확인했다. 채널 최대 편차는 1이고 validation 오류는 0건이었다. CPU 기록·Mock 재생 비용과 유휴 재기록 0회를 보존했다. [실행 원자료](../benchmarks/results/phase6/2026-11-25/core-visual-animation-01/summary.json) | 실제 창 표시 지연·GPU 시간, 회전과 별도 레이어 합성. |
 | <a id="p6-07"></a>P6-07 | [공통 화면·M1](CORE_API.md#common-screens) **G6 PASS**. Settings 이벤트 8개, Dashboard의 기본·M1 가상 목록(10만 항목에서 10행), Editor 저장 3회·드롭 2회와 Inspector 업데이트, Latency 24→42ms를 검증했다. WARP·물리 GPU validation에서 각 19프레임과 색상 표본 32개를 확인했다. [캡처·원자료](../benchmarks/results/phase6/2026-11-25/core-common-screens-01/summary.json) | 실제 OS 입력·창 표시·IME·저장 지속성, Editor의 실제 GPU Viewport와 도킹, M1 작성 시간. |
+| <a id="p7-01"></a>P7-01 | [텍스트 처리 기준](TEXT_PIPELINE.md). Core API는 원문 바이트의 스칼라·그래핌 경계를 분리하고 공식 766개를 통과했다. DirectWrite에서 폴백·RTL·클러스터 9개 사례를 관측했다. HarfBuzz 7회·FreeType 3개 래스터 결과와 설치 Unicode 라이선스를 확인했다. [실행 원자료](../benchmarks/results/phase7/2026-11-25/core-text-pipeline-01/summary.json) | 캐럿·선택·클립보드·undo, 실제 IME, 다른 OS의 shaping·글꼴 대체 통합. |
 
 <a id="gxml-gcss"></a>
 ### GXML·GCSS 기능별 체크

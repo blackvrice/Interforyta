@@ -5,6 +5,8 @@
 *.json text eol=lf
 *.yml text eol=lf
 *.png binary
+third_party/unicode/17.0.0/GraphemeBreakTest.txt -text -whitespace
+third_party/unicode/17.0.0/license.txt -text -whitespace
 # Preserve byte hashes in raw experiment evidence across Windows and other clones.
 benchmarks/results/settings/** -text -whitespace
 benchmarks/results/dashboard/** -text -whitespace
@@ -22,5 +24,6 @@ benchmarks/results/phase3/** -text -whitespace
 benchmarks/results/phase4/** -text -whitespace
 benchmarks/results/phase5/** -text -whitespace
 benchmarks/results/phase6/** -text -whitespace
+benchmarks/results/phase7/** -text -whitespace
 benchmarks/results/first-implementation/** -text -whitespace
 benchmarks/results/authoring-prototypes/** -text -whitespace

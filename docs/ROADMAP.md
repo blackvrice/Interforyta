@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | [P7-01 텍스트 처리 기준](ROADMAP_STATUS.md#not-started) | **미진행**. Unicode 경계·텍스트 shaping·글꼴 대체의 지원 기준과 검증 조건을 정한다. |
-| 이번 요청의 작업 | [P6-07 공통 화면·M1 통합](ROADMAP_STATUS.md#p6-07) | **완료 · G6 PASS**. Settings·Dashboard·Editor 공통 fixture와 M1을 통과하고 화면 밖 캡처 19개를 확인했다. |
+| ▶ 다음 개발 포커스 | [P7-02 TextInput 편집 엔진](ROADMAP_STATUS.md#not-started) | **미진행**. Unicode 그래핌 경계에 캐럿·선택·삭제·클립보드·undo를 연결한다. |
+| 이번 요청의 작업 | [P7-01 텍스트 처리 기준](ROADMAP_STATUS.md#p7-01) | **완료**. Unicode 공식 766개 분할과 DirectWrite 9개 사례, HarfBuzz·FreeType 후보를 검증했다. |
 | 사용자 확인 완료 | [P5-07 실제 표시·Viewport·계측](ROADMAP_STATUS.md#p5-07) | **완료**. 사용자가 Win32 표시를 직접 확인했다. 자동 표시 지연은 미측정이다. |
 | Phase 4 착수 승인 | [P3-08 설계 기준선](ROADMAP_STATUS.md#phase4-entry) | **사용자 승인 완료**. G3 기술 판정은 **BLOCKED**이며 게이트별 제품 검증을 계속 추적한다. |
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
@@ -379,8 +379,8 @@ Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P7-01 | 미진행 | UTF-8 검사만으로 grapheme/shaping/fallback을 보증할 수 없다. text 의존성 선택·실험이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | **▶ 다음 개발 포커스** · Unicode·grapheme·shaping·fallback 정책 | text pipeline·의존성/폰트 license 표 | byte/codepoint/grapheme 경계 분리, HarfBuzz/FreeType 등 실제 선택 근거 |
-| P7-02 | 미진행 | P6-03은 TextInput의 전체 확정 문자열을 검증한다. caret/selection/clipboard/undo와 복합 문자 편집 경계가 남았다. [상세](ROADMAP_STATUS.md#not-started) | caret/selection/edit/clipboard/undo | TextInput 편집 엔진 | 조합 문자·emoji·복합 스크립트·선택 삭제·복사/붙여넣기 검사 |
+| P7-01 | 완료 | UTF-8 바이트 기준으로 스칼라·그래핌 경계를 제공한다. Windows에는 DirectWrite를 유지하고 이식형 후보를 격리 검증했다. [상세](ROADMAP_STATUS.md#p7-01) | Unicode·grapheme·shaping·fallback 정책 | [텍스트 처리 기준과 라이선스](TEXT_PIPELINE.md) | Unicode 17 공식 766개, DirectWrite 9개, HarfBuzz 7회·FreeType 래스터 3개 |
+| P7-02 | 미진행 | P6-03은 TextInput의 전체 확정 문자열을 검증한다. caret/selection/clipboard/undo와 복합 문자 편집 경계가 남았다. [상세](ROADMAP_STATUS.md#not-started) | **▶ 다음 개발 포커스** · caret/selection/edit/clipboard/undo | TextInput 편집 엔진 | 조합 문자·emoji·복합 스크립트·선택 삭제·복사/붙여넣기 검사 |
 | P7-03 | 미진행 | P2-10에서 Win32 조합 메시지와 IMM32 읽기 경계를 검증했다. 제품 입력 연결, 실제 한글·일본어·중국어 조합, caret·후보창·DPI 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | Windows IME composition bridge | 한글/일본어/중국어 입력 예제 | 조합 시작/갱신/확정/취소, focus 이동, 후보창/caret 위치, DPI 검사 |
 | P7-04 | 미진행 | Linux/macOS text-input bridge·실제 환경 검증이 없다. Windows 결과를 플랫폼 지원으로 확대하지 않는다. [상세](ROADMAP_STATUS.md#not-started) | Linux/macOS text-input bridge | 플랫폼별 입력 Adapter | 실제 환경의 composition/selection/focus 결과 기록 |
 | P7-05 | 미진행 | P2-10에서 읽기 전용 UI Automation 조회를 검증했다. 제품 semantics tree 통합, 접근성 동작·알림 및 screen reader/keyboard 실제 검증이 남았다. [상세](ROADMAP_STATUS.md#not-started) | semantics tree·keyboard navigation·OS bridge | 접근성 Adapter | role/name/value/state/focus와 screen reader 실제 확인 |

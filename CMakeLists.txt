@@ -51,7 +51,7 @@ else()
 endif()
 add_library(GraphicsUICore STATIC src/core/byte_buffer.cpp src/core/component_tree.cpp src/core/state_store.cpp
   src/core/input_dispatcher.cpp src/core/layout.cpp src/core/render.cpp src/core/style.cpp src/core/controls.cpp
-  src/core/scroll.cpp src/core/data_views.cpp src/core/animation.cpp)
+  src/core/scroll.cpp src/core/data_views.cpp src/core/animation.cpp src/core/text.cpp)
 add_library(GraphicsUI::Core ALIAS GraphicsUICore)
 set_target_properties(GraphicsUICore PROPERTIES EXPORT_NAME Core CXX_EXTENSIONS OFF)
 target_compile_features(GraphicsUICore PUBLIC cxx_std_23)
@@ -104,6 +104,15 @@ if(BUILD_TESTING)
   add_executable(gui_core_data_view_tests tests/core_data_view_tests.cpp)
   target_link_libraries(gui_core_data_view_tests PRIVATE GraphicsUI::Core)
   add_test(NAME core_data_view_contracts COMMAND gui_core_data_view_tests)
+  add_executable(gui_core_text_tests tests/core_text_tests.cpp)
+  target_link_libraries(gui_core_text_tests PRIVATE GraphicsUI::Core)
+  add_test(NAME core_text_contracts COMMAND gui_core_text_tests
+    "${PROJECT_SOURCE_DIR}/third_party/unicode/17.0.0/GraphemeBreakTest.txt")
+  if(WIN32)
+    # The diagnostic baseline uses local Windows font families and runs on demand.
+    add_executable(gui_win32_text_probe EXCLUDE_FROM_ALL tests/win32_text_probe.cpp)
+    target_link_libraries(gui_win32_text_probe PRIVATE GraphicsUI::Core dwrite)
+  endif()
   set_tests_properties(core_data_view_contracts PROPERTIES TIMEOUT 60)
   set(fixture_header "${CMAKE_CURRENT_BINARY_DIR}/generated/settings_fixture.hpp")
   add_custom_command(OUTPUT "${fixture_header}"
@@ -432,6 +441,8 @@ set(gui_core_config_dir "${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUI")
 install(TARGETS GraphicsUICore EXPORT GraphicsUITargets
   ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT Core)
 install(DIRECTORY include/graphics-ui/core DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui" COMPONENT Core)
+install(FILES third_party/unicode/17.0.0/license.txt
+  DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/GraphicsUI" RENAME UNICODE-LICENSE.txt COMPONENT Core)
 install(FILES "${gui_core_generated_include}/graphics-ui/core/version.hpp"
   DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui/core" COMPONENT Core)
 install(EXPORT GraphicsUITargets NAMESPACE GraphicsUI:: DESTINATION "${gui_core_config_dir}" COMPONENT Core)

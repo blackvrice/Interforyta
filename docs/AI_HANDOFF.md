@@ -1,6 +1,6 @@
 # GraphicsUI 개발 인수인계
 
-2026-11-25. **P6-01~07 완료 · G6 PASS**. Core의 세 공통 화면과 M1 입력·상태·렌더링, 밝은/어두운 테마·800px 재배치·10만 행 가상화, 화면 밖 D3D12 캡처 19개를 검증했다. 다음은 **P7-01 텍스트 처리 기준**이다. **P5-01~07 완료 · Windows D3D12 G5 PASS**. WARP·GTX 1660 SUPER에서 Settings·Viewport 합성, CPU·GPU 계측과 복구를 검증했다. P5-07의 Win32 데스크톱 표시는 사용자가 직접 확인했고 자동 표시 지연은 `null`이다. **G4 통과**. G3 기술 판정은 **BLOCKED**이며 실제 플랫폼·제품 부하·IDE와 통합 수용 검증이 남아 있다. P4-08·09 언어 스키마와 GCSS 작업은 각각의 선행 조건으로 추적한다. [로드맵 상세](ROADMAP_STATUS.md) · [SDK 어댑터](SDK_RENDERER.md) · [설계 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md)
+2026-11-25. **P6-01~07 완료 · G6 PASS**. Core의 세 공통 화면과 M1 입력·상태·렌더링, 밝은/어두운 테마·800px 재배치·10만 행 가상화, 화면 밖 D3D12 캡처 19개를 검증했다. **P7-01 완료**. Unicode 17 그래핌·스칼라 바이트 경계와 DirectWrite의 글리프 배치·시스템 글꼴 대체를 검증했다. 다음은 **P7-02 TextInput 편집 엔진**이다. **P5-01~07 완료 · Windows D3D12 G5 PASS**. WARP·GTX 1660 SUPER에서 Settings·Viewport 합성, CPU·GPU 계측과 복구를 검증했다. P5-07의 Win32 데스크톱 표시는 사용자가 직접 확인했고 자동 표시 지연은 `null`이다. **G4 통과**. G3 기술 판정은 **BLOCKED**이며 실제 플랫폼·제품 부하·IDE와 통합 수용 검증이 남아 있다. P4-08·09 언어 스키마와 GCSS 작업은 각각의 선행 조건으로 추적한다. [로드맵 상세](ROADMAP_STATUS.md) · [SDK 어댑터](SDK_RENDERER.md) · [설계 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md)
 
 - 작업 시작 시 `git status --short --branch`, 최근 커밋, [로드맵](ROADMAP.md)을 확인한다. 기존 사용자 변경과 원자료는 보존한다. GraphicsSDK와 Sandbox는 별도 프로젝트다. SDK 안정 입력은 [pin과 호환성 규칙](GRAPHICSSDK_COMPATIBILITY.md)을 따른다.
 - `GraphicsUI::Core`는 SDK 의존성이 없는 정적 C++23 대상이다. 패키지는 `GraphicsUI 0.0.1 EXACT`로 고정하고 Core만 설치하려면 `--component Core`를 사용한다. `ComponentTree`는 새 트리 게시 뒤 제거 알림을 보내며, 상태·구독의 기반으로 세대 핸들을 제공한다. [공개 API와 검증](CORE_API.md) · [설계 결정](adr/README.md)
@@ -14,6 +14,7 @@
 - `buildDisplayList()`는 `LayoutFrame`의 세대 핸들에 도형·UTF-8 텍스트·클립을 연결한다. Mock 렌더 기록은 Hello World·Settings의 headless 기준 스냅샷이다. 예제 소스는 설치된 Core를 소비하는 독립 CMake 프로젝트로도 검증한다. [렌더 API](CORE_API.md#rendering) · [예제와 검증](CORE_API.md#headless-examples)
 - `RenderNode::visual`은 자식 페인트의 이동·균등 배율·개별 명령 알파를 합성한다. `VisualAnimation`의 `changed`와 `needs_tick`으로 기록과 예약을 제어한다. [표현 효과 API](CORE_API.md#visual-effects)
 - `gui_core_screens`는 공통 JSON에서 Settings·Dashboard·Editor·M1 입력을 생성해 Core를 검증한다. Windows의 `gui_sdk_common_screens`는 같은 상태 전이의 D3D12 캡처를 만든다. [공통 화면 예제](CORE_API.md#common-screens)
+- `textBoundaries()`는 원문의 스칼라·확장 그래핌 바이트 오프셋을 돌려준다. 그래핌은 편집 논리 경계에 쓰고 DirectWrite의 UTF-16 클러스터는 화면 배치에 사용한다. [텍스트 처리 기준](TEXT_PIPELINE.md)
 - GXML/GCSS는 [GXML 문법·스키마](GXML_SPEC.md), [GCSS Core와 확장](GCSS_SPEC.md), [컴파일러·IR·Designer·LSP](GXML_COMPILER.md)부터 확인한다. CLI `tools/gxmlc.py`는 Expat과 기존 `gui_dsl_codegen`을 사용한다. 기존 DSL·마크업·Builder의 진입점을 유지한다.
 - 독립 옵션은 `GUI_BUILD_GXML_STUDY=ON`, 대상은 `gui_gxml_study`, 회귀는 `gxml_compiler_contracts`다. 지정한 실행 결과와 입력 해시는 새 출력 위치에 보존한다. Release/ASan·성능 재현 경로는 실험 보고서에 있다. [검사·빌드 명령](research/GXML_PHASE3_REPORT.md#재현)
 - GXML·GCSS **0.1.0-preview**는 P3-10~15에서 문법 초안·공통 IR 설계·최소 실행을 확인했다. 다음 언어 작업에는 공개 등록 스키마와 GCSS Core 확대가 있다. 네이티브·Binary UI·Bytecode·Hybrid 비교, 제품 저장 포맷, Designer/LSP, GCSS 확장과 실제 플랫폼 GPU의 수용 검증이 남아 있다. [후속 구현 지도](ROADMAP.md#p3-언어-보완과-후속-구현)

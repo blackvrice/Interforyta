@@ -195,6 +195,13 @@ if (!binding) return 1;
 
 Settings는 볼륨 Slider, 언어 ComboBox와 이름 TextInput을 사용한다. Save는 계산된 유효성에 따라 포커스·활성 상태를 갱신한다. Win32 예제는 Tab·Shift+Tab, 활성화 및 탐색 키, 논리 포인터 캡처, `WM_CHAR`의 UTF-16을 Core에 전달한다. 예제의 문자 입력은 끝에 추가하거나 마지막 Unicode 스칼라를 지운다. 캐럿·선택·클립보드·undo와 플랫폼 IME는 P7에서 추적한다. [Text·Button·Toggle 기록](../benchmarks/results/phase6/2026-11-25/core-text-button-toggle-01/summary.json) · [Slider·ComboBox·TextInput 기록](../benchmarks/results/phase6/2026-11-25/core-value-controls-01/summary.json)
 
+<a id="text-boundaries"></a>
+## UTF-8 텍스트 경계
+
+`graphics-ui/core/text.hpp`의 `textBoundaries(utf8)`는 원문 UTF-8의 스칼라 경계 `scalars`와 확장 그래핌 경계 `graphemes`를 바이트 오프셋으로 반환한다. 두 배열에 0과 전체 길이가 포함된다. 빈 문자열은 두 배열 모두 `{0}`을 반환한다. 분해형 `é`는 `scalars = {0, 1, 3}`, `graphemes = {0, 3}`이다. 잘못된 입력은 `invalid_argument`로 반환한다.
+
+그래핌 규칙은 `grapheme_unicode_version`의 Unicode 17.0.0에 고정된다. 논리 편집 경계는 이 배열로 확인하고 화면 배치에는 글꼴 서비스의 클러스터를 사용한다. Windows DirectWrite의 배치 클러스터는 원문의 UTF-16 코드 단위로 표현된다. Core 설치에는 Unicode 데이터 라이선스가 포함된다. [텍스트 처리 기준](TEXT_PIPELINE.md) · [실행 원자료](../benchmarks/results/phase7/2026-11-25/core-text-pipeline-01/summary.json)
+
 <a id="scroll"></a>
 ## ScrollView와 가상 ListView
 
