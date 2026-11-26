@@ -147,6 +147,11 @@ if (!routed) return 1;
 
 컨테이너와 최종 배치 좌표는 매번 계산한다. 캐시는 마지막 성공한 측정의 보이는 leaf에서 사용한 각 내용 제안을 보유한다. Flex의 예비 측정과 배분 후 재측정은 각각 같은 제안이 반복될 때 재사용된다. 측정 오류 뒤에는 기존 캐시를 재사용할 수 있다. 캐시는 하나의 스레드에서 사용한다. 같은 캐시로 콜백 중 재진입하면 `busy`를 반환한다. [Grid·캐시 검증 원자료](../benchmarks/results/phase6/2026-11-25/core-grid-intrinsic-cache-01/summary.json)
 
+<a id="docking"></a>
+## Dock 작업 공간
+
+`graphics-ui/core/docking.hpp`의 `DockLayout`은 앱이 부여한 안정 패널 ID로 분할과 탭, 활성 포커스 및 분리 창을 관리한다. `arrange()`의 논리 배치와 개정이 붙은 분할 토큰을 호스트 입력에 연결한다. `save()`·`restore()`는 검증된 버전형 레이아웃을 교환한다. [독립 데모와 저장 계약](DOCKING.md)
+
 <a id="style"></a>
 ## 테마와 반응형 스타일
 

@@ -1,0 +1,76 @@
+{
+  "task_id": "P9-01",
+  "date_seoul": "2026-11-26",
+  "parent_commit": "20ea48e2441c12ea0e515f11c9fd48c7abdb24fd",
+  "platform": "Windows x64 MSVC Release, RelWithDebInfo AddressSanitizer, installed GraphicsUI Core",
+  "tests_passed": {
+    "release.xml": 84,
+    "focused.xml": 3,
+    "asan.xml": 5,
+    "installed-docking.xml": 2
+  },
+  "core": {
+    "core_docking": "passed",
+    "groups": 4,
+    "archive_boundaries": true,
+    "thread_affinity": true
+  },
+  "demo": {
+    "dock_demo": "passed",
+    "panes": 4,
+    "drag_cancel": true,
+    "vertical_split": true,
+    "keyboard_focus": true,
+    "serialized_bytes": 105
+  },
+  "win32": {
+    "dock_win32": "passed",
+    "dpi_messages": [
+      96,
+      120,
+      192
+    ],
+    "real_owned_windows": 3,
+    "native_move_save_restore": true,
+    "invalid_file_preserved_layout": true,
+    "floating_dpi_changes": 3,
+    "redocked": 3
+  },
+  "native_input": "hidden owned HWNDs with injected Win32 messages",
+  "archived_layout": {
+    "version": 1,
+    "docked_panes": [
+      1,
+      2,
+      3
+    ],
+    "floating_pane": 4,
+    "bounds": [
+      792,
+      70,
+      338,
+      232
+    ],
+    "focus": 4
+  },
+  "source_sha256": {
+    ".gitattributes": "9b5bf262cefa6911f97d796052319d507aa13d2669a38998919258c2abc289d6",
+    ".github/workflows/core-contracts.yml": "4b2968c5f1851f9c7745f90dac6f1ff59e18edba5e3e1476ad89264ddf4dd3ed",
+    "CMakeLists.txt": "c0c6a0e8d95ab103608db326612879f0a0fe57082e1c741ec47cc281851c82b1",
+    "examples/docking/CMakeLists.txt": "950076f1b0dd8891cdff5e731308b0d802d7b8f7a929372ab0c891e3e72a2082",
+    "examples/docking/demo.cpp": "599b36e7d9da90940d1d67799f4e78e0cf884cf146661d2ddfc913d2881c6b5e",
+    "examples/docking/win32.cpp": "39d608aabba474caa97388180f428f103da4e51daf5f344a83f60ea935c868e2",
+    "examples/docking/workspace.hpp": "a6c0c402f59b1f587ffe673fcaa20faf0b8011554c5a581944060b00a027bdab",
+    "include/graphics-ui/core/docking.hpp": "a723cfce2672189d99263c1b2b89ddfb406850eb43b2942671a3aa1438e6e0e2",
+    "src/core/docking.cpp": "2f3612ae1d6ab5721c5c5eb1281faa91df226fedb5d4eb82f48c84ed154845bf",
+    "src/core/sha256.hpp": "c5a497b9940a586941e1a23fb96f6ceccc117c9c5c758e218e095cbe03238eee",
+    "tests/core_docking_tests.cpp": "1805d6f3f984349a2157b0cce0932d7cd566d1205a1a102f837bd2b7a969dce3"
+  },
+  "evidence_sha256": {
+    "release.xml": "ca0789c6db0ae33a827754f94cf669eaa8a15eec48487ab74bb2a77522cb5559",
+    "focused.xml": "433e0fb2f2edf54bff859d30918129dc391fb13eb7b9428de5460d5e114885fc",
+    "asan.xml": "a4a2cb54cdd9729a94967ad98920efadd8bb7bff639a10cd21bb4335708307ce",
+    "installed-docking.xml": "c67905024d2ea06ea90ae7bada3042f4d58d565db8ccb3ea893a742233f9eb4a",
+    "dock-verified.layout": "d83eda58bc79c8cdcd9cbe7e879a2368818f9fa1fa759904695b6b15cdc025be"
+  }
+}

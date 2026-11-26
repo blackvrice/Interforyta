@@ -34,4 +34,5 @@
 - `GUI_BUILD_GXML_STUDY=ON`에서 `gui_gxml_study`, `gui_gxml_core_document`, `gui_gxml_aot`를 빌드한다. 회귀는 `gxml_compiler_contracts`, `gxml_core_document_contracts`, `gxml_ir_contracts`, `gxml_aot_contracts`, `gxml_lsp_contracts`다. [검사·빌드 명령](GXML_AOT_DEPLOYMENT.md)
 - **P8-07 완료.** `tools/gxml_lsp.py`가 등록 스키마 기반 자동완성·hover·정의 이동·진단과 현재 IR 위치를 제공한다. VS Code의 저장 전 편집과 외부 모델 변경·복원을 검증했다. [언어 서비스](GXML_LANGUAGE_SERVICE.md) · [P8-07 상세](ROADMAP_STATUS.md#p8-07)
 - **P8-08 완료.** VS Code의 **GraphicsUI: Open Designer**가 Canvas·Hierarchy 및 GXML·GCSS Inspector를 연다. LSP가 개정을 확인하고 한 범위의 패치를 제안한다. `gui_gxml_designer_preview`의 Core 프레임으로 Undo/Redo와 소스·렌더러 오류 복구를 검증했다. [Designer](GXML_DESIGNER.md) · [P8-08 상세](ROADMAP_STATUS.md#p8-08)
-- 다음 개발 포커스는 P9-01 Dock·레이아웃 저장이다. 기존 Core Split·입력과 Win32 다중 창 자동 검증을 바탕으로 Dock·탭·포커스와 저장·복원 계약을 이어간다. [Phase 9](ROADMAP.md#14-phase-9--전문-앱-독립-데모)
+- **P9-01 완료.** `DockLayout`은 안정 패널 ID의 분할·탭·포커스와 분리 창을 버전형 바이트로 저장한다. 실제 숨긴 Win32 창의 96·120·192 DPI 메시지와 위치·재도킹·손상 파일 거부, 설치 Core의 독립 데모를 검증했다. [Dock API와 데모](DOCKING.md) · [P9-01 상세](ROADMAP_STATUS.md#p9-01)
+- 다음 개발 포커스는 P9-02 Media Editor·타임라인이다. Dock 작업 공간에 라이브러리·Inspector·효과·오디오 상태와 타임라인 데이터를 연결한다. [Phase 9](ROADMAP.md#14-phase-9--전문-앱-독립-데모)
