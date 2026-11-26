@@ -1,0 +1,300 @@
+{
+  "status": "windows_baseline_observed",
+  "source_base_commit": "642a1ff5e5fce55b0d49b52dfd04798464c458ec",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu": "Intel(R) Core(TM) i7-14700K",
+    "logical_cpus": 28,
+    "nvidia_driver_query": [
+      "NVIDIA GeForce GTX 1660 SUPER, 621.01"
+    ]
+  },
+  "config": "Release",
+  "rounds": 1,
+  "cycles": 2,
+  "metric_policy": "nearest-rank quantiles; population variance; per-round settled memory; GPU scope is composition only",
+  "runs": {
+    "game-warp": {
+      "header": {
+        "product_baseline": "header",
+        "app": "game",
+        "cpu_scope": "sdk_profiled_present",
+        "gpu_scope": "ui_composition_pass",
+        "adapter": "Microsoft Basic Render Driver",
+        "adapter_id": 106983,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "validation": false,
+        "gpu_supported": true,
+        "width": 648,
+        "height": 454,
+        "dpi": 96,
+        "warmup": 8,
+        "cycles": 2
+      },
+      "rounds": [
+        {
+          "frame_count": 18,
+          "workloads_ms": {
+            "editor_cycle": {
+              "cpu_frame_ms": {
+                "count": 18,
+                "mean": 1.0630666666666668,
+                "p50": 0.8632,
+                "p95": 4.304,
+                "p99": 4.304,
+                "variance": 0.6667388266666667,
+                "stddev": 0.8165407685270019
+              },
+              "completion_wait_ms": {
+                "count": 18,
+                "mean": 12.619627777777778,
+                "p50": 13.6646,
+                "p95": 16.341,
+                "p99": 16.341,
+                "variance": 10.340467577561729,
+                "stddev": 3.215659742193152
+              },
+              "update_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "layout_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "display_list_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "prepare_ms": {
+                "count": 18,
+                "mean": 0.012966666666666666,
+                "p50": 0.0139,
+                "p95": 0.0202,
+                "p99": 0.0202,
+                "variance": 1.8932222222222223e-05,
+                "stddev": 0.004351117353303887
+              },
+              "upload_ms": {
+                "count": 18,
+                "mean": 0.45257777777777775,
+                "p50": 0.309,
+                "p95": 2.8364,
+                "p99": 2.8364,
+                "variance": 0.34356471172839503,
+                "stddev": 0.586143934309991
+              },
+              "record_ms": {
+                "count": 18,
+                "mean": 0.3158444444444444,
+                "p50": 0.2016,
+                "p95": 1.0176,
+                "p99": 1.0176,
+                "variance": 0.060557743580246924,
+                "stddev": 0.24608483004900347
+              },
+              "submit_ms": {
+                "count": 18,
+                "mean": 0.09697777777777777,
+                "p50": 0.07,
+                "p95": 0.4148,
+                "p99": 0.4148,
+                "variance": 0.006878612839506173,
+                "stddev": 0.08293740313939287
+              },
+              "present_call_ms": {
+                "count": 18,
+                "mean": 0.1801,
+                "p50": 0.1553,
+                "p95": 0.3067,
+                "p99": 0.3067,
+                "variance": 0.0026625722222222217,
+                "stddev": 0.05160011843224996
+              },
+              "gpu_pass_ms": {
+                "count": 18,
+                "mean": 0.7846277777777778,
+                "p50": 0.4626,
+                "p95": 3.2547,
+                "p99": 3.2547,
+                "variance": 0.4894164475617284,
+                "stddev": 0.6995830526547426
+              }
+            }
+          },
+          "cycle_wall_ms": {
+            "count": 2,
+            "mean": 144.18015,
+            "p50": 137.9699,
+            "p95": 150.3904,
+            "p99": 150.3904,
+            "variance": 38.56720506250002,
+            "stddev": 6.210250000000002
+          },
+          "process_cpu_ms_per_cycle": {
+            "count": 2,
+            "mean": 85.9375,
+            "p50": 31.25,
+            "p95": 140.625,
+            "p99": 140.625,
+            "variance": 2990.72265625,
+            "stddev": 54.6875
+          },
+          "memory": {
+            "private_bytes": {
+              "initial": 22061056,
+              "peak": 22061056,
+              "final": 20836352
+            },
+            "working_set_bytes": {
+              "initial": 42221568,
+              "peak": 42221568,
+              "final": 41119744
+            },
+            "native_resources": {
+              "initial": 7,
+              "peak": 7,
+              "final": 7
+            },
+            "native_resource_bytes": {
+              "initial": 7602176,
+              "peak": 7602176,
+              "final": 7602176
+            }
+          },
+          "compared_pixels": 588384
+        }
+      ],
+      "combined_frames_ms": {
+        "editor_cycle": {
+          "cpu_frame_ms": {
+            "count": 18,
+            "mean": 1.0630666666666668,
+            "p50": 0.8632,
+            "p95": 4.304,
+            "p99": 4.304,
+            "variance": 0.6667388266666667,
+            "stddev": 0.8165407685270019
+          },
+          "completion_wait_ms": {
+            "count": 18,
+            "mean": 12.619627777777778,
+            "p50": 13.6646,
+            "p95": 16.341,
+            "p99": 16.341,
+            "variance": 10.340467577561729,
+            "stddev": 3.215659742193152
+          },
+          "update_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "layout_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "display_list_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "prepare_ms": {
+            "count": 18,
+            "mean": 0.012966666666666666,
+            "p50": 0.0139,
+            "p95": 0.0202,
+            "p99": 0.0202,
+            "variance": 1.8932222222222223e-05,
+            "stddev": 0.004351117353303887
+          },
+          "upload_ms": {
+            "count": 18,
+            "mean": 0.45257777777777775,
+            "p50": 0.309,
+            "p95": 2.8364,
+            "p99": 2.8364,
+            "variance": 0.34356471172839503,
+            "stddev": 0.586143934309991
+          },
+          "record_ms": {
+            "count": 18,
+            "mean": 0.3158444444444444,
+            "p50": 0.2016,
+            "p95": 1.0176,
+            "p99": 1.0176,
+            "variance": 0.060557743580246924,
+            "stddev": 0.24608483004900347
+          },
+          "submit_ms": {
+            "count": 18,
+            "mean": 0.09697777777777777,
+            "p50": 0.07,
+            "p95": 0.4148,
+            "p99": 0.4148,
+            "variance": 0.006878612839506173,
+            "stddev": 0.08293740313939287
+          },
+          "present_call_ms": {
+            "count": 18,
+            "mean": 0.1801,
+            "p50": 0.1553,
+            "p95": 0.3067,
+            "p99": 0.3067,
+            "variance": 0.0026625722222222217,
+            "stddev": 0.05160011843224996
+          },
+          "gpu_pass_ms": {
+            "count": 18,
+            "mean": 0.7846277777777778,
+            "p50": 0.4626,
+            "p95": 3.2547,
+            "p99": 3.2547,
+            "variance": 0.4894164475617284,
+            "stddev": 0.6995830526547426
+          }
+        }
+      }
+    }
+  },
+  "artifact_sha256": {
+    "game-warp/correctness/launch.json": "4b314887d8408f84ef81dd453783a056f3377d60c788e5dd388a608beab284a1",
+    "game-warp/correctness/process.json": "a30f7154952b62a5b4f803d84946cc39f31e758922f12d99d2004e0e2c05a123",
+    "game-warp/correctness/run.jsonl": "287cc85d0a6a1eed334dd9fd355286842b226938953b700d2e7ad419dca46da0",
+    "game-warp/correctness/summary.json": "f97b8dfb27dd5e41a0ae59d4d21bbe763282a5ac2d2bff5819639089421b59a4",
+    "game-warp/round-01/fixture/game-19624-42163265.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "game-warp/round-01/launch.json": "f02d42046d2fa21cd8c9dcba6517adce25512650cb3eb8d383c032bb5baf3775",
+    "game-warp/round-01/process.json": "0beb352739c50c15ead8f20f769fe810e3f379d1255b264fd9ccea3f07f74319",
+    "game-warp/round-01/run.jsonl": "95298d14391a04e4879568e3d49eecc929f94b4923d58c8e7275746a3413dd69",
+    "game-warp/round-01/summary.json": "bd2f3c8859d68394478d46138f4eb84ee7a8e5833d4a99d185f62d3e4d683c64"
+  }
+}

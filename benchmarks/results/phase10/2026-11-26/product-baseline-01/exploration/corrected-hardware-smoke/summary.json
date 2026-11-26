@@ -1,0 +1,1263 @@
+{
+  "status": "windows_baseline_observed",
+  "source_base_commit": "642a1ff5e5fce55b0d49b52dfd04798464c458ec",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu": "Intel(R) Core(TM) i7-14700K",
+    "logical_cpus": 28,
+    "nvidia_driver_query": [
+      "NVIDIA GeForce GTX 1660 SUPER, 621.01"
+    ]
+  },
+  "config": "Release",
+  "rounds": 1,
+  "cycles": 2,
+  "metric_policy": "nearest-rank quantiles; population variance; per-round settled memory; GPU scope is composition only",
+  "runs": {
+    "settings-hardware": {
+      "header": {
+        "product_baseline": "header",
+        "app": "settings",
+        "cpu_scope": "wm_paint",
+        "gpu_scope": "ui_composition_pass",
+        "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+        "adapter_id": 96614,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "validation": false,
+        "gpu_supported": true,
+        "width": 520,
+        "height": 236,
+        "dpi": 96,
+        "warmup": 8,
+        "cycles": 2
+      },
+      "rounds": [
+        {
+          "frame_count": 6,
+          "workloads_ms": {
+            "popup_close": {
+              "cpu_frame_ms": {
+                "count": 2,
+                "mean": 5.183450000000001,
+                "p50": 4.9297,
+                "p95": 5.4372,
+                "p99": 5.4372,
+                "variance": 0.06438906249999984,
+                "stddev": 0.2537499999999997
+              },
+              "completion_wait_ms": {
+                "count": 2,
+                "mean": 1.85415,
+                "p50": 1.182,
+                "p95": 2.5263,
+                "p99": 2.5263,
+                "variance": 0.45178562250000004,
+                "stddev": 0.67215
+              },
+              "update_ms": {
+                "count": 2,
+                "mean": 0.033,
+                "p50": 0.0184,
+                "p95": 0.0476,
+                "p99": 0.0476,
+                "variance": 0.00021316000000000005,
+                "stddev": 0.014600000000000002
+              },
+              "layout_ms": {
+                "count": 2,
+                "mean": 0.035250000000000004,
+                "p50": 0.0345,
+                "p95": 0.036,
+                "p99": 0.036,
+                "variance": 5.624999999999958e-07,
+                "stddev": 0.0007499999999999972
+              },
+              "display_list_ms": {
+                "count": 2,
+                "mean": 0.03505,
+                "p50": 0.0247,
+                "p95": 0.0454,
+                "p99": 0.0454,
+                "variance": 0.00010712250000000003,
+                "stddev": 0.010350000000000002
+              },
+              "prepare_ms": {
+                "count": 2,
+                "mean": 0.4012,
+                "p50": 0.3289,
+                "p95": 0.4735,
+                "p99": 0.4735,
+                "variance": 0.005227289999999996,
+                "stddev": 0.07229999999999998
+              },
+              "upload_ms": {
+                "count": 2,
+                "mean": 0.54855,
+                "p50": 0.3773,
+                "p95": 0.7198,
+                "p99": 0.7198,
+                "variance": 0.029326562499999997,
+                "stddev": 0.17124999999999999
+              },
+              "record_ms": {
+                "count": 2,
+                "mean": 3.5184,
+                "p50": 2.952,
+                "p95": 4.0848,
+                "p99": 4.0848,
+                "variance": 0.32080896000000025,
+                "stddev": 0.5664000000000002
+              },
+              "submit_ms": {
+                "count": 2,
+                "mean": 0.1036,
+                "p50": 0.1033,
+                "p95": 0.1039,
+                "p99": 0.1039,
+                "variance": 9.000000000000099e-08,
+                "stddev": 0.00030000000000000165
+              },
+              "present_call_ms": {
+                "count": 2,
+                "mean": 0.34814999999999996,
+                "p50": 0.3474,
+                "p95": 0.3489,
+                "p99": 0.3489,
+                "variance": 5.62500000000001e-07,
+                "stddev": 0.0007500000000000007
+              },
+              "gpu_pass_ms": {
+                "count": 2,
+                "mean": 0.03376,
+                "p50": 0.033504,
+                "p95": 0.034016,
+                "p99": 0.034016,
+                "variance": 6.553599999999963e-08,
+                "stddev": 0.0002559999999999993
+              }
+            },
+            "popup_open": {
+              "cpu_frame_ms": {
+                "count": 2,
+                "mean": 4.3298,
+                "p50": 3.9549,
+                "p95": 4.7047,
+                "p99": 4.7047,
+                "variance": 0.14055001,
+                "stddev": 0.3749
+              },
+              "completion_wait_ms": {
+                "count": 2,
+                "mean": 1.07855,
+                "p50": 1.023,
+                "p95": 1.1341,
+                "p99": 1.1341,
+                "variance": 0.003085802500000011,
+                "stddev": 0.0555500000000001
+              },
+              "update_ms": {
+                "count": 2,
+                "mean": 0.0276,
+                "p50": 0.0191,
+                "p95": 0.0361,
+                "p99": 0.0361,
+                "variance": 7.225000000000001e-05,
+                "stddev": 0.0085
+              },
+              "layout_ms": {
+                "count": 2,
+                "mean": 0.0233,
+                "p50": 0.0163,
+                "p95": 0.0303,
+                "p99": 0.0303,
+                "variance": 4.900000000000001e-05,
+                "stddev": 0.007000000000000001
+              },
+              "display_list_ms": {
+                "count": 2,
+                "mean": 0.03555,
+                "p50": 0.0218,
+                "p95": 0.0493,
+                "p99": 0.0493,
+                "variance": 0.00018906249999999997,
+                "stddev": 0.013749999999999998
+              },
+              "prepare_ms": {
+                "count": 2,
+                "mean": 0.5471,
+                "p50": 0.4262,
+                "p95": 0.668,
+                "p99": 0.668,
+                "variance": 0.014616810000000003,
+                "stddev": 0.12090000000000001
+              },
+              "upload_ms": {
+                "count": 2,
+                "mean": 0.37470000000000003,
+                "p50": 0.3209,
+                "p95": 0.4285,
+                "p99": 0.4285,
+                "variance": 0.0028944399999999986,
+                "stddev": 0.05379999999999999
+              },
+              "record_ms": {
+                "count": 2,
+                "mean": 2.7264,
+                "p50": 2.2934,
+                "p95": 3.1594,
+                "p99": 3.1594,
+                "variance": 0.18748900000000004,
+                "stddev": 0.43300000000000005
+              },
+              "submit_ms": {
+                "count": 2,
+                "mean": 0.11174999999999999,
+                "p50": 0.0916,
+                "p95": 0.1319,
+                "p99": 0.1319,
+                "variance": 0.00040602249999999976,
+                "stddev": 0.020149999999999994
+              },
+              "present_call_ms": {
+                "count": 2,
+                "mean": 0.32435,
+                "p50": 0.2944,
+                "p95": 0.3543,
+                "p99": 0.3543,
+                "variance": 0.0008970025000000002,
+                "stddev": 0.029950000000000004
+              },
+              "gpu_pass_ms": {
+                "count": 2,
+                "mean": 0.03856,
+                "p50": 0.038208,
+                "p95": 0.038912,
+                "p99": 0.038912,
+                "variance": 1.2390400000000113e-07,
+                "stddev": 0.0003520000000000016
+              }
+            },
+            "steady": {
+              "cpu_frame_ms": {
+                "count": 2,
+                "mean": 4.18155,
+                "p50": 3.1886,
+                "p95": 5.1745,
+                "p99": 5.1745,
+                "variance": 0.9859497025,
+                "stddev": 0.99295
+              },
+              "completion_wait_ms": {
+                "count": 2,
+                "mean": 1.34455,
+                "p50": 1.1508,
+                "p95": 1.5383,
+                "p99": 1.5383,
+                "variance": 0.03753906249999999,
+                "stddev": 0.19374999999999998
+              },
+              "update_ms": {
+                "count": 2,
+                "mean": 0.0186,
+                "p50": 0.0181,
+                "p95": 0.0191,
+                "p99": 0.0191,
+                "variance": 2.499999999999987e-07,
+                "stddev": 0.0004999999999999987
+              },
+              "layout_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "display_list_ms": {
+                "count": 2,
+                "mean": 0.022949999999999998,
+                "p50": 0.0196,
+                "p95": 0.0263,
+                "p99": 0.0263,
+                "variance": 1.1222500000000003e-05,
+                "stddev": 0.0033500000000000005
+              },
+              "prepare_ms": {
+                "count": 2,
+                "mean": 0.2583,
+                "p50": 0.2299,
+                "p95": 0.2867,
+                "p99": 0.2867,
+                "variance": 0.0008065600000000004,
+                "stddev": 0.02840000000000001
+              },
+              "upload_ms": {
+                "count": 2,
+                "mean": 0.32120000000000004,
+                "p50": 0.3048,
+                "p95": 0.3376,
+                "p99": 0.3376,
+                "variance": 0.00026895999999999995,
+                "stddev": 0.016399999999999998
+              },
+              "record_ms": {
+                "count": 2,
+                "mean": 2.8278999999999996,
+                "p50": 2.0214,
+                "p95": 3.6344,
+                "p99": 3.6344,
+                "variance": 0.65044225,
+                "stddev": 0.8065
+              },
+              "submit_ms": {
+                "count": 2,
+                "mean": 0.15250000000000002,
+                "p50": 0.1337,
+                "p95": 0.1713,
+                "p99": 0.1713,
+                "variance": 0.0003534399999999999,
+                "stddev": 0.018799999999999997
+              },
+              "present_call_ms": {
+                "count": 2,
+                "mean": 0.4747,
+                "p50": 0.3881,
+                "p95": 0.5613,
+                "p99": 0.5613,
+                "variance": 0.0074995600000000015,
+                "stddev": 0.08660000000000001
+              },
+              "gpu_pass_ms": {
+                "count": 2,
+                "mean": 0.03319999999999999,
+                "p50": 0.032704,
+                "p95": 0.033696,
+                "p99": 0.033696,
+                "variance": 2.460159999999999e-07,
+                "stddev": 0.0004959999999999999
+              }
+            }
+          },
+          "cycle_wall_ms": {
+            "count": 2,
+            "mean": 38.08365,
+            "p50": 37.1363,
+            "p95": 39.031,
+            "p99": 39.031,
+            "variance": 0.8974720225000002,
+            "stddev": 0.9473500000000001
+          },
+          "process_cpu_ms_per_cycle": {
+            "count": 2,
+            "mean": 23.4375,
+            "p50": 0.0,
+            "p95": 46.875,
+            "p99": 46.875,
+            "variance": 549.31640625,
+            "stddev": 23.4375
+          },
+          "memory": {
+            "private_bytes": {
+              "initial": 100773888,
+              "peak": 100773888,
+              "final": 100769792
+            },
+            "working_set_bytes": {
+              "initial": 92086272,
+              "peak": 92139520,
+              "final": 92139520
+            },
+            "native_resources": {
+              "initial": 4,
+              "peak": 4,
+              "final": 4
+            },
+            "native_resource_bytes": {
+              "initial": 1507328,
+              "peak": 1507328,
+              "final": 1507328
+            }
+          },
+          "compared_pixels": 736320
+        }
+      ],
+      "combined_frames_ms": {
+        "popup_close": {
+          "cpu_frame_ms": {
+            "count": 2,
+            "mean": 5.183450000000001,
+            "p50": 4.9297,
+            "p95": 5.4372,
+            "p99": 5.4372,
+            "variance": 0.06438906249999984,
+            "stddev": 0.2537499999999997
+          },
+          "completion_wait_ms": {
+            "count": 2,
+            "mean": 1.85415,
+            "p50": 1.182,
+            "p95": 2.5263,
+            "p99": 2.5263,
+            "variance": 0.45178562250000004,
+            "stddev": 0.67215
+          },
+          "update_ms": {
+            "count": 2,
+            "mean": 0.033,
+            "p50": 0.0184,
+            "p95": 0.0476,
+            "p99": 0.0476,
+            "variance": 0.00021316000000000005,
+            "stddev": 0.014600000000000002
+          },
+          "layout_ms": {
+            "count": 2,
+            "mean": 0.035250000000000004,
+            "p50": 0.0345,
+            "p95": 0.036,
+            "p99": 0.036,
+            "variance": 5.624999999999958e-07,
+            "stddev": 0.0007499999999999972
+          },
+          "display_list_ms": {
+            "count": 2,
+            "mean": 0.03505,
+            "p50": 0.0247,
+            "p95": 0.0454,
+            "p99": 0.0454,
+            "variance": 0.00010712250000000003,
+            "stddev": 0.010350000000000002
+          },
+          "prepare_ms": {
+            "count": 2,
+            "mean": 0.4012,
+            "p50": 0.3289,
+            "p95": 0.4735,
+            "p99": 0.4735,
+            "variance": 0.005227289999999996,
+            "stddev": 0.07229999999999998
+          },
+          "upload_ms": {
+            "count": 2,
+            "mean": 0.54855,
+            "p50": 0.3773,
+            "p95": 0.7198,
+            "p99": 0.7198,
+            "variance": 0.029326562499999997,
+            "stddev": 0.17124999999999999
+          },
+          "record_ms": {
+            "count": 2,
+            "mean": 3.5184,
+            "p50": 2.952,
+            "p95": 4.0848,
+            "p99": 4.0848,
+            "variance": 0.32080896000000025,
+            "stddev": 0.5664000000000002
+          },
+          "submit_ms": {
+            "count": 2,
+            "mean": 0.1036,
+            "p50": 0.1033,
+            "p95": 0.1039,
+            "p99": 0.1039,
+            "variance": 9.000000000000099e-08,
+            "stddev": 0.00030000000000000165
+          },
+          "present_call_ms": {
+            "count": 2,
+            "mean": 0.34814999999999996,
+            "p50": 0.3474,
+            "p95": 0.3489,
+            "p99": 0.3489,
+            "variance": 5.62500000000001e-07,
+            "stddev": 0.0007500000000000007
+          },
+          "gpu_pass_ms": {
+            "count": 2,
+            "mean": 0.03376,
+            "p50": 0.033504,
+            "p95": 0.034016,
+            "p99": 0.034016,
+            "variance": 6.553599999999963e-08,
+            "stddev": 0.0002559999999999993
+          }
+        },
+        "popup_open": {
+          "cpu_frame_ms": {
+            "count": 2,
+            "mean": 4.3298,
+            "p50": 3.9549,
+            "p95": 4.7047,
+            "p99": 4.7047,
+            "variance": 0.14055001,
+            "stddev": 0.3749
+          },
+          "completion_wait_ms": {
+            "count": 2,
+            "mean": 1.07855,
+            "p50": 1.023,
+            "p95": 1.1341,
+            "p99": 1.1341,
+            "variance": 0.003085802500000011,
+            "stddev": 0.0555500000000001
+          },
+          "update_ms": {
+            "count": 2,
+            "mean": 0.0276,
+            "p50": 0.0191,
+            "p95": 0.0361,
+            "p99": 0.0361,
+            "variance": 7.225000000000001e-05,
+            "stddev": 0.0085
+          },
+          "layout_ms": {
+            "count": 2,
+            "mean": 0.0233,
+            "p50": 0.0163,
+            "p95": 0.0303,
+            "p99": 0.0303,
+            "variance": 4.900000000000001e-05,
+            "stddev": 0.007000000000000001
+          },
+          "display_list_ms": {
+            "count": 2,
+            "mean": 0.03555,
+            "p50": 0.0218,
+            "p95": 0.0493,
+            "p99": 0.0493,
+            "variance": 0.00018906249999999997,
+            "stddev": 0.013749999999999998
+          },
+          "prepare_ms": {
+            "count": 2,
+            "mean": 0.5471,
+            "p50": 0.4262,
+            "p95": 0.668,
+            "p99": 0.668,
+            "variance": 0.014616810000000003,
+            "stddev": 0.12090000000000001
+          },
+          "upload_ms": {
+            "count": 2,
+            "mean": 0.37470000000000003,
+            "p50": 0.3209,
+            "p95": 0.4285,
+            "p99": 0.4285,
+            "variance": 0.0028944399999999986,
+            "stddev": 0.05379999999999999
+          },
+          "record_ms": {
+            "count": 2,
+            "mean": 2.7264,
+            "p50": 2.2934,
+            "p95": 3.1594,
+            "p99": 3.1594,
+            "variance": 0.18748900000000004,
+            "stddev": 0.43300000000000005
+          },
+          "submit_ms": {
+            "count": 2,
+            "mean": 0.11174999999999999,
+            "p50": 0.0916,
+            "p95": 0.1319,
+            "p99": 0.1319,
+            "variance": 0.00040602249999999976,
+            "stddev": 0.020149999999999994
+          },
+          "present_call_ms": {
+            "count": 2,
+            "mean": 0.32435,
+            "p50": 0.2944,
+            "p95": 0.3543,
+            "p99": 0.3543,
+            "variance": 0.0008970025000000002,
+            "stddev": 0.029950000000000004
+          },
+          "gpu_pass_ms": {
+            "count": 2,
+            "mean": 0.03856,
+            "p50": 0.038208,
+            "p95": 0.038912,
+            "p99": 0.038912,
+            "variance": 1.2390400000000113e-07,
+            "stddev": 0.0003520000000000016
+          }
+        },
+        "steady": {
+          "cpu_frame_ms": {
+            "count": 2,
+            "mean": 4.18155,
+            "p50": 3.1886,
+            "p95": 5.1745,
+            "p99": 5.1745,
+            "variance": 0.9859497025,
+            "stddev": 0.99295
+          },
+          "completion_wait_ms": {
+            "count": 2,
+            "mean": 1.34455,
+            "p50": 1.1508,
+            "p95": 1.5383,
+            "p99": 1.5383,
+            "variance": 0.03753906249999999,
+            "stddev": 0.19374999999999998
+          },
+          "update_ms": {
+            "count": 2,
+            "mean": 0.0186,
+            "p50": 0.0181,
+            "p95": 0.0191,
+            "p99": 0.0191,
+            "variance": 2.499999999999987e-07,
+            "stddev": 0.0004999999999999987
+          },
+          "layout_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "display_list_ms": {
+            "count": 2,
+            "mean": 0.022949999999999998,
+            "p50": 0.0196,
+            "p95": 0.0263,
+            "p99": 0.0263,
+            "variance": 1.1222500000000003e-05,
+            "stddev": 0.0033500000000000005
+          },
+          "prepare_ms": {
+            "count": 2,
+            "mean": 0.2583,
+            "p50": 0.2299,
+            "p95": 0.2867,
+            "p99": 0.2867,
+            "variance": 0.0008065600000000004,
+            "stddev": 0.02840000000000001
+          },
+          "upload_ms": {
+            "count": 2,
+            "mean": 0.32120000000000004,
+            "p50": 0.3048,
+            "p95": 0.3376,
+            "p99": 0.3376,
+            "variance": 0.00026895999999999995,
+            "stddev": 0.016399999999999998
+          },
+          "record_ms": {
+            "count": 2,
+            "mean": 2.8278999999999996,
+            "p50": 2.0214,
+            "p95": 3.6344,
+            "p99": 3.6344,
+            "variance": 0.65044225,
+            "stddev": 0.8065
+          },
+          "submit_ms": {
+            "count": 2,
+            "mean": 0.15250000000000002,
+            "p50": 0.1337,
+            "p95": 0.1713,
+            "p99": 0.1713,
+            "variance": 0.0003534399999999999,
+            "stddev": 0.018799999999999997
+          },
+          "present_call_ms": {
+            "count": 2,
+            "mean": 0.4747,
+            "p50": 0.3881,
+            "p95": 0.5613,
+            "p99": 0.5613,
+            "variance": 0.0074995600000000015,
+            "stddev": 0.08660000000000001
+          },
+          "gpu_pass_ms": {
+            "count": 2,
+            "mean": 0.03319999999999999,
+            "p50": 0.032704,
+            "p95": 0.033696,
+            "p99": 0.033696,
+            "variance": 2.460159999999999e-07,
+            "stddev": 0.0004959999999999999
+          }
+        }
+      }
+    },
+    "media-hardware": {
+      "header": {
+        "product_baseline": "header",
+        "app": "media",
+        "cpu_scope": "sdk_profiled_present",
+        "gpu_scope": "ui_composition_pass",
+        "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+        "adapter_id": 96614,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "validation": false,
+        "gpu_supported": true,
+        "width": 465,
+        "height": 303,
+        "dpi": 96,
+        "warmup": 8,
+        "cycles": 2
+      },
+      "rounds": [
+        {
+          "frame_count": 10,
+          "workloads_ms": {
+            "editor_cycle": {
+              "cpu_frame_ms": {
+                "count": 10,
+                "mean": 2.58897,
+                "p50": 2.3603,
+                "p95": 3.5443,
+                "p99": 3.5443,
+                "variance": 0.27403185809999997,
+                "stddev": 0.5234805231333827
+              },
+              "completion_wait_ms": {
+                "count": 10,
+                "mean": 0.8793200000000001,
+                "p50": 0.6196,
+                "p95": 3.2785,
+                "p99": 3.2785,
+                "variance": 0.6496993176000001,
+                "stddev": 0.806039277951143
+              },
+              "update_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "layout_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "display_list_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "prepare_ms": {
+                "count": 10,
+                "mean": 0.013320000000000002,
+                "p50": 0.0121,
+                "p95": 0.0204,
+                "p99": 0.0204,
+                "variance": 9.235600000000002e-06,
+                "stddev": 0.003039012997668816
+              },
+              "upload_ms": {
+                "count": 10,
+                "mean": 0.43032000000000004,
+                "p50": 0.4401,
+                "p95": 0.5945,
+                "p99": 0.5945,
+                "variance": 0.005681891600000002,
+                "stddev": 0.07537832314399148
+              },
+              "record_ms": {
+                "count": 10,
+                "mean": 1.7093900000000002,
+                "p50": 1.5606,
+                "p95": 2.4215,
+                "p99": 2.4215,
+                "variance": 0.1465645789,
+                "stddev": 0.3828375359078574
+              },
+              "submit_ms": {
+                "count": 10,
+                "mean": 0.09201000000000001,
+                "p50": 0.0822,
+                "p95": 0.1506,
+                "p99": 0.1506,
+                "variance": 0.0008920329,
+                "stddev": 0.029866919827796105
+              },
+              "present_call_ms": {
+                "count": 10,
+                "mean": 0.33872,
+                "p50": 0.2624,
+                "p95": 0.7725,
+                "p99": 0.7725,
+                "variance": 0.023781051599999995,
+                "stddev": 0.15421106186003647
+              },
+              "gpu_pass_ms": {
+                "count": 10,
+                "mean": 0.0094688,
+                "p50": 0.009696,
+                "p95": 0.010752,
+                "p99": 0.010752,
+                "variance": 7.523225599999999e-07,
+                "stddev": 0.0008673652978993337
+              }
+            }
+          },
+          "cycle_wall_ms": {
+            "count": 2,
+            "mean": 195.27125,
+            "p50": 171.9404,
+            "p95": 218.6021,
+            "p99": 218.6021,
+            "variance": 544.3285617224999,
+            "stddev": 23.330849999999998
+          },
+          "process_cpu_ms_per_cycle": {
+            "count": 2,
+            "mean": 273.4375,
+            "p50": 203.125,
+            "p95": 343.75,
+            "p99": 343.75,
+            "variance": 4943.84765625,
+            "stddev": 70.3125
+          },
+          "memory": {
+            "private_bytes": {
+              "initial": 106627072,
+              "peak": 106663936,
+              "final": 105144320
+            },
+            "working_set_bytes": {
+              "initial": 104812544,
+              "peak": 104841216,
+              "final": 103641088
+            },
+            "native_resources": {
+              "initial": 3,
+              "peak": 3,
+              "final": 3
+            },
+            "native_resource_bytes": {
+              "initial": 1376256,
+              "peak": 1376256,
+              "final": 1376256
+            }
+          },
+          "compared_pixels": 792670
+        }
+      ],
+      "combined_frames_ms": {
+        "editor_cycle": {
+          "cpu_frame_ms": {
+            "count": 10,
+            "mean": 2.58897,
+            "p50": 2.3603,
+            "p95": 3.5443,
+            "p99": 3.5443,
+            "variance": 0.27403185809999997,
+            "stddev": 0.5234805231333827
+          },
+          "completion_wait_ms": {
+            "count": 10,
+            "mean": 0.8793200000000001,
+            "p50": 0.6196,
+            "p95": 3.2785,
+            "p99": 3.2785,
+            "variance": 0.6496993176000001,
+            "stddev": 0.806039277951143
+          },
+          "update_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "layout_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "display_list_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "prepare_ms": {
+            "count": 10,
+            "mean": 0.013320000000000002,
+            "p50": 0.0121,
+            "p95": 0.0204,
+            "p99": 0.0204,
+            "variance": 9.235600000000002e-06,
+            "stddev": 0.003039012997668816
+          },
+          "upload_ms": {
+            "count": 10,
+            "mean": 0.43032000000000004,
+            "p50": 0.4401,
+            "p95": 0.5945,
+            "p99": 0.5945,
+            "variance": 0.005681891600000002,
+            "stddev": 0.07537832314399148
+          },
+          "record_ms": {
+            "count": 10,
+            "mean": 1.7093900000000002,
+            "p50": 1.5606,
+            "p95": 2.4215,
+            "p99": 2.4215,
+            "variance": 0.1465645789,
+            "stddev": 0.3828375359078574
+          },
+          "submit_ms": {
+            "count": 10,
+            "mean": 0.09201000000000001,
+            "p50": 0.0822,
+            "p95": 0.1506,
+            "p99": 0.1506,
+            "variance": 0.0008920329,
+            "stddev": 0.029866919827796105
+          },
+          "present_call_ms": {
+            "count": 10,
+            "mean": 0.33872,
+            "p50": 0.2624,
+            "p95": 0.7725,
+            "p99": 0.7725,
+            "variance": 0.023781051599999995,
+            "stddev": 0.15421106186003647
+          },
+          "gpu_pass_ms": {
+            "count": 10,
+            "mean": 0.0094688,
+            "p50": 0.009696,
+            "p95": 0.010752,
+            "p99": 0.010752,
+            "variance": 7.523225599999999e-07,
+            "stddev": 0.0008673652978993337
+          }
+        }
+      }
+    },
+    "game-hardware": {
+      "header": {
+        "product_baseline": "header",
+        "app": "game",
+        "cpu_scope": "sdk_profiled_present",
+        "gpu_scope": "ui_composition_pass",
+        "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+        "adapter_id": 96614,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "validation": false,
+        "gpu_supported": true,
+        "width": 648,
+        "height": 454,
+        "dpi": 96,
+        "warmup": 8,
+        "cycles": 2
+      },
+      "rounds": [
+        {
+          "frame_count": 18,
+          "workloads_ms": {
+            "editor_cycle": {
+              "cpu_frame_ms": {
+                "count": 18,
+                "mean": 2.3765277777777776,
+                "p50": 2.3555,
+                "p95": 2.8888,
+                "p99": 2.8888,
+                "variance": 0.14936727089506172,
+                "stddev": 0.3864806216294185
+              },
+              "completion_wait_ms": {
+                "count": 18,
+                "mean": 2.458838888888889,
+                "p50": 0.643,
+                "p95": 17.8693,
+                "p99": 17.8693,
+                "variance": 20.3757449479321,
+                "stddev": 4.513950038262729
+              },
+              "update_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "layout_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "display_list_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "prepare_ms": {
+                "count": 18,
+                "mean": 0.007816666666666666,
+                "p50": 0.0076,
+                "p95": 0.0138,
+                "p99": 0.0138,
+                "variance": 4.408055555555555e-06,
+                "stddev": 0.0020995369859937107
+              },
+              "upload_ms": {
+                "count": 18,
+                "mean": 0.3976722222222222,
+                "p50": 0.3568,
+                "p95": 0.5456,
+                "p99": 0.5456,
+                "variance": 0.006392984228395061,
+                "stddev": 0.07995613940401988
+              },
+              "record_ms": {
+                "count": 18,
+                "mean": 1.616011111111111,
+                "p50": 1.5333,
+                "p95": 2.0229,
+                "p99": 2.0229,
+                "variance": 0.07541122209876543,
+                "stddev": 0.2746110378312668
+              },
+              "submit_ms": {
+                "count": 18,
+                "mean": 0.0860611111111111,
+                "p50": 0.0686,
+                "p95": 0.2413,
+                "p99": 0.2413,
+                "variance": 0.0025142134876543205,
+                "stddev": 0.050141933425570266
+              },
+              "present_call_ms": {
+                "count": 18,
+                "mean": 0.26586666666666664,
+                "p50": 0.2302,
+                "p95": 0.4651,
+                "p99": 0.4651,
+                "variance": 0.0051451733333333334,
+                "stddev": 0.07172986360877409
+              },
+              "gpu_pass_ms": {
+                "count": 18,
+                "mean": 0.013025777777777778,
+                "p50": 0.0128,
+                "p95": 0.014752,
+                "p99": 0.014752,
+                "variance": 1.5197835061728391e-06,
+                "stddev": 0.0012327949976264662
+              }
+            }
+          },
+          "cycle_wall_ms": {
+            "count": 2,
+            "mean": 77.61189999999999,
+            "p50": 75.2789,
+            "p95": 79.9449,
+            "p99": 79.9449,
+            "variance": 5.442889000000026,
+            "stddev": 2.3330000000000055
+          },
+          "process_cpu_ms_per_cycle": {
+            "count": 2,
+            "mean": 39.0625,
+            "p50": 15.625,
+            "p95": 62.5,
+            "p99": 62.5,
+            "variance": 549.31640625,
+            "stddev": 23.4375
+          },
+          "memory": {
+            "private_bytes": {
+              "initial": 102391808,
+              "peak": 102391808,
+              "final": 102170624
+            },
+            "working_set_bytes": {
+              "initial": 87044096,
+              "peak": 87134208,
+              "final": 87134208
+            },
+            "native_resources": {
+              "initial": 7,
+              "peak": 7,
+              "final": 7
+            },
+            "native_resource_bytes": {
+              "initial": 8585216,
+              "peak": 8585216,
+              "final": 8585216
+            }
+          },
+          "compared_pixels": 588384
+        }
+      ],
+      "combined_frames_ms": {
+        "editor_cycle": {
+          "cpu_frame_ms": {
+            "count": 18,
+            "mean": 2.3765277777777776,
+            "p50": 2.3555,
+            "p95": 2.8888,
+            "p99": 2.8888,
+            "variance": 0.14936727089506172,
+            "stddev": 0.3864806216294185
+          },
+          "completion_wait_ms": {
+            "count": 18,
+            "mean": 2.458838888888889,
+            "p50": 0.643,
+            "p95": 17.8693,
+            "p99": 17.8693,
+            "variance": 20.3757449479321,
+            "stddev": 4.513950038262729
+          },
+          "update_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "layout_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "display_list_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "prepare_ms": {
+            "count": 18,
+            "mean": 0.007816666666666666,
+            "p50": 0.0076,
+            "p95": 0.0138,
+            "p99": 0.0138,
+            "variance": 4.408055555555555e-06,
+            "stddev": 0.0020995369859937107
+          },
+          "upload_ms": {
+            "count": 18,
+            "mean": 0.3976722222222222,
+            "p50": 0.3568,
+            "p95": 0.5456,
+            "p99": 0.5456,
+            "variance": 0.006392984228395061,
+            "stddev": 0.07995613940401988
+          },
+          "record_ms": {
+            "count": 18,
+            "mean": 1.616011111111111,
+            "p50": 1.5333,
+            "p95": 2.0229,
+            "p99": 2.0229,
+            "variance": 0.07541122209876543,
+            "stddev": 0.2746110378312668
+          },
+          "submit_ms": {
+            "count": 18,
+            "mean": 0.0860611111111111,
+            "p50": 0.0686,
+            "p95": 0.2413,
+            "p99": 0.2413,
+            "variance": 0.0025142134876543205,
+            "stddev": 0.050141933425570266
+          },
+          "present_call_ms": {
+            "count": 18,
+            "mean": 0.26586666666666664,
+            "p50": 0.2302,
+            "p95": 0.4651,
+            "p99": 0.4651,
+            "variance": 0.0051451733333333334,
+            "stddev": 0.07172986360877409
+          },
+          "gpu_pass_ms": {
+            "count": 18,
+            "mean": 0.013025777777777778,
+            "p50": 0.0128,
+            "p95": 0.014752,
+            "p99": 0.014752,
+            "variance": 1.5197835061728391e-06,
+            "stddev": 0.0012327949976264662
+          }
+        }
+      }
+    }
+  },
+  "artifact_sha256": {
+    "game-hardware/correctness/launch.json": "fc39700092eb436d8ce4a300a19974b167b762f3e6a3840c3d2150a01de362dd",
+    "game-hardware/correctness/process.json": "07bd56a5131b7ae19b1be1fb5b3d27e2a63d4185ee3acd8c9e6c8f52b0976ec5",
+    "game-hardware/correctness/run.jsonl": "90b16aab097058b8ea9bf69c76b654b1b3b927ba311038bdc7dafdcab1d5aa97",
+    "game-hardware/correctness/summary.json": "29355ff70cc5d9f7a3a8be501135561a9f5bee30718278e2320a33860782f58f",
+    "game-hardware/round-01/fixture/game-39800-42177859.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "game-hardware/round-01/launch.json": "3274c1b6a1ca4b53387a20cde0649dba067308a0df5ec7852dfda581feb1ce7d",
+    "game-hardware/round-01/process.json": "6540a1cf4af60fe2ef02348539adbb3bd3efa185d424907630cee0d790715020",
+    "game-hardware/round-01/run.jsonl": "7499ef681ccca8618a184a458fbdefceace96b369f494306cb5d2fafc4df34f5",
+    "game-hardware/round-01/summary.json": "fb97570c8aced723e9d30d5c38c398c466b225a7d36039ec4fe41f37fa7faa42",
+    "media-hardware/correctness/fixture/preview-11768-42168671.mp4": "380517ffd894736dfed40d98aa1c4abb98e7c4f5f1849707c63ea9a3dc50229b",
+    "media-hardware/correctness/launch.json": "2eb34ece2814dcb43280d4a4176bf998e15684782f55aa64d868b1ba68f40a0a",
+    "media-hardware/correctness/process.json": "e4bbdd067364bf9cc2a53a64d5e4adb56aa2b3e0ccbd23e3f971ebd42f52d880",
+    "media-hardware/correctness/run.jsonl": "c20fcf8a233515e1135b3a69822874705b04ac04636a45a222d355a04670ab34",
+    "media-hardware/correctness/summary.json": "1bff894429fd46268c0bc22ecc751cadefebe9bb374178deccd33adeec78dae5",
+    "media-hardware/round-01/fixture/preview-42900-42171906.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "media-hardware/round-01/fixture/preview-42900-42171906.mp4": "bdd259a6498d1e13f0752f9db076b754302f707b20178f414d6e7e08de352ffd",
+    "media-hardware/round-01/launch.json": "42612dac6b589a21f43bcd2f37bbf1aea1b6c7b594364ce6c760d2b30d53d287",
+    "media-hardware/round-01/process.json": "5aaaf3fc4f51b2ef510284b12153c1c48a012a988af7d2cf0a84ab73bbb68f68",
+    "media-hardware/round-01/run.jsonl": "8d9a376b05aa824eac7025d745923203a4ace8dce5bc2f6df89ed20701f1e7bf",
+    "media-hardware/round-01/summary.json": "fbc84ce931707b1ea50aabeebf6036cb67a56eda8b80d9ddfd24f09c46f1b1ef",
+    "settings-hardware/correctness/launch.json": "7e7ec6d295adf6e76344cbcad17b37be562ea46cca5021a99b41e18a91abb0bb",
+    "settings-hardware/correctness/process.json": "7dbb736ebccadf9dde4035cec705e9bfacd677cf34d8d49d97aad4b8e80566a5",
+    "settings-hardware/correctness/run.jsonl": "12272d120c2f74d3182aa361c8abf88c40c7281f2c09e140ad729e2055384b27",
+    "settings-hardware/correctness/summary.json": "fa03829e4328a347f5ce50d473378c2842421a4442e197ce1f807bc5d66a0b5d",
+    "settings-hardware/round-01/launch.json": "98ad33391e7d2f0b568d648e03fa2ac1e672d4751bf0cc1101fd450145136292",
+    "settings-hardware/round-01/process.json": "a4f33956301f20f2cb07983911a54eb0577f21653bb4a556242de08cf19d8425",
+    "settings-hardware/round-01/run.jsonl": "2f57f785ef098a9da1aa7226b352bde7219f6493848b9c4f8357520f6ef0f0e2",
+    "settings-hardware/round-01/summary.json": "ed92b4b7de8a0a14eb3e26e0877eaac7b59f42dd1317899e664489860387b48b"
+  }
+}

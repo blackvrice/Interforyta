@@ -26,6 +26,8 @@ on:
       - 'tools/prepare_sdk.py'
       - 'tools/run_editor_soak.py'
       - 'tests/test_editor_soak_runner.py'
+      - 'tools/run_product_baseline.py'
+      - 'tests/test_product_baseline.py'
       - 'tools/*sdk_snapshot.py'
   pull_request:
     paths:
@@ -52,6 +54,8 @@ on:
       - 'tools/prepare_sdk.py'
       - 'tools/run_editor_soak.py'
       - 'tests/test_editor_soak_runner.py'
+      - 'tools/run_product_baseline.py'
+      - 'tests/test_product_baseline.py'
       - 'tools/*sdk_snapshot.py'
 
 permissions:
@@ -103,3 +107,6 @@ jobs:
       - name: Run short serial editor integration workloads
         if: runner.os == 'Windows'
         run: ctest --test-dir build -C Release -R '^(sdk_(media|game)_editor_soak_smoke|sdk_adapter_warp_viewport_reuse|editor_soak_runner_contracts)$' --no-tests=error --output-on-failure
+      - name: Verify Windows product baseline receipt and smoke workloads
+        if: runner.os == 'Windows'
+        run: ctest --test-dir build -C Release -R '^(sdk_(media_editor|game_editor|settings)_product_baseline_smoke|product_baseline_tool_contracts)$' --no-tests=error --output-on-failure

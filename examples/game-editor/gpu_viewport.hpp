@@ -3,6 +3,7 @@
 #include "../docking/win32_content.hpp"
 #include "scene_view.hpp"
 #include <graphics-ui/sdk/renderer.hpp>
+#include "../sdk/product_baseline.hpp"
 
 namespace graphics_ui::example::game_editor {
 
@@ -17,6 +18,7 @@ public:
     [[nodiscard]] std::uint64_t presentations() const { return present_count; }
     [[nodiscard]] sdk::Renderer& device() const { return *renderer; }
     [[nodiscard]] sdk::FrameTicket capture();
+    void setBaselineFrames(std::vector<baseline::Frame>* frames) noexcept { baseline_frames = frames; }
 
 private:
     void detach() noexcept;
@@ -24,6 +26,7 @@ private:
     bool place(HWND parent, RECT rectangle);
     [[nodiscard]] sdk::DisplayListOptions display() const;
     const sdk::Options options;
+    std::vector<baseline::Frame>* baseline_frames{};
     HWND root_window{}, parent_window{}, child{};
     RECT bounds{};
     std::unique_ptr<sdk::Renderer> renderer;

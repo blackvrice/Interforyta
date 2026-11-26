@@ -4,6 +4,7 @@
 #include "video_decode.hpp"
 
 #include <graphics-ui/sdk/renderer.hpp>
+#include "../sdk/product_baseline.hpp"
 
 namespace graphics_ui::example::media_editor {
 
@@ -23,6 +24,7 @@ public:
     [[nodiscard]] std::uint64_t presentations() const { return present_count; }
     [[nodiscard]] sdk::Renderer& device() const { return *renderer; }
     [[nodiscard]] sdk::FrameTicket capture();
+    void setBaselineFrames(std::vector<baseline::Frame>* frames) noexcept { baseline_frames = frames; }
 
 private:
     void detach() noexcept;
@@ -32,6 +34,7 @@ private:
 
     const std::filesystem::path input;
     const sdk::Options options;
+    std::vector<baseline::Frame>* baseline_frames{};
     HWND root_window{}, parent_window{}, child{};
     RECT bounds{};
     std::unique_ptr<DecodeWorker> decoder;

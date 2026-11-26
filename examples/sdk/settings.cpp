@@ -4,6 +4,7 @@
 #include "settings_inspector.hpp"
 #include "settings_platform_verify.hpp"
 #include "settings_theme_editor.hpp"
+#include "product_baseline.hpp"
 
 #include <graphics-ui/sdk/renderer.hpp>
 
@@ -1507,6 +1508,77 @@ void verifyFrameProfiler(const sdk::Options& options) {
     host.close();
 }
 
+void measureProductBaseline(const sdk::Options& options, unsigned cycles) {
+    constexpr unsigned warmup = 8;
+    SettingsHost host(options, L"GraphicsUI Settings product baseline", green);
+    const auto capture = [&] {
+        auto image = native(host.renderer().finishFrame(host.submitReadback()));
+        require(!options.validation || image.validation_errors == 0, "Settings baseline validation failed");
+        return image;
+    };
+    const auto initial_language = host.settings().language();
+    const auto toggle = [&] { require(host.settings().click(Control::language), "Settings language menu click failed"); };
+    paintSettings(host);
+    for (unsigned index = 0; index < warmup; ++index) {
+        paintSettings(host);
+        toggle(); paintSettings(host); (void)capture();
+        toggle(); paintSettings(host); (void)capture();
+    }
+    require(host.settings().language() == initial_language, "Settings warmup changed language");
+    const auto closed = capture();
+    toggle(); paintSettings(host);
+    const auto alternate = capture();
+    require(alternate.pixels != closed.pixels, "Settings popup workload has no pixel change");
+    toggle(); paintSettings(host);
+    require(capture().pixels == closed.pixels, "Settings popup reference did not restore");
+    awaitSettingsQueue(host);
+    host.setProfileMode(FrameProfileMode::gpu);
+    baseline::header("settings", "wm_paint", host.window(), host.renderer(), options.validation, warmup, cycles,
+        baseline::imageFingerprint(closed), baseline::imageFingerprint(alternate));
+    baseline::checkpoint(0, 0, 0, 0., baseline::memory(host.renderer()));
+    std::uint64_t frames{}, pixels{}, last_frame{};
+    const auto profiled = [&](const sdk::OffscreenImage& reference) {
+        baseline::Frame value;
+        const auto start = Clock::now();
+        paintSettings(host);
+        value.cpu_ms = baseline::elapsedMs(start);
+        const auto wait = Clock::now();
+        awaitSettingsQueue(host);
+        host.updateGpuProfile();
+        value.completion_wait_ms = baseline::elapsedMs(wait);
+        const auto& current = host.frameProfile();
+        const auto& gpu = host.gpuProfile();
+        require(current && current->frame > last_frame && gpu.has_value() == host.renderer().selection().capabilities.gpu_pass_timing &&
+            (!gpu || gpu->frame == current->frame), "Settings baseline timing is missing or misattributed");
+        last_frame = current->frame;
+        value.receipt = current->presentation;
+        value.gpu_ms = gpu ? std::optional(gpu->pass_ms) : std::nullopt;
+        value.update_ms = current->settings.update_cpu_ms;
+        value.layout_ms = current->settings.layout_cpu_ms;
+        value.list_ms = current->settings.display_list_cpu_ms;
+        const auto image = capture();
+        require(image.width == reference.width && image.height == reference.height && image.pixels == reference.pixels,
+            "Settings product baseline differs from unprofiled reference");
+        pixels += image.pixels.size();
+        return value;
+    };
+    for (unsigned cycle = 1; cycle <= cycles; ++cycle) {
+        const auto start = Clock::now();
+        const auto steady = profiled(closed);
+        toggle(); const auto changed = profiled(alternate);
+        toggle(); const auto restored = profiled(closed);
+        require(host.settings().language() == initial_language && !steady.layout_ms && changed.layout_ms && restored.layout_ms,
+            "Settings baseline did not distinguish steady and popup layout paths");
+        const auto cycle_ms = baseline::elapsedMs(start);
+        baseline::writeFrame(++frames, cycle, "steady", steady);
+        baseline::writeFrame(++frames, cycle, "popup_open", changed);
+        baseline::writeFrame(++frames, cycle, "popup_close", restored);
+        baseline::checkpoint(cycle, frames, pixels, cycle_ms, baseline::memory(host.renderer()));
+    }
+    host.close();
+    baseline::complete(frames, pixels);
+}
+
 void measureFrameProfiler(const sdk::Options& options) {
     SettingsHost host(options, L"GraphicsUI Settings frame timing", green);
     const auto& selection = host.renderer().selection();
@@ -1765,6 +1837,7 @@ int main(int argc, char** argv) {
         bool observe = false, warp = false, recover = false, validation = false;
         bool checking_platform = false, checking_inspector = false, multiple = false;
         bool checking_profiler = false, measuring_profiler = false, checking_theme_editor = false;
+        unsigned product_baseline_cycles{};
         for (int index = 1; index < argc; ++index) {
             const std::string_view argument(argv[index]);
             if (argument == "--verify") checking = true;
@@ -1775,13 +1848,23 @@ int main(int argc, char** argv) {
             else if (argument == "--verify-inspector") checking_inspector = true;
             else if (argument == "--verify-frame-profiler") checking_profiler = true;
             else if (argument == "--profile-frames") measuring_profiler = true;
+            else if (argument == "--product-baseline" && index + 1 < argc) {
+                const std::string_view value(argv[++index]);
+                unsigned count{};
+                for (const auto digit : value) {
+                    require(digit >= '0' && digit <= '9' && count <= 3600, "Invalid product baseline cycle count");
+                    count = count * 10 + static_cast<unsigned>(digit - '0');
+                }
+                require(count > 0 && count <= 3600, "Product baseline cycles must be 1..3600");
+                product_baseline_cycles = count;
+            }
             else if (argument == "--verify-theme-editor") checking_theme_editor = true;
             else if (argument == "--multi-window") multiple = true;
             else if (argument == "--observe") checking = observe = true;
             else if (argument == "--warp") warp = true;
             else if (argument == "--recover") recover = true;
             else if (argument == "--validation") validation = true;
-            else throw std::runtime_error("Usage: gui_sdk_settings [--multi-window|--verify|--verify-text|--verify-ime|--verify-accessibility|--verify-platform|--verify-inspector|--verify-frame-profiler|--profile-frames|--verify-theme-editor|--observe] [--warp] [--recover] [--validation]");
+            else throw std::runtime_error("Usage: gui_sdk_settings [--multi-window|--verify|--verify-text|--verify-ime|--verify-accessibility|--verify-platform|--verify-inspector|--verify-frame-profiler|--profile-frames|--product-baseline N|--verify-theme-editor|--observe] [--warp] [--recover] [--validation]");
         }
         require(!(checking_edit || checking_ime) || (!checking && !recover && !(checking_edit && checking_ime)),
                 "Choose a single Settings verification mode");
@@ -1791,9 +1874,10 @@ int main(int argc, char** argv) {
             multiple || warp || recover || validation), "Choose the standalone inspector verification mode");
         require(!(checking_platform || multiple) || !(checking || checking_edit || checking_ime || checking_accessibility || recover ||
             (checking_platform && multiple)), "Choose a single Settings window or verification mode");
-        const bool using_profiler = checking_profiler || measuring_profiler;
+        const bool using_profiler = checking_profiler || measuring_profiler || product_baseline_cycles;
         require(!(using_profiler || checking_theme_editor) || !(checking || checking_edit || checking_ime || checking_accessibility || checking_platform ||
-            checking_inspector || multiple || recover || (using_profiler && checking_theme_editor) || (checking_profiler && measuring_profiler)),
+            checking_inspector || multiple || recover || (using_profiler && checking_theme_editor) || (checking_profiler && measuring_profiler) ||
+            (product_baseline_cycles && (checking_profiler || measuring_profiler))),
             "Choose a single Settings developer tool mode");
         if (!SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)) {
             require(AreDpiAwarenessContextsEqual(GetThreadDpiAwarenessContext(), DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2),
@@ -1812,6 +1896,7 @@ int main(int argc, char** argv) {
         }
         if (using_profiler) {
             if (checking_profiler) verifyFrameProfiler(options);
+            else if (product_baseline_cycles) measureProductBaseline(options, product_baseline_cycles);
             else measureFrameProfiler(options);
             return EXIT_SUCCESS;
         }

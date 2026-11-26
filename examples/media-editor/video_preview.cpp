@@ -160,7 +160,8 @@ void VideoPreview::refresh(HWND root, std::optional<docking::NativePane> pane, L
         place(pane->parent, box);
         if (presented != requested) {
             ShowWindow(child, SW_SHOWNOACTIVATE);
-            (void)must(renderer->presentSurface({}, black, displayOptions()));
+            if (baseline_frames) baseline_frames->push_back(baseline::present(*renderer, {}, black, displayOptions()));
+            else (void)must(renderer->presentSurface({}, black, displayOptions()));
             ++present_count;
             presented = requested;
             message.clear();

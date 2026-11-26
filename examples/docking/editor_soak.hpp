@@ -2,6 +2,7 @@
 
 #include "win32_host.hpp"
 #include <graphics-ui/sdk/renderer.hpp>
+#include "../sdk/product_baseline.hpp"
 
 #include <psapi.h>
 #include <chrono>
@@ -14,6 +15,7 @@ using namespace std::chrono_literals;
 struct Settings {
     unsigned active_seconds = 300, idle_seconds = 20, warmup_cycles = 24;
     bool fixed_surface_diagnostic{};
+    unsigned baseline_cycles{};
 };
 
 inline unsigned secondsArgument(std::wstring_view value) {
@@ -188,7 +190,48 @@ sdk::OffscreenImage exerciseSurface(win32::App& app, Viewport& viewport, DockPan
 }
 
 template<class Viewport, class Cycle>
+void runProductBaseline(std::string_view editor, win32::App& app, Viewport& viewport, Settings settings, bool validation, Cycle cycle) {
+    require(settings.fixed_surface_diagnostic && settings.baseline_cycles, "Product baseline requires a fixed surface");
+    for (unsigned index = 0; index < settings.warmup_cycles; ++index) { (void)cycle(); pump(app); }
+    const auto reference = must(viewport.device().finishFrame(viewport.capture()));
+    const auto reference_hash = baseline::imageFingerprint(reference);
+    baseline::header(editor, "sdk_profiled_present", viewport.window(), viewport.device(), validation,
+        settings.warmup_cycles, settings.baseline_cycles, reference_hash);
+    const auto initial = sample(app, viewport);
+    baseline::checkpoint(0, 0, 0, 0., baseline::memory(viewport.device()));
+    std::vector<baseline::Frame> frames;
+    frames.reserve(16);
+    viewport.setBaselineFrames(&frames);
+    struct ClearRecorder { Viewport& view; ~ClearRecorder() { view.setBaselineFrames(nullptr); } } clear{viewport};
+    std::uint64_t total_frames{}, total_pixels{};
+    auto previous_presents = initial.presents;
+    for (unsigned index = 1; index <= settings.baseline_cycles; ++index) {
+        frames.clear();
+        const auto start = Clock::now();
+        total_pixels += cycle();
+        pump(app);
+        const auto elapsed_ms = baseline::elapsedMs(start);
+        const auto settled = sample(app, viewport);
+        sameResources(initial, settled);
+        require(frames.size() == settled.presents - previous_presents && !frames.empty(), "Product baseline lost editor presentations");
+        previous_presents = settled.presents;
+        for (const auto& frame : frames) baseline::writeFrame(++total_frames, index, "editor_cycle", frame);
+        baseline::checkpoint(index, total_frames, total_pixels, elapsed_ms, baseline::memory(viewport.device()));
+    }
+    viewport.setBaselineFrames(nullptr);
+    const auto restored = must(viewport.device().finishFrame(viewport.capture()));
+    require(restored.width == reference.width && restored.height == reference.height && restored.pixels == reference.pixels,
+        "Profiled editor did not restore the unprofiled reference pixels");
+    const auto child = viewport.window();
+    (void)viewport.capture();
+    SendMessageW(app.main.handle, WM_CLOSE, 0, 0);
+    require(!app.main.handle && !viewport.window() && !IsWindow(child) && app.failure.empty(), "Product baseline leaked editor surface");
+    baseline::complete(total_frames, total_pixels);
+}
+
+template<class Viewport, class Cycle>
 void run(std::string_view editor, win32::App& app, Viewport& viewport, Settings settings, bool validation, Cycle cycle) {
+    if (settings.baseline_cycles) { runProductBaseline(editor, app, viewport, settings, validation, cycle); return; }
     // Fixed acceptance bounds for both adapters; collect after identical, drained editor state.
     constexpr std::int64_t mib = 1024 * 1024;
     const auto adapter = viewport.device().selection().adapter->name;

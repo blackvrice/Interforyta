@@ -2,7 +2,7 @@
 
 기준일: **2026-11-26 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 105개 작업은 **완료84 · 진행중12 · 미진행9**이다. 완료는 각 행의 검증 범위를 따른다.
+현재 105개 작업은 **완료84 · 진행중13 · 미진행8**이다. 완료는 각 행의 검증 범위를 따른다.
 두 headless 제품 예제와 설치 소비자가 G4를 통과했다. P5-01~06에서 D3D12 화면 밖 렌더와 제출 자원, 숨긴 swapchain 리사이즈, 장치 복구를 검증했다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -11,8 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | P9-06 전문 앱 통합 회귀·장시간 | **진행중**. Viewport 재사용 구현과 GTX validation-on 고정 표면 300초+20초는 양쪽 통과했다. 실제 리사이즈 포함 물리 GPU 메모리 수용은 여전히 미충족이다. |
-| 이번 요청의 작업 | [P9-06 전문 앱 통합 회귀·장시간](EDITOR_INTEGRATION.md) | **진행중**. 제한된 Viewport texture working set·불변 이미지·복구, 고정 표면 장시간을 검증했다. [새 결과](EDITOR_VIEWPORT_REUSE.md). 원래 물리 GPU surface-churn 검증은 별도다. |
+| ▶ 현재 개발 포커스 | P10-01 Windows 제품 성능 기준선 | **진행중**. Windows 실제 Settings/Media/Game correctness 6개, 18라운드·4,080 Present 기준선 완료. 선행 전체 출시 gate는 미완료다. |
+| 이번 요청의 작업 | [P10-01 Windows 제품 성능 기준선](PRODUCT_BASELINE.md) | **진행중**. correctness/측정 분리, P50/P95/P99·분산·메모리·참조 지문 및 원자료 검증 완료. 제품 전체 수용은 별도다. |
+| 물리 GPU 환경 대기 | [P9-06 실제 surface-churn](EDITOR_VIEWPORT_REUSE.md) | **진행중**. GTX와 Intel UHD 770에서 독립 native resize 메모리 증가를 재현했다. 이전 고정 표면·WARP 통과와 구분한다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](#p7-06) | Win32 자동 검증을 마쳤고 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
 | 보조기기 환경 대기 | [P7-05 접근성](#p7-05) | Windows UI Automation 자동 검증을 마쳤고 실제 스크린 리더와 Linux·macOS 접근성 어댑터 작업이 남았다. |
 | Linux·macOS 실제 입력 대기 | [P7-04 Linux·macOS 텍스트 입력](#p7-04) | 두 플랫폼 자동 검증을 마쳤고 실제 데스크톱 입력기 확인이 남았다. |
@@ -25,7 +26,13 @@
 `▶`는 다음 우선 관리 과제1개다. 실제 실행과 후속 구현의 착수 여부는 반드시 별도로 적는다.
 작업을 시작·전환·완료할 때 이 표와 로드맵의 포커스 행을 함께 갱신한다.
 
-## 진행중12개 — 끝난 부분과 미완료 이유
+## 진행중13개 — 끝난 부분과 미완료 이유
+
+<a id="p10-01-active"></a>
+### P10-01 제품 성능 기준선
+
+- **끝난 부분.** 실제 Windows Settings의 재페인트·언어 팝업 열기/닫기와 Media/Game의 고정 표면 반복 편집을 선정했다. validation-on correctness 6/6, Release validation-off 18라운드·4,080 Present·254,084,880픽셀 검증. 각 환경의 CPU/GPU/memory/대기/cycle 분포와 참조 지문을 기록했다. Release 113/113·Core-only 설치 소비자 6/6·ASan 7/7 통과.
+- **미완료 이유와 다음 행동.** Windows 기준선 자체는 완료했다. P7 플랫폼·P9-06 실제 surface 수용 및 다른 플랫폼의 동일 제품 workload 성능 조건이 남았다. P10-02의 같은 Windows workload·이미지·환경 대조는 독립적으로 준비할 수 있다. [기준선](PRODUCT_BASELINE.md)
 
 <a id="p9-06-active"></a>
 ### P9-06 전문 앱 통합 회귀·장시간
@@ -33,7 +40,7 @@
 - **끝난 부분.** 실제 입력·GPU 경로의 반복 편집, resize·분리·복원·종료, 자원과 유휴 샘플러, 불투명 Viewport 직접 합성과 같은 HWND·swapchain 재사용을 검증했다. 최종 WARP validation에서 Media 230회·Game 229회, 총 150,105,568픽셀을 대조했다. 각 활성 60초·유휴 20초, 자원·핸들 동일, 유휴 Present/CPU 0이었다. Release 전체 108/108, 설치 Core 소비자 6/6 통과. 기본 ASan은 13/15(두 soak 메모리 기준 실패), 격리 크기 제한 대조 2/2였다.
 - **미완료 이유.** GTX 1660 SUPER validation-on에서 Media와 Game의 메모리 추세 기준 실패가 재현됐다. UI 없는 고정 SDK 텍스처 생성·해제 400회 진단에서도 warmup 뒤 +122.00 MiB, validation-off에서는 0.00 MiB였으며 SDK 자원은 0이었다. SDK·드라이버·validation 조합을 분리 검토해야 한다.
 - **추가 구현 및 검증.** `Options::reuse_viewport_textures`의 12개/명목 64MiB 캐시를 두 편집기에 적용했다. GTX validation-on 고정 표면 각 300초+20초에서 2,285회·788,876,026픽셀, 메모리 peak Media +1.56 MiB·Game +3.42 MiB, 유휴 0을 검증했다. 최종 WARP full-churn 446회·145,887,904픽셀과 Release 109/109·ASan 기능 14/14·설치 소비자 6/6 통과. [추가 보고서](EDITOR_VIEWPORT_REUSE.md).
-- **남은 실패.** 최신 구현의 동일 full-churn 실행은 Media 15.55초 +91.17 MiB, Game 15.33초 +96.80 MiB에서 중단됐다. SDK만 사용하는 400회 swapchain resize는 validation-on +161.99 MiB, off 0.00 MiB였다.
+- **남은 실패.** 최신 구현의 동일 full-churn 실행은 Media 15.55초 +91.17 MiB, Game 15.33초 +96.80 MiB에서 중단됐다. SDK만 사용하는 400회 swapchain resize는 GTX validation-on +161.99 MiB, off 0.00 MiB였다. Intel UHD 770에서도 동일 독립 시험에서 validation-on +634.55 MiB, off +487.19 MiB를 관측해 현재 대체 물리 GPU도 수용 환경이 아니다.
 - **완료 판정과 다음 작업.** SDK·GBV·드라이버의 native 표면 resize 한계를 해결하거나 독립 GPU/runtime 조건에서 원래 물리 GPU 300초 활성·20초 유휴를 검증한다. 고정 표면 diagnostic을 full-churn 수용으로 사용하지 않는다. [판정과 재현](EDITOR_INTEGRATION.md) · [원자료](../benchmarks/results/phase9/2026-11-26/editor-viewport-reuse-01/manifest.json)
 
 <a id="p7-06"></a>
@@ -138,14 +145,14 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 [G2 판정](research/G2_REVIEW.md) · [비교·평가·품질 게이트](research/PHASE3_ASSESSMENT.md) · [ADR](adr/README.md) · [기준선과 게이트별 결측](PHASE3_DESIGN_BASELINE_DRAFT.md#g3-판정과-남은-검증)
 
 <a id="not-started"></a>
-## 미진행9개 — 착수하지 않은 이유
+## 미진행8개 — 착수하지 않은 이유
 
 각 작업의 고유한 구현 부족·다음 행동은 [로드맵의 사유 컬럼](ROADMAP.md)에 적었다. 공통 선행 조건은 다음과 같다.
 
 | 작업 | 선행 조건과 현재 이유 |
 |---|---|
 | P9-07, P10-08 | 공유 스키마·IR·AOT 후보, VS Code 언어 서비스와 Designer를 검증했다. 확장 소비자와 플랫폼별 배포 검증이 필요하다. [버전과 선행 조건](ROADMAP.md#p3-언어-보완과-후속-구현) |
-| P10-01~07 | 제품 baseline·안정 API·출시 범위가 없음. Research install/helper·SDK pin 정책은 제품 배포/성능/장시간 gate 완료를 뜻하지 않음 |
+| P10-02~07 | Windows 기준선은 P10-01에서 구축했다. 안정 API·출시 범위가 없음. Research install/helper·SDK pin 정책은 제품 배포/성능/장시간 gate 완료를 뜻하지 않음 |
 
 선행 gate 대기는 환경 오류나 사용자 승인 대기와 다르다. 독립 위험 실험은 진행할 수 있지만,
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.

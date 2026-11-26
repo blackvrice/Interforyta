@@ -69,3 +69,7 @@ python tools/run_editor_soak.py --build-dir out/editor-integration --output out/
 - 기본 ASan RelWithDebInfo 기능·수명 대상 14/14. 장시간 smoke의 프로세스 메모리 기준은 기본 ASan 설정에서 이번에 다시 실행하지 않았다. 별도의 `ASAN_OPTIONS=quarantine_size_mb=16:thread_local_quarantine_size_kb=64` 제어 진단 smoke 2/2 통과. 작은 quarantine은 use-after-free 탐지 민감도를 줄일 수 있다. Release 메모리 수용은 원래 기준으로 별도 기록했다.
 
 제품 Viewport 캐시의 기능·수명과 해당 고정 표면 진단은 완료했다. **P9-06 상태는 진행중**이며 실제 surface-churn 물리 GPU 검증이 남는다.
+
+### 후속: Intel UHD 770 대체 adapter 검증
+
+2026-11-26. 같은 고정 SDK에서 exact Intel(R) UHD Graphics 770을 선택하고 동일 숨긴 HWND, 동일 3 extent, 400회 resize를 독립 실행했다. 40→400회의 PrivateUsage는 validation-on **+634.55 MiB**, validation-off **+487.19 MiB**. 둘 다 SDK 자원 2개·미완료 제출 0을 유지했다. 이 장치에서는 validation-off도 증가했으므로 현상을 GBV만으로 일반화하지 않는다. 대체 GPU 역시 현재 원래 P9-06 수용에는 적합하지 않다. [원자료](../benchmarks/results/phase10/2026-11-26/product-baseline-01/intel-resize-control/provenance.json).

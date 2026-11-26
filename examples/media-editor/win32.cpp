@@ -412,6 +412,10 @@ int runVideo(int argc, wchar_t** argv) {
         if (argument == L"--warp") options.adapter_class = sdk::AdapterClass::software;
         else if (argument == L"--validation") options.validation = true;
         else if (soak && argument == L"--fixed-surface-diagnostic") settings.fixed_surface_diagnostic = true;
+        else if (soak && argument == L"--product-baseline" && index + 1 < argc) {
+            settings.baseline_cycles = docking::soak::secondsArgument(argv[++index]);
+            settings.fixed_surface_diagnostic = true;
+        }
         else if (soak && argument == L"--active-seconds" && index + 1 < argc) settings.active_seconds = docking::soak::secondsArgument(argv[++index]);
         else if (soak && argument == L"--idle-seconds" && index + 1 < argc) settings.idle_seconds = docking::soak::secondsArgument(argv[++index]);
         else if (soak && argument == L"--warmup" && index + 1 < argc) settings.warmup_cycles = docking::soak::secondsArgument(argv[++index]);

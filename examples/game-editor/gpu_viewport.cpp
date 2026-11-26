@@ -161,7 +161,8 @@ void GpuViewport::refresh(HWND root, std::optional<docking::NativePane> pane, La
         }
         if (dirty || replaced) {
             ShowWindow(child, SW_SHOWNOACTIVATE);
-            (void)must(renderer->presentSurface({}, background, display()));
+            if (baseline_frames) baseline_frames->push_back(baseline::present(*renderer, {}, background, display()));
+            else (void)must(renderer->presentSurface({}, background, display()));
             ++present_count;
         }
         feedback.clear();

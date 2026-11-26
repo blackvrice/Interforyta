@@ -1,0 +1,26 @@
+{
+  "sdk_pin": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "sdk_lib_sha256": "967a9ff008436215941ca350fcc0e569a8880a11408cc199b182e41d07432565",
+  "executable_sha256": "208c9c45f6cd9a30e723326c4417cf16d0515ca7e8d454adcdd76513f9ee9ea3",
+  "commands": [
+    "resize.exe on",
+    "resize.exe off"
+  ],
+  "compile": "MSVC /std:c++latest /EHsc /O2 /MD",
+  "exit_codes": [
+    0,
+    0
+  ],
+  "results": {
+    "on": {
+      "growth_bytes": 665370624,
+      "iterations": 400,
+      "resources": 2
+    },
+    "off": {
+      "growth_bytes": 510853120,
+      "iterations": 400,
+      "resources": 2
+    }
+  }
+}

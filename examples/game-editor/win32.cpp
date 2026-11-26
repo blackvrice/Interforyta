@@ -499,6 +499,10 @@ int wmain(int argc, wchar_t** argv) try {
                 if (option == L"--warp") options.adapter_class = sdk::AdapterClass::software;
                 else if (option == L"--validation") options.validation = true;
                 else if (soak && option == L"--fixed-surface-diagnostic") settings.fixed_surface_diagnostic = true;
+                else if (soak && option == L"--product-baseline" && index + 1 < argc) {
+                    settings.baseline_cycles = docking::soak::secondsArgument(argv[++index]);
+                    settings.fixed_surface_diagnostic = true;
+                }
                 else if (soak && option == L"--active-seconds" && index + 1 < argc) settings.active_seconds = docking::soak::secondsArgument(argv[++index]);
                 else if (soak && option == L"--idle-seconds" && index + 1 < argc) settings.idle_seconds = docking::soak::secondsArgument(argv[++index]);
                 else if (soak && option == L"--warmup" && index + 1 < argc) settings.warmup_cycles = docking::soak::secondsArgument(argv[++index]);
