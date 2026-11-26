@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import json
 
 import gcss_core
-from gxml_schema import MAX_DEPTH, MAX_NODES, Reference
+from gxml_schema import MAX_DEPTH, MAX_NODES, Reference, validate_document
 
 
 def resolved_resources(nodes):
@@ -33,6 +33,23 @@ class CoreNode:
     command: str
     span: tuple[int, int]
     use_spans: tuple[tuple[int, int], ...]
+
+
+@dataclass
+class CoreSourceDocument:
+    nodes: list[CoreNode]
+    rules: list[gcss_core.CoreRule]
+    resources: dict
+    resource_spans: dict
+
+
+def compile_document(markup_file, markup, style_file, style, model):
+    registered = validate_document(markup_file, markup, model)
+    resources = resolved_resources(registered)
+    nodes = expand(registered)
+    rules = gcss_core.parse_core_style(style_file, style, resources)
+    spans = {node.element.attributes["id"]: node.element.span for node in registered if node.element.tag == "Resource"}
+    return CoreSourceDocument(nodes, rules, resources, spans)
 
 
 def expand(nodes):

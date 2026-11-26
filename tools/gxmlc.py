@@ -210,7 +210,6 @@ def cache_path(directory, mode, sources):
 
 
 def compile_core(markup, style, model_path, output, mode, cache):
-    import gcss_core
     import gxml_core
     import gxml_ir
 
@@ -235,18 +234,15 @@ def compile_core(markup, style, model_path, output, mode, cache):
             print("Core cache hit")
             return
     model = gxml_schema.parse_model(model_path.name, model_source) if model_path else gxml_schema.Model()
-    nodes = gxml_schema.validate_document(markup.name, markup_source, model)
-    resources = gxml_core.resolved_resources(nodes)
-    expanded = gxml_core.expand(nodes)
-    rules = gcss_core.parse_core_style(style.name if style else markup.name, style_source, resources)
+    document = gxml_core.compile_document(markup.name, markup_source, style.name if style else markup.name,
+                                          style_source, model)
     if mode == "native":
-        data = gxml_core.emit_header(expanded, rules, resources).encode("utf-8")
+        data = gxml_core.emit_header(document.nodes, document.rules, document.resources).encode("utf-8")
     elif mode == "topology":
-        data = gxml_core.emit_topology_header(expanded, gxml_ir.topology_hash(expanded)).encode("utf-8")
+        data = gxml_core.emit_topology_header(document.nodes, gxml_ir.topology_hash(document.nodes)).encode("utf-8")
     else:
-        resource_spans = {node.element.attributes["id"]: node.element.span
-                          for node in nodes if node.element.tag == "Resource"}
-        data = gxml_ir.encode(expanded, rules, model, resources, resource_spans, raw_sources, mode=mode)
+        data = gxml_ir.encode(document.nodes, document.rules, model, document.resources, document.resource_spans,
+                              raw_sources, mode=mode)
     if entry and len(data) <= cache_limit:
         publish_file(entry, hashlib.sha256(data).digest() + data)
         print("Core cache miss")

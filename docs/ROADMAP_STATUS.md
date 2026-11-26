@@ -2,7 +2,7 @@
 
 기준일: **2026-11-26 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 105개 작업은 **완료77 · 진행중11 · 미진행17**이다. 완료는 각 행의 검증 범위를 따른다.
+현재 105개 작업은 **완료78 · 진행중11 · 미진행16**이다. 완료는 각 행의 검증 범위를 따른다.
 두 headless 제품 예제와 설치 소비자가 G4를 통과했다. P5-01~06에서 D3D12 화면 밖 렌더와 제출 자원, 숨긴 swapchain 리사이즈, 장치 복구를 검증했다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -11,8 +11,8 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | P8-07 IDE 언어 서비스 | **미진행**. 등록 스키마·IR을 LSP 자동완성, 파일 감시, 진단과 실제 편집기에 연결해야 한다. |
-| 이번 요청의 작업 | [P5-09 AOT·배포 후보 비교](#p5-09) | **완료**. 네 후보의 10개·500개 노드 출력, 설치 Core 실행 및 스타일 변경의 증분 빌드를 검증했다. |
+| ▶ 다음 개발 포커스 | P8-08 시각 편집과 Preview | **미진행**. Canvas·Hierarchy·Inspector를 개정 기반 문서 편집, 부분 패치 및 Preview 복구에 연결해야 한다. |
+| 이번 요청의 작업 | [P8-07 IDE 언어 서비스](#p8-07) | **완료**. VS Code에서 자동완성·정의 이동·저장 전 진단·외부 모델 감시와 IR 위치를 검증했다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](#p7-06) | Win32 자동 검증을 마쳤고 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
 | 보조기기 환경 대기 | [P7-05 접근성](#p7-05) | Windows UI Automation 자동 검증을 마쳤고 실제 스크린 리더와 Linux·macOS 접근성 어댑터 작업이 남았다. |
 | Linux·macOS 실제 입력 대기 | [P7-04 Linux·macOS 텍스트 입력](#p7-04) | 두 플랫폼 자동 검증을 마쳤고 실제 데스크톱 입력기 확인이 남았다. |
@@ -129,13 +129,13 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 [G2 판정](research/G2_REVIEW.md) · [비교·평가·품질 게이트](research/PHASE3_ASSESSMENT.md) · [ADR](adr/README.md) · [기준선과 게이트별 결측](PHASE3_DESIGN_BASELINE_DRAFT.md#g3-판정과-남은-검증)
 
 <a id="not-started"></a>
-## 미진행17개 — 착수하지 않은 이유
+## 미진행16개 — 착수하지 않은 이유
 
 각 작업의 고유한 구현 부족·다음 행동은 [로드맵의 사유 컬럼](ROADMAP.md)에 적었다. 공통 선행 조건은 다음과 같다.
 
 | 작업 | 선행 조건과 현재 이유 |
 |---|---|
-| P8-07·08, P9-07, P10-08 | 공유 등록 스키마·IR 로더·AOT 후보를 검증했다. IDE·Designer·확장 소비자와 플랫폼별 배포 검증이 필요하다. [버전과 선행 조건](ROADMAP.md#p3-언어-보완과-후속-구현) |
+| P8-08, P9-07, P10-08 | 공유 스키마·IR 로더·AOT 후보와 VS Code 언어 서비스를 검증했다. Designer·확장 소비자와 플랫폼별 배포 검증이 필요하다. [버전과 선행 조건](ROADMAP.md#p3-언어-보완과-후속-구현) |
 | P9-01~06 | 제품 API·컴포넌트·플랫폼 품질 선행. 경쟁 Editor의 고정3-pane는 제품 docking/media/game 통합 데모가 아님 |
 | P10-01~07 | 제품 baseline·안정 API·출시 범위가 없음. Research install/helper·SDK pin 정책은 제품 배포/성능/장시간 gate 완료를 뜻하지 않음 |
 
@@ -143,10 +143,11 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
 
 <a id="completed"></a>
-## 완료77개 — 어디까지 완료인가
+## 완료78개 — 어디까지 완료인가
 
 | 작업 | 완료 근거 | 포함하지 않는 범위 |
 |---|---|---|
+| <a id="p8-07"></a>P8-07 | [GXML·GCSS 언어 서비스](GXML_LANGUAGE_SERVICE.md). 공유 스키마·컴파일러와 IR 원본 범위를 LSP에 연결했다. Windows Release 80/80, LSP 계약 9개와 실제 VS Code 1.147.0의 정의 이동·저장 전 진단·외부 파일 감시 통과. | 시각 편집과 상주 Preview는 P8-08, 다른 편집기 및 플랫폼은 후속 범위다. |
 | <a id="p5-09"></a>P5-09 | [AOT·배포 후보](GXML_AOT_DEPLOYMENT.md). C++·Binary UI·Bytecode·Hybrid의 10개·500개 노드 7프레임을 대조하고 설치 Core의 독립 빌드·로드·실행 비용을 측정했다. 손상 파일, 토폴로지 불일치, 캐시 복구와 증분 재생성을 검증했다. | Windows x64 Core·Mock의 0.3 후보 비교다. 제품 규모·플랫폼 지원 및 배포 기본 선택은 후속이다. |
 | <a id="p5-08"></a>P5-08 | [제품 IR과 검증 로더](GXML_DOCUMENT_IR.md). 버전·해시·타입·참조·원본 범위 검증과 Settings의 IR·생성 C++·직접 C++ 7개 프레임을 대조했다. Windows Release 78/78, ASan 6/6, 설치 Core 2/2 통과. | 0.3 Core 문서 후보와 Mock 출력 범위다. AOT 비용 비교와 GCSS Graphics의 백엔드별 검증은 후속이다. |
 | <a id="p4-09"></a>P4-09 | [공통 문서와 GCSS Core](GXML_CORE_DOCUMENT.md). 템플릿·바인딩·리소스와 실제 포커스·비활성·누름을 포함한 Settings 7개 프레임의 배치와 DisplayList가 C++ 작성 경로와 일치했다. Windows Release 77/77, ASan 5/5, 설치 Core 1/1 통과. | Core 0.2 흐름 문서와 Mock 출력 범위다. 제품 IR 로더는 P5-08에서 검증했다. |
@@ -213,7 +214,7 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 | GCSS-001 | Core 선택자와 cascade | 완료 · 0.2 Core | 선택·특이도·상속, 타입 토큰·리소스 | 7개 C++ 동등 프레임과 잘못된 규칙의 출력 보존 검증 | [GCSS 규격](GCSS_SPEC.md) | Graphics·Game 확장과 플랫폼별 수용은 후속 |
 | GCSS-002 | Native·Graphics·Game | 진행 중 · 확장 초안 | Core TextBox·Button의 포커스·활성·눌림 연결 | Settings의 상태 전환 검증 | [네 계층](GCSS_SPEC.md) | 플랫폼 전용 Native 규칙, Graphics·Game 수용 검증 대기 |
 | GXMLC-001 | 공통 IR·AOT·원본 맵 | 완료 · 0.3 후보 비교 | C++·Binary UI·Bytecode·Hybrid와 캐시 | 10개·500개 노드 출력 및 Windows 설치 Core 비용 검증 | [AOT·배포](GXML_AOT_DEPLOYMENT.md) | IDE 사용과 제품 포맷·플랫폼 수용은 후속 |
-| TOOLS-001 | Designer·LSP·Sandbox 소비 | 진행 중 · 통합 초안 | 미진행 | GXML CLI 진단과 기존 Designer 회귀 통과 | [도구](GXML_COMPILER.md#designer와-lsp) | 제품 연동·저장·편집 검증 필요 |
+| TOOLS-001 | Designer·LSP·Sandbox 소비 | 진행 중 · VS Code LSP 연결 | 스키마·IR 원본 위치와 VS Code 확장 | 저장 전 진단·정의 이동·외부 파일 감시 검증 | [언어 서비스](GXML_LANGUAGE_SERVICE.md) | Designer 편집·저장 및 Sandbox 소비 검증 필요 |
 
 완료한 작은 과제가 많아져도 상위 비교·제품 gate의 필수 근거가 부족하면 그 상위 작업은 계속 진행중이다.
 한편 완료 범위 밖의 후속 기능 때문에 이미 통과한 고정 과제를 다시 미완료로 바꾸지는 않는다.

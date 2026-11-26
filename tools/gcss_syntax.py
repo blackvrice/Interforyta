@@ -1,5 +1,6 @@
 """Bounded GCSS token scanning shared by the Settings and Core front ends."""
 
+from bisect import bisect_right
 import re
 
 from gxml_schema import MAX_BYTES, Origin
@@ -7,6 +8,7 @@ from gxml_schema import MAX_BYTES, Origin
 COMMENT = r"/\*[^*]*(?:\*(?!/)[^*]*)*\*/"
 SPACING = re.compile(rf"(?:[ \t\r\n\f]+|{COMMENT})*")
 DECLARATION = re.compile(r"([a-z-][a-z0-9-]*)[ \t]*:[ \t]*([^;{}\r\n]+);")
+NEWLINE = re.compile(r"\r\n|\r|\n")
 
 
 def rules(file, source, selector, *, detailed=False):
@@ -14,10 +16,12 @@ def rules(file, source, selector, *, detailed=False):
     if len(source.encode("utf-8")) > MAX_BYTES:
         Origin(file, 1, 1 if detailed else None).error("GCSS source exceeds 64 KiB", code)
     cursor, count = 0, 0
+    lines = [0, *(match.end() for match in NEWLINE.finditer(source))]
 
     def at():
-        column = cursor - source.rfind("\n", 0, cursor) if detailed else None
-        return Origin(file, source.count("\n", 0, cursor) + 1, column)
+        line = bisect_right(lines, cursor) - 1
+        column = cursor - lines[line] + 1 if detailed else None
+        return Origin(file, line + 1, column)
 
     while True:
         cursor = SPACING.match(source, cursor).end()

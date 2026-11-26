@@ -1,0 +1,33 @@
+{
+  "name": "graphicsui",
+  "displayName": "GraphicsUI GXML and GCSS",
+  "description": "GraphicsUI Core language support for GXML and GCSS.",
+  "version": "0.4.0",
+  "publisher": "blackvrice",
+  "license": "MIT",
+  "engines": {"vscode": "^1.90.0"},
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:gxml", "onLanguage:gcss"],
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {"id": "gxml", "aliases": ["GXML"], "extensions": [".gxml"]},
+      {"id": "gcss", "aliases": ["GCSS"], "extensions": [".gcss"]}
+    ],
+    "grammars": [
+      {"language": "gxml", "scopeName": "text.gxml", "path": "./syntaxes/gxml.json"},
+      {"language": "gcss", "scopeName": "source.gcss", "path": "./syntaxes/gcss.json"}
+    ],
+    "configuration": {
+      "title": "GraphicsUI",
+      "properties": {
+        "graphicsUI.pythonPath": {
+          "type": "string",
+          "default": "python",
+          "scope": "application",
+          "description": "Python 3.11 or newer executable for the GraphicsUI language server."
+        }
+      }
+    }
+  }
+}

@@ -31,5 +31,6 @@
 - **P4-09 완료.** `--compile-core`가 GXML·GCSS에서 `Document` 작성 헤더를 만든다. `DocumentSession`은 실제 Core 컨트롤과 GCSS 상태 선택을 연결한다. 독립 C++ 문서와 Settings 7개 프레임의 배치·출력이 일치했다. [공통 문서](GXML_CORE_DOCUMENT.md) · [P4-09 상세](ROADMAP_STATUS.md#p4-09)
 - **P5-08 완료.** `--compile-ir`가 버전형 `.guir`를 생성하고 설치 Core의 `loadDocumentIr()`가 바이트·레지스트리·원본 범위를 검증한다. Settings의 IR·생성 C++·직접 C++ 경로에서 7개 프레임을 대조했다. [포맷과 검증](GXML_DOCUMENT_IR.md) · [P5-08 상세](ROADMAP_STATUS.md#p5-08)
 - **P5-09 완료.** 네 후보를 같은 Core의 10개·500개 노드에서 검증했다. 스타일 변경은 데이터 후보의 산출물을 갱신하고 Hybrid 토폴로지와 실행 파일을 재사용한다. 캐시와 비교 수치는 Windows 설치 Core 기준이다. [형식과 측정 재현](GXML_AOT_DEPLOYMENT.md) · [P5-09 상세](ROADMAP_STATUS.md#p5-09)
-- `GUI_BUILD_GXML_STUDY=ON`에서 `gui_gxml_study`, `gui_gxml_core_document`, `gui_gxml_aot`를 빌드한다. 회귀는 `gxml_compiler_contracts`, `gxml_core_document_contracts`, `gxml_ir_contracts`, `gxml_aot_contracts`다. [검사·빌드 명령](GXML_AOT_DEPLOYMENT.md)
-- 다음 언어 작업은 P8-07 IDE 언어 서비스다. 등록 스키마와 원본 지문·범위를 LSP 및 편집기에 연결한다. [후속 구현 지도](ROADMAP.md#p3-언어-보완과-후속-구현)
+- `GUI_BUILD_GXML_STUDY=ON`에서 `gui_gxml_study`, `gui_gxml_core_document`, `gui_gxml_aot`를 빌드한다. 회귀는 `gxml_compiler_contracts`, `gxml_core_document_contracts`, `gxml_ir_contracts`, `gxml_aot_contracts`, `gxml_lsp_contracts`다. [검사·빌드 명령](GXML_AOT_DEPLOYMENT.md)
+- **P8-07 완료.** `tools/gxml_lsp.py`가 등록 스키마 기반 자동완성·hover·정의 이동·진단과 현재 IR 위치를 제공한다. VS Code의 저장 전 편집과 외부 모델 변경·복원을 검증했다. [언어 서비스](GXML_LANGUAGE_SERVICE.md) · [P8-07 상세](ROADMAP_STATUS.md#p8-07)
+- 다음 언어 작업은 P8-08 시각 편집이다. LSP의 원본 개정과 IR 위치를 Canvas·Hierarchy·Inspector·편집 트랜잭션과 Preview에 연결한다. [후속 구현 지도](ROADMAP.md#p3-언어-보완과-후속-구현)

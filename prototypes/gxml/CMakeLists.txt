@@ -66,6 +66,9 @@ if(BUILD_TESTING)
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_gxml_ir.py"
       --executable "$<TARGET_FILE:gui_gxml_core_document>" --generated "${core_ir}")
   set_tests_properties(gxml_ir_contracts PROPERTIES TIMEOUT 90)
+  add_test(NAME gxml_lsp_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_gxml_lsp.py")
+  set_tests_properties(gxml_lsp_contracts PROPERTIES TIMEOUT 90)
 endif()
 
 add_subdirectory(aot)

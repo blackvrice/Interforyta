@@ -11,6 +11,8 @@ TYPES = {
     "TextBlock": "text_block", "TextBox": "text_box", "Button": "button",
 }
 STATES = {"disabled": "disabled", "focus": "focus", "hover": "hover", "pressed": "pressed", "active": "pressed"}
+PROPERTIES = {"width": "length", "height": "length", "gap": "length", "font-size": "length", "padding": "padding",
+              "color": "color", "background-color": "color", "font-id": "font"}
 HEADER = re.compile(
     rf"(?:{gcss_syntax.COMMENT}|[^{{}};/]|/(?!\*))+"
 )
@@ -96,19 +98,19 @@ def length(value, origin, minimum):
 
 
 def style_value(name, value, origin, resources):
+    kind = PROPERTIES.get(name)
     if ref := RESOURCE.fullmatch(value):
-        kind = {"color": "color", "background-color": "color", "font-id": "font"}.get(name)
         known = resources.get(ref[1])
-        if kind and known and known[0] == kind:
+        if kind in ("color", "font") and known and known[0] == kind:
             return Reference("resource", ref[1])
         origin.error(f"Unknown or mismatched resource {ref[1]!r} for {name!r}", "E_GCSS")
-    if name in ("color", "background-color") and re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+    if kind == "color" and re.fullmatch(r"#[0-9a-fA-F]{6}", value):
         return value.lower()
-    if name in ("width", "height", "gap", "font-size"):
+    if kind == "length":
         return length(value, origin, 0 if name == "gap" else 1)
-    if name == "font-id" and re.fullmatch(r"[0-9]{1,20}", value) and 0 < int(value) < (1 << 64):
+    if kind == "font" and re.fullmatch(r"[0-9]{1,20}", value) and 0 < int(value) < (1 << 64):
         return int(value)
-    if name == "padding":
+    if kind == "padding":
         edges = [length(edge, origin, 0) for edge in value.split()]
         match edges:
             case [all_edges]: return [all_edges] * 4

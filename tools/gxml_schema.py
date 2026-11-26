@@ -24,7 +24,11 @@ RESOURCE_TYPES = frozenset(("text", "color", "font"))
 
 
 class Diagnostic(ValueError):
-    pass
+    def __init__(self, message, *, origin=None, code=None, detail=None):
+        super().__init__(message)
+        self.origin = origin
+        self.code = code
+        self.detail = message if detail is None else detail
 
 
 @dataclass(frozen=True)
@@ -37,9 +41,8 @@ class Origin:
         location = f"{self.file}:{self.line}"
         if self.column is not None:
             location += f":{self.column}"
-        if code is not None:
-            message = f"{code}: {message}"
-        raise Diagnostic(f"{location}: {message}")
+        text = message if code is None else f"{code}: {message}"
+        raise Diagnostic(f"{location}: {text}", origin=self, code=code, detail=message)
 
 
 @dataclass(frozen=True)

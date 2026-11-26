@@ -55,7 +55,9 @@ P5-09는 동일 문서와 상태 전이의 7개 Mock 프레임을 네 후보에�
 
 편집기의 원본과 주석·토큰 범위를 보존하는 소스 모델, 변경 트랜잭션을 받는 편집 문서, 의미 검사용 AST·IR, 미리보기를 실행하는 런타임을 구분한다. Visual Canvas·Toolbox·Hierarchy, Property/Style Inspector, 리소스 탐색, GXML/GCSS 편집기와 Live Preview를 먼저 연결한다. 편집은 안정 키와 `expected_revision`으로 최소 소스 범위만 수정하고 Undo/Redo가 같은 패치를 사용한다. 소스 오류는 위치를 표시하며 마지막 유효 Preview를 유지한다. Drag & Drop·다중 선택·정렬/snap, 컴포넌트/바인딩/애니메이션/테마 편집, 멀티윈도우·반응형·플랫폼 Preview, Runtime Inspector·Profiler는 이후 단계다. WPF Designer·Qt Designer·Unity UI Builder·UMG·Godot·Figma·Roblox Studio·Android Layout Editor·Sandbox Studio에서 동일 편집 과제를 비교할 계획이다. [기존 Designer 계약](PHASE3_DESIGN_BASELINE_DRAFT.md#designer-모델과-편집-계약)
 
-LSP는 변경 문서의 개정을 받아 Compiler와 공유한 스키마에서 색상 강조·semantic token, 자동완성·hover·diagnostics를 만든다. 스코프를 확인한 정의·참조·rename, 포맷·quick fix·snippet, 리소스 경로·바인딩/이벤트/GCSS 검증을 추가한다. rename은 지원 영역의 문서 편집과 충돌 검사를 함께 적용한다. Visual Studio·VS Code·CLion·Designer 연동은 실제 클라이언트에서 확인한다. 프로토타입의 줄 단위 맵과 CLI 의미 진단을 시작점으로 사용한다. [LSP 3.17](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/)
+P8-07 LSP는 편집기 개정과 관련 파일을 공유 컴파일러에 전달한다. 등록 스키마 자동완성, hover, 정의 이동, UTF-16 진단, 현재 IR의 지문과 원본 범위를 제공한다. VS Code에서 저장 전 편집과 외부 모델 감시를 검증했다. [언어 서비스와 VS Code](GXML_LANGUAGE_SERVICE.md)
+
+참조·rename, 포맷, quick fix와 다른 편집기 연동은 후속 도구 범위다. rename은 스코프를 확인한 문서 편집과 충돌 검사를 함께 적용한다. Designer는 같은 IR의 개정과 원본 위치를 사용한다.
 
 ## 리소스와 보안
 

@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | P8-07 IDE 언어 서비스 | **미진행**. 등록 스키마·IR을 LSP 자동완성, 파일 감시, 진단과 실제 편집기에 연결해야 한다. |
-| 이번 요청의 작업 | [P5-09 AOT·배포 후보 비교](ROADMAP_STATUS.md#p5-09) | **완료**. C++·Binary UI·Bytecode·Hybrid의 10개·500개 노드 출력과 빌드·로드·실행 비용을 대조했다. |
+| ▶ 다음 개발 포커스 | P8-08 시각 편집과 Preview | **미진행**. Canvas·Hierarchy·Inspector를 개정 기반 문서 편집, 부분 패치 및 Preview 복구에 연결해야 한다. |
+| 이번 요청의 작업 | [P8-07 IDE 언어 서비스](ROADMAP_STATUS.md#p8-07) | **완료**. VS Code에서 자동완성·정의 이동·저장 전 진단·외부 모델 감시와 IR 위치를 검증했다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](ROADMAP_STATUS.md#p7-06) | Win32 자동 검증을 마쳤고 실제 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
 | 보조기기 환경 대기 | [P7-05 접근성](ROADMAP_STATUS.md#p7-05) | Windows UI Automation 자동 검증을 마쳤고 실제 스크린 리더와 Linux·macOS 접근성 어댑터 작업이 남았다. |
 | Linux·macOS 실제 입력 대기 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | GTK4·AppKit 자동 검증을 마쳤고 실제 데스크톱 입력기 확인이 남았다. |
@@ -321,8 +321,8 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 | P4-09 | 완료 | 0.2 공통 문서·GCSS Core | `--compile-core`와 C++ 작성이 같은 `DocumentSession`을 사용한다. 템플릿, 타입 바인딩·명령, 테마 토큰·리소스, 선택·cascade·상속 및 실제 컨트롤 상태를 대조했다. [상세](ROADMAP_STATUS.md#p4-09) |
 | P5-08 | 완료 | 0.3 제품 IR 후보 | 버전형 `.guir`와 설치 Core 검증 로더, 등록 타입·리소스·원본 범위 및 7개 프레임 동등성. Graphics 지원·fallback·펜스 경계를 기록했다. [상세](ROADMAP_STATUS.md#p5-08) |
 | P5-09 | 완료 | 0.3 AOT·배포 후보 | C++/Binary UI/Bytecode/Hybrid 네 출력, 전용 구성 명령·문자열 풀, Hybrid 토폴로지 지문, 콘텐츠 캐시와 CMake 증분 빌드. 10개·500개 노드에서 동일 화면과 비용을 측정했다. [상세](ROADMAP_STATUS.md#p5-09) |
-| P8-07 | 미진행 | **▶ 다음 개발 포커스** · 0.4 IDE | P5-08·09 및 P8-04~06 완료. 공통 스키마 기반 언어 서비스·LSP·파일 감시·라이브 진단과 실제 편집기 수용이 남았다. |
-| P8-08 | 미진행 | 0.4 시각 편집 | P8-07과 P8-01~06. Canvas·Hierarchy·GCSS Inspector·GXML/GCSS 편집·주석과 부분 패치·동기화, Preview 실패 복구 및 Designer 확장 검증. |
+| P8-07 | 완료 | 0.4 IDE | 공통 컴파일러 기반 LSP, 자동완성·hover·정의 이동·UTF-16 진단과 IR 원본 범위. 실제 VS Code의 저장 전 버퍼와 외부 파일 감시를 대조했다. [상세](ROADMAP_STATUS.md#p8-07) |
+| P8-08 | 미진행 | **▶ 다음 개발 포커스** · 0.4 시각 편집 | P8-07 및 P8-01~06 완료. Canvas·Hierarchy·GCSS Inspector·GXML/GCSS 편집·주석과 부분 패치·동기화, Preview 실패 복구 및 Designer 확장 검증이 남았다. |
 | P9-07 | 미진행 | 0.5 확장·소비자 | P5-07, P7과 P9-05. GCSS Game과 Native/Graphics 확장 소비, Sandbox 독립 어댑터, HUD·월드 UI·게임패드와 사용자 UI 권한·쿼터 검증. |
 | P10-08 | 미진행 | 0.6 배포 후보 | P10-01~07 및 P5-09/P8/P9 언어 수용. 플랫폼·SDK 설치, 배포 모드, 제품 API·문서 포맷 호환성·성능 및 릴리스 회귀. |
 

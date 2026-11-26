@@ -1,0 +1,70 @@
+{
+  "task_id": "P8-07",
+  "date_seoul": "2026-11-26",
+  "parent_commit": "a1ff46eb57203c2bef8d3ca202e71983211c3ae4",
+  "platform": "Windows x64 MSVC Release, Python 3.14, VS Code Extension Development Host",
+  "ctest_passed": 80,
+  "lsp_protocol_cases": 9,
+  "editor": {
+    "result": "passed",
+    "editor": "Visual Studio Code",
+    "version": "1.147.0",
+    "languages": [
+      "gxml",
+      "gcss"
+    ],
+    "completion": [
+      "typed command",
+      "style property"
+    ],
+    "hover": "GCSS property",
+    "definitions": [
+      "model field",
+      "GXML id"
+    ],
+    "utf16DiagnosticColumn": 20,
+    "externalModelWatch": "revalidated and cleared",
+    "nodes": 10,
+    "irSha256": "30c4e1f243bdd10ff7837931ac9ef1d2185e550fefe61230583cb6e0ce2eb8b6"
+  },
+  "compatibility_sha256": {
+    "layout.map.json": "0d22db243103c0dee0d22e59615e89f54ffd79adaacf7a77a65f5d72a981ad21",
+    "core.generated.hpp": "acfa9a7d69b6adfa172c74675bba27ac748abb4b896326d31857a03431741115",
+    "core.guir": "30c4e1f243bdd10ff7837931ac9ef1d2185e550fefe61230583cb6e0ce2eb8b6",
+    "document.guib": "00a799af952c196e842bd512243f96b0a81f336b108d877e7f5f5301969cbd73",
+    "document.guih": "fb2f5019df8b9bb25097f6ea06c4a72ac9443dc61617ab6334276834404e88f5"
+  },
+  "parallel_ctest": {
+    "passed": 79,
+    "timeout": "runtime_components_tool_contracts",
+    "limit_seconds": 30
+  },
+  "source_sha256": {
+    ".github/workflows/gxml-contracts.yml": "fd4157438e59d498a570f192fdb09a538682e9504da99eade7df247add299060",
+    "editors/vscode/extension.js": "1af2eec85ceb519f71c097dcc249203aba181e50420745cb3f54f44fff0e22b3",
+    "editors/vscode/package.json": "f5a08953f3670d3c8a7ba2448d936541768b85e7c373bad5221c560800766b9a",
+    "editors/vscode/syntaxes/gxml.json": "22aceb793b7c217a661f1f3b373319b9b17c1b0bcdb98e36d4c5cf3973205f88",
+    "editors/vscode/syntaxes/gcss.json": "3ab139c379914c18bb038ab151ce03edf879063ff512a8afee3a96153787a777",
+    "prototypes/gxml/.graphicsui.json": "d0780806c9fdc445f5c13144f12d0f79f49251a7780895e9c4fe88554ef55287",
+    "prototypes/gxml/CMakeLists.txt": "6ce4355f1482f2f89252de3c5927d296eb571290e70d3179eec8586a729af724",
+    "prototypes/gxml/core-settings.gxml": "d9745c5a450ae8e63487a4cc87b2d5bbf5c771f343ea418daaa1e3b456b9e8cb",
+    "prototypes/gxml/core-settings.gcss": "86d6c46a6fb85aea4ffe55068a7a192ce55a177eefd9bbe3de7125b4aca95f0a",
+    "prototypes/gxml/registered.model.json": "38bc0148cd4eb939844d54e08472c7d66e2db1d3915ddde3eda0314be8e72b14",
+    "tests/test_gxml_lsp.py": "0c3e52787439eadf1c38edf46c7fc9526289d2b35b31f546b890f95955177178",
+    "tests/vscode_gxml_smoke.js": "083d9f1b4510a8a4924445d706be3673930f8aaab105d68c7d35360468d35658",
+    "tools/gcss_core.py": "0c5525517ac166b7a82ce961fc8f95d447ca42de6778b872f968387781a40cb0",
+    "tools/gcss_syntax.py": "f8db6433ca9626a916503dc0eecf50813ea8cf2d13e079e8ecad542602a79d38",
+    "tools/gxml_authoring.py": "1979e2617340438dfa6d291cd1970a998a3e988354389eda27a937d60bcffb78",
+    "tools/gxml_core.py": "2d9b2006cf8c9c1d3846dbb7a297374f5a1e54faf71d75a835ffa1612a3e49ff",
+    "tools/gxml_ir.py": "6621824242cc340e952cdda2f193a87a4b082a42e48b46f422b21f5351903d61",
+    "tools/gxml_language.py": "d44648e26b70e8ea315f36c6ae08a478cd1849be50d86ce4b82e4180f412eca2",
+    "tools/gxml_lsp.py": "693c0f5ff5e36f932bdf24f58e08a7b95970a8a00c5b79de0aadf8d9b3312fcc",
+    "tools/gxml_schema.py": "69f79d109947d8a9a34cb388c90dfbedb7c856c686ea2bebb5c1bc8a16646b43",
+    "tools/gxmlc.py": "14bd76fa14f3e5f7b35d52942859c2bda09625b751cfcde3add61370ae1ca3b8"
+  },
+  "evidence_sha256": {
+    "release.xml": "bb726357afb72c18c61ea9a6771d1ebe6bc0ca525a5162e8f783e6b9235e6ac6",
+    "parallel-release.xml": "a8f9566cddc6f24b35a8faf8d2ccce611965119c5b5ae709fe51df6e805acefc",
+    "editor.json": "7e934fa37d0fea31fd565861ccdc2921cf8e10fdc248874558c341a3d2564d29"
+  }
+}
