@@ -1,6 +1,10 @@
 #include "editor.hpp"
 #include "../docking/win32_host.hpp"
 
+#ifdef GUI_GAME_3D
+#include "gpu_viewport.hpp"
+#endif
+
 namespace graphics_ui::example::game_editor {
 namespace {
 namespace native = docking::win32;
@@ -80,6 +84,7 @@ COLORREF tint(const std::array<std::uint8_t, 3>& color) { return RGB(color[0], c
 LayoutRect hierarchyArea(LayoutRect pane) { return line(pane, 35, std::max(0., pane.height - 65)); }
 LayoutRect viewportArea(LayoutRect pane) { return line(pane, 34, std::max(0., pane.height - 66)); }
 LayoutRect assetArea(LayoutRect pane) { return line(pane, 28, std::max(0., pane.height - 67)); }
+LayoutRect graphArea(LayoutRect pane) { return line(pane, 32, std::max(0., pane.height - 62)); }
 LayoutRect propertyAxis(LayoutRect pane, std::size_t axis) { return line(pane, 140 + 35 * static_cast<double>(axis), 29); }
 LayoutRect visibilityButton(LayoutRect pane) { return line(pane, 250, 28); }
 
@@ -119,7 +124,13 @@ void Editor::resizeConsole(LayoutRect region) const {
 
 bool Editor::press(DockPaneId pane, LayoutRect area, LayoutPoint point, bool shift) {
     state.refresh();
-    if (pane == hierarchy_pane) {
+    if (pane == graph_pane) {
+        const auto region = graphArea(area);
+        if (!contains(region, point)) return false;
+        graph.press(region, point);
+        graph_gesture = true;
+        return true;
+    } else if (pane == hierarchy_pane) {
         if (contains(groupButton(area), point)) {
             createGroup();
             return false;
@@ -138,6 +149,12 @@ bool Editor::press(DockPaneId pane, LayoutRect area, LayoutPoint point, bool shi
     } else if (pane == scene_pane) {
         const auto region = viewportArea(area);
         if (contains(region, point)) {
+#ifdef GUI_GAME_3D
+            if (viewport) {
+                scene_gesture = SceneGesture{region, point, camera_state};
+                return true;
+            }
+#endif
             const auto markers = sceneMarkers(state.scene(), region);
             selectEntity(pickMarker(markers, point).value_or(scene_root));
         }
@@ -169,10 +186,46 @@ bool Editor::press(DockPaneId pane, LayoutRect area, LayoutPoint point, bool shi
     return false;
 }
 
-void Editor::wheel(DockPaneId pane, LayoutRect area, LayoutPoint, int delta, bool, bool) {
+void Editor::motion(LayoutPoint point) {
+    if (graph_gesture) graph.motion(point);
+    else if (scene_gesture) {
+        const double dx = point.x - scene_gesture->start.x, dy = point.y - scene_gesture->start.y;
+        scene_gesture->moved = scene_gesture->moved || std::hypot(dx, dy) >= 5;
+        if (scene_gesture->moved) {
+            camera_state = scene_gesture->original;
+            camera_state.orbit(-dx * .008, dy * .008);
+        }
+    }
+}
+
+void Editor::release(LayoutPoint point) {
+    if (graph_gesture) {
+        graph.release(point);
+        graph_gesture = false;
+    } else if (scene_gesture) {
+        motion(point);
+        const auto edit = *std::exchange(scene_gesture, std::nullopt);
+        if (!edit.moved && contains(edit.region, point))
+            selectEntity(pick3D(sceneBoxes(state.scene()), camera_state, edit.region, point).value_or(scene_root));
+    }
+}
+
+void Editor::cancel() {
+    if (graph_gesture) graph.cancel();
+    if (scene_gesture) camera_state = scene_gesture->original;
+    graph_gesture = false;
+    scene_gesture.reset();
+}
+
+void Editor::wheel(DockPaneId pane, LayoutRect area, LayoutPoint point, int delta, bool, bool) {
     state.refresh();
     const auto scroll = -static_cast<double>(delta) / WHEEL_DELTA * row_height * 3;
-    if (pane == hierarchy_pane) {
+    if (pane == graph_pane) graph.zoomAt(graphArea(area), point, std::pow(1.2, static_cast<double>(delta) / WHEEL_DELTA));
+#ifdef GUI_GAME_3D
+    else if (pane == scene_pane && viewport && contains(viewportArea(area), point))
+        camera_state.dolly(std::pow(1.15, -static_cast<double>(delta) / WHEEL_DELTA));
+#endif
+    else if (pane == hierarchy_pane) {
         resizeHierarchy(hierarchyArea(area));
         checked(state.hierarchy.scrollTo(state.hierarchy.rows().scroll().offset().y + scroll), "Scroll hierarchy rows");
     } else if (pane == assets_pane) {
@@ -186,6 +239,13 @@ void Editor::wheel(DockPaneId pane, LayoutRect area, LayoutPoint, int delta, boo
 
 void Editor::key(DockPaneId pane, WPARAM key) {
     state.refresh();
+    if (pane == graph_pane) {
+        if (key == VK_HOME) graph.reset();
+        return;
+    }
+#ifdef GUI_GAME_3D
+    if (pane == scene_pane && viewport && key == VK_HOME) { camera_state = {}; return; }
+#endif
     if (pane != hierarchy_pane && pane != scene_pane && pane != properties_pane) return;
     if (key == VK_DELETE) deleteSelected();
     else if (pane == hierarchy_pane) {
@@ -199,13 +259,39 @@ void Editor::key(DockPaneId pane, WPARAM key) {
     }
 }
 
+#ifdef GUI_GAME_3D
+DockPaneId Editor::nativePane() const noexcept { return viewport ? scene_pane : 0; }
+void Editor::refreshNativePane(HWND root, std::optional<docking::NativePane> pane) {
+    if (viewport) viewport->refresh(root, pane, pane ? viewportArea(pane->area) : LayoutRect{}, state.scene(), camera_state);
+}
+void Editor::releaseNativePane(HWND surface) noexcept { if (viewport) viewport->release(surface); }
+#endif
+
 void Editor::paint(DockPaneId pane, LayoutRect area, HDC dc, UINT dpi) const {
     state.refresh();
     const Painter draw{dc, dpi};
     const auto& scene = state.scene();
     const auto* entity = scene.find(scene.selection());
     draw.fill(area, panel);
-    if (pane == hierarchy_pane) {
+    if (pane == graph_pane) {
+        const auto region = graphArea(area);
+        const auto frame = graph.visible(region);
+        const auto selection = graph.selection();
+        draw.text(line(area, 4), L"10,000 nodes · " + std::to_wstring(frame.nodes.size()) + L" visible" +
+            (selection ? L" · Node " + std::to_wstring(*selection) : std::wstring{}), subdued);
+        draw.text(line(area, area.height - 27), L"Click to select · Drag to pan · Wheel to zoom · Home to reset", subdued);
+        draw.fill(region, RGB(17, 24, 35));
+        const ClipRegion clipped(draw, region);
+        for (const auto& link : frame.edges) {
+            draw.fill({std::min(link.start.x, link.end.x), std::min(link.start.y, link.end.y),
+                std::max(1., std::abs(link.end.x - link.start.x)), std::max(1., std::abs(link.end.y - link.start.y))}, RGB(87, 119, 148));
+        }
+        for (const auto& node : frame.nodes) {
+            draw.fill(node.bounds, selection == node.id ? selected : raised);
+            draw.fill({node.bounds.x, node.bounds.y, node.bounds.width, std::min(4., node.bounds.height)}, selection == node.id ? accent : RGB(79, 137, 168));
+            if (graph.scale() >= .45) draw.text({node.bounds.x + 6, node.bounds.y + 4, node.bounds.width - 12, node.bounds.height - 8}, L"Node " + std::to_wstring(node.id));
+        }
+    } else if (pane == hierarchy_pane) {
         draw.button(groupButton(area), L"+ Group");
         draw.text(line(area, area.height - 27), L"Shift-click a parent to reparent", subdued);
         const auto region = hierarchyArea(area);
@@ -226,6 +312,15 @@ void Editor::paint(DockPaneId pane, LayoutRect area, HDC dc, UINT dpi) const {
         }
     } else if (pane == scene_pane) {
         const auto region = viewportArea(area);
+#ifdef GUI_GAME_3D
+        if (viewport) {
+            draw.fill(region, RGB(17, 24, 35));
+            draw.text(line(area, 4), L"D3D12 3D Scene", subdued);
+            draw.text({region.x + 8, region.y + 8, region.width - 16, 24}, viewport->status());
+            draw.text(line(area, area.height - 29), L"Click to pick · Drag to orbit · Wheel to dolly", subdued);
+            return;
+        }
+#endif
         draw.text(line(area, 4), L"Scene schematic", subdued);
         draw.fill(region, RGB(17, 24, 35));
         {

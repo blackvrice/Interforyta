@@ -153,6 +153,25 @@ gfx::Color clearColor(RenderColor color) noexcept {
 
 struct Pipelines { gfx::PipelinePtr solid, textured, accumulate, glyphs, viewport, resolve; };
 
+gfx::PipelinePtr createDepthViewportPipeline(gfx::Device& device) {
+    constexpr std::string_view source = R"(
+struct Vertex { float4 position : POSITION; float4 color : COLOR; };
+struct Fragment { float4 position : SV_Position; float4 color : COLOR; };
+Fragment VS(Vertex input) { Fragment output; output.position = input.position; output.color = input.color; return output; }
+float4 PS(Fragment input) : SV_Target0 { return input.color; }
+)";
+    static_assert(std::is_trivially_copyable_v<ViewportVertex3D> && sizeof(ViewportVertex3D) == 20);
+    gfx::GraphicsPipelineDesc desc;
+    desc.vertex = checked(gfx::compileHlsl(source, "VS", gfx::ShaderStage::Vertex), "Compile depth viewport vertex shader");
+    desc.fragment = checked(gfx::compileHlsl(source, "PS", gfx::ShaderStage::Fragment), "Compile depth viewport pixel shader");
+    desc.vertexLayout.buffers = {{0, sizeof(ViewportVertex3D)}};
+    desc.vertexLayout.attributes = {{"POSITION", 0, gfx::VertexFormat::Float4, 0, 0},
+                                    {"COLOR", 0, gfx::VertexFormat::UNorm8x4, 0, offsetof(ViewportVertex3D, color)}};
+    desc.renderTargets = gfx::RenderTargetLayout{{gfx::Format::RGBA8UNorm}, gfx::Format::D32Float};
+    desc.depthState = {true, true, gfx::CompareOp::Less};
+    return checked(device.createGraphicsPipeline(desc), "Create 3D depth viewport pipeline");
+}
+
 Pipelines createPipelines(gfx::Device& device, const gfx::DeviceCaps& caps, bool supports_text) {
     gfx::GraphicsPipelineDesc desc;
     desc.colorFormat = gfx::Format::RGBA8UNorm;
@@ -620,7 +639,7 @@ void verifyDevice(gfx::Device& device, const AdapterInfo& adapter) {
 Capabilities capabilitiesFor(const gfx::DeviceCaps& caps, const Pipelines& pipelines, const Options& options) noexcept {
     return {true, true, true, bool(pipelines.textured), bool(pipelines.resolve), bool(pipelines.glyphs),
             caps.swapChain, caps.deviceRecovery, options.enable_device_loss_testing && caps.deviceLossInjection,
-            bool(pipelines.viewport), caps.timestampQueries};
+            bool(pipelines.viewport), caps.timestampQueries, bool(pipelines.viewport) && caps.depthAttachment};
 }
 } // namespace
 
@@ -1062,6 +1081,7 @@ struct Renderer::Impl {
             surface->presented_fence = {};
         }
         glyph_texture.reset();
+        depth_viewport_pipeline.reset();
         uploaded_atlas_revision = 0;
         cached_frame.reset();
         selection.capabilities = capabilitiesFor(candidate.caps(), replacement, options);
@@ -1078,6 +1098,7 @@ struct Renderer::Impl {
     std::unique_ptr<gfx::Device> device;
     std::unique_ptr<gfx::Device> recovery_candidate;
     Pipelines pipelines;
+    gfx::PipelinePtr depth_viewport_pipeline;
     std::unique_ptr<detail::GlyphAtlas> glyph_atlas;
     gfx::TexturePtr glyph_texture;
     std::uint64_t uploaded_atlas_revision{}, atlas_uploads{};
@@ -1235,6 +1256,62 @@ Result<ViewportImage> Renderer::uploadViewport(TextureView source) {
         state->owner = impl_->renderer_id;
         state->generation = impl_->device_generation;
         state->texture = std::move(texture.texture);
+        ViewportImage image;
+        image.state_ = std::move(state);
+        return image;
+    });
+}
+
+Result<ViewportImage> Renderer::renderDepthViewport(std::span<const ViewportVertex3D> vertices,
+    std::span<const std::uint32_t> indices, OffscreenTarget target) {
+    return adapterOperation<ViewportImage>([&]() -> Result<ViewportImage> {
+        impl_->requireDevice();
+        if (!impl_->selection.capabilities.depth_viewport)
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "The device lacks depth viewport composition"});
+        if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
+        if (target.format != Format::rgba8_unorm)
+            return std::unexpected(Error{ErrorCode::unsupported_target, "3D viewport color must be RGBA8"});
+        validateGpuTarget(target);
+        if (vertices.size_bytes() > max_buffer_view_bytes || indices.size_bytes() > max_buffer_view_bytes)
+            return std::unexpected(Error{ErrorCode::limit_exceeded, "3D viewport geometry exceeds buffer limits"});
+        if (indices.size() % 3 || std::ranges::any_of(indices, [vertices](auto index) { return index >= vertices.size(); }))
+            return std::unexpected(Error{ErrorCode::invalid_argument, "Invalid 3D viewport triangle indices"});
+        for (const auto& vertex : vertices) {
+            if (!std::isfinite(vertex.x) || !std::isfinite(vertex.y) || !std::isfinite(vertex.z) || !std::isfinite(vertex.w) || vertex.color.alpha != 255)
+                return std::unexpected(Error{ErrorCode::invalid_argument, "3D viewport vertices need finite positions and opaque colors"});
+        }
+        checked(impl_->device->checkStatus(), "Check 3D viewport device");
+        auto state = std::make_shared<ViewportImage::State>();
+        auto& device = *impl_->device;
+        if (!impl_->depth_viewport_pipeline) impl_->depth_viewport_pipeline = createDepthViewportPipeline(device);
+        auto color = checked(device.createTexture({target.width, target.height, gfx::Format::RGBA8UNorm, true}), "Create 3D color target");
+        auto depth = checked(device.createTexture({target.width, target.height, gfx::Format::D32Float, false, true}), "Create 3D depth target");
+        auto commands = checked(device.createCommandList(), "Create 3D viewport command list");
+        checked(commands->begin(), "Begin 3D viewport commands");
+        gfx::BufferPtr vertex_buffer, index_buffer;
+        if (!indices.empty()) {
+            vertex_buffer = uploadBuffer(device, std::as_bytes(vertices));
+            index_buffer = uploadBuffer(device, std::as_bytes(indices));
+            checked(commands->transition(vertex_buffer, gfx::ResourceState::VertexBuffer), "Transition 3D vertices");
+            checked(commands->transition(index_buffer, gfx::ResourceState::IndexBuffer), "Transition 3D indices");
+        }
+        checked(commands->transition(color, gfx::ResourceState::RenderTarget), "Transition 3D color");
+        checked(commands->transition(depth, gfx::ResourceState::DepthWrite), "Transition 3D depth");
+        const gfx::RenderPassDesc pass{{{color, gfx::LoadOp::Clear, clearColor(target.clear)}}, {depth, gfx::LoadOp::Clear, 1.f, false}};
+        checked(commands->beginRenderPass(pass), "Begin depth-tested viewport pass");
+        if (vertex_buffer) {
+            checked(commands->setPipeline(impl_->depth_viewport_pipeline), "Bind depth viewport pipeline");
+            checked(commands->bindVertexBuffer(0, vertex_buffer, sizeof(ViewportVertex3D)), "Bind 3D vertices");
+            checked(commands->bindIndexBuffer(index_buffer, gfx::IndexFormat::UInt32), "Bind 3D indices");
+            checked(commands->drawIndexed(static_cast<std::uint32_t>(indices.size())), "Draw depth-tested scene");
+        }
+        checked(commands->endRenderPass(), "End 3D viewport pass");
+        checked(commands->transition(color, gfx::ResourceState::ShaderRead), "Publish 3D viewport texture");
+        checked(commands->end(), "Close 3D viewport commands");
+        checked(device.queue().submit(*commands), "Submit 3D viewport");
+        state->owner = impl_->renderer_id;
+        state->generation = impl_->device_generation;
+        state->texture = std::move(color);
         ViewportImage image;
         image.state_ = std::move(state);
         return image;

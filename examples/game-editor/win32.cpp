@@ -1,5 +1,8 @@
 #include "../docking/win32_host.hpp"
 #include "editor.hpp"
+#ifdef GUI_GAME_3D
+#include "gpu_viewport.hpp"
+#endif
 
 #include <iostream>
 
@@ -215,9 +218,214 @@ void selfTest(App& app, const Editor& editor, const std::filesystem::path& file)
                  "\"inspector_console_pixels\":true,\"asset_create_assign\":true,\"parent_and_visibility\":true,"
                  "\"cycle_and_asset_rejection\":true,\"floating_inspector\":true,\"layout_roundtrip\":true,\"subtree_delete\":true}\n";
 }
+LayoutRect panelBody(const App& app, DockPaneId id) {
+    const auto found = std::ranges::find(app.workspace.frame.groups, id, &DockGroupBox::active);
+    require(found != app.workspace.frame.groups.end(), "Missing active Game Editor panel");
+    return found->content;
+}
+
+void clickAt(App& app, LayoutPoint point) {
+    app.addProbeMessage(app.main, WM_LBUTTONDOWN, point);
+    app.addProbeMessage(app.main, WM_LBUTTONUP, point);
+}
+
+void wheelAt(App& app, LayoutPoint point, int delta) {
+    POINT position{pixel(point.x, app.main.dpi), pixel(point.y, app.main.dpi)};
+    ClientToScreen(app.main.handle, &position);
+    SendMessageW(app.main.handle, WM_MOUSEWHEEL, MAKEWPARAM(0, static_cast<WORD>(delta)), MAKELPARAM(position.x, position.y));
+    require(app.failure.empty(), app.failure);
+}
+
+void graphTestExtent(App& app) {
+    RECT outer{20, 35, 20 + pixel(1100, 120), 35 + pixel(720, 120)};
+    SendMessageW(app.main.handle, WM_DPICHANGED, MAKEWPARAM(120, 120), reinterpret_cast<LPARAM>(&outer));
+}
+
+void verifyGraph(App& app, const Editor& editor, const std::filesystem::path& file = {}) {
+    const auto area = graphArea(panelBody(app, graph_pane));
+    const auto& graph = editor.nodeGraph();
+    const auto revision = editor.session().scene().revision();
+    const auto saved_camera = editor.sceneCamera();
+    const auto initial = graph.visible(area);
+    require(!initial.nodes.empty(), "No visible graph nodes in native pane");
+    const auto point = center(initial.nodes.front().bounds);
+    clickAt(app, point);
+    require(graph.selection() == GraphId{1} && Snapshot(app.main).at({initial.nodes.front().bounds.x + 5, initial.nodes.front().bounds.y + 50}) == RGB(39,105,114),
+            "Native graph selection did not paint the active node");
+    wheelAt(app, point, WHEEL_DELTA);
+    require(graph.scale() > 1 && graph.hit(area, point) == GraphId{1}, "Native graph zoom lost its anchor");
+    const auto origin = graph.offset();
+    app.addProbeMessage(app.main, WM_LBUTTONDOWN, point);
+    app.addProbeMessage(app.main, WM_MOUSEMOVE, {point.x - 28, point.y - 18});
+    SendMessageW(app.main.handle, WM_CAPTURECHANGED, 0, 0);
+    app.addProbeMessage(app.main, WM_LBUTTONUP, {point.x - 28, point.y - 18});
+    require(graph.offset() == origin, "Native canceled graph pan was published");
+    app.addProbeMessage(app.main, WM_LBUTTONDOWN, point);
+    app.addProbeMessage(app.main, WM_MOUSEMOVE, {point.x - 70, point.y - 24});
+    app.addProbeMessage(app.main, WM_LBUTTONUP, {point.x - 70, point.y - 24});
+    require(graph.offset() != origin && graph.selection() == GraphId{1} && editor.sceneCamera() == saved_camera &&
+            editor.session().scene().revision() == revision, "Graph input leaked into the scene or lost its selection");
+    if (!file.empty()) {
+        SendMessageW(app.main.handle, WM_KEYDOWN, VK_F2, 0);
+        require(readLayout(file) == app.workspace.save(), "Graph workspace did not save");
+        SendMessageW(app.main.handle, WM_KEYDOWN, VK_F5, 0);
+        require(graph.selection() == GraphId{1} && graph.offset() != origin, "Dock restoration reset graph state");
+    }
+    std::cout << "{\"game_graph_win32\":\"passed\",\"selection\":true,\"zoom_anchor\":true,\"pan\":true,\"capture_cancel\":true,\"scene_isolated\":true}\n";
+}
+
+#ifdef GUI_GAME_3D
+namespace sdk = graphics_ui::sdk;
+template<class T> T must3D(sdk::Result<T> result) {
+    if (!result) throw std::runtime_error(result.error().message);
+    if constexpr (!std::is_void_v<T>) return std::move(*result);
+}
+
+void verifyDepth(sdk::Renderer& renderer, bool validation) {
+    constexpr RenderColor near_color{220, 40, 65, 255}, far_color{35, 75, 220, 255}, clear{0, 0, 0, 255};
+    const std::array<sdk::ViewportVertex3D, 6> vertices{{{-.7f,-.7f,.2f,1,near_color},{.7f,-.7f,.2f,1,near_color},{0,.7f,.2f,1,near_color},
+        {-.7f,-.7f,.8f,1,far_color},{.7f,-.7f,.8f,1,far_color},{0,.7f,.8f,1,far_color}}};
+    constexpr sdk::OffscreenTarget target{64, 48, sdk::Format::rgba8_unorm, clear};
+    const auto invalid = renderer.renderDepthViewport(vertices, std::array{0U, 2U, 9U}, target);
+    require(!invalid && invalid.error().code == sdk::ErrorCode::invalid_argument, "Invalid 3D index accepted");
+    auto first = must3D(renderer.renderDepthViewport(vertices, std::array{0U,1U,2U,3U,4U,5U}, target));
+    const auto first_ticket = must3D(renderer.submitFrame({}, target, {1., sdk::ViewportLayer{first,{0,0,64,48}}}));
+    first = {};
+    auto second = must3D(renderer.renderDepthViewport(vertices, std::array{3U,4U,5U,0U,1U,2U}, target));
+    const auto second_ticket = must3D(renderer.submitFrame({}, target, {1., sdk::ViewportLayer{second,{0,0,64,48}}}));
+    second = {};
+    const auto b = must3D(renderer.finishFrame(second_ticket)), a = must3D(renderer.finishFrame(first_ticket));
+    require(a.pixels == b.pixels && a.pixels[24 * 64 + 32] == near_color && a.pixels.front() == clear &&
+        (!validation || (a.validation_errors == 0 && b.validation_errors == 0)), "D32 depth, submission order, ownership or validation failed");
+}
+
+void verify3D(App& app, const Editor& editor, GpuViewport& gpu, bool validation) {
+    app.sync();
+    if (!gpu.window()) { std::wcerr << gpu.status() << L'\n'; throw std::runtime_error("3D swapchain did not initialize"); }
+    auto& renderer = gpu.device();
+    require(renderer.selection().capabilities.depth_viewport, "Depth viewport was not advertised");
+    verifyDepth(renderer, validation);
+    // The graph changes UI state only, and cannot trigger a redundant scene submission.
+    graphTestExtent(app);
+    const auto graph_before = gpu.presentations();
+    verifyGraph(app, editor);
+    require(gpu.presentations() == graph_before, "Graph input caused redundant GPU scene submissions");
+    const auto& graph = editor.nodeGraph();
+    const auto scene_area = viewportArea(panelBody(app, scene_pane));
+    const auto graph_area = graphArea(panelBody(app, graph_pane));
+    wheelAt(app, center(graph_area), WHEEL_DELTA);
+    require(gpu.presentations() == graph_before, "Graph wheel caused GPU scene redraw");
+    const auto graph_scale = graph.scale();
+    const auto graph_origin = graph.offset();
+    const auto& document = editor.session().scene();
+    const auto boxes = sceneBoxes(document);
+    const auto crate_box = std::ranges::find(boxes, crate, &SceneBox::id);
+    require(crate_box != boxes.end(), "Missing 3D Crate");
+    const auto pick = projectPixel(editor.sceneCamera(), scene_area, crate_box->center);
+    require(pick.has_value(), "Crate was projected outside initial viewport");
+    clickAt(app, *pick);
+    require(document.selection() == crate && editor.session().hierarchy.selection() == crate &&
+        graph.selection() == GraphId{1} && graph.offset() == graph_origin, "3D pick did not publish the common selection or altered graph state");
+    const auto old = must3D(renderer.finishFrame(gpu.capture()));
+    const auto nonbackground = std::ranges::count_if(old.pixels, [](RenderColor color) { return color != RenderColor{17,24,35,255}; });
+    require(nonbackground > 100 && (!validation || old.validation_errors == 0), "3D scene did not draw visible pixels");
+    const auto sample = projectPixel(editor.sceneCamera(), {0, 0, static_cast<double>(old.width), static_cast<double>(old.height)}, crate_box->center);
+    require(sample.has_value(), "Picked cube was not projected on the actual target");
+    const auto color = old.pixels[static_cast<std::size_t>(sample->y) * old.width + static_cast<std::size_t>(sample->x)];
+    require(color.red > color.blue + 40, "The picked cube does not occupy its projected GPU pixels");
+    const auto camera_before = editor.sceneCamera();
+    const auto point = center(scene_area);
+    app.addProbeMessage(app.main, WM_LBUTTONDOWN, point);
+    app.addProbeMessage(app.main, WM_MOUSEMOVE, {point.x + 55, point.y + 30});
+    app.addProbeMessage(app.main, WM_LBUTTONUP, {point.x + 55, point.y + 30});
+    wheelAt(app, point, WHEEL_DELTA);
+    require(editor.sceneCamera() != camera_before && editor.sceneCamera().distance < camera_before.distance && graph.scale() == graph_scale &&
+        graph.offset() == graph_origin, "3D orbit/dolly input leaked into the graph");
+    const auto changed = must3D(renderer.finishFrame(gpu.capture()));
+    require(changed.pixels != old.pixels && (!validation || changed.validation_errors == 0), "Camera did not change actual GPU pixels");
+    const auto before_cancel = editor.sceneCamera();
+    app.addProbeMessage(app.main, WM_LBUTTONDOWN, point);
+    app.addProbeMessage(app.main, WM_MOUSEMOVE, {point.x + 40, point.y});
+    SendMessageW(app.main.handle, WM_CAPTURECHANGED, 0, 0);
+    app.addProbeMessage(app.main, WM_LBUTTONUP, {point.x + 40, point.y});
+    require(editor.sceneCamera() == before_cancel, "Capture loss did not restore the camera");
+    const auto previous_extent = gpu.capture();
+    const auto previous_child = gpu.window();
+    RECT outer{};
+    GetWindowRect(app.main.handle, &outer);
+    require(SetWindowPos(app.main.handle, nullptr, 0, 0, outer.right - outer.left + 96, outer.bottom - outer.top + 45,
+        SWP_NOMOVE | SWP_NOACTIVATE | SWP_NOZORDER) != 0, "Resize the 3D host");
+    const auto stale_extent = renderer.finishFrame(previous_extent);
+    require(!stale_extent && stale_extent.error().code == sdk::ErrorCode::stale_frame && gpu.window() == previous_child,
+        "3D resize failed to retire old backbuffer tickets");
+    const auto pending = gpu.capture();
+    const auto tab = std::ranges::find(app.workspace.frame.tabs, scene_pane, &DockTabBox::pane)->bounds;
+    const LayoutPoint outside{app.workspace.port.width + 40, 70};
+    app.addProbeMessage(app.main, WM_LBUTTONDOWN, center(tab));
+    app.addProbeMessage(app.main, WM_MOUSEMOVE, outside);
+    app.addProbeMessage(app.main, WM_LBUTTONUP, outside);
+    SendMessageW(app.main.handle, synchronize, 0, 0);
+    require(app.detached.contains(scene_pane) && gpu.window(), "3D viewport did not undock");
+    const HWND floating = app.detached.at(scene_pane)->handle;
+    require(GetParent(gpu.window()) == floating, "GPU child is not owned by the floating pane");
+    const auto stale = renderer.finishFrame(pending);
+    require(!stale && stale.error().code == sdk::ErrorCode::stale_frame, "Undocking kept an invalid old surface ticket");
+    const auto floated = must3D(renderer.finishFrame(gpu.capture()));
+    require(!floated.pixels.empty() && (!validation || floated.validation_errors == 0), "Floating GPU surface did not render");
+    SendMessageW(floating, WM_CLOSE, 0, 0);
+    SendMessageW(app.main.handle, synchronize, 0, 0);
+    require(gpu.window() && GetParent(gpu.window()) == app.main.handle && !IsWindow(floating), "3D pane did not redock");
+    const auto adapter = renderer.selection().adapter->name;
+    const auto fingerprint = renderer.selection().sdk_fingerprint;
+    const auto child = gpu.window();
+    (void)gpu.capture();
+    SendMessageW(app.main.handle, WM_CLOSE, 0, 0);
+    require(!app.main.handle && !gpu.window() && !IsWindow(child) && app.failure.empty(), "Closing the editor leaked the 3D surface");
+    std::cout << "{\"game_3d\":\"passed\",\"adapter\":\"" << adapter << "\",\"sdk_fingerprint\":\"" << fingerprint
+        << "\",\"validation\":" << std::boolalpha << validation << ",\"depth_order\":true,\"pick_orbit_dolly\":true,\"input_isolated\":true,"
+        << "\"drawn_pixels\":" << nonbackground << ",\"resize\":true,\"floating_lifetime\":true,\"close\":true}\n";
+}
+#endif
 } // namespace
 
 int wmain(int argc, wchar_t** argv) try {
+    if (argc >= 2) {
+        const std::wstring_view arg = argv[1];
+        if (arg == L"--graph" || arg == L"--verify-graph") {
+            const bool test = arg == L"--verify-graph";
+            require((test && argc == 3) || (!test && (argc == 2 || (argc == 4 && std::wstring_view(argv[2]) == L"--layout"))), "Invalid graph workspace arguments");
+            const std::filesystem::path file = argc == 2 ? std::filesystem::path{} : std::filesystem::path(argv[argc - 1]);
+            SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+            Editor editor;
+            App app(test, file, makeWorkspace(true), graph_labels, L"GraphicsUI Game Editor · Graph", &editor);
+            if (!test) return run();
+            graphTestExtent(app);
+            verifyGraph(app, editor, file);
+            return 0;
+        }
+#ifdef GUI_GAME_3D
+        if (arg == L"--3d" || arg == L"--verify-3d") {
+            const bool test = arg == L"--verify-3d";
+            sdk::Options options;
+            std::filesystem::path file;
+            for (int index = 2; index < argc; ++index) {
+                const std::wstring_view option = argv[index];
+                if (option == L"--warp") options.adapter_class = sdk::AdapterClass::software;
+                else if (option == L"--validation") options.validation = true;
+                else if (!test && option == L"--layout" && index + 1 < argc) file = argv[++index];
+                else throw std::runtime_error("Invalid 3D workspace option");
+            }
+            SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+            GpuViewport gpu(options);
+            Editor editor(&gpu);
+            App app(test, file, makeWorkspace(true), graph_labels, L"GraphicsUI Game Editor · 3D", &editor);
+            app.sync();
+            if (!test) return run();
+            verify3D(app, editor, gpu, options.validation);
+            return 0;
+        }
+#endif
+    }
     const auto [test, file] = options(argc, argv, "Usage: gui_game_editor_win32 [--layout file | --verify file]");
     Editor editor;
     App app(test, file, makeWorkspace(), game_labels, L"GraphicsUI Game Editor", &editor);

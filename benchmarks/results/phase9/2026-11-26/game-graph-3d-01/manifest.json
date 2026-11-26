@@ -1,0 +1,151 @@
+{
+  "task_id": "P9-05",
+  "date_seoul": "2026-11-26",
+  "parent_commit": "10ea2ec3019caf047dd14b79058d562d746ba59e",
+  "sdk_pin": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "environment": {
+    "cpu": "Intel Core i7-14700K",
+    "os": "Windows x64 build 26300.10075",
+    "compiler": "MSVC 19.44.35228.0",
+    "release": "Ninja Multi-Config, Release, pinned SDK adapter and GXML; _CL_=/Z7 for nested CTest compiler; isolated desktop access",
+    "asan": "Ninja Multi-Config, RelWithDebInfo, MSVC /fsanitize=address including new SDK route",
+    "installed": "GraphicsUI 0.0.1 EXACT Core-only consumer"
+  },
+  "tests_passed": {
+    "release.xml": 105,
+    "focused.xml": 5,
+    "asan.xml": 11,
+    "installed.xml": 4
+  },
+  "graph_workload": {
+    "release.xml": {
+      "game_graph_demo": "passed",
+      "nodes": 10000,
+      "edges": 19800,
+      "windows": 1024,
+      "max_visible": 25,
+      "max_visited_cells": 36,
+      "reference_matches": true,
+      "camera_pick": true,
+      "query_and_reference_ms": 35.7143
+    },
+    "focused.xml": {
+      "game_graph_demo": "passed",
+      "nodes": 10000,
+      "edges": 19800,
+      "windows": 1024,
+      "max_visible": 25,
+      "max_visited_cells": 36,
+      "reference_matches": true,
+      "camera_pick": true,
+      "query_and_reference_ms": 35.8778
+    },
+    "asan.xml": {
+      "game_graph_demo": "passed",
+      "nodes": 10000,
+      "edges": 19800,
+      "windows": 1024,
+      "max_visible": 25,
+      "max_visited_cells": 36,
+      "reference_matches": true,
+      "camera_pick": true,
+      "query_and_reference_ms": 154.689
+    },
+    "installed.xml": {
+      "game_graph_demo": "passed",
+      "nodes": 10000,
+      "edges": 19800,
+      "windows": 1024,
+      "max_visible": 25,
+      "max_visited_cells": 36,
+      "reference_matches": true,
+      "camera_pick": true,
+      "query_and_reference_ms": 51.2598
+    }
+  },
+  "native_graph": {
+    "game_graph_win32": "passed",
+    "selection": true,
+    "zoom_anchor": true,
+    "pan": true,
+    "capture_cancel": true,
+    "scene_isolated": true
+  },
+  "gpu_validation_runs": {
+    "warp": {
+      "game_3d": "passed",
+      "adapter": "Microsoft Basic Render Driver",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation": true,
+      "depth_order": true,
+      "pick_orbit_dolly": true,
+      "input_isolated": true,
+      "drawn_pixels": 3787,
+      "resize": true,
+      "floating_lifetime": true,
+      "close": true,
+      "required_validation_errors_per_readback": 0
+    },
+    "hardware": {
+      "game_3d": "passed",
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation": true,
+      "depth_order": true,
+      "pick_orbit_dolly": true,
+      "input_isolated": true,
+      "drawn_pixels": 3787,
+      "resize": true,
+      "floating_lifetime": true,
+      "close": true,
+      "required_validation_errors_per_readback": 0
+    }
+  },
+  "scope": "Grid fixture and cube mesh proxies. Hidden HWNDs, injected input, GDI graph pixels, D3D12 depth-tested RGBA8/D32 rendering and GPU readback. No physical display latency measurement. Graph timings include full reference comparison.",
+  "archived_layout": {
+    "version": 1,
+    "docked_panes": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "floating_count": 0,
+    "focus": 6
+  },
+  "source_sha256": {
+    ".github/workflows/core-contracts.yml": "9f88120f905384a87b9c748a827f1614e4e4a4106006bc4c029a32d0e615ae21",
+    ".github/workflows/sdk-adapter-contracts.yml": "2dd365055fd9a7c929a60aeb090cb9b9d3e114adec8bce494591b00f8906ce77",
+    "CMakeLists.txt": "6bf9b7ef1fa0aeb2102da9eeba5a1fb8925da57b500fb403287740b77a832d7a",
+    "examples/docking/workspace.hpp": "6a6d856f9747dfd38d885c4bb2deaefc6eb4ea4b5ee4cd311fa99a2fa4ff3a00",
+    "examples/docking/win32_content.hpp": "8c2d3fbf5c4ed014a07895aaed2e106dc3b34c64643daaadafb0ec2737df2e65",
+    "examples/docking/win32_host.hpp": "6038f6a69e1040b04c0cd1a236203e8e0751a873e2d18a371125c53f9a67b140",
+    "examples/game-editor/CMakeLists.txt": "e9f6d06da5b5d83b4ab5bcbf385d21f8d7395d42cfe36a787e91bdaa0bbd8c3b",
+    "examples/game-editor/project.cpp": "e570e480d880e23da8da5df4cc6c329efa844d3f8a236ef7cba2905391290eca",
+    "examples/game-editor/project.hpp": "cd093e03d05f0c811303c6480d617ce7d22c6d2ba55f48d2b901040323f8c7d2",
+    "examples/game-editor/editor.cpp": "eea89bd38ee328e224bbaa58b432253d50fba08738386ca95994ce42714db382",
+    "examples/game-editor/editor.hpp": "11128966a4ab5e6a483ee2d8c20595b9f9666c62f7ed390af98e849b68021d16",
+    "examples/game-editor/win32.cpp": "a8720b944975091854fae15d10654df8bc719a32980f0449d604e20d540b9374",
+    "examples/game-editor/node_graph.cpp": "1f699c5cca9a440afa598a979bbb576e077469dd6a94f26ac97f26f1ae2b13bd",
+    "examples/game-editor/node_graph.hpp": "a56b57ca76ca5b787648a730c845090a71408af706f96aa6a4b6f2297d0a6e9c",
+    "examples/game-editor/graph_demo.cpp": "4253ce89eabc0047dfe731826d125e330a1d469ad16e3e7d7c2d72cc2c18e789",
+    "examples/game-editor/scene_view.cpp": "c339ec14766d6e1cd8304c5ac2439e26b399c9b2401af33c0a154fc92b6360ac",
+    "examples/game-editor/scene_view.hpp": "b27a05211d9af91aeb318353e0cf8ba5302218ab9276e2a7aa9d806b63e5f43d",
+    "examples/game-editor/gpu_viewport.cpp": "a7cafdf18cbd81ea58cd2a568d5fd60d15f657d3477983f82ae290899e475b6d",
+    "examples/game-editor/gpu_viewport.hpp": "1a7cbf7e7a84bbd07235ab9bc0af645eaa0be161189126e0a4308b46b1223d18",
+    "include/graphics-ui/sdk/renderer.hpp": "b5042b2806c58d147f18a08ff6eb3a8dd4e104c0923a2584227e89e9c491764d",
+    "src/sdk/renderer.cpp": "c67e5d0b4cfea78e612604f4624bfce9a74b9a672905e9ca6348f5ed09678fa1",
+    "dependencies.lock.json": "89efcb5f209baa41bdb641a7fd7e0a324e7812f5eed807314f58d3cb97f312c6"
+  },
+  "evidence_sha256": {
+    "release.xml": "f0a11fff999f08ff7fb213bb838606264698135263eb305afc70eae1a27b9b19",
+    "focused.xml": "a486f7f4a9a98758664617c96e023837e8c876e6dd0c214794a5f115353eefd3",
+    "asan.xml": "2c589d36c02c61f342f03bf2ecfad8b792673efde35ecea5a2dfdbeda51b63b1",
+    "installed.xml": "222a594be8764ec4023e12701152da278e6c100b74b07f860111453831463821",
+    "warp-validation.jsonl": "287cc85d0a6a1eed334dd9fd355286842b226938953b700d2e7ad419dca46da0",
+    "hardware-validation.jsonl": "90b16aab097058b8ea9bf69c76b654b1b3b927ba311038bdc7dafdcab1d5aa97",
+    "game-graph-verified.layout": "4a064ba4cad0b15b70f4afc8de70f481af0f205df99fd905c419bad78ce05dc7"
+  }
+}

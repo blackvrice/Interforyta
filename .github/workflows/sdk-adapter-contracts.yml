@@ -14,6 +14,7 @@ on:
       - 'examples/headless/**'
       - 'examples/docking/**'
       - 'examples/media-editor/**'
+      - 'examples/game-editor/**'
       - 'examples/sdk/**'
       - 'prototypes/common/recording.hpp'
       - 'prototypes/renderer-adapter/draw_plan.*'
@@ -37,6 +38,7 @@ on:
       - 'examples/headless/**'
       - 'examples/docking/**'
       - 'examples/media-editor/**'
+      - 'examples/game-editor/**'
       - 'examples/sdk/**'
       - 'prototypes/common/recording.hpp'
       - 'prototypes/renderer-adapter/draw_plan.*'
@@ -84,10 +86,13 @@ jobs:
           ctest --test-dir build -C Release -R '^sdk_adapter_(mock_contracts|pin_rejection)$' --no-tests=error --output-on-failure
       - name: Build the Windows screens, lifetime, profiling and video executables
         if: runner.os == 'Windows'
-        run: cmake --build build --config Release --target gui_sdk_settings gui_sdk_common_screens gui_sdk_adapter_lifetime_tests gui_sdk_adapter_profile gui_media_editor_win32 --parallel 2
+        run: cmake --build build --config Release --target gui_sdk_settings gui_sdk_common_screens gui_sdk_adapter_lifetime_tests gui_sdk_adapter_profile gui_media_editor_win32 gui_game_editor_win32 --parallel 2
       - name: Verify Settings UI Automation, multiple windows and developer tools
         if: runner.os == 'Windows'
         run: ctest --test-dir build -C Release -R '^sdk_settings_(accessibility|warp_platform|warp_frame_profiler|warp_theme_editor|inspector)$' --no-tests=error --output-on-failure
       - name: Verify video decode and swapchain lifetime on WARP
         if: runner.os == 'Windows'
         run: ctest --test-dir build -C Release -R '^sdk_media_editor_warp_video$' --no-tests=error --output-on-failure
+      - name: Verify the depth viewport and editor input on WARP
+        if: runner.os == 'Windows'
+        run: ctest --test-dir build -C Release -R '^sdk_game_editor_warp_3d$' --no-tests=error --output-on-failure

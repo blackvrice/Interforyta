@@ -7,13 +7,15 @@
 
 namespace graphics_ui::example::game_editor {
 
-inline constexpr DockPaneId hierarchy_pane = 1, scene_pane = 2, properties_pane = 3, assets_pane = 4, log_pane = 5;
+inline constexpr DockPaneId hierarchy_pane = 1, scene_pane = 2, properties_pane = 3, assets_pane = 4, log_pane = 5, graph_pane = 6;
 inline constexpr std::array game_panes{hierarchy_pane, scene_pane, properties_pane, assets_pane, log_pane};
 inline constexpr std::array game_labels{L"Hierarchy", L"Scene", L"Inspector", L"Assets", L"Console"};
+inline constexpr std::array graph_panes{hierarchy_pane, scene_pane, properties_pane, assets_pane, log_pane, graph_pane};
+inline constexpr std::array graph_labels{L"Hierarchy", L"Scene", L"Inspector", L"Assets", L"Console", L"Node Graph"};
 
 inline constexpr EntityId stage = 2, props = 3, beacon = 4, crate = 5, camera = 6, lamp = 7;
 
-[[nodiscard]] docking::Workspace makeWorkspace();
+[[nodiscard]] docking::Workspace makeWorkspace(bool with_graph = false);
 [[nodiscard]] Scene makeScene();
 
 class Session {

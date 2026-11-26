@@ -4,12 +4,14 @@
 
 namespace graphics_ui::example::game_editor {
 
-docking::Workspace makeWorkspace() {
-    docking::Workspace work(game_panes, {1100, 720});
+docking::Workspace makeWorkspace(bool with_graph) {
+    const auto catalog = with_graph ? std::span<const DockPaneId>(graph_panes) : std::span<const DockPaneId>(game_panes);
+    docking::Workspace work(catalog, {1100, 720});
     work.dock(log_pane, scene_pane, DockSide::bottom);
     work.dock(hierarchy_pane, scene_pane, DockSide::left);
     work.dock(properties_pane, scene_pane, DockSide::right);
     work.dock(assets_pane, log_pane, DockSide::left);
+    if (with_graph) work.dock(graph_pane, log_pane, DockSide::tab_after);
     work.resizeDivider(0, .67);
     work.resizeDivider(1, .24);
     work.resizeDivider(2, .66);

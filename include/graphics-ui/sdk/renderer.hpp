@@ -67,6 +67,7 @@ struct Capabilities {
     bool device_loss_testing{};
     bool viewport_composition{};
     bool gpu_pass_timing{};
+    bool depth_viewport{};
 };
 
 struct Selection {
@@ -121,6 +122,12 @@ struct GeometryView {
     std::span<const GeometryVertex> vertices;
     std::span<const std::uint32_t> indices;
     std::optional<TextureView> texture;
+};
+
+struct ViewportVertex3D {
+    // Homogeneous clip-space coordinates. The depth range is [0,w].
+    float x{}, y{}, z{}, w{1};
+    core::RenderColor color{255, 255, 255, 255};
 };
 
 struct FrameStatistics {
@@ -212,6 +219,10 @@ public:
     // Render host-provided geometry to an immutable image on this renderer's graphics queue.
     // Later frames from this renderer can sample it without a CPU readback or upload.
     [[nodiscard]] Result<ViewportImage> renderViewport(GeometryView geometry, OffscreenTarget target);
+    // Submit indexed, opaque 3D triangles with a cleared D32 depth attachment. The
+    // host supplies camera-transformed vertices; the GPU clips and depth-tests them.
+    [[nodiscard]] Result<ViewportImage> renderDepthViewport(std::span<const ViewportVertex3D> vertices,
+        std::span<const std::uint32_t> indices, OffscreenTarget target);
     // Copy borrowed, straight RGBA8 pixels into an immutable image. Sampling on this renderer's
     // queue is ordered after the upload. The caller can release the bytes when this returns.
     [[nodiscard]] Result<ViewportImage> uploadViewport(TextureView source);

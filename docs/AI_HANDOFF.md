@@ -38,4 +38,5 @@
 - **P9-02 완료.** 독립 Media Editor는 6개 Dock 패널과 정수 프레임 타임라인을 제공한다. 10만 클립의 일괄 편집·구간 조회를 대조하고, 숨긴 Win32 창의 패널 조작·픽셀·레이아웃 저장과 설치 Core 소비자를 확인했다. [실행과 계약](MEDIA_EDITOR.md) · [P9-02 상세](ROADMAP_STATUS.md#p9-02)
 - **P9-03 완료.** Media Editor의 `--video`가 Media Foundation H.264와 고정 SDK의 D3D12 텍스처를 연결한다. WARP·GTX 1660 SUPER에서 역순 프레임 회수, 분리 표면과 종료까지 검증했다. [실행과 검증](MEDIA_EDITOR.md#p9-03-실제-비디오-preview) · [P9-03 상세](ROADMAP_STATUS.md#p9-03)
 - **P9-04 완료.** 독립 Game Editor는 공유 씬 모델, 5개 Dock 패널, 8,194개 엔티티의 가상 계층과 2D Scene을 제공한다. 숨긴 Win32 창에서 속성·자산·계층 갱신, 분리 Inspector DPI 변경, 개정과 배치 복원을 검증했다. [실행과 계약](GAME_EDITOR.md) · [P9-04 상세](ROADMAP_STATUS.md#p9-04)
-- 다음 개발 포커스는 P9-05 Node Graph·3D Viewport다. 대규모 graph의 선택·줌·팬, 외부 렌더링과 입력 분배를 검증한다. [Phase 9](ROADMAP.md#14-phase-9--전문-앱-독립-데모)
+- **P9-05 완료.** Node Graph의 10,000개 노드·19,800개 연결 중 가시 영역 조회를 대조했다. SDK의 RGBA8/D32 Viewport와 Win32 씬 카메라·피킹·독립 Graph 입력, 리사이즈·분리·재도킹을 WARP·GTX에서 검증했다. [실행과 계약](GAME_EDITOR.md#p9-05-node-graph와-3d-viewport) · [P9-05 상세](ROADMAP_STATUS.md#p9-05)
+- 다음 개발 포커스는 P9-06 전문 앱 통합 회귀·장시간이다. Media/Game 데모의 입력·상태·GPU 수명·idle·메모리 추세를 통합 검증한다. [Phase 9](ROADMAP.md#14-phase-9--전문-앱-독립-데모)
