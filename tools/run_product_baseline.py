@@ -52,13 +52,14 @@ def distribution(values):
             "p99": rank(.99), "variance": statistics.pvariance(samples), "stddev": statistics.pstdev(samples)}
 
 
-def validate(raw, app, adapter, cycles):
+def validate(raw, app, adapter, cycles, reuse_composition=False):
     records = rows(raw)
     require(len(records) >= 3 and records[0].get("product_baseline") == "header" and
             records[-1].get("product_baseline") == "complete", "Missing baseline header or completion")
     header, end = records[0], records[-1]
     require(header["app"] == app and header["validation"] is False and header["warmup"] == WARMUP and header["cycles"] == cycles,
             "Wrong measured workload or validation mode")
+    require(header.get("composition_reuse", False) is reuse_composition, "Composition candidate differs from requested mode")
     require(header["cpu_scope"] == ("wm_paint" if app == "settings" else "sdk_profiled_present") and
             header["gpu_scope"] == "ui_composition_pass", "Timing scope changed")
     require(bool(header["adapter"]) and (header["adapter"] == "Microsoft Basic Render Driver") == (adapter == "warp") and
@@ -87,6 +88,10 @@ def validate(raw, app, adapter, cycles):
                 measured = app == "settings" and (key != "layout_ms" or label != "steady")
                 require(finite(row[key]) if measured else row[key] is None, "Application phase does not match its scope")
             require(row["submissions"] == 1 and all(integer(row[key]) for key in ("draw_calls", "scissor_calls", "geometry_upload_bytes", "texture_upload_bytes")), "Invalid GPU counters")
+            if "composition_reuse" in header:
+                created, reused = row["composition_targets_created"], row["composition_targets_reused"]
+                expected = (0, 3) if reuse_composition and app == "settings" else (3, 0) if app == "settings" else (0, 0)
+                require((created, reused) == expected, "Composition targets did not match the declared candidate")
             frames.append(row)
         require(index < len(records) - 1, "Missing drained checkpoint")
         row = records[index]; index += 1
@@ -112,11 +117,14 @@ def summarize(frames, checkpoints):
     for label in sorted({frame["workload"] for frame in frames}):
         group = [frame for frame in frames if frame["workload"] == label]
         grouped[label] = {key: distribution([frame[key] for frame in group]) for key in FRAME_TIMES}
-    return {"frame_count": len(frames), "workloads_ms": grouped,
+    report = {"frame_count": len(frames), "workloads_ms": grouped,
             "cycle_wall_ms": distribution([row["cycle_wall_ms"] for row in checkpoints[1:]]),
             "process_cpu_ms_per_cycle": distribution([(b["process_cpu_ticks"] - a["process_cpu_ticks"]) / 10000 for a, b in zip(checkpoints, checkpoints[1:])]),
             "memory": {key: {"initial": checkpoints[0][key], "peak": max(row[key] for row in checkpoints), "final": checkpoints[-1][key]} for key in MEMORY_FIELDS},
             "compared_pixels": checkpoints[-1]["compared_pixels"]}
+    if "composition_targets_created" in frames[0]:
+        report["composition_targets"] = {key: sum(f[key] for f in frames) for key in ("composition_targets_created", "composition_targets_reused")}
+    return report
 
 
 def gate(raw, app, adapter):
@@ -135,7 +143,7 @@ def gate(raw, app, adapter):
     return result
 
 
-def command_for(app, executable, directory, adapter, cycles=None):
+def command_for(app, executable, directory, adapter, cycles=None, reuse_composition=False):
     command = [str(executable)]
     if cycles is None:
         command += {"settings": ["--verify-frame-profiler"], "media": ["--verify-video", str(directory / "fixture")], "game": ["--verify-3d"]}[app]
@@ -145,6 +153,7 @@ def command_for(app, executable, directory, adapter, cycles=None):
             command += ["--soak-video" if app == "media" else "--soak-3d", str(directory / "fixture"), "--warmup", str(WARMUP)]
         command += ["--product-baseline", str(cycles)]
     if adapter == "warp": command.append("--warp")
+    if reuse_composition: command.append("--reuse-composition-targets")
     return command
 
 
@@ -197,14 +206,14 @@ def run(args):
             folder = output / f"{app}-{adapter}"; folder.mkdir()
             print(f"Correctness {app}/{adapter}", flush=True)
             gate_path = folder / "correctness"
-            proof = gate(collect(gate_path, exes[app], command_for(app, exes[app], gate_path, adapter)), app, adapter)
+            proof = gate(collect(gate_path, exes[app], command_for(app, exes[app], gate_path, adapter, reuse_composition=args.reuse_composition_targets)), app, adapter)
             write(gate_path / "summary.json", proof)
             combined_frames, per_round = [], []
             header = None
             for round_index in range(1, args.rounds + 1):
                 directory = folder / f"round-{round_index:02d}"
                 print(f"Baseline {app}/{adapter} round {round_index}", flush=True)
-                h, frames, checkpoints = validate(collect(directory, exes[app], command_for(app, exes[app], directory, adapter, args.cycles)), app, adapter, args.cycles)
+                h, frames, checkpoints = validate(collect(directory, exes[app], command_for(app, exes[app], directory, adapter, args.cycles, args.reuse_composition_targets)), app, adapter, args.cycles, args.reuse_composition_targets)
                 require(h["adapter"] == proof["adapter"] and h["sdk_fingerprint"] == proof.get("sdk_fingerprint", h["sdk_fingerprint"]), "Correctness and timing identity differ")
                 require(header is None or h == header, "Round environment or extents changed")
                 header = h
@@ -236,6 +245,7 @@ def main():
     parser.add_argument("--adapter", choices=("all", "warp", "hardware"), default="all")
     parser.add_argument("--rounds", type=positive, default=3)
     parser.add_argument("--cycles", type=positive, default=40)
+    parser.add_argument("--reuse-composition-targets", action="store_true", help="Opt in to the bounded composition candidate")
     try: return run(parser.parse_args())
     except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as error:
         print(error, file=sys.stderr); return 1

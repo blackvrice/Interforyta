@@ -2,7 +2,7 @@
 
 기준일: **2026-11-26 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 105개 작업은 **완료84 · 진행중13 · 미진행8**이다. 완료는 각 행의 검증 범위를 따른다.
+현재 105개 작업은 **완료84 · 진행중14 · 미진행7**이다. 완료는 각 행의 검증 범위를 따른다.
 두 headless 제품 예제와 설치 소비자가 G4를 통과했다. P5-01~06에서 D3D12 화면 밖 렌더와 제출 자원, 숨긴 swapchain 리사이즈, 장치 복구를 검증했다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -11,8 +11,9 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | P10-01 Windows 제품 성능 기준선 | **진행중**. Windows 실제 Settings/Media/Game correctness 6개, 18라운드·4,080 Present 기준선 완료. 선행 전체 출시 gate는 미완료다. |
-| 이번 요청의 작업 | [P10-01 Windows 제품 성능 기준선](PRODUCT_BASELINE.md) | **진행중**. correctness/측정 분리, P50/P95/P99·분산·메모리·참조 지문 및 원자료 검증 완료. 제품 전체 수용은 별도다. |
+| ▶ 현재 개발 포커스 | P10-02 제품 최적화 | **진행중**. 첫 source-over scratch 후보 A/B 정책 5/5 통과, opt-in 채택. 후속 후보는 미검증. |
+| 이번 요청의 작업 | [P10-02 합성 타깃 재사용](COMPOSITION_TARGET_REUSE.md) | **진행중**. 3개/64MiB 한 extent, GTX recording P50 53.50~55.11% 개선, CPU P50 38.07~39.57% 개선. |
+| 기준선 확보 | [P10-01 Windows 제품 기준선](PRODUCT_BASELINE.md) | **진행중**. Windows 18라운드 완료; 전체 플랫폼·선행 gate 별도. |
 | 물리 GPU 환경 대기 | [P9-06 실제 surface-churn](EDITOR_VIEWPORT_REUSE.md) | **진행중**. GTX와 Intel UHD 770에서 독립 native resize 메모리 증가를 재현했다. 이전 고정 표면·WARP 통과와 구분한다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](#p7-06) | Win32 자동 검증을 마쳤고 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
 | 보조기기 환경 대기 | [P7-05 접근성](#p7-05) | Windows UI Automation 자동 검증을 마쳤고 실제 스크린 리더와 Linux·macOS 접근성 어댑터 작업이 남았다. |
@@ -26,7 +27,13 @@
 `▶`는 다음 우선 관리 과제1개다. 실제 실행과 후속 구현의 착수 여부는 반드시 별도로 적는다.
 작업을 시작·전환·완료할 때 이 표와 로드맵의 포커스 행을 함께 갱신한다.
 
-## 진행중13개 — 끝난 부분과 미완료 이유
+## 진행중14개 — 끝난 부분과 미완료 이유
+
+<a id="p10-02-active"></a>
+### P10-02 제품 최적화
+
+- **끝난 부분.** Source-over 합성 타깃 3개·64MiB 재사용 후보를 구현했다. WARP·GTX correctness 및 8쌍 Settings A/B 정책 5/5 통과 후 opt-in 채택했다. 4/4쌍에서 recording/CPU P50 개선; GTX recording 53.50~55.11%, CPU 38.07~39.57%, 추가 native allocation 3.19MiB. Media/Game은 직접 합성 no-op 대조로 보존했다. Release 115/115·집중 11/11·설치 소비자 6/6·ASan 11/11 통과. [실행과 사전 채택 정책](COMPOSITION_TARGET_REUSE.md)
+- **미완료 이유와 다음 행동.** 첫 후보는 채택했다. 후속 command-list·upload·batching·layout 후보를 실패 포함 독립 비교하고 타 플랫폼·전체 제품 수용 경계를 유지해야 한다.
 
 <a id="p10-01-active"></a>
 ### P10-01 제품 성능 기준선
@@ -145,14 +152,14 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 [G2 판정](research/G2_REVIEW.md) · [비교·평가·품질 게이트](research/PHASE3_ASSESSMENT.md) · [ADR](adr/README.md) · [기준선과 게이트별 결측](PHASE3_DESIGN_BASELINE_DRAFT.md#g3-판정과-남은-검증)
 
 <a id="not-started"></a>
-## 미진행8개 — 착수하지 않은 이유
+## 미진행7개 — 착수하지 않은 이유
 
 각 작업의 고유한 구현 부족·다음 행동은 [로드맵의 사유 컬럼](ROADMAP.md)에 적었다. 공통 선행 조건은 다음과 같다.
 
 | 작업 | 선행 조건과 현재 이유 |
 |---|---|
 | P9-07, P10-08 | 공유 스키마·IR·AOT 후보, VS Code 언어 서비스와 Designer를 검증했다. 확장 소비자와 플랫폼별 배포 검증이 필요하다. [버전과 선행 조건](ROADMAP.md#p3-언어-보완과-후속-구현) |
-| P10-02~07 | Windows 기준선은 P10-01에서 구축했다. 안정 API·출시 범위가 없음. Research install/helper·SDK pin 정책은 제품 배포/성능/장시간 gate 완료를 뜻하지 않음 |
+| P10-03~07 | Windows 기준선과 최적화 후보는 P10-01~02에서 진행 중이다. 안정 API·출시 범위가 없음. Research install/helper·SDK pin 정책은 제품 배포/성능/장시간 gate 완료를 뜻하지 않음 |
 
 선행 gate 대기는 환경 오류나 사용자 승인 대기와 다르다. 독립 위험 실험은 진행할 수 있지만,
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.

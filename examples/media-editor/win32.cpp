@@ -411,6 +411,10 @@ int runVideo(int argc, wchar_t** argv) {
         const std::wstring_view argument = argv[index];
         if (argument == L"--warp") options.adapter_class = sdk::AdapterClass::software;
         else if (argument == L"--validation") options.validation = true;
+        else if (argument == L"--reuse-composition-targets") {
+            options.reuse_composition_targets = true;
+            settings.reuse_composition_targets = true;
+        }
         else if (soak && argument == L"--fixed-surface-diagnostic") settings.fixed_surface_diagnostic = true;
         else if (soak && argument == L"--product-baseline" && index + 1 < argc) {
             settings.baseline_cycles = docking::soak::secondsArgument(argv[++index]);

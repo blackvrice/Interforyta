@@ -49,6 +49,18 @@ class ProductBaselineTests(unittest.TestCase):
         _, frames, checkpoints = validate(raw(receipt("media", False)), "media", "warp", 1)
         self.assertIsNone(summarize(frames, checkpoints)["workloads_ms"]["editor_cycle"]["gpu_pass_ms"]["p99"])
 
+    def test_composition_candidate_counters(self):
+        rows = receipt()
+        rows[0]["composition_reuse"] = True
+        for frame in rows[2:5]:
+            frame["composition_targets_created"] = 0
+            frame["composition_targets_reused"] = 3
+        _, frames, checkpoints = validate(raw(rows), "settings", "warp", 1, True)
+        self.assertEqual(summarize(frames, checkpoints)["composition_targets"]["composition_targets_reused"], 9)
+        with self.assertRaises(ValueError): validate(raw(rows), "settings", "warp", 1)
+        rows[2]["composition_targets_reused"] = 0
+        with self.assertRaises(ValueError): validate(raw(rows), "settings", "warp", 1, True)
+
     def test_reject_invalid_records(self):
         for index, key, value in ((0,"validation",True),(0,"cpu_scope","cycle"),(2,"index",9),(2,"gpu_pass_ms",None),
                                   (2,"layout_ms",1),(2,"record_ms",float("nan")),(2,"submissions",0),(-2,"native_pending",1),

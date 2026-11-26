@@ -55,6 +55,8 @@ struct Options {
     bool enable_device_loss_testing{};
     // Retain a bounded texture working set for repeated immutable viewport publication.
     bool reuse_viewport_textures{};
+    // Retain one bounded extent of private source-over composition targets.
+    bool reuse_composition_targets{};
 };
 
 struct Capabilities {
@@ -136,6 +138,7 @@ struct FrameStatistics {
     std::uint64_t geometry_upload_bytes{}, texture_upload_bytes{}, readback_bytes{};
     std::uint32_t draw_calls{}, scissor_calls{}, submissions{};
     bool glyph_atlas_reused{}, offscreen_cache_hit{};
+    std::uint32_t composition_targets_created{}, composition_targets_reused{};
 };
 
 struct OffscreenImage {

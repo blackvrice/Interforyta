@@ -1,0 +1,475 @@
+{
+  "source_base_commit": "b29d1cd4047f36b3aea954ce4e374b9b20ca4410",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu": "Intel(R) Core(TM) i7-14700K",
+    "logical_cpus": 28,
+    "nvidia_driver_query": [
+      "NVIDIA GeForce GTX 1660 SUPER, 621.01"
+    ]
+  },
+  "rounds": 1,
+  "cycles": 40,
+  "policy": {
+    "min_pairs": 4,
+    "gtx_record_min_improvement_percent": 15.0,
+    "gtx_cpu_min_improvement_percent": 10.0,
+    "gtx_cpu_min_workloads_improved": 2,
+    "max_median_cpu_regression_percent": 10.0,
+    "max_warp_p95_cpu_regression_percent": 20.0,
+    "max_native_added_bytes": 8388608,
+    "max_private_peak_added_bytes": 33554432
+  },
+  "groups": {
+    "game-warp": {
+      "header": {
+        "product_baseline": "header",
+        "app": "game",
+        "cpu_scope": "sdk_profiled_present",
+        "gpu_scope": "ui_composition_pass",
+        "adapter": "Microsoft Basic Render Driver",
+        "adapter_id": 106983,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "validation": false,
+        "gpu_supported": true,
+        "width": 648,
+        "height": 454,
+        "dpi": 96,
+        "warmup": 8,
+        "cycles": 40,
+        "reference_hashes": [
+          "b5b55939fb397cb3"
+        ]
+      },
+      "pairs": [
+        {
+          "workloads": {
+            "editor_cycle": {
+              "cpu_frame_ms": {
+                "p50": {
+                  "fresh": 0.4881,
+                  "reuse": 0.4575,
+                  "change_percent": -6.2692071296865315
+                },
+                "p95": {
+                  "fresh": 0.6852,
+                  "reuse": 0.6347,
+                  "change_percent": -7.370110916520722
+                },
+                "p99": {
+                  "fresh": 0.937,
+                  "reuse": 0.7968,
+                  "change_percent": -14.96264674493064
+                }
+              },
+              "record_ms": {
+                "p50": {
+                  "fresh": 0.1534,
+                  "reuse": 0.1438,
+                  "change_percent": -6.258148631029985
+                },
+                "p95": {
+                  "fresh": 0.2689,
+                  "reuse": 0.2526,
+                  "change_percent": -6.061732986240232
+                },
+                "p99": {
+                  "fresh": 0.3652,
+                  "reuse": 0.342,
+                  "change_percent": -6.352683461117195
+                }
+              },
+              "gpu_pass_ms": {
+                "p50": {
+                  "fresh": 0.3237,
+                  "reuse": 0.3073,
+                  "change_percent": -5.066419524250841
+                },
+                "p95": {
+                  "fresh": 0.5429,
+                  "reuse": 0.5558,
+                  "change_percent": 2.3761282004052147
+                },
+                "p99": {
+                  "fresh": 0.7325,
+                  "reuse": 0.6829,
+                  "change_percent": -6.77133105802049
+                }
+              },
+              "completion_wait_ms": {
+                "p50": {
+                  "fresh": 14.314,
+                  "reuse": 14.4099,
+                  "change_percent": 0.6699734525639256
+                },
+                "p95": {
+                  "fresh": 15.1821,
+                  "reuse": 15.2666,
+                  "change_percent": 0.5565764946878248
+                },
+                "p99": {
+                  "fresh": 15.4616,
+                  "reuse": 15.4966,
+                  "change_percent": 0.2263672582397691
+                }
+              }
+            }
+          },
+          "memory_peak_delta": {
+            "private_bytes": -315392,
+            "native_resource_bytes": 0,
+            "native_resources": 0
+          },
+          "order": [
+            "fresh",
+            "reuse"
+          ]
+        }
+      ],
+      "paired_aggregate": {
+        "editor_cycle": {
+          "cpu_frame_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                -6.2692071296865315
+              ],
+              "median_change_percent": -6.2692071296865315,
+              "improved_pairs": 1
+            },
+            "p95": {
+              "pair_changes_percent": [
+                -7.370110916520722
+              ],
+              "median_change_percent": -7.370110916520722,
+              "improved_pairs": 1
+            },
+            "p99": {
+              "pair_changes_percent": [
+                -14.96264674493064
+              ],
+              "median_change_percent": -14.96264674493064,
+              "improved_pairs": 1
+            }
+          },
+          "record_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                -6.258148631029985
+              ],
+              "median_change_percent": -6.258148631029985,
+              "improved_pairs": 1
+            },
+            "p95": {
+              "pair_changes_percent": [
+                -6.061732986240232
+              ],
+              "median_change_percent": -6.061732986240232,
+              "improved_pairs": 1
+            },
+            "p99": {
+              "pair_changes_percent": [
+                -6.352683461117195
+              ],
+              "median_change_percent": -6.352683461117195,
+              "improved_pairs": 1
+            }
+          },
+          "gpu_pass_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                -5.066419524250841
+              ],
+              "median_change_percent": -5.066419524250841,
+              "improved_pairs": 1
+            },
+            "p95": {
+              "pair_changes_percent": [
+                2.3761282004052147
+              ],
+              "median_change_percent": 2.3761282004052147,
+              "improved_pairs": 0
+            },
+            "p99": {
+              "pair_changes_percent": [
+                -6.77133105802049
+              ],
+              "median_change_percent": -6.77133105802049,
+              "improved_pairs": 1
+            }
+          },
+          "completion_wait_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                0.6699734525639256
+              ],
+              "median_change_percent": 0.6699734525639256,
+              "improved_pairs": 0
+            },
+            "p95": {
+              "pair_changes_percent": [
+                0.5565764946878248
+              ],
+              "median_change_percent": 0.5565764946878248,
+              "improved_pairs": 0
+            },
+            "p99": {
+              "pair_changes_percent": [
+                0.2263672582397691
+              ],
+              "median_change_percent": 0.2263672582397691,
+              "improved_pairs": 0
+            }
+          }
+        }
+      }
+    },
+    "game-hardware": {
+      "header": {
+        "product_baseline": "header",
+        "app": "game",
+        "cpu_scope": "sdk_profiled_present",
+        "gpu_scope": "ui_composition_pass",
+        "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+        "adapter_id": 96614,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "validation": false,
+        "gpu_supported": true,
+        "width": 648,
+        "height": 454,
+        "dpi": 96,
+        "warmup": 8,
+        "cycles": 40,
+        "reference_hashes": [
+          "b5b55939fb397cb3"
+        ]
+      },
+      "pairs": [
+        {
+          "workloads": {
+            "editor_cycle": {
+              "cpu_frame_ms": {
+                "p50": {
+                  "fresh": 1.5159,
+                  "reuse": 1.3261,
+                  "change_percent": -12.520614816280755
+                },
+                "p95": {
+                  "fresh": 2.2652,
+                  "reuse": 1.8591,
+                  "change_percent": -17.927776796750845
+                },
+                "p99": {
+                  "fresh": 2.7564,
+                  "reuse": 2.1799,
+                  "change_percent": -20.91496154404296
+                }
+              },
+              "record_ms": {
+                "p50": {
+                  "fresh": 1.0186,
+                  "reuse": 0.9048,
+                  "change_percent": -11.172197133320234
+                },
+                "p95": {
+                  "fresh": 1.5683,
+                  "reuse": 1.2936,
+                  "change_percent": -17.51578141937129
+                },
+                "p99": {
+                  "fresh": 1.9772,
+                  "reuse": 1.5575,
+                  "change_percent": -21.226987659316205
+                }
+              },
+              "gpu_pass_ms": {
+                "p50": {
+                  "fresh": 0.012128,
+                  "reuse": 0.011936,
+                  "change_percent": -1.5831134564643756
+                },
+                "p95": {
+                  "fresh": 0.014336,
+                  "reuse": 0.014336,
+                  "change_percent": 0.0
+                },
+                "p99": {
+                  "fresh": 0.014656,
+                  "reuse": 0.014528,
+                  "change_percent": -0.8733624454148565
+                }
+              },
+              "completion_wait_ms": {
+                "p50": {
+                  "fresh": 0.4573,
+                  "reuse": 0.4244,
+                  "change_percent": -7.194401924338505
+                },
+                "p95": {
+                  "fresh": 9.8644,
+                  "reuse": 12.3099,
+                  "change_percent": 24.791168241352754
+                },
+                "p99": {
+                  "fresh": 14.7785,
+                  "reuse": 16.338,
+                  "change_percent": 10.552491795513765
+                }
+              }
+            }
+          },
+          "memory_peak_delta": {
+            "private_bytes": -884736,
+            "native_resource_bytes": 0,
+            "native_resources": 0
+          },
+          "order": [
+            "fresh",
+            "reuse"
+          ]
+        }
+      ],
+      "paired_aggregate": {
+        "editor_cycle": {
+          "cpu_frame_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                -12.520614816280755
+              ],
+              "median_change_percent": -12.520614816280755,
+              "improved_pairs": 1
+            },
+            "p95": {
+              "pair_changes_percent": [
+                -17.927776796750845
+              ],
+              "median_change_percent": -17.927776796750845,
+              "improved_pairs": 1
+            },
+            "p99": {
+              "pair_changes_percent": [
+                -20.91496154404296
+              ],
+              "median_change_percent": -20.91496154404296,
+              "improved_pairs": 1
+            }
+          },
+          "record_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                -11.172197133320234
+              ],
+              "median_change_percent": -11.172197133320234,
+              "improved_pairs": 1
+            },
+            "p95": {
+              "pair_changes_percent": [
+                -17.51578141937129
+              ],
+              "median_change_percent": -17.51578141937129,
+              "improved_pairs": 1
+            },
+            "p99": {
+              "pair_changes_percent": [
+                -21.226987659316205
+              ],
+              "median_change_percent": -21.226987659316205,
+              "improved_pairs": 1
+            }
+          },
+          "gpu_pass_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                -1.5831134564643756
+              ],
+              "median_change_percent": -1.5831134564643756,
+              "improved_pairs": 1
+            },
+            "p95": {
+              "pair_changes_percent": [
+                0.0
+              ],
+              "median_change_percent": 0.0,
+              "improved_pairs": 0
+            },
+            "p99": {
+              "pair_changes_percent": [
+                -0.8733624454148565
+              ],
+              "median_change_percent": -0.8733624454148565,
+              "improved_pairs": 1
+            }
+          },
+          "completion_wait_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                -7.194401924338505
+              ],
+              "median_change_percent": -7.194401924338505,
+              "improved_pairs": 1
+            },
+            "p95": {
+              "pair_changes_percent": [
+                24.791168241352754
+              ],
+              "median_change_percent": 24.791168241352754,
+              "improved_pairs": 0
+            },
+            "p99": {
+              "pair_changes_percent": [
+                10.552491795513765
+              ],
+              "median_change_percent": 10.552491795513765,
+              "improved_pairs": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "decision": {
+    "status": "diagnostic_only",
+    "checks": {}
+  },
+  "artifact_sha256": {
+    "game-hardware/correctness-fresh/launch.json": "269914b6807083dd43a95473a46502e1c4d6191d1d5232f95debc259f5aa75b6",
+    "game-hardware/correctness-fresh/process.json": "68adde80567fc62cb45891eb1d703de4e7e41271d772eb57c3106c2dc18cd018",
+    "game-hardware/correctness-fresh/run.jsonl": "90b16aab097058b8ea9bf69c76b654b1b3b927ba311038bdc7dafdcab1d5aa97",
+    "game-hardware/correctness-fresh/summary.json": "29355ff70cc5d9f7a3a8be501135561a9f5bee30718278e2320a33860782f58f",
+    "game-hardware/correctness-reuse/launch.json": "967738d85a7cebc87e8f06e38694c5d6e396b5b7cc429ab4e9f43bf0e5076d8c",
+    "game-hardware/correctness-reuse/process.json": "d57044f52b95f3ffbfdcef3c9d9eaac940311253d5124b0d23fbf1404acc8e2c",
+    "game-hardware/correctness-reuse/run.jsonl": "90b16aab097058b8ea9bf69c76b654b1b3b927ba311038bdc7dafdcab1d5aa97",
+    "game-hardware/correctness-reuse/summary.json": "29355ff70cc5d9f7a3a8be501135561a9f5bee30718278e2320a33860782f58f",
+    "game-hardware/pair-01/comparison.json": "abd762a0bd917ec9762d41be99d7acfd905ea97a98cf865b30bbd68d12906b4d",
+    "game-hardware/pair-01/fresh/fixture/game-19908-43303781.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "game-hardware/pair-01/fresh/launch.json": "57a282090e43e945a4cec5eac067e68b7a18a04e09a3d6aca02ba92d9e882fb5",
+    "game-hardware/pair-01/fresh/process.json": "f41d2c5df34a828b4913c0c56140798c345a35ed511b9977fdd84f2f26f05a26",
+    "game-hardware/pair-01/fresh/run.jsonl": "c7e8bba2f7f1ef3f18735ea7d247ce9ec799dc4089382eaba6e358300aeb3a48",
+    "game-hardware/pair-01/fresh/summary.json": "bd104aeb1b397af0e6fd186a1d60321c8a0722b9b94547eb7e61badf7f78a2e0",
+    "game-hardware/pair-01/reuse/fixture/game-14872-43306468.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "game-hardware/pair-01/reuse/launch.json": "821334703e683be9ad9bb09b078f316b7cbc889ce99cd8c4ea48d332c860b8d7",
+    "game-hardware/pair-01/reuse/process.json": "5cb533bff28c9fad3ffe4f528299997bd6d90ac14d601c725dc3cc4a6bbdd7f8",
+    "game-hardware/pair-01/reuse/run.jsonl": "cf8bed1bd61e5f2a4dcd3a5cc65b101f7d832758418c0712c88e86b2d7a4a7d7",
+    "game-hardware/pair-01/reuse/summary.json": "23cda0e3efceb1b96b6433f0fc559ec057335a42e71d2a39051d7fdb70d2b259",
+    "game-warp/correctness-fresh/launch.json": "262e0f1a6c743b6db104592defa8d39aaa12c77859ef200d267e0b38f667e617",
+    "game-warp/correctness-fresh/process.json": "15daeb56f97749b2e30c91648474b0e949ca719666011096a646e9bf0f98adfa",
+    "game-warp/correctness-fresh/run.jsonl": "287cc85d0a6a1eed334dd9fd355286842b226938953b700d2e7ad419dca46da0",
+    "game-warp/correctness-fresh/summary.json": "f97b8dfb27dd5e41a0ae59d4d21bbe763282a5ac2d2bff5819639089421b59a4",
+    "game-warp/correctness-reuse/launch.json": "0e97c64e1c0dc29026bf1ca72318cb3ffadfd0d07b7922801b3975d6ee8305d0",
+    "game-warp/correctness-reuse/process.json": "f0580ef4cfc6fc41db3cbf9aefa016017c3cb73da8197205528dfd787037bf62",
+    "game-warp/correctness-reuse/run.jsonl": "287cc85d0a6a1eed334dd9fd355286842b226938953b700d2e7ad419dca46da0",
+    "game-warp/correctness-reuse/summary.json": "f97b8dfb27dd5e41a0ae59d4d21bbe763282a5ac2d2bff5819639089421b59a4",
+    "game-warp/pair-01/comparison.json": "a4e1a28bbc37538a842c639a5fea320e7ac2dbd195b084e59b90d78aeea03bc6",
+    "game-warp/pair-01/fresh/fixture/game-29644-43289953.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "game-warp/pair-01/fresh/launch.json": "ac0166a903f7d5404428f8d0935a94ef3b3e5bfb713f6317f57d9be13554a5b4",
+    "game-warp/pair-01/fresh/process.json": "672d73f297d9e78ec33a3383ee702d5a63c66cbcaac2fe900b86d36e512a254e",
+    "game-warp/pair-01/fresh/run.jsonl": "30dc04bde509fbe2475c0a218e0f551dc4c41a1309df85eb6845b98b0683a4d1",
+    "game-warp/pair-01/fresh/summary.json": "c0ad61d0077296f9311f57bb779c9ebd5e13c5103eb5306bea4be44932fca94c",
+    "game-warp/pair-01/reuse/fixture/game-45036-43295812.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "game-warp/pair-01/reuse/launch.json": "74acf3b8dad99e6c2f81153686270704136d81fa41cd6778df970313df826a68",
+    "game-warp/pair-01/reuse/process.json": "27c67af1116e867f2952b66e0102dc12f8907522e1afbcd131931cf1478d0f26",
+    "game-warp/pair-01/reuse/run.jsonl": "cea769b6d687ee237bdc7180260b1ac6bc7088472ab4d880c8af2cff79cb347c",
+    "game-warp/pair-01/reuse/summary.json": "48ab8225b1d355b3cc213a6788f44c9d27ae8cdfa70d72dce39ff6423c2bbe4e",
+    "policy.json": "753c10c08f52628edd938c643295831c41ef0e6bd41855884ded5cd86ae91612"
+  }
+}

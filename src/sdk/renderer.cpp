@@ -645,6 +645,11 @@ private:
     std::uint64_t bytes{};
 };
 
+struct CompositionTargets {
+    std::uint32_t width{}, height{};
+    std::array<gfx::TexturePtr, 3> planes;
+};
+
 struct TextureUpload { gfx::TexturePtr texture; gfx::BufferPtr upload; std::uint64_t bytes{}; };
 
 TextureUpload uploadTexture(gfx::Device& device, gfx::CommandList& commands, TextureView source, gfx::TexturePtr texture = {}) {
@@ -772,6 +777,29 @@ struct Renderer::Impl {
     gfx::TexturePtr allocateViewportTexture(gfx::TextureDesc description, const char* operation) {
         if (options.reuse_viewport_textures) return viewport_cache.acquire(*device, description, operation);
         return checked(device->createTexture(description), operation);
+    }
+
+    std::array<gfx::TexturePtr, 3> compositionTargets(OffscreenTarget target, FrameStatistics& statistics) {
+        if (options.reuse_composition_targets && composition_cache && composition_cache->width == target.width &&
+            composition_cache->height == target.height) {
+            statistics.composition_targets_reused = 3;
+            // The previous resolve precedes the next clear on our single queue. No image or
+            // frame ticket exposes these private targets, so no CPU fence wait is needed.
+            return composition_cache->planes;
+        }
+        const gfx::TextureDesc plane{target.width, target.height, gfx::Format::RGBA16Float, true};
+        std::array planes{
+            checked(device->createTexture(plane), "Create premultiplied color target"),
+            checked(device->createTexture(plane), "Create opacity target"),
+            checked(device->createTexture(plane), "Create transmittance target")};
+        statistics.composition_targets_created = 3;
+        // Allocate a complete set before changing the retained extent. The existing SDK
+        // submission batches keep retired native resources alive until their fences finish.
+        constexpr std::uint64_t nominal_limit = 64ULL * 1024 * 1024;
+        const auto nominal_bytes = std::uint64_t{target.width} * target.height * 3 * 8;
+        if (options.reuse_composition_targets && nominal_bytes <= nominal_limit)
+            composition_cache = CompositionTargets{target.width, target.height, planes};
+        return planes;
     }
 
     void requireSurface() const {
@@ -913,10 +941,10 @@ struct Renderer::Impl {
         const auto clear = clearColor(target.clear);
         gfx::TexturePtr accumulated_color, accumulated_opacity, squared_transmittance;
         if (source_over) {
-            const gfx::TextureDesc plane{target.width, target.height, gfx::Format::RGBA16Float, true};
-            accumulated_color = checked(device->createTexture(plane), "Create premultiplied color target");
-            accumulated_opacity = checked(device->createTexture(plane), "Create opacity target");
-            squared_transmittance = checked(device->createTexture(plane), "Create transmittance target");
+            auto planes = compositionTargets(target, statistics);
+            accumulated_color = std::move(planes[0]);
+            accumulated_opacity = std::move(planes[1]);
+            squared_transmittance = std::move(planes[2]);
             checked(commands->transition(accumulated_color, gfx::ResourceState::RenderTarget), "Transition premultiplied color");
             checked(commands->transition(accumulated_opacity, gfx::ResourceState::RenderTarget), "Transition opacity");
             checked(commands->transition(squared_transmittance, gfx::ResourceState::RenderTarget), "Transition transmittance");
@@ -1176,6 +1204,7 @@ struct Renderer::Impl {
         }
         glyph_texture.reset();
         viewport_cache.clear();
+        composition_cache.reset();
         depth_viewport_pipeline.reset();
         uploaded_atlas_revision = 0;
         cached_frame.reset();
@@ -1195,6 +1224,7 @@ struct Renderer::Impl {
     Pipelines pipelines;
     gfx::PipelinePtr depth_viewport_pipeline;
     ViewportTextureCache viewport_cache;
+    std::optional<CompositionTargets> composition_cache;
     std::unique_ptr<detail::GlyphAtlas> glyph_atlas;
     gfx::TexturePtr glyph_texture;
     std::uint64_t uploaded_atlas_revision{}, atlas_uploads{};

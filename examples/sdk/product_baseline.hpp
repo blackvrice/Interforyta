@@ -84,7 +84,7 @@ inline std::string imageFingerprint(const sdk::OffscreenImage& image) {
 }
 
 inline void header(std::string_view app, std::string_view cpu_scope, HWND hwnd, sdk::Renderer& renderer,
-                   bool validation, unsigned warmup, unsigned cycles, std::string_view reference, std::string_view alternate = {}) {
+                   bool validation, unsigned warmup, unsigned cycles, std::string_view reference, bool composition_reuse, std::string_view alternate = {}) {
     RECT extent{};
     require(GetClientRect(hwnd, &extent) && extent.right > 0 && extent.bottom > 0, "Read baseline client extent");
     const auto& selection = renderer.selection();
@@ -96,6 +96,7 @@ inline void header(std::string_view app, std::string_view cpu_scope, HWND hwnd, 
         << ",\"validation\":" << std::boolalpha << validation << ",\"gpu_supported\":" << selection.capabilities.gpu_pass_timing
         << ",\"width\":" << extent.right << ",\"height\":" << extent.bottom << ",\"dpi\":" << GetDpiForWindow(hwnd)
         << ",\"warmup\":" << warmup << ",\"cycles\":" << cycles
+        << ",\"composition_reuse\":" << composition_reuse
         << ",\"reference_hashes\":[" << std::quoted(reference);
     if (!alternate.empty()) std::cout << ',' << std::quoted(alternate);
     std::cout << "]}\n";
@@ -119,7 +120,9 @@ inline void writeFrame(std::uint64_t index, unsigned cycle, std::string_view wor
     std::cout << ",\"draw_calls\":" << r.statistics.draw_calls << ",\"scissor_calls\":" << r.statistics.scissor_calls
         << ",\"geometry_upload_bytes\":" << r.statistics.geometry_upload_bytes
         << ",\"texture_upload_bytes\":" << r.statistics.texture_upload_bytes
-        << ",\"submissions\":" << r.statistics.submissions << "}\n";
+        << ",\"submissions\":" << r.statistics.submissions
+        << ",\"composition_targets_created\":" << r.statistics.composition_targets_created
+        << ",\"composition_targets_reused\":" << r.statistics.composition_targets_reused << "}\n";
 }
 
 inline std::uint64_t ticks(FILETIME v) { return (std::uint64_t{v.dwHighDateTime} << 32) | v.dwLowDateTime; }

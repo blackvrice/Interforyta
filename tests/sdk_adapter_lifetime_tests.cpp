@@ -263,6 +263,86 @@ void verifyRecovery(sdk::Renderer& renderer, std::unique_ptr<sdk::Renderer>& ref
     verifyReleased(renderer);
 }
 
+void verifyCompositionReuse(sdk::AdapterClass kind, bool validation) {
+    sdk::Options options;
+    options.adapter_class = kind;
+    options.validation = validation;
+    auto reference = must(sdk::Renderer::create(options));
+    options.reuse_composition_targets = true;
+    options.enable_device_loss_testing = !validation;
+    HiddenWindow window;
+    auto renderer = must(sdk::Renderer::create(options));
+    must(reference->registerFont(7, "Segoe UI"));
+    must(renderer->registerFont(7, "Segoe UI"));
+    const auto a = scene("A"), b = scene("WX");
+    const auto expected_a = render(*reference, a, target_a), expected_b = render(*reference, b, target_a);
+    Observation report;
+    const auto verify = [&](const sdk::OffscreenImage& actual, const sdk::OffscreenImage& expected, bool reuse) {
+        report.compare(actual, expected, validation);
+        check(actual.statistics.composition_targets_created == (reuse ? 0 : 3) &&
+            actual.statistics.composition_targets_reused == (reuse ? 3 : 0) &&
+            actual.statistics.draw_calls == expected.statistics.draw_calls,
+            "Composition reuse accounting or draw count differs");
+    };
+    const auto first = must(renderer->submitFrame(a, target_a));
+    const auto second = must(renderer->submitFrame(b, target_a));
+    verify(must(renderer->finishFrame(second)), expected_b, true);
+    verify(must(renderer->finishFrame(first)), expected_a, false);
+    const auto warm = must(renderer->resourceStatistics());
+    check(warm.native_resources == 4 && warm.pending_frames == 0 && warm.native_pending_submissions == 0,
+        "Composition cache must retain three planes and one glyph texture");
+    for (unsigned index = 0; index < 24; ++index) {
+        verify(must(renderer->finishFrame(must(renderer->submitFrame(index % 2 ? a : b, target_a)))), index % 2 ? expected_a : expected_b, true);
+    }
+    const auto steady = must(renderer->resourceStatistics());
+    check(steady.native_resources == warm.native_resources && steady.native_resource_bytes == warm.native_resource_bytes,
+        "Repeated composition grew the retained native set");
+    // Different extents may coexist in the GPU queue; only the most recent set is cached.
+    const auto expected_small = render(*reference, a, target_b);
+    const auto small = must(renderer->submitFrame(a, target_b));
+    const auto large = must(renderer->submitFrame(b, target_a));
+    verify(must(renderer->finishFrame(large)), expected_b, false);
+    verify(must(renderer->finishFrame(small)), expected_small, false);
+    must(renderer->attachSurface({window.handle, initial_surface.width, initial_surface.height}));
+    const auto reference_surface = render(*reference, a, initial_surface);
+    verify(must(renderer->finishFrame(must(renderer->submitSurfaceFrame(a, clear)))), reference_surface, false);
+    const auto old_surface = must(renderer->submitSurfaceFrame(b, clear));
+    const auto independent = must(renderer->submitFrame(a, target_a));
+    must(renderer->resizeSurface(resized_surface.width, resized_surface.height));
+    check(rejected(renderer->finishFrame(old_surface), sdk::ErrorCode::stale_frame), "Resize kept old surface ticket");
+    verify(must(renderer->finishFrame(independent)), expected_a, false);
+    const auto reference_resized = render(*reference, a, resized_surface);
+    verify(must(renderer->finishFrame(must(renderer->submitSurfaceFrame(a, clear)))), reference_resized, false);
+    verify(must(renderer->finishFrame(must(renderer->submitSurfaceFrame(a, clear)))), reference_resized, true);
+    must(renderer->detachSurface());
+    const auto detached = must(renderer->resourceStatistics());
+    check(detached.native_resources == 4 && detached.native_pending_submissions == 0,
+        "Detached composition surface retained unexpected resources");
+    if (!validation) {
+        // A 72 MiB nominal set must remain uncached without replacing the bounded set.
+        const sdk::OffscreenTarget oversized{2048, 1536, sdk::Format::rgba8_unorm, clear};
+        const auto oversized_reference = render(*reference, a, oversized);
+        for (unsigned index = 0; index < 2; ++index)
+            verify(must(renderer->finishFrame(must(renderer->submitFrame(a, oversized)))), oversized_reference, false);
+        const auto after_oversized = must(renderer->resourceStatistics());
+        check(after_oversized.native_resources == detached.native_resources && after_oversized.native_resource_bytes == detached.native_resource_bytes,
+            "Oversized composition escaped the cache budget");
+        const auto pending = must(renderer->submitFrame(a, target_a));
+        reference.reset();
+        must(renderer->removeDeviceForTesting());
+        must(renderer->recoverDevice());
+        const auto recovered = must(renderer->resourceStatistics());
+        check(recovered.device_generation == detached.device_generation + 1 && recovered.native_resources == 0 &&
+            rejected(renderer->finishFrame(pending), sdk::ErrorCode::stale_frame), "Recovery retained earlier composition targets");
+        verify(must(renderer->finishFrame(must(renderer->submitFrame(a, target_a)))), expected_a, false);
+        verify(must(renderer->finishFrame(must(renderer->submitFrame(b, target_a)))), expected_b, true);
+    }
+    std::cout << "{\"composition_reuse\":\"passed\",\"adapter\":" << std::quoted(renderer->selection().adapter->name)
+              << ",\"validation\":" << std::boolalpha << validation << ",\"pixels_checked\":" << report.pixels
+              << ",\"retained_resources\":" << steady.native_resources << ",\"retained_bytes\":" << steady.native_resource_bytes
+              << ",\"oversized_and_recovery\":" << !validation << "}\n";
+}
+
 void verifyViewportReuse(sdk::AdapterClass kind, bool validation) {
     sdk::Options options;
     options.adapter_class = kind;
@@ -400,12 +480,14 @@ void run(sdk::AdapterClass kind, bool validation, bool recovery) {
 int main(int argc, char** argv) {
     try {
         const auto mode = argc == 2 ? std::string_view(argv[1]) : std::string_view{};
-        if (mode == "--warp-viewport-reuse") verifyViewportReuse(sdk::AdapterClass::software, false);
+        if (mode == "--warp-composition-reuse") verifyCompositionReuse(sdk::AdapterClass::software, false);
+        else if (mode == "--hardware-composition-reuse") verifyCompositionReuse(sdk::AdapterClass::hardware, true);
+        else if (mode == "--warp-viewport-reuse") verifyViewportReuse(sdk::AdapterClass::software, false);
         else if (mode == "--hardware-viewport-reuse") verifyViewportReuse(sdk::AdapterClass::hardware, true);
         else if (mode == "--warp-recover") run(sdk::AdapterClass::software, false, true);
         else if (mode == "--hardware-validation") run(sdk::AdapterClass::hardware, true, false);
         else if (mode == "--hardware-recover") run(sdk::AdapterClass::hardware, false, true);
-        else throw std::runtime_error("Use --warp-recover, --hardware-validation, --hardware-recover, --warp-viewport-reuse or --hardware-viewport-reuse");
+        else throw std::runtime_error("Use --warp-recover, --hardware-validation, --hardware-recover, --warp-viewport-reuse --hardware-viewport-reuse, --warp-composition-reuse or --hardware-composition-reuse");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

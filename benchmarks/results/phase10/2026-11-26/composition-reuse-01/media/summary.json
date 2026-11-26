@@ -1,0 +1,483 @@
+{
+  "source_base_commit": "b29d1cd4047f36b3aea954ce4e374b9b20ca4410",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu": "Intel(R) Core(TM) i7-14700K",
+    "logical_cpus": 28,
+    "nvidia_driver_query": [
+      "NVIDIA GeForce GTX 1660 SUPER, 621.01"
+    ]
+  },
+  "rounds": 1,
+  "cycles": 40,
+  "policy": {
+    "min_pairs": 4,
+    "gtx_record_min_improvement_percent": 15.0,
+    "gtx_cpu_min_improvement_percent": 10.0,
+    "gtx_cpu_min_workloads_improved": 2,
+    "max_median_cpu_regression_percent": 10.0,
+    "max_warp_p95_cpu_regression_percent": 20.0,
+    "max_native_added_bytes": 8388608,
+    "max_private_peak_added_bytes": 33554432
+  },
+  "groups": {
+    "media-warp": {
+      "header": {
+        "product_baseline": "header",
+        "app": "media",
+        "cpu_scope": "sdk_profiled_present",
+        "gpu_scope": "ui_composition_pass",
+        "adapter": "Microsoft Basic Render Driver",
+        "adapter_id": 106983,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "validation": false,
+        "gpu_supported": true,
+        "width": 465,
+        "height": 303,
+        "dpi": 96,
+        "warmup": 8,
+        "cycles": 40,
+        "reference_hashes": [
+          "8d50839727375a2e"
+        ]
+      },
+      "pairs": [
+        {
+          "workloads": {
+            "editor_cycle": {
+              "cpu_frame_ms": {
+                "p50": {
+                  "fresh": 0.4244,
+                  "reuse": 0.4178,
+                  "change_percent": -1.5551366635249753
+                },
+                "p95": {
+                  "fresh": 0.644,
+                  "reuse": 0.6216,
+                  "change_percent": -3.4782608695652133
+                },
+                "p99": {
+                  "fresh": 0.7726,
+                  "reuse": 1.0754,
+                  "change_percent": 39.192337561480706
+                }
+              },
+              "record_ms": {
+                "p50": {
+                  "fresh": 0.2102,
+                  "reuse": 0.2029,
+                  "change_percent": -3.4728829686013327
+                },
+                "p95": {
+                  "fresh": 0.323,
+                  "reuse": 0.2788,
+                  "change_percent": -13.684210526315795
+                },
+                "p99": {
+                  "fresh": 0.3735,
+                  "reuse": 0.4513,
+                  "change_percent": 20.829986613119136
+                }
+              },
+              "gpu_pass_ms": {
+                "p50": {
+                  "fresh": 0.1955,
+                  "reuse": 0.1878,
+                  "change_percent": -3.938618925831208
+                },
+                "p95": {
+                  "fresh": 0.3366,
+                  "reuse": 0.352,
+                  "change_percent": 4.575163398692801
+                },
+                "p99": {
+                  "fresh": 0.497,
+                  "reuse": 0.5468,
+                  "change_percent": 10.020120724346066
+                }
+              },
+              "completion_wait_ms": {
+                "p50": {
+                  "fresh": 14.6711,
+                  "reuse": 14.7045,
+                  "change_percent": 0.22765845778435373
+                },
+                "p95": {
+                  "fresh": 15.3475,
+                  "reuse": 15.3429,
+                  "change_percent": -0.029972308193516452
+                },
+                "p99": {
+                  "fresh": 15.5145,
+                  "reuse": 15.4588,
+                  "change_percent": -0.35901898224241746
+                }
+              }
+            }
+          },
+          "memory_peak_delta": {
+            "private_bytes": -581632,
+            "native_resource_bytes": 0,
+            "native_resources": 0
+          },
+          "order": [
+            "fresh",
+            "reuse"
+          ]
+        }
+      ],
+      "paired_aggregate": {
+        "editor_cycle": {
+          "cpu_frame_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                -1.5551366635249753
+              ],
+              "median_change_percent": -1.5551366635249753,
+              "improved_pairs": 1
+            },
+            "p95": {
+              "pair_changes_percent": [
+                -3.4782608695652133
+              ],
+              "median_change_percent": -3.4782608695652133,
+              "improved_pairs": 1
+            },
+            "p99": {
+              "pair_changes_percent": [
+                39.192337561480706
+              ],
+              "median_change_percent": 39.192337561480706,
+              "improved_pairs": 0
+            }
+          },
+          "record_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                -3.4728829686013327
+              ],
+              "median_change_percent": -3.4728829686013327,
+              "improved_pairs": 1
+            },
+            "p95": {
+              "pair_changes_percent": [
+                -13.684210526315795
+              ],
+              "median_change_percent": -13.684210526315795,
+              "improved_pairs": 1
+            },
+            "p99": {
+              "pair_changes_percent": [
+                20.829986613119136
+              ],
+              "median_change_percent": 20.829986613119136,
+              "improved_pairs": 0
+            }
+          },
+          "gpu_pass_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                -3.938618925831208
+              ],
+              "median_change_percent": -3.938618925831208,
+              "improved_pairs": 1
+            },
+            "p95": {
+              "pair_changes_percent": [
+                4.575163398692801
+              ],
+              "median_change_percent": 4.575163398692801,
+              "improved_pairs": 0
+            },
+            "p99": {
+              "pair_changes_percent": [
+                10.020120724346066
+              ],
+              "median_change_percent": 10.020120724346066,
+              "improved_pairs": 0
+            }
+          },
+          "completion_wait_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                0.22765845778435373
+              ],
+              "median_change_percent": 0.22765845778435373,
+              "improved_pairs": 0
+            },
+            "p95": {
+              "pair_changes_percent": [
+                -0.029972308193516452
+              ],
+              "median_change_percent": -0.029972308193516452,
+              "improved_pairs": 1
+            },
+            "p99": {
+              "pair_changes_percent": [
+                -0.35901898224241746
+              ],
+              "median_change_percent": -0.35901898224241746,
+              "improved_pairs": 1
+            }
+          }
+        }
+      }
+    },
+    "media-hardware": {
+      "header": {
+        "product_baseline": "header",
+        "app": "media",
+        "cpu_scope": "sdk_profiled_present",
+        "gpu_scope": "ui_composition_pass",
+        "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+        "adapter_id": 96614,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "validation": false,
+        "gpu_supported": true,
+        "width": 465,
+        "height": 303,
+        "dpi": 96,
+        "warmup": 8,
+        "cycles": 40,
+        "reference_hashes": [
+          "2f4c9be81ef0779d"
+        ]
+      },
+      "pairs": [
+        {
+          "workloads": {
+            "editor_cycle": {
+              "cpu_frame_ms": {
+                "p50": {
+                  "fresh": 1.5305,
+                  "reuse": 1.6705,
+                  "change_percent": 9.147337471414579
+                },
+                "p95": {
+                  "fresh": 2.5082,
+                  "reuse": 2.2896,
+                  "change_percent": -8.715413443903993
+                },
+                "p99": {
+                  "fresh": 3.8368,
+                  "reuse": 3.689,
+                  "change_percent": -3.8521684737281103
+                }
+              },
+              "record_ms": {
+                "p50": {
+                  "fresh": 1.0512,
+                  "reuse": 1.1168,
+                  "change_percent": 6.240487062404881
+                },
+                "p95": {
+                  "fresh": 1.8118,
+                  "reuse": 1.7102,
+                  "change_percent": -5.607682967214932
+                },
+                "p99": {
+                  "fresh": 2.9478,
+                  "reuse": 2.5481,
+                  "change_percent": -13.559264536264337
+                }
+              },
+              "gpu_pass_ms": {
+                "p50": {
+                  "fresh": 0.0592,
+                  "reuse": 0.058816,
+                  "change_percent": -0.6486486486486527
+                },
+                "p95": {
+                  "fresh": 0.085024,
+                  "reuse": 0.089632,
+                  "change_percent": 5.4196462175385784
+                },
+                "p99": {
+                  "fresh": 0.108384,
+                  "reuse": 0.154272,
+                  "change_percent": 42.33835252435784
+                }
+              },
+              "completion_wait_ms": {
+                "p50": {
+                  "fresh": 12.6652,
+                  "reuse": 12.4321,
+                  "change_percent": -1.8404762656728697
+                },
+                "p95": {
+                  "fresh": 13.8209,
+                  "reuse": 13.7883,
+                  "change_percent": -0.23587465360432683
+                },
+                "p99": {
+                  "fresh": 14.2329,
+                  "reuse": 14.3126,
+                  "change_percent": 0.559970209865867
+                }
+              }
+            }
+          },
+          "memory_peak_delta": {
+            "private_bytes": 1605632,
+            "native_resource_bytes": 0,
+            "native_resources": 0
+          },
+          "order": [
+            "fresh",
+            "reuse"
+          ]
+        }
+      ],
+      "paired_aggregate": {
+        "editor_cycle": {
+          "cpu_frame_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                9.147337471414579
+              ],
+              "median_change_percent": 9.147337471414579,
+              "improved_pairs": 0
+            },
+            "p95": {
+              "pair_changes_percent": [
+                -8.715413443903993
+              ],
+              "median_change_percent": -8.715413443903993,
+              "improved_pairs": 1
+            },
+            "p99": {
+              "pair_changes_percent": [
+                -3.8521684737281103
+              ],
+              "median_change_percent": -3.8521684737281103,
+              "improved_pairs": 1
+            }
+          },
+          "record_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                6.240487062404881
+              ],
+              "median_change_percent": 6.240487062404881,
+              "improved_pairs": 0
+            },
+            "p95": {
+              "pair_changes_percent": [
+                -5.607682967214932
+              ],
+              "median_change_percent": -5.607682967214932,
+              "improved_pairs": 1
+            },
+            "p99": {
+              "pair_changes_percent": [
+                -13.559264536264337
+              ],
+              "median_change_percent": -13.559264536264337,
+              "improved_pairs": 1
+            }
+          },
+          "gpu_pass_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                -0.6486486486486527
+              ],
+              "median_change_percent": -0.6486486486486527,
+              "improved_pairs": 1
+            },
+            "p95": {
+              "pair_changes_percent": [
+                5.4196462175385784
+              ],
+              "median_change_percent": 5.4196462175385784,
+              "improved_pairs": 0
+            },
+            "p99": {
+              "pair_changes_percent": [
+                42.33835252435784
+              ],
+              "median_change_percent": 42.33835252435784,
+              "improved_pairs": 0
+            }
+          },
+          "completion_wait_ms": {
+            "p50": {
+              "pair_changes_percent": [
+                -1.8404762656728697
+              ],
+              "median_change_percent": -1.8404762656728697,
+              "improved_pairs": 1
+            },
+            "p95": {
+              "pair_changes_percent": [
+                -0.23587465360432683
+              ],
+              "median_change_percent": -0.23587465360432683,
+              "improved_pairs": 1
+            },
+            "p99": {
+              "pair_changes_percent": [
+                0.559970209865867
+              ],
+              "median_change_percent": 0.559970209865867,
+              "improved_pairs": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "decision": {
+    "status": "diagnostic_only",
+    "checks": {}
+  },
+  "artifact_sha256": {
+    "media-hardware/correctness-fresh/fixture/preview-45052-43265453.mp4": "139929af7c8ddc64d54ce2fce36e078deeb12c4a0bc084c33827e9af31575480",
+    "media-hardware/correctness-fresh/launch.json": "001027c06414a132ba45713b80b698f7704402afb0cf9d57a81aef6437903eae",
+    "media-hardware/correctness-fresh/process.json": "cb682dc5423504ae6a281658cc3e5e075ecd26b86bf8c4309839cc72784d95c5",
+    "media-hardware/correctness-fresh/run.jsonl": "c20fcf8a233515e1135b3a69822874705b04ac04636a45a222d355a04670ab34",
+    "media-hardware/correctness-fresh/summary.json": "1bff894429fd46268c0bc22ecc751cadefebe9bb374178deccd33adeec78dae5",
+    "media-hardware/correctness-reuse/fixture/preview-12232-43267000.mp4": "41c93d7e769d5bc9dc454742f32ecae319bac5f30bc9daa651d6c646c918f640",
+    "media-hardware/correctness-reuse/launch.json": "d2f747db802e5d0255e29ca748e5b7b7c723367cfea6cc3f5124e87aca06d3bf",
+    "media-hardware/correctness-reuse/process.json": "d21d4786be48f84b2c092e44a39475a004d947f09a5102ffdd98dfbda40cccef",
+    "media-hardware/correctness-reuse/run.jsonl": "c20fcf8a233515e1135b3a69822874705b04ac04636a45a222d355a04670ab34",
+    "media-hardware/correctness-reuse/summary.json": "1bff894429fd46268c0bc22ecc751cadefebe9bb374178deccd33adeec78dae5",
+    "media-hardware/pair-01/comparison.json": "888b9ef0ac25813e799d173eec61c67ebef7aff08e6bad17bbd849562324def5",
+    "media-hardware/pair-01/fresh/fixture/preview-51536-43267859.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "media-hardware/pair-01/fresh/fixture/preview-51536-43267859.mp4": "f9458c05b56c072793bf82023413b728b5b63087542a2c827cac35951be968ca",
+    "media-hardware/pair-01/fresh/launch.json": "372f4a38095a40b4b4418b5cb72bee68f4382df19b4bdcd14a7acb9aafc56a91",
+    "media-hardware/pair-01/fresh/process.json": "7dbd0ddc83dc9f6c8ff42d1c4c3fc8842dfbd7f14ae2778903249dab5edb6ee0",
+    "media-hardware/pair-01/fresh/run.jsonl": "2b196d022e83bf6a93d7fa6b99a0375a9a0c19443e84f93f299addf36789ca81",
+    "media-hardware/pair-01/fresh/summary.json": "be9c4cec94f1072f5715143a29e2aff9fe6067eac9dc98015c424c372d1f71f1",
+    "media-hardware/pair-01/reuse/fixture/preview-41864-43278093.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "media-hardware/pair-01/reuse/fixture/preview-41864-43278093.mp4": "4b77d01c14581d833205eee577287fa9877349af3887ed2b1baadd7a6dfc789e",
+    "media-hardware/pair-01/reuse/launch.json": "6020428cc0c2084418faf70c36713b5de6df4c7d43071438237a91803d8808a0",
+    "media-hardware/pair-01/reuse/process.json": "e397f5d98717fdea198b0d1589f41e59e5bfb5edb5adaa48ea32988440b352a9",
+    "media-hardware/pair-01/reuse/run.jsonl": "39be999e35b058eab169c1466e9c59a020ac45a2a0c20785fb5b7e0040a3e9ef",
+    "media-hardware/pair-01/reuse/summary.json": "f4d14b7cfcaab2eec66f2db960cb6555460817790ee9b7c154ea6bf6898d8c69",
+    "media-warp/correctness-fresh/fixture/preview-51684-43242250.mp4": "ee91190cb20aa43a310beb39751e38ab8edc12fb47c32da4f4d3fda8f874c47a",
+    "media-warp/correctness-fresh/launch.json": "15effc1f4117a456168dd89390f44a1303f76ae2e54e0362a35c638bb608f3fc",
+    "media-warp/correctness-fresh/process.json": "b9042fa1d14b59d05cf3fc4ee42c907d55a50fffa9d060e79cfa8347bb323b30",
+    "media-warp/correctness-fresh/run.jsonl": "d3b182719530730dc03666c59fca03c105fdc28085f7a9e0a5b806966727ef77",
+    "media-warp/correctness-fresh/summary.json": "d13dd36189791a514fffc37721c79fb678a65f7a332738b219f99f0baf4d1aa5",
+    "media-warp/correctness-reuse/fixture/preview-51376-43243031.mp4": "2894c3e8ab3d491b083cbd95becd2f80c869202a7d27476039ce089dc268890b",
+    "media-warp/correctness-reuse/launch.json": "854307b5c036a34294945d0e1d56a36bd848abeb139105a3d9bf6dab92ac0a06",
+    "media-warp/correctness-reuse/process.json": "9be1699d4caa69197fd81333b0dad2464a0a131c5ec0933ddc8c7bbbe64cadc9",
+    "media-warp/correctness-reuse/run.jsonl": "d3b182719530730dc03666c59fca03c105fdc28085f7a9e0a5b806966727ef77",
+    "media-warp/correctness-reuse/summary.json": "d13dd36189791a514fffc37721c79fb678a65f7a332738b219f99f0baf4d1aa5",
+    "media-warp/pair-01/comparison.json": "dcac9ee675d6188c00e4fbfdfa651f2c19761964196e427df4d56f089dfddd0e",
+    "media-warp/pair-01/fresh/fixture/preview-51908-43243812.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "media-warp/pair-01/fresh/fixture/preview-51908-43243812.mp4": "2d8b9e32de54b323e0148a80a85a53527d3350dde9ae4905de97035b3095f6fe",
+    "media-warp/pair-01/fresh/launch.json": "7a25cfecf874c260c27bbf46a47823812482f41ef1c3321ec6dabb547ecf57a9",
+    "media-warp/pair-01/fresh/process.json": "cee8843b9f33ec24b6df91cc5b4554407de3af8625be15d03a11915b420052ea",
+    "media-warp/pair-01/fresh/run.jsonl": "aa89ca41193c9c8e6667a728d1e16165df5a8eef0a2c8ea45db6dbcbdc65180f",
+    "media-warp/pair-01/fresh/summary.json": "752bfbba35933106507c7db7c3041a45d5057698f11aeb56313ce9ddf387366e",
+    "media-warp/pair-01/reuse/fixture/preview-51360-43254625.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "media-warp/pair-01/reuse/fixture/preview-51360-43254625.mp4": "39d7a6414467b337d3d0bb8e73eaeb4cb6c1dcafc5794b4e9e3327067482a474",
+    "media-warp/pair-01/reuse/launch.json": "2d98d4eade8f4221b52a1f3d231b45d0aabe0da7196a91a4ecc4c8dc668722cc",
+    "media-warp/pair-01/reuse/process.json": "fd2c3e90726012b7cc1987beb74641f118681d85230a8a9e2f259613e8f8d27d",
+    "media-warp/pair-01/reuse/run.jsonl": "f116285ec35dcac1e16babc25010eab25cb9437674597b6f2cee9367f68ffde3",
+    "media-warp/pair-01/reuse/summary.json": "d5ee458984927f38b0c91f6453982c1f427bfed3f5ec11870cb4a8672fa34b87",
+    "policy.json": "753c10c08f52628edd938c643295831c41ef0e6bd41855884ded5cd86ae91612"
+  }
+}

@@ -43,4 +43,6 @@
 
 - **P9-06 후속 (Viewport reuse 검증).** 12개·명목 64MiB opt-in cache를 활성화했다. GTX validation-on 고정 surface 300+20초 두 편집기, 합계 2,285회·788,876,026픽셀 통과. 원래 surface-churn은 다시 기준 초과 중단됐고 독립 swapchain resize가 validation-on +161.99 MiB를 재현했다. P9-06은 진행중이며 SDK pin과 원래 기준을 유지한다. [재사용과 surface 결과](EDITOR_VIEWPORT_REUSE.md)
 
-- **P10-01 진행중 — 현재 개발 포커스.** GTX와 Intel UHD 770 모두 반복 native resize 분리 진단에서 메모리 증가를 재현해 P9-06 원래 수용을 보존했다. 독립 Windows 제품 baseline은 실제 Settings/Media/Game correctness 6개, 18라운드 4,080 Present·254,084,880픽셀을 확인했다. CPU 단계·GPU 합성 pass·완료 대기·cycle wall·메모리 분포 및 픽셀 지문을 보존한다. 전체 플랫폼/제품 gate 완료와 별개다. [제품 기준선](PRODUCT_BASELINE.md)
+- **P10-01 진행중 — Windows 기준선 확보.** GTX와 Intel UHD 770 모두 반복 native resize 분리 진단에서 메모리 증가를 재현해 P9-06 원래 수용을 보존했다. 독립 Windows 제품 baseline은 실제 Settings/Media/Game correctness 6개, 18라운드 4,080 Present·254,084,880픽셀을 확인했다. CPU 단계·GPU 합성 pass·완료 대기·cycle wall·메모리 분포 및 픽셀 지문을 보존한다. 전체 플랫폼/제품 gate 완료와 별개다. [제품 기준선](PRODUCT_BASELINE.md)
+
+- **P10-02 진행중 — 현재 포커스.** 첫 후보 `Options::reuse_composition_targets`(한 extent, 3 RGBA16Float, 명목 64MiB)를 WARP/GTX 4쌍씩 A/B 검증 후 `adopt_opt_in` 채택했다. GTX recording P50 53.50~55.11%·CPU P50 38.07~39.57% 개선, 추가 native 3.19MiB, 같은 참조/카운터. Media/Game no-op 대조. 기존 기본 동작과 SDK pin 유지. [비교](COMPOSITION_TARGET_REUSE.md)
