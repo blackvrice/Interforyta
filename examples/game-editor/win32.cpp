@@ -451,7 +451,7 @@ void soakGame(App& app, const Editor& editor, GpuViewport& gpu, docking::soak::S
         SendMessageW(app.main.handle, WM_KEYDOWN, VK_HOME, 0);
         require(editor.sceneCamera() == original_camera, "Soak camera reset failed");
         pick(beacon);
-        const auto floated = stress::exerciseSurface(app, gpu, scene_pane);
+        const auto floated = settings.fixed_surface_diagnostic ? stress::exerciseFixedSurface(app, gpu) : stress::exerciseSurface(app, gpu, scene_pane);
         require(!floated.pixels.empty() && (!validation || floated.validation_errors == 0), "Soak floating scene readback failed");
         const auto restored = capture();
         require(restored.width == baseline_pixels.width && restored.height == baseline_pixels.height && restored.pixels == baseline_pixels.pixels &&
@@ -484,6 +484,7 @@ int wmain(int argc, wchar_t** argv) try {
             const bool soak = arg == L"--soak-3d";
             const bool test = soak || arg == L"--verify-3d";
             sdk::Options options;
+            options.reuse_viewport_textures = true;
             std::filesystem::path file;
             docking::soak::Settings settings;
             int index = 2;
@@ -497,6 +498,7 @@ int wmain(int argc, wchar_t** argv) try {
                 const std::wstring_view option = argv[index];
                 if (option == L"--warp") options.adapter_class = sdk::AdapterClass::software;
                 else if (option == L"--validation") options.validation = true;
+                else if (soak && option == L"--fixed-surface-diagnostic") settings.fixed_surface_diagnostic = true;
                 else if (soak && option == L"--active-seconds" && index + 1 < argc) settings.active_seconds = docking::soak::secondsArgument(argv[++index]);
                 else if (soak && option == L"--idle-seconds" && index + 1 < argc) settings.idle_seconds = docking::soak::secondsArgument(argv[++index]);
                 else if (soak && option == L"--warmup" && index + 1 < argc) settings.warmup_cycles = docking::soak::secondsArgument(argv[++index]);

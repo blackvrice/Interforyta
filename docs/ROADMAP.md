@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | P9-06 전문 앱 통합 회귀·장시간 | **진행중**. 최신 WARP 60초 활성·20초 유휴는 두 앱 모두 통과했다. GTX validation 메모리 기준 미충족으로 물리 GPU 수용이 남았다. |
-| 이번 요청의 작업 | [P9-06 전문 앱 통합 회귀·장시간](EDITOR_INTEGRATION.md) | **진행중**. 반복 workload와 직접 합성·HWND 재사용, SDK 단독 원인 분리까지 검증했다. 물리 GPU validation-on을 생략하지 않는다. |
+| ▶ 현재 개발 포커스 | P9-06 전문 앱 통합 회귀·장시간 | **진행중**. Viewport 재사용 구현과 GTX validation-on 고정 표면 300초+20초는 양쪽 통과했다. 실제 리사이즈 포함 물리 GPU 메모리 수용은 여전히 미충족이다. |
+| 이번 요청의 작업 | [P9-06 전문 앱 통합 회귀·장시간](EDITOR_INTEGRATION.md) | **진행중**. 제한된 Viewport texture working set·불변 이미지·복구, 고정 표면 장시간을 검증했다. [새 결과](EDITOR_VIEWPORT_REUSE.md). 원래 물리 GPU surface-churn 검증은 별도다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](ROADMAP_STATUS.md#p7-06) | Win32 자동 검증을 마쳤고 실제 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
 | 보조기기 환경 대기 | [P7-05 접근성](ROADMAP_STATUS.md#p7-05) | Windows UI Automation 자동 검증을 마쳤고 실제 스크린 리더와 Linux·macOS 접근성 어댑터 작업이 남았다. |
 | Linux·macOS 실제 입력 대기 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | GTK4·AppKit 자동 검증을 마쳤고 실제 데스크톱 입력기 확인이 남았다. |
@@ -423,7 +423,7 @@ preview/hot reload 범위를 문법·style·C++ 구조별로 명시한다. 모�
 | P9-03 | 완료 | Media Foundation H.264와 고정 SDK의 D3D12 텍스처를 연결했다. WARP·GTX에서 역순 프레임 회수, 리사이즈·분리·재도킹과 종료를 검증했다. [상세](ROADMAP_STATUS.md#p9-03) | Media 실제 GPU/video 연결 | [실제 비디오 Preview](MEDIA_EDITOR.md#p9-03-실제-비디오-preview) | placeholder와 실제 video/texture 경로 구분, ownership/동기화 |
 | P9-04 | 완료 | 5개 Dock 패널에 씬·선택·속성·자산·콘솔을 연결했다. 계층 8,194개 엔티티, Win32 선택·편집·거부·분리 및 저장 복원을 검증했다. [상세](ROADMAP_STATUS.md#p9-04) | Game Editor shell + scene/asset/property | [독립 Game Editor](GAME_EDITOR.md) | hierarchy/asset/console/inspector의 동시 모델 갱신 |
 | P9-05 | 완료 | 1만 노드·19,800개 연결, 1,024개 가시 구간과 포인터 중심 줌을 검증했다. D32 깊이 검사·3D 피킹·카메라·입력 분배 및 표면 퇴역을 WARP·GTX에서 확인했다. [상세](ROADMAP_STATUS.md#p9-05) | node graph·3D viewport integration | [Graph·3D Viewport](GAME_EDITOR.md#p9-05-node-graph와-3d-viewport) | selection/zoom/pan·대규모 graph·외부 렌더링 입력 분배 |
-| P9-06 | 진행중 | **▶ 현재 진행 작업.** 최신 WARP 두 앱 장시간 통과. GTX validation에서 SDK 단독 텍스처 생성·해제도 PrivateUsage가 증가해 두 앱 물리 GPU 장시간 수용이 미완료다. [상세](EDITOR_INTEGRATION.md) | 통합 회귀·장시간·실사용 과제 | [계측 실행기와 기준](EDITOR_INTEGRATION.md) | 입력/상태/UI/GPU 수명·idle·memory trend·회귀 재현 |
+| P9-06 | 진행중 | **▶ 현재 진행 작업.** Viewport 12개/64MiB 재사용과 GTX validation-on 고정 표면 300+20초는 양쪽 통과. native resize 독립 진단 +161.99MiB 및 두 앱 full-churn 메모리 실패로 물리 GPU 원래 수용 미완료. [추가 보고서](EDITOR_VIEWPORT_REUSE.md) [상세](EDITOR_INTEGRATION.md) | 통합 회귀·장시간·실사용 과제 | [계측 실행기와 기준](EDITOR_INTEGRATION.md) | 입력/상태/UI/GPU 수명·idle·memory trend·회귀 재현 |
 
 **G9 통과 기준**: 실제 앱 규모 workload에서 public API의 충분성과 성능을 검증한다.
 Sandbox 또는 Media Platform의 기존 프로젝트를 수정·통합하지 않고 별도 데모로 만든다.

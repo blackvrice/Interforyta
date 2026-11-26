@@ -28,12 +28,13 @@ def median(values):
     return sorted(values)[len(values) // 2]
 
 
-def validate(raw, editor, adapter, active, idle, warmup):
+def validate(raw, editor, adapter, active, idle, warmup, fixed_surface=False):
     rows = [json.loads(line) for line in raw.splitlines() if line.startswith("{")]
     require(len(rows) >= 4, "Missing workload checkpoints")
     summary = rows[-1]
     samples = rows[:-1]
     require(summary["editor_soak"] == "passed" and summary["editor"] == editor and summary["validation"], "Workload did not pass with validation")
+    require(summary.get("surface_churn", True) is not fixed_surface, "Workload surface scope differs from the requested profile")
     require(summary["adapter"] and ((summary["adapter"] == "Microsoft Basic Render Driver") == (adapter == "warp")), "Unexpected adapter class")
     require(summary["active_seconds"] >= active and summary["idle_seconds"] >= idle and summary["warmup_cycles"] == warmup, "Workload duration is incomplete")
     require(summary["cycles"] > 0 and summary["compared_pixels"] > 0 and summary["native_resources_stable"] and summary["handles_stable"] and summary["close"], "Workload did not verify lifetimes and pixels")
@@ -61,12 +62,14 @@ def validate(raw, editor, adapter, active, idle, warmup):
     return summary
 
 
-def collect(executable, folder, editor, adapter, active, idle, warmup):
+def collect(executable, folder, editor, adapter, active, idle, warmup, fixed_surface=False):
     folder.mkdir()
     command = [str(executable), "--soak-video" if editor == "media" else "--soak-3d", str(folder / "fixture"),
                "--validation", "--active-seconds", str(active), "--idle-seconds", str(idle), "--warmup", str(warmup)]
     if adapter == "warp":
         command.append("--warp")
+    if fixed_surface:
+        command.append("--fixed-surface-diagnostic")
     identity = runner.sha256(executable)
     write(folder / "launch.json", {"command": command, "executable_sha256": identity, "active_seconds": active, "idle_seconds": idle, "warmup_cycles": warmup})
     print(f"Start {editor}/{adapter}: {active}s active, {idle}s idle", flush=True)
@@ -80,7 +83,7 @@ def collect(executable, folder, editor, adapter, active, idle, warmup):
     write(folder / "process.json", {"exit_code": result.returncode, "wall_seconds": time.monotonic() - start})
     require(result.returncode == 0, f"Workload failed: {folder / 'run.jsonl'}")
     require(runner.sha256(executable) == identity, "Executable changed during workload")
-    summary = validate((folder / "run.jsonl").read_text(encoding="utf-8", errors="replace"), editor, adapter, active, idle, warmup)
+    summary = validate((folder / "run.jsonl").read_text(encoding="utf-8", errors="replace"), editor, adapter, active, idle, warmup, fixed_surface)
     write(folder / "summary.json", summary)
     print(json.dumps(summary), flush=True)
     return summary
@@ -98,12 +101,13 @@ def run(args):
             continue
         for editor, executable in executables.items():
             tag = f"{editor}-{adapter}"
-            summaries[tag] = collect(executable, output / tag, editor, adapter, seconds, args.idle_seconds, args.warmup)
+            summaries[tag] = collect(executable, output / tag, editor, adapter, seconds, args.idle_seconds, args.warmup, args.fixed_surface_diagnostic)
         require(summaries[f"media-{adapter}"]["adapter"] == summaries[f"game-{adapter}"]["adapter"], "Adapter changed between editors")
     sdk_ids = {record["sdk_fingerprint"] for record in summaries.values()}
     require(len(sdk_ids) == 1, "SDK fingerprint differs between editors")
     hashes = {path.relative_to(output).as_posix(): runner.sha256(path) for path in sorted(output.rglob("*")) if path.is_file()}
-    write(output / "summary.json", {"status": "passed", "source_base_commit": runner.git(ROOT, "rev-parse", "HEAD"),
+    write(output / "summary.json", {"status": "diagnostic_passed" if args.fixed_surface_diagnostic else "passed",
+        "surface_churn": not args.fixed_surface_diagnostic, "source_base_commit": runner.git(ROOT, "rev-parse", "HEAD"),
         "os": platform.platform(), "runs_serial": summaries, "artifact_sha256": hashes})
     return 0
 
@@ -125,6 +129,7 @@ def main():
     parser.add_argument("--hardware-active-seconds", type=positive, default=300)
     parser.add_argument("--idle-seconds", type=positive, default=20)
     parser.add_argument("--warmup", type=positive, default=24)
+    parser.add_argument("--fixed-surface-diagnostic", action="store_true", help="Exclude resize/detach/re-dock only; not P9-06 acceptance")
     try:
         return run(parser.parse_args())
     except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as error:

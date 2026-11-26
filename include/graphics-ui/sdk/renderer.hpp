@@ -53,6 +53,8 @@ struct Options {
     Fallback fallback = Fallback::none;
     bool validation{};
     bool enable_device_loss_testing{};
+    // Retain a bounded texture working set for repeated immutable viewport publication.
+    bool reuse_viewport_textures{};
 };
 
 struct Capabilities {

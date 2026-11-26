@@ -1,0 +1,239 @@
+{
+  "task": "P9-06",
+  "status": "in_progress_full_churn",
+  "source_base_commit": "a370cd539d466592b796247f6e2250abc8c4dfca",
+  "sdk_pin": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "environment": {
+    "gpu": "NVIDIA GeForce GTX 1660 SUPER",
+    "driver": "621.01",
+    "os": "Windows 11 x64 build 26300",
+    "compiler": "MSVC 19.44"
+  },
+  "native_resize": {
+    "on": {
+      "private_growth_bytes": 169861120,
+      "iterations": 400,
+      "resources": 2
+    },
+    "off": {
+      "private_growth_bytes": 0,
+      "iterations": 400,
+      "resources": 2
+    }
+  },
+  "fixed_surface_diagnostic": {
+    "media-hardware": {
+      "editor_soak": "passed",
+      "editor": "media",
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation": true,
+      "surface_churn": false,
+      "warmup_cycles": 24,
+      "cycles": 1142,
+      "compared_pixels": 452614570,
+      "active_seconds": 300.093,
+      "idle_seconds": 20.0119,
+      "active_presents": 5710,
+      "idle_presents": 0,
+      "idle_cpu_percent_one_core": 0,
+      "private_peak_growth_bytes": 1634304,
+      "private_tail_growth_bytes": -13684736,
+      "private_final_growth_bytes": -14712832,
+      "native_resources_stable": true,
+      "handles_stable": true,
+      "close": true
+    },
+    "game-hardware": {
+      "editor_soak": "passed",
+      "editor": "game",
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation": true,
+      "surface_churn": false,
+      "warmup_cycles": 24,
+      "cycles": 1143,
+      "compared_pixels": 336261456,
+      "active_seconds": 300.007,
+      "idle_seconds": 20.0106,
+      "active_presents": 10287,
+      "idle_presents": 0,
+      "idle_cpu_percent_one_core": 0,
+      "private_peak_growth_bytes": 3584000,
+      "private_tail_growth_bytes": -946176,
+      "private_final_growth_bytes": -69632,
+      "native_resources_stable": true,
+      "handles_stable": true,
+      "close": true
+    }
+  },
+  "full_surface_warp": {
+    "media-warp": {
+      "editor_soak": "passed",
+      "editor": "media",
+      "adapter": "Microsoft Basic Render Driver",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation": true,
+      "surface_churn": true,
+      "warmup_cycles": 24,
+      "cycles": 224,
+      "compared_pixels": 80577280,
+      "active_seconds": 60.1365,
+      "idle_seconds": 20.012,
+      "active_presents": 2016,
+      "idle_presents": 0,
+      "idle_cpu_percent_one_core": 0,
+      "private_peak_growth_bytes": 3383296,
+      "private_tail_growth_bytes": 2633728,
+      "private_final_growth_bytes": 1499136,
+      "native_resources_stable": true,
+      "handles_stable": true,
+      "close": true
+    },
+    "game-warp": {
+      "editor_soak": "passed",
+      "editor": "game",
+      "adapter": "Microsoft Basic Render Driver",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation": true,
+      "surface_churn": true,
+      "warmup_cycles": 24,
+      "cycles": 222,
+      "compared_pixels": 65310624,
+      "active_seconds": 60.0229,
+      "idle_seconds": 20.0132,
+      "active_presents": 2886,
+      "idle_presents": 0,
+      "idle_cpu_percent_one_core": 0,
+      "private_peak_growth_bytes": 5267456,
+      "private_tail_growth_bytes": 2502656,
+      "private_final_growth_bytes": 1257472,
+      "native_resources_stable": true,
+      "handles_stable": true,
+      "close": true
+    }
+  },
+  "full_surface_hardware": {
+    "scope": "full-churn-original-acceptance",
+    "status": "failed",
+    "runs": {
+      "media": {
+        "status": "failed",
+        "reason": "Workload failed: D:\\source\\GraphicsUI\\out\\p9-06-full-hardware-reuse-01\\media\\run.jsonl"
+      },
+      "game": {
+        "status": "failed",
+        "reason": "Workload failed: D:\\source\\GraphicsUI\\out\\p9-06-full-hardware-reuse-01\\game\\run.jsonl"
+      }
+    }
+  },
+  "test_results": {
+    "focused.xml": {
+      "tests": 7,
+      "failures": 0,
+      "disabled": 0,
+      "skipped": 0
+    },
+    "release.xml": {
+      "tests": 109,
+      "failures": 0,
+      "disabled": 0,
+      "skipped": 0
+    },
+    "media-installed.xml": {
+      "tests": 2,
+      "failures": 0,
+      "disabled": 0,
+      "skipped": 0
+    },
+    "game-installed.xml": {
+      "tests": 4,
+      "failures": 0,
+      "disabled": 0,
+      "skipped": 0
+    },
+    "asan.xml": {
+      "tests": 14,
+      "failures": 0,
+      "disabled": 0,
+      "skipped": 0
+    },
+    "asan-quarantine-control.xml": {
+      "tests": 2,
+      "failures": 0,
+      "disabled": 0,
+      "skipped": 0
+    }
+  },
+  "scope": "Opt-in retained viewport working set; fixed-surface full validation diagnostics do not accept original surface churn.",
+  "source_sha256": {
+    ".github/workflows/sdk-adapter-contracts.yml": "d97855d03a335e778cc00877e8cb2e63cd5946651a0970e15590f08ff0cb4037",
+    "CMakeLists.txt": "fe6457d3d048c7b505c4a80d2fe3d97b5852345ac2b388099d4847b62cd5fd4d",
+    "dependencies.lock.json": "89efcb5f209baa41bdb641a7fd7e0a324e7812f5eed807314f58d3cb97f312c6",
+    "examples/docking/editor_soak.hpp": "13ec3b82ed205b09c80424ff38060ea83b6bda998c8b838d8456ff244f105624",
+    "examples/docking/win32_host.hpp": "6038f6a69e1040b04c0cd1a236203e8e0751a873e2d18a371125c53f9a67b140",
+    "examples/docking/sdk_viewport_child.hpp": "17a5a73b6b1ed423dba48064ffc8b660698ab736ff3728fd0277dfc359cc276b",
+    "examples/game-editor/win32.cpp": "e36050fdfacbd16ee7e868bca02581f5a85a5ac17b10dad1a1ea50cd70fb31b0",
+    "examples/game-editor/gpu_viewport.cpp": "10944bb16163cd2c342acf5244f67a64221c365260416fb3612f844cd22e534e",
+    "examples/media-editor/win32.cpp": "bf999720bb337dac0237e9d527b5918c87b3fa67bbdc99730b0082fa6b2b1b31",
+    "examples/media-editor/video_preview.cpp": "4f3751799b79c487d753e56d410cc5e936607d2280cbc6cef33861fd6fa2538c",
+    "examples/media-editor/video_decode.cpp": "1bdc089e40d5d566e8b88915e4d29f2e8083d490e83556736f2d5326db471382",
+    "include/graphics-ui/sdk/renderer.hpp": "221d83423704e46f88c1eca7e296cc44972f257e604220536982c288c2adf8d2",
+    "src/sdk/renderer.cpp": "b57d721b8e385cef7b37c67b3ab431595925c3651934976a763f1c011cb46b14",
+    "tests/sdk_adapter_lifetime_tests.cpp": "78bfcb4e3f402360d6428c33cf800fa5756be17c28a44a4ad2462238f5e4843c",
+    "tests/test_editor_soak_runner.py": "b5f13779ef00fe50779cdff729a55dd94bd6a7b522f2c59dfb89dacad5d22cd8",
+    "tools/run_editor_soak.py": "503c858d8fcac91f6ecc25a0771b56662570540c0d21dfaca507cb7800e6d3cd"
+  },
+  "evidence_sha256": {
+    "asan-quarantine-control.xml": "95cdada1394a47914186a59b2400bc209e58cdf544c85c354bcadb1092d18985",
+    "asan.xml": "4c6c460a091cfe09392b76814b6827c6af3c5bcc17a8a615313a8f8c6a8bfd8a",
+    "fixed-hardware/game-hardware/fixture/game-48940-40222625.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "fixed-hardware/game-hardware/launch.json": "ae6ff29f83655fa492ec4583126d302c60e1e4e40d7324c97c16f9dd702cc3d4",
+    "fixed-hardware/game-hardware/process.json": "c29aae76752a334afef7be7c02fb893c58aaf51ed90e35dbc5adcbd1b6fd19e7",
+    "fixed-hardware/game-hardware/run.jsonl": "b307dd4e677781d3041a1e2f22aab1b54f9a2d76806b8739518e27a085af31dc",
+    "fixed-hardware/game-hardware/summary.json": "a60a8f43782ccd0bdc85fa32c15d920a1e7adcb948acd527b9f6bc920847e511",
+    "fixed-hardware/media-hardware/fixture/preview-38584-39896734.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "fixed-hardware/media-hardware/fixture/preview-38584-39896734.mp4": "41400fd9a24473adfff2aa77f9682caf12b5571027547f1ac8a98f73d61e915e",
+    "fixed-hardware/media-hardware/launch.json": "6fe93c973e6d27b33dac88e0fae6c29f43345b5a8bcd3d15aeb6aebf0986091f",
+    "fixed-hardware/media-hardware/process.json": "0d92a586cdd97f35ec97c2f7ba7de1138fd5a1bd6e42269e43ccbeecf0b2b0b3",
+    "fixed-hardware/media-hardware/run.jsonl": "0680e4d2c0f1d57007d328f9bfaa44de4a42149ab0d50050d39e71d87b35dda5",
+    "fixed-hardware/media-hardware/summary.json": "adb29a5225cd973b6b537f843d449731bef5098e1399bb59ec7984474af1ce21",
+    "fixed-hardware/summary.json": "60b217940848acf59efbb335450c1efffaf184a68c9fd50f3013f9461f4ad8b3",
+    "fixed-initial-failed/media-hardware/fixture/preview-48144-39739500.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "fixed-initial-failed/media-hardware/fixture/preview-48144-39739500.mp4": "c224eb6ac4062430bc804305e998b9ed3b6adcb6117c420dbc04262f88f9fcbb",
+    "fixed-initial-failed/media-hardware/launch.json": "773ae9d63eafb1059008b9e2bcf83fe7705e1f6bcd8aa9ec5ab019f3a547072a",
+    "fixed-initial-failed/media-hardware/process.json": "f6f91efffa96ee85bc6839a8178b9f673e684f6f9c2422cfe9dac0bd3e5c7f9f",
+    "fixed-initial-failed/media-hardware/run.jsonl": "28bea2ea745b32eab95eb2c90402af392767a9f3bfa0e8500dd6497ac6bf6251",
+    "focused.xml": "889b643bb5789464144d5414b8a77404defb4bcd61de18b3ea5506d3f2680ca2",
+    "full-hardware/game/fixture/game-50404-40611921.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "full-hardware/game/launch.json": "5d4391814e3f7e9dfdff873bff9bd386d7c9c6a076b542b7c86a4aceed2bc217",
+    "full-hardware/game/process.json": "75257f7bc2c96b35e9f12d9227a7c14405f3cbcf378be4d8c7f6700cd7fa8680",
+    "full-hardware/game/run.jsonl": "5a9341da9d3a0518a078504be05b8aad6ac7b46bde665197852bbae1b6203052",
+    "full-hardware/matrix.json": "26e66a06ed6bfd2f5a549fba13726b4ac3cff9d23d47587405745ae30a62f426",
+    "full-hardware/media/fixture/preview-50664-40586609.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "full-hardware/media/fixture/preview-50664-40586609.mp4": "a05eae67ad43e89a4eb718ce61dba78242047586a59805b6c9f74273df5d948b",
+    "full-hardware/media/launch.json": "da784f798104fec7975e6dbf5d91194ef68c869706c208a9fdb75a3d41fe7fc7",
+    "full-hardware/media/process.json": "517082a4128fd429e609dd026fe1ea3eb9f4717c9e137b2fe0c076e359f30a57",
+    "full-hardware/media/run.jsonl": "8414e9fe65ed927bf719e964072a469d2f0bcd9ccc9b79824c2bf9dfc255d562",
+    "full-warp/game-warp/fixture/game-50380-40719687.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "full-warp/game-warp/launch.json": "0dd406371d6be89591a7d96ce94fea03389ebfc6cc94df80079115c13b47e787",
+    "full-warp/game-warp/process.json": "c0b8d6a435ea7256d8329b130e50dffdf7b413d763774f04735def907c892033",
+    "full-warp/game-warp/run.jsonl": "a2d481a5d9dc314e7616f4450a4c7fdb1feada2ea7198fc542b0f45b540c6678",
+    "full-warp/game-warp/summary.json": "cfe799b85c092d1a00fe479279ea6e082dede213f38f619554d7f4cb97b737df",
+    "full-warp/media-warp/fixture/preview-50204-40632359.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "full-warp/media-warp/fixture/preview-50204-40632359.mp4": "5e9f03d79384087bc0f71d2735332407cd2ba73a0785cb2ecc7c437366a4f0a4",
+    "full-warp/media-warp/launch.json": "652a339027b0bbce710a8d51a5a32713f5e4145985e6609bfceb0711a2f5b310",
+    "full-warp/media-warp/process.json": "1e20916932f58a8e73165e3564b0e870a4bc445dd9c99f16f1d0a26ed8a1dd14",
+    "full-warp/media-warp/run.jsonl": "f616867572af65d76e142bd256cacadd9b359f50e74e141ca43f34184cf24a57",
+    "full-warp/media-warp/summary.json": "cdd21cdb0e00aeebffc4f60b3e65a88ba743b086df320c6191aa702892f08a58",
+    "full-warp/summary.json": "0fead1e0ed311c1b387b25b0ef4c1751cfad0dbcf17c0df7af2f89a715f090b5",
+    "game-installed.xml": "edd460438f36b5d31e3f922ca4034a1e688cf853b3b96b8ccf4526ebc9d6a81c",
+    "hardware-cache.jsonl": "31fa6f35f5775229eaaf51d10e45b9f98c892da15d282992562e95edabd891ec",
+    "media-installed.xml": "9235a653b000dbb3936f8b592d7c20367c7e7407a11baa60009cce72ae37a1a3",
+    "release.xml": "927e0682fbb4612cfbeb5168c7bb532f2ae377b91454da55d471eed1150e6e75",
+    "resize-probe/provenance.json": "ef6b3e2c2eb6e6e0db30b2695a84a2160e8c1fb52edd3056d8969c36f9bedbd8",
+    "resize-probe/resize-off.jsonl": "d0ff9b3029d4373b6cddb97d44930854b2f783394c3e90af799129507094fbd5",
+    "resize-probe/resize-on.jsonl": "0d419be458698fd0cb579a13116002055638fa5b384c47cc3f0c2b0012c09eac",
+    "resize-probe/resize.cpp": "edd487487bedc1faa448dfc7785113d1c9da1576eb0884ae763fb515c7a3a5e8"
+  }
+}

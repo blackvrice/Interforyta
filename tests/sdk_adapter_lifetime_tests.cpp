@@ -263,6 +263,104 @@ void verifyRecovery(sdk::Renderer& renderer, std::unique_ptr<sdk::Renderer>& ref
     verifyReleased(renderer);
 }
 
+void verifyViewportReuse(sdk::AdapterClass kind, bool validation) {
+    sdk::Options options;
+    options.adapter_class = kind;
+    options.validation = validation;
+    options.reuse_viewport_textures = true;
+    options.enable_device_loss_testing = !validation;
+    HiddenWindow window;
+    auto renderer = must(sdk::Renderer::create(options));
+    constexpr sdk::OffscreenTarget target{64, 48, sdk::Format::rgba8_unorm, {0, 0, 0, 255}};
+    must(renderer->attachSurface({window.handle, target.width, target.height}));
+    const auto upload = [&](core::RenderColor color) {
+        const std::array pixels{color, color, color, color};
+        return must(renderer->uploadViewport({2, 2, sdk::Format::rgba8_unorm, 8, std::as_bytes(std::span(pixels))}));
+    };
+    const auto submit = [&](const sdk::ViewportImage& image) {
+        return must(renderer->submitSurfaceFrame({}, target.clear,
+            {1., sdk::ViewportLayer{image, {0, 0, target.width, target.height}}}));
+    };
+    std::uint64_t pixels_checked{};
+    const auto verify = [&](sdk::FrameTicket ticket, core::RenderColor expected) {
+        const auto result = must(renderer->finishFrame(ticket));
+        check(result.width == target.width && result.height == target.height &&
+            result.pixels.size() == std::size_t(target.width) * target.height &&
+            std::ranges::all_of(result.pixels, [expected](auto pixel) { return pixel == expected; }) &&
+            (!validation || result.validation_errors == 0), "Reused viewport changed its immutable image or queued readback");
+        pixels_checked += result.pixels.size();
+    };
+    constexpr core::RenderColor red{201,30,41,255}, green{29,151,62,255}, blue{25,57,211,255};
+    auto first = upload(red);
+    auto alias = first;
+    const auto first_ticket = submit(first);
+    first = {};
+    auto second = upload(green);
+    const auto second_ticket = submit(second);
+    second = {};
+    auto third = upload(blue);
+    const auto third_ticket = submit(third);
+    third = {};
+    verify(third_ticket, blue);
+    verify(second_ticket, green);
+    verify(first_ticket, red);
+    verify(submit(alias), red);
+    alias = {};
+    const auto reuse_size = must(renderer->resourceStatistics());
+    for (unsigned iteration = 0; iteration < 48; ++iteration) {
+        const core::RenderColor color{static_cast<std::uint8_t>(iteration), 14, 37, 255};
+        verify(submit(upload(color)), color);
+    }
+    const auto settled = must(renderer->resourceStatistics());
+    check(settled.native_pending_submissions == 0 && settled.native_resources == reuse_size.native_resources &&
+        settled.native_resource_bytes == reuse_size.native_resource_bytes, "Same-size uploads grew the retained viewport working set");
+    for (unsigned iteration = 0; iteration < 20; ++iteration) {
+        const core::RenderColor color{14, static_cast<std::uint8_t>(iteration), 37, 255};
+        auto depth = must(renderer->renderDepthViewport({}, {}, {32, 24, sdk::Format::rgba8_unorm, color}));
+        verify(submit(depth), color);
+        auto geometry = must(renderer->renderViewport({}, {32, 24, sdk::Format::rgba8_unorm, color}));
+        verify(submit(geometry), color);
+    }
+    std::vector<sdk::ViewportImage> held;
+    for (unsigned index = 0; index < 15; ++index) held.push_back(upload({static_cast<std::uint8_t>(index), 22, 55, 255}));
+    for (unsigned index = 0; index < held.size(); ++index) verify(submit(held[index]), {static_cast<std::uint8_t>(index), 22, 55, 255});
+    held.clear();
+    const auto bounded = must(renderer->resourceStatistics());
+    check(bounded.native_resources == 14 && bounded.pending_frames == 0 && bounded.native_pending_submissions == 0,
+        "Viewport cache exceeded twelve retained textures plus two backbuffers");
+    // Four 2048x2048 RGBA8 outputs fill the nominal 64 MiB budget. A fifth live
+    // output must remain usable but cannot become a retained slot.
+    std::vector<sdk::ViewportImage> large;
+    for (unsigned index = 0; index < 5; ++index) {
+        const core::RenderColor color{static_cast<std::uint8_t>(index), 31, 76, 255};
+        large.push_back(must(renderer->renderViewport({}, {2048, 2048, sdk::Format::rgba8_unorm, color})));
+    }
+    for (unsigned index = 0; index < large.size(); ++index)
+        verify(submit(large[index]), {static_cast<std::uint8_t>(index), 31, 76, 255});
+    large.clear();
+    const auto budget = must(renderer->resourceStatistics());
+    check(budget.native_resources == 6 && budget.native_resource_bytes <= 64ULL * 1024 * 1024 + 2 * 65536,
+        "Viewport cache exceeded its nominal byte budget or lost a reusable allocation");
+    auto old = upload(red);
+    if (!validation) {
+        const auto generation = bounded.device_generation;
+        must(renderer->removeDeviceForTesting());
+        must(renderer->recoverDevice());
+        const auto recovered = must(renderer->resourceStatistics());
+        check(recovered.device_generation == generation + 1 && recovered.native_resources == 2,
+            "Device recovery retained cache allocations from the retired device");
+        check(rejected(renderer->submitSurfaceFrame({}, target.clear,
+            {1., sdk::ViewportLayer{old, {0, 0, target.width, target.height}}}), sdk::ErrorCode::stale_viewport),
+            "Recovered renderer sampled a retired viewport image");
+        verify(submit(upload(green)), green);
+    }
+    old = {};
+    must(renderer->detachSurface());
+    std::cout << "{\"viewport_reuse\":\"passed\",\"adapter\":" << std::quoted(renderer->selection().adapter->name)
+              << ",\"validation\":" << std::boolalpha << validation << ",\"pixels_checked\":" << pixels_checked
+              << ",\"bounded_resources\":" << bounded.native_resources << "}\n";
+}
+
 void run(sdk::AdapterClass kind, bool validation, bool recovery) {
     const auto adapters = must(sdk::enumerateAdapters(sdk::Backend::d3d12));
     const auto selected = std::ranges::find(adapters, kind, &sdk::AdapterInfo::kind);
@@ -302,10 +400,12 @@ void run(sdk::AdapterClass kind, bool validation, bool recovery) {
 int main(int argc, char** argv) {
     try {
         const auto mode = argc == 2 ? std::string_view(argv[1]) : std::string_view{};
-        if (mode == "--warp-recover") run(sdk::AdapterClass::software, false, true);
+        if (mode == "--warp-viewport-reuse") verifyViewportReuse(sdk::AdapterClass::software, false);
+        else if (mode == "--hardware-viewport-reuse") verifyViewportReuse(sdk::AdapterClass::hardware, true);
+        else if (mode == "--warp-recover") run(sdk::AdapterClass::software, false, true);
         else if (mode == "--hardware-validation") run(sdk::AdapterClass::hardware, true, false);
         else if (mode == "--hardware-recover") run(sdk::AdapterClass::hardware, false, true);
-        else throw std::runtime_error("Use --warp-recover, --hardware-validation or --hardware-recover");
+        else throw std::runtime_error("Use --warp-recover, --hardware-validation, --hardware-recover, --warp-viewport-reuse or --hardware-viewport-reuse");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

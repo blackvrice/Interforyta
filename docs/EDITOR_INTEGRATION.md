@@ -100,3 +100,5 @@ CTest는 WARP에서 4회 워밍업과 3초 활성·2초 유휴의 짧은 회귀�
 - 같은 ASan 빌드에 `ASAN_OPTIONS=quarantine_size_mb=16:thread_local_quarantine_size_kb=64`를 적용한 별도 진단에서는 두 smoke가 2/2 통과했다. 원래 메모리 한도는 유지했으나 작은 격리 크기는 use-after-free 탐지 민감도를 낮출 수 있다. 최초 별도 진단 실행은 VS 개발 환경을 불러오지 않아 ASan 런타임 DLL 누락(0xc0000135)으로 시작하지 못했고, VS Developer PowerShell에서 실행한 기록을 따로 보존한다.
 
 P9-06은 **진행중**이다. 완료하려면 SDK/validation/driver 조합의 메모리 현상을 해결 또는 독립적인 정상 물리 GPU 환경에서 재현 조건을 분리하고, 검증 켠 300초+20초 본 시험을 두 앱에서 통과해야 한다.
+
+후속 개발에서는 [Viewport 작업 집합 재사용과 표면 경계 진단](EDITOR_VIEWPORT_REUSE.md)을 수행했다. 고정 표면의 validation-on 장시간은 통과했지만 실제 resize·재도킹을 포함한 이 문서의 원래 수용은 여전히 미완료다. 기존 실행 원본과 판정은 그대로 보존한다.

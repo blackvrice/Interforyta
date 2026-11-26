@@ -13,6 +13,7 @@ using namespace std::chrono_literals;
 
 struct Settings {
     unsigned active_seconds = 300, idle_seconds = 20, warmup_cycles = 24;
+    bool fixed_surface_diagnostic{};
 };
 
 inline unsigned secondsArgument(std::wstring_view value) {
@@ -146,6 +147,21 @@ inline void drag(win32::App& app, LayoutPoint from, LayoutPoint to) {
 }
 
 template<class Viewport>
+sdk::OffscreenImage exerciseFixedSurface(win32::App& app, Viewport& viewport) {
+    const auto child = viewport.window();
+    const auto parent = GetParent(child);
+    RECT before{}, after{};
+    require(child && GetClientRect(child, &before), "Read fixed viewport extent");
+    const auto pending = viewport.capture();
+    SendMessageW(app.main.handle, WM_KEYDOWN, VK_F5, 0);
+    require(app.detached.empty() && viewport.window() == child && GetParent(child) == parent &&
+        GetClientRect(child, &after) && EqualRect(&before, &after) && app.failure.empty(),
+        "Fixed-surface diagnostic changed the native surface");
+    // A same-extent layout restore must not retire a live frame ticket.
+    return must(viewport.device().finishFrame(pending));
+}
+
+template<class Viewport>
 sdk::OffscreenImage exerciseSurface(win32::App& app, Viewport& viewport, DockPaneId pane) {
     const auto pending = viewport.capture();
     const auto child = viewport.window();
@@ -226,6 +242,7 @@ void run(std::string_view editor, win32::App& app, Viewport& viewport, Settings 
     require(!app.main.handle && !viewport.window() && !IsWindow(child) && app.failure.empty(), "Editor shutdown leaked its native surface");
     std::cout << "{\"editor_soak\":\"passed\",\"editor\":" << std::quoted(editor) << ",\"adapter\":" << std::quoted(adapter)
         << ",\"sdk_fingerprint\":" << std::quoted(fingerprint) << ",\"validation\":" << std::boolalpha << validation
+        << ",\"surface_churn\":" << !settings.fixed_surface_diagnostic
         << ",\"warmup_cycles\":" << settings.warmup_cycles << ",\"cycles\":" << cycles << ",\"compared_pixels\":" << compared
         << ",\"active_seconds\":" << active_seconds << ",\"idle_seconds\":" << idle_seconds
         << ",\"active_presents\":" << active.presents - baseline.presents << ",\"idle_presents\":" << idle.presents - active.presents

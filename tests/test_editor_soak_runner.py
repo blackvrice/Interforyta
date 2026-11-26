@@ -31,6 +31,14 @@ class EditorSoakReceiptTests(unittest.TestCase):
     def test_accept_complete_receipt(self):
         self.assertEqual(self.check(receipt())["cycles"], 8)
 
+    def test_fixed_surface_is_diagnostic_only(self):
+        rows = receipt()
+        rows[-1]["surface_churn"] = False
+        with self.assertRaises(ValueError):
+            self.check(rows)
+        result = validate("\n".join(json.dumps(row) for row in rows), "game", "warp", 10, 2, 4, fixed_surface=True)
+        self.assertFalse(result["surface_churn"])
+
     def test_reject_resource_and_idle_drift(self):
         for index, change in ((1, {"native_resources": 4}), (2, {"native_pending": 1}),
                               (3, {"presents": 51}), (3, {"cpu_ticks_100ns": 2_000_000_000}), (2, {"gdi": 4})):

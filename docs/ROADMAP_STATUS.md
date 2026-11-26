@@ -11,8 +11,8 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | P9-06 전문 앱 통합 회귀·장시간 | **진행중**. 최신 WARP 60초 활성·20초 유휴는 두 앱 모두 통과했다. GTX validation 메모리 기준 미충족으로 물리 GPU 수용이 남았다. |
-| 이번 요청의 작업 | [P9-06 전문 앱 통합 회귀·장시간](EDITOR_INTEGRATION.md) | **진행중**. 반복 workload와 직접 합성·HWND 재사용, SDK 단독 원인 분리까지 검증했다. 물리 GPU validation-on을 생략하지 않는다. |
+| ▶ 현재 개발 포커스 | P9-06 전문 앱 통합 회귀·장시간 | **진행중**. Viewport 재사용 구현과 GTX validation-on 고정 표면 300초+20초는 양쪽 통과했다. 실제 리사이즈 포함 물리 GPU 메모리 수용은 여전히 미충족이다. |
+| 이번 요청의 작업 | [P9-06 전문 앱 통합 회귀·장시간](EDITOR_INTEGRATION.md) | **진행중**. 제한된 Viewport texture working set·불변 이미지·복구, 고정 표면 장시간을 검증했다. [새 결과](EDITOR_VIEWPORT_REUSE.md). 원래 물리 GPU surface-churn 검증은 별도다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](#p7-06) | Win32 자동 검증을 마쳤고 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
 | 보조기기 환경 대기 | [P7-05 접근성](#p7-05) | Windows UI Automation 자동 검증을 마쳤고 실제 스크린 리더와 Linux·macOS 접근성 어댑터 작업이 남았다. |
 | Linux·macOS 실제 입력 대기 | [P7-04 Linux·macOS 텍스트 입력](#p7-04) | 두 플랫폼 자동 검증을 마쳤고 실제 데스크톱 입력기 확인이 남았다. |
@@ -32,7 +32,9 @@
 
 - **끝난 부분.** 실제 입력·GPU 경로의 반복 편집, resize·분리·복원·종료, 자원과 유휴 샘플러, 불투명 Viewport 직접 합성과 같은 HWND·swapchain 재사용을 검증했다. 최종 WARP validation에서 Media 230회·Game 229회, 총 150,105,568픽셀을 대조했다. 각 활성 60초·유휴 20초, 자원·핸들 동일, 유휴 Present/CPU 0이었다. Release 전체 108/108, 설치 Core 소비자 6/6 통과. 기본 ASan은 13/15(두 soak 메모리 기준 실패), 격리 크기 제한 대조 2/2였다.
 - **미완료 이유.** GTX 1660 SUPER validation-on에서 Media와 Game의 메모리 추세 기준 실패가 재현됐다. UI 없는 고정 SDK 텍스처 생성·해제 400회 진단에서도 warmup 뒤 +122.00 MiB, validation-off에서는 0.00 MiB였으며 SDK 자원은 0이었다. SDK·드라이버·validation 조합을 분리 검토해야 한다.
-- **완료 판정과 다음 작업.** 기존 메모리 한도·validation을 바꾸지 않고 두 앱의 물리 GPU 300초 활성·20초 유휴를 다시 실행해 독립 판정한다. [판정과 재현](EDITOR_INTEGRATION.md) · [원자료](../benchmarks/results/phase9/2026-11-26/editor-integration-01/manifest.json)
+- **추가 구현 및 검증.** `Options::reuse_viewport_textures`의 12개/명목 64MiB 캐시를 두 편집기에 적용했다. GTX validation-on 고정 표면 각 300초+20초에서 2,285회·788,876,026픽셀, 메모리 peak Media +1.56 MiB·Game +3.42 MiB, 유휴 0을 검증했다. 최종 WARP full-churn 446회·145,887,904픽셀과 Release 109/109·ASan 기능 14/14·설치 소비자 6/6 통과. [추가 보고서](EDITOR_VIEWPORT_REUSE.md).
+- **남은 실패.** 최신 구현의 동일 full-churn 실행은 Media 15.55초 +91.17 MiB, Game 15.33초 +96.80 MiB에서 중단됐다. SDK만 사용하는 400회 swapchain resize는 validation-on +161.99 MiB, off 0.00 MiB였다.
+- **완료 판정과 다음 작업.** SDK·GBV·드라이버의 native 표면 resize 한계를 해결하거나 독립 GPU/runtime 조건에서 원래 물리 GPU 300초 활성·20초 유휴를 검증한다. 고정 표면 diagnostic을 full-churn 수용으로 사용하지 않는다. [판정과 재현](EDITOR_INTEGRATION.md) · [원자료](../benchmarks/results/phase9/2026-11-26/editor-viewport-reuse-01/manifest.json)
 
 <a id="p7-06"></a>
 ### P7-06 플랫폼 품질

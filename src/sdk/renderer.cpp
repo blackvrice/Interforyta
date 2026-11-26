@@ -578,10 +578,77 @@ gfx::BufferPtr uploadBuffer(gfx::Device& device, std::span<const std::byte> byte
     return buffer;
 }
 
+// Cache only immutable viewport outputs and private depth targets, not generic frames,
+// uploaded UI textures or swapchain buffers. All access is on one renderer queue.
+class ViewportTextureCache {
+public:
+    gfx::TexturePtr acquire(gfx::Device& device, gfx::TextureDesc description, const char* operation) {
+        for (std::size_t index = 0; index < count; ++index) {
+            const auto& entry = entries[index];
+            if (entry.use_count() == 1 && same(entry->description(), description)) {
+                auto texture = entry;
+                std::rotate(entries.begin() + index, entries.begin() + index + 1, entries.begin() + count);
+                // No published image holds this wrapper. Prior GPU reads are ordered before
+                // the next copy/render by the same SDK queue, including pending frame tickets.
+                return texture;
+            }
+        }
+        auto texture = checked(device.createTexture(description), operation);
+        const auto wanted = nominalBytes(description);
+        if (wanted > byte_limit) return texture;
+        auto remaining = count;
+        auto remaining_bytes = bytes;
+        std::array<bool, capacity> evict{};
+        for (std::size_t index = 0; index < count && (remaining == capacity || remaining_bytes + wanted > byte_limit); ++index) {
+            if (entries[index].use_count() != 1) continue;
+            evict[index] = true;
+            --remaining;
+            remaining_bytes -= nominalBytes(entries[index]->description());
+        }
+        // Live image handles are never evicted or overwritten to satisfy the cache budget.
+        // Allocation still succeeds outside the cache when all retained slots are occupied.
+        if (remaining == capacity || remaining_bytes + wanted > byte_limit) return texture;
+        std::size_t destination{};
+        for (std::size_t index = 0; index < count; ++index) {
+            if (evict[index]) {
+                entries[index].reset();
+                continue;
+            }
+            if (destination != index) entries[destination] = std::move(entries[index]);
+            ++destination;
+        }
+        entries[remaining] = texture;
+        count = remaining + 1;
+        bytes = remaining_bytes + wanted;
+        return texture;
+    }
+
+    void clear() noexcept {
+        entries = {};
+        count = 0;
+        bytes = 0;
+    }
+
+private:
+    static bool same(gfx::TextureDesc left, gfx::TextureDesc right) noexcept {
+        return left.width == right.width && left.height == right.height && left.format == right.format &&
+            left.renderTarget == right.renderTarget && left.depthStencil == right.depthStencil;
+    }
+    static std::uint64_t nominalBytes(gfx::TextureDesc desc) noexcept {
+        // RGBA8 and D32 are the only admitted formats. Native alignment is reported separately.
+        return std::uint64_t{desc.width} * desc.height * 4;
+    }
+    static constexpr std::size_t capacity = 12;
+    static constexpr std::uint64_t byte_limit = 64ULL * 1024 * 1024;
+    std::array<gfx::TexturePtr, capacity> entries{};
+    std::size_t count{};
+    std::uint64_t bytes{};
+};
+
 struct TextureUpload { gfx::TexturePtr texture; gfx::BufferPtr upload; std::uint64_t bytes{}; };
 
-TextureUpload uploadTexture(gfx::Device& device, gfx::CommandList& commands, TextureView source) {
-    auto texture = checked(device.createTexture({source.width, source.height, gfx::Format::RGBA8UNorm}), "Create sampled texture");
+TextureUpload uploadTexture(gfx::Device& device, gfx::CommandList& commands, TextureView source, gfx::TexturePtr texture = {}) {
+    if (!texture) texture = checked(device.createTexture({source.width, source.height, gfx::Format::RGBA8UNorm}), "Create sampled texture");
     const auto footprint = checkedFootprint(*texture, source.width, source.height);
     std::vector<std::byte> rows(static_cast<std::size_t>(footprint.size));
     for (std::size_t row = 0; row < source.height; ++row)
@@ -702,6 +769,11 @@ struct Renderer::Impl {
         return image->texture;
     }
 
+    gfx::TexturePtr allocateViewportTexture(gfx::TextureDesc description, const char* operation) {
+        if (options.reuse_viewport_textures) return viewport_cache.acquire(*device, description, operation);
+        return checked(device->createTexture(description), operation);
+    }
+
     void requireSurface() const {
         requireDevice();
         if (!surface || !surface->swapchain)
@@ -795,9 +867,13 @@ struct Renderer::Impl {
         const bool renders_surface = bool(recording.backbuffer);
         const bool reads_pixels = recording.output == FrameOutput::readback;
         const bool source_over = recording.source_over, uses_glyphs = recording.uses_glyphs;
-        const auto color = renders_surface ? recording.backbuffer :
-            checked(device->createTexture({target.width, target.height, gfx::Format::RGBA8UNorm, true}),
-                    "Create offscreen color target");
+        const gfx::TextureDesc color_description{target.width, target.height, gfx::Format::RGBA8UNorm, true};
+        auto color = recording.backbuffer;
+        if (!renders_surface) {
+            color = recording.output == FrameOutput::viewport
+                ? allocateViewportTexture(color_description, "Create viewport color target")
+                : checked(device->createTexture(color_description), "Create offscreen color target");
+        }
         gfx::TextureFootprint footprint{};
         gfx::BufferPtr readback;
         if (reads_pixels) {
@@ -1099,6 +1175,7 @@ struct Renderer::Impl {
             surface->presented_fence = {};
         }
         glyph_texture.reset();
+        viewport_cache.clear();
         depth_viewport_pipeline.reset();
         uploaded_atlas_revision = 0;
         cached_frame.reset();
@@ -1117,6 +1194,7 @@ struct Renderer::Impl {
     std::unique_ptr<gfx::Device> recovery_candidate;
     Pipelines pipelines;
     gfx::PipelinePtr depth_viewport_pipeline;
+    ViewportTextureCache viewport_cache;
     std::unique_ptr<detail::GlyphAtlas> glyph_atlas;
     gfx::TexturePtr glyph_texture;
     std::uint64_t uploaded_atlas_revision{}, atlas_uploads{};
@@ -1267,7 +1345,8 @@ Result<ViewportImage> Renderer::uploadViewport(TextureView source) {
         auto state = std::make_shared<ViewportImage::State>();
         auto commands = checked(impl_->device->createCommandList(), "Create viewport upload command list");
         checked(commands->begin(), "Begin viewport upload");
-        auto texture = uploadTexture(*impl_->device, *commands, source);
+        auto destination = impl_->allocateViewportTexture({source.width, source.height, gfx::Format::RGBA8UNorm}, "Create viewport upload texture");
+        auto texture = uploadTexture(*impl_->device, *commands, source, std::move(destination));
         checked(commands->end(), "End viewport upload");
         // The SDK retains the upload buffer and the destination through the submission fence.
         checked(impl_->device->queue().submit(*commands), "Submit viewport upload");
@@ -1311,8 +1390,8 @@ Result<ViewportImage> Renderer::renderDepthViewport(std::span<const ViewportVert
         auto state = std::make_shared<ViewportImage::State>();
         auto& device = *impl_->device;
         if (!impl_->depth_viewport_pipeline) impl_->depth_viewport_pipeline = createDepthViewportPipeline(device);
-        auto color = checked(device.createTexture({target.width, target.height, gfx::Format::RGBA8UNorm, true}), "Create 3D color target");
-        auto depth = checked(device.createTexture({target.width, target.height, gfx::Format::D32Float, false, true}), "Create 3D depth target");
+        auto color = impl_->allocateViewportTexture({target.width, target.height, gfx::Format::RGBA8UNorm, true}, "Create 3D color target");
+        auto depth = impl_->allocateViewportTexture({target.width, target.height, gfx::Format::D32Float, false, true}, "Create 3D depth target");
         auto commands = checked(device.createCommandList(), "Create 3D viewport command list");
         checked(commands->begin(), "Begin 3D viewport commands");
         gfx::BufferPtr vertex_buffer, index_buffer;

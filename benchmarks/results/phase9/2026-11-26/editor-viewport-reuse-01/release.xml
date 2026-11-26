@@ -1,0 +1,752 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="109"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="sliveriver"
+	time="111"
+	timestamp="2026-11-26T21:47:56"
+	>
+	<testcase name="core_contracts" classname="core_contracts" time="0.0349948" status="run">
+		<properties/>
+		<system-out>Core error and allocation ownership contracts passed
+</system-out>
+	</testcase>
+	<testcase name="core_lifecycle_contracts" classname="core_lifecycle_contracts" time="0.0342922" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_state_contracts" classname="core_state_contracts" time="0.0373976" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_input_contracts" classname="core_input_contracts" time="0.0365628" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_layout_contracts" classname="core_layout_contracts" time="0.0435751" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_docking_contracts" classname="core_docking_contracts" time="0.0371832" status="run">
+		<properties/>
+		<system-out>{"core_docking":"passed","groups":4,"archive_boundaries":true,"thread_affinity":true}
+</system-out>
+	</testcase>
+	<testcase name="core_render_contracts" classname="core_render_contracts" time="0.0380682" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_style_contracts" classname="core_style_contracts" time="0.0343144" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_controls_contracts" classname="core_controls_contracts" time="0.0367944" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_scroll_contracts" classname="core_scroll_contracts" time="0.0376972" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_data_view_contracts" classname="core_data_view_contracts" time="0.0333579" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_text_contracts" classname="core_text_contracts" time="0.0421259" status="run">
+		<properties/>
+		<system-out>{"unicode":"17.0.0","corpus_cases":766}
+</system-out>
+	</testcase>
+	<testcase name="fixture_contracts" classname="fixture_contracts" time="0.0342234" status="run">
+		<properties/>
+		<system-out>Settings, UTF-8 and virtual-list fixture contracts passed
+</system-out>
+	</testcase>
+	<testcase name="settings_negative_contracts" classname="settings_negative_contracts" time="0.248053" status="run">
+		<properties/>
+		<system-out>Broken Settings/Dashboard/Editor/M1 hosts rejected; stable data and drop receipts verified
+</system-out>
+	</testcase>
+	<testcase name="research_tools_contracts" classname="research_tools_contracts" time="5.65023" status="run">
+		<properties/>
+		<system-out>..........................................
+----------------------------------------------------------------------
+Ran 42 tests in 5.146s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="change_trial_contracts" classname="change_trial_contracts" time="0.501156" status="run">
+		<properties/>
+		<system-out>........
+----------------------------------------------------------------------
+Ran 8 tests in 0.192s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="first_implementation_contracts" classname="first_implementation_contracts" time="1.70513" status="run">
+		<properties/>
+		<system-out>.......
+----------------------------------------------------------------------
+Ran 7 tests in 1.415s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="complexity_diagnostics_contracts" classname="complexity_diagnostics_contracts" time="0.212277" status="run">
+		<properties/>
+		<system-out>.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.006s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="repeated_change_contracts" classname="repeated_change_contracts" time="0.276768" status="run">
+		<properties/>
+		<system-out>.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.009s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="cohort_trial_contracts" classname="cohort_trial_contracts" time="0.990241" status="run">
+		<properties/>
+		<system-out>.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.662s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="debug_binding_tool_contracts" classname="debug_binding_tool_contracts" time="0.236189" status="run">
+		<properties/>
+		<system-out>........
+----------------------------------------------------------------------
+Ran 8 tests in 0.014s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="runtime_startup_tool_contracts" classname="runtime_startup_tool_contracts" time="0.590038" status="run">
+		<properties/>
+		<system-out>..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.363s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="runtime_list_tool_contracts" classname="runtime_list_tool_contracts" time="0.238762" status="run">
+		<properties/>
+		<system-out>..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.007s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="runtime_idle_tool_contracts" classname="runtime_idle_tool_contracts" time="0.49966" status="run">
+		<properties/>
+		<system-out>.....{"state": "foreground", "status": "failed", "cpu_one_core_percent": 0.0, "failure": "ValueError: R3 target exited during idle window"}
+{"state": "foreground", "status": "failed", "cpu_one_core_percent": null, "failure": "ValueError: R3 target exited during idle window"}
+..........
+----------------------------------------------------------------------
+Ran 15 tests in 0.084s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="editor_soak_runner_contracts" classname="editor_soak_runner_contracts" time="0.215057" status="run">
+		<properties/>
+		<system-out>....
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="runtime_components_model_contracts" classname="runtime_components_model_contracts" time="0.0333238" status="run">
+		<properties/>
+		<system-out>R4 domain create/layout/state/destroy contracts passed; no GUI or runtime samples
+</system-out>
+	</testcase>
+	<testcase name="runtime_components_tool_contracts" classname="runtime_components_tool_contracts" time="10.2074" status="run">
+		<properties/>
+		<system-out>.......................................
+----------------------------------------------------------------------
+Ran 39 tests in 9.927s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="runtime_component_phases_contracts" classname="runtime_component_phases_contracts" time="0.278757" status="run">
+		<properties/>
+		<system-out>.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.019s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="runtime_animation_contracts" classname="runtime_animation_contracts" time="0.32026" status="run">
+		<properties/>
+		<system-out>........
+----------------------------------------------------------------------
+Ran 8 tests in 0.037s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="runtime_observer_contracts" classname="runtime_observer_contracts" time="0.271141" status="run">
+		<properties/>
+		<system-out>.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.024s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="runtime_coverage_contracts" classname="runtime_coverage_contracts" time="9.05304" status="run">
+		<properties/>
+		<system-out>..............
+----------------------------------------------------------------------
+Ran 14 tests in 8.699s
+
+OK
+{"status": "passed", "registered_processes": 0, "process_statistics_rows": 0, "repeated_statistics_rows": 0, "idle_windows": 0}
+{"status": "passed", "registered_processes": 0, "process_statistics_rows": 0, "repeated_statistics_rows": 0, "idle_windows": 0}
+</system-out>
+	</testcase>
+	<testcase name="authoring_recording_contracts" classname="authoring_recording_contracts" time="0.0375602" status="run">
+		<properties/>
+		<system-out>{"schema_version":1,"case_id":"p2-authoring-recording-v1","artifact_kind":"candidate-recording","candidate":"cpp-builder","fixture_sha256":{"fixtures/test.json":"test-only"},"frames":[{"workload":"settings","sequence":0,"event":"initial","viewport":[1000,700],"nodes":[{"id":"root","role":"canvas","bounds":[0,0,1000,700],"text":"","value":null,"enabled":true},{"id":"toggle","role":"toggle","bounds":[24,80,952,32],"text":"Toggle","value":false,"enabled":false},{"id":"counter","role":"label","bounds":[-7,136,952,32],"text":"Count","value":9223372036854775807,"enabled":true},{"id":"name","role":"input","bounds":[24,192,952,32],"text":"한글 \"quote\" \\ line\u000a\u0009\u0001","value":"한글 \"quote\" \\ line\u000a\u0009\u0001","enabled":true}],"paint":[{"op":"fill_rect","node":"root","bounds":[0,0,1000,700],"color":"#151922","text":""},{"op":"text","node":"name","bounds":[24,192,952,32],"color":"#eef2f9","text":"한글 \"quote\" \\ line\u000a\u0009\u0001"}]}]}
+</system-out>
+	</testcase>
+	<testcase name="authoring_prototype_tool_contracts" classname="authoring_prototype_tool_contracts" time="2.34553" status="run">
+		<properties/>
+		<system-out>.................
+----------------------------------------------------------------------
+Ran 17 tests in 2.025s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="component_change_tool_contracts" classname="component_change_tool_contracts" time="0.498235" status="run">
+		<properties/>
+		<system-out>......
+----------------------------------------------------------------------
+Ran 6 tests in 0.170s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="dynamic_list_tool_contracts" classname="dynamic_list_tool_contracts" time="0.365311" status="run">
+		<properties/>
+		<system-out>........
+----------------------------------------------------------------------
+Ran 8 tests in 0.061s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="authoring_scale_tool_contracts" classname="authoring_scale_tool_contracts" time="1.31161" status="run">
+		<properties/>
+		<system-out>...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.936s
+
+OK
+{"status": "passed", "summary": "C:\\Users\\black\\AppData\\Local\\Temp\\tmpgdi_mqii\\result\\summary.json"}
+{"status": "passed", "summary": "C:\\Users\\black\\AppData\\Local\\Temp\\tmpt_cq7jyr\\result\\summary.json"}
+</system-out>
+	</testcase>
+	<testcase name="model_transaction_copy_tool_contracts" classname="model_transaction_copy_tool_contracts" time="2.62209" status="run">
+		<properties/>
+		<system-out>.Transaction copy output unavailable: [WinError 183] [NON-UTF-8-BYTE-0xC6][NON-UTF-8-BYTE-0xC4][NON-UTF-8-BYTE-0xC0][NON-UTF-8-BYTE-0xCF][NON-UTF-8-BYTE-0xC0][NON-UTF-8-BYTE-0xCC] [NON-UTF-8-BYTE-0xC0]̹[NON-UTF-8-BYTE-0xCC] [NON-UTF-8-BYTE-0xC0][NON-UTF-8-BYTE-0xD6][NON-UTF-8-BYTE-0xC0][NON-UTF-8-BYTE-0xB8][NON-UTF-8-BYTE-0xB9]Ƿ[NON-UTF-8-BYTE-0xCE] [NON-UTF-8-BYTE-0xB8][NON-UTF-8-BYTE-0xB8][NON-UTF-8-BYTE-0xB5][NON-UTF-8-BYTE-0xE9] [NON-UTF-8-BYTE-0xBC][NON-UTF-8-BYTE-0xF6] [NON-UTF-8-BYTE-0xBE][NON-UTF-8-BYTE-0xF8][NON-UTF-8-BYTE-0xBD][NON-UTF-8-BYTE-0xC0][NON-UTF-8-BYTE-0xB4]ϴ[NON-UTF-8-BYTE-0xD9]: 'C:\\Users\\black\\AppData\\Local\\Temp\\tmp_dy9v112\\result'
+.........
+----------------------------------------------------------------------
+Ran 10 tests in 2.230s
+
+OK
+{"status": "passed", "summary": "C:\\Users\\black\\AppData\\Local\\Temp\\tmp_dy9v112\\result\\summary.json"}
+</system-out>
+	</testcase>
+	<testcase name="hybrid_input_preflight_tool_contracts" classname="hybrid_input_preflight_tool_contracts" time="1.87578" status="run">
+		<properties/>
+		<system-out>........
+----------------------------------------------------------------------
+Ran 8 tests in 1.515s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="row_staging_tool_contracts" classname="row_staging_tool_contracts" time="1.74502" status="run">
+		<properties/>
+		<system-out>........
+----------------------------------------------------------------------
+Ran 8 tests in 1.415s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="row_structure_tool_contracts" classname="row_structure_tool_contracts" time="1.54321" status="run">
+		<properties/>
+		<system-out>........
+----------------------------------------------------------------------
+Ran 8 tests in 1.197s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="row_cost_tool_contracts" classname="row_cost_tool_contracts" time="1.293" status="run">
+		<properties/>
+		<system-out>..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.969s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="row_history_tool_contracts" classname="row_history_tool_contracts" time="2.14613" status="run">
+		<properties/>
+		<system-out>..........
+----------------------------------------------------------------------
+Ran 10 tests in 1.806s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="row_memory_protocol_contracts" classname="row_memory_protocol_contracts" time="0.422213" status="run">
+		<properties/>
+		<system-out>..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.094s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="allocation_observer_tool_contracts" classname="allocation_observer_tool_contracts" time="3.96639" status="run">
+		<properties/>
+		<system-out>............
+----------------------------------------------------------------------
+Ran 12 tests in 3.664s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="model_memory_tool_contracts" classname="model_memory_tool_contracts" time="2.12699" status="run">
+		<properties/>
+		<system-out>............
+----------------------------------------------------------------------
+Ran 12 tests in 1.808s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="model_memory_pilot_tool_contracts" classname="model_memory_pilot_tool_contracts" time="2.36681" status="run">
+		<properties/>
+		<system-out>............
+----------------------------------------------------------------------
+Ran 12 tests in 2.032s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="nested_state_protocol_contracts" classname="nested_state_protocol_contracts" time="0.767538" status="run">
+		<properties/>
+		<system-out>..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.431s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="controlled_change_tool_contracts" classname="controlled_change_tool_contracts" time="1.00252" status="run">
+		<properties/>
+		<system-out>............
+----------------------------------------------------------------------
+Ran 12 tests in 0.736s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="nested_state_domain_input_contracts" classname="nested_state_domain_input_contracts" time="0.0361044" status="run">
+		<properties/>
+		<system-out>Nested domain-only C++ inputs: 40 checkpoints/76 actions, UTF-8 paths, int64 boundary and transaction grouping passed; no native nested candidate executed; protocol_sha256=0e7990d06c654a88e0b4c7f8419270c9cc67f370e40ca2c9c82ff0c1afd8e156
+</system-out>
+	</testcase>
+	<testcase name="sdk_game_editor_warp_3d" classname="sdk_game_editor_warp_3d" time="0.284793" status="run">
+		<properties/>
+		<system-out>{"game_graph_win32":"passed","selection":true,"zoom_anchor":true,"pan":true,"capture_cancel":true,"scene_isolated":true}
+{"game_3d":"passed","adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"depth_order":true,"pick_orbit_dolly":true,"input_isolated":true,"drawn_pixels":3787,"resize":true,"floating_lifetime":true,"close":true}
+</system-out>
+	</testcase>
+	<testcase name="sdk_game_editor_soak_smoke" classname="sdk_game_editor_soak_smoke" time="5.41364" status="run">
+		<properties/>
+		<system-out>{"editor_soak":"sample","editor":"game","phase":"baseline","seconds":0,"cycles":0,"private_bytes":26066944,"working_set_bytes":45957120,"cpu_ticks_100ns":7656250,"gdi":3,"user":5,"device_generation":1,"native_resources":11,"native_resource_bytes":10747904,"native_pending":0,"logical_pending":0,"presents":54}
+{"editor_soak":"sample","editor":"game","phase":"active","seconds":1.09305,"cycles":5,"private_bytes":25030656,"working_set_bytes":45187072,"cpu_ticks_100ns":12031250,"gdi":3,"user":5,"device_generation":1,"native_resources":11,"native_resource_bytes":10747904,"native_pending":0,"logical_pending":0,"presents":119}
+{"editor_soak":"sample","editor":"game","phase":"active","seconds":2.14885,"cycles":9,"private_bytes":25468928,"working_set_bytes":45432832,"cpu_ticks_100ns":15312500,"gdi":3,"user":5,"device_generation":1,"native_resources":11,"native_resource_bytes":10747904,"native_pending":0,"logical_pending":0,"presents":171}
+{"editor_soak":"sample","editor":"game","phase":"active_end","seconds":3.00715,"cy...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="sdk_media_editor_warp_video" classname="sdk_media_editor_warp_video" time="0.645297" status="run">
+		<properties/>
+		<system-out>{"media_video":"passed","decoder":"Media Foundation H.264","backend":"D3D12","adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"compared_pixels":212930,"two_frames_in_flight":true,"latest_seek":true,"letterboxing":true,"padded_upload":true,"resize_and_redock":true,"end_of_source":true,"close":true}
+</system-out>
+	</testcase>
+	<testcase name="sdk_media_editor_soak_smoke" classname="sdk_media_editor_soak_smoke" time="6.44544" status="run">
+		<properties/>
+		<system-out>{"editor_soak":"sample","editor":"media","phase":"baseline","seconds":0,"cycles":0,"private_bytes":22712320,"working_set_bytes":49799168,"cpu_ticks_100ns":7343750,"gdi":3,"user":7,"device_generation":1,"native_resources":3,"native_resource_bytes":1245184,"native_pending":0,"logical_pending":0,"presents":37}
+{"editor_soak":"sample","editor":"media","phase":"active","seconds":1.20979,"cycles":5,"private_bytes":22769664,"working_set_bytes":49917952,"cpu_ticks_100ns":14531250,"gdi":3,"user":7,"device_generation":1,"native_resources":3,"native_resource_bytes":1245184,"native_pending":0,"logical_pending":0,"presents":82}
+{"editor_soak":"sample","editor":"media","phase":"active","seconds":2.28174,"cycles":9,"private_bytes":22728704,"working_set_bytes":49823744,"cpu_ticks_100ns":18750000,"gdi":3,"user":7,"device_generation":1,"native_resources":3,"native_resource_bytes":1245184,"native_pending":0,"logical_pending":0,"presents":118}
+{"editor_soak":"sample","editor":"media","phase":"active","seconds":3.1081,"cycles":12...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="sdk_settings_warp_viewport" classname="sdk_settings_warp_viewport" time="0.344097" status="run">
+		<properties/>
+		<system-out>{"prepare_submit_cpu_ms":0.8646,"present_call_cpu_ms":0.5325,"gpu_pass_ms":1.583,"gpu_query_wait_cpu_ms":1.1098,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+{"prepare_submit_cpu_ms":0.921,"present_call_cpu_ms":0.1972,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+{"prepare_submit_cpu_ms":1.2965,"present_call_cpu_ms":0.0815,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+{"prepare_submit_cpu_ms":1.3611,"present_call_cpu_ms":0.1248,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+{"prepare_submit_cpu_ms":1.0404,"present_call_cpu_ms":0.2673,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_uplo...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="sdk_settings_warp_text_edit" classname="sdk_settings_warp_text_edit" time="0.177467" status="run">
+		<properties/>
+		<system-out>{"text_editing":"passed","grapheme_hit_probes":145,"changed_pixels":929,"clipboard":"injected_utf16","validation_errors":null,"adapter":"Microsoft Basic Render Driver"}
+</system-out>
+	</testcase>
+	<testcase name="sdk_settings_warp_ime" classname="sdk_settings_warp_ime" time="0.18246" status="run">
+		<properties/>
+		<system-out>{"ime_bridge":"passed","language_fixtures":["ko","ja","zh"],"dpi_scales":[1,1.25,2],"candidate_positions":26,"changed_pixels":235,"loaded_imm_layouts":{"ko":true,"ja":false,"zh":false},"native_context":true,"native_candidate_geometry_roundtrip":true,"end_before_result":true,"active_ime_verified":false,"validation_errors":null,"adapter":"Microsoft Basic Render Driver"}
+</system-out>
+	</testcase>
+	<testcase name="sdk_settings_accessibility" classname="sdk_settings_accessibility" time="2.15387" status="run">
+		<properties/>
+		<system-out>{"settings_uia":"passed","isolated_desktop":true,"keyboard_focus":true,"native_value_event":true,"native_invoke_event":true,"retired_provider":true,"screen_reader_observed":false}
+</system-out>
+	</testcase>
+	<testcase name="sdk_settings_inspector" classname="sdk_settings_inspector" time="0.186515" status="run">
+		<properties/>
+		<system-out>{"settings_inspector":"passed","owned_native_panel":true,"read_only_pick":true,"retired_selection":true,"layout_diagnostics":true,"binding_diagnostics":true}
+</system-out>
+	</testcase>
+	<testcase name="sdk_settings_warp_frame_profiler" classname="sdk_settings_warp_frame_profiler" time="0.243086" status="run">
+		<properties/>
+		<system-out>{"settings_frame_profiler":"passed","layout_rebuild_and_reuse":true,"disabled_default":true,"unchanged_pixels":122720,"gpu_timestamp_supported":true,"validation_errors":null,"adapter":"Microsoft Basic Render Driver"}
+</system-out>
+	</testcase>
+	<testcase name="sdk_settings_warp_theme_editor" classname="sdk_settings_warp_theme_editor" time="0.267645" status="run">
+		<properties/>
+		<system-out>{"settings_theme_editor":"passed","invalid_pixels_preserved":true,"reset_pixels":122720,"state_retained":true,"validation_errors":null,"adapter":"Microsoft Basic Render Driver"}
+</system-out>
+	</testcase>
+	<testcase name="sdk_settings_warp_platform" classname="sdk_settings_warp_platform" time="0.32924" status="run">
+		<properties/>
+		<system-out>{"settings_platform":"passed","independent_hwnds":2,"dpi_percent":[100,125,200],"client_extents":[[384,236],[480,295],[768,472]],"drag_drop":"registered_ole_fixture","clipboard":"utf16_fixture","physical_monitor_move":false,"adapter":"Microsoft Basic Render Driver","validation_errors":null}
+</system-out>
+	</testcase>
+	<testcase name="sdk_common_screens_warp" classname="sdk_common_screens_warp" time="0.684838" status="run">
+		<properties/>
+		<system-out>{"screen":"settings","events":8,"saves":1,"username_scalar_limit":32,"status":"passed"}
+{"screen":"dashboard","model_rows":100000,"peak_submitted_rows":10,"selected":99999,"wide_columns":3,"latency_ms":null,"status":"passed"}
+{"screen":"editor","saves":3,"drops":2,"selected":"Cube","x":2.5,"status":"passed"}
+{"screen":"m1","model_rows":100000,"peak_submitted_rows":10,"selected":99999,"wide_columns":4,"latency_ms":42,"status":"passed"}
+{"route":"d3d12","adapter":"Microsoft Basic Render Driver","captures":19,"pixels_read":19380000,"color_probes":32,"validation_errors":null}
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_mock_contracts" classname="sdk_adapter_mock_contracts" time="0.0419228" status="run">
+		<properties/>
+		<system-out>{"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true,"invalid_geometry_cases":18,"invalid_dpi_cases":4}
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_pin_rejection" classname="sdk_adapter_pin_rejection" time="4.98892" status="run">
+		<properties/>
+		<system-out>Expected rejection: changed SDK header blocked during CMake configuration; original snapshot preserved
+Expected rejection: product adapter refuses compatibility mode
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_warp_contracts" classname="sdk_adapter_warp_contracts" time="0.329587" status="run">
+		<properties/>
+		<system-out>{"route":"d3d12","adapter":"Microsoft Basic Render Driver","adapter_id":106983,"software":true,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation_errors":null,"pixels_checked":652,"geometry_pixels_checked":712,"invalid_geometry_cases":18,"invalid_dpi_cases":4,"frame_cache_checks":14,"composition_pixels_checked":1004,"composition_pixels_exact":790,"composition_max_channel_delta":1,"visual_pixels_checked":2420,"visual_max_channel_delta":1,"visual_max_geometry_upload_bytes":1204,"deep_opacity_layers":1024,"deep_opacity_alpha":251,"glyph_reference_pixels":2688,"glyph_atlas_pages":3,"glyph_cached_entries":170,"glyph_color_layers":6,"glyph_texture_uploads":6}
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_warp_lifetime" classname="sdk_adapter_warp_lifetime" time="0.462046" status="run">
+		<properties/>
+		<system-out>{"adapter":"Microsoft Basic Render Driver","adapter_id":106983,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","hidden_surface":true,"present_calls":0,"pixels_checked":400107,"native_pending_peak":2,"retained_pending_peak":4,"zero_poll_timeout":true,"recoveries":2,"device_generation":3,"blocked_recovery_native_code":-2005270523,"final_native_resources":0,"validation_errors":null}
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_warp_viewport_reuse" classname="sdk_adapter_warp_viewport_reuse" time="0.479891" status="run">
+		<properties/>
+		<system-out>{"viewport_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":347136,"bounded_resources":14}
+</system-out>
+	</testcase>
+	<testcase name="core_hello_world_snapshot_contracts" classname="core_hello_world_snapshot_contracts" time="0.156615" status="run">
+		<properties/>
+		<system-out>-- Two runs matched D:/source/GraphicsUI/examples/headless/snapshots/hello_world.txt
+</system-out>
+	</testcase>
+	<testcase name="core_settings_snapshot_contracts" classname="core_settings_snapshot_contracts" time="0.120177" status="run">
+		<properties/>
+		<system-out>-- Two runs matched D:/source/GraphicsUI/examples/headless/snapshots/settings.txt
+</system-out>
+	</testcase>
+	<testcase name="core_example_lifetime_contracts" classname="core_example_lifetime_contracts" time="0.022113" status="run">
+		<properties/>
+		<system-out>Verified 64 complete Settings create/remove/remount/close cycles
+</system-out>
+	</testcase>
+	<testcase name="core_settings_style_contracts" classname="core_settings_style_contracts" time="0.0179923" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_settings_theme_preview_contracts" classname="core_settings_theme_preview_contracts" time="0.0189831" status="run">
+		<properties/>
+		<system-out>{"theme_preview":"passed","invalid_draft_preserved_frame":true,"invalid_rule_preserved_theme":true,"separate_variants":true,"application_state_retained":true}
+</system-out>
+	</testcase>
+	<testcase name="core_settings_value_contracts" classname="core_settings_value_contracts" time="0.0179392" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="core_settings_editing_contracts" classname="core_settings_editing_contracts" time="0.0196278" status="run">
+		<properties/>
+		<system-out>{"settings_editing":"passed","clipboard":"in_memory","saved":1}
+</system-out>
+	</testcase>
+	<testcase name="core_settings_composition_contracts" classname="core_settings_composition_contracts" time="0.0200687" status="run">
+		<properties/>
+		<system-out>Settings composition contracts passed
+</system-out>
+	</testcase>
+	<testcase name="core_settings_accessibility_contracts" classname="core_settings_accessibility_contracts" time="0.0218393" status="run">
+		<properties/>
+		<system-out>Settings accessibility contracts passed
+</system-out>
+	</testcase>
+	<testcase name="core_inspector_contracts" classname="core_inspector_contracts" time="0.0470153" status="run">
+		<properties/>
+		<system-out>{"component_inspector":"passed","live_settings":true,"remount_generation_changed":true,"hidden_selection":true,"wrong_thread_rejected":true,"interactive_commands":true}
+</system-out>
+	</testcase>
+	<testcase name="core_layout_debugger_contracts" classname="core_layout_debugger_contracts" time="0.0189689" status="run">
+		<properties/>
+		<system-out>{"layout_debugger":"passed","settings_frame_reuse":true,"constraints":true,"cache_invalidation":true,"flex_final_offer":true}
+</system-out>
+	</testcase>
+	<testcase name="core_binding_inspector_contracts" classname="core_binding_inspector_contracts" time="0.0198713" status="run">
+		<properties/>
+		<system-out>{"binding_inspector":"passed","live_settings":true,"dynamic_dependencies":true,"rejected_update_kept_graph":true,"retired_generation":true,"broken_path_repaired":true,"expired_entry":true}
+</system-out>
+	</testcase>
+	<testcase name="core_virtual_list_contracts" classname="core_virtual_list_contracts" time="0.128898" status="run">
+		<properties/>
+		<system-out>{"items":10000,"frames":257,"row_bound":7,"max_realized_rows":7,"max_recorded_draws":14,"total_realized_rows":1612,"selection_checks_passed":true}
+{"items":100000,"frames":257,"row_bound":7,"max_realized_rows":7,"max_recorded_draws":14,"total_realized_rows":1620,"selection_checks_passed":true}
+</system-out>
+	</testcase>
+	<testcase name="core_data_view_scale_contracts" classname="core_data_view_scale_contracts" time="0.436751" status="run">
+		<properties/>
+		<system-out>{"items":10000,"scroll_frames_per_view":33,"table_peak_rows":6,"table_peak_draws":24,"tree_peak_rows":6,"tree_peak_draws":12,"identity_checks_passed":true}
+{"items":100000,"scroll_frames_per_view":33,"table_peak_rows":7,"table_peak_draws":28,"tree_peak_rows":7,"tree_peak_draws":14,"identity_checks_passed":true}
+</system-out>
+	</testcase>
+	<testcase name="core_visual_effects_contracts" classname="core_visual_effects_contracts" time="0.0433449" status="run">
+		<properties/>
+		<system-out>{"active_frames":240,"idle_ticks":240,"idle_rebuilds":0,"forced_idle_rebuilds":240,"draws_per_frame":4,"active_frame_p50_ns":2400,"active_frame_p95_ns":2600,"idle_sample_total_ns":1400,"forced_idle_total_ns":543000,"completion_and_cancel_passed":true}
+</system-out>
+	</testcase>
+	<testcase name="core_settings_fixture_contracts" classname="core_settings_fixture_contracts" time="0.0514686" status="run">
+		<properties/>
+		<system-out>{"screen":"settings","events":8,"saves":1,"username_scalar_limit":32,"status":"passed"}
+</system-out>
+	</testcase>
+	<testcase name="core_dashboard_fixture_contracts" classname="core_dashboard_fixture_contracts" time="0.0418715" status="run">
+		<properties/>
+		<system-out>{"screen":"dashboard","model_rows":100000,"peak_submitted_rows":10,"selected":99999,"wide_columns":3,"latency_ms":null,"status":"passed"}
+</system-out>
+	</testcase>
+	<testcase name="core_editor_fixture_contracts" classname="core_editor_fixture_contracts" time="0.0196888" status="run">
+		<properties/>
+		<system-out>{"screen":"editor","saves":3,"drops":2,"selected":"Cube","x":2.5,"status":"passed"}
+</system-out>
+	</testcase>
+	<testcase name="core_m1_fixture_contracts" classname="core_m1_fixture_contracts" time="0.0454429" status="run">
+		<properties/>
+		<system-out>{"screen":"m1","model_rows":100000,"peak_submitted_rows":10,"selected":99999,"wide_columns":4,"latency_ms":42,"status":"passed"}
+</system-out>
+	</testcase>
+	<testcase name="core_learning_counter_snapshot_contracts" classname="core_learning_counter_snapshot_contracts" time="0.104709" status="run">
+		<properties/>
+		<system-out>-- Two runs matched D:/source/GraphicsUI/examples/headless/learning/counter.txt
+</system-out>
+	</testcase>
+	<testcase name="docking_demo_contracts" classname="docking_demo_contracts" time="0.0417401" status="run">
+		<properties/>
+		<system-out>{"dock_demo":"passed","panes":4,"drag_cancel":true,"vertical_split":true,"keyboard_focus":true,"serialized_bytes":105}
+</system-out>
+	</testcase>
+	<testcase name="docking_win32_contracts" classname="docking_win32_contracts" time="0.0979873" status="run">
+		<properties/>
+		<system-out>{"dock_win32":"passed","dpi_messages":[96,120,192],"real_owned_windows":3,"native_move_save_restore":true,"invalid_file_preserved_layout":true,"floating_dpi_changes":3,"redocked":3}
+</system-out>
+	</testcase>
+	<testcase name="media_editor_demo_contracts" classname="media_editor_demo_contracts" time="0.50291" status="run">
+		<properties/>
+		<system-out>{"media_editor_demo":"passed","tracks":8,"inserted":100000,"moved_in_one_edit":12500,"trimmed":4096,"erased":2048,"query_windows":2048,"max_visible":10,"insert_ms":46.9102,"move_ms":6.9415,"trim_ms":0.728,"erase_ms":0.2319,"query_ms":5.3391,"cpu_clock":"steady_clock","reference_matches":true}
+</system-out>
+	</testcase>
+	<testcase name="media_editor_win32_contracts" classname="media_editor_win32_contracts" time="0.157889" status="run">
+		<properties/>
+		<system-out>{"media_editor_win32":"passed","dpi":120,"clip_and_preview_pixels":true,"move_trim_group_cancel_scrub":true,"library_effects_audio":true,"inspector_repaint":true,"floating_layout_roundtrip":true,"zoom_delete":true}
+</system-out>
+	</testcase>
+	<testcase name="game_editor_demo_contracts" classname="game_editor_demo_contracts" time="0.0656906" status="run">
+		<properties/>
+		<system-out>{"game_editor_demo":"passed","entities":8194,"windows":2048,"max_visible_rows":10,"console_limit":128,"shared_revision":true,"cycles_rejected":true,"selection_repaired":true,"utf8_names":true,"seed_ms":6.3452,"projection_ms":2.0268,"scroll_ms":2.3035}
+</system-out>
+	</testcase>
+	<testcase name="game_graph_demo_contracts" classname="game_graph_demo_contracts" time="0.0830216" status="run">
+		<properties/>
+		<system-out>{"game_graph_demo":"passed","nodes":10000,"edges":19800,"windows":1024,"max_visible":25,"max_visited_cells":36,"reference_matches":true,"camera_pick":true,"query_and_reference_ms":35.2047}
+</system-out>
+	</testcase>
+	<testcase name="game_editor_win32_contracts" classname="game_editor_win32_contracts" time="0.323049" status="run">
+		<properties/>
+		<system-out>{"game_editor_win32":"passed","dpi_messages":[120,192],"hierarchy_and_viewport_selection":true,"inspector_console_pixels":true,"asset_create_assign":true,"parent_and_visibility":true,"cycle_and_asset_rejection":true,"floating_inspector":true,"layout_roundtrip":true,"subtree_delete":true}
+</system-out>
+	</testcase>
+	<testcase name="game_graph_win32_contracts" classname="game_graph_win32_contracts" time="0.0970749" status="run">
+		<properties/>
+		<system-out>{"game_graph_win32":"passed","selection":true,"zoom_anchor":true,"pan":true,"capture_cancel":true,"scene_isolated":true}
+</system-out>
+	</testcase>
+	<testcase name="nested_state_native_tool_contracts" classname="nested_state_native_tool_contracts" time="3.78912" status="run">
+		<properties/>
+		<system-out>..............
+----------------------------------------------------------------------
+Ran 14 tests in 3.461s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="nested_ast_copy_engine_contracts" classname="nested_ast_copy_engine_contracts" time="0.0653973" status="run">
+		<properties/>
+		<system-out>DSL nested schema/empty rows, limits, staged rollback/overflow, move, actual action binding, immutable Frame and weak owner/mailbox teardown passed
+</system-out>
+	</testcase>
+	<testcase name="nested_ast_copy_recording_acceptance" classname="nested_ast_copy_recording_acceptance" time="2.91224" status="run">
+		<properties/>
+		<system-out>{"status": "passed", "process_wall_ms": 100.50629999750527, "output": "D:\\source\\GraphicsUI\\out\\p9-06-reuse-sdk-02\\nested-ast-copy-results\\Release\\20261126T124926-7b0dd4735f9d\\process.json"}
+{"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\p9-06-reuse-sdk-02\\nested-ast-copy-results\\Release\\20261126T124926-7b0dd4735f9d\\summary.json"}
+</system-out>
+	</testcase>
+	<testcase name="nested_ast_shared_engine_contracts" classname="nested_ast_shared_engine_contracts" time="0.0600033" status="run">
+		<properties/>
+		<system-out>DSL nested schema/empty rows, limits, staged rollback/overflow, move, actual action binding, immutable Frame and weak owner/mailbox teardown passed
+</system-out>
+	</testcase>
+	<testcase name="nested_ast_shared_recording_acceptance" classname="nested_ast_shared_recording_acceptance" time="3.09711" status="run">
+		<properties/>
+		<system-out>{"status": "passed", "process_wall_ms": 75.98249999864493, "output": "D:\\source\\GraphicsUI\\out\\p9-06-reuse-sdk-02\\nested-ast-shared-results\\Release\\20261126T124929-374e28a7b005\\process.json"}
+{"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\p9-06-reuse-sdk-02\\nested-ast-shared-results\\Release\\20261126T124929-374e28a7b005\\summary.json"}
+</system-out>
+	</testcase>
+	<testcase name="dsl_named_component_contracts" classname="dsl_named_component_contracts" time="0.0578329" status="run">
+		<properties/>
+		<system-out>passed: component signatures/arity/types/scope/recursion/depth
+passed: nested component reuse and explicit repeat arguments
+passed: duplicate component IDs retain definition and call locations
+passed: bound event argument survives snapshot replacement inside callback
+passed: prepared snapshot rejects stale model and returns owned frame copies
+</system-out>
+	</testcase>
+	<testcase name="declarative_dsl_language_contracts" classname="declarative_dsl_language_contracts" time="0.0645827" status="run">
+		<properties/>
+		<system-out>passed: parser positions/escapes
+passed: static property/action types
+passed: unknown names/scopes
+passed: Unicode/precedence
+passed: layout/ID/arithmetic rejection
+passed: typed inputs/model rollback
+passed: stale epochs/validation
+passed: Session move/destruction
+passed: repeat/reorder/theme/recovery
+passed: parser/runtime limits
+</system-out>
+	</testcase>
+	<testcase name="declarative_dsl_recording_acceptance" classname="declarative_dsl_recording_acceptance" time="2.82375" status="run">
+		<properties/>
+		<system-out>{"status": "passed", "process_wall_ms": 35.2956000060658, "output": "D:\\source\\GraphicsUI\\out\\p9-06-reuse-sdk-02\\dsl-results\\Release\\20261126T124932-bd93d1273d36\\process.json"}
+{"status": "passed", "summary": "D:\\source\\GraphicsUI\\out\\p9-06-reuse-sdk-02\\dsl-results\\Release\\20261126T124932-bd93d1273d36\\summary.json"}
+</system-out>
+	</testcase>
+	<testcase name="gxml_compiler_contracts" classname="gxml_compiler_contracts" time="2.23781" status="run">
+		<properties/>
+		<system-out>...............
+----------------------------------------------------------------------
+Ran 15 tests in 1.665s
+
+OK
+GXML/GCSS: 5 matched frames, 3 remapped type/name failures, reproducible outputs and CSS edit
+</system-out>
+	</testcase>
+	<testcase name="gxml_core_document_contracts" classname="gxml_core_document_contracts" time="0.0547537" status="run">
+		<properties/>
+		<system-out>frame initial revision=1 boxes=10 draws=7
+rect bounds=(0,0,280,128) rgba=24,32,48,255 clip=(0,0,280,128) visible=(0,0,280,128)
+text "Ready Guest" font=2 em=14 bounds=(12,8,160,24) rgba=249,192,122,255 clip=(12,8,160,24) visible=(12,8,160,24)
+text "Ready Guest" font=2 em=14 bounds=(12,36,160,24) rgba=205,216,239,255 clip=(12,36,160,24) visible=(12,36,160,24)
+rect bounds=(12,64,208,28) rgba=38,56,77,255 clip=(12,64,208,28) visible=(12,64,208,28)
+text "Guest" font=2 em=15 bounds=(12,64,208,28) rgba=205,216,239,255 clip=(12,64,208,28) visible=(12,64,208,28)
+rect bounds=(12,92,100,28) rgba=48,72,128,255 clip=(12,92,100,28) visible=(12,92,100,28)
+text "Save" font=2 em=14 bounds=(12,92,100,28) rgba=205,216,239,255 clip=(12,92,100,28) visible=(12,92,100,28)
+frame focused revision=1 boxes=10 draws=7
+rect bounds=(0,0,280,128) rgba=24,32,48,255 clip=(0,0,280,128) visible=(0,0,280,128)
+text "Ready Guest" font=2 em=14 bounds=(12,8,160,24) rgba=249,192,122,255 clip=(12,8,160,24) visible=(12,8,160,24)
+text "Ready Guest" fon...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="gxml_ir_contracts" classname="gxml_ir_contracts" time="3.29878" status="run">
+		<properties/>
+		<system-out>......
+----------------------------------------------------------------------
+Ran 6 tests in 3.073s
+
+OK
+{"document_ir":"passed","matched_frames":7,"entry_paths":3,"source_revisions":3,"template_source_trails":true}
+</system-out>
+	</testcase>
+	<testcase name="gxml_lsp_contracts" classname="gxml_lsp_contracts" time="3.11604" status="run">
+		<properties/>
+		<system-out>.........
+----------------------------------------------------------------------
+Ran 9 tests in 2.896s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="gxml_designer_contracts" classname="gxml_designer_contracts" time="2.12472" status="run">
+		<properties/>
+		<system-out>......
+----------------------------------------------------------------------
+Ran 6 tests in 1.910s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="gxml_aot_contracts" classname="gxml_aot_contracts" time="2.60174" status="run">
+		<properties/>
+		<system-out>{"aot_contracts": "passed", "candidates": ["cpp", "binary", "bytecode", "hybrid"], "matched_frames": 7, "trace_sha256": "f3dff0aa30d11486e3838a666ff716310b2d3c698ae2e42e573979efeda563b5", "bytecode_checks": 5, "hybrid_checks": 3, "cache_checks": "passed"}
+</system-out>
+	</testcase>
+</testsuite>

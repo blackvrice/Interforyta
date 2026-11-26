@@ -386,7 +386,7 @@ void soakVideo(App& app, VideoPreview& video, const Editor& editor, docking::soa
         require(editor.project().tracks()[2].mute && !editor.project().audioLevel(2, editor.cursor()), "Soak mixer mute did not publish");
         stress::click(app, mute);
         require(!editor.project().tracks()[2].mute && editor.project().audioLevel(2, editor.cursor()) > 0, "Soak mixer restore did not publish");
-        compared += verifyPixels(stress::exerciseSurface(app, video, preview_pane), 41, validation);
+        compared += verifyPixels(settings.fixed_surface_diagnostic ? stress::exerciseFixedSurface(app, video) : stress::exerciseSurface(app, video, preview_pane), 41, validation);
         await(41);
         scrub(12);
         await(0);
@@ -405,11 +405,13 @@ int runVideo(int argc, wchar_t** argv) {
     auto input = std::filesystem::absolute(argv[2]);
     std::filesystem::path layout;
     sdk::Options options;
+    options.reuse_viewport_textures = true;
     docking::soak::Settings settings;
     for (int index = 3; index < argc; ++index) {
         const std::wstring_view argument = argv[index];
         if (argument == L"--warp") options.adapter_class = sdk::AdapterClass::software;
         else if (argument == L"--validation") options.validation = true;
+        else if (soak && argument == L"--fixed-surface-diagnostic") settings.fixed_surface_diagnostic = true;
         else if (soak && argument == L"--active-seconds" && index + 1 < argc) settings.active_seconds = docking::soak::secondsArgument(argv[++index]);
         else if (soak && argument == L"--idle-seconds" && index + 1 < argc) settings.idle_seconds = docking::soak::secondsArgument(argv[++index]);
         else if (soak && argument == L"--warmup" && index + 1 < argc) settings.warmup_cycles = docking::soak::secondsArgument(argv[++index]);
