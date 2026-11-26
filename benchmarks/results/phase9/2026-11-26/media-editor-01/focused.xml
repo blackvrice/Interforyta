@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="5"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="sliveriver"
+	time="0"
+	timestamp="2026-11-26T11:42:36"
+	>
+	<testcase name="core_docking_contracts" classname="core_docking_contracts" time="0.0242911" status="run">
+		<properties/>
+		<system-out>{"core_docking":"passed","groups":4,"archive_boundaries":true,"thread_affinity":true}
+</system-out>
+	</testcase>
+	<testcase name="docking_demo_contracts" classname="docking_demo_contracts" time="0.026698" status="run">
+		<properties/>
+		<system-out>{"dock_demo":"passed","panes":4,"drag_cancel":true,"vertical_split":true,"keyboard_focus":true,"serialized_bytes":105}
+</system-out>
+	</testcase>
+	<testcase name="docking_win32_contracts" classname="docking_win32_contracts" time="0.126662" status="run">
+		<properties/>
+		<system-out>{"dock_win32":"passed","dpi_messages":[96,120,192],"real_owned_windows":3,"native_move_save_restore":true,"invalid_file_preserved_layout":true,"floating_dpi_changes":3,"redocked":3}
+</system-out>
+	</testcase>
+	<testcase name="media_editor_demo_contracts" classname="media_editor_demo_contracts" time="0.248328" status="run">
+		<properties/>
+		<system-out>{"media_editor_demo":"passed","tracks":8,"inserted":100000,"moved_in_one_edit":12500,"trimmed":4096,"erased":2048,"query_windows":2048,"max_visible":10,"insert_ms":62.2032,"move_ms":13.725,"trim_ms":2.2908,"erase_ms":0.585,"query_ms":15.3146,"cpu_clock":"steady_clock","reference_matches":true}
+</system-out>
+	</testcase>
+	<testcase name="media_editor_win32_contracts" classname="media_editor_win32_contracts" time="0.148332" status="run">
+		<properties/>
+		<system-out>{"media_editor_win32":"passed","dpi":120,"clip_and_preview_pixels":true,"move_trim_group_cancel_scrub":true,"library_effects_audio":true,"inspector_repaint":true,"floating_layout_roundtrip":true,"zoom_delete":true}
+</system-out>
+	</testcase>
+</testsuite>

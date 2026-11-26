@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | P9-02 Media Editor·타임라인 | **미진행**. Dock 작업 공간에 미디어 라이브러리·효과·Inspector·오디오 상태 및 타임라인 데이터를 연결해야 한다. |
-| 이번 요청의 작업 | [P9-01 Dock·레이아웃 저장](ROADMAP_STATUS.md#p9-01) | **완료**. 분할·탭·포커스·분리 창과 파일 저장·복원을 독립 데모와 3개 Win32 DPI 메시지에서 검증했다. |
+| ▶ 다음 개발 포커스 | P9-03 Media 실제 GPU/video 연결 | **미진행**. Preview에 실제 디코딩·텍스처 경로를 연결하고 소유권과 제출 동기화를 검증해야 한다. |
+| 이번 요청의 작업 | [P9-02 Media Editor·타임라인](ROADMAP_STATUS.md#p9-02) | **완료**. Dock의 6개 미디어 패널, Win32 입력·픽셀과 10만 클립 모델을 검증했다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](ROADMAP_STATUS.md#p7-06) | Win32 자동 검증을 마쳤고 실제 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
 | 보조기기 환경 대기 | [P7-05 접근성](ROADMAP_STATUS.md#p7-05) | Windows UI Automation 자동 검증을 마쳤고 실제 스크린 리더와 Linux·macOS 접근성 어댑터 작업이 남았다. |
 | Linux·macOS 실제 입력 대기 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | GTK4·AppKit 자동 검증을 마쳤고 실제 데스크톱 입력기 확인이 남았다. |
@@ -414,13 +414,13 @@ preview/hot reload 범위를 문법·style·C++ 구조별로 명시한다. 모�
 
 ## 14. Phase 9 — 전문 앱 독립 데모
 
-**선행**: G5/G6 및 데모가 사용하는 입력/플랫폼 기능의 검증. **현재**: P9-01 Dock 데모와 저장 계약을 검증했다. Media Editor와 후속 전문 앱 부하는 미진행이다.
+**선행**: G5/G6 및 데모가 사용하는 입력/플랫폼 기능의 검증. **현재**: Dock 저장과 Media Editor 작업 공간, 10만 클립 편집 부하를 검증했다. 실제 GPU/video와 후속 전문 앱 통합이 남아 있다.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
 | P9-01 | 완료 | Core 분할·탭·포커스·분리 창의 버전형 저장과 복원, 실제 Win32 HWND의 96·120·192 DPI 메시지·이동·재도킹·손상 파일 보호를 검증했다. [상세](ROADMAP_STATUS.md#p9-01) | Dock/undock/persistence | [Core API와 독립 데모](DOCKING.md) | drag/resize/tab/focus/layout 저장·복원·multi-DPI 자동 검사 |
-| P9-02 | 미진행 | **▶ 다음 개발 포커스.** 완료한 Dock 작업 공간에 미디어 라이브러리·효과·Inspector·오디오 상태와 타임라인 모델을 추가하고 대량 조작을 검증한다. [상세](ROADMAP_STATUS.md#not-started) | Media Editor shell + timeline/data model | media demo | library/effects/inspector/audio-state·대량 timeline 조작 |
-| P9-03 | 미진행 | 제품 GPU/video 연결이 없어 실제 decode/texture ownership·동기화 데모가 없다. [상세](ROADMAP_STATUS.md#not-started) | Media 실제 GPU/video 연결 | viewport integration 예제 | placeholder와 실제 video/texture 경로 구분, ownership/동기화 |
+| P9-02 | 완료 | Dock 패널의 샘플 라이브러리·Inspector·효과·오디오 상태를 연결했다. Win32 편집과 저장 복원, 10만 클립의 일괄 이동·트리밍·삭제·구간 조회를 검증했다. [상세](ROADMAP_STATUS.md#p9-02) | Media Editor shell + timeline/data model | [독립 Media Editor](MEDIA_EDITOR.md) | library/effects/inspector/audio-state·대량 timeline 조작 |
+| P9-03 | 미진행 | **▶ 다음 개발 포커스.** Media Editor Preview에 제품 GPU/video를 연결하고 디코딩·텍스처 소유권과 동기화를 확인한다. [상세](ROADMAP_STATUS.md#not-started) | Media 실제 GPU/video 연결 | viewport integration 예제 | placeholder와 실제 video/texture 경로 구분, ownership/동기화 |
 | P9-04 | 미진행 | 제품 scene/asset/property API가 없어 game editor의 동시 모델 갱신 데모는 미구현이다. [상세](ROADMAP_STATUS.md#not-started) | Game Editor shell + scene/asset/property | game demo | hierarchy/asset/console/inspector의 동시 모델 갱신 |
 | P9-05 | 미진행 | 제품 graph/외부 viewport·입력 분배가 없다. 대규모 graph/3D 통합 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | node graph·3D viewport integration | graph/viewport 예제 | selection/zoom/pan·대규모 graph·외부 렌더링 입력 분배 |
 | P9-06 | 미진행 | 제품 media/game 데모가 없어 입력·GPU 수명·idle·장시간 메모리 통합 회귀를 수행하지 않았다. [상세](ROADMAP_STATUS.md#not-started) | 통합 회귀·장시간·실사용 과제 | 데모 보고서·workload trace | 입력/상태/UI/GPU 수명·idle·memory trend·회귀 재현 |

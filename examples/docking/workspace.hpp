@@ -25,15 +25,27 @@ inline LayoutPoint center(LayoutRect bounds) {
 
 class Workspace {
 public:
-    explicit Workspace(LayoutSize viewport_size = {760, 480}) : port(viewport_size) {
-        model = checked(DockLayout::create(panes), "create Dock workspace");
-        checked(model->dock(scene, viewport, DockSide::left), "split Scene");
-        checked(model->dock(inspector, viewport, DockSide::right), "split Inspector");
-        update();
-        checked(model->resize(frame.dividers[0].key, .24), "size Scene");
-        update();
-        checked(model->resize(frame.dividers[1].key, .72), "size Inspector");
+    explicit Workspace(LayoutSize viewport_size = {760, 480}) : Workspace(panes, viewport_size) {
+        dock(scene, viewport, DockSide::left);
+        dock(inspector, viewport, DockSide::right);
+        resizeDivider(0, .24);
+        resizeDivider(1, .72);
         select(viewport);
+    }
+
+    Workspace(std::span<const DockPaneId> catalog, LayoutSize viewport_size)
+        : port(viewport_size), model(checked(DockLayout::create(catalog), "create Dock workspace")) {
+        update();
+    }
+
+    void dock(DockPaneId pane, DockPaneId target, DockSide side) {
+        checked(model->dock(pane, target, side), "split or tab Dock pane");
+        update();
+    }
+
+    void resizeDivider(std::size_t index, double fraction) {
+        checked(model->resize(frame.dividers.at(index).key, fraction), "resize Dock divider");
+        update();
     }
 
     void update() { frame = checked(model->arrange(port), "arrange Dock workspace"); }

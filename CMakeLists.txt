@@ -67,6 +67,7 @@ target_include_directories(GraphicsUICore PUBLIC
 if(GUI_BUILD_CORE_EXAMPLES OR BUILD_TESTING)
   add_subdirectory(examples/headless)
   add_subdirectory(examples/docking)
+  add_subdirectory(examples/media-editor)
 endif()
 if(GUI_BUILD_NATIVE_TEXT_EXAMPLE)
   add_subdirectory(examples/native-text)

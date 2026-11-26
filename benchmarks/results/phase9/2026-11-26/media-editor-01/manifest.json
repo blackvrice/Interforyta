@@ -1,0 +1,147 @@
+{
+  "task_id": "P9-02",
+  "date_seoul": "2026-11-26",
+  "parent_commit": "be14534e311947f225e09e1e10aa29fb5c6e8051",
+  "environment": {
+    "cpu": "Intel Core i7-14700K",
+    "os": "Windows x64 build 26300.10075",
+    "compiler": "MSVC 19.44.35228.0",
+    "release": "Ninja Multi-Config, Release, GUI_BUILD_GXML_STUDY=ON",
+    "sanitizer": "Ninja Multi-Config, RelWithDebInfo, MSVC /fsanitize=address",
+    "installed": "GraphicsUI 0.0.1 EXACT from Core-only install"
+  },
+  "tests_passed": {
+    "release.xml": 86,
+    "focused.xml": 5,
+    "asan.xml": 5,
+    "installed.xml": 2
+  },
+  "workload": {
+    "release.xml": {
+      "media_editor_demo": "passed",
+      "tracks": 8,
+      "inserted": 100000,
+      "moved_in_one_edit": 12500,
+      "trimmed": 4096,
+      "erased": 2048,
+      "query_windows": 2048,
+      "max_visible": 10,
+      "insert_ms": 28.7703,
+      "move_ms": 8.1616,
+      "trim_ms": 0.6988,
+      "erase_ms": 0.2187,
+      "query_ms": 5.2848,
+      "cpu_clock": "steady_clock",
+      "reference_matches": true
+    },
+    "focused.xml": {
+      "media_editor_demo": "passed",
+      "tracks": 8,
+      "inserted": 100000,
+      "moved_in_one_edit": 12500,
+      "trimmed": 4096,
+      "erased": 2048,
+      "query_windows": 2048,
+      "max_visible": 10,
+      "insert_ms": 62.2032,
+      "move_ms": 13.725,
+      "trim_ms": 2.2908,
+      "erase_ms": 0.585,
+      "query_ms": 15.3146,
+      "cpu_clock": "steady_clock",
+      "reference_matches": true
+    },
+    "asan.xml": {
+      "media_editor_demo": "passed",
+      "tracks": 8,
+      "inserted": 100000,
+      "moved_in_one_edit": 12500,
+      "trimmed": 4096,
+      "erased": 2048,
+      "query_windows": 2048,
+      "max_visible": 10,
+      "insert_ms": 310.383,
+      "move_ms": 24.0994,
+      "trim_ms": 6.906,
+      "erase_ms": 8.6775,
+      "query_ms": 37.1431,
+      "cpu_clock": "steady_clock",
+      "reference_matches": true
+    },
+    "installed.xml": {
+      "media_editor_demo": "passed",
+      "tracks": 8,
+      "inserted": 100000,
+      "moved_in_one_edit": 12500,
+      "trimmed": 4096,
+      "erased": 2048,
+      "query_windows": 2048,
+      "max_visible": 10,
+      "insert_ms": 60.8329,
+      "move_ms": 15.617,
+      "trim_ms": 3.2488,
+      "erase_ms": 0.7656,
+      "query_ms": 12.2733,
+      "cpu_clock": "steady_clock",
+      "reference_matches": true
+    }
+  },
+  "timing_scope": "Single-run elapsed CPU-side milliseconds per operation batch. GPU and desktop latency were not measured.",
+  "win32": {
+    "media_editor_win32": "passed",
+    "dpi": 120,
+    "clip_and_preview_pixels": true,
+    "move_trim_group_cancel_scrub": true,
+    "library_effects_audio": true,
+    "inspector_repaint": true,
+    "floating_layout_roundtrip": true,
+    "zoom_delete": true
+  },
+  "native_input": "Injected messages on hidden HWNDs and offscreen GDI pixels from WM_PRINTCLIENT at 125% logical DPI.",
+  "archived_layout": {
+    "version": 1,
+    "docked_panes": [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "floating_pane": 4,
+    "bounds": [
+      1125,
+      58,
+      340,
+      240
+    ],
+    "focus": 4
+  },
+  "source_sha256": {
+    ".github/workflows/core-contracts.yml": "62f858fbcba2fa3601e7fe6994bc791457bea8ddfe771339b515178d22d07523",
+    "CMakeLists.txt": "4ecb994c7d5133e56ff4cf24e92a399bccf7771e3eca56cb1a6801417db11bc9",
+    "examples/docking/CMakeLists.txt": "950076f1b0dd8891cdff5e731308b0d802d7b8f7a929372ab0c891e3e72a2082",
+    "examples/docking/demo.cpp": "599b36e7d9da90940d1d67799f4e78e0cf884cf146661d2ddfc913d2881c6b5e",
+    "examples/docking/workspace.hpp": "6a6d856f9747dfd38d885c4bb2deaefc6eb4ea4b5ee4cd311fa99a2fa4ff3a00",
+    "examples/docking/win32.cpp": "f371f70f99bbe85a2da8bba54c268c9ac0f1e65b9ff6f41093dfc9eacea44fc3",
+    "examples/docking/win32_content.hpp": "11c113ee7800f50e2725a22bfc5b108817046232355430ec65f7aeac716007ff",
+    "examples/docking/win32_host.hpp": "9977fdb5ae5349acccf7090fa07a05452daf2455bac47435c30c89770cfe3feb",
+    "examples/media-editor/CMakeLists.txt": "89ae1d07d7024afe06b11feff37d4bed68c14f02ae05a2e355ed557a5099ec4e",
+    "examples/media-editor/demo.cpp": "db2f080f5a59cfd6a75338120f77d4d057ec17ff3fc24f00c2df477cde8a92b6",
+    "examples/media-editor/editor.cpp": "f668553ab82b3e77002a203b3f6654b7a6946ff863f0bb2591d24dae4858a3ca",
+    "examples/media-editor/editor.hpp": "fce40f2990aa8b19b5a3549ad4936ef54056f1b3d6feaeba66f2698831a0362f",
+    "examples/media-editor/project.hpp": "6db4d27f2f2c91312e9f2a19df7b3df4cc62614b6ee8b5b63e357904fc8740f7",
+    "examples/media-editor/timeline.cpp": "38cee688c3e0d00ba1e054c30e25fb1eeb3bb810b7fd738a3b0b896491fbc2b1",
+    "examples/media-editor/timeline.hpp": "8fb2b8b848b5d897e231e468e0e911bb22be9962ac83b031b21a3037b503090b",
+    "examples/media-editor/win32.cpp": "7490430262df89b5c24ad0cbb24320769cec7b5787a9885a751d3b4b63d33b0f",
+    "include/graphics-ui/core/docking.hpp": "a723cfce2672189d99263c1b2b89ddfb406850eb43b2942671a3aa1438e6e0e2",
+    "src/core/docking.cpp": "2f3612ae1d6ab5721c5c5eb1281faa91df226fedb5d4eb82f48c84ed154845bf",
+    "tests/core_docking_tests.cpp": "1805d6f3f984349a2157b0cce0932d7cd566d1205a1a102f837bd2b7a969dce3"
+  },
+  "evidence_sha256": {
+    "release.xml": "98d6afa0463e23212461b7b030c506da43c782acfbee036a565ba175adf7bca1",
+    "focused.xml": "8a72f6ed20016a957d225ef2030224438ad22abe84e2231634465e0df7c213e5",
+    "asan.xml": "c0f591290170dce6e49e6649f320a1e0185fb5cdefc32b9a4f173cf3145356c4",
+    "installed.xml": "eaea1ed10bc10ab7159575a3b88f8bb66bc25392bf4d0b3dc789db1293e20f1b",
+    "media-editor-verified.layout": "e008e93b9a4de6d4ad55faba4a4c9748248f330efc3e19adde4a99d9ee439e5a"
+  }
+}
