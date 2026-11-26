@@ -2,6 +2,7 @@
 #include "editor.hpp"
 #ifdef GUI_GAME_3D
 #include "gpu_viewport.hpp"
+#include "../docking/editor_soak.hpp"
 #endif
 
 #include <iostream>
@@ -293,10 +294,14 @@ void verifyDepth(sdk::Renderer& renderer, bool validation) {
     first = {};
     auto second = must3D(renderer.renderDepthViewport(vertices, std::array{3U,4U,5U,0U,1U,2U}, target));
     const auto second_ticket = must3D(renderer.submitFrame({}, target, {1., sdk::ViewportLayer{second,{0,0,64,48}}}));
+    const auto reference_ticket = must3D(renderer.submitFrame({}, target, {2., sdk::ViewportLayer{second,{0,0,32,24}}}));
     second = {};
+    const auto reference = must3D(renderer.finishFrame(reference_ticket));
     const auto b = must3D(renderer.finishFrame(second_ticket)), a = must3D(renderer.finishFrame(first_ticket));
     require(a.pixels == b.pixels && a.pixels[24 * 64 + 32] == near_color && a.pixels.front() == clear &&
         (!validation || (a.validation_errors == 0 && b.validation_errors == 0)), "D32 depth, submission order, ownership or validation failed");
+    require(reference.pixels == a.pixels && a.statistics.draw_calls == 1 && reference.statistics.draw_calls == 2 &&
+        (!validation || reference.validation_errors == 0), "Opaque full-size viewport differs from the general composition reference");
 }
 
 void verify3D(App& app, const Editor& editor, GpuViewport& gpu, bool validation) {
@@ -385,6 +390,77 @@ void verify3D(App& app, const Editor& editor, GpuViewport& gpu, bool validation)
         << "\",\"validation\":" << std::boolalpha << validation << ",\"depth_order\":true,\"pick_orbit_dolly\":true,\"input_isolated\":true,"
         << "\"drawn_pixels\":" << nonbackground << ",\"resize\":true,\"floating_lifetime\":true,\"close\":true}\n";
 }
+
+void soakGame(App& app, const Editor& editor, GpuViewport& gpu, docking::soak::Settings settings, bool validation) {
+    namespace stress = docking::soak;
+    graphTestExtent(app);
+    require(gpu.window() != nullptr, "Game soak requires a real D3D12 child");
+    const auto& document = editor.session().scene();
+    const auto& graph = editor.nodeGraph();
+    const auto original_camera = editor.sceneCamera();
+    const auto original_position = document.find(crate)->position;
+    const auto pick = [&](EntityId id) {
+        const auto boxes = sceneBoxes(document);
+        const auto found = std::ranges::find(boxes, id, &SceneBox::id);
+        require(found != boxes.end(), "Workload target is missing");
+        const auto projected = projectPixel(editor.sceneCamera(), viewportArea(stress::body(app, scene_pane)), found->center);
+        require(projected.has_value(), "Workload target is outside the viewport");
+        stress::click(app, *projected);
+        require(document.selection() == id && editor.session().hierarchy.selection() == id, "Workload pick did not select the common entity");
+    };
+    const auto capture = [&] {
+        auto image = must3D(gpu.device().finishFrame(gpu.capture()));
+        require(!validation || image.validation_errors == 0, "Game soak D3D12 validation errors");
+        return image;
+    };
+    pick(beacon);
+    SendMessageW(app.main.handle, WM_KEYDOWN, VK_F2, 0);
+    const auto baseline = app.workspace.save();
+    const auto baseline_pixels = capture();
+    const auto cycle = [&]() -> std::uint64_t {
+        const auto revision = document.revision();
+        const auto presents = gpu.presentations();
+        const auto graph_region = graphArea(stress::body(app, graph_pane));
+        const auto first = graph.visible(graph_region).nodes.front();
+        const auto center_node = center(first.bounds);
+        stress::click(app, center_node);
+        wheelAt(app, center_node, WHEEL_DELTA);
+        stress::drag(app, center_node, {center_node.x - 45, center_node.y - 15});
+        SendMessageW(app.main.handle, WM_KEYDOWN, VK_HOME, 0);
+        require(graph.selection() == GraphId{1} && graph.scale() == 1. && document.revision() == revision &&
+            editor.sceneCamera() == original_camera && gpu.presentations() == presents, "Graph workload leaked input into the 3D renderer");
+
+        pick(crate);
+        const auto axis = propertyAxis(stress::body(app, properties_pane), 0);
+        stress::click(app, {axis.x + axis.width - 10, center(axis).y});
+        require(document.find(crate)->position[0] == original_position[0] + 1, "Soak property change did not reach scene");
+        stress::click(app, {axis.x + axis.width - 43, center(axis).y});
+        require(document.find(crate)->position == original_position, "Soak inverse property edit failed");
+        stress::click(app, center(assetButton(stress::body(app, assets_pane), false)));
+        const auto created = document.selection();
+        require(created > lamp && document.find(created)->parent == crate && document.entities().size() == 8, "Soak asset creation did not publish");
+        stress::click(app, stress::tab(app, hierarchy_pane));
+        SendMessageW(app.main.handle, WM_KEYDOWN, VK_DELETE, 0);
+        require(!document.find(created) && document.selection() == crate && document.entities().size() == 7, "Soak deletion lost shared selection or retained entity");
+
+        const auto point = center(viewportArea(stress::body(app, scene_pane)));
+        stress::drag(app, point, {point.x + 35, point.y + 22});
+        wheelAt(app, point, WHEEL_DELTA);
+        const auto moved = capture();
+        require(moved.pixels != baseline_pixels.pixels && editor.sceneCamera() != original_camera, "Soak scene input did not render a changed frame");
+        SendMessageW(app.main.handle, WM_KEYDOWN, VK_HOME, 0);
+        require(editor.sceneCamera() == original_camera, "Soak camera reset failed");
+        pick(beacon);
+        const auto floated = stress::exerciseSurface(app, gpu, scene_pane);
+        require(!floated.pixels.empty() && (!validation || floated.validation_errors == 0), "Soak floating scene readback failed");
+        const auto restored = capture();
+        require(restored.width == baseline_pixels.width && restored.height == baseline_pixels.height && restored.pixels == baseline_pixels.pixels &&
+            app.workspace.save() == baseline && document.selection() == beacon && document.console().size() <= console_limit,
+            "Game cycle did not restore reference pixels, scene and layout");
+        return restored.pixels.size();
+    };
+    stress::run("game", app, gpu, settings, validation, cycle);
+}
 #endif
 } // namespace
 
@@ -404,14 +480,26 @@ int wmain(int argc, wchar_t** argv) try {
             return 0;
         }
 #ifdef GUI_GAME_3D
-        if (arg == L"--3d" || arg == L"--verify-3d") {
-            const bool test = arg == L"--verify-3d";
+        if (arg == L"--3d" || arg == L"--verify-3d" || arg == L"--soak-3d") {
+            const bool soak = arg == L"--soak-3d";
+            const bool test = soak || arg == L"--verify-3d";
             sdk::Options options;
             std::filesystem::path file;
-            for (int index = 2; index < argc; ++index) {
+            docking::soak::Settings settings;
+            int index = 2;
+            if (soak) {
+                require(argc >= 3, "Specify a Game soak output directory");
+                file = std::filesystem::absolute(argv[index++]);
+                std::filesystem::create_directories(file);
+                file /= L"game-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64()) + L".layout";
+            }
+            for (; index < argc; ++index) {
                 const std::wstring_view option = argv[index];
                 if (option == L"--warp") options.adapter_class = sdk::AdapterClass::software;
                 else if (option == L"--validation") options.validation = true;
+                else if (soak && option == L"--active-seconds" && index + 1 < argc) settings.active_seconds = docking::soak::secondsArgument(argv[++index]);
+                else if (soak && option == L"--idle-seconds" && index + 1 < argc) settings.idle_seconds = docking::soak::secondsArgument(argv[++index]);
+                else if (soak && option == L"--warmup" && index + 1 < argc) settings.warmup_cycles = docking::soak::secondsArgument(argv[++index]);
                 else if (!test && option == L"--layout" && index + 1 < argc) file = argv[++index];
                 else throw std::runtime_error("Invalid 3D workspace option");
             }
@@ -421,7 +509,8 @@ int wmain(int argc, wchar_t** argv) try {
             App app(test, file, makeWorkspace(true), graph_labels, L"GraphicsUI Game Editor · 3D", &editor);
             app.sync();
             if (!test) return run();
-            verify3D(app, editor, gpu, options.validation);
+            if (soak) soakGame(app, editor, gpu, settings, options.validation);
+            else verify3D(app, editor, gpu, options.validation);
             return 0;
         }
 #endif

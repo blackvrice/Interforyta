@@ -234,6 +234,8 @@ public:
     // The host keeps its window alive through detach or destruction of the renderer.
     [[nodiscard]] Result<void> attachSurface(Win32Surface surface);
     [[nodiscard]] Result<void> resizeSurface(std::uint32_t width, std::uint32_t height);
+    // Drain and invalidate only surface tickets, keeping the swapchain and host window attached.
+    [[nodiscard]] Result<void> retireSurfaceFrames();
     [[nodiscard]] Result<void> detachSurface();
     // Readback from the current swapchain buffer. Leaves the buffer in Present state.
     [[nodiscard]] Result<FrameTicket> submitSurfaceFrame(const core::DisplayList& list, core::RenderColor clear,

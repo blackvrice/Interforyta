@@ -24,6 +24,8 @@ on:
       - 'tests/sdk_adapter_profile.cpp'
       - 'tests/reject_modified_sdk.py'
       - 'tools/prepare_sdk.py'
+      - 'tools/run_editor_soak.py'
+      - 'tests/test_editor_soak_runner.py'
       - 'tools/*sdk_snapshot.py'
   pull_request:
     paths:
@@ -48,6 +50,8 @@ on:
       - 'tests/sdk_adapter_profile.cpp'
       - 'tests/reject_modified_sdk.py'
       - 'tools/prepare_sdk.py'
+      - 'tools/run_editor_soak.py'
+      - 'tests/test_editor_soak_runner.py'
       - 'tools/*sdk_snapshot.py'
 
 permissions:
@@ -96,3 +100,6 @@ jobs:
       - name: Verify the depth viewport and editor input on WARP
         if: runner.os == 'Windows'
         run: ctest --test-dir build -C Release -R '^sdk_game_editor_warp_3d$' --no-tests=error --output-on-failure
+      - name: Run short serial editor integration workloads
+        if: runner.os == 'Windows'
+        run: ctest --test-dir build -C Release -R '^(sdk_(media|game)_editor_soak_smoke|editor_soak_runner_contracts)$' --no-tests=error --output-on-failure

@@ -1,0 +1,344 @@
+{
+  "task_id": "P9-06",
+  "date_seoul": "2026-11-26",
+  "status": "in_progress_hardware_validation_memory",
+  "parent_commit": "593e8913b816ed01fa3e075f0ac4372bf61cb97f",
+  "sdk_pin": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "compiler": "MSVC 19.44",
+    "gpu": "NVIDIA GeForce GTX 1660 SUPER",
+    "driver": "621.01",
+    "cpu": "Intel Core i7-14700K"
+  },
+  "test_results": {
+    "release.xml": {
+      "tests": 108,
+      "failures": 0,
+      "disabled": 0,
+      "skipped": 0
+    },
+    "focused.xml": {
+      "tests": 6,
+      "failures": 0,
+      "disabled": 0,
+      "skipped": 0
+    },
+    "asan.xml": {
+      "tests": 15,
+      "failures": 2,
+      "disabled": 0,
+      "skipped": 0
+    },
+    "asan-quarantine-control.xml": {
+      "tests": 2,
+      "failures": 2,
+      "disabled": 0,
+      "skipped": 0
+    },
+    "asan-quarantine-control-02.xml": {
+      "tests": 2,
+      "failures": 0,
+      "disabled": 0,
+      "skipped": 0
+    },
+    "media-installed.xml": {
+      "tests": 2,
+      "failures": 0,
+      "disabled": 0,
+      "skipped": 0
+    },
+    "game-installed.xml": {
+      "tests": 4,
+      "failures": 0,
+      "disabled": 0,
+      "skipped": 0
+    }
+  },
+  "warp_long_runs": {
+    "media-warp": {
+      "editor_soak": "passed",
+      "editor": "media",
+      "adapter": "Microsoft Basic Render Driver",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation": true,
+      "warmup_cycles": 24,
+      "cycles": 230,
+      "compared_pixels": 82735600,
+      "active_seconds": 60.1133,
+      "idle_seconds": 20.0146,
+      "active_presents": 2070,
+      "idle_presents": 0,
+      "idle_cpu_percent_one_core": 0,
+      "private_peak_growth_bytes": 4435968,
+      "private_tail_growth_bytes": 4362240,
+      "private_final_growth_bytes": 2433024,
+      "native_resources_stable": true,
+      "handles_stable": true,
+      "close": true
+    },
+    "game-warp": {
+      "editor_soak": "passed",
+      "editor": "game",
+      "adapter": "Microsoft Basic Render Driver",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation": true,
+      "warmup_cycles": 24,
+      "cycles": 229,
+      "compared_pixels": 67369968,
+      "active_seconds": 60.0087,
+      "idle_seconds": 20.008,
+      "active_presents": 2977,
+      "idle_presents": 0,
+      "idle_cpu_percent_one_core": 0,
+      "private_peak_growth_bytes": 8851456,
+      "private_tail_growth_bytes": 6578176,
+      "private_final_growth_bytes": 1359872,
+      "native_resources_stable": true,
+      "handles_stable": true,
+      "close": true
+    }
+  },
+  "hardware_controls_diagnostic_only": {
+    "game-validation-off": {
+      "process": {
+        "exit_code": 0,
+        "wall_seconds": 88.36525249999977
+      },
+      "last_record": {
+        "editor_soak": "passed",
+        "editor": "game",
+        "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "validation": false,
+        "warmup_cycles": 24,
+        "cycles": 227,
+        "compared_pixels": 66781584,
+        "active_seconds": 60.0013,
+        "idle_seconds": 20.0055,
+        "active_presents": 2951,
+        "idle_presents": 0,
+        "idle_cpu_percent_one_core": 0.156207,
+        "private_peak_growth_bytes": 2117632,
+        "private_tail_growth_bytes": 2117632,
+        "private_final_growth_bytes": -16338944,
+        "native_resources_stable": true,
+        "handles_stable": true,
+        "close": true
+      }
+    },
+    "game-validation-on": {
+      "process": {
+        "exit_code": 1,
+        "wall_seconds": 74.86372929999925
+      },
+      "last_record": {
+        "editor_soak": "sample",
+        "editor": "game",
+        "phase": "idle_end",
+        "seconds": 21.6618,
+        "cycles": 8,
+        "private_bytes": 447033344,
+        "working_set_bytes": 442593280,
+        "cpu_ticks_100ns": 68125000,
+        "gdi": 7,
+        "user": 3,
+        "device_generation": 1,
+        "native_resources": 3,
+        "native_resource_bytes": 4128768,
+        "native_pending": 0,
+        "logical_pending": 0,
+        "presents": 418
+      }
+    },
+    "media-validation-off": {
+      "process": {
+        "exit_code": 0,
+        "wall_seconds": 99.30641109999851
+      },
+      "last_record": {
+        "editor_soak": "passed",
+        "editor": "media",
+        "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "validation": false,
+        "warmup_cycles": 24,
+        "cycles": 79,
+        "compared_pixels": 28417880,
+        "active_seconds": 60.737,
+        "idle_seconds": 20.0101,
+        "active_presents": 711,
+        "idle_presents": 0,
+        "idle_cpu_percent_one_core": 0.234257,
+        "private_peak_growth_bytes": 20480,
+        "private_tail_growth_bytes": -2412544,
+        "private_final_growth_bytes": -4313088,
+        "native_resources_stable": true,
+        "handles_stable": true,
+        "close": true
+      }
+    }
+  },
+  "native_probe": {
+    "clear-new-hardware-off": {
+      "private_growth_bytes": 0,
+      "final_resources": 0,
+      "validation": "off"
+    },
+    "clear-new-hardware-on": {
+      "private_growth_bytes": 75874304,
+      "final_resources": 0,
+      "validation": "on"
+    },
+    "clear-reuse-hardware-off": {
+      "private_growth_bytes": 0,
+      "final_resources": 0,
+      "validation": "off"
+    },
+    "clear-reuse-hardware-on": {
+      "private_growth_bytes": 75984896,
+      "final_resources": 0,
+      "validation": "on"
+    },
+    "new-hardware-off": {
+      "private_growth_bytes": 0,
+      "final_resources": 0,
+      "validation": "off"
+    },
+    "new-hardware-on": {
+      "private_growth_bytes": 0,
+      "final_resources": 0,
+      "validation": "on"
+    },
+    "reuse-hardware-off": {
+      "private_growth_bytes": 0,
+      "final_resources": 0,
+      "validation": "off"
+    },
+    "reuse-hardware-on": {
+      "private_growth_bytes": 0,
+      "final_resources": 0,
+      "validation": "on"
+    },
+    "texture-hardware-off": {
+      "private_growth_bytes": 0,
+      "final_resources": 0,
+      "validation": "off"
+    },
+    "texture-hardware-on": {
+      "private_growth_bytes": 127926272,
+      "final_resources": 0,
+      "validation": "on"
+    }
+  },
+  "remaining": "Both 300s active +20s idle validation-on physical-GPU acceptance runs; do not waive validation or budgets.",
+  "source_sha256": {
+    ".github/workflows/sdk-adapter-contracts.yml": "62f4c65791f139e447c1a4ab3d5ad728fde1c281696800566a9a898365a7a125",
+    "CMakeLists.txt": "2fb5bfe728599bcc90830ee156f8f068b8275bbdb61e8aa60d5f357ec6a503a7",
+    "dependencies.lock.json": "89efcb5f209baa41bdb641a7fd7e0a324e7812f5eed807314f58d3cb97f312c6",
+    "examples/docking/editor_soak.hpp": "0a444986a2d877f191722511d8a44cda8e3fb92d92981e2c619a451ed6c8b5e3",
+    "examples/docking/sdk_viewport_child.hpp": "17a5a73b6b1ed423dba48064ffc8b660698ab736ff3728fd0277dfc359cc276b",
+    "examples/docking/win32_host.hpp": "6038f6a69e1040b04c0cd1a236203e8e0751a873e2d18a371125c53f9a67b140",
+    "examples/media-editor/win32.cpp": "4645c646d896f264a96cca6669c3f79d9fd82d810100429d8e41710519df4845",
+    "examples/media-editor/video_preview.hpp": "71c806f1999b8d2fab1180156b28a01b4170b71344e654d5cf7292eb965021c1",
+    "examples/media-editor/video_preview.cpp": "4f3751799b79c487d753e56d410cc5e936607d2280cbc6cef33861fd6fa2538c",
+    "examples/media-editor/video_decode.cpp": "1bdc089e40d5d566e8b88915e4d29f2e8083d490e83556736f2d5326db471382",
+    "examples/media-editor/editor.cpp": "ece4dc0821596e8a0b8570de8ba1dd80c3df73df35c8163aaccb01f6717c2143",
+    "examples/media-editor/timeline.cpp": "38cee688c3e0d00ba1e054c30e25fb1eeb3bb810b7fd738a3b0b896491fbc2b1",
+    "examples/game-editor/win32.cpp": "35abc82f8603eba36e564e92e26c9cb8c68683cc414cd8dcb7648f385cf48cc4",
+    "examples/game-editor/gpu_viewport.cpp": "10944bb16163cd2c342acf5244f67a64221c365260416fb3612f844cd22e534e",
+    "examples/game-editor/gpu_viewport.hpp": "fad620731b9c78157824cff6e0110c538a7f6030542fb883650aa754637af7cd",
+    "examples/game-editor/editor.cpp": "eea89bd38ee328e224bbaa58b432253d50fba08738386ca95994ce42714db382",
+    "examples/game-editor/scene.cpp": "534159a0f21319405b246af4d1ffd36362b9143fbe4b37b0153bed5acc81868c",
+    "examples/game-editor/node_graph.cpp": "1f699c5cca9a440afa598a979bbb576e077469dd6a94f26ac97f26f1ae2b13bd",
+    "src/sdk/renderer.cpp": "0e7326a19e6923f7b117e0568f5ad37e9c4f327b3402a1c0f20e1ef1b14cf126",
+    "include/graphics-ui/sdk/renderer.hpp": "14d15e11c3a5648610942303333d71dfc173108ffcd7769e698213a784889312",
+    "tools/run_editor_soak.py": "ef61727baf0db67c2662153fdaec40fe004c23a69bd482534e9de649e60bd6ea",
+    "tests/test_editor_soak_runner.py": "a96e012763ccae69c7f65f1709320bd4aa4782cb849a3a79d63ecd76ff7a51be",
+    "tests/sdk_adapter_lifetime_tests.cpp": "f5fdaa6db4299ecb5e84f727cc0445e189d03ab742493eb9c931de8e4f15a974"
+  },
+  "evidence_sha256": {
+    "asan-options.log": "ca52afbcdc6e06019bb4ed7eab645030e858ba5330b84e2eb40fef05a0d317f9",
+    "asan-quarantine-control-02.xml": "10ebff0c91e1526d611d91be4d5d01b9ef640b2a09ae12f4e04fa1c961dab98c",
+    "asan-quarantine-control.xml": "3b70664a0848f0fcde1ce58616de2f83f49d695fb93d544fb94ad280ad9328e3",
+    "asan.xml": "35aa667715e4869cd0e340a5926d480e4524646a2b1bd452c965252a03d57bea",
+    "depth-direct-failed/game-warp/fixture/game-45880-23901609.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "depth-direct-failed/game-warp/launch.json": "4d48bd78f79b4c95d2bd51d84b46887d2ec32dd0a06d3969e8e8f73cd924e963",
+    "depth-direct-failed/game-warp/process.json": "af74d4597c381b62cd6a35c10c99329d6ebf5ee07ddd0a242db073d5014d8133",
+    "depth-direct-failed/game-warp/run.jsonl": "0fc2b4d91a894bc8c955068d1043efa75655529400fe90c8f755cc5df5bb03ea",
+    "depth-direct-failed/game-warp/summary.json": "25decfe79a24597fd6d161af3b39c2be56fb0c841e1cd31308c37ff796529e0c",
+    "depth-direct-failed/media-hardware/fixture/preview-44536-23985046.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "depth-direct-failed/media-hardware/fixture/preview-44536-23985046.mp4": "cac402bef496a56b0e95392d9a7c3b99a56d5fbb027fe80f6e5d55ff312ecd34",
+    "depth-direct-failed/media-hardware/launch.json": "ff55b02b099dca4c8be1b5770bef69fcfc6a4a0a706a64a80a36058cabfd09de",
+    "depth-direct-failed/media-hardware/process.json": "392712e944234802f7b265f2e22e5b85df646556abafdeb4fad201ff774dd8bb",
+    "depth-direct-failed/media-hardware/run.jsonl": "96b0aabdcf6b40932450fd4965559ffa7f6acfc9d5c7160f1a42f768492e3357",
+    "depth-direct-failed/media-warp/fixture/preview-37240-23813453.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "depth-direct-failed/media-warp/fixture/preview-37240-23813453.mp4": "a6008e7a1e3a508ab94fb767a6e77ea020cbe0931784d94e5f56c505f440918b",
+    "depth-direct-failed/media-warp/launch.json": "39e8df9022a82ebe4470274802c182bfdea51ce04065ccdbcc18987d685e1e45",
+    "depth-direct-failed/media-warp/process.json": "55207d209cef21e67b5f4acad427e3a9d0e8081c53915ba048b9a4927d6ca823",
+    "depth-direct-failed/media-warp/run.jsonl": "5201cee3158242dd2f48bf91c8038961edede7cdc25df7433c2e78258ff6d74f",
+    "depth-direct-failed/media-warp/summary.json": "96a2de53fd48bf81505db16ebeaf3e29c5fac921c374e447b5eee698757a590e",
+    "focused.xml": "f4a50ecda3cc6bb6acfb1aedb196d587b191f9ff33c75d71e9e2c069ab1c4661",
+    "game-installed.xml": "c89a8c5b4c8eaeeace887f63e596a411789f0018d9af7016c6b2c26130203594",
+    "hardware-controls/game-validation-off/fixture/game-45528-25135281.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "hardware-controls/game-validation-off/launch.json": "c9001b4bf0b2011794ed898cee77af17ba2d132ba9affc90b88c8adb823a40cf",
+    "hardware-controls/game-validation-off/process.json": "3211b7a3b0fd1323de710cd0d93601367432c09ccdad9469e4b8950812dfbfdc",
+    "hardware-controls/game-validation-off/run.jsonl": "ee2e6cff14c407cb29b67d854b0ca0536f01c55070b5cd02568cbb276c19ebe4",
+    "hardware-controls/game-validation-on/fixture/game-46476-24961093.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "hardware-controls/game-validation-on/launch.json": "7f94f86da3b19d9ed3d8506d28d2c1161b2bfd44c7782b255d8d5630afe5cd6d",
+    "hardware-controls/game-validation-on/process.json": "39bd4685397ebd2d11bb2eba7e535dcd21fbdc5bc6049956720f8a08e7691404",
+    "hardware-controls/game-validation-on/run.jsonl": "33d2dc276375ccf088be8f21064ba21fedbc12b9ab5c2a90698241a09ac6908f",
+    "hardware-controls/media-validation-off/fixture/preview-41664-25035968.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "hardware-controls/media-validation-off/fixture/preview-41664-25035968.mp4": "1671a70e8511d8993c453431fdef881b30daf68fca418292e86c6604e11a2e2c",
+    "hardware-controls/media-validation-off/launch.json": "440baf4f6aff9a31639a36aaa7b71f8c3548b5947797632b31558b8fc77c5789",
+    "hardware-controls/media-validation-off/process.json": "2237d48112682bea918f43c54739034f34947957c80dffa36c422027b3bba569",
+    "hardware-controls/media-validation-off/run.jsonl": "b065c82f2fb894d898c5e6d8f980a7059657f81528bb0d3de1c852dba85a333b",
+    "hardware-controls.py": "e7e6fe6f977b88b0999695ba79f578a230f5e2afca5686266569bd3642675f46",
+    "initial-failed/game-warp/fixture/game-16628-23543812.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "initial-failed/game-warp/launch.json": "3f524cc22dce718bd704f5b168bba5a7d0a1058faed034ed3c382bf9d5f1e34e",
+    "initial-failed/game-warp/process.json": "b187c5e5b1a4d43bb2a917744d1930dee3d3c905bfa904ac379dda1cf1708cc2",
+    "initial-failed/game-warp/run.jsonl": "ba72bbb6ecfa8b73db308e42ed8ca1946356e72c3beea56d0ce3554752ed4e07",
+    "initial-failed/media-warp/fixture/preview-48004-23455546.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "initial-failed/media-warp/fixture/preview-48004-23455546.mp4": "be858f3cee2b86c46fe728d39604c27e091f773cbbb85048bc7e80f17088906e",
+    "initial-failed/media-warp/launch.json": "9157509d23d730ba88e27e4cf3dd24714dcdc8f3257c21e4c7d3de0a67a2dcc7",
+    "initial-failed/media-warp/process.json": "11ecfba575813ca8d8d132e03f80d4cf23a1bb0a552630c1cbca2f4ce3fc2f9b",
+    "initial-failed/media-warp/run.jsonl": "6ab1107a14dd4b0997d3e17908d7a2628b29cfcc697ab32aef86ab3a1f1bd944",
+    "initial-failed/media-warp/summary.json": "6acf7a0033942b06f0c978de8a69f1eda69057390ca68676639d670d21272431",
+    "media-installed.xml": "3630e7235d10edd3228137f99d6c79abd1a68045a1f7ba168913aa2132a7d327",
+    "native-probe/clear-new-hardware-off.jsonl": "819fc21f7f0f993fb218decdb4b8250e9682d75b11358d078e3d5b7d5a6a4812",
+    "native-probe/clear-new-hardware-on.jsonl": "a5d06ebc5df89ee09914209627be80dcc453b2b5ba945274322ebf4d90054904",
+    "native-probe/clear-reuse-hardware-off.jsonl": "3c1057771be68f0cc216dfb085fcc19c3c70fe89725306e43dd7c40e7823d5d4",
+    "native-probe/clear-reuse-hardware-on.jsonl": "d99f2d8380158a76da4ada6901a22fdf49a5ae68d7c025b3fca18c6cd26edffe",
+    "native-probe/new-hardware-off.jsonl": "38cf5a700326a5b8f101a4c31e35281b9b483fc64817b899e4f9eea4fc839104",
+    "native-probe/new-hardware-on.jsonl": "50eda71e52079f130239d1a2e5e382cd4f6f4f0a9ae85404c6300525953fb968",
+    "native-probe/probe.cpp": "f5226766c0c29ca09f983d5eb384279fb46048013eb90a0258fd9c7fab142e73",
+    "native-probe/reuse-hardware-off.jsonl": "907137a4bcf20fb05be75a6ada775c13859129a2db95c0d66dce68e14ac65421",
+    "native-probe/reuse-hardware-on.jsonl": "6ba3d835712f219c74d927f11b92688f748c3735a377bde0c86ee9d2f9bbe09d",
+    "native-probe/texture-hardware-off.jsonl": "57e3481615f157f458638b8f812089c8ab72a3089f278e26faec7f7770f2833e",
+    "native-probe/texture-hardware-on.jsonl": "73825661a562320e133306585d73ccd15394e018d3e8ca6570b416107e999be5",
+    "opaque-probe/media-hardware/fixture/preview-45816-24529437.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "opaque-probe/media-hardware/fixture/preview-45816-24529437.mp4": "8000dc9aad177ff75c0c12091dea3b8cbc76942b538da6a5e32ad92836ab57d6",
+    "opaque-probe/media-hardware/launch.json": "be49bfe0ced6a34b151ed656e1c387e7263ab3780d532b1017b5b4d3ac51f338",
+    "opaque-probe/media-hardware/process.json": "2fbd91b04afec2446731d9e5cac9bceee3044f6703cd2b5058a86ba08c11fb63",
+    "opaque-probe/media-hardware/run.jsonl": "f1fa41d0324b47c9bb93f2b3c1163d914785f183bada390cde47789e0758230b",
+    "release.xml": "99f5780f99bf83ec68237bed97601ef851844fb22e396d9610d330493531149e",
+    "reparent-probe/media-hardware/fixture/preview-41328-24356250.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "reparent-probe/media-hardware/fixture/preview-41328-24356250.mp4": "d08115f7c3e834f883987dd1017e6a6127fb96cd139b02adc06b6df60fe88fcc",
+    "reparent-probe/media-hardware/launch.json": "07e6159c5a78834392155a1d1ddb10c87e7527cc552b29f87885a29d5cceb63e",
+    "reparent-probe/media-hardware/process.json": "399590f616377aaa7140ee860e0782a449a60803f1b37b0d4969b6ee18a55f3b",
+    "reparent-probe/media-hardware/run.jsonl": "1660c0573766364f50f8995fbc681dc4b141fe730b4c38e6849918373e5c92ce",
+    "warp-final/game-warp/fixture/game-42564-24871453.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "warp-final/game-warp/launch.json": "251c14835c8581264da08af486a6cb648e76aa2b2400369c2419cf879a1d959d",
+    "warp-final/game-warp/process.json": "f2ed5f3a0804fa08b686124787f45cae6f84df12167797a07466cc9b1b825f29",
+    "warp-final/game-warp/run.jsonl": "cdacc1646bf4419786389a8117de792618284b483358c851e6b3764ed726924a",
+    "warp-final/game-warp/summary.json": "30a81f7c57cb54d4d09a7e8b3b2074c95c57b321e1aeb23ae7e08fea071f19b5",
+    "warp-final/media-warp/fixture/preview-44280-24784765.layout": "aa3d904fc4726bcc8129a5059da3aac837c7b1a3a187352277addacffad9815e",
+    "warp-final/media-warp/fixture/preview-44280-24784765.mp4": "c4eeebf3defef7f21890371bb8af4f8c4d5b1d8171f26825bdb32879a3df818c",
+    "warp-final/media-warp/launch.json": "ba5e83e0d9f250e59bb176df923071a342e7ffc5b601cefd349fa9ddea38992d",
+    "warp-final/media-warp/process.json": "a17c23751d5b00dedd799c63b2aed8b2005359ee1844011d5bf17c7da1727ccd",
+    "warp-final/media-warp/run.jsonl": "44e6d34194459bff58520318a69d3c9b72699b08e3693b5415871773333988ca",
+    "warp-final/media-warp/summary.json": "1d5aae17988c2805493251a4a2d3bfc9241587c04596c733b7e404a3eb55a7d3",
+    "warp-final/summary.json": "3ab62382d85dec36cdf3439e1b0311ee1861f980992b256140c50aa4b5ec7818"
+  }
+}

@@ -20,11 +20,13 @@ public:
     [[nodiscard]] HWND window() const { return child; }
     [[nodiscard]] std::optional<VideoKey> displayed() const { return presented; }
     [[nodiscard]] std::int64_t timestamp() const { return presented_timestamp; }
+    [[nodiscard]] std::uint64_t presentations() const { return present_count; }
     [[nodiscard]] sdk::Renderer& device() const { return *renderer; }
     [[nodiscard]] sdk::FrameTicket capture();
 
 private:
     void detach() noexcept;
+    void park();
     void place(HWND parent, RECT box);
     [[nodiscard]] sdk::DisplayListOptions displayOptions() const;
 
@@ -38,6 +40,7 @@ private:
     std::optional<sdk::ViewportImage> image;
     std::uint32_t image_width{}, image_height{};
     std::int64_t presented_timestamp{};
+    std::uint64_t present_count{};
     std::wstring message;
 };
 

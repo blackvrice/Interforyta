@@ -36,7 +36,7 @@ Windows CTest는 Mock, pin 거부, WARP 픽셀을 검사한다. Visual Studio �
 
 `finishFrame(ticket)`은 펜스 완료를 기다린 뒤 RGBA8 이미지를 반환하고 티켓을 소비한다. `discardFrame(ticket)`은 펜스 완료 뒤 이미지 읽기를 생략하고 티켓을 소비한다. 기본 대기는 30초이며, 0 ms는 즉시 검사한다. `timeout` 뒤에는 같은 티켓을 다시 사용할 수 있다. 한 렌더러에 미수거 티켓 네 개를 보관하며, 추가 요청은 `queue_full`을 반환한다. 다른 렌더러에서 발행한 티켓은 `wrong_device`, 소비·폐기·무효화된 티켓은 `stale_frame`을 반환한다.
 
-Win32 호스트는 생성 스레드의 살아 있는 HWND를 `attachSurface({window, width, height})`에 전달하고 표면 연결 또는 렌더러가 끝날 때까지 창을 보유한다. `submitSurfaceFrame(list, clear)`는 현재 swapchain 버퍼에서 읽어올 티켓을 생성하고 백버퍼를 Present 상태로 되돌린다. 크기가 바뀌면 `resizeSurface()`가 제출된 표면 작업을 기다리고 기존 표면 티켓을 무효화한다. 기존 화면 밖 티켓은 계속 읽을 수 있다. 동일 크기는 기존 표면을 유지한다. `detachSurface()`도 표면 티켓을 정리한다. 표시에 사용하는 `presentSurface()`도 리사이즈·분리 시 마지막 제출까지 기다린다.
+Win32 호스트는 생성 스레드의 살아 있는 HWND를 `attachSurface({window, width, height})`에 전달하고 표면 연결 또는 렌더러가 끝날 때까지 창을 보유한다. `submitSurfaceFrame(list, clear)`는 현재 swapchain 버퍼에서 읽어올 티켓을 생성하고 백버퍼를 Present 상태로 되돌린다. 크기가 바뀌면 `resizeSurface()`가 제출된 표면 작업을 기다리고 기존 표면 티켓을 무효화한다. 기존 화면 밖 티켓은 계속 읽을 수 있다. 동일 크기는 기존 표면을 유지한다. `retireSurfaceFrames()`는 표면 GPU 작업과 티켓만 정리하고 HWND와 swapchain을 유지하므로 같은 창을 재부모화할 때 사용할 수 있다. `detachSurface()`는 swapchain도 해제한다. 표시에 사용하는 `presentSurface()`도 리사이즈·분리 시 마지막 제출까지 기다린다.
 
 `resourceStatistics()`는 장치 세대, 미수거 티켓 수, SDK가 집계한 미완료 제출과 자원 할당을 반환한다. GPU가 이미 작업을 끝내도 읽히거나 폐기될 때까지 티켓은 미수거 상태에 남는다.
 

@@ -1,5 +1,6 @@
 #include "gpu_viewport.hpp"
 #include "../docking/win32_host.hpp"
+#include "../docking/sdk_viewport_child.hpp"
 
 namespace graphics_ui::example::game_editor {
 namespace {
@@ -84,13 +85,25 @@ void GpuViewport::release(HWND window) noexcept {
         image.reset();
         renderer.reset();
         root_window = nullptr;
-    } else if (window == parent_window) detach();
+    } else if (window == parent_window) {
+        try { park(); }
+        catch (...) { detach(); }
+    }
+}
+
+void GpuViewport::park() {
+    if (!child) return;
+    if (parent_window != root_window || (GetWindowLongPtrW(child, GWL_STYLE) & WS_VISIBLE)) {
+        must(renderer->retireSurfaceFrames());
+        docking::win32::moveViewportChild(child, root_window);
+        parent_window = root_window;
+    }
 }
 
 bool GpuViewport::place(HWND parent, RECT rectangle) {
     const auto w = static_cast<std::uint32_t>(rectangle.right - rectangle.left);
     const auto h = static_cast<std::uint32_t>(rectangle.bottom - rectangle.top);
-    if (parent != parent_window) detach();
+    const bool reparent = child && parent != parent_window;
     bool changed = false;
     if (!child) {
         if (!renderer) renderer = must(sdk::Renderer::create(options));
@@ -105,11 +118,17 @@ bool GpuViewport::place(HWND parent, RECT rectangle) {
         parent_window = parent;
         changed = true;
     } else {
+        if (reparent) {
+            must(renderer->retireSurfaceFrames());
+            docking::win32::moveViewportChild(child, parent);
+            parent_window = parent;
+        }
+        changed = reparent || !(GetWindowLongPtrW(child, GWL_STYLE) & WS_VISIBLE);
         if (w != static_cast<std::uint32_t>(bounds.right - bounds.left) || h != static_cast<std::uint32_t>(bounds.bottom - bounds.top)) {
             must(renderer->resizeSurface(w, h));
             changed = true;
         }
-        if (!EqualRect(&rectangle, &bounds))
+        if (changed || !EqualRect(&rectangle, &bounds))
             require(SetWindowPos(child, nullptr, rectangle.left, rectangle.top, static_cast<int>(w), static_cast<int>(h),
                 SWP_NOACTIVATE | SWP_NOZORDER) != 0, "Place 3D viewport child");
     }
@@ -125,11 +144,11 @@ void GpuViewport::refresh(HWND root, std::optional<docking::NativePane> pane, La
     root_window = root;
     namespace native = docking::win32;
     const auto rectangle = pane ? native::pixels(region, pane->dpi) : RECT{};
-    if (!pane || rectangle.right <= rectangle.left || rectangle.bottom <= rectangle.top) {
-        detach();
-        return;
-    }
     try {
+        if (!pane || rectangle.right <= rectangle.left || rectangle.bottom <= rectangle.top) {
+            park();
+            return;
+        }
         const auto w = static_cast<std::uint32_t>(rectangle.right - rectangle.left), h = static_cast<std::uint32_t>(rectangle.bottom - rectangle.top);
         const auto replaced = place(pane->parent, rectangle);
         const auto dirty = !image || width != w || height != h || scene_revision != scene.revision() || rendered_camera != camera;
@@ -155,7 +174,7 @@ void GpuViewport::refresh(HWND root, std::optional<docking::NativePane> pane, La
 }
 
 sdk::FrameTicket GpuViewport::capture() {
-    require(child && image, "Capture needs an active 3D viewport");
+    require(child && image && (GetWindowLongPtrW(child, GWL_STYLE) & WS_VISIBLE), "Capture needs an active 3D viewport");
     return must(renderer->submitSurfaceFrame({}, background, display()));
 }
 } // namespace graphics_ui::example::game_editor

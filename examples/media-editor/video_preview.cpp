@@ -1,5 +1,6 @@
 #include "video_preview.hpp"
 #include "../docking/win32_host.hpp"
+#include "../docking/sdk_viewport_child.hpp"
 
 namespace graphics_ui::example::media_editor {
 namespace {
@@ -59,14 +60,25 @@ void VideoPreview::release(HWND surface) noexcept {
         detach();
         renderer.reset();
     } else if (surface == parent_window) {
-        detach();
+        try { park(); }
+        catch (...) { detach(); }
+    }
+}
+
+void VideoPreview::park() {
+    if (!child) return;
+    if (parent_window != root_window || presented) {
+        must(renderer->retireSurfaceFrames());
+        docking::win32::moveViewportChild(child, root_window);
+        parent_window = root_window;
+        presented.reset();
     }
 }
 
 void VideoPreview::place(HWND parent, RECT box) {
     const auto width = static_cast<std::uint32_t>(box.right - box.left);
     const auto height = static_cast<std::uint32_t>(box.bottom - box.top);
-    if (parent != parent_window) detach();
+    const bool reparent = child && parent != parent_window;
     if (!child) {
         if (!renderer) renderer = must(sdk::Renderer::create(options));
         static const auto type = registerVideoClass();
@@ -83,11 +95,17 @@ void VideoPreview::place(HWND parent, RECT box) {
         child = new_child;
         parent_window = parent;
     } else {
+        if (reparent) {
+            must(renderer->retireSurfaceFrames());
+            docking::win32::moveViewportChild(child, parent);
+            parent_window = parent;
+            presented.reset();
+        }
         if (box.right - box.left != bounds.right - bounds.left || box.bottom - box.top != bounds.bottom - bounds.top) {
             must(renderer->resizeSurface(width, height));
             presented.reset();
         }
-        if (!EqualRect(&box, &bounds))
+        if (reparent || !(GetWindowLongPtrW(child, GWL_STYLE) & WS_VISIBLE) || !EqualRect(&box, &bounds))
             require(SetWindowPos(child, nullptr, box.left, box.top, static_cast<int>(width), static_cast<int>(height),
                                  SWP_NOACTIVATE | SWP_NOZORDER) != 0, "Position the video host child window");
     }
@@ -109,6 +127,7 @@ void VideoPreview::refresh(HWND root, std::optional<docking::NativePane> pane, L
 
     try {
         if (key != requested) {
+            if (!key && child) must(renderer->retireSurfaceFrames());
             requested = key;
             image.reset();
             presented.reset();
@@ -118,7 +137,7 @@ void VideoPreview::refresh(HWND root, std::optional<docking::NativePane> pane, L
             message = key ? L"Decoding video…" : L"";
         }
         if (!requested) {
-            detach();
+            park();
             return;
         }
         if (const auto result = decoder ? decoder->take() : std::nullopt) {
@@ -138,14 +157,11 @@ void VideoPreview::refresh(HWND root, std::optional<docking::NativePane> pane, L
             }
         }
         if (!image) return;
-        if (parent_window && parent_window != pane->parent) {
-            detach();
-            if (!image) throw std::runtime_error("The previous video surface could not detach");
-        }
         place(pane->parent, box);
         if (presented != requested) {
             ShowWindow(child, SW_SHOWNOACTIVATE);
             (void)must(renderer->presentSurface({}, black, displayOptions()));
+            ++present_count;
             presented = requested;
             message.clear();
         }

@@ -187,10 +187,18 @@ void verifyResize(sdk::Renderer& renderer, sdk::Renderer& reference, HiddenWindo
     report.compare(must(renderer.finishFrame(offscreen)), render(reference, scene("A"), target_b), validation);
     const auto fresh = must(renderer.submitSurfaceFrame(scene("WX"), clear));
     report.compare(must(renderer.finishFrame(fresh)), render(reference, scene("WX"), resized_surface), validation);
+    const auto retiring = must(renderer.submitSurfaceFrame(scene("A"), clear));
+    const auto kept = must(renderer.submitFrame(scene("WX"), target_b));
+    must(renderer.retireSurfaceFrames());
+    check(rejected(renderer.finishFrame(retiring), stale_frame), "Retire kept an old surface ticket");
+    report.compare(must(renderer.finishFrame(kept)), render(reference, scene("WX"), target_b), validation);
+    report.compare(must(renderer.finishFrame(must(renderer.submitSurfaceFrame(scene("A"), clear)))),
+                   render(reference, scene("A"), resized_surface), validation);
     const auto detaching = must(renderer.submitSurfaceFrame(scene("A"), clear));
     must(renderer.detachSurface());
     check(rejected(renderer.finishFrame(detaching), stale_frame) &&
           rejected(renderer.submitSurfaceFrame(scene("A"), clear), invalid_state), "Detached surface accepted old rendering");
+    check(rejected(renderer.retireSurfaceFrames(), invalid_state), "Retired a missing swapchain");
     check(!IsWindowVisible(window.handle), "The resize test made its host window visible");
     verifyReleased(renderer);
 }

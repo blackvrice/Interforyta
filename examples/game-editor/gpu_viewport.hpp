@@ -20,6 +20,7 @@ public:
 
 private:
     void detach() noexcept;
+    void park();
     bool place(HWND parent, RECT rectangle);
     [[nodiscard]] sdk::DisplayListOptions display() const;
     const sdk::Options options;

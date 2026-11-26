@@ -4,6 +4,7 @@
 #ifdef GUI_MEDIA_VIDEO
 #include "video_fixture.hpp"
 #include "video_preview.hpp"
+#include "../docking/editor_soak.hpp"
 #include <chrono>
 #endif
 
@@ -230,6 +231,20 @@ void verifyBorrowedUpload(sdk::Renderer& renderer, bool validation) {
     const auto rejected = renderer.uploadViewport({1, 2, sdk::Format::rgba8_unorm, 8, bytes.first(11)});
     require(!rejected && rejected.error().code == sdk::ErrorCode::invalid_argument, "Short padded viewport upload was accepted");
     auto source = mustVideo(renderer.uploadViewport({1, 2, sdk::Format::rgba8_unorm, 8, bytes}));
+    constexpr sdk::OffscreenTarget letterbox{17, 13, sdk::Format::rgba8_unorm, {21, 39, 57, 255}};
+    const auto direct = mustVideo(renderer.finishFrame(mustVideo(renderer.submitFrame({}, letterbox,
+        {1., sdk::ViewportLayer{source, {3, 1, 9, 11}}}))));
+    const auto general = mustVideo(renderer.finishFrame(mustVideo(renderer.submitFrame({}, letterbox,
+        {2., sdk::ViewportLayer{source, {1.5, .5, 4.5, 5.5}}}))));
+    require(direct.pixels == general.pixels && direct.statistics.draw_calls == 1 && general.statistics.draw_calls == 2 &&
+        direct.pixels.front() == letterbox.clear && (!validation || (direct.validation_errors == 0 && general.validation_errors == 0)),
+        "Opaque letterboxed upload differs from general composition");
+    pixels[0].alpha = 128;
+    auto translucent = mustVideo(renderer.uploadViewport({1, 2, sdk::Format::rgba8_unorm, 8, bytes}));
+    const auto blended = mustVideo(renderer.finishFrame(mustVideo(renderer.submitFrame({}, letterbox,
+        {1., sdk::ViewportLayer{translucent, {3, 1, 9, 11}}}))));
+    require(blended.statistics.draw_calls == 2 && blended.pixels != direct.pixels,
+        "Nonopaque upload bypassed source-over composition");
     pixels.fill({255, 255, 255, 255});
     const auto ticket = mustVideo(renderer.submitFrame({}, {1, 2}, {1., sdk::ViewportLayer{source, {0, 0, 1, 2}}}));
     source = {};
@@ -320,16 +335,84 @@ void verifyVideo(App& app, VideoPreview& video, bool validation) {
                  "\"letterboxing\":true,\"padded_upload\":true,\"resize_and_redock\":true,\"end_of_source\":true,\"close\":true}\n";
 }
 
+void soakVideo(App& app, VideoPreview& video, const Editor& editor, docking::soak::Settings settings, bool validation) {
+    namespace stress = docking::soak;
+    const auto initial = editor.project().find(1).value();
+    const auto capture = [&] { return mustVideo(video.device().finishFrame(video.capture())); };
+    const auto await = [&](Frame source, Effect effect = Effect::original) {
+        awaitVideo(app, video, "soak source", [&] { return video.displayed() == VideoKey{source, effect}; });
+    };
+    const auto at = [&](Frame frame, bool ruler) {
+        const auto area = stress::body(app, timeline_pane);
+        return LayoutPoint{area.x + 64.5 + 3 * static_cast<double>(frame), area.y + (ruler ? 32 : 56)};
+    };
+    const auto scrub = [&](Frame frame) { stress::click(app, at(frame, true)); };
+    await(0);
+    SendMessageW(app.main.handle, WM_KEYDOWN, VK_F2, 0);
+    const auto baseline = app.workspace.save();
+    const auto cycle = [&]() -> std::uint64_t {
+        stress::drag(app, at(40, false), at(46, false));
+        require(editor.project().find(1)->start == initial.start + 6, "Soak clip move did not commit");
+        stress::drag(app, at(46, false), at(40, false));
+        require(editor.project().find(1) == initial, "Soak clip inverse move did not restore the model");
+        scrub(22);
+        await(10);
+        const auto first = video.capture();
+        scrub(36);
+        scrub(53);
+        await(41);
+        const auto second = video.capture();
+        auto& renderer = video.device();
+        std::uint64_t compared = verifyPixels(mustVideo(renderer.finishFrame(second)), 41, validation);
+        compared += verifyPixels(mustVideo(renderer.finishFrame(first)), 10, validation);
+
+        stress::click(app, stress::tab(app, effects_pane));
+        const auto effects = stress::body(app, effects_pane);
+        stress::click(app, {effects.x + 24, effects.y + 85});
+        require(editor.project().find(1)->effect == Effect::monochrome, "Soak effect did not reach the selected clip");
+        await(41, Effect::monochrome);
+        const auto mono = capture();
+        require(std::ranges::all_of(mono.pixels, [](core::RenderColor color) { return color.red == color.green && color.green == color.blue && color.alpha == 255; }) &&
+            std::ranges::any_of(mono.pixels, [](core::RenderColor color) { return color.red > 0; }) &&
+            (!validation || mono.validation_errors == 0), "Soak monochrome frame differs");
+        compared += mono.pixels.size();
+        stress::click(app, {effects.x + 24, effects.y + 54});
+        await(41);
+
+        stress::click(app, stress::tab(app, audio_pane));
+        const auto audio = stress::body(app, audio_pane);
+        const LayoutPoint mute{audio.x + 10 + (audio.width - 20) * .61, audio.y + 61};
+        stress::click(app, mute);
+        require(editor.project().tracks()[2].mute && !editor.project().audioLevel(2, editor.cursor()), "Soak mixer mute did not publish");
+        stress::click(app, mute);
+        require(!editor.project().tracks()[2].mute && editor.project().audioLevel(2, editor.cursor()) > 0, "Soak mixer restore did not publish");
+        compared += verifyPixels(stress::exerciseSurface(app, video, preview_pane), 41, validation);
+        await(41);
+        scrub(12);
+        await(0);
+        compared += verifyPixels(capture(), 0, validation);
+        require(editor.project().find(1) == initial && editor.project().size() == 4 && editor.cursor() == 12 &&
+            app.workspace.save() == baseline, "Media cycle did not restore its initial model and layout");
+        return compared;
+    };
+    stress::run("media", app, video, settings, validation, cycle);
+}
+
 int runVideo(int argc, wchar_t** argv) {
-    const bool verify = std::wstring_view(argv[1]) == L"--verify-video";
+    const bool soak = std::wstring_view(argv[1]) == L"--soak-video";
+    const bool verify = soak || std::wstring_view(argv[1]) == L"--verify-video";
     require(argc >= 3, "Specify a local video file or a verification output folder");
     auto input = std::filesystem::absolute(argv[2]);
     std::filesystem::path layout;
     sdk::Options options;
+    docking::soak::Settings settings;
     for (int index = 3; index < argc; ++index) {
         const std::wstring_view argument = argv[index];
         if (argument == L"--warp") options.adapter_class = sdk::AdapterClass::software;
         else if (argument == L"--validation") options.validation = true;
+        else if (soak && argument == L"--active-seconds" && index + 1 < argc) settings.active_seconds = docking::soak::secondsArgument(argv[++index]);
+        else if (soak && argument == L"--idle-seconds" && index + 1 < argc) settings.idle_seconds = docking::soak::secondsArgument(argv[++index]);
+        else if (soak && argument == L"--warmup" && index + 1 < argc) settings.warmup_cycles = docking::soak::secondsArgument(argv[++index]);
         else if (!verify && argument == L"--layout" && index + 1 < argc) layout = argv[++index];
         else throw std::runtime_error("Unknown video preview option");
     }
@@ -337,6 +420,7 @@ int runVideo(int argc, wchar_t** argv) {
         std::filesystem::create_directories(input);
         input /= L"preview-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64()) + L".mp4";
         encodeVideoFixture(input);
+        if (soak) { layout = input; layout.replace_extension(L".layout"); }
     }
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     VideoPreview video(input, options);
@@ -344,7 +428,8 @@ int runVideo(int argc, wchar_t** argv) {
     App app(verify, layout, makeWorkspace(), media_labels, L"GraphicsUI Media Editor", &editor);
     app.sync();
     if (!verify) return run();
-    verifyVideo(app, video, options.validation);
+    if (soak) soakVideo(app, video, editor, settings, options.validation);
+    else verifyVideo(app, video, options.validation);
     return 0;
 }
 #endif
@@ -353,7 +438,7 @@ int runVideo(int argc, wchar_t** argv) {
 
 int wmain(int argc, wchar_t** argv) try {
 #ifdef GUI_MEDIA_VIDEO
-    if (argc >= 2 && (std::wstring_view(argv[1]) == L"--video" || std::wstring_view(argv[1]) == L"--verify-video"))
+    if (argc >= 2 && (std::wstring_view(argv[1]) == L"--video" || std::wstring_view(argv[1]) == L"--verify-video" || std::wstring_view(argv[1]) == L"--soak-video"))
         return runVideo(argc, argv);
 #endif
     const auto [test, file] = options(argc, argv, "Usage: gui_media_editor_win32 [--layout file | --verify file]");

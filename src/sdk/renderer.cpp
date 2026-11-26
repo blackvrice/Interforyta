@@ -131,6 +131,9 @@ Accumulated GlyphPS(Fragment input) {
     if (input.uv.x >= 0.0) color.a *= image.Load(int3(int2(input.uv), 0)).a;
     return accumulate(color);
 }
+float4 OpaqueViewportPS(Fragment input) : SV_Target0 {
+    return image.SampleLevel(pointClamp, float2(-3.0 - input.uv.x, input.uv.y), 0.0);
+}
 Accumulated ViewportPS(Fragment input) {
     if (input.uv.x <= -2.0 && input.uv.x > -6.0)
         return accumulate(image.SampleLevel(pointClamp, float2(-3.0 - input.uv.x, input.uv.y), 0.0));
@@ -151,7 +154,7 @@ gfx::Color clearColor(RenderColor color) noexcept {
     return {color.red / 255.0f, color.green / 255.0f, color.blue / 255.0f, color.alpha / 255.0f};
 }
 
-struct Pipelines { gfx::PipelinePtr solid, textured, accumulate, glyphs, viewport, resolve; };
+struct Pipelines { gfx::PipelinePtr solid, textured, opaque_viewport, accumulate, glyphs, viewport, resolve; };
 
 gfx::PipelinePtr createDepthViewportPipeline(gfx::Device& device) {
     constexpr std::string_view source = R"(
@@ -189,6 +192,8 @@ Pipelines createPipelines(gfx::Device& device, const gfx::DeviceCaps& caps, bool
         desc.bindingLayout.samplers = {{0, 0, gfx::ShaderVisibility::Fragment, gfx::SamplerFilter::Point, gfx::SamplerAddress::Clamp}};
         pipelines.textured = checked(device.createGraphicsPipeline(desc), "Create RGBA8 textured pipeline");
         if (caps.multipleRenderTargets) {
+            desc.fragment = checked(gfx::compileHlsl(shader, "OpaqueViewportPS", gfx::ShaderStage::Fragment), "Compile opaque viewport pixel shader");
+            pipelines.opaque_viewport = checked(device.createGraphicsPipeline(desc), "Create opaque viewport pipeline");
             // The pinned SDK blends RGB with source-over factors and overwrites the alpha channel.
             // RGB attachments accumulate opacity and squared transmittance using their own source alpha.
             desc.bindingLayout = {};
@@ -302,6 +307,7 @@ struct FrameRecording {
     gfx::TexturePtr viewport;
     FrameOutput output = FrameOutput::readback;
     bool measure_gpu{};
+    bool direct_viewport{};
 };
 
 struct AttachedSurface {
@@ -646,6 +652,7 @@ Capabilities capabilitiesFor(const gfx::DeviceCaps& caps, const Pipelines& pipel
 struct ViewportImage::State {
     std::uint64_t owner, generation;
     gfx::TexturePtr texture;
+    bool opaque{};
 };
 
 Result<std::vector<AdapterInfo>> enumerateAdapters(Backend backend) {
@@ -851,7 +858,8 @@ struct Renderer::Impl {
             checked(commands->beginRenderPass(color, clear), "Begin geometry render pass");
         }
         if (indices) {
-            const auto& geometry_pipeline = sampled.texture ? pipelines.textured : pipelines.solid;
+            const auto& geometry_pipeline = recording.direct_viewport ? pipelines.opaque_viewport :
+                (sampled.texture ? pipelines.textured : pipelines.solid);
             const auto& text_pipeline = uses_glyphs ? pipelines.glyphs : pipelines.accumulate;
             const auto& composition_pipeline = recording.viewport ? pipelines.viewport : text_pipeline;
             const auto& pipeline = source_over ? composition_pipeline : geometry_pipeline;
@@ -861,7 +869,9 @@ struct Renderer::Impl {
             if (sampled.texture)
                 checked(commands->bindResources({{{0, 0, sampled.texture}}, {}}), "Bind uploaded texture");
             const auto& atlas = updated_atlas.texture ? updated_atlas.texture : glyph_texture;
-            if (recording.viewport) {
+            if (recording.direct_viewport) {
+                checked(commands->bindResources({{{0, 0, recording.viewport}}, {}}), "Bind opaque viewport texture");
+            } else if (recording.viewport) {
                 const auto& mask = uses_glyphs ? atlas : recording.viewport;
                 checked(commands->bindResources({{{0, 0, recording.viewport}, {0, 1, mask}}, {}}), "Bind viewport and glyph sources");
             } else if (uses_glyphs) {
@@ -953,6 +963,14 @@ struct Renderer::Impl {
             backbuffer = checked(surface->swapchain->acquire(), "Acquire current swapchain buffer");
         }
         if (profile) profile->display_prepare_cpu_ms = milliseconds(Clock::now() - begin);
+        // An opaque, standalone viewport over an opaque clear does not need the three
+        // accumulation targets. Use the exact same snapped geometry and UV expression as
+        // the general path, including clipping and letterbox edges.
+        if (geometry->uses_viewport && list.commands().empty() && display.dpi_scale == 1. &&
+            display.viewport->image.state_->opaque && target.clear.alpha == 255) {
+            return recordFrame({std::span(geometry->vertices).first(4), geometry->indices, {}}, target, list.treeRevision(),
+                {geometry->batches, false, false, std::move(backbuffer), std::move(viewport), output, measure_gpu, true}, profile);
+        }
         return recordFrame({geometry->vertices, geometry->indices, {}}, target, list.treeRevision(),
                            {geometry->batches, geometry->source_over, geometry->uses_glyphs, std::move(backbuffer),
                             geometry->uses_viewport ? std::move(viewport) : nullptr, output, measure_gpu}, profile);
@@ -1256,6 +1274,15 @@ Result<ViewportImage> Renderer::uploadViewport(TextureView source) {
         state->owner = impl_->renderer_id;
         state->generation = impl_->device_generation;
         state->texture = std::move(texture.texture);
+        // Ignore caller row padding; every sampled pixel, not the borrowed byte extent,
+        // must be opaque before selecting the replacement-only composition path.
+        state->opaque = true;
+        for (std::size_t y = 0; y < source.height && state->opaque; ++y) {
+            const auto row = source.bytes.subspan(y * source.row_stride_bytes, std::size_t(source.width) * sizeof(RenderColor));
+            for (std::size_t x = 3; x < row.size(); x += sizeof(RenderColor)) {
+                if (row[x] != std::byte{255}) { state->opaque = false; break; }
+            }
+        }
         ViewportImage image;
         image.state_ = std::move(state);
         return image;
@@ -1312,6 +1339,7 @@ Result<ViewportImage> Renderer::renderDepthViewport(std::span<const ViewportVert
         state->owner = impl_->renderer_id;
         state->generation = impl_->device_generation;
         state->texture = std::move(color);
+        state->opaque = target.clear.alpha == 255;
         ViewportImage image;
         image.state_ = std::move(state);
         return image;
@@ -1399,6 +1427,16 @@ Result<void> Renderer::resizeSurface(std::uint32_t width, std::uint32_t height) 
                                         "Recreate swapchain after a failed resize");
         }
         surface.description = requested;
+        impl_->cancelSurfaceFrames();
+        return {};
+    });
+}
+
+Result<void> Renderer::retireSurfaceFrames() {
+    return adapterOperation<void>([&]() -> Result<void> {
+        impl_->requireSurface();
+        impl_->waitSurfaceFrames();
+        impl_->surface_timing.reset();
         impl_->cancelSurfaceFrames();
         return {};
     });
