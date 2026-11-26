@@ -4,6 +4,7 @@ import json
 import sys
 
 from gxml_authoring import query
+import gxml_designer
 from gxml_language import Workspace, document_path
 
 MAX_MESSAGE = 1024 * 1024
@@ -93,11 +94,18 @@ class Server:
         try:
             if method == "shutdown":
                 self.state, result = "shutdown", None
-            elif method in ("textDocument/completion", "textDocument/hover", "textDocument/definition", "graphicsUI/documentIr"):
+            elif method in ("textDocument/completion", "textDocument/hover", "textDocument/definition",
+                            "graphicsUI/documentIr", "graphicsUI/designSnapshot", "graphicsUI/designPatch"):
                 path = document_path(params["textDocument"]["uri"])
+                if method == "graphicsUI/designPatch":
+                    self.refresh()
                 analysis = self.workspace.analysis_for(path)
                 if method == "graphicsUI/documentIr":
                     result = analysis.ir() if analysis else None
+                elif method == "graphicsUI/designSnapshot":
+                    result = gxml_designer.snapshot(analysis)
+                elif method == "graphicsUI/designPatch":
+                    result = gxml_designer.patch(analysis, params["expectedRevision"], params["edit"])
                 else:
                     source = self.workspace.open.get(path)
                     result = query(method.rsplit("/", 1)[1], source, params["position"], analysis)

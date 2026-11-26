@@ -193,20 +193,26 @@ class Analysis:
         target = next((source for source in sources if error.origin and source.path.name == error.origin.file), sources[0])
         self.diagnostics.append((target, target.diagnostic(error.code or "E_GXML", error.detail, error.origin)))
 
+    def inputs(self):
+        return [(role, source) for role, source in enumerate((self.markup, self.style, self.model_source)) if source]
+
+    def encode(self):
+        document = self.document
+        return gxml_ir.encode(document.nodes, document.rules, self.model, document.resources, document.resource_spans,
+                              [(role, source.path.name, source.raw) for role, source in self.inputs()])
+
     def ir(self):
         if self.document is None:
             return None
-        sources = [(role, source) for role, source in enumerate((self.markup, self.style, self.model_source)) if source]
         document = self.document
         try:
-            compiled = gxml_ir.encode(document.nodes, document.rules, self.model, document.resources,
-                                      document.resource_spans, [(role, source.path.name, source.raw) for role, source in sources])
+            compiled = self.encode()
         except schema.Diagnostic:
             return None
         return {"format": gxml_ir.FORMAT, "schema": gxml_ir.SCHEMA, "sha256": sha256(compiled).hexdigest(),
                 "documentId": document.nodes[0].id,
                 "sources": [{"uri": source.uri, "version": source.version, "sha256": sha256(source.raw).hexdigest()}
-                            for _, source in sources],
+                            for _, source in self.inputs()],
                 "nodes": [{"id": node.id, "definition": self.markup.byte_location(node.span),
                            "uses": [self.markup.byte_location(span) for span in node.use_spans]} for node in document.nodes],
                 "rules": [self.style.byte_location(rule.span) for rule in document.rules]}

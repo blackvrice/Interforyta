@@ -33,6 +33,8 @@ code --new-window "--extensionDevelopmentPath=$PWD/editors/vscode" "$PWD/prototy
 
 `graphicsUI/documentIr` 요청에 열린 문서의 `textDocument.uri`를 전달하면 현재 0.3 IR의 SHA-256, 원본 개정·지문과 확장한 노드·규칙의 위치를 반환한다. 정의와 각 `Use` 위치는 별도로 제공한다. 해시는 디스크 파일이나 편집기 버퍼로 실제 컴파일한 바이트에 대응한다. 컴파일 오류가 있는 개정에는 `null`을 반환한다. VS Code 확장은 `documentIr(uri)`로 같은 응답을 제공한다. [제품 IR 계약](GXML_DOCUMENT_IR.md)
 
+Designer는 `graphicsUI/designSnapshot`과 `graphicsUI/designPatch`로 같은 편집기 버퍼와 컴파일러를 사용한다. [시각 편집과 Core Preview](GXML_DESIGNER.md)
+
 ## 재현과 검증
 
 ```powershell

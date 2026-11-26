@@ -55,6 +55,9 @@ target_include_directories(gui_gxml_core_document PRIVATE "${generated}")
 target_link_libraries(gui_gxml_core_document PRIVATE GraphicsUI::Core)
 add_dependencies(gui_gxml_core_document gui_gxml_core_sources)
 
+add_executable(gui_gxml_designer_preview designer_preview.cpp)
+target_link_libraries(gui_gxml_designer_preview PRIVATE GraphicsUI::Core)
+
 if(BUILD_TESTING)
   add_test(NAME gxml_compiler_contracts
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_gxml_compiler.py"
@@ -69,6 +72,10 @@ if(BUILD_TESTING)
   add_test(NAME gxml_lsp_contracts
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_gxml_lsp.py")
   set_tests_properties(gxml_lsp_contracts PROPERTIES TIMEOUT 90)
+  add_test(NAME gxml_designer_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_gxml_designer.py"
+      --preview "$<TARGET_FILE:gui_gxml_designer_preview>")
+  set_tests_properties(gxml_designer_contracts PROPERTIES TIMEOUT 90)
 endif()
 
 add_subdirectory(aot)

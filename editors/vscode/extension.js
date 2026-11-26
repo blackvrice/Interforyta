@@ -3,6 +3,7 @@
 const vscode = require('vscode');
 const path = require('node:path');
 const {spawn} = require('node:child_process');
+const {Designer} = require('./designer');
 
 const selector = [{scheme: 'file', language: 'gxml'}, {scheme: 'file', language: 'gcss'}];
 const triggers = ['<', ' ', '"', '{', ':', '.', '#', '('];
@@ -157,11 +158,18 @@ function activate(context) {
         workspaceFolders: (vscode.workspace.workspaceFolders || []).map(folder => ({uri: folder.uri.toString(), name: folder.name}))
     }).then(() => connection.notify('initialized', {}));
     ready.catch(report);
-    const notify = (method, params) => { void ready.then(() => connection.notify(method, params)).catch(report); };
-    const query = async (method, uri, position) => {
+    const designers = new Map();
+    const request = async (method, params) => {
         await ready;
-        return connection.request(method, {textDocument: {uri: uri.toString()}, position});
+        return connection.request(method, params);
     };
+    const notify = (method, params) => {
+        void ready.then(() => {
+            connection.notify(method, params);
+            for (const view of designers.values()) view.schedule();
+        }).catch(report);
+    };
+    const query = (method, uri, position) => request(method, {textDocument: {uri: uri.toString()}, position});
     const open = document => {
         if (matches(document)) notify('textDocument/didOpen', {textDocument: {...identity(document),
             languageId: document.languageId, text: text(document)}});
@@ -203,7 +211,33 @@ function activate(context) {
             return result ? new vscode.Location(vscode.Uri.parse(result.uri), range(result.range)) : undefined;
         }
     }));
-    return {documentIr: uri => query('graphicsUI/documentIr', uri)};
+    const openDesigner = async uri => {
+        const document = uri ? await vscode.workspace.openTextDocument(uri) : vscode.window.activeTextEditor?.document;
+        if (!document || document.languageId !== 'gxml' || document.uri.scheme !== 'file') {
+            throw new Error('Open a GXML file to use the Designer.');
+        }
+        const key = document.uri.toString();
+        const previous = designers.get(key);
+        if (previous) {
+            previous.panel.reveal(undefined, true);
+            return previous;
+        }
+        const view = new Designer(context, document.uri, request, () => designers.delete(key));
+        context.subscriptions.push(view.panel);
+        designers.set(key, view);
+        return view;
+    };
+    context.subscriptions.push(vscode.commands.registerCommand('graphicsui.openDesigner', async () => {
+        try {
+            await openDesigner();
+        } catch (error) {
+            void vscode.window.showErrorMessage(error.message);
+        }
+    }));
+    context.subscriptions.push(vscode.window.onDidChangeTextEditorSelection(({textEditor}) => {
+        designers.get(textEditor.document.uri.toString())?.selectSource(textEditor);
+    }));
+    return {documentIr: uri => query('graphicsUI/documentIr', uri), openDesigner};
 }
 
 async function deactivate() {

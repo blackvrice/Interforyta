@@ -1,0 +1,82 @@
+{
+  "task_id": "P8-08",
+  "date_seoul": "2026-11-26",
+  "parent_commit": "3c474bdf7fc8f8601e7f77b72dfb08c82344b8f3",
+  "platform": "Windows x64 MSVC Release, RelWithDebInfo AddressSanitizer, VS Code Extension Development Host",
+  "ctest_release_passed": 81,
+  "ctest_asan_passed": 4,
+  "designer_protocol_cases": 6,
+  "lsp_protocol_cases": 9,
+  "editor": {
+    "result": "passed",
+    "editor": "Visual Studio Code",
+    "version": "1.147.0",
+    "canvas": [
+      280,
+      128
+    ],
+    "hierarchyNodes": 10,
+    "selectedFromSource": "save",
+    "selectedAfterEdit": "save",
+    "initialPixel": [
+      24,
+      32,
+      48,
+      255
+    ],
+    "editedPixel": [
+      18,
+      52,
+      86,
+      255
+    ],
+    "markupPatch": "single-range with escaped Unicode",
+    "stylePatch": "single declaration",
+    "undoRedo": "source and Canvas verified",
+    "staleAndInvalidPatches": "rejected",
+    "invalidBuffer": "last valid Canvas retained; valid buffer recovered",
+    "initialIR": "30c4e1f243bdd10ff7837931ac9ef1d2185e550fefe61230583cb6e0ce2eb8b6",
+    "recoveredIR": "1410448f26d637c677840b91e1fbd42100b4d77912eb9cfc5732434d73ad9a47",
+    "nativeRendererFailure": "last valid Canvas retained; native rendering recovered",
+    "nativeRecoveryPixel": [
+      35,
+      69,
+      103,
+      255
+    ],
+    "nativeRecoveryIR": "f6bb750bc186a90dba990d09b6c0ee5009fd6308ed5cbdbc7227a6daeab4ca50"
+  },
+  "compatibility_sha256": {
+    "layout.map.json": "0d22db243103c0dee0d22e59615e89f54ffd79adaacf7a77a65f5d72a981ad21",
+    "core.generated.hpp": "acfa9a7d69b6adfa172c74675bba27ac748abb4b896326d31857a03431741115",
+    "core.guir": "30c4e1f243bdd10ff7837931ac9ef1d2185e550fefe61230583cb6e0ce2eb8b6",
+    "document.guib": "00a799af952c196e842bd512243f96b0a81f336b108d877e7f5f5301969cbd73",
+    "document.guih": "fb2f5019df8b9bb25097f6ea06c4a72ac9443dc61617ab6334276834404e88f5"
+  },
+  "source_sha256": {
+    ".github/workflows/gxml-contracts.yml": "ca4284788ee69f2a6cc93a834cc0c2a10abcdccc56ada424f2cda3fa8e7415c7",
+    "editors/vscode/designer.js": "9d01eae3b9c58073b64c005e5aa92ecb8fbea775d381775164ebb2c06dd9eebe",
+    "editors/vscode/extension.js": "1e0064b53e50ade99155b0611c46762e4f19d72f9c8d811be7d0809b8ee1e6bc",
+    "editors/vscode/media/designer.css": "875b8d085b470bcbf3990af770fdc9613a49b108d7c5adfe44e69f7c090ff234",
+    "editors/vscode/media/designer.js": "4eeaaa2e081487961c77f6d7475ada192cba7ba0fd50280dfa09c65f304c7bbb",
+    "editors/vscode/package.json": "852599df48400e51969e43d66cef270fb98d6500de1761e0493e58d678b5c48d",
+    "prototypes/gxml/.graphicsui.json": "d0780806c9fdc445f5c13144f12d0f79f49251a7780895e9c4fe88554ef55287",
+    "prototypes/gxml/CMakeLists.txt": "6bd486b004e695151bbebb30f6c41811cb23d19c0616b45193fdfca8d4794c3c",
+    "prototypes/gxml/core-settings.gxml": "d9745c5a450ae8e63487a4cc87b2d5bbf5c771f343ea418daaa1e3b456b9e8cb",
+    "prototypes/gxml/core-settings.gcss": "86d6c46a6fb85aea4ffe55068a7a192ce55a177eefd9bbe3de7125b4aca95f0a",
+    "prototypes/gxml/registered.model.json": "38bc0148cd4eb939844d54e08472c7d66e2db1d3915ddde3eda0314be8e72b14",
+    "prototypes/gxml/designer_preview.cpp": "7fec3ac2ab9cd3adda8ece83c7d0816ef42f1d2a0f15a1e63841d4ae7f849ebb",
+    "tests/test_gxml_designer.py": "dbdfc6d04bbe12d10d52f0c3a731c16aa52b00c946045e9ca3ae7a33b4ae7238",
+    "tests/vscode_designer_smoke.js": "fa4695aba90ac7d63201709e0d0ecf18af17061fc3fb89bd99e1e5668484d312",
+    "tests/vscode_gxml_smoke.js": "083d9f1b4510a8a4924445d706be3673930f8aaab105d68c7d35360468d35658",
+    "tools/gxml_designer.py": "17948aef4592389d55595991c20aa39fa746b3158b231d752348b45a59c17b73",
+    "tools/gxml_language.py": "3b16a9bb574cbc0c029de6139791bc9df852d51d4bc076ffd07b7a21cc86512f",
+    "tools/gxml_lsp.py": "8d5cc3b51174fb6ccb025c028543fdecb667476856316c8a9cabcffa4ff997d5"
+  },
+  "evidence_sha256": {
+    "release.xml": "1a8b5e72cddd8ae31e39f770ce7363218c194e189ac2c688215d58776b6d0dda",
+    "asan.xml": "2f2e10053de65d1843f62768a8cfd80cc3cb98b52caac5c3f9c397c27edc36b2",
+    "editor.json": "40ff391cef1a054bf7d58bf5ac908fc527f2143f1c059b19520f2d56920d2057",
+    "lsp-editor.json": "7e934fa37d0fea31fd565861ccdc2921cf8e10fdc248874558c341a3d2564d29"
+  }
+}

@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | P8-08 시각 편집과 Preview | **미진행**. Canvas·Hierarchy·Inspector를 개정 기반 문서 편집, 부분 패치 및 Preview 복구에 연결해야 한다. |
-| 이번 요청의 작업 | [P8-07 IDE 언어 서비스](ROADMAP_STATUS.md#p8-07) | **완료**. VS Code에서 자동완성·정의 이동·저장 전 진단·외부 모델 감시와 IR 위치를 검증했다. |
+| ▶ 다음 개발 포커스 | P9-01 Dock·레이아웃 저장 | **미진행**. Core Split·입력과 Windows 창 검증을 바탕으로 Dock·탭·포커스 및 배치 저장·복원을 구현해야 한다. |
+| 이번 요청의 작업 | [P8-08 시각 편집과 Preview](ROADMAP_STATUS.md#p8-08) | **완료**. VS Code Canvas·Hierarchy·Inspector의 부분 편집과 Undo/Redo, 마지막 정상 Preview 유지·복구를 검증했다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](ROADMAP_STATUS.md#p7-06) | Win32 자동 검증을 마쳤고 실제 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
 | 보조기기 환경 대기 | [P7-05 접근성](ROADMAP_STATUS.md#p7-05) | Windows UI Automation 자동 검증을 마쳤고 실제 스크린 리더와 Linux·macOS 접근성 어댑터 작업이 남았다. |
 | Linux·macOS 실제 입력 대기 | [P7-04 Linux·macOS 텍스트 입력](ROADMAP_STATUS.md#p7-04) | GTK4·AppKit 자동 검증을 마쳤고 실제 데스크톱 입력기 확인이 남았다. |
@@ -322,7 +322,7 @@ Mock 결과는 GPU 성능으로 보고하지 않는다. 출력이 없는 parser�
 | P5-08 | 완료 | 0.3 제품 IR 후보 | 버전형 `.guir`와 설치 Core 검증 로더, 등록 타입·리소스·원본 범위 및 7개 프레임 동등성. Graphics 지원·fallback·펜스 경계를 기록했다. [상세](ROADMAP_STATUS.md#p5-08) |
 | P5-09 | 완료 | 0.3 AOT·배포 후보 | C++/Binary UI/Bytecode/Hybrid 네 출력, 전용 구성 명령·문자열 풀, Hybrid 토폴로지 지문, 콘텐츠 캐시와 CMake 증분 빌드. 10개·500개 노드에서 동일 화면과 비용을 측정했다. [상세](ROADMAP_STATUS.md#p5-09) |
 | P8-07 | 완료 | 0.4 IDE | 공통 컴파일러 기반 LSP, 자동완성·hover·정의 이동·UTF-16 진단과 IR 원본 범위. 실제 VS Code의 저장 전 버퍼와 외부 파일 감시를 대조했다. [상세](ROADMAP_STATUS.md#p8-07) |
-| P8-08 | 미진행 | **▶ 다음 개발 포커스** · 0.4 시각 편집 | P8-07 및 P8-01~06 완료. Canvas·Hierarchy·GCSS Inspector·GXML/GCSS 편집·주석과 부분 패치·동기화, Preview 실패 복구 및 Designer 확장 검증이 남았다. |
+| P8-08 | 완료 | 0.4 시각 편집 | Core Canvas·Hierarchy·GXML/GCSS Inspector, 개정 기반 부분 패치·주석 보존·Undo/Redo와 소스/렌더러 오류 복구를 실제 VS Code에서 검증했다. [상세](ROADMAP_STATUS.md#p8-08) |
 | P9-07 | 미진행 | 0.5 확장·소비자 | P5-07, P7과 P9-05. GCSS Game과 Native/Graphics 확장 소비, Sandbox 독립 어댑터, HUD·월드 UI·게임패드와 사용자 UI 권한·쿼터 검증. |
 | P10-08 | 미진행 | 0.6 배포 후보 | P10-01~07 및 P5-09/P8/P9 언어 수용. 플랫폼·SDK 설치, 배포 모드, 제품 API·문서 포맷 호환성·성능 및 릴리스 회귀. |
 
@@ -396,7 +396,7 @@ Docking은 별도 작업이며 Split 구현으로 자동 완료 처리하지 않
 
 ## 13. Phase 8 — Developer Tools와 반복 개발 경험
 
-Phase 1에서 확인한 병목을 바탕으로 P8-01 컴포넌트 인스펙터부터 P8-06 UI 회귀 및 학습 도구까지 검증했다. P8-07부터는 제품 언어 스키마와 IR이 선행한다.
+Phase 1에서 확인한 병목을 바탕으로 P8-01~06의 Core·Win32 개발 도구를 검증했다. P8-07~08에서는 등록 스키마와 IR을 VS Code 언어 서비스와 시각 편집에 연결했다.
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
@@ -407,6 +407,8 @@ Phase 1에서 확인한 병목을 바탕으로 P8-01 컴포넌트 인스펙터�
 | P8-05 | 완료 | Win32 Settings 테마 토큰 편집, 오류 필드 진단, 이전 프레임 보존, 재적용과 초기화를 Core·WARP·GTX에서 검증했다. [상세](ROADMAP_STATUS.md#p8-05) | theme editor·live preview·reload | [테마 편집기](THEME_EDITOR.md) | 마지막 정상 화면 유지·오류 위치·상태 보존 범위·reload 실패 복구 |
 | P8-06 | 완료 | 설치 Core로 카운터 실습을 빌드하고 초기·클릭·축소의 스냅샷을 대조했다. 수정·차이 탐지·원본 복구 4회를 검증했다. [상세](ROADMAP_STATUS.md#p8-06) | snapshot·component docs·API examples | [UI 회귀 및 학습 도구](SNAPSHOT_LEARNING.md) | 결정적인 스냅샷, 예제 외부 빌드, 실제 수정 시간 재측정 |
 
+P8-07~08의 작업 상태와 수용 근거는 언어 후속 구현 표에서 확인한다. [언어 후속 구현](#p3-언어-보완과-후속-구현)
+
 **G8 통과 기준**: 도구가 실제 binding/layout/performance 오류를 재현·진단하는 데 도움이 되어야 한다.
 preview/hot reload 범위를 문법·style·C++ 구조별로 명시한다. 모든 변경의 무빌드 반영을 약속하지 않는다.
 
@@ -416,7 +418,7 @@ preview/hot reload 범위를 문법·style·C++ 구조별로 명시한다. 모�
 
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
-| P9-01 | 미진행 | 제품 API·window/focus 선행. 경쟁 Editor 고정3-pane는 자체 docking/persistence 데모가 아니다. [상세](ROADMAP_STATUS.md#not-started) | Split에서 Dock/undock/persistence 확장 | docking API·독립 데모 | drag/resize/tab/focus/layout 저장·복원·multi-DPI 검사 |
+| P9-01 | 미진행 | **▶ 다음 개발 포커스.** Core Split·입력과 Windows 다중 창 자동 검증을 바탕으로 Dock·탭·포커스 및 저장·복원을 구현한다. 실제 플랫폼 관찰은 해당 수용 조건에서 확인한다. [상세](ROADMAP_STATUS.md#not-started) | Split에서 Dock/undock/persistence 확장 | docking API·독립 데모 | drag/resize/tab/focus/layout 저장·복원·multi-DPI 검사 |
 | P9-02 | 미진행 | 제품 컴포넌트·timeline 모델이 없어 media shell/대량 조작 데모는 미구현이다. [상세](ROADMAP_STATUS.md#not-started) | Media Editor shell + timeline/data model | media demo | library/effects/inspector/audio-state·대량 timeline 조작 |
 | P9-03 | 미진행 | 제품 GPU/video 연결이 없어 실제 decode/texture ownership·동기화 데모가 없다. [상세](ROADMAP_STATUS.md#not-started) | Media 실제 GPU/video 연결 | viewport integration 예제 | placeholder와 실제 video/texture 경로 구분, ownership/동기화 |
 | P9-04 | 미진행 | 제품 scene/asset/property API가 없어 game editor의 동시 모델 갱신 데모는 미구현이다. [상세](ROADMAP_STATUS.md#not-started) | Game Editor shell + scene/asset/property | game demo | hierarchy/asset/console/inspector의 동시 모델 갱신 |

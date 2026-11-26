@@ -57,6 +57,8 @@ P5-09는 동일 문서와 상태 전이의 7개 Mock 프레임을 네 후보에�
 
 P8-07 LSP는 편집기 개정과 관련 파일을 공유 컴파일러에 전달한다. 등록 스키마 자동완성, hover, 정의 이동, UTF-16 진단, 현재 IR의 지문과 원본 범위를 제공한다. VS Code에서 저장 전 편집과 외부 모델 감시를 검증했다. [언어 서비스와 VS Code](GXML_LANGUAGE_SERVICE.md)
 
+P8-08 Designer는 같은 편집기 버퍼에서 생성한 IR을 Core Preview로 실행한다. Canvas·Hierarchy와 GXML·GCSS Inspector를 연결하고 개정과 원본 버퍼를 검사한 범위 패치를 적용한다. 잘못된 편집과 렌더러 실패에서 마지막 정상 프레임을 유지한다. [Designer 실행과 검증](GXML_DESIGNER.md)
+
 참조·rename, 포맷, quick fix와 다른 편집기 연동은 후속 도구 범위다. rename은 스코프를 확인한 문서 편집과 충돌 검사를 함께 적용한다. Designer는 같은 IR의 개정과 원본 위치를 사용한다.
 
 ## 리소스와 보안

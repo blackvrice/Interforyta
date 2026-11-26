@@ -10,6 +10,7 @@
   "activationEvents": ["onLanguage:gxml", "onLanguage:gcss"],
   "categories": ["Programming Languages"],
   "contributes": {
+    "commands": [{"command": "graphicsui.openDesigner", "title": "GraphicsUI: Open Designer"}],
     "languages": [
       {"id": "gxml", "aliases": ["GXML"], "extensions": [".gxml"]},
       {"id": "gcss", "aliases": ["GCSS"], "extensions": [".gcss"]}
@@ -26,6 +27,12 @@
           "default": "python",
           "scope": "application",
           "description": "Python 3.11 or newer executable for the GraphicsUI language server."
+        },
+        "graphicsUI.previewExecutable": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Path to the gui_gxml_designer_preview executable."
         }
       }
     }
