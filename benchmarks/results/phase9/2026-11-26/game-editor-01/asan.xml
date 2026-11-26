@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="7"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="sliveriver"
+	time="2"
+	timestamp="2026-11-26T12:30:02"
+	>
+	<testcase name="core_docking_contracts" classname="core_docking_contracts" time="0.0961066" status="run">
+		<properties/>
+		<system-out>{"core_docking":"passed","groups":4,"archive_boundaries":true,"thread_affinity":true}
+</system-out>
+	</testcase>
+	<testcase name="docking_demo_contracts" classname="docking_demo_contracts" time="0.103329" status="run">
+		<properties/>
+		<system-out>{"dock_demo":"passed","panes":4,"drag_cancel":true,"vertical_split":true,"keyboard_focus":true,"serialized_bytes":105}
+</system-out>
+	</testcase>
+	<testcase name="docking_win32_contracts" classname="docking_win32_contracts" time="0.286724" status="run">
+		<properties/>
+		<system-out>{"dock_win32":"passed","dpi_messages":[96,120,192],"real_owned_windows":3,"native_move_save_restore":true,"invalid_file_preserved_layout":true,"floating_dpi_changes":3,"redocked":3}
+</system-out>
+	</testcase>
+	<testcase name="media_editor_demo_contracts" classname="media_editor_demo_contracts" time="0.866645" status="run">
+		<properties/>
+		<system-out>{"media_editor_demo":"passed","tracks":8,"inserted":100000,"moved_in_one_edit":12500,"trimmed":4096,"erased":2048,"query_windows":2048,"max_visible":10,"insert_ms":371.942,"move_ms":25.0983,"trim_ms":4.4442,"erase_ms":3.5923,"query_ms":33.3343,"cpu_clock":"steady_clock","reference_matches":true}
+</system-out>
+	</testcase>
+	<testcase name="media_editor_win32_contracts" classname="media_editor_win32_contracts" time="0.26392" status="run">
+		<properties/>
+		<system-out>{"media_editor_win32":"passed","dpi":120,"clip_and_preview_pixels":true,"move_trim_group_cancel_scrub":true,"library_effects_audio":true,"inspector_repaint":true,"floating_layout_roundtrip":true,"zoom_delete":true}
+</system-out>
+	</testcase>
+	<testcase name="game_editor_demo_contracts" classname="game_editor_demo_contracts" time="0.376775" status="run">
+		<properties/>
+		<system-out>{"game_editor_demo":"passed","entities":8194,"windows":2048,"max_visible_rows":10,"console_limit":128,"shared_revision":true,"cycles_rejected":true,"selection_repaired":true,"utf8_names":true,"seed_ms":174.429,"projection_ms":20.5668,"scroll_ms":11.7279}
+</system-out>
+	</testcase>
+	<testcase name="game_editor_win32_contracts" classname="game_editor_win32_contracts" time="0.312666" status="run">
+		<properties/>
+		<system-out>{"game_editor_win32":"passed","dpi_messages":[120,192],"hierarchy_and_viewport_selection":true,"inspector_console_pixels":true,"asset_create_assign":true,"parent_and_visibility":true,"cycle_and_asset_rejection":true,"floating_inspector":true,"layout_roundtrip":true,"subtree_delete":true}
+</system-out>
+	</testcase>
+</testsuite>

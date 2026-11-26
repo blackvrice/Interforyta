@@ -1,0 +1,138 @@
+{
+  "task_id": "P9-04",
+  "date_seoul": "2026-11-26",
+  "parent_commit": "2ab9ecf1968082f089e64659bbbedcbf5e4468d1",
+  "environment": {
+    "cpu": "Intel Core i7-14700K",
+    "os": "Windows x64 build 26300.10075",
+    "compiler": "MSVC 19.44.35228.0",
+    "release": "Ninja Multi-Config, Release, stable SDK adapter and GXML study enabled; nested CTest compiler invocations use _CL_=/Z7. Full run with isolated desktop access.",
+    "sanitizer": "Ninja Multi-Config, RelWithDebInfo, MSVC /fsanitize=address; Core-only editor and Dock targets",
+    "installed": "Core-only GraphicsUI 0.0.1 EXACT"
+  },
+  "tests_passed": {
+    "release.xml": 102,
+    "focused.xml": 2,
+    "asan.xml": 7,
+    "installed.xml": 2
+  },
+  "portable_workload": {
+    "release.xml": {
+      "game_editor_demo": "passed",
+      "entities": 8194,
+      "windows": 2048,
+      "max_visible_rows": 10,
+      "console_limit": 128,
+      "shared_revision": true,
+      "cycles_rejected": true,
+      "selection_repaired": true,
+      "utf8_names": true,
+      "seed_ms": 3.397,
+      "projection_ms": 1.2133,
+      "scroll_ms": 0.8454
+    },
+    "focused.xml": {
+      "game_editor_demo": "passed",
+      "entities": 8194,
+      "windows": 2048,
+      "max_visible_rows": 10,
+      "console_limit": 128,
+      "shared_revision": true,
+      "cycles_rejected": true,
+      "selection_repaired": true,
+      "utf8_names": true,
+      "seed_ms": 3.36,
+      "projection_ms": 1.5516,
+      "scroll_ms": 0.9557
+    },
+    "asan.xml": {
+      "game_editor_demo": "passed",
+      "entities": 8194,
+      "windows": 2048,
+      "max_visible_rows": 10,
+      "console_limit": 128,
+      "shared_revision": true,
+      "cycles_rejected": true,
+      "selection_repaired": true,
+      "utf8_names": true,
+      "seed_ms": 174.429,
+      "projection_ms": 20.5668,
+      "scroll_ms": 11.7279
+    },
+    "installed.xml": {
+      "game_editor_demo": "passed",
+      "entities": 8194,
+      "windows": 2048,
+      "max_visible_rows": 10,
+      "console_limit": 128,
+      "shared_revision": true,
+      "cycles_rejected": true,
+      "selection_repaired": true,
+      "utf8_names": true,
+      "seed_ms": 10.2736,
+      "projection_ms": 4.8348,
+      "scroll_ms": 35.4091
+    }
+  },
+  "native": {
+    "game_editor_win32": "passed",
+    "dpi_messages": [
+      120,
+      192
+    ],
+    "hierarchy_and_viewport_selection": true,
+    "inspector_console_pixels": true,
+    "asset_create_assign": true,
+    "parent_and_visibility": true,
+    "cycle_and_asset_rejection": true,
+    "floating_inspector": true,
+    "layout_roundtrip": true,
+    "subtree_delete": true
+  },
+  "scope": "Editor consumes the Core TreeView, ListView and Dock APIs. Win32 tests inject messages into hidden HWNDs and compare GDI pixels. Scene uses a 2D schematic. Timings are single-run CPU elapsed milliseconds.",
+  "archived_layout": {
+    "version": 1,
+    "docked_panes": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "floating_pane": 3,
+    "bounds": [
+      1123,
+      74,
+      380,
+      320
+    ],
+    "focus": 3
+  },
+  "source_sha256": {
+    ".github/workflows/core-contracts.yml": "de9fce9b8dcb642f093e42adffa7ce9709d7338f6886e197b981e2be1bd7d9ad",
+    "CMakeLists.txt": "4058251ae2511f7e41fffe3010872786390838e086bd4ff6114a3a17ef24b6af",
+    "examples/docking/workspace.hpp": "6a6d856f9747dfd38d885c4bb2deaefc6eb4ea4b5ee4cd311fa99a2fa4ff3a00",
+    "examples/docking/win32_content.hpp": "8c2d3fbf5c4ed014a07895aaed2e106dc3b34c64643daaadafb0ec2737df2e65",
+    "examples/docking/win32_host.hpp": "6038f6a69e1040b04c0cd1a236203e8e0751a873e2d18a371125c53f9a67b140",
+    "examples/game-editor/CMakeLists.txt": "fb1cf462e1595d830d3da25ab4d784c33a81cd051505b1f7632c96747418ba8c",
+    "examples/game-editor/scene.hpp": "cef262c06dd347ff5ae77bbddf331ee9380d9eb95757a6af9bd1cfc822552b81",
+    "examples/game-editor/scene.cpp": "534159a0f21319405b246af4d1ffd36362b9143fbe4b37b0153bed5acc81868c",
+    "examples/game-editor/project.hpp": "99dc39998507096aa03b8097144d38849952ef129b8df1ea07455782de2c682c",
+    "examples/game-editor/project.cpp": "13c984f219ce6b3bd7c1edd126a0f33aed7da7a8695339c4dbc44c5371824cff",
+    "examples/game-editor/editor.hpp": "6dd6aead7ad1654d0c4a97eddae45598e6edeacfef5dd8eb01477abe38ee4a46",
+    "examples/game-editor/editor.cpp": "cc062aad3419f16e85ea9f707769d56df09ef1fb0949238ca86f1af2efb826ec",
+    "examples/game-editor/demo.cpp": "3aedaf908429d71671c0ffd93ca4ac73ab082e7cdd54aa54e2a1c32250c7471a",
+    "examples/game-editor/win32.cpp": "b0ec955ae1d3f8eec2a99a9fdc84e68bafb7a5a775a0ed79975ea40218a49e15",
+    "include/graphics-ui/core/data_views.hpp": "2fabf99f9b92615244fa9833a23dde29e3fab577d23de6c540763878da352fb0",
+    "include/graphics-ui/core/scroll.hpp": "415d2b475fbf3b96bcbcface5f0c8723c9ad7b4240ad3400b6fc33e66263d3ce",
+    "src/core/data_views.cpp": "80660ce623e240b84f223df4fe693df13b7898adc2704330bce72022ab7d2c3a",
+    "src/core/scroll.cpp": "6ed306dbdb6682d1d541eddd2690a410d854acb30549b52508ed8423851fd80d",
+    "src/core/docking.cpp": "2f3612ae1d6ab5721c5c5eb1281faa91df226fedb5d4eb82f48c84ed154845bf"
+  },
+  "evidence_sha256": {
+    "release.xml": "12f14d79618d0d5aa4e8f719c71bfd8411128782a5d4b38096d2e227b4eb4f1c",
+    "focused.xml": "afda0f1dfca111aef1668834bed737124300ff9e18e517368844b83696551922",
+    "asan.xml": "3a0b9c18dc60994a0ceda5fc2d25d10cb436439dedbcd52a081c796251d9a0d7",
+    "installed.xml": "003f816d46ea919c843b10abff2b5225ba7ea4bc170094ea4a5c59632cb66150",
+    "game-editor-verified.layout": "21e446af41df67e6332058d61c16c1befa5dae7b0f86ad67ffbdd17e6e017f87"
+  }
+}
