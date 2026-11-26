@@ -44,6 +44,8 @@ Win32 호스트는 생성 스레드의 살아 있는 HWND를 `attachSurface({win
 
 `renderViewport(geometry, target)`는 호스트가 공급한 인덱스 지오메트리를 불변 RGBA8 GPU 이미지로 제출한다. 입력 배열은 호출 동안만 유효하면 된다. `DisplayListOptions::viewport`에 이미지와 논리 좌표의 사각형을 지정하면 해당 장면을 UI 아래에 그린다. 경계 밖은 잘라내고, 원본 텍셀 좌표와 픽셀 중심의 샘플링 규칙을 유지하며, RGBA8 알파는 source-over에 반영한다. 사용하는 렌더러와 장치 세대가 같아야 한다. 빈 이미지, 다른 렌더러 이미지, 복구 이전 이미지에는 각각 `invalid_argument`, `wrong_device`, `stale_viewport`를 반환한다.
 
+`uploadViewport(TextureView)`는 CPU의 straight RGBA8을 같은 종류의 불변 이미지로 제출한다. 입력 바이트는 호출이 반환된 뒤 해제하거나 다시 쓸 수 있다. 유효한 행 길이와 버퍼 크기를 검사하며, 패딩이 있는 입력의 픽셀만 복사한다. 동일 큐의 후속 합성이 올바른 순서로 읽고, 이미지 핸들이 해제돼도 이미 제출된 GPU 작업은 완료까지 자원을 보유한다. [Media Editor 사용 예](MEDIA_EDITOR.md#p9-03-실제-비디오-preview)
+
 생산자와 소비자의 명령은 같은 GraphicsSDK 그래픽스 큐에 순서대로 제출된다. 제출은 자신이 샘플링하는 GPU 텍스처를 펜스까지 보유한다. Viewport 교체 후에도 제출된 프레임은 이전 이미지를 유지한다. 다음 프레임은 새 이미지를 샘플링하고 Viewport 픽셀의 CPU 복사·재업로드를 생략한다. 이 API의 공유 범위는 동일 렌더러가 생산한 이미지이며, 다른 장치나 큐에서 생산한 native 텍스처를 가져오는 계약은 별도 과제다. [SDK-05](GRAPHICSSDK_REQUIREMENTS.md)
 
 `presentSurface(list, clear, options, measure_gpu)`는 CPU 읽기 버퍼 없이 현재 백버퍼의 렌더 명령을 제출하고 SDK의 Present를 요청한다. 반환값에는 아래 시간과 제출·드로우·업로드 통계가 들어간다. 기본 호출은 GPU 타임스탬프 결과를 기다리지 않는다. 측정 요청에서는 Present를 호출한 뒤 제출 펜스를 기다린다. 이 펜스나 질의가 실패하면 이미 Present를 요청한 프레임에서도 오류가 반환될 수 있다.

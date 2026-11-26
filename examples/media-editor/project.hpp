@@ -25,12 +25,12 @@ inline docking::Workspace makeWorkspace() {
     return work;
 }
 
-inline Timeline makeProject() {
+inline Timeline makeProject(bool linked_video = false) {
     Timeline model({{L"Harbor", Kind::video, 510}, {L"Night traffic", Kind::video, 380},
                     {L"Narration", Kind::audio, 560, 72}, {L"Ambient bed", Kind::audio, 650, 48},
                     {L"Skyline", Kind::video, 440}},
                    {{L"V1", Kind::video}, {L"V2", Kind::video}, {L"A1", Kind::audio}, {L"A2", Kind::audio}});
-    require(model.insert(1, 0, 12, 78, 20).has_value() && model.insert(2, 1, 150, 126).has_value() &&
+    require(model.insert(1, 0, 12, 78, linked_video ? 0 : 20).has_value() && model.insert(2, 1, 150, 126).has_value() &&
             model.insert(3, 2, 0, 180).has_value() && model.insert(4, 3, 0, 230).has_value(), "Seed the Media Editor project");
     return model;
 }

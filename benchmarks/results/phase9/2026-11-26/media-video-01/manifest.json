@@ -1,0 +1,100 @@
+{
+  "task_id": "P9-03",
+  "date_seoul": "2026-11-26",
+  "parent_commit": "9166bf2b5547f3823af33ffe469e75613e52fbe9",
+  "sdk_pin": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "sdk_source_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "environment": {
+    "cpu": "Intel Core i7-14700K",
+    "os": "Windows x64 build 26300.10075",
+    "compiler": "MSVC 19.44.35228.0",
+    "release": "Ninja Multi-Config, Release, SDK adapter and GXML study enabled; nested CTest compiler invocations use _CL_=/Z7",
+    "sanitizer": "Ninja Multi-Config, RelWithDebInfo, MSVC /fsanitize=address",
+    "installed": "Core-only GraphicsUI 0.0.1 EXACT"
+  },
+  "tests_passed": {
+    "release-desktop.xml": 100,
+    "asan.xml": 6,
+    "installed.xml": 2
+  },
+  "sandbox_full_regression": {
+    "passed": 95,
+    "failed": {
+      "sdk_settings_accessibility": "create an isolated accessibility test desktop",
+      "sdk_settings_inspector": "create an isolated accessibility test desktop",
+      "sdk_settings_warp_frame_profiler": "create an isolated accessibility test desktop",
+      "sdk_settings_warp_theme_editor": "create an isolated accessibility test desktop",
+      "sdk_settings_warp_platform": "create an isolated accessibility test desktop"
+    },
+    "recovery": "Full serial run with isolated Win32 desktop access"
+  },
+  "video_fixture": "Source-generated H.264 MP4, 96x64 SDR, 30 fps, 60 frames; separate files per adapter run",
+  "validation_runs": {
+    "warp": {
+      "media_video": "passed",
+      "decoder": "Media Foundation H.264",
+      "backend": "D3D12",
+      "adapter": "Microsoft Basic Render Driver",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation": true,
+      "compared_pixels": 212930,
+      "two_frames_in_flight": true,
+      "latest_seek": true,
+      "letterboxing": true,
+      "padded_upload": true,
+      "resize_and_redock": true,
+      "end_of_source": true,
+      "close": true,
+      "required_validation_errors_per_readback": 0
+    },
+    "hardware": {
+      "media_video": "passed",
+      "decoder": "Media Foundation H.264",
+      "backend": "D3D12",
+      "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "validation": true,
+      "compared_pixels": 212930,
+      "two_frames_in_flight": true,
+      "latest_seek": true,
+      "letterboxing": true,
+      "padded_upload": true,
+      "resize_and_redock": true,
+      "end_of_source": true,
+      "close": true,
+      "required_validation_errors_per_readback": 0
+    }
+  },
+  "scope": "Hidden Win32 HWNDs with actual child swapchain and GPU readback. Codec color uses a per-channel tolerance of 17. Physical display latency, continuous playback and audio output are outside these measurements.",
+  "source_sha256": {
+    ".github/workflows/sdk-adapter-contracts.yml": "f088b6f9921d7c08b49e88ae0552dedb1f9ef9014d460a7f7322cbea2054be7a",
+    "CMakeLists.txt": "98450fc98ecd09b3fb2dd1095ccd9169507770af3428dd3c2b441ca5ef0a84da",
+    "examples/docking/win32_content.hpp": "8c2d3fbf5c4ed014a07895aaed2e106dc3b34c64643daaadafb0ec2737df2e65",
+    "examples/docking/win32_host.hpp": "6038f6a69e1040b04c0cd1a236203e8e0751a873e2d18a371125c53f9a67b140",
+    "examples/media-editor/CMakeLists.txt": "89ae1d07d7024afe06b11feff37d4bed68c14f02ae05a2e355ed557a5099ec4e",
+    "examples/media-editor/win32.cpp": "adafaddc655ca5773af1be376de0c7b504d1c81219a5567d4d22965dba6b09ad",
+    "examples/media-editor/editor.cpp": "ece4dc0821596e8a0b8570de8ba1dd80c3df73df35c8163aaccb01f6717c2143",
+    "examples/media-editor/editor.hpp": "68465b3755adec94d1908123e1918448d3ac6262d9412a87bbb09ffa13a9a321",
+    "examples/media-editor/project.hpp": "73c60204e20110f19750e086a9ffe2582646ecfdb7b17cc4fd4c3291a091d815",
+    "examples/media-editor/timeline.cpp": "38cee688c3e0d00ba1e054c30e25fb1eeb3bb810b7fd738a3b0b896491fbc2b1",
+    "examples/media-editor/video_decode.cpp": "1bdc089e40d5d566e8b88915e4d29f2e8083d490e83556736f2d5326db471382",
+    "examples/media-editor/video_decode.hpp": "fcda345d6b4734bf7ea8a880b0d46a0e8864816931a91a8ef76d563ca7b41bba",
+    "examples/media-editor/video_fixture.cpp": "11785d4bac530fa1885980da2c12e582f22acd674c7a3002567870b87983dac4",
+    "examples/media-editor/video_fixture.hpp": "dea0f00df1f02a7b45867b80a7393df480eef92cd5d9e7af35e76742969805c7",
+    "examples/media-editor/video_preview.cpp": "078c9fce3f83c28ff0c2560517b0e4f78e3556c3f704c26e2f03c6c65db81ed3",
+    "examples/media-editor/video_preview.hpp": "803ba696cccd73c90ae5befa87ec00e0c3f14f292801492396b4c5de7e9ac407",
+    "include/graphics-ui/sdk/renderer.hpp": "12a0e3fe9154a490441fe5efce87df04447408005331bde505c154162d2a8c13",
+    "src/sdk/renderer.cpp": "3d57935f4b66068d66bb85774b227ea16f5cca9394d851f4d19035b756364752",
+    "dependencies.lock.json": "89efcb5f209baa41bdb641a7fd7e0a324e7812f5eed807314f58d3cb97f312c6"
+  },
+  "evidence_sha256": {
+    "release-desktop.xml": "ee53c15711f629d96dfe3f6eae93241983deb42ef80d2569f77efc40c5b79036",
+    "asan.xml": "0c70626921a030f062916a40785d3ce1456a5632290e90821159de9af8120bfe",
+    "installed.xml": "f0850a03ea58aa2279ac800f0677baff55a90420eb051afa42b548b2693c7b7d",
+    "release-sandbox.xml": "f658698d12af28584aaebcf3a76d3e9e4c549cdd2d1f40fbd7b381dc16f75f0e",
+    "warp-validation.jsonl": "d3b182719530730dc03666c59fca03c105fdc28085f7a9e0a5b806966727ef77",
+    "warp-fixture.mp4": "133f13d74ab3f4af434d70f79f0b8ac9f7e5c50b0162803f684719c5684133b0",
+    "hardware-validation.jsonl": "c20fcf8a233515e1135b3a69822874705b04ac04636a45a222d355a04670ab34",
+    "hardware-fixture.mp4": "fe4fcee1aadca7a42394c2bbf463f6cde4c03235af8f85ebd39704a89347a28f"
+  }
+}

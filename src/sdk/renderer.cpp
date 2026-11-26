@@ -1218,6 +1218,29 @@ Result<ViewportImage> Renderer::renderViewport(GeometryView geometry, OffscreenT
     });
 }
 
+Result<ViewportImage> Renderer::uploadViewport(TextureView source) {
+    return adapterOperation<ViewportImage>([&]() -> Result<ViewportImage> {
+        impl_->requireDevice();
+        if (!impl_->selection.capabilities.viewport_composition || !impl_->selection.capabilities.rgba8_texture_upload)
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "The device lacks sampled viewport upload"});
+        if (auto validated = validateTextureView(source); !validated) return std::unexpected(std::move(validated.error()));
+        checked(impl_->device->checkStatus(), "Check D3D12 device");
+        auto state = std::make_shared<ViewportImage::State>();
+        auto commands = checked(impl_->device->createCommandList(), "Create viewport upload command list");
+        checked(commands->begin(), "Begin viewport upload");
+        auto texture = uploadTexture(*impl_->device, *commands, source);
+        checked(commands->end(), "End viewport upload");
+        // The SDK retains the upload buffer and the destination through the submission fence.
+        checked(impl_->device->queue().submit(*commands), "Submit viewport upload");
+        state->owner = impl_->renderer_id;
+        state->generation = impl_->device_generation;
+        state->texture = std::move(texture.texture);
+        ViewportImage image;
+        image.state_ = std::move(state);
+        return image;
+    });
+}
+
 Result<FrameTicket> Renderer::submitFrame(const core::DisplayList& list, OffscreenTarget target, DisplayListOptions options) {
     return adapterOperation<FrameTicket>([&]() -> Result<FrameTicket> {
         impl_->requireDevice();

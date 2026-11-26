@@ -212,6 +212,9 @@ public:
     // Render host-provided geometry to an immutable image on this renderer's graphics queue.
     // Later frames from this renderer can sample it without a CPU readback or upload.
     [[nodiscard]] Result<ViewportImage> renderViewport(GeometryView geometry, OffscreenTarget target);
+    // Copy borrowed, straight RGBA8 pixels into an immutable image. Sampling on this renderer's
+    // queue is ordered after the upload. The caller can release the bytes when this returns.
+    [[nodiscard]] Result<ViewportImage> uploadViewport(TextureView source);
     // Queue a GPU frame without waiting. The immutable list can be destroyed after this call.
     [[nodiscard]] Result<FrameTicket> submitFrame(const core::DisplayList& list, OffscreenTarget target,
                                                  DisplayListOptions options = {});

@@ -1,6 +1,12 @@
 #include "../docking/win32_host.hpp"
 #include "editor.hpp"
 
+#ifdef GUI_MEDIA_VIDEO
+#include "video_fixture.hpp"
+#include "video_preview.hpp"
+#include <chrono>
+#endif
+
 #include <iostream>
 
 namespace {
@@ -162,9 +168,194 @@ void selfTest(App& app, const std::filesystem::path& output, const Editor& edito
                  "\"floating_layout_roundtrip\":true,\"zoom_delete\":true}\n";
 }
 
+#ifdef GUI_MEDIA_VIDEO
+namespace core = graphics_ui::core;
+namespace sdk = graphics_ui::sdk;
+
+template<class T>
+T mustVideo(sdk::Result<T> result) {
+    if (!result) throw std::runtime_error(result.error().message);
+    return std::move(*result);
+}
+
+template<class Ready>
+void awaitVideo(const App& app, const VideoPreview& video, const char* phase, Ready ready) {
+    const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(15);
+    while (!ready()) {
+        MSG message{};
+        while (PeekMessageW(&message, app.main.handle, refresh_content, refresh_content, PM_REMOVE)) DispatchMessageW(&message);
+        require(app.failure.empty(), app.failure);
+        const auto status = video.status();
+        if (status.starts_with(L"Video unavailable") || std::chrono::steady_clock::now() >= end) {
+            std::wcerr << L"Preview status: " << status << L'\n';
+            throw std::runtime_error(std::string("Wait for video frame: ") + phase);
+        }
+        Sleep(3);
+    }
+}
+
+std::size_t verifyPixels(const sdk::OffscreenImage& image, Frame source, bool validation) {
+    const double scale = std::min(static_cast<double>(image.width) / fixture_width,
+                                  static_cast<double>(image.height) / fixture_height);
+    const double width = fixture_width * scale, height = fixture_height * scale;
+    const double left = (image.width - width) / 2, top = (image.height - height) / 2;
+    require(!validation || image.validation_errors == 0, "D3D12 validation rejected video composition");
+    require(image.pixels.size() == static_cast<std::size_t>(image.width) * image.height, "Incomplete video surface pixels");
+    std::size_t checked{};
+    for (std::size_t y = 0; y < image.height; ++y) {
+        for (std::size_t x = 0; x < image.width; ++x) {
+            const double u = (static_cast<double>(x) + .5 - left) / width;
+            const double v = (static_cast<double>(y) + .5 - top) / height;
+            const auto pixel = image.pixels[y * image.width + x];
+            if (u < -.02 || u > 1.02 || v < -.02 || v > 1.02) {
+                require(pixel == core::RenderColor{0, 0, 0, 255}, "Letterbox failed to clear uncovered pixels");
+                ++checked;
+            } else if (u > .09 && u < .91 && v > .09 && v < .91 && std::abs(u - .5) > .07 && std::abs(v - .5) > .07) {
+                const auto reference = fixtureColor(source, u > .5, v > .5);
+                require(std::abs(pixel.red - reference.red) <= 17 && std::abs(pixel.green - reference.green) <= 17 &&
+                        std::abs(pixel.blue - reference.blue) <= 17 && pixel.alpha == 255,
+                        "Decoded video color, orientation or timestamp differs from the fixture");
+                ++checked;
+            }
+        }
+    }
+    require(checked > 500, "Too few video pixels were compared");
+    return checked;
+}
+
+void verifyBorrowedUpload(sdk::Renderer& renderer, bool validation) {
+    const std::array<core::RenderColor, 2> expected{{{8, 20, 40, 255}, {60, 100, 140, 255}}};
+    std::array pixels{expected[0], core::RenderColor{255, 0, 0, 255}, expected[1], core::RenderColor{255, 0, 0, 255}};
+    auto bytes = std::as_bytes(std::span(pixels));
+    const auto rejected = renderer.uploadViewport({1, 2, sdk::Format::rgba8_unorm, 8, bytes.first(11)});
+    require(!rejected && rejected.error().code == sdk::ErrorCode::invalid_argument, "Short padded viewport upload was accepted");
+    auto source = mustVideo(renderer.uploadViewport({1, 2, sdk::Format::rgba8_unorm, 8, bytes}));
+    pixels.fill({255, 255, 255, 255});
+    const auto ticket = mustVideo(renderer.submitFrame({}, {1, 2}, {1., sdk::ViewportLayer{source, {0, 0, 1, 2}}}));
+    source = {};
+    const auto image = mustVideo(renderer.finishFrame(ticket));
+    require(std::ranges::equal(expected, image.pixels) && (!validation || image.validation_errors == 0),
+            "Padded viewport upload did not own caller bytes or retain the submitted texture");
+}
+
+void verifyVideo(App& app, VideoPreview& video, bool validation) {
+    auto& main = app.main;
+    const auto scrub = [&](Frame frame) {
+        const auto timeline = std::ranges::find(app.workspace.frame.groups, timeline_pane, &DockGroupBox::active);
+        require(timeline != app.workspace.frame.groups.end(), "Timeline is not docked");
+        const auto area = timeline->content;
+        const auto point = LayoutPoint{area.x + 64.5 + 3 * static_cast<double>(frame), area.y + 32};
+        app.addProbeMessage(main, WM_LBUTTONDOWN, point);
+        app.addProbeMessage(main, WM_LBUTTONUP, point);
+    };
+    const auto displayed = [&](Frame source) { return video.displayed() == VideoKey{source, Effect::original}; };
+    awaitVideo(app, video, "first frame", [&] { return displayed(0); });
+    require(video.timestamp() == 0 && GetParent(video.window()) == main.handle, "The first frame was not attached to the docked Preview");
+    auto& renderer = video.device();
+    require(renderer.selection().route == sdk::Route::d3d12, "Video Preview did not use D3D12");
+    verifyBorrowedUpload(renderer, validation);
+    const auto first = video.capture();
+
+    scrub(31);
+    scrub(47);
+    scrub(53);
+    require(!video.displayed(), "An obsolete video frame remained active after a seek");
+    awaitVideo(app, video, "latest seek", [&] { return displayed(41); });
+    require(video.timestamp() / 10'000 >= 1360 && video.timestamp() / 10'000 <= 1370,
+            "A stale asynchronous seek returned the wrong video timestamp");
+    const auto second = video.capture();
+    require(mustVideo(renderer.resourceStatistics()).pending_surface_frames == 2, "Video replacements did not coexist in flight");
+    std::size_t compared = verifyPixels(mustVideo(renderer.finishFrame(second)), 41, validation);
+    compared += verifyPixels(mustVideo(renderer.finishFrame(first)), 0, validation);
+
+    const auto old_extent = video.capture();
+    const auto original_child = video.window();
+    RECT window{};
+    GetWindowRect(main.handle, &window);
+    require(SetWindowPos(main.handle, nullptr, 0, 0, window.right - window.left + 90, window.bottom - window.top + 65,
+                         SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE) != 0, "Resize hidden video window");
+    const auto stale_extent = renderer.finishFrame(old_extent);
+    require(!stale_extent && stale_extent.error().code == sdk::ErrorCode::stale_frame && video.window() == original_child && displayed(41),
+            "Resize did not retire only the superseded surface tickets");
+
+    const auto old_surface = video.capture();
+    const auto preview_tab = std::ranges::find(app.workspace.frame.tabs, preview_pane, &DockTabBox::pane)->bounds;
+    const auto outside = LayoutPoint{app.workspace.port.width + 35, 78};
+    app.addProbeMessage(main, WM_LBUTTONDOWN, center(preview_tab));
+    app.addProbeMessage(main, WM_MOUSEMOVE, outside);
+    app.addProbeMessage(main, WM_LBUTTONUP, outside);
+    SendMessageW(main.handle, synchronize, 0, 0);
+    require(app.failure.empty(), app.failure);
+    require(app.detached.contains(preview_pane), "The Preview tab did not undock");
+    if (!video.window() || !displayed(41)) {
+        std::wcerr << L"Floating Preview status: " << video.status() << L'\n';
+        throw std::runtime_error("Floating Preview did not retain the current video texture");
+    }
+    const auto floating = app.detached.at(preview_pane)->handle;
+    require(GetParent(video.window()) == floating && GetWindow(floating, GW_OWNER) == main.handle,
+            "The preview child was not attached to the actual floating window");
+    const auto stale_surface = renderer.finishFrame(old_surface);
+    require(!stale_surface && stale_surface.error().code == sdk::ErrorCode::stale_frame, "A retired surface ticket remained live after undocking");
+    compared += verifyPixels(mustVideo(renderer.finishFrame(video.capture())), 41, validation);
+    SendMessageW(floating, WM_CLOSE, 0, 0);
+    SendMessageW(main.handle, synchronize, 0, 0);
+    require(!IsWindow(floating) && video.window() && GetParent(video.window()) == main.handle && displayed(41), "Re-docking lost the decoded image");
+    compared += verifyPixels(mustVideo(renderer.finishFrame(video.capture())), 41, validation);
+
+    scrub(79); // Cursor remains in the project clip, but passes the end of the source file.
+    awaitVideo(app, video, "end of source", [&] { return video.status() == L"No frame at this source time"; });
+    require(!video.displayed() && (!video.window() || !(GetWindowLongPtrW(video.window(), GWL_STYLE) & WS_VISIBLE)),
+            "An expired source reused a stale video frame");
+    scrub(22);
+    awaitVideo(app, video, "return from end of source", [&] { return displayed(10); });
+    const auto live_child = video.window();
+    (void)video.capture(); // Teardown also retires an uncollected surface frame.
+    const auto adapter = renderer.selection().adapter.value();
+    const auto fingerprint = renderer.selection().sdk_fingerprint;
+    SendMessageW(main.handle, WM_CLOSE, 0, 0);
+    require(!main.handle && !video.window() && !IsWindow(live_child) && app.failure.empty(), "Close leaked the Preview child or swapchain");
+    std::cout << "{\"media_video\":\"passed\",\"decoder\":\"Media Foundation H.264\",\"backend\":\"D3D12\",\"adapter\":\""
+              << adapter.name << "\",\"sdk_fingerprint\":\"" << fingerprint << "\",\"validation\":" << std::boolalpha << validation
+              << ",\"compared_pixels\":" << compared << ",\"two_frames_in_flight\":true,\"latest_seek\":true,"
+                 "\"letterboxing\":true,\"padded_upload\":true,\"resize_and_redock\":true,\"end_of_source\":true,\"close\":true}\n";
+}
+
+int runVideo(int argc, wchar_t** argv) {
+    const bool verify = std::wstring_view(argv[1]) == L"--verify-video";
+    require(argc >= 3, "Specify a local video file or a verification output folder");
+    auto input = std::filesystem::absolute(argv[2]);
+    std::filesystem::path layout;
+    sdk::Options options;
+    for (int index = 3; index < argc; ++index) {
+        const std::wstring_view argument = argv[index];
+        if (argument == L"--warp") options.adapter_class = sdk::AdapterClass::software;
+        else if (argument == L"--validation") options.validation = true;
+        else if (!verify && argument == L"--layout" && index + 1 < argc) layout = argv[++index];
+        else throw std::runtime_error("Unknown video preview option");
+    }
+    if (verify) {
+        std::filesystem::create_directories(input);
+        input /= L"preview-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64()) + L".mp4";
+        encodeVideoFixture(input);
+    }
+    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    VideoPreview video(input, options);
+    Editor editor(&video);
+    App app(verify, layout, makeWorkspace(), media_labels, L"GraphicsUI Media Editor", &editor);
+    app.sync();
+    if (!verify) return run();
+    verifyVideo(app, video, options.validation);
+    return 0;
+}
+#endif
+
 } // namespace
 
 int wmain(int argc, wchar_t** argv) try {
+#ifdef GUI_MEDIA_VIDEO
+    if (argc >= 2 && (std::wstring_view(argv[1]) == L"--video" || std::wstring_view(argv[1]) == L"--verify-video"))
+        return runVideo(argc, argv);
+#endif
     const auto [test, file] = options(argc, argv, "Usage: gui_media_editor_win32 [--layout file | --verify file]");
     Editor editor;
     App app(test, file, makeWorkspace(), media_labels, L"GraphicsUI Media Editor", &editor);

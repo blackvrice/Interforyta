@@ -1,5 +1,9 @@
 #include "editor.hpp"
 
+#ifdef GUI_MEDIA_VIDEO
+#include "video_preview.hpp"
+#endif
+
 #include <utility>
 
 namespace graphics_ui::example::media_editor {
@@ -44,6 +48,8 @@ LayoutRect line(LayoutRect area, double y, double height = 24) {
     return {area.x + 10, area.y + y, std::max(0., area.width - 20), height};
 }
 
+LayoutRect previewArea(LayoutRect area) { return line(area, 10, std::max(0., area.height - 47)); }
+
 LayoutRect libraryRow(LayoutRect area, std::size_t index) { return line(area, 30 + static_cast<double>(index) * 29, 26); }
 LayoutRect effectRow(LayoutRect area, std::size_t index) { return line(area, 41 + static_cast<double>(index) * 33, 29); }
 
@@ -66,6 +72,29 @@ std::wstring timeLabel(Frame frame) {
 std::optional<Clip> Editor::selectedClip() const {
     return selection.empty() ? std::nullopt : timeline.find(selection.back());
 }
+
+std::optional<Clip> Editor::clipAtPlayhead() const {
+    for (std::size_t index = timeline.tracks().size(); index > 0; --index) {
+        if (timeline.tracks()[index - 1].kind == Kind::video) {
+            if (auto clip = timeline.at(index - 1, playhead)) return clip;
+        }
+    }
+    return std::nullopt;
+}
+
+#ifdef GUI_MEDIA_VIDEO
+DockPaneId Editor::nativePane() const noexcept { return video_preview ? preview_pane : 0; }
+
+void Editor::refreshNativePane(HWND root, std::optional<docking::NativePane> pane) {
+    const auto clip = pane ? clipAtPlayhead() : std::nullopt;
+    const auto key = clip && clip->asset == 1 ? std::optional{VideoKey{clip->source + playhead - clip->start, clip->effect}} : std::nullopt;
+    video_preview->refresh(root, pane, pane ? previewArea(pane->area) : LayoutRect{}, key);
+}
+
+void Editor::releaseNativePane(HWND surface) noexcept {
+    if (video_preview) video_preview->release(surface);
+}
+#endif
 
 Frame Editor::frameAt(LayoutRect grid, double x) const {
     const auto offset = std::clamp((x - grid.x) / pixels_per_frame, -static_cast<double>(project_limit),
@@ -319,14 +348,18 @@ void Editor::paint(DockPaneId pane, LayoutRect area, HDC dc, UINT dpi) const {
             y += 70;
         }
     } else if (pane == preview_pane) {
-        std::optional<Clip> visible;
-        for (std::size_t index = 0; index < timeline.tracks().size(); ++index) {
-            if (timeline.tracks()[index].kind == Kind::video) {
-                if (const auto candidate = timeline.at(index, playhead)) visible = candidate;
-            }
+        const auto visible = clipAtPlayhead();
+        const auto image = previewArea(area);
+#ifdef GUI_MEDIA_VIDEO
+        if (video_preview) {
+            const auto message = !visible ? L"No video at playhead" : visible->asset != 1 ? L"No file linked to this asset" : video_preview->status();
+            draw.fill(image, raised);
+            draw.text(line(area, 20), message, ink);
+            if (visible) draw.text(line(area, area.height - 30), timeline.assets()[visible->asset - 1].name + L"    " + timeLabel(playhead), muted);
+            return;
         }
+#endif
         constexpr std::array colors{RGB(36, 82, 121), RGB(69, 75, 83), RGB(137, 77, 56)};
-        const auto image = line(area, 10, std::max(0., area.height - 47));
         draw.fill(image, visible ? colors[static_cast<std::size_t>(visible->effect)] : raised);
         draw.text(line(area, 20), L"Preview placeholder", ink);
         draw.text(line(area, area.height - 30), visible ? timeline.assets()[visible->asset - 1].name + L"    " + timeLabel(playhead) : L"No video at playhead", muted);

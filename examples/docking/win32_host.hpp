@@ -191,12 +191,29 @@ private:
     }
 
     void create(Surface& surface, const wchar_t* title, int x, int y, int width, int height) {
-        const auto hwnd = CreateWindowExW(0, window_class, title, WS_OVERLAPPEDWINDOW,
+        const DWORD style = WS_OVERLAPPEDWINDOW | (panels && panels->nativePane() ? WS_CLIPCHILDREN : 0);
+        const auto hwnd = CreateWindowExW(0, window_class, title, style,
             x, y, width, height, surface.pane ? main.handle : nullptr, nullptr, GetModuleHandleW(nullptr), &surface);
         require(hwnd != nullptr, "Create Dock host window");
     }
 
     void redraw() {
+        // A queued Dock change can describe a floating panel before its HWND exists.
+        if (panels && main.handle && !syncing && !pending_rollback) {
+            if (const auto pane = panels->nativePane()) {
+                std::optional<NativePane> visible;
+                if (!IsIconic(main.handle)) {
+                    if (const auto floating = detached.find(pane); floating != detached.end()) {
+                        auto& surface = *floating->second;
+                        if (!IsIconic(surface.handle)) visible = NativePane{surface.handle, floatingContent(surface), surface.dpi};
+                    } else {
+                        const auto found = std::ranges::find(workspace.frame.groups, pane, &DockGroupBox::active);
+                        if (found != workspace.frame.groups.end()) visible = NativePane{main.handle, found->content, main.dpi};
+                    }
+                }
+                panels->refreshNativePane(main.handle, visible);
+            }
+        }
         if (main.handle) InvalidateRect(main.handle, nullptr, FALSE);
         for (const auto& [pane, window] : detached) InvalidateRect(window->handle, nullptr, FALSE);
     }
@@ -408,6 +425,9 @@ private:
             if (const auto dc = BeginPaint(surface.handle, &update.state)) paint(surface, dc);
             return 0;
         }
+        case refresh_content:
+            if (!surface.pane) redraw();
+            return 0;
         case WM_PRINTCLIENT:
             if (const auto dc = reinterpret_cast<HDC>(key)) paint(surface, dc);
             return 0;
@@ -463,6 +483,7 @@ private:
             }
             break;
         case WM_DESTROY:
+            if (panels) panels->releaseNativePane(surface.handle);
             if (!surface.pane) PostQuitMessage(0);
             return 0;
         case WM_NCDESTROY: {

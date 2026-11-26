@@ -36,4 +36,5 @@
 - **P8-08 완료.** VS Code의 **GraphicsUI: Open Designer**가 Canvas·Hierarchy 및 GXML·GCSS Inspector를 연다. LSP가 개정을 확인하고 한 범위의 패치를 제안한다. `gui_gxml_designer_preview`의 Core 프레임으로 Undo/Redo와 소스·렌더러 오류 복구를 검증했다. [Designer](GXML_DESIGNER.md) · [P8-08 상세](ROADMAP_STATUS.md#p8-08)
 - **P9-01 완료.** `DockLayout`은 안정 패널 ID의 분할·탭·포커스와 분리 창을 버전형 바이트로 저장한다. 실제 숨긴 Win32 창의 96·120·192 DPI 메시지와 위치·재도킹·손상 파일 거부, 설치 Core의 독립 데모를 검증했다. [Dock API와 데모](DOCKING.md) · [P9-01 상세](ROADMAP_STATUS.md#p9-01)
 - **P9-02 완료.** 독립 Media Editor는 6개 Dock 패널과 정수 프레임 타임라인을 제공한다. 10만 클립의 일괄 편집·구간 조회를 대조하고, 숨긴 Win32 창의 패널 조작·픽셀·레이아웃 저장과 설치 Core 소비자를 확인했다. [실행과 계약](MEDIA_EDITOR.md) · [P9-02 상세](ROADMAP_STATUS.md#p9-02)
-- 다음 개발 포커스는 P9-03 Media 실제 GPU/video 연결이다. Preview의 샘플 상태에서 실제 디코딩과 GPU 텍스처로 이어지는 소유권·제출 동기화를 검증한다. [Phase 9](ROADMAP.md#14-phase-9--전문-앱-독립-데모)
+- **P9-03 완료.** Media Editor의 `--video`가 Media Foundation H.264와 고정 SDK의 D3D12 텍스처를 연결한다. WARP·GTX 1660 SUPER에서 역순 프레임 회수, 분리 표면과 종료까지 검증했다. [실행과 검증](MEDIA_EDITOR.md#p9-03-실제-비디오-preview) · [P9-03 상세](ROADMAP_STATUS.md#p9-03)
+- 다음 개발 포커스는 P9-04 Game Editor·씬/자산/속성이다. 씬 계층·자산·콘솔·Inspector에 공통 모델을 연결한다. [Phase 9](ROADMAP.md#14-phase-9--전문-앱-독립-데모)
