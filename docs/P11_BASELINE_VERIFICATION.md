@@ -19,3 +19,15 @@ P11-00 완료. GUI-UP-13 이외의 renderer/IDE/Designer 기능 완료로 사용
 - `tools/development_roadmap.py --write`, `--check` 성공: 기존 105 + 신규 82 = 187 ID, GUI-UP 14개 매핑, 선행 그래프·문서 동기화 검사.
 - Python 단위 테스트 11/11 PASS (중복 ID, unknown/cycle, 완료 증거/선행 조건, 차단/활성 상태, 요구 연결, legacy 상태 projection, 생성 문서 drift, next readiness).
 - CTest 통합 6/6 PASS: 위 네 Core 검사와 `development_roadmap_contracts`, `development_roadmap_sync`. 0 failed, total 0.61s.
+
+
+## 원격 CI 확인 — 확장 설계 커밋 5b623e8
+
+2026-11-27 GitHub Actions push 실행 네 개를 조회했다. 모두 사용자 계정의 결제 실패 또는 지출 한도 문제라는 GitHub annotation으로 **job 미시작** 판정이다. 소스 테스트 실패로 기록하지 않으며, 실제 CI pass로도 간주하지 않는다.
+
+- [Core contracts](https://github.com/blackvrice/GraphicsUI/actions/runs/45945463714): Windows/Linux/macOS 3 job 미시작.
+- [GXML and GCSS contracts](https://github.com/blackvrice/GraphicsUI/actions/runs/45945463674): 3 job 미시작.
+- [Native text](https://github.com/blackvrice/GraphicsUI/actions/runs/45945463716): Linux/macOS 2 job 미시작.
+- [SDK adapter](https://github.com/blackvrice/GraphicsUI/actions/runs/45945463602): 3 job 미시작.
+
+P19-04는 CI 실행 환경 차단 상태로 추적한다. 결제/한도 조건 해결 이후 새 실행에서 테스트 결과를 별도로 기록해야 한다.
