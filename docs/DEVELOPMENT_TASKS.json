@@ -1,0 +1,2238 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-11-27",
+  "focus": "P11-01",
+  "active_task": null,
+  "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
+  "phases": {
+    "P11": "GPU Rendering Foundation Expansion",
+    "P12": "Advanced UI Controls",
+    "P13": "Text and Code Editing Engine",
+    "P14": "GXML / GCSS Framework Expansion",
+    "P15": "GraphicsUI Native IDE",
+    "P16": "GraphicsUI Visual Designer",
+    "P17": "Game Runtime UI",
+    "P18": "Integrated Performance Optimization",
+    "P19": "Product Stabilization"
+  },
+  "tasks": [
+    {
+      "id": "P11-00",
+      "phase": "P11",
+      "title": "Core 진단 경고 정리",
+      "status": "done",
+      "scope": "layout.cpp의 nodiscard 반환 무시를 명시적으로 처리하고 기존 오류·trace 보존",
+      "prerequisites": [
+        "P8-02"
+      ],
+      "acceptance": "C4834 없이 새 Release Core 빌드, 오류 진단/배치 회귀 동작 유지",
+      "tests": "MSVC /W4; core_layout_contracts, core_inspector_contracts, core_layout_debugger_contracts, core_binding_inspector_contracts",
+      "evidence": [
+        "P11_BASELINE_VERIFICATION.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "GUI-UP-13 수정; 새 Release Core 및 관련 4/4 회귀 통과."
+    },
+    {
+      "id": "P11-01",
+      "phase": "P11",
+      "title": "외부 GraphicsSDK target 계약",
+      "status": "planned",
+      "scope": "기존 verified pin 기본과 명시 외부 GraphicsSDK::Core 모드, single SDK/revision ABI 검증",
+      "prerequisites": [
+        "P11-00",
+        "P5-01"
+      ],
+      "acceptance": "외부 target만 소비, missing/dual/invalid mode 거부, pin 경로 및 SDK 없는 Core 유지",
+      "tests": "독립 CMake consumer configure/link/run; negative configurations; link graph 검사",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "다음 우선 실행; 구현/검증 착수 전."
+    },
+    {
+      "id": "P11-02",
+      "phase": "P11",
+      "title": "Device/queue/command/fence 공유",
+      "status": "planned",
+      "scope": "owned/borrowed context, recording/submit owner, generation·fence·batch 수명",
+      "prerequisites": [
+        "P11-01",
+        "P5-06"
+      ],
+      "acceptance": "host 자원 비파괴, stale/foreign fence/queue/device 거부, 실패 rollback 및 completed batch retire",
+      "tests": "SDK public context fixture, multi in-flight·cancel/submit fail·destroy deterministic tests",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P11-03",
+      "phase": "P11",
+      "title": "DrawImage·외부 Texture/Target",
+      "status": "planned",
+      "scope": "Core 논리 texture handle, UV/tint/clip/alpha, SDK texture resolver, zero-copy shared target",
+      "prerequisites": [
+        "P11-02",
+        "P5-03"
+      ],
+      "acceptance": "Core OS/GPU 독립, texture state·generation 검증, 동일 device zero-copy 및 수명 유지",
+      "tests": "Mock command tests, exact pixel oracle, foreign/stale/invalid UV/format cases",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P11-04",
+      "phase": "P11",
+      "title": "D3D12 외부 GPU 경로",
+      "status": "planned",
+      "scope": "기존 D3D12 shader/batching·swapchain API를 borrowed target 및 SDK texture 합성에 연결",
+      "prerequisites": [
+        "P11-03"
+      ],
+      "acceptance": "WARP/물리 D3D12 전체 픽셀, 실제 external render target 동작·validation 및 수명 확인",
+      "tests": "D3D12 hardware+WARP shared-device consumer; validation and readback",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P11-05",
+      "phase": "P11",
+      "title": "Vulkan 제품 렌더러",
+      "status": "planned",
+      "scope": "동일 display list, glyph/texture, pipeline/scissor, borrowed context Vulkan",
+      "prerequisites": [
+        "P11-03"
+      ],
+      "acceptance": "실제 Vulkan 장치에서 동일 oracle, surface/validation·texture/queue ownership 검증; Mock 불허",
+      "tests": "Linux Vulkan software 격리 및 physical device validation color/clip/alpha/readback",
+      "evidence": [],
+      "blocked_conditions": "Linux Vulkan 실제 실행 환경 필요 (가용성 확인 후 자동/실기 검증).",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P11-06",
+      "phase": "P11",
+      "title": "Metal 제품 렌더러",
+      "status": "planned",
+      "scope": "동일 display list, glyph/texture, borrowed context 및 Metal target",
+      "prerequisites": [
+        "P11-03"
+      ],
+      "acceptance": "실제 Metal 장치에서 동일 oracle, external texture 및 fence 수명·presentation",
+      "tests": "macOS Metal physical runtime and API validation; offscreen/onscreen captures",
+      "evidence": [],
+      "blocked_conditions": "macOS Metal 실제 물리 장치 필요 (가용성 확인 후 실제 실행).",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P11-07",
+      "phase": "P11",
+      "title": "다중 Surface/Swapchain",
+      "status": "planned",
+      "scope": "독립 target/session generation, resize/zero extent/minimize/DPI 및 multi in-flight",
+      "prerequisites": [
+        "P11-04",
+        "P11-05",
+        "P11-06",
+        "P11-11"
+      ],
+      "acceptance": "동시 창별 state·present·resize 독립, 오래된 티켓 거부, 종료 후 live resources 0",
+      "tests": "각 backend 2개 창·서로 다른 DPI·반복 resize, 실제 화면",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P11-08",
+      "phase": "P11",
+      "title": "Device lost/재연결",
+      "status": "planned",
+      "scope": "외부 host 통지 및 context 교체, 내부 owned 복구, asset re-registration",
+      "prerequisites": [
+        "P11-04",
+        "P11-05",
+        "P11-06"
+      ],
+      "acceptance": "old generation 재사용 거부, host device 임의 destroy 금지, 복구 픽셀·수명 일치",
+      "tests": "platform-supported fault injection/actual loss 구분; release/ASan cleanup",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P11-09",
+      "phase": "P11",
+      "title": "실제 surface churn 메모리 원인/수용",
+      "status": "blocked",
+      "scope": "P9-06 재현·SDK/driver 원인 분리, 필요 upstream issue·수정 후 원래 Media/Game gate",
+      "prerequisites": [
+        "P11-04",
+        "P5-06",
+        "P9-05"
+      ],
+      "acceptance": "각 앱 물리 GPU validation-on full-churn 300초+20초 idle; 기존 memory/handle/pixel/idle 기준 모두 통과",
+      "tests": "독립 SDK resize 400회 비교, original run_editor_soak strict; GTX/Intel failed receipts 유지",
+      "evidence": [
+        "EDITOR_INTEGRATION.md",
+        "EDITOR_VIEWPORT_REUSE.md"
+      ],
+      "blocked_conditions": "원래 physical full-churn 증거 미충족. GTX validation-on 및 Intel UHD 770 독립 resize 메모리 증가; GraphicsSDK/driver 분리 조사 및 실제 장치 gate 필요.",
+      "status_detail": "원래 물리 GPU 수용 실패 유지; 독립 원인 분석 가능하나 수용 증거 미충족."
+    },
+    {
+      "id": "P11-10",
+      "phase": "P11",
+      "title": "외부 SDK 통합 소비자",
+      "status": "planned",
+      "scope": "독립 CMake 외부 앱이 renderer·scene·UI를 동일 SDK로 사용; Sandbox 의존 금지",
+      "prerequisites": [
+        "P11-07",
+        "P11-08"
+      ],
+      "acceptance": "Windows/Linux/macOS physical backend single-target/device 및 actual external viewport",
+      "tests": "clean external consumer build/run and link audit; pixel/fence/resize",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P11-11",
+      "phase": "P11",
+      "title": "공통 Application Host 기반",
+      "status": "planned",
+      "scope": "canonical key/IME/clipboard/DPI/window/pointer/scroll/focus contract, native host adapter",
+      "prerequisites": [
+        "P11-00",
+        "P4-04",
+        "P7-02"
+      ],
+      "acceptance": "Core에 OS type 없음, 기존 key compatibility 및 host lifecycle, 각 OS native window/IME protocol fixture",
+      "tests": "fake host, Win32/Linux native/AppKit integration and input trace; real IME P19-05",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P12-01",
+      "phase": "P12",
+      "title": "메뉴와 overlay foundation",
+      "status": "planned",
+      "scope": "MenuBar/MenuItem/ContextMenu/Popup, route priority and keyboard/focus stack",
+      "prerequisites": [
+        "P11-11",
+        "P6-03"
+      ],
+      "acceptance": "outside click·Esc·submenu·shortcuts·focus restore와 topmost 일관",
+      "tests": "headless input sequence, clipped nested menu pixel oracle",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P12-02",
+      "phase": "P12",
+      "title": "Toolbar/StatusBar/Ribbon",
+      "status": "planned",
+      "scope": "command bindings, enabled/checked/label/shortcut, overflow responsive",
+      "prerequisites": [
+        "P12-01"
+      ],
+      "acceptance": "세 controls 공개 API, shared command state, 좁은 창 overflow 및 keyboard",
+      "tests": "standalone C++ consumer and snapshot, command actions/disabled",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P12-03",
+      "phase": "P12",
+      "title": "Modal/Dialog/Tooltip",
+      "status": "planned",
+      "scope": "dialog result/cancel, modality, tooltip delay and anchor placement",
+      "prerequisites": [
+        "P12-01"
+      ],
+      "acceptance": "입력 차단·Esc·focus restore, tooltip noninteractive, callback 수명",
+      "tests": "nested overlays, time-driven tooltip and actual native host dialog",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P12-04",
+      "phase": "P12",
+      "title": "범용 Drag & Drop",
+      "status": "planned",
+      "scope": "typed payload, hit test, drop/cancel, visual session, keyboard alternative",
+      "prerequisites": [
+        "P11-11",
+        "P4-04"
+      ],
+      "acceptance": "source/target generation, payload type reject, cross-panel move/copy/cancel",
+      "tests": "headless stale/invalid targets, move/drag interaction replay",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P12-05",
+      "phase": "P12",
+      "title": "Docking workspace/독립 창/DPI/OS drop",
+      "status": "planned",
+      "scope": "기존 DockModel, public window controller, cross-monitor docking, OS 파일 drop",
+      "prerequisites": [
+        "P12-04",
+        "P11-11",
+        "P9-01"
+      ],
+      "acceptance": "분리/재도킹과 versioned restore, DPI/좌표, native file drop 및 cancel 각 OS",
+      "tests": "fake topology, real multi-monitor/dynamic DPI/OS external drag and clipboard",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P12-06",
+      "phase": "P12",
+      "title": "List/Tree/DataGrid 다중 선택",
+      "status": "planned",
+      "scope": "stable-key range/add/remove, sorting/filtering/anchor/hidden selection policy",
+      "prerequisites": [
+        "P6-05",
+        "P11-11"
+      ],
+      "acceptance": "100k rows 다중 선택과 재정렬/삭제, focus and atomic selection change",
+      "tests": "headless randomized oracle + external consumer; keyboard/scroll trace",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P12-07",
+      "phase": "P12",
+      "title": "PropertyGrid·편집 transaction",
+      "status": "planned",
+      "scope": "typed properties, validators, multi selection mixed value, undo/redo",
+      "prerequisites": [
+        "P12-06",
+        "P6-03"
+      ],
+      "acceptance": "invalid write keeps last state; atomic multi-update and undo, public APIs",
+      "tests": "typed model fixture and native inspector sample",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P12-08",
+      "phase": "P12",
+      "title": "Splitter/TabControl",
+      "status": "planned",
+      "scope": "resizable panes, keyboard navigation, tab selection/order/close/dirty",
+      "prerequisites": [
+        "P12-01",
+        "P9-01"
+      ],
+      "acceptance": "constraint, focus, close refusal, stable identity and persistence",
+      "tests": "headless constraints/pointer keyboard + native resize screenshots",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P12-09",
+      "phase": "P12",
+      "title": "NodeGraph 공개 라이브러리",
+      "status": "planned",
+      "scope": "게임 예제 graph model/view 재사용; ports/edges/hit/zoom/pan/selection",
+      "prerequisites": [
+        "P12-04",
+        "P6-05",
+        "P9-05"
+      ],
+      "acceptance": "10k nodes/19,800 edges baseline 보존, 외부 앱에서 domain-independent API",
+      "tests": "same graph workload and external CMake consumer, invalid dangling ports",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P12-10",
+      "phase": "P12",
+      "title": "Canvas/Scroll/가상화",
+      "status": "planned",
+      "scope": "viewport transforms, large lists/tree/grid/canvas realization and clipping",
+      "prerequisites": [
+        "P12-06",
+        "P12-08"
+      ],
+      "acceptance": "100k rows bounded visible+overscan, transform and selection stable; no hidden materialization",
+      "tests": "scale workload 10k/100k, scroll edge/pixel/hit oracle",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P12-11",
+      "phase": "P12",
+      "title": "공개 Control semantic 통합",
+      "status": "planned",
+      "scope": "P12 controls 키보드, action roles, focus·names and accessible tree contract",
+      "prerequisites": [
+        "P12-02",
+        "P12-03",
+        "P12-05",
+        "P12-07",
+        "P12-09",
+        "P12-10"
+      ],
+      "acceptance": "all extended controls public consumer, semantic snapshot·actual keyboard interaction",
+      "tests": "standalone installed/build-tree control gallery; automated semantic tests; actual OS AT P19-05",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P13-01",
+      "phase": "P13",
+      "title": "대용량 문서 자료구조 비교",
+      "status": "planned",
+      "scope": "flat/gap/rope/piece table, edit/read/undo/memory, Unicode document traces",
+      "prerequisites": [
+        "P7-01",
+        "P7-02"
+      ],
+      "acceptance": "동일 1/10/100MiB 자료·편집 결과 및 P50/95/99, memory, 측정으로 선택",
+      "tests": "repeat benchmark with fixed seeds and exact text oracle, failed candidates",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P13-02",
+      "phase": "P13",
+      "title": "버전형 TextDocument/line index",
+      "status": "planned",
+      "scope": "선정 구조, UTF-8 grapheme/line index, snapshot·edits·undo groups",
+      "prerequisites": [
+        "P13-01"
+      ],
+      "acceptance": "random edits match reference, stale revision reject, rollback, bounded history",
+      "tests": "property-based Unicode edit/index tests, memory accounting",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P13-03",
+      "phase": "P13",
+      "title": "다중 줄 Editor control",
+      "status": "planned",
+      "scope": "caret/selection, viewport overscan, line numbers, scroll, clipboard",
+      "prerequisites": [
+        "P13-02",
+        "P12-10",
+        "P11-11"
+      ],
+      "acceptance": "대량 문서 visible-only layout, selection/paste/IME contract and focus",
+      "tests": "100MiB buffer, edit/caret pixel/clip tests, external consumer",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P13-04",
+      "phase": "P13",
+      "title": "다중 커서/검색/치환/접기",
+      "status": "planned",
+      "scope": "multi-caret selections, search/replace all, indentation and undo/redo/fold",
+      "prerequisites": [
+        "P13-03"
+      ],
+      "acceptance": "overlap deterministic, folded ranges/line index stable, atomic undo/redo",
+      "tests": "multi-edit/search fixtures, random edit differential tests",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P13-05",
+      "phase": "P13",
+      "title": "Syntax parsing 후보/색상 spans",
+      "status": "planned",
+      "scope": "Tree-sitter 및 직접 lexical 후보 비교; incremental dirty lines; language-neutral spans",
+      "prerequisites": [
+        "P13-02"
+      ],
+      "acceptance": "동일 C++/GXML/GCSS corpus, partial edits correctness/time/memory and selected license",
+      "tests": "parse benchmark incremental/reference/error cases, stale syntax span rejected",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P13-06",
+      "phase": "P13",
+      "title": "portable shaping/raster/font fallback",
+      "status": "planned",
+      "scope": "DirectWrite 유지·portable candidate, Linux/macOS text generation, Unicode/bidi/한국어 IME",
+      "prerequisites": [
+        "P13-03",
+        "P11-11",
+        "P7-01"
+      ],
+      "acceptance": "font fallback·complex scripts·cluster/IME/caret/pixel 비교 세 backend, license notes",
+      "tests": "official Unicode fixtures, per-platform shaping captures; actual IME P19-05",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P13-07",
+      "phase": "P13",
+      "title": "LSP/clangd vs own language service",
+      "status": "planned",
+      "scope": "existing GXML LSP, C++ clangd/own comparison, versioned diagnostics/completion/navigation",
+      "prerequisites": [
+        "P13-02",
+        "P8-07"
+      ],
+      "acceptance": "protocol correctness, stale replies ignored, cancellation, decision based on features/latency/maintenance",
+      "tests": "fake LSP transcripts, real installed clangd/GXML server, C++ project navigation",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P13-08",
+      "phase": "P13",
+      "title": "코드 편집기 통합",
+      "status": "planned",
+      "scope": "syntax, fold, diagnostics underline, breakpoint markers, completion popup, accessibility",
+      "prerequisites": [
+        "P13-04",
+        "P13-05",
+        "P13-06",
+        "P13-07",
+        "P12-01"
+      ],
+      "acceptance": "C++/GXML/GCSS independent editor control, decorations no document mutation, actual keyboard/IME",
+      "tests": "standalone Editor app, large edit traces, semantic tree, native text capture",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P14-01",
+      "phase": "P14",
+      "title": "GXML/GCSS control schema 확장",
+      "status": "planned",
+      "scope": "P12 advanced control mapping properties/slots/validation; C++/GXML parity",
+      "prerequisites": [
+        "P12-11",
+        "P4-08",
+        "P4-09"
+      ],
+      "acceptance": "공유 등록부·지원 범위·기존 문서 호환, 동일 state/display",
+      "tests": "schema corpus + invalid properties and direct C++ vs compiled frames",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P14-02",
+      "phase": "P14",
+      "title": "Custom component/templates/resources",
+      "status": "planned",
+      "scope": "component/control templates, resource dictionary, GCSS tokens/themes",
+      "prerequisites": [
+        "P14-01"
+      ],
+      "acceptance": "scope/type/cycle detection and correct override, generation/rollback",
+      "tests": "roundtrip schema/reference fixture and theme snapshots",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P14-03",
+      "phase": "P14",
+      "title": "DocumentSession host mount",
+      "status": "planned",
+      "scope": "외부 host tree/dispatcher/state, C++ Builder 혼합 mount 및 기존 독립 모드",
+      "prerequisites": [
+        "P14-01",
+        "P11-11",
+        "P4-09"
+      ],
+      "acceptance": "동일 tree identity·UI thread lifecycle, unmount/capture/snapshot rollback",
+      "tests": "mixed C++/GXML host tests, nested mounts/missing target/old session",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P14-04",
+      "phase": "P14",
+      "title": "DocumentSession input/portability",
+      "status": "planned",
+      "scope": "focus query/moveFocus, caret/selection/IME preedit, actual clipboard, wheel/scroll",
+      "prerequisites": [
+        "P14-03",
+        "P13-03"
+      ],
+      "acceptance": "host actual callbacks nonempty, paste/scroll/focus and stale edit guard, C++/GXML parity",
+      "tests": "input fixture and standalone native mixed host example",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P14-05",
+      "phase": "P14",
+      "title": "Binding/event/command/responsive layout",
+      "status": "planned",
+      "scope": "typed data, command/event maps, breakpoint width and supported layout/Anchor extension decision",
+      "prerequisites": [
+        "P14-02",
+        "P14-03",
+        "P6-01"
+      ],
+      "acceptance": "invalid binding rollback, cycle/unknown command diagnostics, actual supported Flex/Grid/Stack/Anchor",
+      "tests": "same model and direct C++/GXML responsive layouts",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P14-06",
+      "phase": "P14",
+      "title": "transactional Hot Reload",
+      "status": "planned",
+      "scope": "versioned parse/compile candidate; stable ID/state, atomic swap/last good frame",
+      "prerequisites": [
+        "P14-04",
+        "P14-05",
+        "P8-08"
+      ],
+      "acceptance": "valid edit live and invalid edit diagnostic preserves prior frame/state",
+      "tests": "multi-file stale candidate, invalid→fix, IME/focus/state retention fixture",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P14-07",
+      "phase": "P14",
+      "title": "증분 GXML/GCSS AOT·호환",
+      "status": "planned",
+      "scope": "기존 AOT 4경로·content cache, dependency/source map, Release deployment candidate",
+      "prerequisites": [
+        "P14-06",
+        "P5-09"
+      ],
+      "acceptance": "clean/rebuild/no-op/style/schema/import cases, deterministic outputs & old corpus decode",
+      "tests": "independent CMake AOT example, timestamp/hash, 4 candidate behavior comparison",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P14-08",
+      "phase": "P14",
+      "title": "언어 서버/소스맵 통합",
+      "status": "planned",
+      "scope": "shared schema and source positions, language server versioning, IDE-independent API",
+      "prerequisites": [
+        "P14-07",
+        "P13-07"
+      ],
+      "acceptance": "GXML/GCSS UTF-16 location/diagnostic/completion/definition, VS Code compatibility",
+      "tests": "existing gxml LSP/Designer tests and actual editor buffer transcripts",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P15-01",
+      "phase": "P15",
+      "title": "Native IDE MVP Shell",
+      "status": "planned",
+      "scope": "original Native UI, start/recent/workspace shell, dock/tool panels, save/exit",
+      "prerequisites": [
+        "P11-04",
+        "P11-11",
+        "P12-01",
+        "P12-08"
+      ],
+      "acceptance": "minimal Windows real shell, public Controls consumption, no web/Qt/ImGui runtime; Linux/macOS after real backend",
+      "tests": "external-style app build, start/menu/dock/close screenshots and dependency audit",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P15-02",
+      "phase": "P15",
+      "title": "프로젝트/솔루션 탐색·문서 탭",
+      "status": "planned",
+      "scope": "new project wizard, CMake project model, explorer/file tabs/dirty save/restore",
+      "prerequisites": [
+        "P15-01",
+        "P12-06"
+      ],
+      "acceptance": "open/new/reopen project, multiple UTF-8 docs, refused save and unsaved close",
+      "tests": "temporary CMake workspace integration with UI interaction trace",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P15-03",
+      "phase": "P15",
+      "title": "IDE Code Editor",
+      "status": "planned",
+      "scope": "C++/GXML/GCSS editor, completion/diagnostics and source navigation",
+      "prerequisites": [
+        "P15-02",
+        "P13-08",
+        "P14-08"
+      ],
+      "acceptance": "three languages edit/save, actual service result local position and error links",
+      "tests": "real clangd/GXML tools and fake transcripts, large file edits",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P15-04",
+      "phase": "P15",
+      "title": "전체 프로젝트 검색/심볼",
+      "status": "planned",
+      "scope": "filesystem indexing, search and replace, symbols and go to definition",
+      "prerequisites": [
+        "P15-03"
+      ],
+      "acceptance": "cancel/change race safe, generated/excluded paths declared, results versioned",
+      "tests": "synthetic workspace exact hits/failures, actual C++ symbols",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P15-05",
+      "phase": "P15",
+      "title": "Build configuration/CMake/AOT/run",
+      "status": "planned",
+      "scope": "CMake Presets/File API, configure/build/execute, cancel and Output/Error List",
+      "prerequisites": [
+        "P15-02",
+        "P14-07"
+      ],
+      "acceptance": "actual sample debug/release and AOT build/run, failures structured; no auto execution on open",
+      "tests": "clean generated project configure/build/run, compiler error source map and cancel",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P15-06",
+      "phase": "P15",
+      "title": "Console/Terminal/Git",
+      "status": "planned",
+      "scope": "terminal process lifecycle, Output, Git status/diff/stage/commit via explicit UI",
+      "prerequisites": [
+        "P15-05"
+      ],
+      "acceptance": "Unicode console, exit/cancel, no silent Git mutations; status accurate",
+      "tests": "fixture process and disposable local repository, tool missing/error cases",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P15-07",
+      "phase": "P15",
+      "title": "Debugger/DAP adapter",
+      "status": "planned",
+      "scope": "candidate debugger and DAP, breakpoint/watch/call stack, process ownership",
+      "prerequisites": [
+        "P15-03",
+        "P15-05"
+      ],
+      "acceptance": "debug real small executable, breakpoint/stack/watch/terminate; supports explicit user run",
+      "tests": "fake DAP lifecycle + installed adapter actual target, cancellation",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P15-08",
+      "phase": "P15",
+      "title": "CPU/GPU/Memory Profiler 통합",
+      "status": "planned",
+      "scope": "P8-04 profiling and process CPU/memory, wait/GPU timestamp distinction",
+      "prerequisites": [
+        "P15-05",
+        "P8-04"
+      ],
+      "acceptance": "known workload metrics show provenance, unavailable GPU fields null, instrumentation overhead",
+      "tests": "actual Settings/IDE workload with profiling on/off and time samples",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P15-09",
+      "phase": "P15",
+      "title": "템플릿/확장·컴포넌트 패키지",
+      "status": "planned",
+      "scope": "manifest, compatibility, package discovery, trust/installation and project templates",
+      "prerequisites": [
+        "P15-05",
+        "P14-08"
+      ],
+      "acceptance": "offline template creation, explicit extension activation and version failure, no implicit native code",
+      "tests": "disposable profile package fixtures and external generated project build",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P15-10",
+      "phase": "P15",
+      "title": "IDE workspace 완성/3 OS 수용",
+      "status": "planned",
+      "scope": "layout settings, detach/redock, localization, keyboard/semantics, previous functions integrated",
+      "prerequisites": [
+        "P15-04",
+        "P15-06",
+        "P15-07",
+        "P15-08",
+        "P15-09",
+        "P12-05",
+        "P11-10"
+      ],
+      "acceptance": "actual 3 OS IDE build/edit/debug/run, save layout recovery, supported locales",
+      "tests": "real platform product interaction and screenshots, persisted damaged state",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P16-01",
+      "phase": "P16",
+      "title": "재사용 Designer engine",
+      "status": "planned",
+      "scope": "versioned document/source patch, selection/transactions, existing tools/gxml_designer reuse",
+      "prerequisites": [
+        "P14-02",
+        "P14-06",
+        "P8-08"
+      ],
+      "acceptance": "GXML/GCSS roundtrip minimal edit, stale/invalid rollback; engine no IDE dependency",
+      "tests": "existing VS Code patch corpus plus independent engine consumer",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P16-02",
+      "phase": "P16",
+      "title": "Native Designer Canvas MVP",
+      "status": "planned",
+      "scope": "Canvas/Toolbox/Component Tree/Property panel with shared Core/IR preview",
+      "prerequisites": [
+        "P16-01",
+        "P12-07",
+        "P12-10",
+        "P11-04"
+      ],
+      "acceptance": "actual native independent sample select/edit/preview, source IDs correct and last good retained",
+      "tests": "native sample screenshot, headless source/selection oracle",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P16-03",
+      "phase": "P16",
+      "title": "배치 DnD/move/resize/multi-select",
+      "status": "planned",
+      "scope": "grid/snap/alignment, layout-vs-absolute semantics, toolbox drop",
+      "prerequisites": [
+        "P16-02",
+        "P12-04"
+      ],
+      "acceptance": "valid Flex/Grid/Stack/Anchor rules only; selection and geometry stable, undoable changes",
+      "tests": "drag scenarios across layout/resize/DPI, source diffs and runtime pixel",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P16-04",
+      "phase": "P16",
+      "title": "편집 명령/템플릿·복사",
+      "status": "planned",
+      "scope": "copy/paste, undo/redo, custom component/control template, structural edits",
+      "prerequisites": [
+        "P16-03",
+        "P14-02"
+      ],
+      "acceptance": "clone IDs/references safe, single atomic transaction, state source roundtrip",
+      "tests": "nested document structural tests, undo/redo and invalid copy",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P16-05",
+      "phase": "P16",
+      "title": "Property/GCSS/Theme/Binding editor",
+      "status": "planned",
+      "scope": "design tokens, style inspector, typed binding/event/command, bidirectional editing",
+      "prerequisites": [
+        "P16-02",
+        "P14-05"
+      ],
+      "acceptance": "source ↔ properties single canonical buffer, type validation, last good frame",
+      "tests": "property/style source edit differential fixtures, undo/diagnostics",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P16-06",
+      "phase": "P16",
+      "title": "Design/Source Split View",
+      "status": "planned",
+      "scope": "GXML/GCSS source/editor integration and focus/selection mapping",
+      "prerequisites": [
+        "P16-04",
+        "P16-05",
+        "P15-03"
+      ],
+      "acceptance": "text/design concurrent versions reject stale, selection navigation and exact untouched source preserved",
+      "tests": "two buffer race, bidirectional edit/undo and diagnostic interaction",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P16-07",
+      "phase": "P16",
+      "title": "해상도/DPI/theme/runtime Preview",
+      "status": "planned",
+      "scope": "responsive matrix and actual isolated app preview, live reload, cancel/runtime error",
+      "prerequisites": [
+        "P16-06",
+        "P14-06",
+        "P11-10"
+      ],
+      "acceptance": "actual host pixels for resolutions/DPI/dark/light and runtime, preview failure keeps last valid",
+      "tests": "3 backend capture, actual app process, malformed source/timeout/cancel",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P16-08",
+      "phase": "P16",
+      "title": "Designer 상태 저장/복구·IDE 연동",
+      "status": "planned",
+      "scope": "selection/zoom/panel state, dirty document and restore, reusable engine public consumer",
+      "prerequisites": [
+        "P16-07",
+        "P15-10"
+      ],
+      "acceptance": "restart restore and damaged state handling, independent Designer engine and IDE tab",
+      "tests": "external engine consumer build, actual edit/close/reopen workflow",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P16-09",
+      "phase": "P16",
+      "title": "IDE 자체 화면 Designer 제작",
+      "status": "planned",
+      "scope": "자체 시작 또는 설정 화면 GXML/GCSS로 만들고 AOT/hot reload, 생산성 검증",
+      "prerequisites": [
+        "P16-08",
+        "P14-07"
+      ],
+      "acceptance": "실제 IDE runtime UI에서 제작·수정·build/run/preview cycle, 시간과 실패 기록",
+      "tests": "measured edit trace, source diff/reference screenshots and no new runtime dependency",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P17-01",
+      "phase": "P17",
+      "title": "게임 runtime data-only contract",
+      "status": "planned",
+      "scope": "GXML/IR restricted registry, capability whitelist, host asset/events, no native code/file/network",
+      "prerequisites": [
+        "P14-07",
+        "P9-05"
+      ],
+      "acceptance": "unsupported capabilities explicit reject, no implicit external effects, valid data mounts",
+      "tests": "negative capability fixtures and standalone host sample",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P17-02",
+      "phase": "P17",
+      "title": "사용자 UI 예산/제한",
+      "status": "planned",
+      "scope": "node/texture bytes/memory/CPU/event count/queue limits and rollback",
+      "prerequisites": [
+        "P17-01"
+      ],
+      "acceptance": "boundary quotas deterministic, oversized document/events reject with existing state unchanged",
+      "tests": "synthetic limit tests, capacity/latency samples and cleanup",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P17-03",
+      "phase": "P17",
+      "title": "Screen-space HUD 및 aspect",
+      "status": "planned",
+      "scope": "responsive HUD, resolution/aspect scaling, anchors and safe area",
+      "prerequisites": [
+        "P17-01",
+        "P14-05"
+      ],
+      "acceptance": "same game model HUD correct on resolutions and aspect, no hidden capture",
+      "tests": "headless layout and actual GPU pixel at multires",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P17-04",
+      "phase": "P17",
+      "title": "World-space UI/외부 game target",
+      "status": "planned",
+      "scope": "world transform/depth/occlusion/picking, zero-copy blended UI",
+      "prerequisites": [
+        "P17-03",
+        "P11-10"
+      ],
+      "acceptance": "same-device target integration and depth/reference pixels, lifetime/capture correct",
+      "tests": "real D3D12/Vulkan/Metal external scene sample",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P17-05",
+      "phase": "P17",
+      "title": "Gamepad navigation / input ownership",
+      "status": "planned",
+      "scope": "logical gamepad keys, focus graph, game vs GUI capture and cancellation",
+      "prerequisites": [
+        "P17-03",
+        "P11-11"
+      ],
+      "acceptance": "keyboard/gamepad independent, focus/selection and no stuck input on close",
+      "tests": "fake pad sequence and actual hardware gamepad input",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P17-06",
+      "phase": "P17",
+      "title": "경량 GameRuntime 배포 경로",
+      "status": "planned",
+      "scope": "standalone user UI host, data IR and selective feature modules, no IDE dependency",
+      "prerequisites": [
+        "P17-02",
+        "P17-04",
+        "P17-05"
+      ],
+      "acceptance": "independent clean build/run; manifest includes limits/backend support actual",
+      "tests": "package dependency audit and game consumer integration",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P17-07",
+      "phase": "P17",
+      "title": "P9-07 게임 수용 검증",
+      "status": "planned",
+      "scope": "generic external project HUD/world/gamepad, GCSS Game/Native/Graphics support and policy",
+      "prerequisites": [
+        "P17-06",
+        "P12-11",
+        "P13-06"
+      ],
+      "acceptance": "원래 P9-07 조건과 GUI-UP-11 충족; Sandbox specific API 없음; 미지원 명시",
+      "tests": "external consumer reference captures, actual pad/permissions/budgets/cleanup",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P18-01",
+      "phase": "P18",
+      "title": "통합 성능 기준선",
+      "status": "planned",
+      "scope": "P10-01 Windows reference 유지, IDE/Designer/game/workload feature/driver trace and platform baseline",
+      "prerequisites": [
+        "P15-10",
+        "P16-09",
+        "P17-07"
+      ],
+      "acceptance": "same environment corpus, correctness first, CPU/GPU P50/95/99/1% low latency RAM/VRAM + null policy",
+      "tests": "all target workloads repeated independent process; include original P10-01 runs",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P18-02",
+      "phase": "P18",
+      "title": "Startup/idle 최적화",
+      "status": "planned",
+      "scope": "startup stages, no unnecessary tick/present, instrumentation latency",
+      "prerequisites": [
+        "P18-01"
+      ],
+      "acceptance": "paired startup/idle evidence, correctness, no new busy polling and original strict gates",
+      "tests": "repeated startup and 20s idle across product apps, before/after",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P18-03",
+      "phase": "P18",
+      "title": "Layout cache/dirty/incremental",
+      "status": "planned",
+      "scope": "dirty region, cache invalidation, incremental layout and large component trees",
+      "prerequisites": [
+        "P18-01"
+      ],
+      "acceptance": "reference full layout/image equals candidate including invalidation, data-supported adoption",
+      "tests": "layout/dirty synthetic + IDE/Designer product edit before/after",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P18-04",
+      "phase": "P18",
+      "title": "GPU batching/command reuse",
+      "status": "planned",
+      "scope": "draw call, upload/record/submit cost and compatible queue ownership",
+      "prerequisites": [
+        "P18-01"
+      ],
+      "acceptance": "identical pixels, old candidate rejects stay rejected unless newly measured strict pass",
+      "tests": "paired D3D12/Vulkan/Metal workload and validation, command/resource metrics",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P18-05",
+      "phase": "P18",
+      "title": "Upload/glyph/texture allocation",
+      "status": "planned",
+      "scope": "upload staging, glyph atlas/texture cache, allocation/memory budgets",
+      "prerequisites": [
+        "P18-01"
+      ],
+      "acceptance": "bounded cache, exact glyph/texture pixels, original handle/memory/idle gates",
+      "tests": "before/after editing/text/image workloads, eviction and in-flight lifetime tests",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P18-06",
+      "phase": "P18",
+      "title": "대용량 문서/data view 성능",
+      "status": "planned",
+      "scope": "large code edit and trees/data control virtualization, memory and p99 incremental",
+      "prerequisites": [
+        "P18-01",
+        "P13-08"
+      ],
+      "acceptance": "reference content/layout and stable selection, latency/memory/visible item count measured",
+      "tests": "1/10/100MiB docs, 100k data rows and large component tree paired",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P18-07",
+      "phase": "P18",
+      "title": "Hot Reload/AOT build 비용",
+      "status": "planned",
+      "scope": "incremental compile/reload vs clean, source update correctness",
+      "prerequisites": [
+        "P18-01",
+        "P14-07"
+      ],
+      "acceptance": "same outputs/cached artifacts, latency and CPU memory, invalid source preserves last good",
+      "tests": "repeated code/style/schema change and no-op/clean build",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P18-08",
+      "phase": "P18",
+      "title": "통합 장시간 memory/latency",
+      "status": "planned",
+      "scope": "physical GPU runtime physical churn, long IDE/Designer edits, Game/Media/Settings lifetime",
+      "prerequisites": [
+        "P18-02",
+        "P18-03",
+        "P18-04",
+        "P18-05",
+        "P18-06",
+        "P18-07",
+        "P11-09"
+      ],
+      "acceptance": "original P9-06 300+20 full-churn and strict P10 gates, no regression and idle cleanup",
+      "tests": "real physical validation and release paired soak; retained failures and logs",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P18-09",
+      "phase": "P18",
+      "title": "최종 후보 채택 판정",
+      "status": "planned",
+      "scope": "prior P10-02 preserve; all new optimizations separate opt-in/adopt/reject decisions",
+      "prerequisites": [
+        "P18-08"
+      ],
+      "acceptance": "all paired results, reference pixels and strict gate decisions, no unmeasured speed claims",
+      "tests": "replay regression checks and manifest/result audit",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P19-01",
+      "phase": "P19",
+      "title": "공개 API/ABI/SemVer 정책",
+      "status": "planned",
+      "scope": "module boundaries, compatibility, deprecation, version/license and SDK pin",
+      "prerequisites": [
+        "P18-09"
+      ],
+      "acceptance": "document support, exported API inventory; compatibility probes and explicit breaking policy",
+      "tests": "header/ABI/link compatibility consumer and dependency/license audit",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P19-02",
+      "phase": "P19",
+      "title": "CMake install/find_package/SDK 패키지",
+      "status": "planned",
+      "scope": "Core-only, optional modules/adapter external SDK, GXML AOT/install, export dependency",
+      "prerequisites": [
+        "P19-01"
+      ],
+      "acceptance": "clean installed and relocated components, missing dependencies rejected; one SDK, release no dev-only deps",
+      "tests": "3 OS package install, clean independent CMake consumer with GXML AOT",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P19-03",
+      "phase": "P19",
+      "title": "독립 외부 consumer 수용",
+      "status": "planned",
+      "scope": "Core/Controls/Text/Designer/GameRuntime/SdkRenderer external examples package",
+      "prerequisites": [
+        "P19-02",
+        "P11-10",
+        "P17-07"
+      ],
+      "acceptance": "all promised entrypoints use installed targets, platform+dependency support accurate",
+      "tests": "build/run clean external per component and backend, no source paths",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P19-04",
+      "phase": "P19",
+      "title": "Windows/Linux/macOS CI matrix",
+      "status": "planned",
+      "scope": "build/headless/hosted/actual categories, dependency cache/pin/receipt",
+      "prerequisites": [
+        "P19-02"
+      ],
+      "acceptance": "CI successful jobs or explicit blocked reason, no workflow existence as pass",
+      "tests": "actual workflow and logs, release/ASan available, cross platform matrix",
+      "evidence": [],
+      "blocked_conditions": "CI billing 이력; 현재 workflow 서버 사용 가능 여부와 실제 job 결과 확인 필요.",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P19-05",
+      "phase": "P19",
+      "title": "물리 GPU·IME·접근성·다중창 실기",
+      "status": "planned",
+      "scope": "all backend physical display, original P7-03/04/05/06 language/AT/DPI/clipboard/drop",
+      "prerequisites": [
+        "P19-04",
+        "P11-07",
+        "P12-05",
+        "P13-06",
+        "P15-10"
+      ],
+      "acceptance": "actual devices, Korean/Japanese/Chinese IME, real AT, physical multi-monitor; unsupported explicit",
+      "tests": "physical D3D12/Vulkan/Metal + desktop input/AT receipt, no foreground without authorization",
+      "evidence": [],
+      "blocked_conditions": "실제 3 OS/물리 GPU, 다중 모니터·IME·스크린리더·사용자 세션 필요; P7 실기 증거 재사용 시 실제 범위 검토.",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P19-06",
+      "phase": "P19",
+      "title": "API reference/문서/tutorial/migration",
+      "status": "planned",
+      "scope": "support table, API docs, templates, GXML/GCSS migration, known issues",
+      "prerequisites": [
+        "P19-01",
+        "P19-03"
+      ],
+      "acceptance": "clean novice tutorial builds/runs and accurate support/deprecation; offline docs",
+      "tests": "fresh project tutorials and source-link/command verification",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P19-07",
+      "phase": "P19",
+      "title": "IDE 설치 프로그램 및 배포",
+      "status": "planned",
+      "scope": "native installer/uninstall/upgrade, SDK package, licenses/notice, offline templates",
+      "prerequisites": [
+        "P19-02",
+        "P19-06"
+      ],
+      "acceptance": "supported OS clean install/run/upgrade/removal, artifact integrity and license/versions",
+      "tests": "clean machine install smoke, uninstall data boundaries, package integrity",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P19-08",
+      "phase": "P19",
+      "title": "제품 release gate",
+      "status": "planned",
+      "scope": "all regression, physical, performance and policy gates; P10-07/08 and deployment/migration",
+      "prerequisites": [
+        "P19-03",
+        "P19-05",
+        "P19-07",
+        "P18-09"
+      ],
+      "acceptance": "no unresolved mandatory defects/gates; historical failures retained and explicit release support decision",
+      "tests": "complete regression and long-run manifests, release checklist, actual artifact checksum",
+      "evidence": [],
+      "blocked_conditions": "",
+      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    }
+  ],
+  "legacy": [
+    {
+      "id": "P0-01",
+      "title": "작업 공간·SDK·Sandbox 보호 경계 확인",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P0-02",
+      "title": "Qt/Slint/ImGui/RmlUi 버전·commit·license 조사",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P0-03",
+      "title": "Authoring/State/Lifecycle/Rendering/Tooling 비교",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P0-04",
+      "title": "기능을 6개 등급으로 분류",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P0-05",
+      "title": "desktop/media/game/tools 요구 수집",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P0-06",
+      "title": "Settings/Dashboard/Editor 및 변경 과제 고정",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P0-07",
+      "title": "장비·compiler·계측·AI/사람군 규약 고정",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P0-08",
+      "title": "SDK 공개 API와 미지원 범위 조사",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P0-09",
+      "title": "공통 fixture 자동 검사와 G0 검토",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-01",
+      "title": "네 프레임워크의 독립 실행 프로젝트 준비",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-02",
+      "title": "Settings의 모든 control과 C++ 연결 완성",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-03",
+      "title": "Dashboard의 cards/chart/반응형/list/state 구현",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-04",
+      "title": "Editor Shell 공통 최소 Split 구현",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-05",
+      "title": "동일 tokens·폰트·크기와 시각 결과 검토",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-06",
+      "title": "동일 M1 변경 과제 수행",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-07",
+      "title": "환경 설치·학습·첫 구현 milestone 계측",
+      "status": "active",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-08",
+      "title": "변경/버그 수정/재사용 과제 계측",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-09",
+      "title": "코드 복잡도와 진단 품질 비교",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-10",
+      "title": "AI군과 사람군·순서 편향 통제",
+      "status": "active",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-11",
+      "title": "startup·100/1k/10k 생성·layout/state 계측",
+      "status": "active",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-12",
+      "title": "10k/100k list·animation·idle 계측",
+      "status": "active",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-13",
+      "title": "CPU/GPU/메모리/draw/upload/latency 측정",
+      "status": "active",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-14",
+      "title": "반복 실행과 통계 자동 집계",
+      "status": "active",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P1-15",
+      "title": "비교 결과와 설계 가설 정리",
+      "status": "active",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P2-01",
+      "title": "공통 domain/events/layout 요구·recording 계약 **완료(부분 과제)**",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P2-02",
+      "title": "후보 A: C++ Builder **완료(headless 부분 과제)**",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P2-03",
+      "title": "후보 B: 독립 DSL **완료(headless 부분 과제)**",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P2-04",
+      "title": "후보 B의 AOT/runtime **pilot·증분·진단·생성 계약 변경 검증 완료(제한 범위)**",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P2-05",
+      "title": "후보 C: C++ + 외부 Style/Theme 독립 구현 **완료(headless 기준·reload 부분 과제)**",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P2-06",
+      "title": "retained tree vs immediate generation",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P2-07",
+      "title": "observable/computed/signal/explicit update",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P2-08",
+      "title": "Flex/Grid·양축 제약·intrinsic·증분 캐시",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P2-09",
+      "title": "scene graph/display list/즉시 실행/dirty tile",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P2-10",
+      "title": "Windows용 공통 입력 모델과 UI Automation 경계 실험",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P2-11",
+      "title": "CPU mock → GraphicsSDK D3D12 → 전체 RGBA readback",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P2-12",
+      "title": "후보 정확성·비용·같은 변경 **완료(등록 headless 연구 비교)**",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-01",
+      "title": "후보별 동일 변경·오류 수정 과제 재실행",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-02",
+      "title": "사전 가중치로 정량/정성 평가",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-03",
+      "title": "민감도 분석과 불확실성 검토",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-04",
+      "title": "Architecture/Product/Performance/DX gate 심사",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-05",
+      "title": "작성·lifecycle·state·layout·render·style 선택",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-06",
+      "title": "text/IME·SDK·개발 도구 방향 선택",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-07",
+      "title": "선택 API로 Settings/Dashboard/Editor 최소 예제 검증",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-08",
+      "title": "설계 기준선 확정 및 Phase 4 착수 승인",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-09",
+      "title": "독립 headless 통합 검증",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-10",
+      "title": "P0~P3 상태·벤치마크, 공개 SDK 경계와 Sandbox 구조 검토. GXML·GCSS 방향과 기존 C++ 경로의 호환 범위를 ADR 0010에 기록.",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-11",
+      "title": "GXML 문법·스키마 초안에 요소·바인딩·권한·실험 구현 한계를 명시. [GXML 규격](GXML_SPEC.md)",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-12",
+      "title": "GCSS Core·Native·Graphics·Game 초안에 표준 호환 범위·동적 동작·런타임 위임을 정의. [GCSS 규격](GCSS_SPEC.md)",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-13",
+      "title": "공통 컴파일러·IR·Runtime·Designer/LSP, 네 AOT 후보와 Sandbox 어댑터의 설계 및 비교 계획을 기록. [컴파일러 설계](GXML_COMPILER.md)",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-14",
+      "title": "Windows에서 제한 문법의 Settings 해석·C++ AOT 5프레임, 진단·결정론·입력 제한·성능과 기존 Release/ASan 회귀 검증. [실험 결과](research/GXML_PHASE3_REPORT.md)",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P3-15",
+      "title": "언어 보완의 완료 범위, 기능별 상태, 버전·후속 Phase 대응, 마이그레이션과 인수인계 기록.",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P4-08",
+      "title": "0.2 등록 스키마",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P4-09",
+      "title": "0.2 공통 문서·GCSS Core",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P5-08",
+      "title": "0.3 제품 IR 후보",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P5-09",
+      "title": "0.3 AOT·배포 후보",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P8-07",
+      "title": "0.4 IDE",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P8-08",
+      "title": "0.4 시각 편집",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P9-07",
+      "title": "0.5 확장·소비자",
+      "status": "planned",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P10-08",
+      "title": "0.6 배포 후보",
+      "status": "planned",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P4-01",
+      "title": "공개 namespace/target/version/error/memory 계약",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P4-02",
+      "title": "선택한 component/lifecycle/identity 모델",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P4-03",
+      "title": "State 및 subscription/computed/dispatch",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P4-04",
+      "title": "event routing/focus/pointer capture/shortcut",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P4-05",
+      "title": "기본 Row/Column/제약·intrinsic layout",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P4-06",
+      "title": "RenderCommand와 Mock Renderer",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P4-07",
+      "title": "Hello World·Settings와 Core 테스트",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P5-01",
+      "title": "RenderCommand→SDK adapter와 capability 협상",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P5-02",
+      "title": "UI vertex/index/buffer/texture upload",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P5-03",
+      "title": "pipeline/blend/scissor/clip 및 painter order",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P5-04",
+      "title": "font atlas/text quad 및 resource cache",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P5-05",
+      "title": "batching/scene graph·offscreen cache",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P5-06",
+      "title": "fence·in-flight 자원·resize/device loss",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P5-07",
+      "title": "CPU/GPU timing·외부 viewport·presentation",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P6-01",
+      "title": "flex/grid/intrinsic/min-max/overflow",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P6-02",
+      "title": "responsive rules·spacing/font/color tokens",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P6-03",
+      "title": "Text/Button/Toggle/Slider/ComboBox/TextInput",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P6-04",
+      "title": "ScrollView/ListView와 stable selection",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P6-05",
+      "title": "TableView·TreeView",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P6-06",
+      "title": "그라데이션·그림자·이동/균등 배율·불투명도·애니메이션",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P6-07",
+      "title": "Settings·Dashboard·Editor와 M1",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P7-01",
+      "title": "Unicode·grapheme·shaping·fallback 정책",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P7-02",
+      "title": "캐럿·선택·삭제·클립보드·undo/redo",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P7-03",
+      "title": "Windows IME 실기 검증",
+      "status": "active",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P7-04",
+      "title": "Linux/macOS text-input bridge",
+      "status": "active",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P7-05",
+      "title": "의미 구조·키보드 탐색·OS 접근성 어댑터",
+      "status": "active",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P7-06",
+      "title": "다중 DPI·다중 창·드래그 앤 드롭·국제화",
+      "status": "active",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P8-01",
+      "title": "UI tree·identity·선택 검사",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P8-02",
+      "title": "제약·배치·무효화·캐시 진단",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P8-03",
+      "title": "평가 의존성과 구독 검사",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P8-04",
+      "title": "update/layout/render/upload/GPU partition",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P8-05",
+      "title": "theme editor·live preview·reload",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P8-06",
+      "title": "snapshot·component docs·API examples",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P9-01",
+      "title": "Dock/undock/persistence",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P9-02",
+      "title": "Media Editor shell + timeline/data model",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P9-03",
+      "title": "Media 실제 GPU/video 연결",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P9-04",
+      "title": "Game Editor shell + scene/asset/property",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P9-05",
+      "title": "node graph·3D viewport integration",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P9-06",
+      "title": "통합 회귀·장시간·실사용 과제",
+      "status": "active",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P10-01",
+      "title": "실제 병목과 회귀 workload 선정",
+      "status": "active",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P10-02",
+      "title": "batching/upload/layout/cache/list 최적화",
+      "status": "done",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P10-03",
+      "title": "Windows/Linux/macOS CI와 실제 장비 matrix",
+      "status": "planned",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P10-04",
+      "title": "CMake install/find_package·외부 소비자",
+      "status": "planned",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P10-05",
+      "title": "dependency/ABI/API/version/license 정책",
+      "status": "planned",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P10-06",
+      "title": "docs/examples/migration·release packaging",
+      "status": "planned",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    },
+    {
+      "id": "P10-07",
+      "title": "장시간·자원·실패 복구 회귀와 release 검토",
+      "status": "planned",
+      "historical_record": "ROADMAP.md",
+      "detail_record": "ROADMAP_STATUS.md"
+    }
+  ],
+  "legacy_links": {
+    "P9-06": [
+      "P11-09",
+      "P18-08"
+    ],
+    "P9-07": [
+      "P17-01",
+      "P17-02",
+      "P17-03",
+      "P17-04",
+      "P17-05",
+      "P17-06",
+      "P17-07"
+    ],
+    "P10-01": [
+      "P18-01",
+      "P18-09"
+    ],
+    "P10-02": [
+      "P18-01",
+      "P18-09"
+    ],
+    "P10-03": [
+      "P19-04",
+      "P19-05"
+    ],
+    "P10-04": [
+      "P19-02",
+      "P19-03"
+    ],
+    "P10-05": [
+      "P19-01"
+    ],
+    "P10-06": [
+      "P19-06",
+      "P19-07"
+    ],
+    "P10-07": [
+      "P19-08"
+    ],
+    "P10-08": [
+      "P14-07",
+      "P19-02",
+      "P19-08"
+    ],
+    "P7-03": [
+      "P11-11",
+      "P13-06",
+      "P19-05"
+    ],
+    "P7-04": [
+      "P11-11",
+      "P13-06",
+      "P19-05"
+    ],
+    "P7-05": [
+      "P12-11",
+      "P19-05"
+    ],
+    "P7-06": [
+      "P12-05",
+      "P19-05"
+    ]
+  },
+  "upstream": {
+    "GUI-UP-01": [
+      "P11-01",
+      "P11-02",
+      "P11-04",
+      "P11-05",
+      "P11-06",
+      "P11-10"
+    ],
+    "GUI-UP-02": [
+      "P11-03",
+      "P11-04",
+      "P11-05",
+      "P11-06"
+    ],
+    "GUI-UP-03": [
+      "P12-01",
+      "P12-02",
+      "P12-03"
+    ],
+    "GUI-UP-04": [
+      "P13-01",
+      "P13-02",
+      "P13-03",
+      "P13-04",
+      "P13-05",
+      "P13-06",
+      "P13-07",
+      "P13-08"
+    ],
+    "GUI-UP-05": [
+      "P12-04",
+      "P12-05"
+    ],
+    "GUI-UP-06": [
+      "P12-09"
+    ],
+    "GUI-UP-07": [
+      "P13-06",
+      "P19-05"
+    ],
+    "GUI-UP-08": [
+      "P11-11",
+      "P12-05"
+    ],
+    "GUI-UP-09": [
+      "P12-06"
+    ],
+    "GUI-UP-10": [
+      "P11-09"
+    ],
+    "GUI-UP-11": [
+      "P17-01",
+      "P17-02",
+      "P17-03",
+      "P17-04",
+      "P17-05",
+      "P17-06",
+      "P17-07"
+    ],
+    "GUI-UP-12": [
+      "P19-01",
+      "P19-02",
+      "P19-03",
+      "P19-07"
+    ],
+    "GUI-UP-13": [
+      "P11-00"
+    ],
+    "GUI-UP-14": [
+      "P14-03",
+      "P14-04"
+    ]
+  }
+}

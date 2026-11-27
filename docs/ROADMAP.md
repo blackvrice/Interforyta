@@ -6,12 +6,15 @@
 
 원본 요구사항: [PROJECT_BRIEF.ko.md](PROJECT_BRIEF.ko.md)
 
-## 현재 작업 표시
+**P11~P19 확장:** [신규 상세 로드맵](EXTENSION_ROADMAP.md) · [현재 진행률 및 포커스](DEVELOPMENT_STATUS.md) · [상태 정본](DEVELOPMENT_TASKS.json) · [소스/요구 감사](FRAMEWORK_EXPANSION_AUDIT.md) · [Native IDE/Designer 설계](IDE_DESIGNER_ARCHITECTURE.md).
+아래 P0~P10 이력과 기존 수용 기준은 보존한다. P9-06/07, P10 미완료는 신규 연결 ID에서 실행하고 증거 충족 시 기존 상태도 갱신한다. P10-03~08 최종 안정화/검증은 P19와 연결하며 P10-02 완료 범위는 변경하지 않는다.
+
+## 기존 단계 전환 시점 기록
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 다음 개발 포커스 | P10-03 플랫폼별 CI·실제 장비 matrix | **미진행(착수대기)**. P10-02 후보 평가 완료; 실제 플랫폼/CI 검증은 후속. |
-| 이번 요청의 작업 | [P10-02 최적화 완료 판정](P10_02_COMPLETION.md) | **완료**. 6개 후보 평가, Settings 합성·Upload·geometry 및 Game Upload opt-in 채택; 미채택·Media 보류 보존. |
+| 확장 개발 포커스 | [정본 대시보드](DEVELOPMENT_STATUS.md#현재-작업) | P11~P19 확장으로 전환. 실제 진행 상태와 다음 우선 ID를 정본에서 생성한다. |
+| 직전 작업 | [P10-02 최적화 완료 판정](P10_02_COMPLETION.md) | **완료(Windows 범위)**. 후보별 채택·미채택·Media 보류 증거 보존. |
 | 기준선 확보 | [P10-01 Windows 제품 기준선](PRODUCT_BASELINE.md) | **진행중**. Windows 18라운드 완료; 전체 플랫폼·선행 gate 별도. |
 | 물리 GPU 환경 대기 | [P9-06 실제 surface-churn](EDITOR_VIEWPORT_REUSE.md) | **진행중**. GTX와 Intel UHD 770에서 독립 native resize 메모리 증가를 재현했다. 이전 고정 표면·WARP 통과와 구분한다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](ROADMAP_STATUS.md#p7-06) | Win32 자동 검증을 마쳤고 실제 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
@@ -23,8 +26,8 @@
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
-[진행중13개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
-`▶`는 다음 우선 관리 과제1개다. 실제 실행 여부와 착수대기/완료 상태는 위 표에서 별도로 표시한다.
+[기존 작업 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
+신규 `▶`는 [정본 대시보드/로드맵](DEVELOPMENT_STATUS.md)의 실제 진행중 작업에만 표시한다. 이전 표의 세부 검증 이력은 유지한다.
 
 ## 1. 목표와 완료의 정의
 

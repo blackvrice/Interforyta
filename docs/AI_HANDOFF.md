@@ -1,5 +1,9 @@
 # GraphicsUI 개발 인수인계
 
+**2026-11-27 확장 개발 전환:** P10-02 Windows 후보 평가 완료 기록 보존. 다음 관리 항목은 [정본 대시보드](DEVELOPMENT_STATUS.md)에서 선택한다. [P11~P19 상세 로드맵](EXTENSION_ROADMAP.md) · [소스·GUI-UP-01~14 감사](FRAMEWORK_EXPANSION_AUDIT.md) · [Native IDE/Designer 설계](IDE_DESIGNER_ARCHITECTURE.md).
+P11-00 GUI-UP-13 경고 정리 검증 완료. GPU/IDE 등 신규 기능 구현은 별도 ID에서 진행한다. P9-06 물리 resize/실기 실패 및 기존 P10 미완료 기준을 신규 연결 작업에서 추적한다.
+작업 상태 변경은 `docs/DEVELOPMENT_TASKS.json` 수정 후 `python tools/development_roadmap.py --write`, `--check`로 동기화한다. 실제 다음 항목은 `--next`로 선행 상태를 확인하며 장비·권한은 별도 확인한다. 이전 작업 설명/실패/원자료를 삭제하거나 재귀속하지 않는다.
+
 2026-11-27. **P6-01~07 완료 · G6 PASS**. Core의 세 공통 화면과 M1 입력·상태·렌더링, 밝은/어두운 테마·800px 재배치·10만 행 가상화, 화면 밖 D3D12 캡처 19개를 검증했다. **P7-01 완료**. Unicode 17 그래핌·스칼라 바이트 경계와 DirectWrite의 글리프 배치·시스템 글꼴 대체를 검증했다. **P7-02 완료**. TextInput의 그래핌 편집·클립보드·실행 취소를 Settings에 연결하고 Win32 캐럿·선택 픽셀을 확인했다. **P7-03 진행중**. Win32 Settings의 IMM32 조합·확정·취소와 후보창 배치를 구현했다. 숨긴 창의 세 언어 fixture는 통과했고 실제 IME·후보창 확인이 남았다. **P5-01~07 완료 · Windows D3D12 G5 PASS**. WARP·GTX 1660 SUPER에서 Settings·Viewport 합성, CPU·GPU 계측과 복구를 검증했다. P5-07의 Win32 데스크톱 표시는 사용자가 직접 확인했고 자동 표시 지연은 `null`이다. **G4 통과**. G3 기술 판정은 **BLOCKED**이며 실제 플랫폼·제품 부하·IDE와 통합 수용 검증이 남아 있다. **P4-08·09 완료**. GXML 등록 스키마와 공통 문서·GCSS Core 실행을 검증했다. [로드맵 상세](ROADMAP_STATUS.md) · [SDK 어댑터](SDK_RENDERER.md) · [설계 기준선](PHASE3_DESIGN_BASELINE_DRAFT.md)
 
 - 작업 시작 시 `git status --short --branch`, 최근 커밋, [로드맵](ROADMAP.md)을 확인한다. 기존 사용자 변경과 원자료는 보존한다. GraphicsSDK와 Sandbox는 별도 프로젝트다. SDK 안정 입력은 [pin과 호환성 규칙](GRAPHICSSDK_COMPATIBILITY.md)을 따른다.

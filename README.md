@@ -6,7 +6,10 @@ GraphicsSDK를 GPU 기반으로 사용하는 독립 C++23 UI 프레임워크 연
 
 설치된 Core로 버튼 상태와 배치를 검증하는 첫 예제를 만들 수 있습니다. [카운터 스냅샷 실습](docs/SNAPSHOT_LEARNING.md)
 
-- **[상세 단계별 개발 로드맵](docs/ROADMAP.md)** — Phase 0~10, 작업 ID, 선행 조건, 산출물, 품질 gate, 다음 실행 순서.
+- **[개발 진행 대시보드](docs/DEVELOPMENT_STATUS.md)** — 기존/확장 전체 상태, 실제 작업·다음 우선 ID 및 차단 이유.
+- **[P11~P19 Native Framework/IDE/Designer 로드맵](docs/EXTENSION_ROADMAP.md)** — 82개 확장 작업의 선행·범위·완료 기준·테스트 및 증거.
+- [Native IDE/Designer 아키텍처](docs/IDE_DESIGNER_ARCHITECTURE.md) · [소스·GUI-UP-01~14 감사](docs/FRAMEWORK_EXPANSION_AUDIT.md) · [상태 정본](docs/DEVELOPMENT_TASKS.json).
+- [기존 P0~P10 개발 로드맵](docs/ROADMAP.md) — 기존 작업과 품질 gate, 완료·실패 기록 보존.
 - [원본 요구사항](docs/PROJECT_BRIEF.ko.md)
 - [G2 판정과 재검증](docs/research/G2_REVIEW.md) · [Phase 3 독립 후보 비교·평가](docs/research/PHASE3_ASSESSMENT.md) · [설계 기준선과 G3 승인 조건](docs/PHASE3_DESIGN_BASELINE_DRAFT.md)
 - [GXML·GCSS 언어 실험과 빌드](docs/research/GXML_PHASE3_REPORT.md) · [GXML 스키마](docs/GXML_SPEC.md) · [GCSS 규격](docs/GCSS_SPEC.md) · [개발 인수인계](docs/AI_HANDOFF.md)
