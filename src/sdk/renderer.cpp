@@ -1,6 +1,4 @@
-#include <graphics-ui/sdk/renderer.hpp>
-
-#include <graphics/Graphics.hpp>
+#include <graphics-ui/sdk/external_context.hpp>
 
 #include "glyph_atlas.hpp"
 #include "../core/owner_id.hpp"
@@ -930,6 +928,32 @@ Capabilities capabilitiesFor(const gfx::DeviceCaps& caps, const Pipelines& pipel
 }
 } // namespace
 
+HostSubmission::HostSubmission(gfx::CommandQueue& queue, gfx::CommandList& commands, std::string_view operation) noexcept
+    : queue_(queue), commands_(commands), operation_(operation), owner_(std::this_thread::get_id()) {}
+
+Result<gfx::Fence> HostSubmission::submit() noexcept {
+    if (owner_ != std::this_thread::get_id())
+        return std::unexpected(Error{ErrorCode::wrong_thread, {}});
+    if (result_)
+        return std::unexpected(Error{ErrorCode::invalid_state, {}});
+    try {
+        auto result = queue_.submit(commands_);
+        if (result) result_.emplace(*result);
+        else result_.emplace(std::unexpected(sdkError(operation_, result.error())));
+    } catch (const std::bad_alloc&) {
+        result_.emplace(std::unexpected(Error{ErrorCode::out_of_memory, {}}));
+    } catch (const std::length_error&) {
+        result_.emplace(std::unexpected(Error{ErrorCode::limit_exceeded, {}}));
+    } catch (...) {
+        result_.emplace(std::unexpected(Error{ErrorCode::backend_failure, {}}));
+    }
+    if (*result_) return **result_;
+    // Keep the full diagnostic for the renderer without copying an allocating
+    // error string into the host's noexcept callback.
+    const auto& error = result_->error();
+    return std::unexpected(Error{error.code, {}, error.native_code});
+}
+
 struct ViewportImage::State {
     std::uint64_t owner, generation;
     gfx::TexturePtr texture;
@@ -963,6 +987,8 @@ struct Renderer::Impl {
     void requireDevice() const {
         if (owner != std::this_thread::get_id())
             throw SdkFailure{{ErrorCode::wrong_thread, "Use native renderer resources on the creating thread"}};
+        if (in_host_submission)
+            throw SdkFailure{{ErrorCode::invalid_state, "Cannot reenter the renderer during host submission"}};
         if (!device)
             throw SdkFailure{{ErrorCode::unsupported_capability, "The renderer has no GPU device"}};
     }
@@ -1101,6 +1127,36 @@ struct Renderer::Impl {
 
     void clearGeometry() noexcept { geometry_cache = {}; next_geometry_slot = 0; }
 
+    Result<void> prepareDevice(gfx::Device& candidate, AdapterInfo adapter, DeviceOwnership ownership) {
+        const auto& caps = candidate.caps();
+        verifyDevice(candidate, adapter);
+        if (options.enable_device_loss_testing && !caps.deviceLossInjection)
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "The device lacks opt-in removal testing"});
+        std::unique_ptr<detail::GlyphAtlas> candidate_atlas;
+        if (caps.bindingLayouts && caps.multipleRenderTargets) {
+            auto created = detail::GlyphAtlas::create();
+            if (created) candidate_atlas = std::move(*created);
+            else if (created.error().code != ErrorCode::unsupported_capability)
+                return std::unexpected(std::move(created.error()));
+        }
+        auto candidate_pipelines = createPipelines(candidate, caps, bool(candidate_atlas));
+        auto capabilities = capabilitiesFor(caps, candidate_pipelines, options);
+        if (ownership == DeviceOwnership::host) {
+            // Do not create, present, resize or recover host-owned surfaces/devices.
+            capabilities.surface_frames = false;
+            capabilities.device_recovery = false;
+            capabilities.device_loss_testing = false;
+            capabilities.gpu_pass_timing = false;
+        }
+        selection.adapter = std::move(adapter);
+        selection.capabilities = capabilities;
+        selection.route = Route::d3d12;
+        selection.device_ownership = ownership;
+        pipelines = std::move(candidate_pipelines);
+        glyph_atlas = std::move(candidate_atlas);
+        return {};
+    }
+
     Result<void> select() {
         auto listed = enumerateAdapters(options.backend);
         if (!listed) return std::unexpected(std::move(listed.error()));
@@ -1120,28 +1176,54 @@ struct Renderer::Impl {
         desc.enableDeviceLossTesting = options.enable_device_loss_testing;
         try {
             auto candidate = checked(gfx::createDevice(desc), "Create exact D3D12 device");
-            const auto& caps = candidate->caps();
-            verifyDevice(*candidate, *adapter);
-            if (options.enable_device_loss_testing && !caps.deviceLossInjection)
-                return std::unexpected(Error{ErrorCode::unsupported_capability, "The device lacks opt-in removal testing"});
-            std::unique_ptr<detail::GlyphAtlas> candidate_atlas;
-            if (caps.bindingLayouts && caps.multipleRenderTargets) {
-                auto created = detail::GlyphAtlas::create();
-                if (created) candidate_atlas = std::move(*created);
-                else if (created.error().code != ErrorCode::unsupported_capability)
-                    return std::unexpected(std::move(created.error()));
-            }
-            auto candidate_pipelines = createPipelines(*candidate, caps, bool(candidate_atlas));
-            selection.adapter = std::move(*adapter);
-            selection.capabilities = capabilitiesFor(caps, candidate_pipelines, options);
-            selection.route = Route::d3d12;
-            device = std::move(candidate);
-            pipelines = std::move(candidate_pipelines);
-            glyph_atlas = std::move(candidate_atlas);
+            auto prepared = prepareDevice(*candidate, std::move(*adapter), DeviceOwnership::renderer);
+            if (!prepared) return prepared;
+            owned_device = std::move(candidate);
+            device = owned_device.get();
             return {};
         } catch (SdkFailure& failure) {
             return std::unexpected(std::move(failure.error));
         }
+    }
+
+    Result<void> selectExternal(ExternalDeviceContext context) {
+        auto& candidate = *context.device;
+        // The SDK owns device thread affinity; check before accessing queue/caps
+        // or allocating any UI native resources.
+        checked(candidate.checkStatus(), "Validate external GraphicsSDK device");
+        if (&candidate.queue() != context.queue)
+            return std::unexpected(Error{ErrorCode::wrong_device, "External queue does not belong to the supplied device"});
+        const auto& caps = candidate.caps();
+        if (caps.backend != gfx::Backend::D3D12 || caps.adapterId.backend != gfx::Backend::D3D12)
+            return std::unexpected(Error{ErrorCode::unsupported_backend, "External renderer currently requires D3D12"});
+        const auto kind = caps.softwareAdapter ? AdapterClass::software : AdapterClass::hardware;
+        const AdapterId identity{Backend::d3d12, caps.adapterId.value};
+        if (kind != options.adapter_class || (options.exact_adapter && *options.exact_adapter != identity))
+            return std::unexpected(Error{ErrorCode::wrong_device, "External device does not match the requested adapter"});
+        if (options.validation)
+            (void)checked(candidate.validationErrorCount(), "External device validation must be enabled by its host");
+
+        auto prepared = prepareDevice(candidate, {identity, caps.adapterName, kind}, DeviceOwnership::host);
+        if (!prepared) return prepared;
+        external_device = std::move(context.device);
+        device = external_device.get();
+        host_submit = context.submit;
+        host_submit_data = std::move(context.user_data);
+        selection.submission_owner = context.submission_owner;
+        return {};
+    }
+
+    gfx::Fence submitCommands(gfx::CommandList& commands, std::string_view operation) {
+        if (!host_submit)
+            return checked(device->queue().submit(commands), operation);
+        HostSubmission request(device->queue(), commands, operation);
+        in_host_submission = true;
+        host_submit(host_submit_data.get(), request);
+        in_host_submission = false;
+        if (!request.result_)
+            throw SdkFailure{{ErrorCode::submission_declined, "Host declined the UI command submission"}};
+        if (!*request.result_) throw SdkFailure{std::move(request.result_->error())};
+        return **request.result_;
     }
 
     PendingFrame recordFrame(GeometryView geometry, OffscreenTarget target, std::uint64_t revision,
@@ -1278,7 +1360,7 @@ struct Renderer::Impl {
             profile->record_cpu_ms += milliseconds(now - stage);
             stage = now;
         }
-        const auto fence = checked(device->queue().submit(*commands), "Submit geometry commands");
+        const auto fence = submitCommands(*commands, "Submit geometry commands");
         uploads.submitted(fence, &statistics);
         command_cache.submitted(lease.reused, &statistics);
         if (profile) profile->submit_cpu_ms = milliseconds(Clock::now() - stage);
@@ -1485,7 +1567,8 @@ struct Renderer::Impl {
         cached_frame.reset();
         selection.capabilities = capabilitiesFor(candidate.caps(), replacement, options);
         pipelines = std::move(replacement);
-        device = std::move(recovery_candidate);
+        owned_device = std::move(recovery_candidate);
+        device = owned_device.get();
         ++device_generation;
     }
 
@@ -1494,8 +1577,15 @@ struct Renderer::Impl {
     std::thread::id owner = std::this_thread::get_id();
     const std::uint64_t renderer_id = core::detail::allocateOwner();
     std::uint64_t device_generation = 1, last_frame_id{};
-    std::unique_ptr<gfx::Device> device;
+    // Device owners are declared before native resources so they outlive the
+    // renderer's lists, cache entries and in-flight ticket wrappers.
+    std::unique_ptr<gfx::Device> owned_device;
+    std::shared_ptr<gfx::Device> external_device;
+    gfx::Device* device{};
     std::unique_ptr<gfx::Device> recovery_candidate;
+    HostSubmitCallback host_submit{};
+    std::shared_ptr<void> host_submit_data;
+    bool in_host_submission{};
     Pipelines pipelines;
     gfx::PipelinePtr depth_viewport_pipeline;
     ViewportTextureCache viewport_cache;
@@ -1516,7 +1606,7 @@ struct Renderer::Impl {
 Renderer::Renderer(std::unique_ptr<Impl> impl) noexcept : impl_(std::move(impl)) {}
 
 Renderer::~Renderer() noexcept {
-    if (impl_->owner != std::this_thread::get_id()) std::terminate();
+    if (impl_->owner != std::this_thread::get_id() || impl_->in_host_submission) std::terminate();
 }
 
 Result<std::unique_ptr<Renderer>> Renderer::create(Options options) {
@@ -1540,12 +1630,42 @@ Result<std::unique_ptr<Renderer>> Renderer::create(Options options) {
     }
 }
 
+Result<std::unique_ptr<Renderer>> Renderer::createExternal(ExternalDeviceContext context, Options options) {
+    return adapterOperation<std::unique_ptr<Renderer>>([&]() -> Result<std::unique_ptr<Renderer>> {
+        if (!validOptions(options) || !context.device || !context.device.use_count() || !context.queue ||
+            (context.submission_owner != SubmissionOwner::host && context.submission_owner != SubmissionOwner::renderer))
+            return std::unexpected(Error{ErrorCode::invalid_argument, "Invalid external renderer context or options"});
+        // An aliasing shared_ptr can contain a nonnull pointer without owning
+        // a control block. Such a handle cannot uphold the context's lifetime.
+        if (context.user_data && !context.user_data.use_count())
+            return std::unexpected(Error{ErrorCode::invalid_argument, "Callback state requires shared ownership"});
+        if ((context.submission_owner == SubmissionOwner::host && !context.submit) ||
+            (context.submission_owner == SubmissionOwner::renderer &&
+             (context.submit || context.user_data || context.user_data.use_count())))
+            return std::unexpected(Error{ErrorCode::invalid_argument, "Submission callback must match the external submission owner"});
+        if (options.backend != Backend::d3d12)
+            return std::unexpected(Error{ErrorCode::unsupported_backend, "External renderer currently requires D3D12"});
+        if (options.surface != SurfaceKind::offscreen)
+            return std::unexpected(Error{ErrorCode::unsupported_target, "External swapchain/target integration is not implemented"});
+        if (options.fallback != Fallback::none || options.enable_device_loss_testing)
+            return std::unexpected(Error{ErrorCode::invalid_argument, "External rendering cannot use Mock fallback or device removal testing"});
+        auto impl = std::make_unique<Impl>(options);
+        if (!impl->renderer_id)
+            return std::unexpected(Error{ErrorCode::limit_exceeded, "Renderer identity exhausted"});
+        auto selected = impl->selectExternal(std::move(context));
+        if (!selected) return std::unexpected(std::move(selected.error()));
+        return std::unique_ptr<Renderer>(new Renderer(std::move(impl)));
+    });
+}
+
 const Selection& Renderer::selection() const noexcept { return impl_->selection; }
 
 Result<void> Renderer::registerFont(core::FontId id, std::string_view family) {
     try {
         if (impl_->owner != std::this_thread::get_id())
             return std::unexpected(Error{ErrorCode::wrong_thread, "Register fonts on the creating thread"});
+        if (impl_->in_host_submission)
+            return std::unexpected(Error{ErrorCode::invalid_state, "Cannot reenter the renderer during host submission"});
         if (!id || family.empty() || family.contains('\0'))
             return std::unexpected(Error{ErrorCode::invalid_argument, "Font ID and family must be nonempty"});
         if (!impl_->glyph_atlas)
@@ -1563,6 +1683,8 @@ Result<void> Renderer::registerFont(core::FontId id, std::string_view family) {
 Result<GlyphAtlasStatistics> Renderer::glyphAtlasStatistics() const {
     if (impl_->owner != std::this_thread::get_id())
         return std::unexpected(Error{ErrorCode::wrong_thread, "Inspect the atlas on the creating thread"});
+    if (impl_->in_host_submission)
+        return std::unexpected(Error{ErrorCode::invalid_state, "Cannot reenter the renderer during host submission"});
     if (!impl_->glyph_atlas)
         return std::unexpected(Error{ErrorCode::unsupported_capability, "The DirectWrite glyph path is unavailable"});
     auto stats = impl_->glyph_atlas->statistics();
@@ -1573,6 +1695,8 @@ Result<GlyphAtlasStatistics> Renderer::glyphAtlasStatistics() const {
 Result<void> Renderer::resetGlyphAtlas() {
     if (impl_->owner != std::this_thread::get_id())
         return std::unexpected(Error{ErrorCode::wrong_thread, "Reset the atlas on the creating thread"});
+    if (impl_->in_host_submission)
+        return std::unexpected(Error{ErrorCode::invalid_state, "Cannot reenter the renderer during host submission"});
     if (!impl_->glyph_atlas)
         return std::unexpected(Error{ErrorCode::unsupported_capability, "The DirectWrite glyph path is unavailable"});
     impl_->glyph_atlas->reset();
@@ -1587,6 +1711,8 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
     try {
         if (impl_->owner != std::this_thread::get_id())
             return std::unexpected(Error{ErrorCode::wrong_thread, "Render on the creating thread"});
+        if (impl_->in_host_submission)
+            return std::unexpected(Error{ErrorCode::invalid_state, "Cannot reenter the renderer during host submission"});
         if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
         validateDpi(options);
         if (options.viewport) {
@@ -1664,7 +1790,7 @@ Result<ViewportImage> Renderer::uploadViewport(TextureView source) {
         auto texture = uploadTexture(*impl_->device, *commands, uploads, source, std::move(destination));
         checked(commands->end(), "End viewport upload");
         // The SDK retains the upload buffer and the destination through the submission fence.
-        const auto fence = checked(impl_->device->queue().submit(*commands), "Submit viewport upload");
+        const auto fence = impl_->submitCommands(*commands, "Submit viewport upload");
         uploads.submitted(fence);
         impl_->command_cache.submitted(lease.reused);
         impl_->command_cache.retain(std::move(commands), fence, false, impl_->options.reuse_command_lists);
@@ -1734,7 +1860,7 @@ Result<ViewportImage> Renderer::renderDepthViewport(std::span<const ViewportVert
         checked(commands->endRenderPass(), "End 3D viewport pass");
         checked(commands->transition(color, gfx::ResourceState::ShaderRead), "Publish 3D viewport texture");
         checked(commands->end(), "Close 3D viewport commands");
-        const auto fence = checked(device.queue().submit(*commands), "Submit 3D viewport");
+        const auto fence = impl_->submitCommands(*commands, "Submit 3D viewport");
         uploads.submitted(fence);
         impl_->command_cache.submitted(lease.reused);
         impl_->command_cache.retain(std::move(commands), fence, false, impl_->options.reuse_command_lists);
@@ -1754,6 +1880,14 @@ Result<FrameTicket> Renderer::submitFrame(const core::DisplayList& list, Offscre
         auto id = impl_->enqueue(list, target, options, false);
         if (!id) return std::unexpected(std::move(id.error()));
         return FrameTicket{impl_->renderer_id, impl_->device_generation, *id};
+    });
+}
+
+Result<gfx::Fence> Renderer::frameFence(FrameTicket ticket) const {
+    return adapterOperation<gfx::Fence>([&]() -> Result<gfx::Fence> {
+        const auto& frame = impl_->findFrame(ticket.owner_, ticket.generation_, ticket.id_);
+        checked(impl_->device->checkStatus(), "Inspect frame fence device");
+        return frame->fence;
     });
 }
 

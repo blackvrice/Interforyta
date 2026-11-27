@@ -1,0 +1,137 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/p11-02-pin-01/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/p11-02-pin-01/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/p11-02-pin-01
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: development_roadmap_contracts
+
+1: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_development_roadmap.py"
+1: Working Directory: D:/source/GraphicsUI/out/p11-02-pin-01
+1: Test timeout computed to be: 1500
+1: ...........
+1: ----------------------------------------------------------------------
+1: Ran 11 tests in 0.031s
+1: 
+1: OK
+ 1/13 Test  #1: development_roadmap_contracts ..........   Passed    0.21 sec
+test 2
+      Start  2: development_roadmap_sync
+
+2: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/development_roadmap.py" "--check"
+2: Working Directory: D:/source/GraphicsUI/out/p11-02-pin-01
+2: Test timeout computed to be: 1500
+2: registry valid: 105 legacy + 82 expansion tasks
+ 2/13 Test  #2: development_roadmap_sync ...............   Passed    0.14 sec
+test 3
+      Start  3: core_contracts
+
+3: Test command: D:\source\GraphicsUI\out\p11-02-pin-01\Release\gui_core_contract_tests.exe
+3: Working Directory: D:/source/GraphicsUI/out/p11-02-pin-01
+3: Test timeout computed to be: 1500
+3: Core error and allocation ownership contracts passed
+ 3/13 Test  #3: core_contracts .........................   Passed    0.02 sec
+test 61
+      Start 61: sdk_adapter_mock_contracts
+
+61: Test command: D:\source\GraphicsUI\out\p11-02-pin-01\Release\gui_sdk_adapter_tests.exe "--mock"
+61: Working Directory: D:/source/GraphicsUI/out/p11-02-pin-01
+61: Test timeout computed to be: 60
+61: {"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true,"invalid_geometry_cases":18,"invalid_dpi_cases":4}
+ 4/13 Test #61: sdk_adapter_mock_contracts .............   Passed    0.07 sec
+test 62
+      Start 62: sdk_adapter_pin_rejection
+
+62: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/reject_modified_sdk.py" "--source" "D:/source/GraphicsUI" "--snapshot" "D:/source/GraphicsUI/.deps/sdk-stable-verified" "--scratch" "D:/source/GraphicsUI/out/sdk-adapter-guard" "--cmake" "C:/Users/black/AppData/Local/Programs/CLion/bin/cmake/win/x64/bin/cmake.exe" "--python" "C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe" "--generator" "Ninja Multi-Config" "--platform=" "--make-program=C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" "--product-adapter"
+62: Working Directory: D:/source/GraphicsUI/out/p11-02-pin-01
+62: Test timeout computed to be: 150
+62: Expected rejection: changed SDK header blocked during CMake configuration; original snapshot preserved
+62: Expected rejection: product adapter refuses compatibility mode
+ 5/13 Test #62: sdk_adapter_pin_rejection ..............   Passed    3.92 sec
+test 64
+      Start 64: sdk_adapter_warp_external_context
+
+64: Test command: D:\source\GraphicsUI\out\p11-02-pin-01\Release\gui_sdk_external_context_tests.exe
+64: Working Directory: D:/source/GraphicsUI/out/p11-02-pin-01
+64: Test timeout computed to be: 120
+64: context_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=649 exact_pixels=576 host_submit=pass direct_submit=pass loss=pass validation=pass lifetime=pass
+ 6/13 Test #64: sdk_adapter_warp_external_context ......   Passed    1.56 sec
+test 65
+      Start 65: sdk_adapter_warp_contracts
+
+65: Test command: D:\source\GraphicsUI\out\p11-02-pin-01\Release\gui_sdk_adapter_tests.exe "--warp"
+65: Working Directory: D:/source/GraphicsUI/out/p11-02-pin-01
+65: Test timeout computed to be: 120
+65: {"route":"d3d12","adapter":"Microsoft Basic Render Driver","adapter_id":106906,"software":true,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation_errors":null,"pixels_checked":652,"geometry_pixels_checked":712,"invalid_geometry_cases":18,"invalid_dpi_cases":4,"frame_cache_checks":14,"composition_pixels_checked":1004,"composition_pixels_exact":790,"composition_max_channel_delta":1,"visual_pixels_checked":2420,"visual_max_channel_delta":1,"visual_max_geometry_upload_bytes":1204,"deep_opacity_layers":1024,"deep_opacity_alpha":251,"glyph_reference_pixels":2688,"glyph_atlas_pages":3,"glyph_cached_entries":170,"glyph_color_layers":6,"glyph_texture_uploads":6}
+ 7/13 Test #65: sdk_adapter_warp_contracts .............   Passed    0.33 sec
+test 66
+      Start 66: sdk_adapter_warp_lifetime
+
+66: Test command: D:\source\GraphicsUI\out\p11-02-pin-01\Release\gui_sdk_adapter_lifetime_tests.exe "--warp-recover"
+66: Working Directory: D:/source/GraphicsUI/out/p11-02-pin-01
+66: Test timeout computed to be: 120
+66: {"adapter":"Microsoft Basic Render Driver","adapter_id":106906,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","hidden_surface":true,"present_calls":0,"pixels_checked":400107,"native_pending_peak":2,"retained_pending_peak":4,"zero_poll_timeout":true,"recoveries":2,"device_generation":3,"blocked_recovery_native_code":-2005270523,"final_native_resources":0,"validation_errors":null}
+ 8/13 Test #66: sdk_adapter_warp_lifetime ..............   Passed    0.47 sec
+test 67
+      Start 67: sdk_adapter_warp_viewport_reuse
+
+67: Test command: D:\source\GraphicsUI\out\p11-02-pin-01\Release\gui_sdk_adapter_lifetime_tests.exe "--warp-viewport-reuse"
+67: Working Directory: D:/source/GraphicsUI/out/p11-02-pin-01
+67: Test timeout computed to be: 120
+67: {"viewport_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":347136,"bounded_resources":14}
+ 9/13 Test #67: sdk_adapter_warp_viewport_reuse ........   Passed    0.38 sec
+test 68
+      Start 68: sdk_adapter_warp_composition_reuse
+
+68: Test command: D:\source\GraphicsUI\out\p11-02-pin-01\Release\gui_sdk_adapter_lifetime_tests.exe "--warp-composition-reuse"
+68: Working Directory: D:/source/GraphicsUI/out/p11-02-pin-01
+68: Test timeout computed to be: 120
+68: {"composition_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":8643321,"retained_resources":4,"retained_bytes":2228224,"oversized_and_recovery":true}
+10/13 Test #68: sdk_adapter_warp_composition_reuse .....   Passed    0.38 sec
+test 69
+      Start 69: sdk_adapter_warp_upload_reuse
+
+69: Test command: D:\source\GraphicsUI\out\p11-02-pin-01\Release\gui_sdk_adapter_lifetime_tests.exe "--warp-upload-reuse"
+69: Working Directory: D:/source/GraphicsUI/out/p11-02-pin-01
+69: Test timeout computed to be: 120
+69: {"upload_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":2720768,"retained_upload_buffers":16,"retained_upload_bytes":281824,"oversized_and_recovery":true}
+11/13 Test #69: sdk_adapter_warp_upload_reuse ..........   Passed    0.30 sec
+test 70
+      Start 70: sdk_adapter_warp_command_reuse
+
+70: Test command: D:\source\GraphicsUI\out\p11-02-pin-01\Release\gui_sdk_adapter_lifetime_tests.exe "--warp-command-reuse"
+70: Working Directory: D:/source/GraphicsUI/out/p11-02-pin-01
+70: Test timeout computed to be: 120
+70: {"command_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":2608384,"retained_command_lists":1,"retained_native_bytes":65536,"recovery":true}
+12/13 Test #70: sdk_adapter_warp_command_reuse .........   Passed    0.48 sec
+test 71
+      Start 71: sdk_adapter_warp_display_preparation
+
+71: Test command: D:\source\GraphicsUI\out\p11-02-pin-01\Release\gui_sdk_adapter_lifetime_tests.exe "--warp-display-preparation"
+71: Working Directory: D:/source/GraphicsUI/out/p11-02-pin-01
+71: Test timeout computed to be: 120
+71: {"preparation_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":1985529,"clipped_quads":246,"fresh_draws":497,"batched_draws":8,"fresh_scissors":489,"retained_geometry_bytes":1874,"recovery":true}
+13/13 Test #71: sdk_adapter_warp_display_preparation ...   Passed    0.53 sec
+
+The following tests passed:
+	development_roadmap_contracts
+	development_roadmap_sync
+	core_contracts
+	sdk_adapter_mock_contracts
+	sdk_adapter_pin_rejection
+	sdk_adapter_warp_external_context
+	sdk_adapter_warp_contracts
+	sdk_adapter_warp_lifetime
+	sdk_adapter_warp_viewport_reuse
+	sdk_adapter_warp_composition_reuse
+	sdk_adapter_warp_upload_reuse
+	sdk_adapter_warp_command_reuse
+	sdk_adapter_warp_display_preparation
+
+100% tests passed, 0 tests failed out of 13
+
+Total Test time (real) =   8.83 sec

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-11-27",
-  "focus": "P11-02",
+  "focus": "P11-03",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -56,7 +56,7 @@
       "id": "P11-02",
       "phase": "P11",
       "title": "Device/queue/command/fence 공유",
-      "status": "planned",
+      "status": "done",
       "scope": "owned/borrowed context, recording/submit owner, generation·fence·batch 수명",
       "prerequisites": [
         "P11-01",
@@ -64,9 +64,13 @@
       ],
       "acceptance": "host 자원 비파괴, stale/foreign fence/queue/device 거부, 실패 rollback 및 completed batch retire",
       "tests": "SDK public context fixture, multi in-flight·cancel/submit fail·destroy deterministic tests",
-      "evidence": [],
+      "evidence": [
+        "P11_EXTERNAL_DEVICE_CONTEXT.md",
+        "../benchmarks/results/phase11/2026-11-27/external-device-context-01/manifest.json",
+        "../benchmarks/results/phase11/2026-11-27/external-device-context-02/manifest.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "다음 우선 실행. 외부 SDK target 계약 완료; borrowed Device/queue/command/fence 수명 구현·검증 착수 전."
+      "status_detail": "Windows WARP 최종 context 649 검사·576픽셀(고정·최신 source/installed 및 ASan 각각), stable 선택 회귀 13/13·이전 full 회귀 13/13, 최신 각각 3/3, ASan 4/4. host Device/graphics queue·actual fence, 거절/foreign/스레드/4 in-flight/종료/host loss+recovery/validation 및 strong ownership 검증; 외부 target·다른 backend 별도."
     },
     {
       "id": "P11-03",
@@ -82,7 +86,7 @@
       "tests": "Mock command tests, exact pixel oracle, foreign/stale/invalid UV/format cases",
       "evidence": [],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "다음 우선 실행. 외부 Device/queue/fence 계약 완료; Core DrawImage와 외부 Texture/Target ownership·zero-copy 구현 착수 전."
     },
     {
       "id": "P11-04",

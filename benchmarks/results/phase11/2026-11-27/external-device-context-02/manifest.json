@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "task": "P11-02",
+  "date": "2026-11-27",
+  "ui_base_commit": "10c9e8ec611275529712f7da1b45fe99d6f73066",
+  "sdk_current_commit": "95967d2ea3c2412fa1b51ee21a2e8fcee0759a59",
+  "sdk_stable_commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "previous_receipt": "../external-device-context-01/manifest.json",
+  "change": "Reject a non-owning aliasing shared_ptr (Device or callback data) and owned-null callback state in renderer-direct mode; add three independent rejection assertions.",
+  "scope": "Rebuild final product/test binaries in previous isolated build trees; new logs archived. No CMake/provider reconfiguration changed, earlier 13/13 full regression includes nested provider test; final stable selected 13/13 includes context and existing renderer regressions.",
+  "results": {
+    "stable": {
+      "ctest": "13/13",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "context_checks": 649,
+      "exact_pixels": 576
+    },
+    "current-source": {
+      "ctest": "3/3",
+      "sdk_fingerprint": "8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3",
+      "context_checks": 649,
+      "exact_pixels": 576
+    },
+    "current-package": {
+      "ctest": "3/3",
+      "sdk_fingerprint": "8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3",
+      "context_checks": 649,
+      "exact_pixels": 576
+    },
+    "asan": {
+      "ctest": "4/4",
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "context_checks": 649,
+      "exact_pixels": 576
+    }
+  },
+  "physical_gpu": null,
+  "linux_macos_runtime": null,
+  "files": [
+    {
+      "file": "asan-tests.log",
+      "bytes": 3168,
+      "sha256": "4fcb306a707ccd4862ab7370bdac9669c54861535d413e38a6f18b5b442a2871"
+    },
+    {
+      "file": "current-package-tests.log",
+      "bytes": 2234,
+      "sha256": "380141fa05391f48632de52c9990f3116dd0ab44b525553b202360eb8bba493b"
+    },
+    {
+      "file": "current-source-tests.log",
+      "bytes": 2226,
+      "sha256": "b1d84edc7d2d94aa38339710e38234ec86cd466001bda92915dcfdb6134e98a1"
+    },
+    {
+      "file": "final-build-raw-logs.zip",
+      "bytes": 11779,
+      "sha256": "66bd578d597e34d3731b72b309284ca0daa6dfccb3f54dda1c0471e2c9563723"
+    },
+    {
+      "file": "stable-tests.log",
+      "bytes": 9079,
+      "sha256": "056ffb3f09a1435ad9d36e7eab6653bdc1fd5bf2988ffc5fe55011befe2e3cf5"
+    }
+  ]
+}

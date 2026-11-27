@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "task": "P11-02",
+  "date": "2026-11-27",
+  "ui_base_commit": "10c9e8ec611275529712f7da1b45fe99d6f73066",
+  "sdk_current_commit": "95967d2ea3c2412fa1b51ee21a2e8fcee0759a59",
+  "sdk_stable_commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "stable_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "environment": {
+    "platform": "Windows x64",
+    "compiler": "MSVC 19.44.35228",
+    "cmake": "4.3.1",
+    "generator": "Ninja Multi-Config",
+    "configuration": "Release",
+    "gpu": "Microsoft Basic Render Driver (WARP)",
+    "asan_flags": "/EHsc /fsanitize=address"
+  },
+  "results": {
+    "stable_context": {
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "checks": 646,
+      "exact_pixels": 576
+    },
+    "stable_context_ctest": "1/1",
+    "stable_regression_ctest": "13/13",
+    "current_source_context": {
+      "sdk_fingerprint": "8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3",
+      "checks": 646,
+      "exact_pixels": 576
+    },
+    "current_source_ctest": "3/3",
+    "current_installed_context": {
+      "sdk_fingerprint": "8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3",
+      "checks": 646,
+      "exact_pixels": 576
+    },
+    "current_installed_ctest": "3/3",
+    "asan_context": {
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "checks": 646,
+      "exact_pixels": 576
+    },
+    "asan_ctest": "4/4",
+    "physical_gpu": null,
+    "linux_macos_runtime": null
+  },
+  "initial_failure": "Test fixture changed backend but retained a mismatched exact-adapter backend; option validation returned invalid_argument before unsupported_backend. Cleared the unrelated exact-adapter constraint in the isolated negative test. Product rejection contract was not changed.",
+  "files": [
+    {
+      "file": "asan-detail.log",
+      "bytes": 3973,
+      "sha256": "5e91dd3a628fa84f2662b0a6d2d9a555112eadd8d1d109ca4c3fbcca9bd6f8b3"
+    },
+    {
+      "file": "asan-summary.log",
+      "bytes": 598,
+      "sha256": "da707d98321246b568e2b858b05f36f8c411d80dd826dc9682078333063c55b9"
+    },
+    {
+      "file": "current-consumer-raw-logs.zip",
+      "bytes": 42547,
+      "sha256": "5dd12858f159cf06239614dd3d3037fd33ffd941cd3aef84e4c398f3a3c9accd"
+    },
+    {
+      "file": "current-consumer-summary.json",
+      "bytes": 1381,
+      "sha256": "332099cd498c8ac24744cc3c0dcfa29808d79663e50430a28103916154dd028c"
+    },
+    {
+      "file": "current-package-runtime.log",
+      "bytes": 2072,
+      "sha256": "baf3ece38db451020538176242872fad0692696da5850e3154f6eb186555f1dd"
+    },
+    {
+      "file": "current-source-runtime.log",
+      "bytes": 2064,
+      "sha256": "11d87cefdb1e1e857b037ca19a949e54f4a93cb08d88c2cece6c54e24b040b04"
+    },
+    {
+      "file": "stable-build-raw-logs.zip",
+      "bytes": 52750,
+      "sha256": "81b13113ff5680d11549f9e2440eeb696894dfdcadd5a06d8d0d3e8925c4b5f7"
+    },
+    {
+      "file": "stable-context-final-detail.log",
+      "bytes": 1042,
+      "sha256": "3ad1a440a8fedbe6a73d2e851aa5a5150a958e917cfe564434dad2831cdca02a"
+    },
+    {
+      "file": "stable-context-final.log",
+      "bytes": 1122,
+      "sha256": "2a13539f5e3c8f8acdad47f8d73f01a1e58446b5a38662af5be622d7ec1a4830"
+    },
+    {
+      "file": "stable-context-first-success.log",
+      "bytes": 1106,
+      "sha256": "1519e9ff98705791e2fff6372dc9a88884a90ba1ce33d0996faa3b284de1b3d9"
+    },
+    {
+      "file": "stable-context-initial-failure.log",
+      "bytes": 882,
+      "sha256": "4277483ddad0863f6e6d7756d9da867c003a570393c7e23cf5c100f58e2aec5d"
+    },
+    {
+      "file": "stable-regression-detail.log",
+      "bytes": 14943,
+      "sha256": "8cb06aef596dced0ca4699284f2a371590f92b93f95a11830ce280a18771bde9"
+    },
+    {
+      "file": "stable-regression-summary.log",
+      "bytes": 1779,
+      "sha256": "fdc2d09840d10d6b942278c1bae48401ad71a7cc0d8fdfc67895f0a6bec1a6f0"
+    }
+  ]
+}

@@ -253,7 +253,8 @@ void mockContracts() {
     options.fallback = sdk::Fallback::mock;
     const auto renderer = must(sdk::Renderer::create(options));
     const auto& selection = renderer->selection();
-    check(selection.route == sdk::Route::mock && !selection.adapter && !selection.capabilities.rgba8_offscreen &&
+    check(selection.route == sdk::Route::mock && selection.device_ownership == sdk::DeviceOwnership::none &&
+          selection.submission_owner == sdk::SubmissionOwner::renderer && !selection.adapter && !selection.capabilities.rgba8_offscreen &&
           !selection.capabilities.opaque_integer_rectangles && !selection.capabilities.indexed_geometry &&
           !selection.capabilities.rgba8_texture_upload && !selection.capabilities.display_list_source_over &&
           !selection.capabilities.display_list_text && selection.fallback_reason &&
@@ -864,7 +865,8 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
     options.validation = validation;
     const auto renderer = must(sdk::Renderer::create(options));
     const auto& selection = renderer->selection();
-    check(selection.route == sdk::Route::d3d12 && selection.adapter && selection.adapter->id == adapter->id &&
+    check(selection.route == sdk::Route::d3d12 && selection.device_ownership == sdk::DeviceOwnership::renderer &&
+          selection.submission_owner == sdk::SubmissionOwner::renderer && selection.adapter && selection.adapter->id == adapter->id &&
           selection.adapter->kind == kind && selection.capabilities.opaque_integer_rectangles &&
           selection.capabilities.rgba8_offscreen && selection.capabilities.indexed_geometry &&
           selection.capabilities.rgba8_texture_upload && selection.capabilities.display_list_source_over &&

@@ -1,6 +1,6 @@
 # GraphicsSDK 렌더 어댑터
 
-`GraphicsUI::SdkRenderer`는 고정 GraphicsSDK의 공개 C++ API를 사용하는 선택형 빌드 타깃이다. 애플리케이션은 `<graphics-ui/sdk/renderer.hpp>`를 포함하고 타깃을 링크한다. 공개 인터페이스는 Core의 불변 `DisplayList`와 어댑터 전용 타입을 사용한다. Core 설치 패키지는 SDK 없이 사용할 수 있다. 어댑터의 설치와 배포는 Phase 10에서 추적한다.
+`GraphicsUI::SdkRenderer`는 기본 고정 GraphicsSDK 또는 소비자의 SDK target에서 공개 C++ API를 사용하는 선택형 빌드 타깃이다. 애플리케이션은 `<graphics-ui/sdk/renderer.hpp>`를 포함하고 타깃을 링크한다. 일반 인터페이스는 Core의 불변 `DisplayList`와 어댑터 전용 타입을 사용한다. Core 설치 패키지는 SDK 없이 사용할 수 있다. 어댑터의 설치와 배포는 P19-02에서 추적한다.
 
 ## 빌드와 실행
 
@@ -10,17 +10,25 @@ GraphicsUI 루트에서 실행한다. 로컬 SDK 체크아웃은 고정 커밋 �
 python tools/prepare_sdk.py D:/source/GraphicsSDK --destination .deps/sdk-stable-verified
 cmake -S . -B out/sdk-adapter -DGUI_BUILD_SDK_ADAPTER=ON -DBUILD_TESTING=ON
 cmake --build out/sdk-adapter --config Release --target gui_sdk_adapter_tests
-ctest --test-dir out/sdk-adapter -C Release -R '^sdk_adapter_' --no-tests=error --output-on-failure
+ctest --test-dir out/sdk-adapter -C Release -R '^sdk_adapter_(mock_contracts|pin_rejection|external_target_contracts)$' --no-tests=error --output-on-failure
 ```
 
 이미 검증된 같은 스냅샷이 있으면 내보내기 단계를 생략한다. 다른 경로는 `GUI_SDK_SOURCE`로 지정한다. 기본 pin은 `9ae01bb7cd7d5dae23f1064b20ee6641e0117848`이고 구성 단계에서 빌드 입력 30개의 SHA-256을 검사한다. 제품 어댑터는 호환성 모드와 변조된 스냅샷을 거부한다. [SDK 호환성 정책](GRAPHICSSDK_COMPATIBILITY.md)
 
 P11-01: 외부 소비자 프로젝트의 선행 `GraphicsSDK::Core`를 직접 사용하는 선택 방식은
 `GUI_SDK_MODE=EXTERNAL`이다. [외부 공급 계약 및 예제](GRAPHICSSDK_COMPATIBILITY.md#sdk-공급-모드).
-기본 snapshot/pin 경로는 그대로 유지한다. 현재 이 모드는 SDK target을 하나로 통합할 뿐
-호스트 Device·queue·target의 직접 공유를 추가하지 않는다.
+기본 snapshot/pin 경로는 그대로 유지한다.
 
-Windows CTest는 Mock, pin 거부, WARP 픽셀을 검사한다. Visual Studio 기본 generator로 빌드했다면 로컬 하드웨어와 SDK validation을 각각 실행할 수 있다.
+P11-02: `<graphics-ui/sdk/external_context.hpp>`를 포함해 `Renderer::createExternal`에 host Device strong reference와 기본 graphics queue를 공급한다. UI 소유 기록/호스트 조정 제출 또는 UI 직접 제출을 선택하고 `frameFence`로 실제 fence를 조회한다. 외부 Device의 recovery/removal 및 host target/swapchain 합성은 UI가 하지 않는다. [외부 Device/Queue 수명 계약](P11_EXTERNAL_DEVICE_CONTEXT.md).
+
+Windows WARP 캡처와 owned/external 수명 시험도 별도 대상에서 확인한다.
+
+```powershell
+cmake --build out/sdk-adapter --config Release --target gui_sdk_external_context_tests gui_sdk_adapter_lifetime_tests
+ctest --test-dir out/sdk-adapter -C Release -R '^sdk_adapter_warp_' --no-tests=error --output-on-failure
+```
+
+Visual Studio 기본 generator로 빌드했다면 로컬 하드웨어와 SDK validation을 각각 실행할 수 있다.
 
 ```powershell
 & ./out/sdk-adapter/Release/gui_sdk_adapter_tests.exe --hardware

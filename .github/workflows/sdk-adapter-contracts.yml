@@ -21,6 +21,7 @@ on:
       - 'prototypes/renderer-adapter/glyphs.cpp'
       - 'tests/sdk_adapter_tests.cpp'
       - 'tests/sdk_adapter_lifetime_tests.cpp'
+      - 'tests/sdk_external_context_tests.cpp'
       - 'tests/sdk_adapter_profile.cpp'
       - 'tests/reject_modified_sdk.py'
       - 'tests/sdk-external-consumer/**'
@@ -53,6 +54,7 @@ on:
       - 'prototypes/renderer-adapter/glyphs.cpp'
       - 'tests/sdk_adapter_tests.cpp'
       - 'tests/sdk_adapter_lifetime_tests.cpp'
+      - 'tests/sdk_external_context_tests.cpp'
       - 'tests/sdk_adapter_profile.cpp'
       - 'tests/reject_modified_sdk.py'
       - 'tests/sdk-external-consumer/**'
@@ -104,10 +106,13 @@ jobs:
         run: ctest --test-dir build -C Release -R '^sdk_adapter_external_target_contracts$' --no-tests=error --output-on-failure
       - name: Build the Windows screens, lifetime, profiling and video executables
         if: runner.os == 'Windows'
-        run: cmake --build build --config Release --target gui_sdk_settings gui_sdk_common_screens gui_sdk_adapter_lifetime_tests gui_sdk_adapter_profile gui_media_editor_win32 gui_game_editor_win32 --parallel 2
+        run: cmake --build build --config Release --target gui_sdk_settings gui_sdk_common_screens gui_sdk_adapter_lifetime_tests gui_sdk_external_context_tests gui_sdk_adapter_profile gui_media_editor_win32 gui_game_editor_win32 --parallel 2
       - name: Verify Settings UI Automation, multiple windows and developer tools
         if: runner.os == 'Windows'
         run: ctest --test-dir build -C Release -R '^sdk_settings_(accessibility|warp_platform|warp_frame_profiler|warp_theme_editor|inspector)$' --no-tests=error --output-on-failure
+      - name: Verify borrowed device and queue contracts on WARP
+        if: runner.os == 'Windows'
+        run: ctest --test-dir build -C Release -R '^sdk_adapter_warp_external_context$' --no-tests=error --output-on-failure
       - name: Verify video decode and swapchain lifetime on WARP
         if: runner.os == 'Windows'
         run: ctest --test-dir build -C Release -R '^(sdk_media_editor_warp_video|media_decode_handle_probe_smoke)$' --no-tests=error --output-on-failure

@@ -8,7 +8,11 @@
 #include <span>
 #include <string_view>
 
+namespace gfx { struct Fence; }
+
 namespace graphics_ui::sdk {
+
+struct ExternalDeviceContext;
 
 enum class Backend { d3d12, vulkan, metal };
 enum class AdapterClass { hardware, software };
@@ -16,12 +20,14 @@ enum class Fallback { none, mock };
 enum class SurfaceKind { offscreen, presentation };
 enum class Format { rgba8_unorm, bgra8_unorm, rgba16_float };
 enum class Route { d3d12, mock };
+enum class DeviceOwnership { none, renderer, host };
+enum class SubmissionOwner { renderer, host };
 
 enum class ErrorCode {
     invalid_argument, invalid_state, wrong_thread, wrong_device, unsupported_backend,
     adapter_not_found, unsupported_target, unsupported_capability, unsupported_command,
     out_of_memory, limit_exceeded, device_lost, timeout, backend_failure,
-    stale_frame, queue_full, stale_viewport,
+    stale_frame, queue_full, stale_viewport, submission_declined,
 };
 
 struct Error {
@@ -88,6 +94,8 @@ struct Selection {
     Capabilities capabilities;
     std::optional<Error> fallback_reason;
     std::string sdk_fingerprint;
+    DeviceOwnership device_ownership = DeviceOwnership::none;
+    SubmissionOwner submission_owner = SubmissionOwner::renderer;
 };
 
 struct OffscreenTarget {
@@ -225,6 +233,9 @@ class Renderer {
 public:
     // Creation, rendering and destruction belong to the same thread.
     [[nodiscard]] static Result<std::unique_ptr<Renderer>> create(Options options = {});
+    // The typed context and native Fence are defined in sdk/external_context.hpp.
+    // The host remains the device/queue owner; external recovery requires a new renderer.
+    [[nodiscard]] static Result<std::unique_ptr<Renderer>> createExternal(ExternalDeviceContext context, Options options = {});
     Renderer(const Renderer&) = delete;
     Renderer& operator=(const Renderer&) = delete;
     ~Renderer() noexcept;
@@ -253,6 +264,9 @@ public:
     // Queue a GPU frame without waiting. The immutable list can be destroyed after this call.
     [[nodiscard]] Result<FrameTicket> submitFrame(const core::DisplayList& list, OffscreenTarget target,
                                                  DisplayListOptions options = {});
+    // Non-consuming fence snapshot for a live pending frame. It is a token of
+    // the renderer's actual graphics queue, not an independently owned fence.
+    [[nodiscard]] Result<gfx::Fence> frameFence(FrameTicket ticket) const;
     [[nodiscard]] Result<OffscreenImage> finishFrame(FrameTicket ticket, std::chrono::milliseconds timeout = std::chrono::seconds(30));
     [[nodiscard]] Result<void> discardFrame(FrameTicket ticket, std::chrono::milliseconds timeout = std::chrono::seconds(30));
     // The host keeps its window alive through detach or destruction of the renderer.

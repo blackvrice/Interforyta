@@ -104,9 +104,13 @@ def audit_link(build, configuration, artifact):
 def build_consumer(args, run_dir, case, *options):
     if args.warp:
         options += ("-DCONSUMER_ENABLE_WARP=ON",)
+    targets = ["external_sdk_consumer"]
+    if args.context:
+        options += ("-DCONSUMER_ENABLE_CONTEXT_TESTS=ON",)
+        targets.append("external_sdk_context_consumer")
     build = configure(args, run_dir, case, *options)
     run([args.cmake, "--build", build, "--config", args.configuration,
-         "--target", "external_sdk_consumer", "--parallel", args.parallel],
+         "--target", *targets, "--parallel", args.parallel],
         run_dir / f"build-{case}.log", timeout=600)
     artifact = Path((build / f"sdk-artifact-{args.configuration}.txt").read_text(encoding="utf-8").strip()).resolve()
     if not artifact.is_file():
@@ -123,6 +127,12 @@ def build_consumer(args, run_dir, case, *options):
         raise RuntimeError(f"Unexpected consumer identity results: {identities}")
     audit["fingerprint"] = identities[0]
     audit["warp"] = args.warp
+    if args.context:
+        context_identities = [line.split("context_fingerprint=", 1)[1].split()[0]
+                              for line in log.splitlines() if "context_fingerprint=" in line]
+        if context_identities != identities[:1]:
+            raise RuntimeError(f"Unexpected external context identity: {context_identities}")
+        audit["external_context"] = True
     return build, audit
 
 
@@ -138,7 +148,10 @@ def main():
     parser.add_argument("--configuration", default="Release")
     parser.add_argument("--parallel", type=int, default=2)
     parser.add_argument("--warp", action="store_true")
+    parser.add_argument("--context", action="store_true", help="Also verify the borrowed device contract on WARP")
     args = parser.parse_args()
+    if args.context and not args.warp:
+        parser.error("--context requires --warp")
     if args.warp and os.name != "nt":
         parser.error("--warp requires Windows")
     args.source = args.source.resolve()

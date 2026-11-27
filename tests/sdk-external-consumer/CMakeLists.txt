@@ -111,6 +111,12 @@ target_link_libraries(external_sdk_consumer PRIVATE GraphicsSDK::Core GraphicsUI
 add_test(NAME external_sdk_consumer_mock COMMAND external_sdk_consumer)
 if(WIN32 AND CONSUMER_ENABLE_WARP)
   add_test(NAME external_sdk_consumer_warp COMMAND external_sdk_consumer --warp)
+  if(CONSUMER_ENABLE_CONTEXT_TESTS)
+    add_executable(external_sdk_context_consumer "${GRAPHICSUI_SOURCE}/tests/sdk_external_context_tests.cpp")
+    target_link_libraries(external_sdk_context_consumer PRIVATE GraphicsUI::SdkRenderer GraphicsSDK::Core)
+    add_test(NAME external_sdk_context_consumer_warp COMMAND external_sdk_context_consumer)
+    set_tests_properties(external_sdk_context_consumer_warp PROPERTIES TIMEOUT 120 RUN_SERIAL TRUE)
+  endif()
 endif()
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/sdk-artifact-$<CONFIG>.txt"
   CONTENT "$<TARGET_FILE:GraphicsSDK::Core>\n")
