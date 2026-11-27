@@ -24,6 +24,9 @@ using core::LayoutRect;
 using core::RenderColor;
 using Clock = std::chrono::steady_clock;
 
+// The provider metadata and the headers actually consumed by this target must agree.
+static_assert(gfx::version == GRAPHICSUI_SDK_REQUIRED_VERSION, "GraphicsSDK header version is not supported by GraphicsUI");
+
 double milliseconds(Clock::duration elapsed) noexcept {
     return std::chrono::duration<double, std::milli>(elapsed).count();
 }

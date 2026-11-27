@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "task": "P11-01",
+  "date": "2026-11-27",
+  "ui_base_commit": "ff105a2defecca9f2a2542af0213edf0a2fa240f",
+  "sdk_current_commit": "95967d2ea3c2412fa1b51ee21a2e8fcee0759a59",
+  "sdk_stable_commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "stable_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "environment": {
+    "platform": "Windows x64",
+    "compiler": "MSVC 19.44.35228",
+    "cmake": "4.3.1",
+    "generator": "Ninja Multi-Config",
+    "configuration": "Release",
+    "python": "3.14.5"
+  },
+  "result": {
+    "current_negative_configurations": 11,
+    "current_source_ctest": "2/2",
+    "current_installed_ctest": "2/2",
+    "current_warp_exact_pixels": 32,
+    "stable_negative_configurations": 11,
+    "stable_source_ctest": "1/1",
+    "stable_installed_ctest": "1/1",
+    "stable_rechecked_ctest": "8/8",
+    "core_installed_ctest": "1/1",
+    "linux_macos_runtime": null
+  },
+  "failed_attempts": [
+    "Initial nested MSBuild timed out at 300 seconds before runtime; no captured build log from that runner version.",
+    "Restricted Ninja ABI probe failed C1902; raw log retained.",
+    "Initial stable CTest 7/8: fixture enabled examples absent in minimal SDK export; fixed fixture and reran 8/8."
+  ],
+  "files": [
+    {
+      "file": "core-install-manifest.txt",
+      "bytes": 2039,
+      "sha256": "5a05c46b4b1e16a2ac9e1f8cea7f032195910d4ea1cbafc51e098991b1f5fbd1"
+    },
+    {
+      "file": "core-installed-consumer.log",
+      "bytes": 799,
+      "sha256": "f8ce68057720b1ff25f6e90ef9ce53e25beac22e9f183db9cfe056779f8a1801"
+    },
+    {
+      "file": "current-consumer-raw-logs.zip",
+      "bytes": 41087,
+      "sha256": "181b951ae326add3b5cec1633112d60b77be2a70906cf2aece4b0947ac0d87f8"
+    },
+    {
+      "file": "current-consumer-summary.json",
+      "bytes": 1319,
+      "sha256": "1dcc36ccae7f0be8618f4de5e16f1e9f54d2e1cd6a835aa33f261239a416ffed"
+    },
+    {
+      "file": "current-first-success-summary.json",
+      "bytes": 1319,
+      "sha256": "24511b55b022d25dc3d8102d88ee9509fe25257079ea16081da6d343c0499b2a"
+    },
+    {
+      "file": "current-package-runtime.log",
+      "bytes": 1480,
+      "sha256": "a220004f7bfe498f0c1d8c270929a056bf5a6660cb8f972630226bb4195cd807"
+    },
+    {
+      "file": "current-source-runtime.log",
+      "bytes": 1474,
+      "sha256": "c46856df98cd25c6650fcd9759c96acd3c411424829ec6e10fa68e3bc38369bc"
+    },
+    {
+      "file": "sandbox-pdb-initial-failure.log",
+      "bytes": 2571,
+      "sha256": "1c52c3488a06ecc4c1960f162054cb91baa1f7752033ee6a98a1ba1dbf3fd0ba"
+    },
+    {
+      "file": "stable-consumer-raw-logs.zip",
+      "bytes": 35913,
+      "sha256": "330e74c1f76506b03337784451a32ccdea5c29e6486f6c01345942854fd606ea"
+    },
+    {
+      "file": "stable-consumer-summary.json",
+      "bytes": 1325,
+      "sha256": "1bb21cc5ffc078e55cae96870245d67f267a7dc282a1b0e8483a465b9a5fd131"
+    },
+    {
+      "file": "stable-ctest-detail.log",
+      "bytes": 9873,
+      "sha256": "bcf2881ffe3f3b9d3213e057511c29d6b77bc5bcd24484f585aca3d01a374046"
+    },
+    {
+      "file": "stable-ctest-summary.log",
+      "bytes": 1092,
+      "sha256": "453b2aa156a6d0f9c5bda21f00569c0046a675478385c1aec689f8bf8cc80492"
+    },
+    {
+      "file": "stable-initial-failure.log",
+      "bytes": 10681,
+      "sha256": "24d5fc0cf9c3ba5cc6a8463be3bcb23bf86c409841a171f963cb0ded3d0e5ee3"
+    },
+    {
+      "file": "stable-package-runtime.log",
+      "bytes": 982,
+      "sha256": "8b1dddd93e8294fa11b0d38d44e213274d873f429daa939d49dd13c8792b8d6d"
+    },
+    {
+      "file": "stable-source-runtime.log",
+      "bytes": 978,
+      "sha256": "3e103050cd9033e8a5e187de1a285351234239ed0edb4ffbdce4c7f61257bc48"
+    }
+  ]
+}

@@ -1,5 +1,36 @@
 # GraphicsSDK 호환성
 
+## SDK 공급 모드
+
+| 설정 | 기본값/범위 | 공급·책임 |
+|---|---|---|
+| `GUI_SDK_MODE=SNAPSHOT` | 기본값; 제품/연구 | GraphicsUI가 기존 manifest 검증을 하고 별도 SDK target을 빌드한다. 제품은 verified stable pin만 허용. |
+| `GUI_SDK_MODE=EXTERNAL` | 명시 opt-in; `GUI_BUILD_SDK_ADAPTER=ON`, 연구 모드 금지 | 소비자가 먼저 제공한 정적 `GraphicsSDK::Core`를 그대로 링크한다. UI가 SDK source/snapshot을 추가하거나 consumer의 GFX 옵션을 변경하지 않는다. |
+
+소스 통합 예:
+
+```cmake
+# 소비자 프로젝트에서 SDK의 backend/테스트 설정을 먼저 결정한다.
+set(GFX_BUILD_TESTS OFF)
+set(GFX_BUILD_EXAMPLES OFF)
+add_subdirectory(path/to/GraphicsSDK sdk-build)
+
+set(GUI_BUILD_SDK_ADAPTER ON)
+set(GUI_SDK_MODE EXTERNAL)
+add_subdirectory(path/to/GraphicsUI ui-build)
+target_link_libraries(my_app PRIVATE GraphicsSDK::Core GraphicsUI::SdkRenderer)
+```
+
+설치 SDK를 사용하는 경우 `add_subdirectory(…GraphicsSDK…)` 대신
+`find_package(GraphicsSDK 0.0.1 EXACT CONFIG REQUIRED)`를 **동일 소비자 scope**에서 호출한다.
+UI 어댑터는 현재 build-tree 대상이며 어댑터 설치/export는 P19-02 범위다.
+
+External mode는 기존 SDK가 없거나 정적 라이브러리가 아니거나 별도 `GraphicsSDKCore`가 공존하면 구성 단계에서 실패한다. 소스 target의 SDK project version 또는 `find_package`가 보고한 version은 정확히 `0.0.1`이어야 한다. 실제 빌드에서는 `gfx::version` 및 renderer API 컴파일·링크를 확인하며 실행 시 SDK fingerprint를 반환한다. 버전 0.0.1이 같다고 다른 revision/컴파일 설정의 binary가 ABI 호환된다는 뜻은 아니다. 소비자가 같은 target의 헤더/라이브러리/컴파일 설정 및 재빌드를 책임진다. 별도 SDK를 링크하거나 임의 native ABI를 공유하지 않는다.
+
+External mode에서 `GUI_SDK_SOURCE`를 지정하거나 `GUI_SDK_COMPATIBILITY=ON`이면 거부한다. 기존 snapshot 빌드 폴더에서 전환할 때는 새 폴더를 사용하거나 `-U GUI_SDK_SOURCE`로 캐시를 제거해야 한다. Snapshot mode에서 선행 SDK target이 있으면 구성 단계에서 거부한다. Core-only는 SDK 입력/링크를 필요로 하지 않는다. 외부 Device·queue·texture 소유권 공유는 P11-02 이후이며 현재는 SDK target 선택 기능만 제공한다. [P11-01 검증 및 재현](P11_EXTERNAL_SDK_TARGET.md).
+
+## 기본 snapshot 정책
+
 안정 기준 SHA: `9ae01bb7cd7d5dae23f1064b20ee6641e0117848` (0.0.1).
 `dependencies.lock.json`을 원본으로 관리한다. 제품 어댑터는 기본으로 GraphicsUI의
 `.deps/sdk-stable-verified`에서 schema 2 snapshot을 읽는다. 다른 snapshot 경로를 쓰려면

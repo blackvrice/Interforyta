@@ -15,6 +15,11 @@ ctest --test-dir out/sdk-adapter -C Release -R '^sdk_adapter_' --no-tests=error 
 
 이미 검증된 같은 스냅샷이 있으면 내보내기 단계를 생략한다. 다른 경로는 `GUI_SDK_SOURCE`로 지정한다. 기본 pin은 `9ae01bb7cd7d5dae23f1064b20ee6641e0117848`이고 구성 단계에서 빌드 입력 30개의 SHA-256을 검사한다. 제품 어댑터는 호환성 모드와 변조된 스냅샷을 거부한다. [SDK 호환성 정책](GRAPHICSSDK_COMPATIBILITY.md)
 
+P11-01: 외부 소비자 프로젝트의 선행 `GraphicsSDK::Core`를 직접 사용하는 선택 방식은
+`GUI_SDK_MODE=EXTERNAL`이다. [외부 공급 계약 및 예제](GRAPHICSSDK_COMPATIBILITY.md#sdk-공급-모드).
+기본 snapshot/pin 경로는 그대로 유지한다. 현재 이 모드는 SDK target을 하나로 통합할 뿐
+호스트 Device·queue·target의 직접 공유를 추가하지 않는다.
+
 Windows CTest는 Mock, pin 거부, WARP 픽셀을 검사한다. Visual Studio 기본 generator로 빌드했다면 로컬 하드웨어와 SDK validation을 각각 실행할 수 있다.
 
 ```powershell

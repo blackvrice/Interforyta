@@ -1,0 +1,33 @@
+-- The CXX compiler identification is MSVC 19.44.35228.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - failed
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - broken
+CMake Error at C:/Users/black/AppData/Local/Programs/CLion/bin/cmake/win/x64/share/cmake-4.3/Modules/CMakeTestCXXCompiler.cmake:73 (message):
+  The C++ compiler
+
+    "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe"
+
+  is not able to compile a simple test program.
+
+  It fails with the following output:
+
+    Change Dir: 'D:/source/GraphicsUI/out/p11-01-current-sdk-02/external-iih7iycp/missing_target/CMakeFiles/CMakeScratch/TryCompile-zuf20t'
+    
+    Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_9a163
+    [1/2] C:\PROGRA~1\MICROS~1\2022\COMMUN~1\VC\Tools\MSVC\1444~1.352\bin\Hostx64\x64\cl.exe  /nologo /TP -D_MBCS -DCMAKE_INTDIR=\"Debug\"  /DWIN32 /D_WINDOWS /EHsc  /Ob0 /Od /RTC1 -MDd -Zi /showIncludes /FoCMakeFiles\cmTC_9a163.dir\Debug\testCXXCompiler.cxx.obj /FdCMakeFiles\cmTC_9a163.dir\Debug\ /FS -c D:\source\GraphicsUI\out\p11-01-current-sdk-02\external-iih7iycp\missing_target\CMakeFiles\CMakeScratch\TryCompile-zuf20t\testCXXCompiler.cxx
+    FAILED: CMakeFiles/cmTC_9a163.dir/Debug/testCXXCompiler.cxx.obj 
+    C:\PROGRA~1\MICROS~1\2022\COMMUN~1\VC\Tools\MSVC\1444~1.352\bin\Hostx64\x64\cl.exe  /nologo /TP -D_MBCS -DCMAKE_INTDIR=\"Debug\"  /DWIN32 /D_WINDOWS /EHsc  /Ob0 /Od /RTC1 -MDd -Zi /showIncludes /FoCMakeFiles\cmTC_9a163.dir\Debug\testCXXCompiler.cxx.obj /FdCMakeFiles\cmTC_9a163.dir\Debug\ /FS -c D:\source\GraphicsUI\out\p11-01-current-sdk-02\external-iih7iycp\missing_target\CMakeFiles\CMakeScratch\TryCompile-zuf20t\testCXXCompiler.cxx
+    D:\source\GraphicsUI\out\p11-01-current-sdk-02\external-iih7iycp\missing_target\CMakeFiles\CMakeScratch\TryCompile-zuf20t\testCXXCompiler.cxx: fatal error C1902: ?꾨줈洹몃옩 ?곗씠?곕쿋?댁뒪 愿由ъ옄媛 ?쇱튂?섏? ?딆뒿?덈떎. ?ㅼ튂瑜??뺤씤?섏떗?쒖삤.
+    ninja: build stopped: subcommand failed.
+    
+    
+
+
+
+  CMake will not be able to correctly generate this project.
+Call Stack (most recent call first):
+  CMakeLists.txt:2 (project)
+
+
+-- Configuring incomplete, errors occurred!

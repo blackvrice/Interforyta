@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-11-27",
-  "focus": "P11-01",
+  "focus": "P11-02",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -37,7 +37,7 @@
       "id": "P11-01",
       "phase": "P11",
       "title": "외부 GraphicsSDK target 계약",
-      "status": "planned",
+      "status": "done",
       "scope": "기존 verified pin 기본과 명시 외부 GraphicsSDK::Core 모드, single SDK/revision ABI 검증",
       "prerequisites": [
         "P11-00",
@@ -45,9 +45,12 @@
       ],
       "acceptance": "외부 target만 소비, missing/dual/invalid mode 거부, pin 경로 및 SDK 없는 Core 유지",
       "tests": "독립 CMake consumer configure/link/run; negative configurations; link graph 검사",
-      "evidence": [],
+      "evidence": [
+        "P11_EXTERNAL_SDK_TARGET.md",
+        "../benchmarks/results/phase11/2026-11-27/external-sdk-target-01/manifest.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "다음 우선 실행; 구현/검증 착수 전."
+      "status_detail": "Windows Release: 최신 및 stable SDK source/installed 단일 target·fingerprint 일치, 각각 negative 11/11, 최신 Mock/WARP 4/4·32픽셀 exact, stable 회귀 CTest 8/8, 독립 Core 설치 1/1. 외부 Device 공유/3 OS 제품 수용 별도."
     },
     {
       "id": "P11-02",
@@ -63,7 +66,7 @@
       "tests": "SDK public context fixture, multi in-flight·cancel/submit fail·destroy deterministic tests",
       "evidence": [],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "다음 우선 실행. 외부 SDK target 계약 완료; borrowed Device/queue/command/fence 수명 구현·검증 착수 전."
     },
     {
       "id": "P11-03",

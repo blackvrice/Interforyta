@@ -1,3 +1,46 @@
+# Both providers must build against the same supported public SDK version.
+set(gui_sdk_required_version "0.0.1")
+
+if(GUI_SDK_MODE STREQUAL "EXTERNAL")
+  if(DEFINED GUI_SDK_SOURCE OR GUI_SDK_COMPATIBILITY)
+    message(FATAL_ERROR "EXTERNAL GraphicsSDK mode cannot use GUI_SDK_SOURCE or GUI_SDK_COMPATIBILITY; clear the snapshot cache")
+  endif()
+  if(NOT TARGET GraphicsSDK::Core)
+    message(FATAL_ERROR "EXTERNAL GraphicsSDK mode requires an existing GraphicsSDK::Core target")
+  endif()
+
+  get_target_property(sdk_type GraphicsSDK::Core TYPE)
+  if(NOT sdk_type STREQUAL "STATIC_LIBRARY")
+    message(FATAL_ERROR "EXTERNAL GraphicsSDK mode requires a static GraphicsSDK::Core target")
+  endif()
+  if(TARGET GraphicsSDKCore)
+    get_target_property(sdk_alias GraphicsSDK::Core ALIASED_TARGET)
+    if(NOT sdk_alias STREQUAL "GraphicsSDKCore")
+      message(FATAL_ERROR "EXTERNAL GraphicsSDK mode found a second GraphicsSDKCore target")
+    endif()
+  endif()
+  get_target_property(sdk_imported GraphicsSDK::Core IMPORTED)
+  if(sdk_imported)
+    # The official installed package publishes its version through find_package.
+    set(sdk_version "${GraphicsSDK_VERSION}")
+  else()
+    # A sibling add_subdirectory has its own project scope, not our PROJECT_VERSION.
+    get_target_property(sdk_source_directory GraphicsSDK::Core SOURCE_DIR)
+    get_directory_property(sdk_version DIRECTORY "${sdk_source_directory}" DEFINITION GraphicsSDK_VERSION)
+  endif()
+  if(NOT sdk_version STREQUAL gui_sdk_required_version)
+    message(FATAL_ERROR "EXTERNAL GraphicsSDK requires version ${gui_sdk_required_version} (reported '${sdk_version}')")
+  endif()
+
+  message(STATUS "GraphicsUI uses consumer GraphicsSDK::Core (external, version ${sdk_version})")
+  # Do not verify a snapshot, set SDK cache options or add a second SDK directory.
+  return()
+endif()
+
+if(TARGET GraphicsSDK::Core OR TARGET GraphicsSDKCore)
+  message(FATAL_ERROR "SNAPSHOT GraphicsSDK mode cannot coexist with an existing GraphicsSDK target; select EXTERNAL for the product adapter")
+endif()
+
 if(GUI_BUILD_SDK_ADAPTER)
   set(sdk_default "${PROJECT_SOURCE_DIR}/.deps/sdk-stable-verified")
 else()

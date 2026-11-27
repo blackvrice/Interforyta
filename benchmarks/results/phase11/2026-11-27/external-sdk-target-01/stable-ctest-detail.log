@@ -1,0 +1,190 @@
+Start testing: Nov 27 17:46 대한민국 표준시
+----------------------------------------------------------
+1/99 Testing: development_roadmap_contracts
+1/99 Test: development_roadmap_contracts
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tests/test_development_roadmap.py"
+Directory: D:/source/GraphicsUI/out/p11-01-pin-01
+"development_roadmap_contracts" start time: Nov 27 17:46 대한민국 표준시
+Output:
+----------------------------------------------------------
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.026s
+
+OK
+<end of output>
+Test time =   0.20 sec
+----------------------------------------------------------
+Test Passed.
+"development_roadmap_contracts" end time: Nov 27 17:46 대한민국 표준시
+"development_roadmap_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/99 Testing: development_roadmap_sync
+2/99 Test: development_roadmap_sync
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tools/development_roadmap.py" "--check"
+Directory: D:/source/GraphicsUI/out/p11-01-pin-01
+"development_roadmap_sync" start time: Nov 27 17:46 대한민국 표준시
+Output:
+----------------------------------------------------------
+registry valid: 105 legacy + 82 expansion tasks
+<end of output>
+Test time =   0.15 sec
+----------------------------------------------------------
+Test Passed.
+"development_roadmap_sync" end time: Nov 27 17:46 대한민국 표준시
+"development_roadmap_sync" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/99 Testing: core_contracts
+3/99 Test: core_contracts
+Command: "D:/source/GraphicsUI/out/p11-01-pin-01/Release/gui_core_contract_tests.exe"
+Directory: D:/source/GraphicsUI/out/p11-01-pin-01
+"core_contracts" start time: Nov 27 17:46 대한민국 표준시
+Output:
+----------------------------------------------------------
+Core error and allocation ownership contracts passed
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"core_contracts" end time: Nov 27 17:46 대한민국 표준시
+"core_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/99 Testing: core_layout_contracts
+7/99 Test: core_layout_contracts
+Command: "D:/source/GraphicsUI/out/p11-01-pin-01/Release/gui_core_layout_tests.exe"
+Directory: D:/source/GraphicsUI/out/p11-01-pin-01
+"core_layout_contracts" start time: Nov 27 17:46 대한민국 표준시
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"core_layout_contracts" end time: Nov 27 17:46 대한민국 표준시
+"core_layout_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+61/99 Testing: sdk_adapter_mock_contracts
+61/99 Test: sdk_adapter_mock_contracts
+Command: "D:/source/GraphicsUI/out/p11-01-pin-01/Release/gui_sdk_adapter_tests.exe" "--mock"
+Directory: D:/source/GraphicsUI/out/p11-01-pin-01
+"sdk_adapter_mock_contracts" start time: Nov 27 17:46 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true,"invalid_geometry_cases":18,"invalid_dpi_cases":4}
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_mock_contracts" end time: Nov 27 17:46 대한민국 표준시
+"sdk_adapter_mock_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+62/99 Testing: sdk_adapter_pin_rejection
+62/99 Test: sdk_adapter_pin_rejection
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tests/reject_modified_sdk.py" "--source" "D:/source/GraphicsUI" "--snapshot" "D:/source/GraphicsUI/.deps/sdk-stable-verified" "--scratch" "D:/source/GraphicsUI/out/sdk-adapter-guard" "--cmake" "C:/Users/black/AppData/Local/Programs/CLion/bin/cmake/win/x64/bin/cmake.exe" "--python" "C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe" "--generator" "Ninja Multi-Config" "--platform=" "--make-program=C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" "--product-adapter"
+Directory: D:/source/GraphicsUI/out/p11-01-pin-01
+"sdk_adapter_pin_rejection" start time: Nov 27 17:46 대한민국 표준시
+Output:
+----------------------------------------------------------
+Expected rejection: changed SDK header blocked during CMake configuration; original snapshot preserved
+Expected rejection: product adapter refuses compatibility mode
+<end of output>
+Test time =   4.60 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_pin_rejection" end time: Nov 27 17:46 대한민국 표준시
+"sdk_adapter_pin_rejection" time elapsed: 00:00:04
+----------------------------------------------------------
+
+63/99 Testing: sdk_adapter_external_target_contracts
+63/99 Test: sdk_adapter_external_target_contracts
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tests/test_external_sdk_target.py" "--source" "D:/source/GraphicsUI" "--sdk-source" "D:/source/GraphicsUI/.deps/sdk-stable-verified" "--scratch" "D:/source/GraphicsUI/out/sdk-external-contracts" "--cmake" "C:/Users/black/AppData/Local/Programs/CLion/bin/cmake/win/x64/bin/cmake.exe" "--generator" "Ninja Multi-Config" "--platform=" "--make-program=C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" "--configuration" "Release"
+Directory: D:/source/GraphicsUI/out/p11-01-pin-01
+"sdk_adapter_external_target_contracts" start time: Nov 27 17:46 대한민국 표준시
+Output:
+----------------------------------------------------------
+Results: D:\source\GraphicsUI\out\sdk-external-contracts\external-4_qu5jy9
+PASS configure-missing_target.log
+PASS configure-invalid_type.log
+PASS configure-second_target.log
+PASS configure-invalid_mode.log
+PASS configure-snapshot_collision.log
+PASS configure-snapshot_path.log
+PASS configure-compatibility.log
+PASS configure-invalid_version.log
+PASS configure-unknown_version.log
+PASS configure-research.log
+PASS configure-adapter_disabled.log
+PASS configure-core_only.log
+PASS configure-source.log
+PASS build-source.log
+PASS test-source.log
+PASS install-sdk.log
+PASS configure-package.log
+PASS build-package.log
+PASS test-package.log
+{
+  "negative_configurations": [
+    "adapter_disabled",
+    "compatibility",
+    "invalid_mode",
+    "invalid_type",
+    "invalid_version",
+    "missing_target",
+    "research",
+    "second_target",
+    "snapshot_collision",
+    "snapshot_path",
+    "unknown_version"
+  ],
+  "core_only_configure": true,
+  "source": {
+    "archive": "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-4_qu5jy9\\source\\consumer-sdk\\Release\\GraphicsSDKCore.lib",
+    "link_fragments": [
+      "consumer-sdk\\Release\\GraphicsSDKCore.lib",
+      "consumer-sdk\\Release\\GraphicsSDKCore.lib"
+    ],
+    "source_target": true,
+    "fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+    "warp": false
+  },
+  "installed": {
+    "archive": "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-4_qu5jy9\\installed-sdk\\lib\\GraphicsSDKCore.lib",
+    "link_fragments": [
+      "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-4_qu5jy9\\installed-sdk\\lib\\GraphicsSDKCore.lib",
+      "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-4_qu5jy9\\installed-sdk\\lib\\GraphicsSDKCore.lib"
+    ],
+    "source_target": false,
+    "fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+    "warp": false
+  }
+}
+<end of output>
+Test time =  88.69 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_external_target_contracts" end time: Nov 27 17:48 대한민국 표준시
+"sdk_adapter_external_target_contracts" time elapsed: 00:01:28
+----------------------------------------------------------
+
+64/99 Testing: sdk_adapter_warp_contracts
+64/99 Test: sdk_adapter_warp_contracts
+Command: "D:/source/GraphicsUI/out/p11-01-pin-01/Release/gui_sdk_adapter_tests.exe" "--warp"
+Directory: D:/source/GraphicsUI/out/p11-01-pin-01
+"sdk_adapter_warp_contracts" start time: Nov 27 17:48 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"route":"d3d12","adapter":"Microsoft Basic Render Driver","adapter_id":106906,"software":true,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation_errors":null,"pixels_checked":652,"geometry_pixels_checked":712,"invalid_geometry_cases":18,"invalid_dpi_cases":4,"frame_cache_checks":14,"composition_pixels_checked":1004,"composition_pixels_exact":790,"composition_max_channel_delta":1,"visual_pixels_checked":2420,"visual_max_channel_delta":1,"visual_max_geometry_upload_bytes":1204,"deep_opacity_layers":1024,"deep_opacity_alpha":251,"glyph_reference_pixels":2688,"glyph_atlas_pages":3,"glyph_cached_entries":170,"glyph_color_layers":6,"glyph_texture_uploads":6}
+<end of output>
+Test time =   0.30 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_warp_contracts" end time: Nov 27 17:48 대한민국 표준시
+"sdk_adapter_warp_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 27 17:48 대한민국 표준시

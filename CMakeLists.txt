@@ -11,7 +11,20 @@ option(GUI_BUILD_QT "Build Qt Quick competitor experiment" OFF)
 option(GUI_BUILD_SLINT "Build Slint competitor experiment" OFF)
 option(GUI_BUILD_SDK_PROBE "Build isolated GraphicsSDK adapter feasibility probe" OFF)
 option(GUI_BUILD_SDK_RENDERER_STUDY "Build the Windows GraphicsSDK UI renderer study" OFF)
-option(GUI_BUILD_SDK_ADAPTER "Build the optional pinned GraphicsSDK renderer" OFF)
+option(GUI_BUILD_SDK_ADAPTER "Build the optional GraphicsSDK renderer" OFF)
+if(NOT DEFINED GUI_SDK_MODE)
+  set(GUI_SDK_MODE "SNAPSHOT" CACHE STRING "GraphicsSDK provider: SNAPSHOT or EXTERNAL")
+endif()
+if(DEFINED CACHE{GUI_SDK_MODE})
+  set_property(CACHE GUI_SDK_MODE PROPERTY STRINGS SNAPSHOT EXTERNAL)
+endif()
+if(NOT GUI_SDK_MODE STREQUAL "SNAPSHOT" AND NOT GUI_SDK_MODE STREQUAL "EXTERNAL")
+  message(FATAL_ERROR "GUI_SDK_MODE must be SNAPSHOT or EXTERNAL")
+endif()
+if(GUI_SDK_MODE STREQUAL "EXTERNAL" AND
+   (NOT GUI_BUILD_SDK_ADAPTER OR GUI_BUILD_SDK_PROBE OR GUI_BUILD_SDK_RENDERER_STUDY))
+  message(FATAL_ERROR "EXTERNAL GraphicsSDK mode requires the product adapter without SDK research targets")
+endif()
 option(GUI_BUILD_CPP_BUILDER "Build independent C++ Builder research candidate" OFF)
 option(GUI_BUILD_HYBRID "Build independent C++ and external style research candidate" OFF)
 option(GUI_BUILD_DECLARATIVE_DSL "Build independent interpreted DSL research candidate" OFF)
@@ -412,6 +425,7 @@ if(GUI_BUILD_SDK_ADAPTER)
   add_library(GraphicsUI::SdkRenderer ALIAS GraphicsUISdkRenderer)
   set_target_properties(GraphicsUISdkRenderer PROPERTIES CXX_EXTENSIONS OFF)
   target_link_libraries(GraphicsUISdkRenderer PUBLIC GraphicsUI::Core PRIVATE GraphicsSDK::Core)
+  target_compile_definitions(GraphicsUISdkRenderer PRIVATE GRAPHICSUI_SDK_REQUIRED_VERSION="${gui_sdk_required_version}")
   if(WIN32)
     target_link_libraries(GraphicsUISdkRenderer PRIVATE dwrite)
     if(TARGET gui_game_editor_win32)
@@ -483,14 +497,24 @@ if(GUI_BUILD_SDK_ADAPTER)
     target_link_libraries(gui_sdk_adapter_tests PRIVATE GraphicsUI::SdkRenderer)
     add_test(NAME sdk_adapter_mock_contracts COMMAND gui_sdk_adapter_tests --mock)
     set_tests_properties(sdk_adapter_mock_contracts PROPERTIES TIMEOUT 60)
-    add_test(NAME sdk_adapter_pin_rejection
-      COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/reject_modified_sdk.py"
-        --source "${PROJECT_SOURCE_DIR}" --snapshot "${GUI_SDK_SOURCE}"
-        --scratch "${PROJECT_SOURCE_DIR}/out/sdk-adapter-guard"
-        --cmake "${CMAKE_COMMAND}" --python "${Python3_EXECUTABLE}"
-        --generator "${CMAKE_GENERATOR}" "--platform=${CMAKE_GENERATOR_PLATFORM}"
-        "--make-program=${CMAKE_MAKE_PROGRAM}" --product-adapter)
-    set_tests_properties(sdk_adapter_pin_rejection PROPERTIES TIMEOUT 150)
+    if(GUI_SDK_MODE STREQUAL "SNAPSHOT")
+      add_test(NAME sdk_adapter_pin_rejection
+        COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/reject_modified_sdk.py"
+          --source "${PROJECT_SOURCE_DIR}" --snapshot "${GUI_SDK_SOURCE}"
+          --scratch "${PROJECT_SOURCE_DIR}/out/sdk-adapter-guard"
+          --cmake "${CMAKE_COMMAND}" --python "${Python3_EXECUTABLE}"
+          --generator "${CMAKE_GENERATOR}" "--platform=${CMAKE_GENERATOR_PLATFORM}"
+          "--make-program=${CMAKE_MAKE_PROGRAM}" --product-adapter)
+      set_tests_properties(sdk_adapter_pin_rejection PROPERTIES TIMEOUT 150)
+      add_test(NAME sdk_adapter_external_target_contracts
+        COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/test_external_sdk_target.py"
+          --source "${PROJECT_SOURCE_DIR}" --sdk-source "${GUI_SDK_SOURCE}"
+          --scratch "${PROJECT_SOURCE_DIR}/out/sdk-external-contracts"
+          --cmake "${CMAKE_COMMAND}" --generator "${CMAKE_GENERATOR}"
+          "--platform=${CMAKE_GENERATOR_PLATFORM}" "--make-program=${CMAKE_MAKE_PROGRAM}"
+          --configuration "$<CONFIG>")
+      set_tests_properties(sdk_adapter_external_target_contracts PROPERTIES TIMEOUT 1500)
+    endif()
     if(WIN32)
       add_executable(gui_sdk_adapter_lifetime_tests tests/sdk_adapter_lifetime_tests.cpp)
       target_link_libraries(gui_sdk_adapter_lifetime_tests PRIVATE GraphicsUI::SdkRenderer user32 psapi)
