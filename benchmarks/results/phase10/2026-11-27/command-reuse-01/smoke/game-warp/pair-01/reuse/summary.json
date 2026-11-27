@@ -1,0 +1,184 @@
+{
+  "frame_count": 18,
+  "workloads_ms": {
+    "editor_cycle": {
+      "cpu_frame_ms": {
+        "count": 18,
+        "mean": 0.5101444444444445,
+        "p50": 0.5001,
+        "p95": 0.7531,
+        "p99": 0.7531,
+        "variance": 0.007135208024691358,
+        "stddev": 0.0844701605579826
+      },
+      "completion_wait_ms": {
+        "count": 18,
+        "mean": 14.030438888888888,
+        "p50": 14.412,
+        "p95": 15.1717,
+        "p99": 15.1717,
+        "variance": 1.605025431265432,
+        "stddev": 1.266895982812098
+      },
+      "update_ms": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "variance": null,
+        "stddev": null
+      },
+      "layout_ms": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "variance": null,
+        "stddev": null
+      },
+      "display_list_ms": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "variance": null,
+        "stddev": null
+      },
+      "prepare_ms": {
+        "count": 18,
+        "mean": 0.007866666666666668,
+        "p50": 0.0067,
+        "p95": 0.0242,
+        "p99": 0.0242,
+        "variance": 1.942e-05,
+        "stddev": 0.00440681290730614
+      },
+      "upload_ms": {
+        "count": 18,
+        "mean": 0.09213333333333334,
+        "p50": 0.0913,
+        "p95": 0.1363,
+        "p99": 0.1363,
+        "variance": 0.0005035011111111111,
+        "stddev": 0.022438830430998653
+      },
+      "record_ms": {
+        "count": 18,
+        "mean": 0.17644444444444446,
+        "p50": 0.1801,
+        "p95": 0.2261,
+        "p99": 0.2261,
+        "variance": 0.0011318946913580247,
+        "stddev": 0.03364364265887427
+      },
+      "submit_ms": {
+        "count": 18,
+        "mean": 0.047872222222222226,
+        "p50": 0.0461,
+        "p95": 0.0935,
+        "p99": 0.0935,
+        "variance": 0.0001913886728395062,
+        "stddev": 0.01383432950451543
+      },
+      "present_call_ms": {
+        "count": 18,
+        "mean": 0.18293888888888887,
+        "p50": 0.1699,
+        "p95": 0.3086,
+        "p99": 0.3086,
+        "variance": 0.0025139490432098763,
+        "stddev": 0.05013929639723593
+      },
+      "gpu_pass_ms": {
+        "count": 18,
+        "mean": 0.31357222222222225,
+        "p50": 0.3132,
+        "p95": 0.3909,
+        "p99": 0.3909,
+        "variance": 0.0009813386728395068,
+        "stddev": 0.03132632555598417
+      }
+    }
+  },
+  "cycle_wall_ms": {
+    "count": 2,
+    "mean": 139.95215000000002,
+    "p50": 138.291,
+    "p95": 141.6133,
+    "p99": 141.6133,
+    "variance": 2.759419322500021,
+    "stddev": 1.6611500000000063
+  },
+  "process_cpu_ms_per_cycle": {
+    "count": 2,
+    "mean": 148.4375,
+    "p50": 78.125,
+    "p95": 218.75,
+    "p99": 218.75,
+    "variance": 4943.84765625,
+    "stddev": 70.3125
+  },
+  "memory": {
+    "private_bytes": {
+      "initial": 23388160,
+      "peak": 23425024,
+      "final": 23425024
+    },
+    "working_set_bytes": {
+      "initial": 42823680,
+      "peak": 42962944,
+      "final": 42962944
+    },
+    "native_resources": {
+      "initial": 8,
+      "peak": 8,
+      "final": 8
+    },
+    "native_resource_bytes": {
+      "initial": 7667712,
+      "peak": 7667712,
+      "final": 7667712
+    }
+  },
+  "compared_pixels": 588384,
+  "composition_targets": {
+    "composition_targets_created": 0,
+    "composition_targets_reused": 0
+  },
+  "upload_frame_buffers": {
+    "upload_buffers_created": 36,
+    "upload_buffers_reused": 0
+  },
+  "upload_workload_buffers": {
+    "total_upload_created": 84,
+    "total_upload_reused": 0
+  },
+  "upload_working_set": {
+    "retained_upload_buffers": 0,
+    "retained_upload_bytes": 0
+  },
+  "command_frame_lists": {
+    "command_lists_created": 18,
+    "command_lists_reused": 0
+  },
+  "command_workload_lists": {
+    "total_command_created": 18,
+    "total_command_reused": 24
+  },
+  "retained_command_lists": 1,
+  "gui_handles": {
+    "gdi_handles": {
+      "initial": 3,
+      "peak": 3,
+      "final": 3
+    },
+    "user_handles": {
+      "initial": 5,
+      "peak": 5,
+      "final": 5
+    }
+  }
+}

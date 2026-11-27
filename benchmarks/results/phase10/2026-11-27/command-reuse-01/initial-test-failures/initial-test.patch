@@ -1,0 +1,147 @@
+diff --git a/tests/sdk_adapter_lifetime_tests.cpp b/tests/sdk_adapter_lifetime_tests.cpp
+index 188caf3..fd15d6e 100644
+--- a/tests/sdk_adapter_lifetime_tests.cpp
++++ b/tests/sdk_adapter_lifetime_tests.cpp
+@@ -8,6 +8,7 @@
+ 
+ #include <algorithm>
+ #include <array>
++#include <cmath>
+ #include <iomanip>
+ #include <iostream>
+ #include <stdexcept>
+@@ -368,6 +369,123 @@ void verifyUploadReuse(sdk::AdapterClass kind, bool validation) {
+               << ",\"oversized_and_recovery\":" << !validation << "}\n";
+ }
+ 
++void verifyCommandReuse(sdk::AdapterClass kind, bool validation) {
++    sdk::Options options;
++    options.adapter_class = kind;
++    options.validation = validation;
++    auto reference = must(sdk::Renderer::create(options));
++    options.reuse_command_lists = true;
++    options.enable_device_loss_testing = !validation;
++    HiddenWindow window;
++    auto renderer = must(sdk::Renderer::create(options));
++    must(reference->registerFont(7, "Segoe UI"));
++    must(renderer->registerFont(7, "Segoe UI"));
++    const auto a = scene("A"), b = scene("B");
++    const auto expected_a = render(*reference, a, target_a), expected_b = render(*reference, b, target_a);
++    Observation report;
++    std::array<sdk::FrameTicket, 4> tickets;
++    for (unsigned i = 0; i < tickets.size(); ++i) tickets[i] = must(renderer->submitFrame(i % 2 ? b : a, target_a));
++    check(rejected(renderer->submitFrame(a, target_a), sdk::ErrorCode::queue_full), "Full frame queue accepted a fifth recording");
++    for (unsigned i = static_cast<unsigned>(tickets.size()); i-- > 0;) {
++        const auto image = must(renderer->finishFrame(tickets[i]));
++        report.compare(image, i % 2 ? expected_b : expected_a, validation);
++        check(image.statistics.command_lists_created + image.statistics.command_lists_reused == 1, "Frame did not account for one command list");
++    }
++    const auto warm = must(renderer->resourceStatistics());
++    check(warm.retained_command_lists == 1 && warm.native_pending_submissions == 0 && warm.command_lists_created + warm.command_lists_reused == 4,
++        "Rejected frame or in-flight cache changed successful list accounting");
++    for (unsigned i = 0; i < 24; ++i) {
++        const auto image = must(renderer->finishFrame(must(renderer->submitFrame(i % 2 ? b : a, target_a))));
++        report.compare(image, i % 2 ? expected_b : expected_a, validation);
++        check(image.statistics.command_lists_created == 0 && image.statistics.command_lists_reused == 1,
++            "Completed command list was not reset and reused");
++    }
++    const auto steady = must(renderer->resourceStatistics());
++    check(steady.retained_command_lists == 1 && steady.command_lists_created == warm.command_lists_created &&
++        steady.command_lists_reused == warm.command_lists_reused + 24 && steady.native_resources == warm.native_resources &&
++        steady.native_resource_bytes == warm.native_resource_bytes, "Reused recording retained earlier geometry or readback allocations");
++    check(rejected(renderer->submitFrame(a, {0, 1}), sdk::ErrorCode::invalid_argument), "Invalid frame was accepted");
++    must(renderer->attachSurface({window.handle, initial_surface.width, initial_surface.height}));
++    const auto expected_surface = render(*reference, a, initial_surface);
++    const auto present = must(renderer->presentProfiledSurface(a, clear, {}, true));
++    check(present.gpu_timing.has_value() == renderer->selection().capabilities.gpu_pass_timing, "GPU timestamp capability changed");
++    if (present.gpu_timing) {
++        const auto overlapping = must(renderer->presentProfiledSurface(b, clear, {}, true));
++        check(!overlapping.gpu_timing && overlapping.statistics.command_lists_created == 1,
++            "A still-owned timestamp command list was reused before its query was consumed");
++        auto sample = must(renderer->pollSurfaceTiming(*present.gpu_timing));
++        const auto deadline = std::chrono::steady_clock::now() + 30s;
++        while (!sample) {
++            check(std::chrono::steady_clock::now() < deadline, "Timestamp never completed");
++            std::this_thread::sleep_for(1ms);
++            sample = must(renderer->pollSurfaceTiming(*present.gpu_timing));
++        }
++        check(*sample >= 0. && std::isfinite(*sample) && rejected(renderer->pollSurfaceTiming(*present.gpu_timing), sdk::ErrorCode::stale_frame),
++              "Reused recording lost or retained the first timestamp");
++        const auto discarded = must(renderer->presentProfiledSurface(a, clear, {}, true));
++        check(discarded.gpu_timing.has_value(), "Timestamp slot did not become available");
++        must(renderer->discardSurfaceTiming(*discarded.gpu_timing));
++        check(rejected(renderer->pollSurfaceTiming(*discarded.gpu_timing), sdk::ErrorCode::stale_frame), "Discarded timing remained valid");
++    }
++    const auto synchronous = must(renderer->presentSurface(a, clear, {}, true));
++    check(synchronous.gpu_pass_ms.has_value() == renderer->selection().capabilities.gpu_pass_timing, "Synchronous timing was lost");
++    report.compare(must(renderer->finishFrame(must(renderer->submitSurfaceFrame(a, clear)))), expected_surface, validation);
++    const auto old_surface = must(renderer->submitSurfaceFrame(a, clear));
++    const auto independent = must(renderer->submitFrame(b, target_a));
++    const auto pending_time = must(renderer->presentProfiledSurface(b, clear, {}, true));
++    must(renderer->resizeSurface(resized_surface.width, resized_surface.height));
++    check(rejected(renderer->finishFrame(old_surface), sdk::ErrorCode::stale_frame), "Resize preserved an old backbuffer ticket");
++    if (pending_time.gpu_timing) check(rejected(renderer->pollSurfaceTiming(*pending_time.gpu_timing), sdk::ErrorCode::stale_frame), "Resize preserved old timing ticket");
++    report.compare(must(renderer->finishFrame(independent)), expected_b, validation);
++    const auto expected_resized = render(*reference, a, resized_surface);
++    report.compare(must(renderer->finishFrame(must(renderer->submitSurfaceFrame(a, clear)))), expected_resized, validation);
++    must(renderer->retireSurfaceFrames());
++    must(renderer->detachSurface());
++
++    // The same allocator may be used by texture copies, depth and UI recording.
++    constexpr core::RenderColor red{211, 41, 19, 255}, blue{13, 79, 201, 255};
++    const auto verify_viewport = [&](const sdk::ViewportImage& viewport, core::RenderColor color) {
++        auto result = must(renderer->finishFrame(must(renderer->submitFrame({}, {32, 16},
++            {1., sdk::ViewportLayer{viewport, {0, 0, 32, 16}}}))));
++        check(std::ranges::all_of(result.pixels, [color](auto pixel) { return pixel == color; }) &&
++            (!validation || result.validation_errors == 0), "Mixed command lists changed viewport pixels");
++        report.pixels += result.pixels.size();
++    };
++    for (unsigned i = 0; i < 8; ++i) {
++        const std::array pixels{red, red, red, red};
++        verify_viewport(must(renderer->uploadViewport({2, 2, sdk::Format::rgba8_unorm, 8, std::as_bytes(std::span(pixels))})), red);
++        verify_viewport(must(renderer->renderDepthViewport({}, {}, {32, 16, sdk::Format::rgba8_unorm, blue})), blue);
++    }
++    must(renderer->resetGlyphAtlas());
++    const auto released = must(renderer->resourceStatistics());
++    check(released.native_pending_submissions == 0 && released.retained_command_lists == 1 && released.native_resources == 1,
++        "Drained command cache retained a resource other than its own query readback");
++    if (!validation) {
++        const auto stale = must(renderer->submitFrame(a, target_a));
++        must(renderer->removeDeviceForTesting());
++        must(renderer->recoverDevice());
++        const auto recovered = must(renderer->resourceStatistics());
++        check(recovered.retained_command_lists == 0 && recovered.command_lists_created == 0 && recovered.command_lists_reused == 0 &&
++            rejected(renderer->finishFrame(stale), sdk::ErrorCode::stale_frame), "Device recovery preserved previous-generation command list");
++        report.compare(must(renderer->finishFrame(must(renderer->submitFrame(a, target_a)))), expected_a, false);
++        const auto reused = must(renderer->finishFrame(must(renderer->submitFrame(a, target_a))));
++        report.compare(reused, expected_a, false);
++        check(reused.statistics.command_lists_reused == 1, "Replacement device did not reuse a new list");
++    }
++    options.reuse_upload_buffers = options.reuse_composition_targets = options.reuse_viewport_textures = true;
++    auto combined = must(sdk::Renderer::create(options));
++    must(combined->registerFont(7, "Segoe UI"));
++    report.compare(must(combined->finishFrame(must(combined->submitFrame(a, target_a)))), expected_a, validation);
++    const auto both = must(combined->finishFrame(must(combined->submitFrame(b, target_a))));
++    report.compare(both, expected_b, validation);
++    check(both.statistics.command_lists_reused == 1 && both.statistics.upload_buffers_reused == 2 && both.statistics.composition_targets_reused == 3,
++        "Independent reuse options did not compose correctly");
++    std::cout << "{\"command_reuse\":\"passed\",\"adapter\":" << std::quoted(renderer->selection().adapter->name)
++        << ",\"validation\":" << std::boolalpha << validation << ",\"pixels_checked\":" << report.pixels
++        << ",\"retained_command_lists\":" << released.retained_command_lists << ",\"retained_native_bytes\":" << released.native_resource_bytes
++        << ",\"recovery\":" << !validation << "}\n";
++}
++
+ void verifyCompositionReuse(sdk::AdapterClass kind, bool validation) {
+     sdk::Options options;
+     options.adapter_class = kind;
+@@ -585,7 +703,9 @@ void run(sdk::AdapterClass kind, bool validation, bool recovery) {
+ int main(int argc, char** argv) {
+     try {
+         const auto mode = argc == 2 ? std::string_view(argv[1]) : std::string_view{};
+-        if (mode == "--warp-upload-reuse") verifyUploadReuse(sdk::AdapterClass::software, false);
++        if (mode == "--warp-command-reuse") verifyCommandReuse(sdk::AdapterClass::software, false);
++        else if (mode == "--hardware-command-reuse") verifyCommandReuse(sdk::AdapterClass::hardware, true);
++        else if (mode == "--warp-upload-reuse") verifyUploadReuse(sdk::AdapterClass::software, false);
+         else if (mode == "--hardware-upload-reuse") verifyUploadReuse(sdk::AdapterClass::hardware, true);
+         else if (mode == "--warp-composition-reuse") verifyCompositionReuse(sdk::AdapterClass::software, false);
+         else if (mode == "--hardware-composition-reuse") verifyCompositionReuse(sdk::AdapterClass::hardware, true);

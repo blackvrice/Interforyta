@@ -84,7 +84,7 @@ inline std::string imageFingerprint(const sdk::OffscreenImage& image) {
 }
 
 inline void header(std::string_view app, std::string_view cpu_scope, HWND hwnd, sdk::Renderer& renderer,
-                   bool validation, unsigned warmup, unsigned cycles, std::string_view reference, bool composition_reuse, bool upload_reuse,
+                   bool validation, unsigned warmup, unsigned cycles, std::string_view reference, bool composition_reuse, bool upload_reuse, bool command_reuse,
                    std::string_view alternate = {}, bool gui_handles_sampled = false) {
     RECT extent{};
     require(GetClientRect(hwnd, &extent) && extent.right > 0 && extent.bottom > 0, "Read baseline client extent");
@@ -98,7 +98,7 @@ inline void header(std::string_view app, std::string_view cpu_scope, HWND hwnd, 
         << ",\"width\":" << extent.right << ",\"height\":" << extent.bottom << ",\"dpi\":" << GetDpiForWindow(hwnd)
         << ",\"warmup\":" << warmup << ",\"cycles\":" << cycles
         << ",\"composition_reuse\":" << composition_reuse
-        << ",\"upload_reuse\":" << upload_reuse;
+        << ",\"upload_reuse\":" << upload_reuse << ",\"command_reuse\":" << command_reuse;
     if (gui_handles_sampled) std::cout << ",\"gui_handles_sampled\":true";
     std::cout << ",\"reference_hashes\":[" << std::quoted(reference);
     if (!alternate.empty()) std::cout << ',' << std::quoted(alternate);
@@ -127,7 +127,9 @@ inline void writeFrame(std::uint64_t index, unsigned cycle, std::string_view wor
         << ",\"composition_targets_created\":" << r.statistics.composition_targets_created
         << ",\"composition_targets_reused\":" << r.statistics.composition_targets_reused
         << ",\"upload_buffers_created\":" << r.statistics.upload_buffers_created
-        << ",\"upload_buffers_reused\":" << r.statistics.upload_buffers_reused << "}\n";
+        << ",\"upload_buffers_reused\":" << r.statistics.upload_buffers_reused
+        << ",\"command_lists_created\":" << r.statistics.command_lists_created
+        << ",\"command_lists_reused\":" << r.statistics.command_lists_reused << "}\n";
 }
 
 inline std::uint64_t ticks(FILETIME v) { return (std::uint64_t{v.dwHighDateTime} << 32) | v.dwLowDateTime; }
@@ -159,7 +161,9 @@ inline void checkpoint(unsigned cycle, std::uint64_t frames, std::uint64_t pixel
         << ",\"native_resource_bytes\":" << m.gpu.native_resource_bytes << ",\"generation\":" << m.gpu.device_generation
         << ",\"native_pending\":" << m.gpu.native_pending_submissions << ",\"logical_pending\":" << m.gpu.pending_frames
         << ",\"retained_upload_buffers\":" << m.gpu.retained_upload_buffers << ",\"retained_upload_bytes\":" << m.gpu.retained_upload_bytes
-        << ",\"total_upload_created\":" << m.gpu.upload_buffers_created << ",\"total_upload_reused\":" << m.gpu.upload_buffers_reused;
+        << ",\"total_upload_created\":" << m.gpu.upload_buffers_created << ",\"total_upload_reused\":" << m.gpu.upload_buffers_reused
+        << ",\"retained_command_lists\":" << m.gpu.retained_command_lists
+        << ",\"total_command_created\":" << m.gpu.command_lists_created << ",\"total_command_reused\":" << m.gpu.command_lists_reused;
     if (handles) std::cout << ",\"gdi_handles\":" << handles->gdi << ",\"user_handles\":" << handles->user;
     std::cout << "}\n";
 }

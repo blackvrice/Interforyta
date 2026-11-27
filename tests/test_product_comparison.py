@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from compare_product_baseline import aggregate, compare_pair, decision, POLICY, METRICS, upload_pair, upload_decision, UPLOAD_POLICY
+from compare_product_baseline import aggregate, compare_pair, decision, POLICY, METRICS, upload_pair, upload_decision, UPLOAD_POLICY, command_pair, command_decision, COMMAND_POLICY
 
 
 def receipt(ms, native_bytes, resources):
@@ -57,6 +57,27 @@ class ProductComparisonTests(unittest.TestCase):
         fresh, reuse = receipt(10, 0, 4), receipt(7, 0, 7)
         reuse["compared_pixels"] -= 1
         with self.assertRaises(ValueError): compare_pair(fresh, reuse)
+
+    def test_command_list_acceptance_and_whole_cycle(self):
+        fresh, reuse = receipt(10, 1024, 4), receipt(7, 1024 + 65536, 5)
+        for data, created, reused, retained in ((fresh, 120, 0, 0), (reuse, 20, 100, 1)):
+            data["command_workload_lists"] = {"total_command_created": created, "total_command_reused": reused}
+            data["retained_command_lists"] = retained
+            data["cycle_wall_ms"] = {"p50": 20}
+            data["process_cpu_ms_per_cycle"] = {"p50": 0, "mean": 20}
+        pair = command_pair(fresh, reuse)
+        group = {"pairs": [copy.deepcopy(pair) for _ in range(4)]}
+        group["paired_aggregate"] = aggregate(group["pairs"])
+        data = {"settings-warp": copy.deepcopy(group), "settings-hardware": copy.deepcopy(group)}
+        self.assertEqual(command_decision(data, 4)["apps"]["settings"]["status"], "adopt_opt_in")
+        self.assertEqual(command_decision(data, 1)["apps"]["settings"]["status"], "diagnostic_only")
+        for p in data["settings-warp"]["pairs"]:
+            p["cycle_scope"]["process_cpu_ms_per_cycle"]["change_percent"] = COMMAND_POLICY["max_process_cpu_mean_regression_percent"] + 1
+        report = command_decision(data, 4)["apps"]["settings"]
+        self.assertEqual(report["status"], "not_adopted")
+        self.assertFalse(report["checks"]["whole_cycle_cost"])
+        reuse["command_workload_lists"]["total_command_created"] += 1
+        with self.assertRaises(ValueError): command_pair(fresh, reuse)
 
 
 if __name__ == "__main__":

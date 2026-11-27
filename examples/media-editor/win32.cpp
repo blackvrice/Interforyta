@@ -519,6 +519,10 @@ int runVideo(int argc, wchar_t** argv) {
             options.reuse_upload_buffers = true;
             settings.reuse_upload_buffers = true;
         }
+        else if (argument == L"--reuse-command-lists") {
+            options.reuse_command_lists = true;
+            settings.reuse_command_lists = true;
+        }
         else if (soak && argument == L"--fixed-surface-diagnostic") settings.fixed_surface_diagnostic = true;
         else if (soak && argument == L"--trace-gui-handles") settings.trace_gui_handles = true;
         else if (soak && argument == L"--product-baseline" && index + 1 < argc) {

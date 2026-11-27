@@ -54,6 +54,8 @@ Win32 호스트는 생성 스레드의 살아 있는 HWND를 `attachSurface({win
 
 `Options::reuse_upload_buffers` (기본 `false`)는 exact byte size CPU staging Buffer를 재사용한다. 현재 배치 예약 및 제출 fence 완료 여부를 확인하며 busy slot 또는 예산 초과는 대기 없이 transient Buffer를 새로 생성한다. 16개·명목 16MiB의 보유 한도, 새 생성 성공 후 idle slot 교체, 기록/제출 실패 시 예약 제거, device generation 복구 시 cache와 누계 초기화를 적용한다. `FrameStatistics::upload_buffers_created/reused`는 해당 frame staging 수, `resourceStatistics()`의 동명 누계는 Viewport·3D staging까지 포함하며 `retained_upload_buffers/bytes`는 명목 캐시 working set이다. [비교와 채택 판정](UPLOAD_BUFFER_REUSE.md)
 
+`Options::reuse_command_lists` (기본 `false`)는 이전 제출의 fence 완료 후 SDK `begin()`으로 allocator 및 resource reference를 초기화한 Command List를 1개까지 보유한다. GPU 사용 중이면 대기 없이 신규 목록, 실패한 recording/submit은 폐기, timing ticket은 조회 성공 뒤에만 반환한다. Surface resize/retire/detach 전 backbuffer를 보유한 목록을 제거하고, device recovery 시 cache와 generation 카운터를 초기화한다. Drained `resourceStatistics()`는 완료 목록의 참조를 비우며, `FrameStatistics::command_lists_created/reused` 및 ResourceStatistics의 성공 누계·보유 개수로 실제 사용을 추적한다. [비교와 채택 판정](COMMAND_LIST_REUSE.md)
+
 생산자와 소비자의 명령은 같은 GraphicsSDK 그래픽스 큐에 순서대로 제출된다. 제출은 자신이 샘플링하는 GPU 텍스처를 펜스까지 보유한다. Viewport 교체 후에도 제출된 프레임은 이전 이미지를 유지한다. 다음 프레임은 새 이미지를 샘플링하고 Viewport 픽셀의 CPU 복사·재업로드를 생략한다. 이 API의 공유 범위는 동일 렌더러가 생산한 이미지이며, 다른 장치나 큐에서 생산한 native 텍스처를 가져오는 계약은 별도 과제다. [SDK-05](GRAPHICSSDK_REQUIREMENTS.md)
 
 `presentSurface(list, clear, options, measure_gpu)`는 CPU 읽기 버퍼 없이 현재 백버퍼의 렌더 명령을 제출하고 SDK의 Present를 요청한다. 반환값에는 아래 시간과 제출·드로우·업로드 통계가 들어간다. 기본 호출은 GPU 타임스탬프 결과를 기다리지 않는다. 측정 요청에서는 Present를 호출한 뒤 제출 펜스를 기다린다. 이 펜스나 질의가 실패하면 이미 Present를 요청한 프레임에서도 오류가 반환될 수 있다.

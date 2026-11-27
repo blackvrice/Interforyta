@@ -572,6 +572,68 @@ gfx::TextureFootprint checkedFootprint(const gfx::Texture& texture, std::uint32_
     return footprint;
 }
 
+class CommandListCache {
+public:
+    struct Lease { std::unique_ptr<gfx::CommandList> commands; bool reused{}; };
+
+    // begin() both resets the allocator and releases recorded resource references.
+    // A prepared list is already in its empty recording state; never begin it twice.
+    bool prepareCompleted(gfx::Device& device) {
+        if (!cached || prepared) return false;
+        if (checked(device.queue().completedValue(), "Inspect command list fence") < fence.value) return false;
+        auto commands = std::move(cached);
+        fence = {};
+        surface = false;
+        checked(commands->begin(), "Reset completed command list");
+        cached = std::move(commands);
+        prepared = true;
+        return true;
+    }
+
+    Lease acquire(gfx::Device& device, bool enabled) {
+        if (enabled && prepared) {
+            prepared = false;
+            return {std::move(cached), true};
+        }
+        auto commands = checked(device.createCommandList(), "Create command list");
+        checked(commands->begin(), "Begin command list");
+        return {std::move(commands), false};
+    }
+
+    void submitted(bool reused, FrameStatistics* statistics = nullptr) noexcept {
+        if (reused) ++reuses;
+        else ++creations;
+        if (statistics) {
+            statistics->command_lists_created = reused ? 0 : 1;
+            statistics->command_lists_reused = reused ? 1 : 0;
+        }
+    }
+
+    void retain(std::unique_ptr<gfx::CommandList> commands, gfx::Fence submitted, bool uses_surface, bool enabled) noexcept {
+        if (!enabled || !commands || cached) return;
+        cached = std::move(commands);
+        fence = submitted;
+        surface = uses_surface;
+    }
+
+    void forgetSurface() noexcept {
+        if (surface) { cached.reset(); fence = {}; surface = false; }
+    }
+    void clear() noexcept { cached.reset(); fence = {}; surface = prepared = false; creations = reuses = 0; }
+
+    void statistics(RendererResourceStatistics& result) const noexcept {
+        result.command_lists_created = creations;
+        result.command_lists_reused = reuses;
+        result.retained_command_lists = cached ? 1 : 0;
+    }
+
+private:
+    std::unique_ptr<gfx::CommandList> cached;
+    gfx::Fence fence{};
+    bool surface{}, prepared{};
+    std::uint64_t creations{}, reuses{};
+};
+
 class UploadBufferPool {
     static constexpr std::size_t capacity = 16;
     static constexpr std::uint64_t byte_limit = 16ULL * 1024 * 1024;
@@ -1006,6 +1068,7 @@ struct Renderer::Impl {
                              const FrameRecording& recording = {}, ProfiledPresentReceipt* profile = nullptr) {
         auto stage = profile ? Clock::now() : Clock::time_point{};
         checked(device->checkStatus(), "Check D3D12 device");
+        if (options.reuse_command_lists) command_cache.prepareCompleted(*device);
         const bool renders_surface = bool(recording.backbuffer);
         const bool reads_pixels = recording.output == FrameOutput::readback;
         const bool source_over = recording.source_over, uses_glyphs = recording.uses_glyphs;
@@ -1022,8 +1085,8 @@ struct Renderer::Impl {
             footprint = checkedFootprint(*color, target.width, target.height);
             readback = checked(device->createBuffer({footprint.size, gfx::Memory::Readback}), "Create readback buffer");
         }
-        auto commands = checked(device->createCommandList(), "Create geometry command list");
-        checked(commands->begin(), "Begin commands");
+        auto lease = command_cache.acquire(*device, options.reuse_command_lists);
+        auto& commands = lease.commands;
         if (profile) {
             const auto now = Clock::now();
             profile->record_cpu_ms = milliseconds(now - stage);
@@ -1135,6 +1198,7 @@ struct Renderer::Impl {
         }
         const auto fence = checked(device->queue().submit(*commands), "Submit geometry commands");
         uploads.submitted(fence, &statistics);
+        command_cache.submitted(lease.reused, &statistics);
         if (profile) profile->submit_cpu_ms = milliseconds(Clock::now() - stage);
         statistics.submissions = 1;
         statistics.readback_bytes = footprint.size;
@@ -1145,6 +1209,7 @@ struct Renderer::Impl {
             uploaded_atlas_revision = glyph_atlas->revision();
             ++atlas_uploads;
         }
+        if (!recording.measure_gpu) command_cache.retain(std::move(commands), fence, renders_surface, options.reuse_command_lists);
         return {fence, std::move(readback), footprint, target, revision, 0, statistics, renders_surface,
                 recording.measure_gpu ? std::move(commands) : nullptr,
                 recording.output == FrameOutput::viewport ? color : nullptr};
@@ -1322,6 +1387,7 @@ struct Renderer::Impl {
         viewport_cache.clear();
         composition_cache.reset();
         upload_pool.clear();
+        command_cache.clear();
         depth_viewport_pipeline.reset();
         uploaded_atlas_revision = 0;
         cached_frame.reset();
@@ -1343,6 +1409,7 @@ struct Renderer::Impl {
     ViewportTextureCache viewport_cache;
     std::optional<CompositionTargets> composition_cache;
     UploadBufferPool upload_pool;
+    CommandListCache command_cache;
     std::unique_ptr<detail::GlyphAtlas> glyph_atlas;
     gfx::TexturePtr glyph_texture;
     std::uint64_t uploaded_atlas_revision{}, atlas_uploads{};
@@ -1490,9 +1557,10 @@ Result<ViewportImage> Renderer::uploadViewport(TextureView source) {
             return std::unexpected(Error{ErrorCode::unsupported_capability, "The device lacks sampled viewport upload"});
         if (auto validated = validateTextureView(source); !validated) return std::unexpected(std::move(validated.error()));
         checked(impl_->device->checkStatus(), "Check D3D12 device");
+        if (impl_->options.reuse_command_lists) impl_->command_cache.prepareCompleted(*impl_->device);
         auto state = std::make_shared<ViewportImage::State>();
-        auto commands = checked(impl_->device->createCommandList(), "Create viewport upload command list");
-        checked(commands->begin(), "Begin viewport upload");
+        auto lease = impl_->command_cache.acquire(*impl_->device, impl_->options.reuse_command_lists);
+        auto& commands = lease.commands;
         auto destination = impl_->allocateViewportTexture({source.width, source.height, gfx::Format::RGBA8UNorm}, "Create viewport upload texture");
         UploadBufferPool::Batch uploads(impl_->upload_pool, *impl_->device, impl_->options.reuse_upload_buffers);
         auto texture = uploadTexture(*impl_->device, *commands, uploads, source, std::move(destination));
@@ -1500,6 +1568,8 @@ Result<ViewportImage> Renderer::uploadViewport(TextureView source) {
         // The SDK retains the upload buffer and the destination through the submission fence.
         const auto fence = checked(impl_->device->queue().submit(*commands), "Submit viewport upload");
         uploads.submitted(fence);
+        impl_->command_cache.submitted(lease.reused);
+        impl_->command_cache.retain(std::move(commands), fence, false, impl_->options.reuse_command_lists);
         state->owner = impl_->renderer_id;
         state->generation = impl_->device_generation;
         state->texture = std::move(texture.texture);
@@ -1539,11 +1609,12 @@ Result<ViewportImage> Renderer::renderDepthViewport(std::span<const ViewportVert
         checked(impl_->device->checkStatus(), "Check 3D viewport device");
         auto state = std::make_shared<ViewportImage::State>();
         auto& device = *impl_->device;
+        if (impl_->options.reuse_command_lists) impl_->command_cache.prepareCompleted(device);
         if (!impl_->depth_viewport_pipeline) impl_->depth_viewport_pipeline = createDepthViewportPipeline(device);
         auto color = impl_->allocateViewportTexture({target.width, target.height, gfx::Format::RGBA8UNorm, true}, "Create 3D color target");
         auto depth = impl_->allocateViewportTexture({target.width, target.height, gfx::Format::D32Float, false, true}, "Create 3D depth target");
-        auto commands = checked(device.createCommandList(), "Create 3D viewport command list");
-        checked(commands->begin(), "Begin 3D viewport commands");
+        auto lease = impl_->command_cache.acquire(device, impl_->options.reuse_command_lists);
+        auto& commands = lease.commands;
         UploadBufferPool::Batch uploads(impl_->upload_pool, device, impl_->options.reuse_upload_buffers);
         gfx::BufferPtr vertex_buffer, index_buffer;
         if (!indices.empty()) {
@@ -1567,6 +1638,8 @@ Result<ViewportImage> Renderer::renderDepthViewport(std::span<const ViewportVert
         checked(commands->end(), "Close 3D viewport commands");
         const auto fence = checked(device.queue().submit(*commands), "Submit 3D viewport");
         uploads.submitted(fence);
+        impl_->command_cache.submitted(lease.reused);
+        impl_->command_cache.retain(std::move(commands), fence, false, impl_->options.reuse_command_lists);
         state->owner = impl_->renderer_id;
         state->generation = impl_->device_generation;
         state->texture = std::move(color);
@@ -1633,6 +1706,7 @@ Result<void> Renderer::resizeSurface(std::uint32_t width, std::uint32_t height) 
         impl_->waitSurfaceFrames();
         // The timing command list can still hold a reference to the old backbuffer.
         impl_->surface_timing.reset();
+        impl_->command_cache.forgetSurface();
         auto requested = surface.description;
         requested.width = width;
         requested.height = height;
@@ -1668,6 +1742,7 @@ Result<void> Renderer::retireSurfaceFrames() {
         impl_->requireSurface();
         impl_->waitSurfaceFrames();
         impl_->surface_timing.reset();
+        impl_->command_cache.forgetSurface();
         impl_->cancelSurfaceFrames();
         return {};
     });
@@ -1684,6 +1759,7 @@ Result<void> Renderer::detachSurface() {
             if (failure.error.code != ErrorCode::device_lost) throw;
         }
         impl_->surface_timing.reset();
+        impl_->command_cache.forgetSurface();
         impl_->surface.reset();
         impl_->cancelSurfaceFrames();
         return {};
@@ -1714,6 +1790,7 @@ Result<PresentReceipt> Renderer::presentSurface(const core::DisplayList& list, c
             checked(impl_->device->queue().wait(frame.fence), "Wait for render timestamps");
             receipt.gpu_query_wait_cpu_ms = milliseconds(Clock::now() - present_end);
             receipt.gpu_pass_ms = checked(frame.timestamp_commands->elapsedGpuMilliseconds(), "Read render GPU duration");
+            impl_->command_cache.retain(std::move(frame.timestamp_commands), frame.fence, true, impl_->options.reuse_command_lists);
         }
         return receipt;
     });
@@ -1741,10 +1818,11 @@ Result<ProfiledPresentReceipt> Renderer::presentProfiledSurface(const core::Disp
 
 Result<std::optional<double>> Renderer::pollSurfaceTiming(FrameTicket ticket) {
     return adapterOperation<std::optional<double>>([&]() -> Result<std::optional<double>> {
-        const auto& frame = impl_->findSurfaceTiming(ticket.owner_, ticket.generation_, ticket.id_);
+        auto& frame = impl_->findSurfaceTiming(ticket.owner_, ticket.generation_, ticket.id_);
         const auto complete = checked(impl_->device->queue().completedValue(), "Poll surface timing fence");
         if (complete < frame.fence.value) return std::nullopt;
         const auto elapsed = checked(frame.timestamp_commands->elapsedGpuMilliseconds(), "Read render GPU duration");
+        impl_->command_cache.retain(std::move(frame.timestamp_commands), frame.fence, true, impl_->options.reuse_command_lists);
         impl_->surface_timing.reset();
         return elapsed;
     });
@@ -1762,7 +1840,11 @@ Result<void> Renderer::discardSurfaceTiming(FrameTicket ticket) {
 Result<RendererResourceStatistics> Renderer::resourceStatistics() const {
     return adapterOperation<RendererResourceStatistics>([&]() -> Result<RendererResourceStatistics> {
         impl_->requireDevice();
-        const auto native = checked(impl_->device->resourceStatistics(), "Inspect native renderer resources");
+        auto native = checked(impl_->device->resourceStatistics(), "Inspect native renderer resources");
+        // At a drained checkpoint retire the cached recording's external references,
+        // leaving only the empty list and its private allocator/descriptor/query objects.
+        if (impl_->options.reuse_command_lists && !native.pendingSubmissions && impl_->command_cache.prepareCompleted(*impl_->device))
+            native = checked(impl_->device->resourceStatistics(), "Inspect native renderer resources after command reset");
         RendererResourceStatistics result{impl_->device_generation, 0, 0, native.pendingSubmissions,
                                          native.uniqueResources, native.resourceAllocationBytes};
         for (const auto& frame : impl_->pending) {
@@ -1771,6 +1853,7 @@ Result<RendererResourceStatistics> Renderer::resourceStatistics() const {
             if (frame->surface) ++result.pending_surface_frames;
         }
         impl_->upload_pool.statistics(result);
+        impl_->command_cache.statistics(result);
         return result;
     });
 }

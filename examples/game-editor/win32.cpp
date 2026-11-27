@@ -506,6 +506,10 @@ int wmain(int argc, wchar_t** argv) try {
                     options.reuse_upload_buffers = true;
                     settings.reuse_upload_buffers = true;
                 }
+                else if (option == L"--reuse-command-lists") {
+                    options.reuse_command_lists = true;
+                    settings.reuse_command_lists = true;
+                }
                 else if (soak && option == L"--fixed-surface-diagnostic") settings.fixed_surface_diagnostic = true;
                 else if (soak && option == L"--product-baseline" && index + 1 < argc) {
                     settings.baseline_cycles = docking::soak::secondsArgument(argv[++index]);

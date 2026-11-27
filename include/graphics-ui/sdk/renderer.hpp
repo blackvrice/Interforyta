@@ -59,6 +59,8 @@ struct Options {
     bool reuse_composition_targets{};
     // Retain a fence-protected working set of private staging buffers.
     bool reuse_upload_buffers{};
+    // Retain at most one private command list and reset only completed submissions.
+    bool reuse_command_lists{};
 };
 
 struct Capabilities {
@@ -142,6 +144,7 @@ struct FrameStatistics {
     bool glyph_atlas_reused{}, offscreen_cache_hit{};
     std::uint32_t composition_targets_created{}, composition_targets_reused{};
     std::uint32_t upload_buffers_created{}, upload_buffers_reused{};
+    std::uint32_t command_lists_created{}, command_lists_reused{};
 };
 
 struct OffscreenImage {
@@ -203,6 +206,8 @@ struct RendererResourceStatistics {
     // Successful staging operations in this device generation, and retained working set.
     std::uint64_t upload_buffers_created{}, upload_buffers_reused{}, retained_upload_bytes{};
     std::uint32_t retained_upload_buffers{};
+    std::uint64_t command_lists_created{}, command_lists_reused{};
+    std::uint32_t retained_command_lists{};
 };
 
 // Identities are backend scoped and valid for the current adapter topology.

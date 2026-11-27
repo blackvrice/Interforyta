@@ -52,7 +52,7 @@ def distribution(values):
             "p99": rank(.99), "variance": statistics.pvariance(samples), "stddev": statistics.pstdev(samples)}
 
 
-def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=False):
+def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=False, reuse_commands=False):
     records = rows(raw)
     require(len(records) >= 3 and records[0].get("product_baseline") == "header" and
             records[-1].get("product_baseline") == "complete", "Missing baseline header or completion")
@@ -61,6 +61,7 @@ def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=Fa
             "Wrong measured workload or validation mode")
     require(header.get("composition_reuse", False) is reuse_composition, "Composition candidate differs from requested mode")
     require(header.get("upload_reuse", False) is reuse_upload, "Upload buffer candidate differs from requested mode")
+    require(header.get("command_reuse", False) is reuse_commands, "Command list candidate differs from requested mode")
     if "gui_handles_sampled" in header:
         require(header["gui_handles_sampled"] is True and app != "settings", "Invalid editor handle sampling scope")
     require(header["cpu_scope"] == ("wm_paint" if app == "settings" else "sdk_profiled_present") and
@@ -99,6 +100,10 @@ def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=Fa
                 created, reused = row["upload_buffers_created"], row["upload_buffers_reused"]
                 require(integer(created) and integer(reused) and created + reused == 2 and (reuse_upload or reused == 0),
                         "Upload buffer frame accounting differs from the fixed warm workload")
+            if "command_reuse" in header:
+                created, reused = row["command_lists_created"], row["command_lists_reused"]
+                require(integer(created) and integer(reused) and created + reused == 1 and (reuse_commands or reused == 0),
+                        "Command list frame accounting differs from the single submission")
             frames.append(row)
         require(index < len(records) - 1, "Missing drained checkpoint")
         row = records[index]; index += 1
@@ -132,6 +137,18 @@ def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=Fa
                 require((row["total_upload_created"] + row["total_upload_reused"]) -
                         (prior["total_upload_created"] + prior["total_upload_reused"]) >= expected_count * 2,
                         "Cycle omitted its presented uploads")
+        if "command_reuse" in header:
+            require(all(integer(row[key]) for key in ("retained_command_lists", "total_command_created", "total_command_reused")) and
+                    row["retained_command_lists"] <= 1, "Command list working set exceeds its one-slot bound")
+            if not reuse_commands:
+                require(row["retained_command_lists"] == row["total_command_reused"] == 0, "Fresh mode retained or reused a command list")
+            if cycle:
+                prior = checkpoints[-1]
+                require(row["total_command_created"] >= prior["total_command_created"] and row["total_command_reused"] >= prior["total_command_reused"],
+                        "Command list counters moved backwards")
+                require((row["total_command_created"] + row["total_command_reused"]) -
+                        (prior["total_command_created"] + prior["total_command_reused"]) >= expected_count,
+                        "Cycle omitted its presented command lists")
         checkpoints.append(row)
     require(index == len(records) - 1 and end["frames"] == len(frames) and end["compared_pixels"] == checkpoints[-1]["compared_pixels"], "Incomplete or unexpected baseline records")
     return header, frames, checkpoints
@@ -153,6 +170,10 @@ def summarize(frames, checkpoints):
         report["upload_frame_buffers"] = {key: sum(f[key] for f in frames) for key in ("upload_buffers_created", "upload_buffers_reused")}
         report["upload_workload_buffers"] = {key: checkpoints[-1][key] - checkpoints[0][key] for key in ("total_upload_created", "total_upload_reused")}
         report["upload_working_set"] = {key: max(row[key] for row in checkpoints) for key in ("retained_upload_buffers", "retained_upload_bytes")}
+    if "command_lists_created" in frames[0]:
+        report["command_frame_lists"] = {key: sum(f[key] for f in frames) for key in ("command_lists_created", "command_lists_reused")}
+        report["command_workload_lists"] = {key: checkpoints[-1][key] - checkpoints[0][key] for key in ("total_command_created", "total_command_reused")}
+        report["retained_command_lists"] = max(row["retained_command_lists"] for row in checkpoints)
     if "gdi_handles" in checkpoints[0]:
         report["gui_handles"] = {key: {"initial": checkpoints[0][key], "peak": max(row[key] for row in checkpoints),
                                         "final": checkpoints[-1][key]} for key in ("gdi_handles", "user_handles")}
@@ -175,7 +196,7 @@ def gate(raw, app, adapter):
     return result
 
 
-def command_for(app, executable, directory, adapter, cycles=None, reuse_composition=False, reuse_upload=False):
+def command_for(app, executable, directory, adapter, cycles=None, reuse_composition=False, reuse_upload=False, reuse_commands=False):
     command = [str(executable)]
     if cycles is None:
         command += {"settings": ["--verify-frame-profiler"], "media": ["--verify-video", str(directory / "fixture")], "game": ["--verify-3d"]}[app]
@@ -187,6 +208,7 @@ def command_for(app, executable, directory, adapter, cycles=None, reuse_composit
     if adapter == "warp": command.append("--warp")
     if reuse_composition: command.append("--reuse-composition-targets")
     if reuse_upload: command.append("--reuse-upload-buffers")
+    if reuse_commands: command.append("--reuse-command-lists")
     return command
 
 
@@ -239,14 +261,14 @@ def run(args):
             folder = output / f"{app}-{adapter}"; folder.mkdir()
             print(f"Correctness {app}/{adapter}", flush=True)
             gate_path = folder / "correctness"
-            proof = gate(collect(gate_path, exes[app], command_for(app, exes[app], gate_path, adapter, reuse_composition=args.reuse_composition_targets, reuse_upload=args.reuse_upload_buffers)), app, adapter)
+            proof = gate(collect(gate_path, exes[app], command_for(app, exes[app], gate_path, adapter, reuse_composition=args.reuse_composition_targets, reuse_upload=args.reuse_upload_buffers, reuse_commands=args.reuse_command_lists)), app, adapter)
             write(gate_path / "summary.json", proof)
             combined_frames, per_round = [], []
             header = None
             for round_index in range(1, args.rounds + 1):
                 directory = folder / f"round-{round_index:02d}"
                 print(f"Baseline {app}/{adapter} round {round_index}", flush=True)
-                h, frames, checkpoints = validate(collect(directory, exes[app], command_for(app, exes[app], directory, adapter, args.cycles, args.reuse_composition_targets, args.reuse_upload_buffers)), app, adapter, args.cycles, args.reuse_composition_targets, args.reuse_upload_buffers)
+                h, frames, checkpoints = validate(collect(directory, exes[app], command_for(app, exes[app], directory, adapter, args.cycles, args.reuse_composition_targets, args.reuse_upload_buffers, args.reuse_command_lists)), app, adapter, args.cycles, args.reuse_composition_targets, args.reuse_upload_buffers, args.reuse_command_lists)
                 require(app == "settings" or h.get("gui_handles_sampled") is True, "Current editor baseline must report GDI/USER handles")
                 require(h["adapter"] == proof["adapter"] and h["sdk_fingerprint"] == proof.get("sdk_fingerprint", h["sdk_fingerprint"]), "Correctness and timing identity differ")
                 require(header is None or h == header, "Round environment or extents changed")
@@ -281,6 +303,7 @@ def main():
     parser.add_argument("--cycles", type=positive, default=40)
     parser.add_argument("--reuse-composition-targets", action="store_true", help="Opt in to the bounded composition candidate")
     parser.add_argument("--reuse-upload-buffers", action="store_true", help="Opt in to fence-protected upload buffer reuse")
+    parser.add_argument("--reuse-command-lists", action="store_true", help="Opt in to fence-protected command list reuse")
     try: return run(parser.parse_args())
     except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as error:
         print(error, file=sys.stderr); return 1

@@ -103,6 +103,24 @@ class ProductBaselineTests(unittest.TestCase):
         del rows[-2]["gdi_handles"]
         with self.assertRaises(ValueError): validate(raw(rows), "media", "warp", 1)
 
+    def test_command_list_counters(self):
+        rows = receipt()
+        rows[0]["command_reuse"] = True
+        for frame in rows[2:5]:
+            frame.update(command_lists_created=0, command_lists_reused=1)
+        rows[1].update(retained_command_lists=1, total_command_created=1, total_command_reused=6)
+        rows[-2].update(retained_command_lists=1, total_command_created=1, total_command_reused=9)
+        _, frames, checkpoints = validate(raw(rows), "settings", "warp", 1, reuse_commands=True)
+        report = summarize(frames, checkpoints)
+        self.assertEqual(report["command_workload_lists"], {"total_command_created": 0, "total_command_reused": 3})
+        self.assertEqual(report["command_frame_lists"], {"command_lists_created": 0, "command_lists_reused": 3})
+        for key, value in (("retained_command_lists",2),("total_command_reused",7),("total_command_created",0)):
+            changed = copy.deepcopy(rows); changed[-2][key] = value
+            with self.assertRaises(ValueError): validate(raw(changed), "settings", "warp", 1, reuse_commands=True)
+        with self.assertRaises(ValueError): validate(raw(rows), "settings", "warp", 1)
+        rows[2]["command_lists_created"] = 1
+        with self.assertRaises(ValueError): validate(raw(rows), "settings", "warp", 1, reuse_commands=True)
+
     def test_correctness_gate_requires_validation(self):
         proof = dict(settings_frame_profiler="passed", adapter="Microsoft Basic Render Driver", validation_errors=0)
         self.assertEqual(gate(raw([proof]), "settings", "warp"), proof)

@@ -1,0 +1,109 @@
+{
+  "workloads": {
+    "editor_cycle": {
+      "cpu_frame_ms": {
+        "p50": {
+          "fresh": 1.4867,
+          "reuse": 0.9978,
+          "change_percent": -32.884912894329716
+        },
+        "p95": {
+          "fresh": 2.1591,
+          "reuse": 1.341,
+          "change_percent": -37.89078782826178
+        },
+        "p99": {
+          "fresh": 2.773,
+          "reuse": 1.596,
+          "change_percent": -42.445005409304
+        }
+      },
+      "record_ms": {
+        "p50": {
+          "fresh": 0.9761,
+          "reuse": 0.5491,
+          "change_percent": -43.74551787726667
+        },
+        "p95": {
+          "fresh": 1.448,
+          "reuse": 0.7821,
+          "change_percent": -45.987569060773474
+        },
+        "p99": {
+          "fresh": 1.806,
+          "reuse": 0.8611,
+          "change_percent": -52.32004429678849
+        }
+      },
+      "gpu_pass_ms": {
+        "p50": {
+          "fresh": 0.010944,
+          "reuse": 0.010528,
+          "change_percent": -3.801169590643288
+        },
+        "p95": {
+          "fresh": 0.012352,
+          "reuse": 0.012192,
+          "change_percent": -1.2953367875647703
+        },
+        "p99": {
+          "fresh": 0.014336,
+          "reuse": 0.01328,
+          "change_percent": -7.366071428571427
+        }
+      },
+      "completion_wait_ms": {
+        "p50": {
+          "fresh": 0.4359,
+          "reuse": 0.3706,
+          "change_percent": -14.980500114705213
+        },
+        "p95": {
+          "fresh": 0.6224,
+          "reuse": 0.4894,
+          "change_percent": -21.36889460154241
+        },
+        "p99": {
+          "fresh": 0.8386,
+          "reuse": 0.6354,
+          "change_percent": -24.230860958740763
+        }
+      }
+    }
+  },
+  "memory_peak_delta": {
+    "private_bytes": 1290240,
+    "native_resource_bytes": 65536,
+    "native_resources": 1
+  },
+  "command_workload": {
+    "fresh": {
+      "total_command_created": 840,
+      "total_command_reused": 0
+    },
+    "reuse": {
+      "total_command_created": 350,
+      "total_command_reused": 490
+    },
+    "reuse_percent": 58.333333333333336,
+    "retained": 1
+  },
+  "cycle_scope": {
+    "cycle_wall_ms": {
+      "statistic": "p50",
+      "fresh": 35.8682,
+      "reuse": 24.0807,
+      "change_percent": -32.86337201197719
+    },
+    "process_cpu_ms_per_cycle": {
+      "statistic": "mean",
+      "fresh": 22.265625,
+      "reuse": 17.578125,
+      "change_percent": -21.05263157894737
+    }
+  },
+  "order": [
+    "reuse",
+    "fresh"
+  ]
+}

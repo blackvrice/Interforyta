@@ -1,0 +1,249 @@
+{
+  "workloads": {
+    "popup_close": {
+      "cpu_frame_ms": {
+        "p50": {
+          "fresh": 0.87,
+          "reuse": 0.8815,
+          "change_percent": 1.3218390804597648
+        },
+        "p95": {
+          "fresh": 1.3261,
+          "reuse": 1.1697,
+          "change_percent": -11.793982354271932
+        },
+        "p99": {
+          "fresh": 1.3518,
+          "reuse": 1.4926,
+          "change_percent": 10.415741973664748
+        }
+      },
+      "record_ms": {
+        "p50": {
+          "fresh": 0.3589,
+          "reuse": 0.3879,
+          "change_percent": 8.080245193647263
+        },
+        "p95": {
+          "fresh": 0.4868,
+          "reuse": 0.4799,
+          "change_percent": -1.4174198849630273
+        },
+        "p99": {
+          "fresh": 0.5332,
+          "reuse": 0.7087,
+          "change_percent": 32.91447861965491
+        }
+      },
+      "gpu_pass_ms": {
+        "p50": {
+          "fresh": 0.8431,
+          "reuse": 0.9527,
+          "change_percent": 12.999644170323808
+        },
+        "p95": {
+          "fresh": 1.0169,
+          "reuse": 1.1617,
+          "change_percent": 14.23935490215361
+        },
+        "p99": {
+          "fresh": 1.1511,
+          "reuse": 2.0132,
+          "change_percent": 74.8935800538615
+        }
+      },
+      "completion_wait_ms": {
+        "p50": {
+          "fresh": 12.2666,
+          "reuse": 12.0792,
+          "change_percent": -1.5277256941613833
+        },
+        "p95": {
+          "fresh": 12.7853,
+          "reuse": 12.9804,
+          "change_percent": 1.525971232587425
+        },
+        "p99": {
+          "fresh": 12.8726,
+          "reuse": 13.0645,
+          "change_percent": 1.4907633267560585
+        }
+      }
+    },
+    "popup_open": {
+      "cpu_frame_ms": {
+        "p50": {
+          "fresh": 0.8978,
+          "reuse": 0.9824,
+          "change_percent": 9.42303408331477
+        },
+        "p95": {
+          "fresh": 1.275,
+          "reuse": 1.4344,
+          "change_percent": 12.501960784313724
+        },
+        "p99": {
+          "fresh": 1.3156,
+          "reuse": 2.572,
+          "change_percent": 95.50015202189114
+        }
+      },
+      "record_ms": {
+        "p50": {
+          "fresh": 0.3308,
+          "reuse": 0.3905,
+          "change_percent": 18.047158403869417
+        },
+        "p95": {
+          "fresh": 0.4425,
+          "reuse": 0.5479,
+          "change_percent": 23.81920903954803
+        },
+        "p99": {
+          "fresh": 0.4767,
+          "reuse": 1.3749,
+          "change_percent": 188.4203901825047
+        }
+      },
+      "gpu_pass_ms": {
+        "p50": {
+          "fresh": 0.8674,
+          "reuse": 1.0264,
+          "change_percent": 18.33064330182154
+        },
+        "p95": {
+          "fresh": 1.0558,
+          "reuse": 1.2353,
+          "change_percent": 17.001326008713768
+        },
+        "p99": {
+          "fresh": 1.1576,
+          "reuse": 1.2678,
+          "change_percent": 9.519695922598485
+        }
+      },
+      "completion_wait_ms": {
+        "p50": {
+          "fresh": 12.2931,
+          "reuse": 11.8632,
+          "change_percent": -3.4970837298972586
+        },
+        "p95": {
+          "fresh": 12.9452,
+          "reuse": 12.9664,
+          "change_percent": 0.1637672650866756
+        },
+        "p99": {
+          "fresh": 12.986,
+          "reuse": 13.0892,
+          "change_percent": 0.7947019867549614
+        }
+      }
+    },
+    "steady": {
+      "cpu_frame_ms": {
+        "p50": {
+          "fresh": 0.8029,
+          "reuse": 0.7262,
+          "change_percent": -9.552870843193423
+        },
+        "p95": {
+          "fresh": 1.2405,
+          "reuse": 0.9673,
+          "change_percent": -22.023377670294227
+        },
+        "p99": {
+          "fresh": 2.0821,
+          "reuse": 1.141,
+          "change_percent": -45.19955813841794
+        }
+      },
+      "record_ms": {
+        "p50": {
+          "fresh": 0.3292,
+          "reuse": 0.2326,
+          "change_percent": -29.343863912515182
+        },
+        "p95": {
+          "fresh": 0.4878,
+          "reuse": 0.3183,
+          "change_percent": -34.74784747847478
+        },
+        "p99": {
+          "fresh": 1.0078,
+          "reuse": 0.3634,
+          "change_percent": -63.941258186148055
+        }
+      },
+      "gpu_pass_ms": {
+        "p50": {
+          "fresh": 0.8206,
+          "reuse": 0.9058,
+          "change_percent": 10.382646843772855
+        },
+        "p95": {
+          "fresh": 0.9738,
+          "reuse": 1.1819,
+          "change_percent": 21.369891148079684
+        },
+        "p99": {
+          "fresh": 1.3477,
+          "reuse": 1.2906,
+          "change_percent": -4.236847963196552
+        }
+      },
+      "completion_wait_ms": {
+        "p50": {
+          "fresh": 12.4173,
+          "reuse": 11.7504,
+          "change_percent": -5.370732767993029
+        },
+        "p95": {
+          "fresh": 12.8613,
+          "reuse": 12.7442,
+          "change_percent": -0.910483388148948
+        },
+        "p99": {
+          "fresh": 13.1989,
+          "reuse": 13.2447,
+          "change_percent": 0.3469986135208225
+        }
+      }
+    }
+  },
+  "memory_peak_delta": {
+    "private_bytes": 3424256,
+    "native_resource_bytes": 65536,
+    "native_resources": 1
+  },
+  "command_workload": {
+    "fresh": {
+      "total_command_created": 240,
+      "total_command_reused": 0
+    },
+    "reuse": {
+      "total_command_created": 0,
+      "total_command_reused": 240
+    },
+    "reuse_percent": 100.0,
+    "retained": 1
+  },
+  "cycle_scope": {
+    "cycle_wall_ms": {
+      "statistic": "p50",
+      "fresh": 46.392,
+      "reuse": 46.0756,
+      "change_percent": -0.6820141403690325
+    },
+    "process_cpu_ms_per_cycle": {
+      "statistic": "mean",
+      "fresh": 57.03125,
+      "reuse": 41.40625,
+      "change_percent": -27.397260273972602
+    }
+  },
+  "order": [
+    "reuse",
+    "fresh"
+  ]
+}

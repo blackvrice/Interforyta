@@ -1534,7 +1534,7 @@ void measureProductBaseline(const sdk::Options& options, unsigned cycles) {
     awaitSettingsQueue(host);
     host.setProfileMode(FrameProfileMode::gpu);
     baseline::header("settings", "wm_paint", host.window(), host.renderer(), options.validation, warmup, cycles,
-        baseline::imageFingerprint(closed), options.reuse_composition_targets, options.reuse_upload_buffers, baseline::imageFingerprint(alternate));
+        baseline::imageFingerprint(closed), options.reuse_composition_targets, options.reuse_upload_buffers, options.reuse_command_lists, baseline::imageFingerprint(alternate));
     baseline::checkpoint(0, 0, 0, 0., baseline::memory(host.renderer()));
     std::uint64_t frames{}, pixels{}, last_frame{};
     const auto profiled = [&](const sdk::OffscreenImage& reference) {
@@ -1838,7 +1838,7 @@ int main(int argc, char** argv) {
         bool checking_platform = false, checking_inspector = false, multiple = false;
         bool checking_profiler = false, measuring_profiler = false, checking_theme_editor = false;
         unsigned product_baseline_cycles{};
-        bool reuse_composition_targets{}, reuse_upload_buffers{};
+        bool reuse_composition_targets{}, reuse_upload_buffers{}, reuse_command_lists{};
         for (int index = 1; index < argc; ++index) {
             const std::string_view argument(argv[index]);
             if (argument == "--verify") checking = true;
@@ -1864,6 +1864,7 @@ int main(int argc, char** argv) {
             else if (argument == "--observe") checking = observe = true;
             else if (argument == "--reuse-composition-targets") reuse_composition_targets = true;
             else if (argument == "--reuse-upload-buffers") reuse_upload_buffers = true;
+            else if (argument == "--reuse-command-lists") reuse_command_lists = true;
             else if (argument == "--warp") warp = true;
             else if (argument == "--recover") recover = true;
             else if (argument == "--validation") validation = true;
@@ -1895,6 +1896,7 @@ int main(int argc, char** argv) {
         options.enable_device_loss_testing = recover;
         options.reuse_composition_targets = reuse_composition_targets;
         options.reuse_upload_buffers = reuse_upload_buffers;
+        options.reuse_command_lists = reuse_command_lists;
         if (checking_theme_editor) {
             verifyThemeEditor(options);
             return EXIT_SUCCESS;

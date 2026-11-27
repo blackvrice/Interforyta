@@ -1,0 +1,184 @@
+{
+  "frame_count": 10,
+  "workloads_ms": {
+    "editor_cycle": {
+      "cpu_frame_ms": {
+        "count": 10,
+        "mean": 1.35195,
+        "p50": 1.388,
+        "p95": 1.4676,
+        "p99": 1.4676,
+        "variance": 0.0082046905,
+        "stddev": 0.09057974663245642
+      },
+      "completion_wait_ms": {
+        "count": 10,
+        "mean": 0.39035,
+        "p50": 0.3761,
+        "p95": 0.4921,
+        "p99": 0.4921,
+        "variance": 0.0014665044999999995,
+        "stddev": 0.03829496703223544
+      },
+      "update_ms": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "variance": null,
+        "stddev": null
+      },
+      "layout_ms": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "variance": null,
+        "stddev": null
+      },
+      "display_list_ms": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "variance": null,
+        "stddev": null
+      },
+      "prepare_ms": {
+        "count": 10,
+        "mean": 0.004880000000000001,
+        "p50": 0.0047,
+        "p95": 0.0067,
+        "p99": 0.0067,
+        "variance": 6.256000000000001e-07,
+        "stddev": 0.0007909487973314076
+      },
+      "upload_ms": {
+        "count": 10,
+        "mean": 0.24929,
+        "p50": 0.2513,
+        "p95": 0.2788,
+        "p99": 0.2788,
+        "variance": 0.0006556049,
+        "stddev": 0.02560478275635238
+      },
+      "record_ms": {
+        "count": 10,
+        "mean": 0.86351,
+        "p50": 0.8617,
+        "p95": 0.9627,
+        "p99": 0.9627,
+        "variance": 0.004055416899999999,
+        "stddev": 0.06368215527131599
+      },
+      "submit_ms": {
+        "count": 10,
+        "mean": 0.0398,
+        "p50": 0.0393,
+        "p95": 0.0509,
+        "p99": 0.0509,
+        "variance": 1.5424000000000003e-05,
+        "stddev": 0.003927340066762745
+      },
+      "present_call_ms": {
+        "count": 10,
+        "mean": 0.1924,
+        "p50": 0.178,
+        "p95": 0.2288,
+        "p99": 0.2288,
+        "variance": 0.0005748779999999999,
+        "stddev": 0.02397661360576176
+      },
+      "gpu_pass_ms": {
+        "count": 10,
+        "mean": 0.0071744,
+        "p50": 0.006528,
+        "p95": 0.010208,
+        "p99": 0.010208,
+        "variance": 1.26746624e-06,
+        "stddev": 0.0011258180314775565
+      }
+    }
+  },
+  "cycle_wall_ms": {
+    "count": 2,
+    "mean": 153.9014,
+    "p50": 152.91,
+    "p95": 154.8928,
+    "p99": 154.8928,
+    "variance": 0.9828739599999975,
+    "stddev": 0.9913999999999987
+  },
+  "process_cpu_ms_per_cycle": {
+    "count": 2,
+    "mean": 117.1875,
+    "p50": 15.625,
+    "p95": 218.75,
+    "p99": 218.75,
+    "variance": 10314.94140625,
+    "stddev": 101.5625
+  },
+  "memory": {
+    "private_bytes": {
+      "initial": 105881600,
+      "peak": 105881600,
+      "final": 104914944
+    },
+    "working_set_bytes": {
+      "initial": 104665088,
+      "peak": 104665088,
+      "final": 103641088
+    },
+    "native_resources": {
+      "initial": 3,
+      "peak": 3,
+      "final": 3
+    },
+    "native_resource_bytes": {
+      "initial": 1376256,
+      "peak": 1376256,
+      "final": 1376256
+    }
+  },
+  "compared_pixels": 792670,
+  "composition_targets": {
+    "composition_targets_created": 0,
+    "composition_targets_reused": 0
+  },
+  "upload_frame_buffers": {
+    "upload_buffers_created": 20,
+    "upload_buffers_reused": 0
+  },
+  "upload_workload_buffers": {
+    "total_upload_created": 50,
+    "total_upload_reused": 0
+  },
+  "upload_working_set": {
+    "retained_upload_buffers": 0,
+    "retained_upload_bytes": 0
+  },
+  "command_frame_lists": {
+    "command_lists_created": 10,
+    "command_lists_reused": 0
+  },
+  "command_workload_lists": {
+    "total_command_created": 30,
+    "total_command_reused": 0
+  },
+  "retained_command_lists": 0,
+  "gui_handles": {
+    "gdi_handles": {
+      "initial": 5,
+      "peak": 5,
+      "final": 5
+    },
+    "user_handles": {
+      "initial": 8,
+      "peak": 8,
+      "final": 8
+    }
+  }
+}
