@@ -17,6 +17,7 @@ struct Settings {
     bool fixed_surface_diagnostic{};
     unsigned baseline_cycles{};
     bool reuse_composition_targets{};
+    bool reuse_upload_buffers{};
 };
 
 inline unsigned secondsArgument(std::wstring_view value) {
@@ -197,7 +198,7 @@ void runProductBaseline(std::string_view editor, win32::App& app, Viewport& view
     const auto reference = must(viewport.device().finishFrame(viewport.capture()));
     const auto reference_hash = baseline::imageFingerprint(reference);
     baseline::header(editor, "sdk_profiled_present", viewport.window(), viewport.device(), validation,
-        settings.warmup_cycles, settings.baseline_cycles, reference_hash, settings.reuse_composition_targets);
+        settings.warmup_cycles, settings.baseline_cycles, reference_hash, settings.reuse_composition_targets, settings.reuse_upload_buffers);
     const auto initial = sample(app, viewport);
     baseline::checkpoint(0, 0, 0, 0., baseline::memory(viewport.device()));
     std::vector<baseline::Frame> frames;

@@ -263,6 +263,111 @@ void verifyRecovery(sdk::Renderer& renderer, std::unique_ptr<sdk::Renderer>& ref
     verifyReleased(renderer);
 }
 
+void verifyUploadReuse(sdk::AdapterClass kind, bool validation) {
+    sdk::Options options;
+    options.adapter_class = kind;
+    options.validation = validation;
+    auto reference = must(sdk::Renderer::create(options));
+    options.reuse_upload_buffers = true;
+    options.enable_device_loss_testing = !validation;
+    HiddenWindow window;
+    auto renderer = must(sdk::Renderer::create(options));
+    must(reference->registerFont(7, "Segoe UI"));
+    must(renderer->registerFont(7, "Segoe UI"));
+    const auto a = scene("A"), b = scene("B");
+    const auto expected_a = render(*reference, a, target_a), expected_b = render(*reference, b, target_a);
+    Observation report;
+    std::array<sdk::FrameTicket, 4> tickets;
+    for (unsigned index = 0; index < tickets.size(); ++index)
+        tickets[index] = must(renderer->submitFrame(index % 2 ? b : a, target_a));
+    for (unsigned index = static_cast<unsigned>(tickets.size()); index-- > 0;)
+        report.compare(must(renderer->finishFrame(tickets[index])), index % 2 ? expected_b : expected_a, validation);
+    check(expected_a.pixels != expected_b.pixels, "Upload test needs distinct frame pixels");
+    const auto warmed = must(renderer->resourceStatistics());
+    check(warmed.retained_upload_buffers >= 2 && warmed.retained_upload_bytes > 0 && warmed.native_pending_submissions == 0,
+        "Upload pool failed to retain the completed frame buffers");
+    for (unsigned index = 0; index < 24; ++index) {
+        const auto image = must(renderer->finishFrame(must(renderer->submitFrame(index % 2 ? b : a, target_a))));
+        report.compare(image, index % 2 ? expected_b : expected_a, validation);
+        check(image.statistics.upload_buffers_created == 0 && image.statistics.upload_buffers_reused == 2,
+            "Completed matching geometry uploads were not reused");
+    }
+    const auto steady = must(renderer->resourceStatistics());
+    check(steady.native_resources == warmed.native_resources && steady.native_resource_bytes == warmed.native_resource_bytes &&
+        steady.upload_buffers_created == warmed.upload_buffers_created && steady.upload_buffers_reused == warmed.upload_buffers_reused + 48,
+        "Sequential uploads changed the bounded working set or counters");
+    check(rejected(renderer->submitFrame(a, {0, 1}), sdk::ErrorCode::invalid_argument), "Zero-sized frame unexpectedly accepted");
+    const auto rejected_state = must(renderer->resourceStatistics());
+    check(rejected_state.upload_buffers_created == steady.upload_buffers_created && rejected_state.upload_buffers_reused == steady.upload_buffers_reused,
+        "Rejected frame changed upload counters");
+
+    constexpr core::RenderColor red{210, 30, 50, 255}, blue{20, 70, 230, 255};
+    must(renderer->attachSurface({window.handle, initial_surface.width, initial_surface.height}));
+    const auto upload = [&](core::RenderColor color, unsigned height) {
+        std::vector<core::RenderColor> pixels(height, color);
+        return must(renderer->uploadViewport({1, height, sdk::Format::rgba8_unorm, 4, std::as_bytes(std::span(pixels))}));
+    };
+    const auto submit = [&](const sdk::ViewportImage& image) {
+        return must(renderer->submitSurfaceFrame({}, {0, 0, 0, 255},
+            {1., sdk::ViewportLayer{image, {0, 0, initial_surface.width, initial_surface.height}}}));
+    };
+    const auto verify_color = [&](sdk::FrameTicket ticket, core::RenderColor color) {
+        const auto image = must(renderer->finishFrame(ticket));
+        check(std::ranges::all_of(image.pixels, [color](auto pixel) { return pixel == color; }) &&
+            (!validation || image.validation_errors == 0), "An in-flight viewport upload was overwritten");
+        report.pixels += image.pixels.size();
+    };
+    const auto old = upload(red, 2);
+    const auto newer = upload(blue, 2);
+    const auto older_frame = submit(old), newer_frame = submit(newer);
+    verify_color(newer_frame, blue);
+    verify_color(older_frame, red);
+    // Populate more exact sizes than the fixed slot capacity. None can be overwritten while reserved.
+    for (unsigned height = 1; height <= 22; ++height) {
+        const auto image = upload(red, height);
+        verify_color(submit(image), red);
+    }
+    const auto bounded = must(renderer->resourceStatistics());
+    check(bounded.retained_upload_buffers == 16 && bounded.retained_upload_bytes <= 16ULL * 1024 * 1024,
+        "Upload working set exceeded sixteen retained buffers or the byte budget");
+    const auto surface_ticket = submit(newer);
+    const auto offscreen_ticket = must(renderer->submitFrame(a, target_a));
+    must(renderer->resizeSurface(resized_surface.width, resized_surface.height));
+    check(rejected(renderer->finishFrame(surface_ticket), sdk::ErrorCode::stale_frame), "Resize kept a retired surface ticket");
+    report.compare(must(renderer->finishFrame(offscreen_ticket)), expected_a, validation);
+    must(renderer->detachSurface());
+    if (!validation) {
+        // The upload footprint exceeds the nominal retained budget. The image remains usable.
+        constexpr unsigned width = 2048, height = 2050;
+        std::vector<core::RenderColor> pixels(std::size_t(width) * height, blue);
+        auto oversized = must(renderer->uploadViewport({width, height, sdk::Format::rgba8_unorm, width * 4, std::as_bytes(std::span(pixels))}));
+        const auto before = must(renderer->resourceStatistics());
+        const auto rendered = must(renderer->finishFrame(must(renderer->submitFrame({}, {32, 16},
+            {1., sdk::ViewportLayer{oversized, {0, 0, 32, 16}}}))));
+        check(std::ranges::all_of(rendered.pixels, [blue](auto pixel) { return pixel == blue; }), "Oversized upload did not render");
+        const auto after = must(renderer->resourceStatistics());
+        check(before.retained_upload_bytes <= 16ULL * 1024 * 1024 && after.retained_upload_bytes <= 16ULL * 1024 * 1024,
+            "Oversized upload entered retained cache");
+        report.pixels += rendered.pixels.size();
+        reference.reset();
+        const auto pending = must(renderer->submitFrame(a, target_a));
+        must(renderer->removeDeviceForTesting());
+        must(renderer->recoverDevice());
+        const auto recovered = must(renderer->resourceStatistics());
+        check(recovered.retained_upload_buffers == 0 && recovered.retained_upload_bytes == 0 && recovered.upload_buffers_created == 0 &&
+            recovered.upload_buffers_reused == 0 && rejected(renderer->finishFrame(pending), sdk::ErrorCode::stale_frame),
+            "Recovery kept upload allocations or counters from the retired device");
+        report.compare(must(renderer->finishFrame(must(renderer->submitFrame(a, target_a)))), expected_a, false);
+        const auto reused = must(renderer->finishFrame(must(renderer->submitFrame(a, target_a))));
+        report.compare(reused, expected_a, false);
+        check(reused.statistics.upload_buffers_reused == 2, "Recovered renderer did not reuse new-generation buffers");
+    }
+    std::cout << "{\"upload_reuse\":\"passed\",\"adapter\":" << std::quoted(renderer->selection().adapter->name)
+              << ",\"validation\":" << std::boolalpha << validation << ",\"pixels_checked\":" << report.pixels
+              << ",\"retained_upload_buffers\":" << bounded.retained_upload_buffers << ",\"retained_upload_bytes\":" << bounded.retained_upload_bytes
+              << ",\"oversized_and_recovery\":" << !validation << "}\n";
+}
+
 void verifyCompositionReuse(sdk::AdapterClass kind, bool validation) {
     sdk::Options options;
     options.adapter_class = kind;
@@ -480,7 +585,9 @@ void run(sdk::AdapterClass kind, bool validation, bool recovery) {
 int main(int argc, char** argv) {
     try {
         const auto mode = argc == 2 ? std::string_view(argv[1]) : std::string_view{};
-        if (mode == "--warp-composition-reuse") verifyCompositionReuse(sdk::AdapterClass::software, false);
+        if (mode == "--warp-upload-reuse") verifyUploadReuse(sdk::AdapterClass::software, false);
+        else if (mode == "--hardware-upload-reuse") verifyUploadReuse(sdk::AdapterClass::hardware, true);
+        else if (mode == "--warp-composition-reuse") verifyCompositionReuse(sdk::AdapterClass::software, false);
         else if (mode == "--hardware-composition-reuse") verifyCompositionReuse(sdk::AdapterClass::hardware, true);
         else if (mode == "--warp-viewport-reuse") verifyViewportReuse(sdk::AdapterClass::software, false);
         else if (mode == "--hardware-viewport-reuse") verifyViewportReuse(sdk::AdapterClass::hardware, true);

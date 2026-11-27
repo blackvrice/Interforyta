@@ -57,6 +57,8 @@ struct Options {
     bool reuse_viewport_textures{};
     // Retain one bounded extent of private source-over composition targets.
     bool reuse_composition_targets{};
+    // Retain a fence-protected working set of private staging buffers.
+    bool reuse_upload_buffers{};
 };
 
 struct Capabilities {
@@ -139,6 +141,7 @@ struct FrameStatistics {
     std::uint32_t draw_calls{}, scissor_calls{}, submissions{};
     bool glyph_atlas_reused{}, offscreen_cache_hit{};
     std::uint32_t composition_targets_created{}, composition_targets_reused{};
+    std::uint32_t upload_buffers_created{}, upload_buffers_reused{};
 };
 
 struct OffscreenImage {
@@ -197,6 +200,9 @@ struct RendererResourceStatistics {
     std::uint64_t device_generation{};
     std::size_t pending_frames{}, pending_surface_frames{};
     std::uint64_t native_pending_submissions{}, native_resources{}, native_resource_bytes{};
+    // Successful staging operations in this device generation, and retained working set.
+    std::uint64_t upload_buffers_created{}, upload_buffers_reused{}, retained_upload_bytes{};
+    std::uint32_t retained_upload_buffers{};
 };
 
 // Identities are backend scoped and valid for the current adapter topology.

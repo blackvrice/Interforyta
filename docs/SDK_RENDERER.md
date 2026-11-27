@@ -52,6 +52,8 @@ Win32 호스트는 생성 스레드의 살아 있는 HWND를 `attachSurface({win
 
 `Options::reuse_composition_targets` (기본 `false`)는 source-over의 premultiplied color/opacity/squared transmittance RGBA16Float 작업 타깃 세 장을 동일 크기에서 재사용하는 후보 옵션이다. 이 텍스처는 외부 이미지/티켓에 노출되지 않으며 같은 순서의 단일 큐에서 이전 resolve 이후 다음 clear를 수행한다. 새 크기에서는 3개를 완전히 생성한 뒤 캐시를 교체하고, SDK 제출 배치가 이전 native 자원을 fence 완료까지 유지한다. 한 extent의 세 타깃, 명목 texel 64MiB가 상한이며 초과 크기는 일반 uncached 경로를 사용하고 기존 작은 set을 보존한다. 장치 복구 시 이전 set을 삭제한다. `FrameStatistics::composition_targets_created/reused`는 실제 이 단계의 생성/재사용 수를 기록한다(각각 0 또는 3, 직접 불투명 경로는 둘 다 0). `resourceStatistics()`는 캐시의 실제 native allocation을 포함하며 정렬/driver residency를 명목 바이트와 혼동하지 않는다. [비교와 채택 판정](COMPOSITION_TARGET_REUSE.md)
 
+`Options::reuse_upload_buffers` (기본 `false`)는 exact byte size CPU staging Buffer를 재사용한다. 현재 배치 예약 및 제출 fence 완료 여부를 확인하며 busy slot 또는 예산 초과는 대기 없이 transient Buffer를 새로 생성한다. 16개·명목 16MiB의 보유 한도, 새 생성 성공 후 idle slot 교체, 기록/제출 실패 시 예약 제거, device generation 복구 시 cache와 누계 초기화를 적용한다. `FrameStatistics::upload_buffers_created/reused`는 해당 frame staging 수, `resourceStatistics()`의 동명 누계는 Viewport·3D staging까지 포함하며 `retained_upload_buffers/bytes`는 명목 캐시 working set이다. [비교와 채택 판정](UPLOAD_BUFFER_REUSE.md)
+
 생산자와 소비자의 명령은 같은 GraphicsSDK 그래픽스 큐에 순서대로 제출된다. 제출은 자신이 샘플링하는 GPU 텍스처를 펜스까지 보유한다. Viewport 교체 후에도 제출된 프레임은 이전 이미지를 유지한다. 다음 프레임은 새 이미지를 샘플링하고 Viewport 픽셀의 CPU 복사·재업로드를 생략한다. 이 API의 공유 범위는 동일 렌더러가 생산한 이미지이며, 다른 장치나 큐에서 생산한 native 텍스처를 가져오는 계약은 별도 과제다. [SDK-05](GRAPHICSSDK_REQUIREMENTS.md)
 
 `presentSurface(list, clear, options, measure_gpu)`는 CPU 읽기 버퍼 없이 현재 백버퍼의 렌더 명령을 제출하고 SDK의 Present를 요청한다. 반환값에는 아래 시간과 제출·드로우·업로드 통계가 들어간다. 기본 호출은 GPU 타임스탬프 결과를 기다리지 않는다. 측정 요청에서는 Present를 호출한 뒤 제출 펜스를 기다린다. 이 펜스나 질의가 실패하면 이미 Present를 요청한 프레임에서도 오류가 반환될 수 있다.

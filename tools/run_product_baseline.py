@@ -52,7 +52,7 @@ def distribution(values):
             "p99": rank(.99), "variance": statistics.pvariance(samples), "stddev": statistics.pstdev(samples)}
 
 
-def validate(raw, app, adapter, cycles, reuse_composition=False):
+def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=False):
     records = rows(raw)
     require(len(records) >= 3 and records[0].get("product_baseline") == "header" and
             records[-1].get("product_baseline") == "complete", "Missing baseline header or completion")
@@ -60,6 +60,7 @@ def validate(raw, app, adapter, cycles, reuse_composition=False):
     require(header["app"] == app and header["validation"] is False and header["warmup"] == WARMUP and header["cycles"] == cycles,
             "Wrong measured workload or validation mode")
     require(header.get("composition_reuse", False) is reuse_composition, "Composition candidate differs from requested mode")
+    require(header.get("upload_reuse", False) is reuse_upload, "Upload buffer candidate differs from requested mode")
     require(header["cpu_scope"] == ("wm_paint" if app == "settings" else "sdk_profiled_present") and
             header["gpu_scope"] == "ui_composition_pass", "Timing scope changed")
     require(bool(header["adapter"]) and (header["adapter"] == "Microsoft Basic Render Driver") == (adapter == "warp") and
@@ -92,6 +93,10 @@ def validate(raw, app, adapter, cycles, reuse_composition=False):
                 created, reused = row["composition_targets_created"], row["composition_targets_reused"]
                 expected = (0, 3) if reuse_composition and app == "settings" else (3, 0) if app == "settings" else (0, 0)
                 require((created, reused) == expected, "Composition targets did not match the declared candidate")
+            if "upload_reuse" in header:
+                created, reused = row["upload_buffers_created"], row["upload_buffers_reused"]
+                require(integer(created) and integer(reused) and created + reused == 2 and (reuse_upload or reused == 0),
+                        "Upload buffer frame accounting differs from the fixed warm workload")
             frames.append(row)
         require(index < len(records) - 1, "Missing drained checkpoint")
         row = records[index]; index += 1
@@ -107,6 +112,20 @@ def validate(raw, app, adapter, cycles, reuse_composition=False):
                 require(row["native_resources"] == prior["native_resources"] and row["native_resource_bytes"] == prior["native_resource_bytes"], "Fixed editor resource set drifted")
         else:
             require(row["compared_pixels"] == 0 and row["cycle_wall_ms"] == 0, "Invalid initial checkpoint")
+        if "upload_reuse" in header:
+            require(all(integer(row[key]) for key in ("retained_upload_buffers", "retained_upload_bytes", "total_upload_created", "total_upload_reused")) and
+                    row["retained_upload_buffers"] <= 16 and row["retained_upload_bytes"] <= 16 * 1024 * 1024,
+                    "Upload buffer working set exceeds the cache bounds")
+            if not reuse_upload:
+                require(row["retained_upload_buffers"] == row["retained_upload_bytes"] == row["total_upload_reused"] == 0,
+                        "Fresh mode retained or reused an upload buffer")
+            if cycle:
+                prior = checkpoints[-1]
+                require(row["total_upload_created"] >= prior["total_upload_created"] and row["total_upload_reused"] >= prior["total_upload_reused"],
+                        "Upload counters moved backwards")
+                require((row["total_upload_created"] + row["total_upload_reused"]) -
+                        (prior["total_upload_created"] + prior["total_upload_reused"]) >= expected_count * 2,
+                        "Cycle omitted its presented uploads")
         checkpoints.append(row)
     require(index == len(records) - 1 and end["frames"] == len(frames) and end["compared_pixels"] == checkpoints[-1]["compared_pixels"], "Incomplete or unexpected baseline records")
     return header, frames, checkpoints
@@ -124,6 +143,10 @@ def summarize(frames, checkpoints):
             "compared_pixels": checkpoints[-1]["compared_pixels"]}
     if "composition_targets_created" in frames[0]:
         report["composition_targets"] = {key: sum(f[key] for f in frames) for key in ("composition_targets_created", "composition_targets_reused")}
+    if "upload_buffers_created" in frames[0]:
+        report["upload_frame_buffers"] = {key: sum(f[key] for f in frames) for key in ("upload_buffers_created", "upload_buffers_reused")}
+        report["upload_workload_buffers"] = {key: checkpoints[-1][key] - checkpoints[0][key] for key in ("total_upload_created", "total_upload_reused")}
+        report["upload_working_set"] = {key: max(row[key] for row in checkpoints) for key in ("retained_upload_buffers", "retained_upload_bytes")}
     return report
 
 
@@ -143,7 +166,7 @@ def gate(raw, app, adapter):
     return result
 
 
-def command_for(app, executable, directory, adapter, cycles=None, reuse_composition=False):
+def command_for(app, executable, directory, adapter, cycles=None, reuse_composition=False, reuse_upload=False):
     command = [str(executable)]
     if cycles is None:
         command += {"settings": ["--verify-frame-profiler"], "media": ["--verify-video", str(directory / "fixture")], "game": ["--verify-3d"]}[app]
@@ -154,6 +177,7 @@ def command_for(app, executable, directory, adapter, cycles=None, reuse_composit
         command += ["--product-baseline", str(cycles)]
     if adapter == "warp": command.append("--warp")
     if reuse_composition: command.append("--reuse-composition-targets")
+    if reuse_upload: command.append("--reuse-upload-buffers")
     return command
 
 
@@ -206,14 +230,14 @@ def run(args):
             folder = output / f"{app}-{adapter}"; folder.mkdir()
             print(f"Correctness {app}/{adapter}", flush=True)
             gate_path = folder / "correctness"
-            proof = gate(collect(gate_path, exes[app], command_for(app, exes[app], gate_path, adapter, reuse_composition=args.reuse_composition_targets)), app, adapter)
+            proof = gate(collect(gate_path, exes[app], command_for(app, exes[app], gate_path, adapter, reuse_composition=args.reuse_composition_targets, reuse_upload=args.reuse_upload_buffers)), app, adapter)
             write(gate_path / "summary.json", proof)
             combined_frames, per_round = [], []
             header = None
             for round_index in range(1, args.rounds + 1):
                 directory = folder / f"round-{round_index:02d}"
                 print(f"Baseline {app}/{adapter} round {round_index}", flush=True)
-                h, frames, checkpoints = validate(collect(directory, exes[app], command_for(app, exes[app], directory, adapter, args.cycles, args.reuse_composition_targets)), app, adapter, args.cycles, args.reuse_composition_targets)
+                h, frames, checkpoints = validate(collect(directory, exes[app], command_for(app, exes[app], directory, adapter, args.cycles, args.reuse_composition_targets, args.reuse_upload_buffers)), app, adapter, args.cycles, args.reuse_composition_targets, args.reuse_upload_buffers)
                 require(h["adapter"] == proof["adapter"] and h["sdk_fingerprint"] == proof.get("sdk_fingerprint", h["sdk_fingerprint"]), "Correctness and timing identity differ")
                 require(header is None or h == header, "Round environment or extents changed")
                 header = h
@@ -246,6 +270,7 @@ def main():
     parser.add_argument("--rounds", type=positive, default=3)
     parser.add_argument("--cycles", type=positive, default=40)
     parser.add_argument("--reuse-composition-targets", action="store_true", help="Opt in to the bounded composition candidate")
+    parser.add_argument("--reuse-upload-buffers", action="store_true", help="Opt in to fence-protected upload buffer reuse")
     try: return run(parser.parse_args())
     except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as error:
         print(error, file=sys.stderr); return 1

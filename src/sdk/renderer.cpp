@@ -572,11 +572,124 @@ gfx::TextureFootprint checkedFootprint(const gfx::Texture& texture, std::uint32_
     return footprint;
 }
 
-gfx::BufferPtr uploadBuffer(gfx::Device& device, std::span<const std::byte> bytes) {
-    auto buffer = checked(device.createBuffer({bytes.size(), gfx::Memory::Upload}), "Create upload buffer");
-    checked(buffer->write(0, bytes), "Write upload buffer");
-    return buffer;
-}
+class UploadBufferPool {
+    static constexpr std::size_t capacity = 16;
+    static constexpr std::uint64_t byte_limit = 16ULL * 1024 * 1024;
+    struct Slot {
+        gfx::BufferPtr buffer;
+        std::uint64_t fence{};
+        bool reserved{};
+    };
+
+public:
+    // A batch owns reservations until a fence is successfully published. A failed
+    // record or submit discards them, since a failed submission may have executed.
+    class Batch {
+    public:
+        Batch(UploadBufferPool& pool, gfx::Device& device, bool enabled) : pool(pool), device(device), enabled(enabled) {}
+        Batch(const Batch&) = delete;
+        Batch& operator=(const Batch&) = delete;
+        ~Batch() {
+            for (std::size_t i = 0; i < reserved_count; ++i) pool.erase(reserved[i]);
+        }
+
+        gfx::BufferPtr stage(std::span<const std::byte> data) {
+            gfx::BufferPtr buffer;
+            bool reused = false;
+            if (enabled && data.size() <= byte_limit) {
+                if (!completed) completed = checked(device.queue().completedValue(), "Inspect upload buffer fence");
+                const auto lease = pool.acquire(device, data.size(), *completed);
+                buffer = lease.buffer;
+                reused = lease.reused;
+                if (lease.index < capacity) reserved[reserved_count++] = lease.index;
+            } else {
+                buffer = checked(device.createBuffer({data.size(), gfx::Memory::Upload}), "Create upload buffer");
+            }
+            checked(buffer->write(0, data), "Write upload buffer");
+            if (reused) ++reuses;
+            else ++creations;
+            return buffer;
+        }
+
+        void submitted(gfx::Fence fence, FrameStatistics* statistics = nullptr) noexcept {
+            for (std::size_t i = 0; i < reserved_count; ++i) {
+                auto& slot = pool.slots[reserved[i]];
+                slot.fence = fence.value;
+                slot.reserved = false;
+            }
+            reserved_count = 0;
+            pool.creations += creations;
+            pool.reuses += reuses;
+            if (statistics) {
+                statistics->upload_buffers_created = creations;
+                statistics->upload_buffers_reused = reuses;
+            }
+        }
+
+    private:
+        UploadBufferPool& pool;
+        gfx::Device& device;
+        bool enabled;
+        std::optional<std::uint64_t> completed;
+        std::array<std::size_t, capacity> reserved{};
+        std::size_t reserved_count{};
+        std::uint32_t creations{}, reuses{};
+    };
+
+    void clear() noexcept { slots = {}; retained_bytes = creations = reuses = 0; }
+
+    void statistics(RendererResourceStatistics& result) const noexcept {
+        result.upload_buffers_created = creations;
+        result.upload_buffers_reused = reuses;
+        result.retained_upload_bytes = retained_bytes;
+        for (const auto& slot : slots) if (slot.buffer) ++result.retained_upload_buffers;
+    }
+
+private:
+    struct Lease { gfx::BufferPtr buffer; std::size_t index = capacity; bool reused{}; };
+
+    void erase(std::size_t index) noexcept {
+        auto& slot = slots[index];
+        if (slot.buffer) retained_bytes -= slot.buffer->description().size;
+        slot = {};
+    }
+
+    Lease acquire(gfx::Device& device, std::uint64_t size, std::uint64_t completed) {
+        // At most one retained buffer for each exact byte size. When that slot is
+        // busy, use a transient buffer rather than growing the cache or waiting.
+        for (std::size_t index = 0; index < capacity; ++index) {
+            auto& slot = slots[index];
+            if (!slot.buffer || slot.buffer->description().size != size) continue;
+            if (!slot.reserved && slot.fence <= completed) {
+                slot.reserved = true;
+                return {slot.buffer, index, true};
+            }
+            return {checked(device.createBuffer({size, gfx::Memory::Upload}), "Create transient upload buffer")};
+        }
+        auto buffer = checked(device.createBuffer({size, gfx::Memory::Upload}), "Create upload buffer");
+        std::size_t destination = capacity;
+        auto remaining = retained_bytes;
+        std::array<bool, capacity> evict{};
+        for (std::size_t index = 0; index < capacity; ++index) {
+            if (!slots[index].buffer) { destination = index; break; }
+        }
+        for (std::size_t index = 0; index < capacity && (destination == capacity || remaining + size > byte_limit); ++index) {
+            const auto& slot = slots[index];
+            if (!slot.buffer || slot.reserved || slot.fence > completed) continue;
+            evict[index] = true;
+            remaining -= slot.buffer->description().size;
+            if (destination == capacity) destination = index;
+        }
+        if (destination == capacity || remaining + size > byte_limit) return {std::move(buffer)};
+        for (std::size_t index = 0; index < capacity; ++index) if (evict[index]) erase(index);
+        slots[destination] = Slot{buffer, 0, true};
+        retained_bytes += size;
+        return {std::move(buffer), destination, false};
+    }
+
+    std::array<Slot, capacity> slots{};
+    std::uint64_t retained_bytes{}, creations{}, reuses{};
+};
 
 // Cache only immutable viewport outputs and private depth targets, not generic frames,
 // uploaded UI textures or swapchain buffers. All access is on one renderer queue.
@@ -652,14 +765,15 @@ struct CompositionTargets {
 
 struct TextureUpload { gfx::TexturePtr texture; gfx::BufferPtr upload; std::uint64_t bytes{}; };
 
-TextureUpload uploadTexture(gfx::Device& device, gfx::CommandList& commands, TextureView source, gfx::TexturePtr texture = {}) {
+TextureUpload uploadTexture(gfx::Device& device, gfx::CommandList& commands, UploadBufferPool::Batch& uploads,
+                            TextureView source, gfx::TexturePtr texture = {}) {
     if (!texture) texture = checked(device.createTexture({source.width, source.height, gfx::Format::RGBA8UNorm}), "Create sampled texture");
     const auto footprint = checkedFootprint(*texture, source.width, source.height);
     std::vector<std::byte> rows(static_cast<std::size_t>(footprint.size));
     for (std::size_t row = 0; row < source.height; ++row)
         std::memcpy(rows.data() + row * footprint.rowPitch, source.bytes.data() + row * source.row_stride_bytes,
                     footprint.rowBytes);
-    auto upload = uploadBuffer(device, rows);
+    auto upload = uploads.stage(rows);
     checked(commands.transition(texture, gfx::ResourceState::CopyDestination), "Transition texture to copy destination");
     checked(commands.copyBufferToTexture(upload, texture), "Upload RGBA8 texture");
     checked(commands.transition(texture, gfx::ResourceState::ShaderRead), "Transition texture to shader read");
@@ -916,19 +1030,20 @@ struct Renderer::Impl {
             stage = now;
         }
         FrameStatistics statistics;
+        UploadBufferPool::Batch uploads(upload_pool, *device, options.reuse_upload_buffers);
         gfx::BufferPtr vertices, indices;
         if (!geometry.indices.empty()) {
-            vertices = uploadBuffer(*device, std::as_bytes(geometry.vertices));
-            indices = uploadBuffer(*device, std::as_bytes(geometry.indices));
+            vertices = uploads.stage(std::as_bytes(geometry.vertices));
+            indices = uploads.stage(std::as_bytes(geometry.indices));
             checked(commands->transition(vertices, gfx::ResourceState::VertexBuffer), "Transition geometry vertices");
             checked(commands->transition(indices, gfx::ResourceState::IndexBuffer), "Transition geometry indices");
             statistics.geometry_upload_bytes = std::uint64_t(geometry.vertices.size_bytes()) + geometry.indices.size_bytes();
         }
         TextureUpload sampled;
-        if (geometry.texture) sampled = uploadTexture(*device, *commands, *geometry.texture);
+        if (geometry.texture) sampled = uploadTexture(*device, *commands, uploads, *geometry.texture);
         TextureUpload updated_atlas;
         if (uses_glyphs && uploaded_atlas_revision != glyph_atlas->revision())
-            updated_atlas = uploadTexture(*device, *commands, glyph_atlas->texture());
+            updated_atlas = uploadTexture(*device, *commands, uploads, glyph_atlas->texture());
         statistics.texture_upload_bytes = sampled.bytes + updated_atlas.bytes;
         statistics.glyph_atlas_reused = uses_glyphs && !updated_atlas.texture;
         if (profile) {
@@ -1019,6 +1134,7 @@ struct Renderer::Impl {
             stage = now;
         }
         const auto fence = checked(device->queue().submit(*commands), "Submit geometry commands");
+        uploads.submitted(fence, &statistics);
         if (profile) profile->submit_cpu_ms = milliseconds(Clock::now() - stage);
         statistics.submissions = 1;
         statistics.readback_bytes = footprint.size;
@@ -1205,6 +1321,7 @@ struct Renderer::Impl {
         glyph_texture.reset();
         viewport_cache.clear();
         composition_cache.reset();
+        upload_pool.clear();
         depth_viewport_pipeline.reset();
         uploaded_atlas_revision = 0;
         cached_frame.reset();
@@ -1225,6 +1342,7 @@ struct Renderer::Impl {
     gfx::PipelinePtr depth_viewport_pipeline;
     ViewportTextureCache viewport_cache;
     std::optional<CompositionTargets> composition_cache;
+    UploadBufferPool upload_pool;
     std::unique_ptr<detail::GlyphAtlas> glyph_atlas;
     gfx::TexturePtr glyph_texture;
     std::uint64_t uploaded_atlas_revision{}, atlas_uploads{};
@@ -1376,10 +1494,12 @@ Result<ViewportImage> Renderer::uploadViewport(TextureView source) {
         auto commands = checked(impl_->device->createCommandList(), "Create viewport upload command list");
         checked(commands->begin(), "Begin viewport upload");
         auto destination = impl_->allocateViewportTexture({source.width, source.height, gfx::Format::RGBA8UNorm}, "Create viewport upload texture");
-        auto texture = uploadTexture(*impl_->device, *commands, source, std::move(destination));
+        UploadBufferPool::Batch uploads(impl_->upload_pool, *impl_->device, impl_->options.reuse_upload_buffers);
+        auto texture = uploadTexture(*impl_->device, *commands, uploads, source, std::move(destination));
         checked(commands->end(), "End viewport upload");
         // The SDK retains the upload buffer and the destination through the submission fence.
-        checked(impl_->device->queue().submit(*commands), "Submit viewport upload");
+        const auto fence = checked(impl_->device->queue().submit(*commands), "Submit viewport upload");
+        uploads.submitted(fence);
         state->owner = impl_->renderer_id;
         state->generation = impl_->device_generation;
         state->texture = std::move(texture.texture);
@@ -1424,10 +1544,11 @@ Result<ViewportImage> Renderer::renderDepthViewport(std::span<const ViewportVert
         auto depth = impl_->allocateViewportTexture({target.width, target.height, gfx::Format::D32Float, false, true}, "Create 3D depth target");
         auto commands = checked(device.createCommandList(), "Create 3D viewport command list");
         checked(commands->begin(), "Begin 3D viewport commands");
+        UploadBufferPool::Batch uploads(impl_->upload_pool, device, impl_->options.reuse_upload_buffers);
         gfx::BufferPtr vertex_buffer, index_buffer;
         if (!indices.empty()) {
-            vertex_buffer = uploadBuffer(device, std::as_bytes(vertices));
-            index_buffer = uploadBuffer(device, std::as_bytes(indices));
+            vertex_buffer = uploads.stage(std::as_bytes(vertices));
+            index_buffer = uploads.stage(std::as_bytes(indices));
             checked(commands->transition(vertex_buffer, gfx::ResourceState::VertexBuffer), "Transition 3D vertices");
             checked(commands->transition(index_buffer, gfx::ResourceState::IndexBuffer), "Transition 3D indices");
         }
@@ -1444,7 +1565,8 @@ Result<ViewportImage> Renderer::renderDepthViewport(std::span<const ViewportVert
         checked(commands->endRenderPass(), "End 3D viewport pass");
         checked(commands->transition(color, gfx::ResourceState::ShaderRead), "Publish 3D viewport texture");
         checked(commands->end(), "Close 3D viewport commands");
-        checked(device.queue().submit(*commands), "Submit 3D viewport");
+        const auto fence = checked(device.queue().submit(*commands), "Submit 3D viewport");
+        uploads.submitted(fence);
         state->owner = impl_->renderer_id;
         state->generation = impl_->device_generation;
         state->texture = std::move(color);
@@ -1648,6 +1770,7 @@ Result<RendererResourceStatistics> Renderer::resourceStatistics() const {
             ++result.pending_frames;
             if (frame->surface) ++result.pending_surface_frames;
         }
+        impl_->upload_pool.statistics(result);
         return result;
     });
 }

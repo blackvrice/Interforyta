@@ -1,0 +1,115 @@
+{
+  "workloads": {
+    "editor_cycle": {
+      "cpu_frame_ms": {
+        "p50": {
+          "fresh": 1.9353,
+          "reuse": 1.0909,
+          "change_percent": -43.63147832377409
+        },
+        "p95": {
+          "fresh": 2.5924,
+          "reuse": 1.4511,
+          "change_percent": -44.02484184539423
+        },
+        "p99": {
+          "fresh": 2.5924,
+          "reuse": 1.4511,
+          "change_percent": -44.02484184539423
+        }
+      },
+      "record_ms": {
+        "p50": {
+          "fresh": 1.2435,
+          "reuse": 0.9038,
+          "change_percent": -27.31805388017692
+        },
+        "p95": {
+          "fresh": 1.6193,
+          "reuse": 1.1604,
+          "change_percent": -28.339405916136595
+        },
+        "p99": {
+          "fresh": 1.6193,
+          "reuse": 1.1604,
+          "change_percent": -28.339405916136595
+        }
+      },
+      "gpu_pass_ms": {
+        "p50": {
+          "fresh": 0.01056,
+          "reuse": 0.010656,
+          "change_percent": 0.9090909090909147
+        },
+        "p95": {
+          "fresh": 0.012288,
+          "reuse": 0.011776,
+          "change_percent": -4.166666666666669
+        },
+        "p99": {
+          "fresh": 0.012288,
+          "reuse": 0.011776,
+          "change_percent": -4.166666666666669
+        }
+      },
+      "completion_wait_ms": {
+        "p50": {
+          "fresh": 0.5892,
+          "reuse": 0.3345,
+          "change_percent": -43.22810590631364
+        },
+        "p95": {
+          "fresh": 0.805,
+          "reuse": 0.3938,
+          "change_percent": -51.08074534161491
+        },
+        "p99": {
+          "fresh": 0.805,
+          "reuse": 0.3938,
+          "change_percent": -51.08074534161491
+        }
+      },
+      "upload_ms": {
+        "p50": {
+          "fresh": 0.3448,
+          "reuse": 0.0062,
+          "change_percent": -98.20185614849188
+        },
+        "p95": {
+          "fresh": 0.8015,
+          "reuse": 0.0116,
+          "change_percent": -98.55271366188398
+        },
+        "p99": {
+          "fresh": 0.8015,
+          "reuse": 0.0116,
+          "change_percent": -98.55271366188398
+        }
+      }
+    }
+  },
+  "memory_peak_delta": {
+    "private_bytes": 1187840,
+    "native_resource_bytes": 393216,
+    "native_resources": 6
+  },
+  "upload_workload": {
+    "fresh": {
+      "total_upload_created": 84,
+      "total_upload_reused": 0
+    },
+    "reuse": {
+      "total_upload_created": 0,
+      "total_upload_reused": 84
+    },
+    "reuse_percent": 100.0,
+    "retained": {
+      "retained_upload_buffers": 6,
+      "retained_upload_bytes": 5720
+    }
+  },
+  "order": [
+    "fresh",
+    "reuse"
+  ]
+}

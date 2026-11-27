@@ -84,7 +84,7 @@ inline std::string imageFingerprint(const sdk::OffscreenImage& image) {
 }
 
 inline void header(std::string_view app, std::string_view cpu_scope, HWND hwnd, sdk::Renderer& renderer,
-                   bool validation, unsigned warmup, unsigned cycles, std::string_view reference, bool composition_reuse, std::string_view alternate = {}) {
+                   bool validation, unsigned warmup, unsigned cycles, std::string_view reference, bool composition_reuse, bool upload_reuse, std::string_view alternate = {}) {
     RECT extent{};
     require(GetClientRect(hwnd, &extent) && extent.right > 0 && extent.bottom > 0, "Read baseline client extent");
     const auto& selection = renderer.selection();
@@ -97,6 +97,7 @@ inline void header(std::string_view app, std::string_view cpu_scope, HWND hwnd, 
         << ",\"width\":" << extent.right << ",\"height\":" << extent.bottom << ",\"dpi\":" << GetDpiForWindow(hwnd)
         << ",\"warmup\":" << warmup << ",\"cycles\":" << cycles
         << ",\"composition_reuse\":" << composition_reuse
+        << ",\"upload_reuse\":" << upload_reuse
         << ",\"reference_hashes\":[" << std::quoted(reference);
     if (!alternate.empty()) std::cout << ',' << std::quoted(alternate);
     std::cout << "]}\n";
@@ -122,7 +123,9 @@ inline void writeFrame(std::uint64_t index, unsigned cycle, std::string_view wor
         << ",\"texture_upload_bytes\":" << r.statistics.texture_upload_bytes
         << ",\"submissions\":" << r.statistics.submissions
         << ",\"composition_targets_created\":" << r.statistics.composition_targets_created
-        << ",\"composition_targets_reused\":" << r.statistics.composition_targets_reused << "}\n";
+        << ",\"composition_targets_reused\":" << r.statistics.composition_targets_reused
+        << ",\"upload_buffers_created\":" << r.statistics.upload_buffers_created
+        << ",\"upload_buffers_reused\":" << r.statistics.upload_buffers_reused << "}\n";
 }
 
 inline std::uint64_t ticks(FILETIME v) { return (std::uint64_t{v.dwHighDateTime} << 32) | v.dwLowDateTime; }
@@ -149,7 +152,9 @@ inline void checkpoint(unsigned cycle, std::uint64_t frames, std::uint64_t pixel
     std::cout << ",\"private_bytes\":" << m.private_bytes << ",\"working_set_bytes\":" << m.working_bytes
         << ",\"process_cpu_ticks\":" << m.cpu_ticks << ",\"native_resources\":" << m.gpu.native_resources
         << ",\"native_resource_bytes\":" << m.gpu.native_resource_bytes << ",\"generation\":" << m.gpu.device_generation
-        << ",\"native_pending\":" << m.gpu.native_pending_submissions << ",\"logical_pending\":" << m.gpu.pending_frames << "}\n";
+        << ",\"native_pending\":" << m.gpu.native_pending_submissions << ",\"logical_pending\":" << m.gpu.pending_frames
+        << ",\"retained_upload_buffers\":" << m.gpu.retained_upload_buffers << ",\"retained_upload_bytes\":" << m.gpu.retained_upload_bytes
+        << ",\"total_upload_created\":" << m.gpu.upload_buffers_created << ",\"total_upload_reused\":" << m.gpu.upload_buffers_reused << "}\n";
 }
 inline void complete(std::uint64_t frames, std::uint64_t pixels) {
     std::cout << "{\"product_baseline\":\"complete\",\"frames\":" << frames << ",\"compared_pixels\":" << pixels

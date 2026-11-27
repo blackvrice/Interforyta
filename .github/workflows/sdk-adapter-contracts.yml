@@ -110,7 +110,7 @@ jobs:
         run: ctest --test-dir build -C Release -R '^sdk_game_editor_warp_3d$' --no-tests=error --output-on-failure
       - name: Run short serial editor integration workloads
         if: runner.os == 'Windows'
-        run: ctest --test-dir build -C Release -R '^(sdk_(media|game)_editor_soak_smoke|sdk_adapter_warp_(viewport_reuse|composition_reuse)|editor_soak_runner_contracts)$' --no-tests=error --output-on-failure
+        run: ctest --test-dir build -C Release -R '^(sdk_(media|game)_editor_soak_smoke|sdk_adapter_warp_(viewport_reuse|composition_reuse|upload_reuse)|editor_soak_runner_contracts)$' --no-tests=error --output-on-failure
       - name: Verify Windows product baseline receipt and smoke workloads
         if: runner.os == 'Windows'
         run: ctest --test-dir build -C Release -R '^(sdk_(media_editor|game_editor|settings)_product_baseline_smoke|product_(baseline|comparison)_tool_contracts)$' --no-tests=error --output-on-failure

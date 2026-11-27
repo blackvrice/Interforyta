@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from compare_product_baseline import aggregate, compare_pair, decision, POLICY, METRICS
+from compare_product_baseline import aggregate, compare_pair, decision, POLICY, METRICS, upload_pair, upload_decision, UPLOAD_POLICY
 
 
 def receipt(ms, native_bytes, resources):
@@ -36,6 +36,22 @@ class ProductComparisonTests(unittest.TestCase):
         self.assertEqual(decision(data, 4)["status"], "not_adopted")
         data = groups(); data["settings-hardware"]["paired_aggregate"]["steady"]["record_ms"]["p50"]["improved_pairs"] = 2
         self.assertEqual(decision(data, 4)["status"], "not_adopted")
+
+    def test_upload_candidate_policy(self):
+        fresh = receipt(10, 1024, 4); reuse = receipt(7, 1024 + 1024 * 1024, 7)
+        for data, created, reused in ((fresh, 240, 0), (reuse, 40, 200)):
+            for group in data["workloads_ms"].values(): group["upload_ms"] = group["record_ms"].copy()
+            data["upload_workload_buffers"] = {"total_upload_created":created,"total_upload_reused":reused}
+            data["upload_working_set"] = {"retained_upload_buffers":3,"retained_upload_bytes":1024}
+        pair = upload_pair(fresh, reuse)
+        group = {"pairs": [copy.deepcopy(pair) for _ in range(4)]}
+        group["paired_aggregate"] = aggregate(group["pairs"])
+        data = {"settings-warp":copy.deepcopy(group),"settings-hardware":copy.deepcopy(group)}
+        self.assertEqual(upload_decision(data,4)["apps"]["settings"]["status"], "adopt_opt_in")
+        data["settings-warp"]["pairs"][0]["upload_workload"]["reuse_percent"] = UPLOAD_POLICY["min_workload_reuse_percent"] - 1
+        self.assertEqual(upload_decision(data,4)["apps"]["settings"]["status"], "not_adopted")
+        reuse["upload_workload_buffers"]["total_upload_created"] += 1
+        with self.assertRaises(ValueError): upload_pair(fresh,reuse)
 
     def test_reject_disparate_workloads(self):
         fresh, reuse = receipt(10, 0, 4), receipt(7, 0, 7)

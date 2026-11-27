@@ -61,6 +61,22 @@ class ProductBaselineTests(unittest.TestCase):
         rows[2]["composition_targets_reused"] = 0
         with self.assertRaises(ValueError): validate(raw(rows), "settings", "warp", 1, True)
 
+    def test_upload_counters_and_bounds(self):
+        rows = receipt()
+        rows[0]["upload_reuse"] = True
+        for frame in rows[2:5]:
+            frame.update(upload_buffers_created=0, upload_buffers_reused=2)
+        rows[1].update(retained_upload_buffers=2, retained_upload_bytes=256, total_upload_created=2, total_upload_reused=6)
+        rows[-2].update(retained_upload_buffers=2, retained_upload_bytes=256, total_upload_created=2, total_upload_reused=18)
+        _, frames, checkpoints = validate(raw(rows), "settings", "warp", 1, reuse_upload=True)
+        report = summarize(frames, checkpoints)
+        self.assertEqual(report["upload_frame_buffers"]["upload_buffers_reused"], 6)
+        self.assertEqual(report["upload_workload_buffers"]["total_upload_reused"], 12)
+        for key, value in (("retained_upload_buffers",17),("retained_upload_bytes",16*1024*1024+1),("total_upload_reused",7)):
+            changed = copy.deepcopy(rows); changed[-2][key] = value
+            with self.assertRaises(ValueError): validate(raw(changed), "settings", "warp", 1, reuse_upload=True)
+        with self.assertRaises(ValueError): validate(raw(rows), "settings", "warp", 1)
+
     def test_reject_invalid_records(self):
         for index, key, value in ((0,"validation",True),(0,"cpu_scope","cycle"),(2,"index",9),(2,"gpu_pass_ms",None),
                                   (2,"layout_ms",1),(2,"record_ms",float("nan")),(2,"submissions",0),(-2,"native_pending",1),

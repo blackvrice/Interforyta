@@ -1,6 +1,6 @@
 # GraphicsUI 작업별 상세 현황
 
-기준일: **2026-11-26 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
+기준일: **2026-11-27 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
 현재 105개 작업은 **완료84 · 진행중14 · 미진행7**이다. 완료는 각 행의 검증 범위를 따른다.
 두 headless 제품 예제와 설치 소비자가 G4를 통과했다. P5-01~06에서 D3D12 화면 밖 렌더와 제출 자원, 숨긴 swapchain 리사이즈, 장치 복구를 검증했다.
@@ -11,8 +11,8 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | P10-02 제품 최적화 | **진행중**. 첫 source-over scratch 후보 A/B 정책 5/5 통과, opt-in 채택. 후속 후보는 미검증. |
-| 이번 요청의 작업 | [P10-02 합성 타깃 재사용](COMPOSITION_TARGET_REUSE.md) | **진행중**. 3개/64MiB 한 extent, GTX recording P50 53.50~55.11% 개선, CPU P50 38.07~39.57% 개선. |
+| ▶ 현재 개발 포커스 | P10-02 제품 최적화 | **진행중**. 합성 타깃 후보 채택 + Upload Buffer 후보 평가: Settings·Game opt-in 채택, Media 핸들 검사 미완료. 후속 명령 목록·batching·layout 남음. |
+| 이번 요청의 작업 | [P10-02 Upload Buffer 재사용](UPLOAD_BUFFER_REUSE.md) | **진행중**. fence 완료 staging 재사용 16개/16MiB. Settings GTX upload P50 96.70~96.92%·CPU P50 14.08~16.82% 개선; Media 미완료. |
 | 기준선 확보 | [P10-01 Windows 제품 기준선](PRODUCT_BASELINE.md) | **진행중**. Windows 18라운드 완료; 전체 플랫폼·선행 gate 별도. |
 | 물리 GPU 환경 대기 | [P9-06 실제 surface-churn](EDITOR_VIEWPORT_REUSE.md) | **진행중**. GTX와 Intel UHD 770에서 독립 native resize 메모리 증가를 재현했다. 이전 고정 표면·WARP 통과와 구분한다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](#p7-06) | Win32 자동 검증을 마쳤고 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
@@ -33,7 +33,8 @@
 ### P10-02 제품 최적화
 
 - **끝난 부분.** Source-over 합성 타깃 3개·64MiB 재사용 후보를 구현했다. WARP·GTX correctness 및 8쌍 Settings A/B 정책 5/5 통과 후 opt-in 채택했다. 4/4쌍에서 recording/CPU P50 개선; GTX recording 53.50~55.11%, CPU 38.07~39.57%, 추가 native allocation 3.19MiB. Media/Game은 직접 합성 no-op 대조로 보존했다. Release 115/115·집중 11/11·설치 소비자 6/6·ASan 11/11 통과. [실행과 사전 채택 정책](COMPOSITION_TARGET_REUSE.md)
-- **미완료 이유와 다음 행동.** 첫 후보는 채택했다. 후속 command-list·upload·batching·layout 후보를 실패 포함 독립 비교하고 타 플랫폼·전체 제품 수용 경계를 유지해야 한다.
+- **두 번째 후보.** Upload Buffer의 fence/예약·16개/16MiB 한도·복구를 구현했다. 20쌍·9,280 Present·550,732,480픽셀의 완료 pair, 실제 staging 수와 memory 비용을 대조했다. Settings·Game opt-in 채택, Media 핸들 검사 미완료. Settings GTX upload P50 96.70~96.92%·CPU P50 14.08~16.82% 개선. ASan 12/12·설치 소비자 6/6·Release 115/116(GXML IR timeout, 독립 진단 1/1 통과/원래 실패 보존). [비교·원자료·회귀](UPLOAD_BUFFER_REUSE.md)
+- **미완료 이유와 다음 행동.** Media의 fresh 대조군 GDI/USER handle checkpoint 실패를 분리 조사한다. 후속 command-list·batching·layout/cache 후보 비교와 타 플랫폼·전체 제품 수용 경계가 남았다.
 
 <a id="p10-01-active"></a>
 ### P10-01 제품 성능 기준선

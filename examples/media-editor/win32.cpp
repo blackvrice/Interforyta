@@ -415,6 +415,10 @@ int runVideo(int argc, wchar_t** argv) {
             options.reuse_composition_targets = true;
             settings.reuse_composition_targets = true;
         }
+        else if (argument == L"--reuse-upload-buffers") {
+            options.reuse_upload_buffers = true;
+            settings.reuse_upload_buffers = true;
+        }
         else if (soak && argument == L"--fixed-surface-diagnostic") settings.fixed_surface_diagnostic = true;
         else if (soak && argument == L"--product-baseline" && index + 1 < argc) {
             settings.baseline_cycles = docking::soak::secondsArgument(argv[++index]);
