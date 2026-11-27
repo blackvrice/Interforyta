@@ -1,0 +1,162 @@
+{
+  "exit_code": 1,
+  "wall_seconds": 17.26642189999984,
+  "last_checkpoint": {
+    "product_baseline": "checkpoint",
+    "cycle": 64,
+    "frames": 320,
+    "compared_pixels": 25365440,
+    "cycle_wall_ms": 252.0145,
+    "private_bytes": 108036096,
+    "working_set_bytes": 108167168,
+    "process_cpu_ticks": 142500000,
+    "native_resources": 6,
+    "native_resource_bytes": 1572864,
+    "generation": 1,
+    "native_pending": 0,
+    "logical_pending": 0,
+    "retained_upload_buffers": 3,
+    "retained_upload_bytes": 32744,
+    "total_upload_created": 3,
+    "total_upload_reused": 1802,
+    "gdi_handles": 5,
+    "user_handles": 8
+  },
+  "first_checkpoint": {
+    "product_baseline": "checkpoint",
+    "cycle": 0,
+    "frames": 0,
+    "compared_pixels": 0,
+    "cycle_wall_ms": 0.0,
+    "private_bytes": 105455616,
+    "working_set_bytes": 105701376,
+    "process_cpu_ticks": 30000000,
+    "native_resources": 6,
+    "native_resource_bytes": 1572864,
+    "generation": 1,
+    "native_pending": 0,
+    "logical_pending": 0,
+    "retained_upload_buffers": 3,
+    "retained_upload_bytes": 32744,
+    "total_upload_created": 3,
+    "total_upload_reused": 202,
+    "gdi_handles": 5,
+    "user_handles": 8
+  },
+  "trace_rows": 803,
+  "transitions": [
+    {
+      "gui_handle_trace": true,
+      "cycle": 1,
+      "warmup": true,
+      "phase": "start",
+      "gdi": 5,
+      "user": 8
+    },
+    {
+      "gui_handle_trace": true,
+      "cycle": 73,
+      "warmup": false,
+      "phase": "seek_41",
+      "gdi": 5,
+      "user": 9
+    }
+  ],
+  "mismatches": [
+    {
+      "gui_handle_mismatch": true,
+      "phase": "product_cycle",
+      "cycle": 65,
+      "baseline_gdi": 5,
+      "baseline_user": 8,
+      "observed_gdi": 5,
+      "observed_user": 9
+    }
+  ],
+  "window_inventories": [
+    {
+      "gui_window_inventory": true,
+      "context": "trace",
+      "phase": "start",
+      "cycle": 1,
+      "complete": true,
+      "windows": [
+        {
+          "id": 722504,
+          "thread": 25416,
+          "message_only": false,
+          "class": "GraphicsUIMediaVideoSurface"
+        },
+        {
+          "id": 789122,
+          "thread": 25416,
+          "message_only": false,
+          "class": "GraphicsUIDockWorkspace"
+        },
+        {
+          "id": 1510044,
+          "thread": 25416,
+          "message_only": false,
+          "class": "IME"
+        }
+      ]
+    },
+    {
+      "gui_window_inventory": true,
+      "context": "trace",
+      "phase": "seek_41",
+      "cycle": 73,
+      "complete": true,
+      "windows": [
+        {
+          "id": 722504,
+          "thread": 25416,
+          "message_only": false,
+          "class": "GraphicsUIMediaVideoSurface"
+        },
+        {
+          "id": 789122,
+          "thread": 25416,
+          "message_only": false,
+          "class": "GraphicsUIDockWorkspace"
+        },
+        {
+          "id": 1510044,
+          "thread": 25416,
+          "message_only": false,
+          "class": "IME"
+        }
+      ]
+    },
+    {
+      "gui_window_inventory": true,
+      "context": "checkpoint",
+      "phase": "product_cycle",
+      "cycle": 65,
+      "complete": true,
+      "windows": [
+        {
+          "id": 722504,
+          "thread": 25416,
+          "message_only": false,
+          "class": "GraphicsUIMediaVideoSurface"
+        },
+        {
+          "id": 789122,
+          "thread": 25416,
+          "message_only": false,
+          "class": "GraphicsUIDockWorkspace"
+        },
+        {
+          "id": 1510044,
+          "thread": 25416,
+          "message_only": false,
+          "class": "IME"
+        }
+      ]
+    }
+  ],
+  "other_diagnostics": [
+    "GDI or USER handle count changed at a settled checkpoint"
+  ]
+}

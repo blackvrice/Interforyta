@@ -1,0 +1,340 @@
+diff --git a/examples/docking/editor_soak.hpp b/examples/docking/editor_soak.hpp
+index 8749593..e6bdc96 100644
+--- a/examples/docking/editor_soak.hpp
++++ b/examples/docking/editor_soak.hpp
+@@ -5,6 +5,7 @@
+ #include "../sdk/product_baseline.hpp"
+ 
+ #include <psapi.h>
++#include <array>
+ #include <chrono>
+ #include <iostream>
+ 
+@@ -18,6 +19,7 @@ struct Settings {
+     unsigned baseline_cycles{};
+     bool reuse_composition_targets{};
+     bool reuse_upload_buffers{};
++    bool trace_gui_handles{};
+ };
+ 
+ inline unsigned secondsArgument(std::wstring_view value) {
+@@ -108,10 +110,67 @@ inline void reportSample(std::string_view editor, std::string_view phase, double
+         << ",\"presents\":" << s.presents << "}\n" << std::flush;
+ }
+ 
+-inline void sameResources(const Sample& baseline, const Sample& after) {
++// GetGuiResources aggregates several object kinds, so collect only the current
++// process's HWND classes on a diagnostic change. It is not a full USER inventory.
++struct GuiWindowInventory {
++    struct Window { std::uintptr_t id; DWORD thread; bool message_only; std::string class_name; };
++    std::vector<Window> windows;
++    bool complete = true;
++
++    bool add(HWND hwnd, bool message_only) {
++        DWORD process{};
++        const auto thread = GetWindowThreadProcessId(hwnd, &process);
++        if (process != GetCurrentProcessId()) return false;
++        std::array<char, 256> name{};
++        const auto length = GetClassNameA(hwnd, name.data(), static_cast<int>(name.size()));
++        if (!thread || !length) complete = false;
++        for (auto& c : name) if (c && (c < 32 || c > 126)) c = '?';
++        windows.push_back({reinterpret_cast<std::uintptr_t>(hwnd), thread, message_only, name.data()});
++        return true;
++    }
++
++    static BOOL CALLBACK child(HWND hwnd, LPARAM data) noexcept {
++        auto& inventory = *reinterpret_cast<GuiWindowInventory*>(data);
++        try { inventory.add(hwnd, false); }
++        catch (...) { inventory.complete = false; return FALSE; }
++        return TRUE;
++    }
++
++    static BOOL CALLBACK top(HWND hwnd, LPARAM data) noexcept {
++        auto& inventory = *reinterpret_cast<GuiWindowInventory*>(data);
++        try { if (inventory.add(hwnd, false)) EnumChildWindows(hwnd, child, data); }
++        catch (...) { inventory.complete = false; return FALSE; }
++        return TRUE;
++    }
++};
++
++inline void reportGuiWindows(std::string_view context, std::string_view phase, unsigned cycle) {
++    GuiWindowInventory inventory;
++    if (!EnumWindows(GuiWindowInventory::top, reinterpret_cast<LPARAM>(&inventory))) inventory.complete = false;
++    for (HWND hwnd{}; (hwnd = FindWindowExW(HWND_MESSAGE, hwnd, nullptr, nullptr));) inventory.add(hwnd, true);
++    std::ranges::sort(inventory.windows, {}, &GuiWindowInventory::Window::id);
++    std::cerr << "{\"gui_window_inventory\":true,\"context\":" << std::quoted(context) << ",\"phase\":" << std::quoted(phase)
++        << ",\"cycle\":" << cycle << ",\"complete\":" << std::boolalpha << inventory.complete << ",\"windows\":[";
++    bool first = true;
++    for (const auto& window : inventory.windows) {
++        if (!std::exchange(first, false)) std::cerr << ',';
++        std::cerr << "{\"id\":" << window.id << ",\"thread\":" << window.thread << ",\"message_only\":" << window.message_only
++            << ",\"class\":" << std::quoted(window.class_name) << '}';
++    }
++    std::cerr << "]}\n";
++}
++
++inline void sameResources(const Sample& baseline, const Sample& after, std::string_view phase = "soak", unsigned cycle = 0) {
+     require(after.gpu.device_generation == baseline.gpu.device_generation && after.gpu.native_resources == baseline.gpu.native_resources &&
+         after.gpu.native_resource_bytes == baseline.gpu.native_resource_bytes, "GPU resource baseline changed at a settled checkpoint");
+-    require(after.gdi == baseline.gdi && after.user == baseline.user, "GDI or USER handle count changed at a settled checkpoint");
++    if (after.gdi != baseline.gdi || after.user != baseline.user) {
++        std::cerr << "{\"gui_handle_mismatch\":true,\"phase\":" << std::quoted(phase) << ",\"cycle\":" << cycle
++            << ",\"baseline_gdi\":" << baseline.gdi << ",\"baseline_user\":" << baseline.user
++            << ",\"observed_gdi\":" << after.gdi << ",\"observed_user\":" << after.user << "}\n";
++        // Failure remains a failure even if the optional inventory is unavailable.
++        try { reportGuiWindows("checkpoint", phase, cycle); } catch (...) {}
++        throw std::runtime_error("GDI or USER handle count changed at a settled checkpoint");
++    }
+ }
+ 
+ inline std::int64_t difference(std::uint64_t later, std::uint64_t earlier) {
+@@ -198,9 +257,9 @@ void runProductBaseline(std::string_view editor, win32::App& app, Viewport& view
+     const auto reference = must(viewport.device().finishFrame(viewport.capture()));
+     const auto reference_hash = baseline::imageFingerprint(reference);
+     baseline::header(editor, "sdk_profiled_present", viewport.window(), viewport.device(), validation,
+-        settings.warmup_cycles, settings.baseline_cycles, reference_hash, settings.reuse_composition_targets, settings.reuse_upload_buffers);
++        settings.warmup_cycles, settings.baseline_cycles, reference_hash, settings.reuse_composition_targets, settings.reuse_upload_buffers, {}, true);
+     const auto initial = sample(app, viewport);
+-    baseline::checkpoint(0, 0, 0, 0., baseline::memory(viewport.device()));
++    baseline::checkpoint(0, 0, 0, 0., baseline::memory(viewport.device()), baseline::GuiHandles{initial.gdi, initial.user});
+     std::vector<baseline::Frame> frames;
+     frames.reserve(16);
+     viewport.setBaselineFrames(&frames);
+@@ -214,11 +273,11 @@ void runProductBaseline(std::string_view editor, win32::App& app, Viewport& view
+         pump(app);
+         const auto elapsed_ms = baseline::elapsedMs(start);
+         const auto settled = sample(app, viewport);
+-        sameResources(initial, settled);
++        sameResources(initial, settled, "product_cycle", index);
+         require(frames.size() == settled.presents - previous_presents && !frames.empty(), "Product baseline lost editor presentations");
+         previous_presents = settled.presents;
+         for (const auto& frame : frames) baseline::writeFrame(++total_frames, index, "editor_cycle", frame);
+-        baseline::checkpoint(index, total_frames, total_pixels, elapsed_ms, baseline::memory(viewport.device()));
++        baseline::checkpoint(index, total_frames, total_pixels, elapsed_ms, baseline::memory(viewport.device()), baseline::GuiHandles{settled.gdi, settled.user});
+     }
+     viewport.setBaselineFrames(nullptr);
+     const auto restored = must(viewport.device().finishFrame(viewport.capture()));
+diff --git a/examples/media-editor/win32.cpp b/examples/media-editor/win32.cpp
+index adb3248..c9472d3 100644
+--- a/examples/media-editor/win32.cpp
++++ b/examples/media-editor/win32.cpp
+@@ -350,27 +350,51 @@ void soakVideo(App& app, VideoPreview& video, const Editor& editor, docking::soa
+     await(0);
+     SendMessageW(app.main.handle, WM_KEYDOWN, VK_F2, 0);
+     const auto baseline = app.workspace.save();
++    unsigned trace_cycle{};
++    std::optional<graphics_ui::example::baseline::GuiHandles> prior_handles;
++    const auto trace = [&](std::string_view phase) {
++        if (!settings.trace_gui_handles) return;
++        const graphics_ui::example::baseline::GuiHandles observed{GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS),
++            GetGuiResources(GetCurrentProcess(), GR_USEROBJECTS)};
++        // Observation only: do not pump messages, sleep, or change the checkpoint gate.
++        std::cerr << "{\"gui_handle_trace\":true,\"cycle\":" << trace_cycle
++            << ",\"warmup\":" << std::boolalpha << (trace_cycle <= settings.warmup_cycles)
++            << ",\"phase\":" << std::quoted(phase)
++            << ",\"gdi\":" << observed.gdi << ",\"user\":" << observed.user << "}\n";
++        if (!prior_handles || prior_handles->gdi != observed.gdi || prior_handles->user != observed.user) {
++            try { stress::reportGuiWindows("trace", phase, trace_cycle); } catch (...) {}
++            prior_handles = observed;
++        }
++    };
+     const auto cycle = [&]() -> std::uint64_t {
++        ++trace_cycle;
++        trace("start");
+         stress::drag(app, at(40, false), at(46, false));
++        trace("move_clip");
+         require(editor.project().find(1)->start == initial.start + 6, "Soak clip move did not commit");
+         stress::drag(app, at(46, false), at(40, false));
++        trace("restore_clip");
+         require(editor.project().find(1) == initial, "Soak clip inverse move did not restore the model");
+         scrub(22);
+         await(10);
++        trace("seek_10");
+         const auto first = video.capture();
+         scrub(36);
+         scrub(53);
+         await(41);
++        trace("seek_41");
+         const auto second = video.capture();
+         auto& renderer = video.device();
+         std::uint64_t compared = verifyPixels(mustVideo(renderer.finishFrame(second)), 41, validation);
+         compared += verifyPixels(mustVideo(renderer.finishFrame(first)), 10, validation);
++        trace("readbacks");
+ 
+         stress::click(app, stress::tab(app, effects_pane));
+         const auto effects = stress::body(app, effects_pane);
+         stress::click(app, {effects.x + 24, effects.y + 85});
+         require(editor.project().find(1)->effect == Effect::monochrome, "Soak effect did not reach the selected clip");
+         await(41, Effect::monochrome);
++        trace("monochrome");
+         const auto mono = capture();
+         require(std::ranges::all_of(mono.pixels, [](core::RenderColor color) { return color.red == color.green && color.green == color.blue && color.alpha == 255; }) &&
+             std::ranges::any_of(mono.pixels, [](core::RenderColor color) { return color.red > 0; }) &&
+@@ -378,6 +402,7 @@ void soakVideo(App& app, VideoPreview& video, const Editor& editor, docking::soa
+         compared += mono.pixels.size();
+         stress::click(app, {effects.x + 24, effects.y + 54});
+         await(41);
++        trace("restore_effect");
+ 
+         stress::click(app, stress::tab(app, audio_pane));
+         const auto audio = stress::body(app, audio_pane);
+@@ -385,12 +410,15 @@ void soakVideo(App& app, VideoPreview& video, const Editor& editor, docking::soa
+         stress::click(app, mute);
+         require(editor.project().tracks()[2].mute && !editor.project().audioLevel(2, editor.cursor()), "Soak mixer mute did not publish");
+         stress::click(app, mute);
++        trace("mixer");
+         require(!editor.project().tracks()[2].mute && editor.project().audioLevel(2, editor.cursor()) > 0, "Soak mixer restore did not publish");
+         compared += verifyPixels(settings.fixed_surface_diagnostic ? stress::exerciseFixedSurface(app, video) : stress::exerciseSurface(app, video, preview_pane), 41, validation);
++        trace("restore_layout");
+         await(41);
+         scrub(12);
+         await(0);
+         compared += verifyPixels(capture(), 0, validation);
++        trace("restore_source");
+         require(editor.project().find(1) == initial && editor.project().size() == 4 && editor.cursor() == 12 &&
+             app.workspace.save() == baseline, "Media cycle did not restore its initial model and layout");
+         return compared;
+@@ -420,6 +448,7 @@ int runVideo(int argc, wchar_t** argv) {
+             settings.reuse_upload_buffers = true;
+         }
+         else if (soak && argument == L"--fixed-surface-diagnostic") settings.fixed_surface_diagnostic = true;
++        else if (soak && argument == L"--trace-gui-handles") settings.trace_gui_handles = true;
+         else if (soak && argument == L"--product-baseline" && index + 1 < argc) {
+             settings.baseline_cycles = docking::soak::secondsArgument(argv[++index]);
+             settings.fixed_surface_diagnostic = true;
+@@ -430,6 +459,7 @@ int runVideo(int argc, wchar_t** argv) {
+         else if (!verify && argument == L"--layout" && index + 1 < argc) layout = argv[++index];
+         else throw std::runtime_error("Unknown video preview option");
+     }
++    require(!settings.trace_gui_handles || settings.baseline_cycles, "GUI handle trace requires a product baseline diagnostic");
+     if (verify) {
+         std::filesystem::create_directories(input);
+         input /= L"preview-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64()) + L".mp4";
+diff --git a/examples/sdk/product_baseline.hpp b/examples/sdk/product_baseline.hpp
+index 5d98431..ed46f61 100644
+--- a/examples/sdk/product_baseline.hpp
++++ b/examples/sdk/product_baseline.hpp
+@@ -84,7 +84,8 @@ inline std::string imageFingerprint(const sdk::OffscreenImage& image) {
+ }
+ 
+ inline void header(std::string_view app, std::string_view cpu_scope, HWND hwnd, sdk::Renderer& renderer,
+-                   bool validation, unsigned warmup, unsigned cycles, std::string_view reference, bool composition_reuse, bool upload_reuse, std::string_view alternate = {}) {
++                   bool validation, unsigned warmup, unsigned cycles, std::string_view reference, bool composition_reuse, bool upload_reuse,
++                   std::string_view alternate = {}, bool gui_handles_sampled = false) {
+     RECT extent{};
+     require(GetClientRect(hwnd, &extent) && extent.right > 0 && extent.bottom > 0, "Read baseline client extent");
+     const auto& selection = renderer.selection();
+@@ -97,8 +98,9 @@ inline void header(std::string_view app, std::string_view cpu_scope, HWND hwnd,
+         << ",\"width\":" << extent.right << ",\"height\":" << extent.bottom << ",\"dpi\":" << GetDpiForWindow(hwnd)
+         << ",\"warmup\":" << warmup << ",\"cycles\":" << cycles
+         << ",\"composition_reuse\":" << composition_reuse
+-        << ",\"upload_reuse\":" << upload_reuse
+-        << ",\"reference_hashes\":[" << std::quoted(reference);
++        << ",\"upload_reuse\":" << upload_reuse;
++    if (gui_handles_sampled) std::cout << ",\"gui_handles_sampled\":true";
++    std::cout << ",\"reference_hashes\":[" << std::quoted(reference);
+     if (!alternate.empty()) std::cout << ',' << std::quoted(alternate);
+     std::cout << "]}\n";
+ }
+@@ -146,7 +148,10 @@ inline Memory memory(sdk::Renderer& renderer) {
+     result.cpu_ticks = ticks(kernel) + ticks(user);
+     return result;
+ }
+-inline void checkpoint(unsigned cycle, std::uint64_t frames, std::uint64_t pixels, double cycle_ms, const Memory& m) {
++struct GuiHandles { DWORD gdi{}, user{}; };
++
++inline void checkpoint(unsigned cycle, std::uint64_t frames, std::uint64_t pixels, double cycle_ms, const Memory& m,
++                       std::optional<GuiHandles> handles = std::nullopt) {
+     std::cout << "{\"product_baseline\":\"checkpoint\",\"cycle\":" << cycle << ",\"frames\":" << frames
+         << ",\"compared_pixels\":" << pixels << ",\"cycle_wall_ms\":"; number(cycle_ms);
+     std::cout << ",\"private_bytes\":" << m.private_bytes << ",\"working_set_bytes\":" << m.working_bytes
+@@ -154,7 +159,9 @@ inline void checkpoint(unsigned cycle, std::uint64_t frames, std::uint64_t pixel
+         << ",\"native_resource_bytes\":" << m.gpu.native_resource_bytes << ",\"generation\":" << m.gpu.device_generation
+         << ",\"native_pending\":" << m.gpu.native_pending_submissions << ",\"logical_pending\":" << m.gpu.pending_frames
+         << ",\"retained_upload_buffers\":" << m.gpu.retained_upload_buffers << ",\"retained_upload_bytes\":" << m.gpu.retained_upload_bytes
+-        << ",\"total_upload_created\":" << m.gpu.upload_buffers_created << ",\"total_upload_reused\":" << m.gpu.upload_buffers_reused << "}\n";
++        << ",\"total_upload_created\":" << m.gpu.upload_buffers_created << ",\"total_upload_reused\":" << m.gpu.upload_buffers_reused;
++    if (handles) std::cout << ",\"gdi_handles\":" << handles->gdi << ",\"user_handles\":" << handles->user;
++    std::cout << "}\n";
+ }
+ inline void complete(std::uint64_t frames, std::uint64_t pixels) {
+     std::cout << "{\"product_baseline\":\"complete\",\"frames\":" << frames << ",\"compared_pixels\":" << pixels
+diff --git a/tests/test_product_baseline.py b/tests/test_product_baseline.py
+index cce949e..0fe92d1 100644
+--- a/tests/test_product_baseline.py
++++ b/tests/test_product_baseline.py
+@@ -89,6 +89,20 @@ class ProductBaselineTests(unittest.TestCase):
+         records = receipt(); del records[3]
+         with self.assertRaises(ValueError): validate(raw(records), "settings", "warp", 1)
+ 
++    def test_editor_gui_handles_strict_receipt(self):
++        rows = receipt("media")
++        rows[0]["gui_handles_sampled"] = True
++        for row in (rows[1], rows[-2]):
++            row.update(gdi_handles=6, user_handles=11)
++        _, frames, checkpoints = validate(raw(rows), "media", "warp", 1)
++        self.assertEqual(summarize(frames, checkpoints)["gui_handles"]["user_handles"], {"initial": 11, "peak": 11, "final": 11})
++        for key, value in (("gdi_handles", 7), ("user_handles", 10), ("gdi_handles", 0), ("user_handles", True)):
++            changed = copy.deepcopy(rows)
++            changed[-2][key] = value
++            with self.assertRaises(ValueError): validate(raw(changed), "media", "warp", 1)
++        del rows[-2]["gdi_handles"]
++        with self.assertRaises(ValueError): validate(raw(rows), "media", "warp", 1)
++
+     def test_correctness_gate_requires_validation(self):
+         proof = dict(settings_frame_profiler="passed", adapter="Microsoft Basic Render Driver", validation_errors=0)
+         self.assertEqual(gate(raw([proof]), "settings", "warp"), proof)
+diff --git a/tools/compare_product_baseline.py b/tools/compare_product_baseline.py
+index 8a3e68e..a56099c 100644
+--- a/tools/compare_product_baseline.py
++++ b/tools/compare_product_baseline.py
+@@ -156,6 +156,7 @@ def run(args):
+                     header, frames, checkpoints = base.validate(base.collect(path, executable,
+                         base.command_for(app, executable, path, adapter, args.cycles, mode == "reuse" and not upload, mode == "reuse" and upload)), app, adapter, args.cycles, mode == "reuse" and not upload, mode == "reuse" and upload)
+                     base.require("composition_reuse" in header and all("composition_targets_created" in row for row in frames), "Candidate counters missing")
++                    base.require(app == "settings" or header.get("gui_handles_sampled") is True, "Current editor comparison must report GDI/USER handles")
+                     if upload:
+                         base.require("upload_reuse" in header and all("upload_buffers_created" in row for row in frames), "Upload candidate counters missing")
+                     stable = {k: v for k, v in header.items() if k != candidate_key}
+diff --git a/tools/run_product_baseline.py b/tools/run_product_baseline.py
+index a49d8d1..99eb2b8 100644
+--- a/tools/run_product_baseline.py
++++ b/tools/run_product_baseline.py
+@@ -61,6 +61,8 @@ def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=Fa
+             "Wrong measured workload or validation mode")
+     require(header.get("composition_reuse", False) is reuse_composition, "Composition candidate differs from requested mode")
+     require(header.get("upload_reuse", False) is reuse_upload, "Upload buffer candidate differs from requested mode")
++    if "gui_handles_sampled" in header:
++        require(header["gui_handles_sampled"] is True and app != "settings", "Invalid editor handle sampling scope")
+     require(header["cpu_scope"] == ("wm_paint" if app == "settings" else "sdk_profiled_present") and
+             header["gpu_scope"] == "ui_composition_pass", "Timing scope changed")
+     require(bool(header["adapter"]) and (header["adapter"] == "Microsoft Basic Render Driver") == (adapter == "warp") and
+@@ -104,6 +106,10 @@ def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=Fa
+                 row["native_pending"] == row["logical_pending"] == 0 and all(integer(row[k]) for k in MEMORY_FIELDS + ("generation", "process_cpu_ticks", "compared_pixels")),
+                 "Invalid or undrained checkpoint")
+         require(row["private_bytes"] > 0 and row["working_set_bytes"] > 0 and row["generation"] > 0 and finite(row["cycle_wall_ms"]), "Incomplete memory or cycle receipt")
++        if header.get("gui_handles_sampled", False):
++            require(all(integer(row.get(key)) and row[key] > 0 for key in ("gdi_handles", "user_handles")), "Missing or invalid editor handle counts")
++            if cycle:
++                require(all(row[key] == checkpoints[0][key] for key in ("gdi_handles", "user_handles")), "Editor GDI/USER handle baseline drifted")
+         if cycle:
+             prior = checkpoints[-1]
+             require(row["compared_pixels"] > prior["compared_pixels"] and row["process_cpu_ticks"] >= prior["process_cpu_ticks"] and
+@@ -147,6 +153,9 @@ def summarize(frames, checkpoints):
+         report["upload_frame_buffers"] = {key: sum(f[key] for f in frames) for key in ("upload_buffers_created", "upload_buffers_reused")}
+         report["upload_workload_buffers"] = {key: checkpoints[-1][key] - checkpoints[0][key] for key in ("total_upload_created", "total_upload_reused")}
+         report["upload_working_set"] = {key: max(row[key] for row in checkpoints) for key in ("retained_upload_buffers", "retained_upload_bytes")}
++    if "gdi_handles" in checkpoints[0]:
++        report["gui_handles"] = {key: {"initial": checkpoints[0][key], "peak": max(row[key] for row in checkpoints),
++                                        "final": checkpoints[-1][key]} for key in ("gdi_handles", "user_handles")}
+     return report
+ 
+ 
+@@ -238,6 +247,7 @@ def run(args):
+                 directory = folder / f"round-{round_index:02d}"
+                 print(f"Baseline {app}/{adapter} round {round_index}", flush=True)
+                 h, frames, checkpoints = validate(collect(directory, exes[app], command_for(app, exes[app], directory, adapter, args.cycles, args.reuse_composition_targets, args.reuse_upload_buffers)), app, adapter, args.cycles, args.reuse_composition_targets, args.reuse_upload_buffers)
++                require(app == "settings" or h.get("gui_handles_sampled") is True, "Current editor baseline must report GDI/USER handles")
+                 require(h["adapter"] == proof["adapter"] and h["sdk_fingerprint"] == proof.get("sdk_fingerprint", h["sdk_fingerprint"]), "Correctness and timing identity differ")
+                 require(header is None or h == header, "Round environment or extents changed")
+                 header = h

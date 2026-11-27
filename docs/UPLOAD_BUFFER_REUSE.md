@@ -90,3 +90,5 @@ Windows 11 build 26300, Intel Core i7-14700K, GTX 1660 SUPER (621.01), WARP, MSV
 전체 Release의 `gxml_ir_contracts`(timeout 102.18초)는 다른 테스트의 성공이나 독립 진단으로 덮어쓰지 않는다. 동일 바이너리·동일 timeout의 독립 진단에서는 6개 내부 검사 및 CTest 1/1(3.03초)이 통과했으나 원래 115/116 결과를 그대로 보존한다. 시간 초과는 재현되지 않았으며 원인 미확정이다.
 
 기본값은 변경하지 않는다. Settings·Game은 opt-in 채택, Media는 실험 옵션으로만 유지한다. P10-02는 후속 command-list·lifetime·batching·layout/cache 및 전체 플랫폼/제품 수용이 남아 **진행중**이다.
+
+후속 [Media GUI handle 원인 분리](MEDIA_GUI_HANDLE_DIAGNOSTIC.md): 실제 USER 변동 및 디코더만의 감소 재현. 이 문서의 기존 A/B 판정과 실패는 유지한다.

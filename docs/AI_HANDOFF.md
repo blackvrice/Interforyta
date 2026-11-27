@@ -48,3 +48,5 @@
 - **P10-02 진행중 — 현재 포커스.** 첫 후보 `Options::reuse_composition_targets`(한 extent, 3 RGBA16Float, 명목 64MiB)를 WARP/GTX 4쌍씩 A/B 검증 후 `adopt_opt_in` 채택했다. GTX recording P50 53.50~55.11%·CPU P50 38.07~39.57% 개선, 추가 native 3.19MiB, 같은 참조/카운터. Media/Game no-op 대조. 기존 기본 동작과 SDK pin 유지. [비교](COMPOSITION_TARGET_REUSE.md)
 
 - **P10-02 두 번째 후보 — 진행중.** `Options::reuse_upload_buffers`는 fence 완료 슬롯만 재사용(기본 false, 16개/16MiB), busy는 신규 할당, 기록/제출 실패 시 예약 삭제. Settings·Game opt-in 채택, Media 핸들 검사 미완료. Settings GTX upload P50 96.70~96.92%·CPU P50 14.08~16.82% 개선. 본 비교 완료 20쌍·9,280 Present·550,732,480픽셀, 실패 보존. ASan 12/12·설치 6/6·Release 115/116(GXML IR timeout; 독립 1/1 통과, 원 실패 유지). 다음: Media fresh GDI/USER 핸들 검사 원인 분리 및 독립 command-list 후보. [상세](UPLOAD_BUFFER_REUSE.md)
+
+- **P10-02 Media GUI handle 분리 진단 — 진행중.** 실제 GDI/USER receipt, strict mismatch·현재 프로세스 HWND inventory, opt-in 단계 trace 및 별도 decode-only 대조를 구현했다. 제품 8건 중 6건 USER drift(GDI·관측 HWND 불변), decoder-only 1/2건 USER 4→3, 두 건 모두 worker join 후 시작 전 2개 복귀. 특정 native 객체와 GTX +1 원인은 미확정; 기존 gate/Media 채택 보류 유지. 다음 독립 후보 command-list. [진단](MEDIA_GUI_HANDLE_DIAGNOSTIC.md)

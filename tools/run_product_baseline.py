@@ -61,6 +61,8 @@ def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=Fa
             "Wrong measured workload or validation mode")
     require(header.get("composition_reuse", False) is reuse_composition, "Composition candidate differs from requested mode")
     require(header.get("upload_reuse", False) is reuse_upload, "Upload buffer candidate differs from requested mode")
+    if "gui_handles_sampled" in header:
+        require(header["gui_handles_sampled"] is True and app != "settings", "Invalid editor handle sampling scope")
     require(header["cpu_scope"] == ("wm_paint" if app == "settings" else "sdk_profiled_present") and
             header["gpu_scope"] == "ui_composition_pass", "Timing scope changed")
     require(bool(header["adapter"]) and (header["adapter"] == "Microsoft Basic Render Driver") == (adapter == "warp") and
@@ -104,6 +106,10 @@ def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=Fa
                 row["native_pending"] == row["logical_pending"] == 0 and all(integer(row[k]) for k in MEMORY_FIELDS + ("generation", "process_cpu_ticks", "compared_pixels")),
                 "Invalid or undrained checkpoint")
         require(row["private_bytes"] > 0 and row["working_set_bytes"] > 0 and row["generation"] > 0 and finite(row["cycle_wall_ms"]), "Incomplete memory or cycle receipt")
+        if header.get("gui_handles_sampled", False):
+            require(all(integer(row.get(key)) and row[key] > 0 for key in ("gdi_handles", "user_handles")), "Missing or invalid editor handle counts")
+            if cycle:
+                require(all(row[key] == checkpoints[0][key] for key in ("gdi_handles", "user_handles")), "Editor GDI/USER handle baseline drifted")
         if cycle:
             prior = checkpoints[-1]
             require(row["compared_pixels"] > prior["compared_pixels"] and row["process_cpu_ticks"] >= prior["process_cpu_ticks"] and
@@ -147,6 +153,9 @@ def summarize(frames, checkpoints):
         report["upload_frame_buffers"] = {key: sum(f[key] for f in frames) for key in ("upload_buffers_created", "upload_buffers_reused")}
         report["upload_workload_buffers"] = {key: checkpoints[-1][key] - checkpoints[0][key] for key in ("total_upload_created", "total_upload_reused")}
         report["upload_working_set"] = {key: max(row[key] for row in checkpoints) for key in ("retained_upload_buffers", "retained_upload_bytes")}
+    if "gdi_handles" in checkpoints[0]:
+        report["gui_handles"] = {key: {"initial": checkpoints[0][key], "peak": max(row[key] for row in checkpoints),
+                                        "final": checkpoints[-1][key]} for key in ("gdi_handles", "user_handles")}
     return report
 
 
@@ -238,6 +247,7 @@ def run(args):
                 directory = folder / f"round-{round_index:02d}"
                 print(f"Baseline {app}/{adapter} round {round_index}", flush=True)
                 h, frames, checkpoints = validate(collect(directory, exes[app], command_for(app, exes[app], directory, adapter, args.cycles, args.reuse_composition_targets, args.reuse_upload_buffers)), app, adapter, args.cycles, args.reuse_composition_targets, args.reuse_upload_buffers)
+                require(app == "settings" or h.get("gui_handles_sampled") is True, "Current editor baseline must report GDI/USER handles")
                 require(h["adapter"] == proof["adapter"] and h["sdk_fingerprint"] == proof.get("sdk_fingerprint", h["sdk_fingerprint"]), "Correctness and timing identity differ")
                 require(header is None or h == header, "Round environment or extents changed")
                 header = h

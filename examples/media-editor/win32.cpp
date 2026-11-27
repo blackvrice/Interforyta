@@ -224,6 +224,78 @@ std::size_t verifyPixels(const sdk::OffscreenImage& image, Frame source, bool va
     return checked;
 }
 
+// Diagnostic control: the same source reader/worker and seek sequence, without
+// a Dock host, SDK renderer, swapchain, upload buffers or GPU readback.
+void diagnoseDecodeHandles(const std::filesystem::path& folder, unsigned cycles) {
+    namespace stress = docking::soak;
+    std::filesystem::create_directories(folder);
+    const auto file = folder / (L"decode-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64()) + L".mp4");
+    encodeVideoFixture(file);
+    struct Sink {
+        HWND handle = CreateWindowExW(0, L"STATIC", nullptr, 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, GetModuleHandleW(nullptr), nullptr);
+        ~Sink() { if (handle) DestroyWindow(handle); }
+    } sink;
+    require(sink.handle != nullptr, "Create decoder-only notification sink");
+    std::uint64_t checked_pixels{}, decoded_frames{};
+    auto report = [&](std::string_view phase, unsigned cycle) {
+        std::cout << "{\"decode_handle_probe\":" << std::quoted(phase) << ",\"cycle\":" << cycle
+            << ",\"gdi\":" << GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS)
+            << ",\"user\":" << GetGuiResources(GetCurrentProcess(), GR_USEROBJECTS)
+            << ",\"decoded_frames\":" << decoded_frames << ",\"checked_pixels\":" << checked_pixels << "}\n" << std::flush;
+    };
+    report("before_worker", 0);
+    {
+        DecodeWorker worker(file, sink.handle);
+        const auto decode = [&](VideoKey key) {
+            worker.request(key);
+            const auto deadline = stress::Clock::now() + std::chrono::seconds(15);
+            while (stress::Clock::now() < deadline) {
+                MSG message{};
+                while (PeekMessageW(&message, sink.handle, refresh_content, refresh_content, PM_REMOVE)) DispatchMessageW(&message);
+                if (auto result = worker.take()) {
+                    require(result->key == key && result->frame && result->error.empty(), "Decoder-only source request failed");
+                    const auto& frame = *result->frame;
+                    require(frame.width == fixture_width && frame.height == fixture_height &&
+                        frame.pixels.size() == static_cast<std::size_t>(frame.width) * frame.height * 4, "Decoder-only frame extent differs");
+                    sdk::OffscreenImage image;
+                    image.width = frame.width; image.height = frame.height;
+                    image.pixels.resize(static_cast<std::size_t>(frame.width) * frame.height);
+                    std::ranges::copy(frame.pixels, std::as_writable_bytes(std::span(image.pixels)).begin());
+                    ++decoded_frames;
+                    if (key.effect == Effect::original) checked_pixels += verifyPixels(image, key.source, false);
+                    else {
+                        require(std::ranges::all_of(image.pixels, [](auto p) { return p.red == p.green && p.green == p.blue && p.alpha == 255; }) &&
+                            std::ranges::any_of(image.pixels, [](auto p) { return p.red > 0; }), "Decoder-only monochrome frame differs");
+                        checked_pixels += image.pixels.size();
+                    }
+                    return;
+                }
+                Sleep(3);
+            }
+            throw std::runtime_error("Decoder-only source request timed out");
+        };
+        decode({0, Effect::original});
+        const auto cycle = [&] {
+            const auto start = stress::Clock::now();
+            decode({10, Effect::original});
+            worker.request(VideoKey{24, Effect::original});
+            decode({41, Effect::original});
+            decode({41, Effect::monochrome});
+            decode({41, Effect::original});
+            decode({0, Effect::original});
+            // Include elapsed worker lifetime in this control; do not use its times as a benchmark.
+            std::this_thread::sleep_until(start + std::chrono::milliseconds(250));
+        };
+        for (unsigned i = 0; i < 8; ++i) cycle();
+        report("initial", 0);
+        stress::reportGuiWindows("decoder_only", "initial", 0);
+        for (unsigned i = 1; i <= cycles; ++i) { cycle(); report("checkpoint", i); }
+        stress::reportGuiWindows("decoder_only", "final", cycles);
+    }
+    report("after_worker_join", cycles);
+    std::cout << "{\"decode_handle_probe\":\"complete\",\"cycles\":" << cycles << ",\"correctness\":true}\n";
+}
+
 void verifyBorrowedUpload(sdk::Renderer& renderer, bool validation) {
     const std::array<core::RenderColor, 2> expected{{{8, 20, 40, 255}, {60, 100, 140, 255}}};
     std::array pixels{expected[0], core::RenderColor{255, 0, 0, 255}, expected[1], core::RenderColor{255, 0, 0, 255}};
@@ -350,27 +422,51 @@ void soakVideo(App& app, VideoPreview& video, const Editor& editor, docking::soa
     await(0);
     SendMessageW(app.main.handle, WM_KEYDOWN, VK_F2, 0);
     const auto baseline = app.workspace.save();
+    unsigned trace_cycle{};
+    std::optional<graphics_ui::example::baseline::GuiHandles> prior_handles;
+    const auto trace = [&](std::string_view phase) {
+        if (!settings.trace_gui_handles) return;
+        const graphics_ui::example::baseline::GuiHandles observed{GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS),
+            GetGuiResources(GetCurrentProcess(), GR_USEROBJECTS)};
+        // Observation only: do not pump messages, sleep, or change the checkpoint gate.
+        std::cerr << "{\"gui_handle_trace\":true,\"cycle\":" << trace_cycle
+            << ",\"warmup\":" << std::boolalpha << (trace_cycle <= settings.warmup_cycles)
+            << ",\"phase\":" << std::quoted(phase)
+            << ",\"gdi\":" << observed.gdi << ",\"user\":" << observed.user << "}\n";
+        if (!prior_handles || prior_handles->gdi != observed.gdi || prior_handles->user != observed.user) {
+            try { stress::reportGuiWindows("trace", phase, trace_cycle); } catch (...) {}
+            prior_handles = observed;
+        }
+    };
     const auto cycle = [&]() -> std::uint64_t {
+        ++trace_cycle;
+        trace("start");
         stress::drag(app, at(40, false), at(46, false));
+        trace("move_clip");
         require(editor.project().find(1)->start == initial.start + 6, "Soak clip move did not commit");
         stress::drag(app, at(46, false), at(40, false));
+        trace("restore_clip");
         require(editor.project().find(1) == initial, "Soak clip inverse move did not restore the model");
         scrub(22);
         await(10);
+        trace("seek_10");
         const auto first = video.capture();
         scrub(36);
         scrub(53);
         await(41);
+        trace("seek_41");
         const auto second = video.capture();
         auto& renderer = video.device();
         std::uint64_t compared = verifyPixels(mustVideo(renderer.finishFrame(second)), 41, validation);
         compared += verifyPixels(mustVideo(renderer.finishFrame(first)), 10, validation);
+        trace("readbacks");
 
         stress::click(app, stress::tab(app, effects_pane));
         const auto effects = stress::body(app, effects_pane);
         stress::click(app, {effects.x + 24, effects.y + 85});
         require(editor.project().find(1)->effect == Effect::monochrome, "Soak effect did not reach the selected clip");
         await(41, Effect::monochrome);
+        trace("monochrome");
         const auto mono = capture();
         require(std::ranges::all_of(mono.pixels, [](core::RenderColor color) { return color.red == color.green && color.green == color.blue && color.alpha == 255; }) &&
             std::ranges::any_of(mono.pixels, [](core::RenderColor color) { return color.red > 0; }) &&
@@ -378,6 +474,7 @@ void soakVideo(App& app, VideoPreview& video, const Editor& editor, docking::soa
         compared += mono.pixels.size();
         stress::click(app, {effects.x + 24, effects.y + 54});
         await(41);
+        trace("restore_effect");
 
         stress::click(app, stress::tab(app, audio_pane));
         const auto audio = stress::body(app, audio_pane);
@@ -385,12 +482,15 @@ void soakVideo(App& app, VideoPreview& video, const Editor& editor, docking::soa
         stress::click(app, mute);
         require(editor.project().tracks()[2].mute && !editor.project().audioLevel(2, editor.cursor()), "Soak mixer mute did not publish");
         stress::click(app, mute);
+        trace("mixer");
         require(!editor.project().tracks()[2].mute && editor.project().audioLevel(2, editor.cursor()) > 0, "Soak mixer restore did not publish");
         compared += verifyPixels(settings.fixed_surface_diagnostic ? stress::exerciseFixedSurface(app, video) : stress::exerciseSurface(app, video, preview_pane), 41, validation);
+        trace("restore_layout");
         await(41);
         scrub(12);
         await(0);
         compared += verifyPixels(capture(), 0, validation);
+        trace("restore_source");
         require(editor.project().find(1) == initial && editor.project().size() == 4 && editor.cursor() == 12 &&
             app.workspace.save() == baseline, "Media cycle did not restore its initial model and layout");
         return compared;
@@ -420,6 +520,7 @@ int runVideo(int argc, wchar_t** argv) {
             settings.reuse_upload_buffers = true;
         }
         else if (soak && argument == L"--fixed-surface-diagnostic") settings.fixed_surface_diagnostic = true;
+        else if (soak && argument == L"--trace-gui-handles") settings.trace_gui_handles = true;
         else if (soak && argument == L"--product-baseline" && index + 1 < argc) {
             settings.baseline_cycles = docking::soak::secondsArgument(argv[++index]);
             settings.fixed_surface_diagnostic = true;
@@ -430,6 +531,7 @@ int runVideo(int argc, wchar_t** argv) {
         else if (!verify && argument == L"--layout" && index + 1 < argc) layout = argv[++index];
         else throw std::runtime_error("Unknown video preview option");
     }
+    require(!settings.trace_gui_handles || settings.baseline_cycles, "GUI handle trace requires a product baseline diagnostic");
     if (verify) {
         std::filesystem::create_directories(input);
         input /= L"preview-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(GetTickCount64()) + L".mp4";
@@ -452,6 +554,11 @@ int runVideo(int argc, wchar_t** argv) {
 
 int wmain(int argc, wchar_t** argv) try {
 #ifdef GUI_MEDIA_VIDEO
+    if (argc >= 2 && std::wstring_view(argv[1]) == L"--diagnose-decode-handles") {
+        require(argc == 4, "Specify a decoder-only diagnostic folder and cycle count");
+        diagnoseDecodeHandles(std::filesystem::absolute(argv[2]), docking::soak::secondsArgument(argv[3]));
+        return 0;
+    }
     if (argc >= 2 && (std::wstring_view(argv[1]) == L"--video" || std::wstring_view(argv[1]) == L"--verify-video" || std::wstring_view(argv[1]) == L"--soak-video"))
         return runVideo(argc, argv);
 #endif

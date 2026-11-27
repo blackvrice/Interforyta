@@ -156,6 +156,7 @@ def run(args):
                     header, frames, checkpoints = base.validate(base.collect(path, executable,
                         base.command_for(app, executable, path, adapter, args.cycles, mode == "reuse" and not upload, mode == "reuse" and upload)), app, adapter, args.cycles, mode == "reuse" and not upload, mode == "reuse" and upload)
                     base.require("composition_reuse" in header and all("composition_targets_created" in row for row in frames), "Candidate counters missing")
+                    base.require(app == "settings" or header.get("gui_handles_sampled") is True, "Current editor comparison must report GDI/USER handles")
                     if upload:
                         base.require("upload_reuse" in header and all("upload_buffers_created" in row for row in frames), "Upload candidate counters missing")
                     stable = {k: v for k, v in header.items() if k != candidate_key}

@@ -104,7 +104,7 @@ jobs:
         run: ctest --test-dir build -C Release -R '^sdk_settings_(accessibility|warp_platform|warp_frame_profiler|warp_theme_editor|inspector)$' --no-tests=error --output-on-failure
       - name: Verify video decode and swapchain lifetime on WARP
         if: runner.os == 'Windows'
-        run: ctest --test-dir build -C Release -R '^sdk_media_editor_warp_video$' --no-tests=error --output-on-failure
+        run: ctest --test-dir build -C Release -R '^(sdk_media_editor_warp_video|media_decode_handle_probe_smoke)$' --no-tests=error --output-on-failure
       - name: Verify the depth viewport and editor input on WARP
         if: runner.os == 'Windows'
         run: ctest --test-dir build -C Release -R '^sdk_game_editor_warp_3d$' --no-tests=error --output-on-failure

@@ -1,0 +1,485 @@
+{
+  "executable_sha256": "df71b8ff94e641ada904f594ceba5009b6d3a697e988fefe6fc5946cd4245255",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu": "Intel(R) Core(TM) i7-14700K",
+    "logical_cpus": 28,
+    "nvidia_driver_query": [
+      "NVIDIA GeForce GTX 1660 SUPER, 621.01"
+    ]
+  },
+  "runs": {
+    "warp-fresh": {
+      "exit_code": 1,
+      "wall_seconds": 20.816542400000117,
+      "last_checkpoint": {
+        "product_baseline": "checkpoint",
+        "cycle": 70,
+        "frames": 350,
+        "compared_pixels": 27743450,
+        "cycle_wall_ms": 249.1656,
+        "private_bytes": 23977984,
+        "working_set_bytes": 51773440,
+        "process_cpu_ticks": 162187500,
+        "native_resources": 3,
+        "native_resource_bytes": 1245184,
+        "generation": 1,
+        "native_pending": 0,
+        "logical_pending": 0,
+        "retained_upload_buffers": 0,
+        "retained_upload_bytes": 0,
+        "total_upload_created": 1955,
+        "total_upload_reused": 0,
+        "gdi_handles": 1,
+        "user_handles": 7
+      },
+      "first_checkpoint": {
+        "product_baseline": "checkpoint",
+        "cycle": 0,
+        "frames": 0,
+        "compared_pixels": 0,
+        "cycle_wall_ms": 0.0,
+        "private_bytes": 23429120,
+        "working_set_bytes": 51113984,
+        "process_cpu_ticks": 26875000,
+        "native_resources": 3,
+        "native_resource_bytes": 1245184,
+        "generation": 1,
+        "native_pending": 0,
+        "logical_pending": 0,
+        "retained_upload_buffers": 0,
+        "retained_upload_bytes": 0,
+        "total_upload_created": 205,
+        "total_upload_reused": 0,
+        "gdi_handles": 1,
+        "user_handles": 7
+      },
+      "trace_rows": 869,
+      "transitions": [
+        {
+          "gui_handle_trace": true,
+          "cycle": 1,
+          "warmup": true,
+          "phase": "start",
+          "gdi": 1,
+          "user": 7
+        },
+        {
+          "gui_handle_trace": true,
+          "cycle": 79,
+          "warmup": false,
+          "phase": "restore_effect",
+          "gdi": 1,
+          "user": 6
+        }
+      ],
+      "mismatches": [
+        {
+          "gui_handle_mismatch": true,
+          "phase": "product_cycle",
+          "cycle": 71,
+          "baseline_gdi": 1,
+          "baseline_user": 7,
+          "observed_gdi": 1,
+          "observed_user": 6
+        }
+      ],
+      "other_diagnostics": [
+        "GDI or USER handle count changed at a settled checkpoint"
+      ]
+    },
+    "warp-reuse": {
+      "exit_code": 0,
+      "wall_seconds": 22.431129199999987,
+      "last_checkpoint": {
+        "product_baseline": "checkpoint",
+        "cycle": 80,
+        "frames": 400,
+        "compared_pixels": 31706800,
+        "cycle_wall_ms": 234.3254,
+        "private_bytes": 25874432,
+        "working_set_bytes": 51081216,
+        "process_cpu_ticks": 187500000,
+        "native_resources": 6,
+        "native_resource_bytes": 1441792,
+        "generation": 1,
+        "native_pending": 0,
+        "logical_pending": 0,
+        "retained_upload_buffers": 3,
+        "retained_upload_bytes": 32744,
+        "total_upload_created": 3,
+        "total_upload_reused": 2202,
+        "gdi_handles": 1,
+        "user_handles": 7
+      },
+      "first_checkpoint": {
+        "product_baseline": "checkpoint",
+        "cycle": 0,
+        "frames": 0,
+        "compared_pixels": 0,
+        "cycle_wall_ms": 0.0,
+        "private_bytes": 23298048,
+        "working_set_bytes": 49389568,
+        "process_cpu_ticks": 21406250,
+        "native_resources": 6,
+        "native_resource_bytes": 1441792,
+        "generation": 1,
+        "native_pending": 0,
+        "logical_pending": 0,
+        "retained_upload_buffers": 3,
+        "retained_upload_bytes": 32744,
+        "total_upload_created": 3,
+        "total_upload_reused": 202,
+        "gdi_handles": 1,
+        "user_handles": 7
+      },
+      "trace_rows": 968,
+      "transitions": [
+        {
+          "gui_handle_trace": true,
+          "cycle": 1,
+          "warmup": true,
+          "phase": "start",
+          "gdi": 1,
+          "user": 7
+        }
+      ],
+      "mismatches": [],
+      "other_diagnostics": [],
+      "summary": {
+        "frame_count": 400,
+        "workloads_ms": {
+          "editor_cycle": {
+            "cpu_frame_ms": {
+              "count": 400,
+              "mean": 0.76133125,
+              "p50": 0.6869,
+              "p95": 1.2158,
+              "p99": 1.5699,
+              "variance": 0.061735016148437495,
+              "stddev": 0.24846532182265899
+            },
+            "completion_wait_ms": {
+              "count": 400,
+              "mean": 14.083152,
+              "p50": 14.2908,
+              "p95": 14.9532,
+              "p99": 15.3043,
+              "variance": 1.846376610296,
+              "stddev": 1.358814413485521
+            },
+            "update_ms": {
+              "count": 0,
+              "mean": null,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "variance": null,
+              "stddev": null
+            },
+            "layout_ms": {
+              "count": 0,
+              "mean": null,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "variance": null,
+              "stddev": null
+            },
+            "display_list_ms": {
+              "count": 0,
+              "mean": null,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "variance": null,
+              "stddev": null
+            },
+            "prepare_ms": {
+              "count": 400,
+              "mean": 0.014272,
+              "p50": 0.013,
+              "p95": 0.0251,
+              "p99": 0.0318,
+              "variance": 4.5446716e-05,
+              "stddev": 0.00674141795173686
+            },
+            "upload_ms": {
+              "count": 400,
+              "mean": 0.02074725,
+              "p50": 0.0119,
+              "p95": 0.0231,
+              "p99": 0.051,
+              "variance": 0.0092002524424375,
+              "stddev": 0.09591794640440078
+            },
+            "record_ms": {
+              "count": 400,
+              "mean": 0.41486249999999997,
+              "p50": 0.3744,
+              "p95": 0.652,
+              "p99": 0.9129,
+              "variance": 0.01698637319375,
+              "stddev": 0.1303317812114528
+            },
+            "submit_ms": {
+              "count": 400,
+              "mean": 0.09696825,
+              "p50": 0.0839,
+              "p95": 0.1518,
+              "p99": 0.1852,
+              "variance": 0.004909398766937499,
+              "stddev": 0.07006710188767264
+            },
+            "present_call_ms": {
+              "count": 400,
+              "mean": 0.20919049999999997,
+              "p50": 0.1835,
+              "p95": 0.331,
+              "p99": 0.5188,
+              "variance": 0.00781789390975,
+              "stddev": 0.08841885494480235
+            },
+            "gpu_pass_ms": {
+              "count": 400,
+              "mean": 0.400385,
+              "p50": 0.3759,
+              "p95": 0.6118,
+              "p99": 0.7885,
+              "variance": 0.014155508575,
+              "stddev": 0.11897692454841821
+            }
+          }
+        },
+        "cycle_wall_ms": {
+          "count": 80,
+          "mean": 256.866995,
+          "p50": 250.404,
+          "p95": 280.5565,
+          "p99": 281.0743,
+          "variance": 152.67345057322504,
+          "stddev": 12.35610984789408
+        },
+        "process_cpu_ms_per_cycle": {
+          "count": 80,
+          "mean": 207.6171875,
+          "p50": 203.125,
+          "p95": 390.625,
+          "p99": 421.875,
+          "variance": 9144.248962402344,
+          "stddev": 95.62556646839978
+        },
+        "memory": {
+          "private_bytes": {
+            "initial": 23298048,
+            "peak": 25874432,
+            "final": 25874432
+          },
+          "working_set_bytes": {
+            "initial": 49389568,
+            "peak": 51662848,
+            "final": 51081216
+          },
+          "native_resources": {
+            "initial": 6,
+            "peak": 6,
+            "final": 6
+          },
+          "native_resource_bytes": {
+            "initial": 1441792,
+            "peak": 1441792,
+            "final": 1441792
+          }
+        },
+        "compared_pixels": 31706800,
+        "composition_targets": {
+          "composition_targets_created": 0,
+          "composition_targets_reused": 0
+        },
+        "upload_frame_buffers": {
+          "upload_buffers_created": 0,
+          "upload_buffers_reused": 800
+        },
+        "upload_workload_buffers": {
+          "total_upload_created": 0,
+          "total_upload_reused": 2000
+        },
+        "upload_working_set": {
+          "retained_upload_buffers": 3,
+          "retained_upload_bytes": 32744
+        },
+        "gui_handles": {
+          "gdi_handles": {
+            "initial": 1,
+            "peak": 1,
+            "final": 1
+          },
+          "user_handles": {
+            "initial": 7,
+            "peak": 7,
+            "final": 7
+          }
+        }
+      }
+    },
+    "hardware-fresh": {
+      "exit_code": 1,
+      "wall_seconds": 17.712223199999926,
+      "last_checkpoint": {
+        "product_baseline": "checkpoint",
+        "cycle": 59,
+        "frames": 295,
+        "compared_pixels": 23383765,
+        "cycle_wall_ms": 279.9992,
+        "private_bytes": 122880000,
+        "working_set_bytes": 122486784,
+        "process_cpu_ticks": 135937500,
+        "native_resources": 3,
+        "native_resource_bytes": 1376256,
+        "generation": 1,
+        "native_pending": 0,
+        "logical_pending": 0,
+        "retained_upload_buffers": 0,
+        "retained_upload_bytes": 0,
+        "total_upload_created": 1680,
+        "total_upload_reused": 0,
+        "gdi_handles": 5,
+        "user_handles": 8
+      },
+      "first_checkpoint": {
+        "product_baseline": "checkpoint",
+        "cycle": 0,
+        "frames": 0,
+        "compared_pixels": 0,
+        "cycle_wall_ms": 0.0,
+        "private_bytes": 120709120,
+        "working_set_bytes": 120025088,
+        "process_cpu_ticks": 22031250,
+        "native_resources": 3,
+        "native_resource_bytes": 1376256,
+        "generation": 1,
+        "native_pending": 0,
+        "logical_pending": 0,
+        "retained_upload_buffers": 0,
+        "retained_upload_bytes": 0,
+        "total_upload_created": 205,
+        "total_upload_reused": 0,
+        "gdi_handles": 5,
+        "user_handles": 8
+      },
+      "trace_rows": 748,
+      "transitions": [
+        {
+          "gui_handle_trace": true,
+          "cycle": 1,
+          "warmup": true,
+          "phase": "start",
+          "gdi": 5,
+          "user": 8
+        },
+        {
+          "gui_handle_trace": true,
+          "cycle": 68,
+          "warmup": false,
+          "phase": "seek_41",
+          "gdi": 5,
+          "user": 9
+        }
+      ],
+      "mismatches": [
+        {
+          "gui_handle_mismatch": true,
+          "phase": "product_cycle",
+          "cycle": 60,
+          "baseline_gdi": 5,
+          "baseline_user": 8,
+          "observed_gdi": 5,
+          "observed_user": 9
+        }
+      ],
+      "other_diagnostics": [
+        "GDI or USER handle count changed at a settled checkpoint"
+      ]
+    },
+    "hardware-reuse": {
+      "exit_code": 1,
+      "wall_seconds": 17.26506799999993,
+      "last_checkpoint": {
+        "product_baseline": "checkpoint",
+        "cycle": 61,
+        "frames": 305,
+        "compared_pixels": 24176435,
+        "cycle_wall_ms": 235.3698,
+        "private_bytes": 104366080,
+        "working_set_bytes": 104030208,
+        "process_cpu_ticks": 133750000,
+        "native_resources": 6,
+        "native_resource_bytes": 1572864,
+        "generation": 1,
+        "native_pending": 0,
+        "logical_pending": 0,
+        "retained_upload_buffers": 3,
+        "retained_upload_bytes": 32744,
+        "total_upload_created": 3,
+        "total_upload_reused": 1727,
+        "gdi_handles": 5,
+        "user_handles": 8
+      },
+      "first_checkpoint": {
+        "product_baseline": "checkpoint",
+        "cycle": 0,
+        "frames": 0,
+        "compared_pixels": 0,
+        "cycle_wall_ms": 0.0,
+        "private_bytes": 104914944,
+        "working_set_bytes": 104026112,
+        "process_cpu_ticks": 22968750,
+        "native_resources": 6,
+        "native_resource_bytes": 1572864,
+        "generation": 1,
+        "native_pending": 0,
+        "logical_pending": 0,
+        "retained_upload_buffers": 3,
+        "retained_upload_bytes": 32744,
+        "total_upload_created": 3,
+        "total_upload_reused": 202,
+        "gdi_handles": 5,
+        "user_handles": 8
+      },
+      "trace_rows": 770,
+      "transitions": [
+        {
+          "gui_handle_trace": true,
+          "cycle": 1,
+          "warmup": true,
+          "phase": "start",
+          "gdi": 5,
+          "user": 8
+        },
+        {
+          "gui_handle_trace": true,
+          "cycle": 70,
+          "warmup": false,
+          "phase": "restore_effect",
+          "gdi": 5,
+          "user": 9
+        }
+      ],
+      "mismatches": [
+        {
+          "gui_handle_mismatch": true,
+          "phase": "product_cycle",
+          "cycle": 62,
+          "baseline_gdi": 5,
+          "baseline_user": 8,
+          "observed_gdi": 5,
+          "observed_user": 9
+        }
+      ],
+      "other_diagnostics": [
+        "GDI or USER handle count changed at a settled checkpoint"
+      ]
+    }
+  }
+}

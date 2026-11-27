@@ -5,6 +5,7 @@
 #include "../sdk/product_baseline.hpp"
 
 #include <psapi.h>
+#include <array>
 #include <chrono>
 #include <iostream>
 
@@ -18,6 +19,7 @@ struct Settings {
     unsigned baseline_cycles{};
     bool reuse_composition_targets{};
     bool reuse_upload_buffers{};
+    bool trace_gui_handles{};
 };
 
 inline unsigned secondsArgument(std::wstring_view value) {
@@ -108,10 +110,67 @@ inline void reportSample(std::string_view editor, std::string_view phase, double
         << ",\"presents\":" << s.presents << "}\n" << std::flush;
 }
 
-inline void sameResources(const Sample& baseline, const Sample& after) {
+// GetGuiResources aggregates several object kinds, so collect only the current
+// process's HWND classes on a diagnostic change. It is not a full USER inventory.
+struct GuiWindowInventory {
+    struct Window { std::uintptr_t id; DWORD thread; bool message_only; std::string class_name; };
+    std::vector<Window> windows;
+    bool complete = true;
+
+    bool add(HWND hwnd, bool message_only) {
+        DWORD process{};
+        const auto thread = GetWindowThreadProcessId(hwnd, &process);
+        if (process != GetCurrentProcessId()) return false;
+        std::array<char, 256> name{};
+        const auto length = GetClassNameA(hwnd, name.data(), static_cast<int>(name.size()));
+        if (!thread || !length) complete = false;
+        for (auto& c : name) if (c && (c < 32 || c > 126)) c = '?';
+        windows.push_back({reinterpret_cast<std::uintptr_t>(hwnd), thread, message_only, name.data()});
+        return true;
+    }
+
+    static BOOL CALLBACK child(HWND hwnd, LPARAM data) noexcept {
+        auto& inventory = *reinterpret_cast<GuiWindowInventory*>(data);
+        try { inventory.add(hwnd, false); }
+        catch (...) { inventory.complete = false; return FALSE; }
+        return TRUE;
+    }
+
+    static BOOL CALLBACK top(HWND hwnd, LPARAM data) noexcept {
+        auto& inventory = *reinterpret_cast<GuiWindowInventory*>(data);
+        try { if (inventory.add(hwnd, false)) EnumChildWindows(hwnd, child, data); }
+        catch (...) { inventory.complete = false; return FALSE; }
+        return TRUE;
+    }
+};
+
+inline void reportGuiWindows(std::string_view context, std::string_view phase, unsigned cycle) {
+    GuiWindowInventory inventory;
+    if (!EnumWindows(GuiWindowInventory::top, reinterpret_cast<LPARAM>(&inventory))) inventory.complete = false;
+    for (HWND hwnd{}; (hwnd = FindWindowExW(HWND_MESSAGE, hwnd, nullptr, nullptr));) inventory.add(hwnd, true);
+    std::ranges::sort(inventory.windows, {}, &GuiWindowInventory::Window::id);
+    std::cerr << "{\"gui_window_inventory\":true,\"context\":" << std::quoted(context) << ",\"phase\":" << std::quoted(phase)
+        << ",\"cycle\":" << cycle << ",\"complete\":" << std::boolalpha << inventory.complete << ",\"windows\":[";
+    bool first = true;
+    for (const auto& window : inventory.windows) {
+        if (!std::exchange(first, false)) std::cerr << ',';
+        std::cerr << "{\"id\":" << window.id << ",\"thread\":" << window.thread << ",\"message_only\":" << window.message_only
+            << ",\"class\":" << std::quoted(window.class_name) << '}';
+    }
+    std::cerr << "]}\n";
+}
+
+inline void sameResources(const Sample& baseline, const Sample& after, std::string_view phase = "soak", unsigned cycle = 0) {
     require(after.gpu.device_generation == baseline.gpu.device_generation && after.gpu.native_resources == baseline.gpu.native_resources &&
         after.gpu.native_resource_bytes == baseline.gpu.native_resource_bytes, "GPU resource baseline changed at a settled checkpoint");
-    require(after.gdi == baseline.gdi && after.user == baseline.user, "GDI or USER handle count changed at a settled checkpoint");
+    if (after.gdi != baseline.gdi || after.user != baseline.user) {
+        std::cerr << "{\"gui_handle_mismatch\":true,\"phase\":" << std::quoted(phase) << ",\"cycle\":" << cycle
+            << ",\"baseline_gdi\":" << baseline.gdi << ",\"baseline_user\":" << baseline.user
+            << ",\"observed_gdi\":" << after.gdi << ",\"observed_user\":" << after.user << "}\n";
+        // Failure remains a failure even if the optional inventory is unavailable.
+        try { reportGuiWindows("checkpoint", phase, cycle); } catch (...) {}
+        throw std::runtime_error("GDI or USER handle count changed at a settled checkpoint");
+    }
 }
 
 inline std::int64_t difference(std::uint64_t later, std::uint64_t earlier) {
@@ -198,9 +257,9 @@ void runProductBaseline(std::string_view editor, win32::App& app, Viewport& view
     const auto reference = must(viewport.device().finishFrame(viewport.capture()));
     const auto reference_hash = baseline::imageFingerprint(reference);
     baseline::header(editor, "sdk_profiled_present", viewport.window(), viewport.device(), validation,
-        settings.warmup_cycles, settings.baseline_cycles, reference_hash, settings.reuse_composition_targets, settings.reuse_upload_buffers);
+        settings.warmup_cycles, settings.baseline_cycles, reference_hash, settings.reuse_composition_targets, settings.reuse_upload_buffers, {}, true);
     const auto initial = sample(app, viewport);
-    baseline::checkpoint(0, 0, 0, 0., baseline::memory(viewport.device()));
+    baseline::checkpoint(0, 0, 0, 0., baseline::memory(viewport.device()), baseline::GuiHandles{initial.gdi, initial.user});
     std::vector<baseline::Frame> frames;
     frames.reserve(16);
     viewport.setBaselineFrames(&frames);
@@ -214,11 +273,11 @@ void runProductBaseline(std::string_view editor, win32::App& app, Viewport& view
         pump(app);
         const auto elapsed_ms = baseline::elapsedMs(start);
         const auto settled = sample(app, viewport);
-        sameResources(initial, settled);
+        sameResources(initial, settled, "product_cycle", index);
         require(frames.size() == settled.presents - previous_presents && !frames.empty(), "Product baseline lost editor presentations");
         previous_presents = settled.presents;
         for (const auto& frame : frames) baseline::writeFrame(++total_frames, index, "editor_cycle", frame);
-        baseline::checkpoint(index, total_frames, total_pixels, elapsed_ms, baseline::memory(viewport.device()));
+        baseline::checkpoint(index, total_frames, total_pixels, elapsed_ms, baseline::memory(viewport.device()), baseline::GuiHandles{settled.gdi, settled.user});
     }
     viewport.setBaselineFrames(nullptr);
     const auto restored = must(viewport.device().finishFrame(viewport.capture()));

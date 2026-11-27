@@ -1,0 +1,263 @@
+{
+  "exit_code": 0,
+  "wall_seconds": 22.334432500000048,
+  "last_checkpoint": {
+    "product_baseline": "checkpoint",
+    "cycle": 80,
+    "frames": 400,
+    "compared_pixels": 31706800,
+    "cycle_wall_ms": 234.7929,
+    "private_bytes": 24670208,
+    "working_set_bytes": 53252096,
+    "process_cpu_ticks": 167812500,
+    "native_resources": 3,
+    "native_resource_bytes": 1245184,
+    "generation": 1,
+    "native_pending": 0,
+    "logical_pending": 0,
+    "retained_upload_buffers": 0,
+    "retained_upload_bytes": 0,
+    "total_upload_created": 2205,
+    "total_upload_reused": 0,
+    "gdi_handles": 1,
+    "user_handles": 7
+  },
+  "first_checkpoint": {
+    "product_baseline": "checkpoint",
+    "cycle": 0,
+    "frames": 0,
+    "compared_pixels": 0,
+    "cycle_wall_ms": 0.0,
+    "private_bytes": 24403968,
+    "working_set_bytes": 52617216,
+    "process_cpu_ticks": 21718750,
+    "native_resources": 3,
+    "native_resource_bytes": 1245184,
+    "generation": 1,
+    "native_pending": 0,
+    "logical_pending": 0,
+    "retained_upload_buffers": 0,
+    "retained_upload_bytes": 0,
+    "total_upload_created": 205,
+    "total_upload_reused": 0,
+    "gdi_handles": 1,
+    "user_handles": 7
+  },
+  "trace_rows": 968,
+  "transitions": [
+    {
+      "gui_handle_trace": true,
+      "cycle": 1,
+      "warmup": true,
+      "phase": "start",
+      "gdi": 1,
+      "user": 7
+    }
+  ],
+  "mismatches": [],
+  "window_inventories": [
+    {
+      "gui_window_inventory": true,
+      "context": "trace",
+      "phase": "start",
+      "cycle": 1,
+      "complete": true,
+      "windows": [
+        {
+          "id": 329288,
+          "thread": 28596,
+          "message_only": false,
+          "class": "GraphicsUIDockWorkspace"
+        },
+        {
+          "id": 1313436,
+          "thread": 28596,
+          "message_only": false,
+          "class": "IME"
+        },
+        {
+          "id": 3214392,
+          "thread": 28596,
+          "message_only": false,
+          "class": "GraphicsUIMediaVideoSurface"
+        }
+      ]
+    }
+  ],
+  "other_diagnostics": [],
+  "summary": {
+    "frame_count": 400,
+    "workloads_ms": {
+      "editor_cycle": {
+        "cpu_frame_ms": {
+          "count": 400,
+          "mean": 0.83116725,
+          "p50": 0.7779,
+          "p95": 1.2421,
+          "p99": 1.523,
+          "variance": 0.0405607888024375,
+          "stddev": 0.2013970923385874
+        },
+        "completion_wait_ms": {
+          "count": 400,
+          "mean": 14.173786,
+          "p50": 14.3089,
+          "p95": 14.9367,
+          "p99": 15.1981,
+          "variance": 1.206934512104,
+          "stddev": 1.0986057127577664
+        },
+        "update_ms": {
+          "count": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "variance": null,
+          "stddev": null
+        },
+        "layout_ms": {
+          "count": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "variance": null,
+          "stddev": null
+        },
+        "display_list_ms": {
+          "count": 0,
+          "mean": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "variance": null,
+          "stddev": null
+        },
+        "prepare_ms": {
+          "count": 400,
+          "mean": 0.01213425,
+          "p50": 0.0108,
+          "p95": 0.021,
+          "p99": 0.0279,
+          "variance": 3.20214519375e-05,
+          "stddev": 0.005658750033134526
+        },
+        "upload_ms": {
+          "count": 400,
+          "mean": 0.1295875,
+          "p50": 0.1143,
+          "p95": 0.2081,
+          "p99": 0.3856,
+          "variance": 0.00395180969375,
+          "stddev": 0.06286342095169495
+        },
+        "record_ms": {
+          "count": 400,
+          "mean": 0.40999725,
+          "p50": 0.3885,
+          "p95": 0.6154,
+          "p99": 0.7875,
+          "variance": 0.0140654463174375,
+          "stddev": 0.11859783437077381
+        },
+        "submit_ms": {
+          "count": 400,
+          "mean": 0.08858325,
+          "p50": 0.0785,
+          "p95": 0.1418,
+          "p99": 0.209,
+          "variance": 0.0008647171444375,
+          "stddev": 0.029406073257704776
+        },
+        "present_call_ms": {
+          "count": 400,
+          "mean": 0.18608750000000002,
+          "p50": 0.1667,
+          "p95": 0.2966,
+          "p99": 0.3606,
+          "variance": 0.00482984389375,
+          "stddev": 0.06949707831089016
+        },
+        "gpu_pass_ms": {
+          "count": 400,
+          "mean": 0.39829974999999995,
+          "p50": 0.3747,
+          "p95": 0.6209,
+          "p99": 0.7151,
+          "variance": 0.0114992336249375,
+          "stddev": 0.10723447964594923
+        }
+      }
+    },
+    "cycle_wall_ms": {
+      "count": 80,
+      "mean": 254.63347625,
+      "p50": 249.5586,
+      "p95": 279.2334,
+      "p99": 280.491,
+      "variance": 142.77708565131093,
+      "stddev": 11.948936590814721
+    },
+    "process_cpu_ms_per_cycle": {
+      "count": 80,
+      "mean": 182.6171875,
+      "p50": 171.875,
+      "p95": 343.75,
+      "p99": 453.125,
+      "variance": 9219.932556152344,
+      "stddev": 96.02047987878598
+    },
+    "memory": {
+      "private_bytes": {
+        "initial": 24403968,
+        "peak": 25235456,
+        "final": 24670208
+      },
+      "working_set_bytes": {
+        "initial": 52617216,
+        "peak": 53813248,
+        "final": 53252096
+      },
+      "native_resources": {
+        "initial": 3,
+        "peak": 3,
+        "final": 3
+      },
+      "native_resource_bytes": {
+        "initial": 1245184,
+        "peak": 1245184,
+        "final": 1245184
+      }
+    },
+    "compared_pixels": 31706800,
+    "composition_targets": {
+      "composition_targets_created": 0,
+      "composition_targets_reused": 0
+    },
+    "upload_frame_buffers": {
+      "upload_buffers_created": 800,
+      "upload_buffers_reused": 0
+    },
+    "upload_workload_buffers": {
+      "total_upload_created": 2000,
+      "total_upload_reused": 0
+    },
+    "upload_working_set": {
+      "retained_upload_buffers": 0,
+      "retained_upload_bytes": 0
+    },
+    "gui_handles": {
+      "gdi_handles": {
+        "initial": 1,
+        "peak": 1,
+        "final": 1
+      },
+      "user_handles": {
+        "initial": 7,
+        "peak": 7,
+        "final": 7
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "exit_code": 1,
+  "wall_seconds": 17.712223199999926,
+  "last_checkpoint": {
+    "product_baseline": "checkpoint",
+    "cycle": 59,
+    "frames": 295,
+    "compared_pixels": 23383765,
+    "cycle_wall_ms": 279.9992,
+    "private_bytes": 122880000,
+    "working_set_bytes": 122486784,
+    "process_cpu_ticks": 135937500,
+    "native_resources": 3,
+    "native_resource_bytes": 1376256,
+    "generation": 1,
+    "native_pending": 0,
+    "logical_pending": 0,
+    "retained_upload_buffers": 0,
+    "retained_upload_bytes": 0,
+    "total_upload_created": 1680,
+    "total_upload_reused": 0,
+    "gdi_handles": 5,
+    "user_handles": 8
+  },
+  "first_checkpoint": {
+    "product_baseline": "checkpoint",
+    "cycle": 0,
+    "frames": 0,
+    "compared_pixels": 0,
+    "cycle_wall_ms": 0.0,
+    "private_bytes": 120709120,
+    "working_set_bytes": 120025088,
+    "process_cpu_ticks": 22031250,
+    "native_resources": 3,
+    "native_resource_bytes": 1376256,
+    "generation": 1,
+    "native_pending": 0,
+    "logical_pending": 0,
+    "retained_upload_buffers": 0,
+    "retained_upload_bytes": 0,
+    "total_upload_created": 205,
+    "total_upload_reused": 0,
+    "gdi_handles": 5,
+    "user_handles": 8
+  },
+  "trace_rows": 748,
+  "transitions": [
+    {
+      "gui_handle_trace": true,
+      "cycle": 1,
+      "warmup": true,
+      "phase": "start",
+      "gdi": 5,
+      "user": 8
+    },
+    {
+      "gui_handle_trace": true,
+      "cycle": 68,
+      "warmup": false,
+      "phase": "seek_41",
+      "gdi": 5,
+      "user": 9
+    }
+  ],
+  "mismatches": [
+    {
+      "gui_handle_mismatch": true,
+      "phase": "product_cycle",
+      "cycle": 60,
+      "baseline_gdi": 5,
+      "baseline_user": 8,
+      "observed_gdi": 5,
+      "observed_user": 9
+    }
+  ],
+  "other_diagnostics": [
+    "GDI or USER handle count changed at a settled checkpoint"
+  ]
+}

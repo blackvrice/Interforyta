@@ -12,7 +12,7 @@
 
 GPU는 UI 합성 pass timestamp이며 decode, D32 scene prepass, GPU upload 앞 구간, 실제 화면 표시 지연을 포함하지 않는다. CPU frame wall은 Settings의 WM_PAINT와 편집기의 native Present 준비~호출 범위로 서로 다르다. GPU 샘플을 즉시 회수하는 opt-in 직렬 측정이고, completion wait는 frame 시간과 따로 기록한다. Cycle wall에는 입력·해독/3D 장면 재구성·픽셀 readback 검증·샘플 대기가 포함되며 표시 FPS나 일반 사용자 latency로 해석하지 않는다. 일반 제품 Present 경로는 변경하지 않았다.
 
-Process PrivateUsage/WorkingSet과 SDK resource allocation bytes는 서로 다른 값이다. GPU residency/VRAM 전체를 뜻하지 않는다. Warmup 이후 동일 상태의 drained checkpoint를 매 cycle에서 기록한다. 프로세스 CPU 시간은 CPU tick 차이로 집계한다.
+Process PrivateUsage/WorkingSet과 SDK resource allocation bytes는 서로 다른 값이다. GPU residency/VRAM 전체를 뜻하지 않는다. Warmup 이후 동일 상태의 drained checkpoint를 매 cycle에서 기록한다. 프로세스 CPU 시간은 CPU tick 차이로 집계한다. 후속 editor receipt는 `gui_handles_sampled: true` 및 각 checkpoint의 `gdi_handles/user_handles`를 기록하고 초기와 정확한 일치를 검증한다. [GUI handle 진단](MEDIA_GUI_HANDLE_DIAGNOSTIC.md)
 
 ## 재현 및 분석
 

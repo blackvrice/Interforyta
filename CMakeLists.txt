@@ -442,6 +442,9 @@ if(GUI_BUILD_SDK_ADAPTER)
         add_test(NAME sdk_media_editor_product_baseline_smoke COMMAND gui_media_editor_win32 --soak-video
           "${PROJECT_BINARY_DIR}/product-baseline-smoke/media" --warp --warmup 8 --product-baseline 2)
         set_tests_properties(sdk_media_editor_product_baseline_smoke PROPERTIES RUN_SERIAL TRUE TIMEOUT 90)
+        add_test(NAME media_decode_handle_probe_smoke COMMAND gui_media_editor_win32 --diagnose-decode-handles
+          "${PROJECT_BINARY_DIR}/media-decode-handle-smoke" 2)
+        set_tests_properties(media_decode_handle_probe_smoke PROPERTIES RUN_SERIAL TRUE TIMEOUT 90)
       endif()
     endif()
     if(GUI_BUILD_CORE_EXAMPLES)

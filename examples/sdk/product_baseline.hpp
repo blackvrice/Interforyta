@@ -84,7 +84,8 @@ inline std::string imageFingerprint(const sdk::OffscreenImage& image) {
 }
 
 inline void header(std::string_view app, std::string_view cpu_scope, HWND hwnd, sdk::Renderer& renderer,
-                   bool validation, unsigned warmup, unsigned cycles, std::string_view reference, bool composition_reuse, bool upload_reuse, std::string_view alternate = {}) {
+                   bool validation, unsigned warmup, unsigned cycles, std::string_view reference, bool composition_reuse, bool upload_reuse,
+                   std::string_view alternate = {}, bool gui_handles_sampled = false) {
     RECT extent{};
     require(GetClientRect(hwnd, &extent) && extent.right > 0 && extent.bottom > 0, "Read baseline client extent");
     const auto& selection = renderer.selection();
@@ -97,8 +98,9 @@ inline void header(std::string_view app, std::string_view cpu_scope, HWND hwnd, 
         << ",\"width\":" << extent.right << ",\"height\":" << extent.bottom << ",\"dpi\":" << GetDpiForWindow(hwnd)
         << ",\"warmup\":" << warmup << ",\"cycles\":" << cycles
         << ",\"composition_reuse\":" << composition_reuse
-        << ",\"upload_reuse\":" << upload_reuse
-        << ",\"reference_hashes\":[" << std::quoted(reference);
+        << ",\"upload_reuse\":" << upload_reuse;
+    if (gui_handles_sampled) std::cout << ",\"gui_handles_sampled\":true";
+    std::cout << ",\"reference_hashes\":[" << std::quoted(reference);
     if (!alternate.empty()) std::cout << ',' << std::quoted(alternate);
     std::cout << "]}\n";
 }
@@ -146,7 +148,10 @@ inline Memory memory(sdk::Renderer& renderer) {
     result.cpu_ticks = ticks(kernel) + ticks(user);
     return result;
 }
-inline void checkpoint(unsigned cycle, std::uint64_t frames, std::uint64_t pixels, double cycle_ms, const Memory& m) {
+struct GuiHandles { DWORD gdi{}, user{}; };
+
+inline void checkpoint(unsigned cycle, std::uint64_t frames, std::uint64_t pixels, double cycle_ms, const Memory& m,
+                       std::optional<GuiHandles> handles = std::nullopt) {
     std::cout << "{\"product_baseline\":\"checkpoint\",\"cycle\":" << cycle << ",\"frames\":" << frames
         << ",\"compared_pixels\":" << pixels << ",\"cycle_wall_ms\":"; number(cycle_ms);
     std::cout << ",\"private_bytes\":" << m.private_bytes << ",\"working_set_bytes\":" << m.working_bytes
@@ -154,7 +159,9 @@ inline void checkpoint(unsigned cycle, std::uint64_t frames, std::uint64_t pixel
         << ",\"native_resource_bytes\":" << m.gpu.native_resource_bytes << ",\"generation\":" << m.gpu.device_generation
         << ",\"native_pending\":" << m.gpu.native_pending_submissions << ",\"logical_pending\":" << m.gpu.pending_frames
         << ",\"retained_upload_buffers\":" << m.gpu.retained_upload_buffers << ",\"retained_upload_bytes\":" << m.gpu.retained_upload_bytes
-        << ",\"total_upload_created\":" << m.gpu.upload_buffers_created << ",\"total_upload_reused\":" << m.gpu.upload_buffers_reused << "}\n";
+        << ",\"total_upload_created\":" << m.gpu.upload_buffers_created << ",\"total_upload_reused\":" << m.gpu.upload_buffers_reused;
+    if (handles) std::cout << ",\"gdi_handles\":" << handles->gdi << ",\"user_handles\":" << handles->user;
+    std::cout << "}\n";
 }
 inline void complete(std::uint64_t frames, std::uint64_t pixels) {
     std::cout << "{\"product_baseline\":\"complete\",\"frames\":" << frames << ",\"compared_pixels\":" << pixels

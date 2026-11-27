@@ -89,6 +89,20 @@ class ProductBaselineTests(unittest.TestCase):
         records = receipt(); del records[3]
         with self.assertRaises(ValueError): validate(raw(records), "settings", "warp", 1)
 
+    def test_editor_gui_handles_strict_receipt(self):
+        rows = receipt("media")
+        rows[0]["gui_handles_sampled"] = True
+        for row in (rows[1], rows[-2]):
+            row.update(gdi_handles=6, user_handles=11)
+        _, frames, checkpoints = validate(raw(rows), "media", "warp", 1)
+        self.assertEqual(summarize(frames, checkpoints)["gui_handles"]["user_handles"], {"initial": 11, "peak": 11, "final": 11})
+        for key, value in (("gdi_handles", 7), ("user_handles", 10), ("gdi_handles", 0), ("user_handles", True)):
+            changed = copy.deepcopy(rows)
+            changed[-2][key] = value
+            with self.assertRaises(ValueError): validate(raw(changed), "media", "warp", 1)
+        del rows[-2]["gdi_handles"]
+        with self.assertRaises(ValueError): validate(raw(rows), "media", "warp", 1)
+
     def test_correctness_gate_requires_validation(self):
         proof = dict(settings_frame_profiler="passed", adapter="Microsoft Basic Render Driver", validation_errors=0)
         self.assertEqual(gate(raw([proof]), "settings", "warp"), proof)
