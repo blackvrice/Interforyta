@@ -127,6 +127,10 @@ int main(int argc, char** argv) {
     MockRenderer mock;
     if (!display || !mock.replay(*display) || mock.recording()->treeRevision() != 1 || mock.recording()->draws().size() != 2 ||
         mock.recording()->draws()[1].visible_bounds != LayoutRect{0, 5, 24, 10}) return 1;
+    // The installed Core understands logical image commands without an SDK target.
+    const DrawImage image{{0, 0, 2, 2}, {4, 1, 7}, {0, 0, 1, 1}, {255, 255, 255, 192}};
+    if (!mock.replay(std::array<RenderCommand, 1>{image}, 2) ||
+        mock.recording()->draws().size() != 1 || std::get<DrawImage>(mock.recording()->draws()[0].command) != image) return 1;
     Button button(**input, child);
     if (!button.setEnabled(true)) return 1;
     unsigned activations{};

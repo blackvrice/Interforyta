@@ -8,11 +8,13 @@
 #include <span>
 #include <string_view>
 
-namespace gfx { struct Fence; }
+namespace gfx { struct Fence; class Texture; }
 
 namespace graphics_ui::sdk {
 
 struct ExternalDeviceContext;
+struct ExternalRenderTarget;
+struct ExternalFrameReceipt;
 
 enum class Backend { d3d12, vulkan, metal };
 enum class AdapterClass { hardware, software };
@@ -27,7 +29,7 @@ enum class ErrorCode {
     invalid_argument, invalid_state, wrong_thread, wrong_device, unsupported_backend,
     adapter_not_found, unsupported_target, unsupported_capability, unsupported_command,
     out_of_memory, limit_exceeded, device_lost, timeout, backend_failure,
-    stale_frame, queue_full, stale_viewport, submission_declined,
+    stale_frame, queue_full, stale_viewport, submission_declined, stale_image,
 };
 
 struct Error {
@@ -86,6 +88,8 @@ struct Capabilities {
     bool viewport_composition{};
     bool gpu_pass_timing{};
     bool depth_viewport{};
+    bool external_images{};
+    bool external_render_target{};
 };
 
 struct Selection {
@@ -261,6 +265,14 @@ public:
     // Copy borrowed, straight RGBA8 pixels into an immutable image. Sampling on this renderer's
     // queue is ordered after the upload. The caller can release the bytes when this returns.
     [[nodiscard]] Result<ViewportImage> uploadViewport(TextureView source);
+    // Register a same-device RGBA8 texture without uploading or copying it.
+    // The handle becomes stale on unregister or renderer/device retirement.
+    [[nodiscard]] Result<core::ImageHandle> registerExternalImage(std::shared_ptr<gfx::Texture> texture);
+    [[nodiscard]] Result<void> unregisterExternalImage(core::ImageHandle image);
+    // Replace the host-provided target using the display list. No readback or
+    // presentation is performed; the real graphics queue fence is returned.
+    [[nodiscard]] Result<ExternalFrameReceipt> submitExternalFrame(const core::DisplayList& list,
+        const ExternalRenderTarget& target, core::RenderColor clear, DisplayListOptions options = {});
     // Queue a GPU frame without waiting. The immutable list can be destroyed after this call.
     [[nodiscard]] Result<FrameTicket> submitFrame(const core::DisplayList& list, OffscreenTarget target,
                                                  DisplayListOptions options = {});

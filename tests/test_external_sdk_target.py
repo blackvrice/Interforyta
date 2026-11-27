@@ -108,6 +108,9 @@ def build_consumer(args, run_dir, case, *options):
     if args.context:
         options += ("-DCONSUMER_ENABLE_CONTEXT_TESTS=ON",)
         targets.append("external_sdk_context_consumer")
+    if args.images:
+        options += ("-DCONSUMER_ENABLE_IMAGE_TESTS=ON",)
+        targets.append("external_sdk_image_consumer")
     build = configure(args, run_dir, case, *options)
     run([args.cmake, "--build", build, "--config", args.configuration,
          "--target", *targets, "--parallel", args.parallel],
@@ -133,6 +136,12 @@ def build_consumer(args, run_dir, case, *options):
         if context_identities != identities[:1]:
             raise RuntimeError(f"Unexpected external context identity: {context_identities}")
         audit["external_context"] = True
+    if args.images:
+        image_identities = [line.split("image_fingerprint=", 1)[1].split()[0]
+                            for line in log.splitlines() if "image_fingerprint=" in line]
+        if image_identities != identities[:1]:
+            raise RuntimeError(f"Unexpected external image identity: {image_identities}")
+        audit["external_images"] = True
     return build, audit
 
 
@@ -149,7 +158,10 @@ def main():
     parser.add_argument("--parallel", type=int, default=2)
     parser.add_argument("--warp", action="store_true")
     parser.add_argument("--context", action="store_true", help="Also verify the borrowed device contract on WARP")
+    parser.add_argument("--images", action="store_true", help="Also verify DrawImage/external targets on WARP")
     args = parser.parse_args()
+    if args.images and not args.warp:
+        parser.error("--images requires --warp")
     if args.context and not args.warp:
         parser.error("--context requires --warp")
     if args.warp and os.name != "nt":

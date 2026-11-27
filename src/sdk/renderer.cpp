@@ -14,6 +14,8 @@
 #include <string_view>
 #include <thread>
 #include <type_traits>
+#include <unordered_map>
+#include <unordered_set>
 #include <utility>
 
 namespace graphics_ui::sdk {
@@ -137,7 +139,7 @@ float4 OpaqueViewportPS(Fragment input) : SV_Target0 {
 }
 Accumulated ViewportPS(Fragment input) {
     if (input.uv.x <= -2.0 && input.uv.x > -6.0)
-        return accumulate(image.SampleLevel(pointClamp, float2(-3.0 - input.uv.x, input.uv.y), 0.0));
+        return accumulate(image.SampleLevel(pointClamp, float2(-3.0 - input.uv.x, input.uv.y), 0.0) * input.color);
     float4 color = visualColor(input);
     if (input.uv.x >= 0.0) color.a *= opacity.Load(int3(int2(input.uv), 0)).a;
     return accumulate(color);
@@ -269,6 +271,7 @@ PixelRect toPixels(LayoutRect bounds, OffscreenTarget target, double scale) noex
 struct DrawBatch {
     PixelRect clip;
     std::uint32_t first_index, index_count;
+    std::uint64_t image_id{}; // Zero selects the existing solid/glyph/viewport batch.
 };
 
 struct DisplayGeometry {
@@ -278,6 +281,7 @@ struct DisplayGeometry {
     bool source_over{};
     bool uses_glyphs{};
     bool uses_viewport{};
+    bool uses_images{};
     std::uint32_t clipped_glyph_quads{};
 };
 
@@ -310,7 +314,9 @@ struct PendingFrame {
     gfx::TexturePtr viewport;
 };
 
-enum class FrameOutput { readback, present, viewport };
+enum class FrameOutput { readback, present, viewport, external_target };
+
+using ImageTextures = std::unordered_map<std::uint64_t, gfx::TexturePtr>;
 
 struct FrameRecording {
     std::span<const DrawBatch> batches;
@@ -322,6 +328,9 @@ struct FrameRecording {
     bool direct_viewport{};
     std::uint32_t clipped_glyph_quads{};
     bool prepared_geometry_reused{};
+    const ImageTextures* images{};
+    gfx::TexturePtr external_target;
+    gfx::ResourceState external_final_state = gfx::ResourceState::ShaderRead;
 };
 
 struct AttachedSurface {
@@ -336,7 +345,7 @@ struct QuadUv {
 };
 
 Result<void> appendQuad(DisplayGeometry& geometry, LayoutRect bounds, PixelRect clip, OffscreenTarget target,
-                        const std::array<RenderColor, 4>& colors, QuadUv uv) {
+                        const std::array<RenderColor, 4>& colors, QuadUv uv, std::uint64_t image_id = 0) {
     if (geometry.vertices.size() > max_buffer_view_bytes / sizeof(GeometryVertex) - 4 ||
         geometry.indices.size() > max_buffer_view_bytes / sizeof(std::uint32_t) - 6)
         return std::unexpected(Error{ErrorCode::limit_exceeded, "Display geometry exceeds the SDK buffer view sizes"});
@@ -348,8 +357,8 @@ Result<void> appendQuad(DisplayGeometry& geometry, LayoutRect bounds, PixelRect 
     geometry.vertices.insert(geometry.vertices.end(), {
         {left, top, uv.left, uv.top, colors[0]}, {right, top, uv.right, uv.top, colors[1]},
         {right, bottom, uv.right, uv.bottom, colors[2]}, {left, bottom, uv.left, uv.bottom, colors[3]}});
-    if (geometry.batches.empty() || geometry.batches.back().clip != clip)
-        geometry.batches.push_back({clip, static_cast<std::uint32_t>(geometry.indices.size()), 0});
+    if (geometry.batches.empty() || geometry.batches.back().clip != clip || geometry.batches.back().image_id != image_id)
+        geometry.batches.push_back({clip, static_cast<std::uint32_t>(geometry.indices.size()), 0, image_id});
     geometry.batches.back().index_count += 6;
     geometry.indices.insert(geometry.indices.end(), {base, base + 1, base + 2, base, base + 2, base + 3});
     return {};
@@ -448,6 +457,33 @@ Result<void> appendShadow(DisplayGeometry& geometry, const core::DropShadow& sha
     return {};
 }
 
+std::pair<float, float> sampleEdges(std::uint32_t first, std::uint32_t past, double origin, double extent) noexcept {
+    if (past - first == 1) {
+        const auto center = float(std::clamp((first + 0.5 - origin) / extent, 0.0, 1.0));
+        return {center, center};
+    }
+    return {float((first - origin) / extent), float((past - origin) / extent)};
+}
+
+Result<void> appendImage(DisplayGeometry& geometry, const core::DrawImage& image, PixelRect visible,
+                         PixelRect viewport, OffscreenTarget target, double scale, bool supports_source_over) {
+    if (auto blend = requireComposition(geometry, supports_source_over); !blend) return blend;
+    const auto left = image.bounds.x * scale, top = image.bounds.y * scale;
+    const auto width = image.bounds.width * scale, height = image.bounds.height * scale;
+    if (!std::isfinite(left) || !std::isfinite(top) || !std::isfinite(left + width) ||
+        !std::isfinite(top + height) || !(width > 0) || !(height > 0))
+        return std::unexpected(Error{ErrorCode::invalid_argument, "Image bounds must have finite positive pixel extent"});
+    const auto [x0, x1] = sampleEdges(visible.left, visible.right, left, width);
+    const auto [y0, y1] = sampleEdges(visible.top, visible.bottom, top, height);
+    // Use the existing viewport sampling sentinel. At pixel centers the interpolation
+    // maps the clipped destination into the original normalized UV rectangle.
+    auto u = [&](float ratio) { return float(-3.0 - (image.uv.x + image.uv.width * ratio)); };
+    auto v = [&](float ratio) { return float(image.uv.y + image.uv.height * ratio); };
+    geometry.uses_images = true;
+    return appendQuad(geometry, pixelBounds(visible), viewport, target,
+                      {image.tint, image.tint, image.tint, image.tint}, {u(x0), v(y0), u(x1), v(y1)}, image.image.value);
+}
+
 Result<DisplayGeometry> prepare(const core::RenderRecording& recording, OffscreenTarget target,
                                 const DisplayListOptions& options, bool supports_source_over, detail::GlyphAtlas* glyph_atlas,
                                 bool batch_clipped_glyphs) {
@@ -469,13 +505,6 @@ Result<DisplayGeometry> prepare(const core::RenderRecording& recording, Offscree
         if (visible.left < visible.right && visible.top < visible.bottom) {
             const auto [x0, y0] = clipPosition(visible.left, visible.top, target);
             const auto [x1, y1] = clipPosition(visible.right, visible.bottom, target);
-            const auto sampleEdges = [](std::uint32_t first, std::uint32_t past, double origin, double extent) {
-                if (past - first == 1) {
-                    const auto center = float(std::clamp((first + 0.5 - origin) / extent, 0.0, 1.0));
-                    return std::pair{center, center};
-                }
-                return std::pair{float((first - origin) / extent), float((past - origin) / extent)};
-            };
             const auto [u0, u1] = sampleEdges(visible.left, visible.right, left, width);
             const auto [v0, v1] = sampleEdges(visible.top, visible.bottom, top, height);
             // Negative coordinates below the solid sentinel identify viewport sampling in the mixed draw.
@@ -510,6 +539,9 @@ Result<DisplayGeometry> prepare(const core::RenderRecording& recording, Offscree
                 return std::unexpected(std::move(result.error()));
         } else if (const auto* gradient = std::get_if<core::LinearGradient>(&draw.command)) {
             if (auto result = appendGradient(geometry, *gradient, visible, viewport, target, options.dpi_scale, supports_source_over); !result)
+                return std::unexpected(std::move(result.error()));
+        } else if (const auto* image = std::get_if<core::DrawImage>(&draw.command)) {
+            if (auto result = appendImage(geometry, *image, visible, viewport, target, options.dpi_scale, supports_source_over); !result)
                 return std::unexpected(std::move(result.error()));
         } else {
             if (!glyph_atlas)
@@ -873,6 +905,18 @@ TextureUpload uploadTexture(gfx::Device& device, gfx::CommandList& commands, Upl
     return {std::move(texture), std::move(upload), footprint.size};
 }
 
+void drawBatch(gfx::CommandList& commands, const DrawBatch& batch, PixelRect& active_scissor, FrameStatistics& statistics) {
+    // A new pass begins with the full target scissor on the pinned D3D12 route.
+    if (batch.clip != active_scissor) {
+        const auto [left, top, right, bottom] = batch.clip;
+        checked(commands.setScissor(left, top, right - left, bottom - top), "Set display-list scissor");
+        active_scissor = batch.clip;
+        ++statistics.scissor_calls;
+    }
+    checked(commands.drawIndexed(batch.index_count, 1, batch.first_index), "Draw ordered display-list batch");
+    ++statistics.draw_calls;
+}
+
 void drawGeometry(gfx::CommandList& commands, std::uint32_t index_count, std::span<const DrawBatch> batches,
                   PixelRect active_scissor, FrameStatistics& statistics) {
     if (batches.empty()) {
@@ -880,17 +924,7 @@ void drawGeometry(gfx::CommandList& commands, std::uint32_t index_count, std::sp
         ++statistics.draw_calls;
         return;
     }
-    for (const auto& batch : batches) {
-        // A new pass begins with the full target scissor on the pinned D3D12 route.
-        if (batch.clip != active_scissor) {
-            const auto [left, top, right, bottom] = batch.clip;
-            checked(commands.setScissor(left, top, right - left, bottom - top), "Set display-list scissor");
-            active_scissor = batch.clip;
-            ++statistics.scissor_calls;
-        }
-        checked(commands.drawIndexed(batch.index_count, 1, batch.first_index), "Draw ordered display-list batch");
-        ++statistics.draw_calls;
-    }
+    for (const auto& batch : batches) drawBatch(commands, batch, active_scissor, statistics);
 }
 
 Error coreError(core::ErrorCode error) {
@@ -907,6 +941,33 @@ void validateGpuTarget(OffscreenTarget target) {
 void validateDpi(const DisplayListOptions& options) {
     if (!std::isfinite(options.dpi_scale) || options.dpi_scale <= 0.0)
         throw SdkFailure{{ErrorCode::invalid_argument, "DPI scale must be finite and positive"}};
+}
+
+template<class Description>
+bool simpleTexture(const Description& desc) noexcept {
+    // The older verified SDK exposes only single-sample 2D textures. Newer
+    // SDKs also expose dimensions/subresources; reject unsupported views.
+    if constexpr (requires { desc.dimension; desc.depth; desc.mipLevels; desc.arrayLayers; desc.sampleCount; }) {
+        using Dimension = decltype(desc.dimension);
+        return desc.dimension == Dimension::Texture2D && desc.depth == 1 && desc.mipLevels == 1 &&
+            desc.arrayLayers == 1 && desc.sampleCount == 1;
+    }
+    return true;
+}
+
+gfx::TextureDesc validateExternalTexture(const gfx::TexturePtr& texture, bool target) {
+    if (!texture || !texture.use_count())
+        throw SdkFailure{{ErrorCode::invalid_argument, "External texture requires a strong reference"}};
+    const auto desc = texture->description();
+    checked(gfx::validateTextureDescription(desc), "Validate external texture description");
+    if (desc.format != gfx::Format::RGBA8UNorm || desc.depthStencil || !simpleTexture(desc) || (target && !desc.renderTarget))
+        throw SdkFailure{{ErrorCode::unsupported_target, "External images/targets require ordinary single-sample RGBA8 2D textures"}};
+    return desc;
+}
+
+bool validFinalState(gfx::ResourceState state) noexcept {
+    return state == gfx::ResourceState::ShaderRead || state == gfx::ResourceState::RenderTarget ||
+        state == gfx::ResourceState::CopySource || state == gfx::ResourceState::Common;
 }
 
 void verifyDevice(gfx::Device& device, const AdapterInfo& adapter) {
@@ -1009,6 +1070,32 @@ struct Renderer::Impl {
         return image->texture;
     }
 
+    const gfx::TexturePtr& imageTexture(core::ImageHandle image) const {
+        if (!image)
+            throw SdkFailure{{ErrorCode::invalid_argument, "Empty image handle"}};
+        if (image.owner != renderer_id)
+            throw SdkFailure{{ErrorCode::wrong_device, "Image belongs to another renderer"}};
+        if (image.generation != device_generation)
+            throw SdkFailure{{ErrorCode::stale_image, "Image belongs to a retired device generation"}};
+        const auto found = image_registry.find(image.value);
+        if (found == image_registry.end())
+            throw SdkFailure{{ErrorCode::stale_image, "Image is no longer registered"}};
+        return found->second;
+    }
+
+    ImageTextures resolveImages(const core::DisplayList& list) const {
+        ImageTextures images;
+        if (!list.containsImages()) return images;
+        for (const auto& command : list.commands()) {
+            if (const auto* image = std::get_if<core::DrawImage>(&command)) {
+                // Resolve every command before any GPU resource allocation or cache mutation.
+                const auto& texture = imageTexture(image->image);
+                images.try_emplace(image->image.value, texture);
+            }
+        }
+        return images;
+    }
+
     gfx::TexturePtr allocateViewportTexture(gfx::TextureDesc description, const char* operation) {
         if (options.reuse_viewport_textures) return viewport_cache.acquire(*device, description, operation);
         return checked(device->createTexture(description), operation);
@@ -1085,7 +1172,7 @@ struct Renderer::Impl {
     }
 
     const DisplayGeometry* findGeometry(const core::DisplayList& list, OffscreenTarget target, const DisplayListOptions& display) noexcept {
-        if (!options.reuse_prepared_geometry) return nullptr;
+        if (!options.reuse_prepared_geometry || list.containsImages()) return nullptr;
         const auto revision = glyph_atlas ? glyph_atlas->revision() : 0;
         for (std::size_t index = 0; index < geometry_cache.size(); ++index) {
             const auto& entry = geometry_cache[index];
@@ -1099,7 +1186,7 @@ struct Renderer::Impl {
 
     const DisplayGeometry* rememberGeometry(const core::DisplayList& list, OffscreenTarget target, const DisplayListOptions& display,
                                             DisplayGeometry& geometry) noexcept {
-        if (!options.reuse_prepared_geometry || list.commands().size() > 4096) return &geometry;
+        if (!options.reuse_prepared_geometry || list.containsImages() || list.commands().size() > 4096) return &geometry;
         constexpr std::size_t entry_limit = 2 * 1024 * 1024;
         std::size_t remaining = entry_limit;
         const auto charge = [&](std::size_t count, std::size_t stride) {
@@ -1147,6 +1234,8 @@ struct Renderer::Impl {
             capabilities.device_recovery = false;
             capabilities.device_loss_testing = false;
             capabilities.gpu_pass_timing = false;
+            capabilities.external_images = bool(candidate_pipelines.viewport);
+            capabilities.external_render_target = capabilities.rgba8_offscreen;
         }
         selection.adapter = std::move(adapter);
         selection.capabilities = capabilities;
@@ -1235,8 +1324,8 @@ struct Renderer::Impl {
         const bool reads_pixels = recording.output == FrameOutput::readback;
         const bool source_over = recording.source_over, uses_glyphs = recording.uses_glyphs;
         const gfx::TextureDesc color_description{target.width, target.height, gfx::Format::RGBA8UNorm, true};
-        auto color = recording.backbuffer;
-        if (!renders_surface) {
+        auto color = recording.external_target ? recording.external_target : recording.backbuffer;
+        if (!color) {
             color = recording.output == FrameOutput::viewport
                 ? allocateViewportTexture(color_description, "Create viewport color target")
                 : checked(device->createTexture(color_description), "Create offscreen color target");
@@ -1249,6 +1338,19 @@ struct Renderer::Impl {
         }
         auto lease = command_cache.acquire(*device, options.reuse_command_lists);
         auto& commands = lease.commands;
+        if (recording.external_target) {
+            // An ordinary texture must be sampleable. Reject foreign resources
+            // and swapchain buffers before any UI upload/submit.
+            checked(commands->transition(color, gfx::ResourceState::ShaderRead), "Validate external render target ownership");
+        }
+        if (recording.images) {
+            std::unordered_set<std::uint64_t> transitioned;
+            for (const auto& batch : recording.batches) {
+                if (batch.image_id && transitioned.insert(batch.image_id).second)
+                    checked(commands->transition(recording.images->at(batch.image_id), gfx::ResourceState::ShaderRead),
+                            "Transition external image for sampling");
+            }
+        }
         if (profile) {
             const auto now = Clock::now();
             profile->record_cpu_ms = milliseconds(now - stage);
@@ -1309,22 +1411,48 @@ struct Renderer::Impl {
             const auto& text_pipeline = uses_glyphs ? pipelines.glyphs : pipelines.accumulate;
             const auto& composition_pipeline = recording.viewport ? pipelines.viewport : text_pipeline;
             const auto& pipeline = source_over ? composition_pipeline : geometry_pipeline;
-            checked(commands->setPipeline(pipeline), "Set geometry pipeline");
-            checked(commands->bindVertexBuffer(0, vertices, sizeof(GeometryVertex)), "Bind geometry vertices");
-            checked(commands->bindIndexBuffer(indices, gfx::IndexFormat::UInt32), "Bind geometry indices");
-            if (sampled.texture)
-                checked(commands->bindResources({{{0, 0, sampled.texture}}, {}}), "Bind uploaded texture");
             const auto& atlas = updated_atlas.texture ? updated_atlas.texture : glyph_texture;
-            if (recording.direct_viewport) {
-                checked(commands->bindResources({{{0, 0, recording.viewport}}, {}}), "Bind opaque viewport texture");
-            } else if (recording.viewport) {
-                const auto& mask = uses_glyphs ? atlas : recording.viewport;
-                checked(commands->bindResources({{{0, 0, recording.viewport}, {0, 1, mask}}, {}}), "Bind viewport and glyph sources");
-            } else if (uses_glyphs) {
-                checked(commands->bindResources({{{0, 0, atlas}}, {}}), "Bind glyph atlas");
+            const auto bindGeometry = [&](const gfx::PipelinePtr& current) {
+                checked(commands->setPipeline(current), "Set geometry pipeline");
+                checked(commands->bindVertexBuffer(0, vertices, sizeof(GeometryVertex)), "Bind geometry vertices");
+                checked(commands->bindIndexBuffer(indices, gfx::IndexFormat::UInt32), "Bind geometry indices");
+            };
+            const auto bindNormal = [&] {
+                bindGeometry(pipeline);
+                if (sampled.texture)
+                    checked(commands->bindResources({{{0, 0, sampled.texture}}, {}}), "Bind uploaded texture");
+                if (recording.direct_viewport) {
+                    checked(commands->bindResources({{{0, 0, recording.viewport}}, {}}), "Bind opaque viewport texture");
+                } else if (recording.viewport) {
+                    const auto& mask = uses_glyphs ? atlas : recording.viewport;
+                    checked(commands->bindResources({{{0, 0, recording.viewport}, {0, 1, mask}}, {}}), "Bind viewport and glyph sources");
+                } else if (uses_glyphs) {
+                    checked(commands->bindResources({{{0, 0, atlas}}, {}}), "Bind glyph atlas");
+                }
+            };
+            if (!recording.images) {
+                bindNormal();
+                drawGeometry(*commands, static_cast<std::uint32_t>(geometry.indices.size()), recording.batches,
+                             {0, 0, target.width, target.height}, statistics);
+            } else {
+                PixelRect scissor{0, 0, target.width, target.height};
+                std::optional<std::uint64_t> active_image;
+                for (const auto& batch : recording.batches) {
+                    if (active_image != batch.image_id) {
+                        active_image = batch.image_id;
+                        if (batch.image_id) {
+                            const auto& texture = recording.images->at(batch.image_id);
+                            bindGeometry(pipelines.viewport);
+                            // UV selects the sampled branch; the unused glyph slot
+                            // binds the same texture to complete the SDK layout.
+                            checked(commands->bindResources({{{0, 0, texture}, {0, 1, texture}}, {}}), "Bind external image");
+                        } else {
+                            bindNormal();
+                        }
+                    }
+                    drawBatch(*commands, batch, scissor, statistics);
+                }
             }
-            drawGeometry(*commands, static_cast<std::uint32_t>(geometry.indices.size()), recording.batches,
-                         {0, 0, target.width, target.height}, statistics);
         }
         checked(commands->endRenderPass(), "End geometry render pass");
         if (source_over) {
@@ -1354,6 +1482,8 @@ struct Renderer::Impl {
             checked(commands->transition(color, gfx::ResourceState::Present), "Restore current backbuffer to Present state");
         if (recording.output == FrameOutput::viewport)
             checked(commands->transition(color, gfx::ResourceState::ShaderRead), "Publish viewport for sampling on this queue");
+        if (recording.external_target)
+            checked(commands->transition(color, recording.external_final_state), "Publish external target to its requested state");
         checked(commands->end(), "Close geometry command list");
         if (profile) {
             const auto now = Clock::now();
@@ -1398,9 +1528,14 @@ struct Renderer::Impl {
 
     PendingFrame recordDisplay(const core::DisplayList& list, OffscreenTarget target, const DisplayListOptions& display,
                                bool to_surface, FrameOutput output = FrameOutput::readback, bool measure_gpu = false,
-                               ProfiledPresentReceipt* profile = nullptr) {
+                               ProfiledPresentReceipt* profile = nullptr, gfx::TexturePtr external_target = {},
+                               gfx::ResourceState external_final_state = gfx::ResourceState::ShaderRead) {
         const auto begin = profile ? Clock::now() : Clock::time_point{};
         auto viewport = viewportTexture(display);
+        const auto images = resolveImages(list);
+        if (external_target && (viewport == external_target ||
+            std::ranges::any_of(images, [&](const auto& item) { return item.second == external_target; })))
+            throw SdkFailure{{ErrorCode::invalid_argument, "External target aliases an image or viewport source"}};
         std::optional<DisplayGeometry> fresh;
         const auto* geometry = findGeometry(list, target, display);
         const bool geometry_hit = geometry != nullptr;
@@ -1426,12 +1561,13 @@ struct Renderer::Impl {
             display.viewport->image.state_->opaque && target.clear.alpha == 255) {
             return recordFrame({std::span(geometry->vertices).first(4), geometry->indices, {}}, target, list.treeRevision(),
                 {geometry->batches, false, false, std::move(backbuffer), std::move(viewport), output, measure_gpu, true,
-                 geometry->clipped_glyph_quads, geometry_hit}, profile);
+                 geometry->clipped_glyph_quads, geometry_hit, nullptr, std::move(external_target), external_final_state}, profile);
         }
         return recordFrame({geometry->vertices, geometry->indices, {}}, target, list.treeRevision(),
                            {geometry->batches, geometry->source_over, geometry->uses_glyphs, std::move(backbuffer),
                             geometry->uses_viewport ? std::move(viewport) : nullptr, output, measure_gpu, false,
-                            geometry->clipped_glyph_quads, geometry_hit}, profile);
+                            geometry->clipped_glyph_quads, geometry_hit, geometry->uses_images ? &images : nullptr,
+                            std::move(external_target), external_final_state}, profile);
     }
 
     PendingFrame queuePresent(const core::DisplayList& list, RenderColor clear, const DisplayListOptions& display,
@@ -1576,7 +1712,7 @@ struct Renderer::Impl {
     Selection selection;
     std::thread::id owner = std::this_thread::get_id();
     const std::uint64_t renderer_id = core::detail::allocateOwner();
-    std::uint64_t device_generation = 1, last_frame_id{};
+    std::uint64_t device_generation = 1, last_frame_id{}, last_image_id{};
     // Device owners are declared before native resources so they outlive the
     // renderer's lists, cache entries and in-flight ticket wrappers.
     std::unique_ptr<gfx::Device> owned_device;
@@ -1586,6 +1722,7 @@ struct Renderer::Impl {
     HostSubmitCallback host_submit{};
     std::shared_ptr<void> host_submit_data;
     bool in_host_submission{};
+    ImageTextures image_registry;
     Pipelines pipelines;
     gfx::PipelinePtr depth_viewport_pipeline;
     ViewportTextureCache viewport_cache;
@@ -1715,7 +1852,7 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
             return std::unexpected(Error{ErrorCode::invalid_state, "Cannot reenter the renderer during host submission"});
         if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
         validateDpi(options);
-        if (options.viewport) {
+        if (options.viewport || (list.containsImages() && impl_->selection.route != Route::mock)) {
             impl_->requireDevice();
             return impl_->complete(impl_->recordDisplay(list, target, options, false));
         }
@@ -1871,6 +2008,56 @@ Result<ViewportImage> Renderer::renderDepthViewport(std::span<const ViewportVert
         ViewportImage image;
         image.state_ = std::move(state);
         return image;
+    });
+}
+
+Result<core::ImageHandle> Renderer::registerExternalImage(std::shared_ptr<gfx::Texture> texture) {
+    return adapterOperation<core::ImageHandle>([&]() -> Result<core::ImageHandle> {
+        impl_->requireDevice();
+        if (!impl_->selection.capabilities.external_images)
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "External images require a shared graphics device and composition"});
+        if (impl_->last_image_id == core::detail::serial_limit)
+            return std::unexpected(Error{ErrorCode::limit_exceeded, "Image identity exhausted"});
+        (void)validateExternalTexture(texture, false);
+        checked(impl_->device->checkStatus(), "Check external image device");
+        // The SDK owns resource identity; an unsubmitted recording verifies ownership
+        // and ShaderRead capability without changing the queue timeline or resource state.
+        {
+            auto probe = checked(impl_->device->createCommandList(), "Create external image validation list");
+            checked(probe->begin(), "Begin external image validation");
+            checked(probe->transition(texture, gfx::ResourceState::ShaderRead), "Validate external image ownership");
+            checked(probe->end(), "End external image validation");
+        }
+        const auto id = impl_->last_image_id + 1;
+        impl_->image_registry.emplace(id, std::move(texture));
+        impl_->last_image_id = id;
+        return core::ImageHandle{impl_->renderer_id, impl_->device_generation, id};
+    });
+}
+
+Result<void> Renderer::unregisterExternalImage(core::ImageHandle image) {
+    return adapterOperation<void>([&]() -> Result<void> {
+        impl_->requireDevice();
+        (void)impl_->imageTexture(image);
+        impl_->image_registry.erase(image.value);
+        return {};
+    });
+}
+
+Result<ExternalFrameReceipt> Renderer::submitExternalFrame(const core::DisplayList& list,
+    const ExternalRenderTarget& target, core::RenderColor clear, DisplayListOptions options) {
+    return adapterOperation<ExternalFrameReceipt>([&]() -> Result<ExternalFrameReceipt> {
+        impl_->requireDevice();
+        if (!impl_->selection.capabilities.external_render_target)
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "External rendering requires a shared graphics device"});
+        if (!validFinalState(target.final_state))
+            return std::unexpected(Error{ErrorCode::invalid_argument, "Unsupported external target final state"});
+        const auto desc = validateExternalTexture(target.texture, true);
+        validateDpi(options);
+        const OffscreenTarget extent{desc.width, desc.height, Format::rgba8_unorm, clear};
+        auto frame = impl_->recordDisplay(list, extent, options, false, FrameOutput::external_target, false,
+                                          nullptr, target.texture, target.final_state);
+        return ExternalFrameReceipt{frame.fence, frame.revision, extent.width, extent.height, frame.statistics};
     });
 }
 

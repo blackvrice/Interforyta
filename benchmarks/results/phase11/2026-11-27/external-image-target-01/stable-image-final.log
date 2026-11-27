@@ -1,0 +1,32 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/p11-03-pin-01/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/p11-03-pin-01/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/p11-03-pin-01
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 9
+    Start  9: core_render_contracts
+
+9: Test command: D:\source\GraphicsUI\out\p11-03-pin-01\Release\gui_core_render_tests.exe
+9: Working Directory: D:/source/GraphicsUI/out/p11-03-pin-01
+9: Test timeout computed to be: 60
+1/2 Test  #9: core_render_contracts ..............   Passed    0.02 sec
+test 64
+    Start 64: sdk_adapter_warp_external_images
+
+64: Test command: D:\source\GraphicsUI\out\p11-03-pin-01\Release\gui_sdk_external_image_tests.exe
+64: Working Directory: D:/source/GraphicsUI/out/p11-03-pin-01
+64: Test timeout computed to be: 120
+64: image_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=1061 exact_pixels=640 blend_pixels=256 max_delta=0 zero_copy=pass lifetime=pass validation=pass
+2/2 Test #64: sdk_adapter_warp_external_images ...   Passed    0.83 sec
+
+The following tests passed:
+	core_render_contracts
+	sdk_adapter_warp_external_images
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.87 sec

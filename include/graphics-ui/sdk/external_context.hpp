@@ -49,4 +49,18 @@ struct ExternalDeviceContext {
     std::shared_ptr<void> user_data;
 };
 
+struct ExternalRenderTarget {
+    gfx::TexturePtr texture;
+    // A normal same-device RGBA8 render-target texture, not a swapchain buffer.
+    // The UI initializes its entire contents; host uses the returned fence and state.
+    gfx::ResourceState final_state = gfx::ResourceState::ShaderRead;
+};
+
+struct ExternalFrameReceipt {
+    gfx::Fence fence;
+    std::uint64_t tree_revision{};
+    std::uint32_t width{}, height{};
+    FrameStatistics statistics;
+};
+
 } // namespace graphics_ui::sdk

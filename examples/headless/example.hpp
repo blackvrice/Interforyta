@@ -54,6 +54,9 @@ inline void snapshot(std::ostream& out, std::string_view name, const LayoutFrame
                 out << "shadow radius=" << draw.radius;
             } else if constexpr (std::is_same_v<Draw, DrawText>) {
                 out << "text " << std::quoted(draw.utf8) << " font=" << draw.font << " em=" << draw.em_size;
+            } else if constexpr (std::is_same_v<Draw, DrawImage>) {
+                out << "image owner=" << draw.image.owner << " generation=" << draw.image.generation << " id=" << draw.image.value;
+                rect(out << " uv=", draw.uv);
             } else {
                 out << "rect";
             }
@@ -61,6 +64,8 @@ inline void snapshot(std::ostream& out, std::string_view name, const LayoutFrame
             if constexpr (std::is_same_v<Draw, LinearGradient>) {
                 color(out << " start=", draw.start);
                 color(out << " end=", draw.end);
+            } else if constexpr (std::is_same_v<Draw, DrawImage>) {
+                color(out << " tint=", draw.tint);
             } else {
                 color(out << " rgba=", draw.color);
             }

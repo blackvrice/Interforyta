@@ -253,6 +253,46 @@ void animationPublication() {
     check_frame(track.play(target, 20ms), false, false);
     check_frame(track.advance(AnimationTime::max()), false, false);
 }
+void logicalImageContracts() {
+    auto tree = ComponentTree::create().value();
+    check(tree->commit(std::array{ComponentSpec{std::nullopt, 1, 0}}) == 1, "Image fixture mount");
+    const auto state = tree->snapshot().value();
+    const auto root = state.components.front().handle;
+    const auto frame = arrangeLayout(measureLayout(state, std::array{fixedBox(root, 8, 8)}).value()).value();
+    const ImageHandle handle{11, 2, 5};
+    const DrawImage source{{1, 1, 2, 3}, handle, {0.25, 0, 0.5, 1}, {64, 128, 255, 128}};
+    std::array<DrawCommand, 1> paint{source};
+    const VisualState visual{{{1, 2}, 2}, 0.5};
+    const auto list = buildDisplayList(frame, std::array{RenderNode{root, false, paint, visual}}).value();
+    paint.front() = DrawImage{};
+    const DrawImage expected{{3, 4, 4, 6}, handle, source.uv, {64, 128, 255, 64}};
+    check(list.containsImages() && std::get<DrawImage>(list.commands()[1]) == expected, "Image identity/UV/visual transform changed");
+    MockRenderer mock;
+    check(mock.replay(list).has_value() && mock.recording()->draws().size() == 1 &&
+          mock.recording()->draws()[0] == RecordedDraw{expected, LayoutRect{0, 0, 8, 8}, {3, 4, 4, 4}},
+          "Image mock lost clipping or command");
+    const auto* previous = mock.recording();
+    for (const auto uv : {LayoutRect{-0.1, 0, 1, 1}, LayoutRect{0, 0, 0, 1}, LayoutRect{0.5, 0, 0.6, 1},
+                          LayoutRect{0, 0, 1, std::numeric_limits<double>::infinity()}}) {
+        auto invalid = source;
+        invalid.uv = uv;
+        paint.front() = invalid;
+        const auto rejected = buildDisplayList(frame, std::array{RenderNode{root, false, paint}});
+        check(!rejected && rejected.error() == ErrorCode::invalid_argument, "Invalid source UV accepted");
+        check(mock.replay(std::array<RenderCommand, 1>{invalid}, 2) == std::unexpected(ErrorCode::invalid_argument) &&
+              mock.recording() == previous, "Invalid image changed published recording");
+    }
+    auto invisible = source;
+    invisible.tint.alpha = 0;
+    paint.front() = invisible;
+    const auto transparent = buildDisplayList(frame, std::array{RenderNode{root, false, paint}}).value();
+    check(transparent.containsImages() && mock.replay(transparent) && mock.recording()->draws().empty(),
+          "Transparent image did not preserve identity and skip painting");
+    invisible.image = {};
+    paint.front() = invisible;
+    const auto rejected = buildDisplayList(frame, std::array{RenderNode{root, false, paint}});
+    check(!rejected && rejected.error() == ErrorCode::invalid_argument, "Empty image identity accepted even if transparent");
+}
 } // namespace
 
 int main() {
@@ -262,6 +302,7 @@ int main() {
         invalidPaintAndCoordinateOverflow();
         visualScopesAndEffects();
         animationPublication();
+        logicalImageContracts();
     } catch (const std::exception& failure) {
         std::cerr << failure.what() << '\n';
         return EXIT_FAILURE;
