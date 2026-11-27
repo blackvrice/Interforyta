@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from compare_product_baseline import aggregate, compare_pair, decision, POLICY, METRICS, upload_pair, upload_decision, UPLOAD_POLICY, command_pair, command_decision, COMMAND_POLICY
+from compare_product_baseline import aggregate, compare_pair, decision, POLICY, METRICS, upload_pair, upload_decision, UPLOAD_POLICY, command_pair, command_decision, COMMAND_POLICY, preparation_pair, preparation_decision
 
 
 def receipt(ms, native_bytes, resources):
@@ -78,6 +78,23 @@ class ProductComparisonTests(unittest.TestCase):
         self.assertFalse(report["checks"]["whole_cycle_cost"])
         reuse["command_workload_lists"]["total_command_created"] += 1
         with self.assertRaises(ValueError): command_pair(fresh, reuse)
+
+    def test_preparation_policy_keeps_native_workload(self):
+        fresh, reuse = receipt(10, 1024, 4), receipt(6, 1024, 4)
+        for data, hits in ((fresh,0),(reuse,120)):
+            for label,work in data["workloads_ms"].items():
+                work["prepare_ms"] = work["record_ms"].copy()
+                work["layout_ms"] = {q: None if label=="steady" else 0.01 if hits==0 else 0.004 for q in ("p50","p95","p99")}
+            data["cycle_wall_ms"]={"p50":100};data["process_cpu_ms_per_cycle"]={"mean":20}
+            data["preparation"]={"clipped_glyph_quads":0,"prepared_geometry_reused":hits,"layout_cache_hit":80 if hits else 0,"layout_frames":80,
+                "working_set":{"retained_geometry_entries":2 if hits else 0,"retained_geometry_bytes":1024 if hits else 0,"retained_layout_entries":2 if hits else 0},
+                "workload_counters":{"draw_calls":240,"scissor_calls":0,"geometry_upload_bytes":1024,"texture_upload_bytes":0,"submissions":120}}
+        for candidate in ("geometry","layout","batch"):
+            pair=preparation_pair(fresh,reuse,candidate);group={"pairs":[copy.deepcopy(pair) for _ in range(4)]};group["paired_aggregate"]=aggregate(group["pairs"])
+            data={"settings-hardware":copy.deepcopy(group),"settings-warp":copy.deepcopy(group)}
+            self.assertEqual(preparation_decision(data,4,candidate)["apps"]["settings"]["status"],"diagnostic_only" if candidate=="batch" else "adopt_opt_in")
+        reuse["preparation"]["workload_counters"]["geometry_upload_bytes"]+=1
+        with self.assertRaises(ValueError):preparation_pair(fresh,reuse,"geometry")
 
 
 if __name__ == "__main__":

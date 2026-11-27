@@ -523,6 +523,8 @@ int runVideo(int argc, wchar_t** argv) {
             options.reuse_command_lists = true;
             settings.reuse_command_lists = true;
         }
+        else if (argument == L"--batch-clipped-glyphs") options.batch_clipped_glyphs = settings.batch_clipped_glyphs = true;
+        else if (argument == L"--reuse-prepared-geometry") options.reuse_prepared_geometry = settings.reuse_prepared_geometry = true;
         else if (soak && argument == L"--fixed-surface-diagnostic") settings.fixed_surface_diagnostic = true;
         else if (soak && argument == L"--trace-gui-handles") settings.trace_gui_handles = true;
         else if (soak && argument == L"--product-baseline" && index + 1 < argc) {

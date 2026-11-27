@@ -1,0 +1,677 @@
+{
+  "policy": {
+    "pairs": 4,
+    "frames_per_mode": 40,
+    "warmup": 8,
+    "min_gtx_submit_improvement_percent": 15,
+    "min_improved_pairs": 3,
+    "max_complete_regression_percent": 10,
+    "max_private_added_bytes": 33554432,
+    "native_delta": 0,
+    "min_draw_reduction_percent": 50
+  },
+  "groups": {
+    "warp": {
+      "header": {
+        "batch_benchmark": "header",
+        "adapter": "Microsoft Basic Render Driver",
+        "adapter_id": 106906,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "width": 384,
+        "height": 196,
+        "pixel_hash": 1900795693048789157,
+        "pairs": 4,
+        "frames": 40,
+        "warmup": 8,
+        "validation": false
+      },
+      "pairs": [
+        {
+          "pair": 1,
+          "fresh": {
+            "submit": {
+              "count": 40,
+              "mean": 2.73786,
+              "p50": 2.705,
+              "p95": 3.0018,
+              "p99": 3.0849,
+              "variance": 0.0199675939,
+              "stddev": 0.14130673692361592
+            },
+            "complete": {
+              "count": 40,
+              "mean": 5.0377375,
+              "p50": 4.9704,
+              "p95": 5.4948,
+              "p99": 5.7377,
+              "variance": 0.061065722843750024,
+              "stddev": 0.24711479689356933
+            },
+            "draws": 7720,
+            "scissors": 7640,
+            "clipped": 0,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 1,
+              "reuse": false,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 28413952,
+              "pending": 0
+            }
+          },
+          "reuse": {
+            "submit": {
+              "count": 40,
+              "mean": 2.0275825000000003,
+              "p50": 1.9914,
+              "p95": 2.2166,
+              "p99": 2.312,
+              "variance": 0.011969752443749997,
+              "stddev": 0.1094063638174215
+            },
+            "complete": {
+              "count": 40,
+              "mean": 3.7685924999999996,
+              "p50": 3.7268,
+              "p95": 4.189,
+              "p99": 4.4722,
+              "variance": 0.07295748919374996,
+              "stddev": 0.27010644048920784
+            },
+            "draws": 80,
+            "scissors": 0,
+            "clipped": 3840,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 1,
+              "reuse": true,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 16412672,
+              "pending": 0
+            }
+          },
+          "submit_change_percent": -26.380776340110906,
+          "complete_change_percent": -25.020119105102204,
+          "draw_reduction_percent": 98.96373056994818,
+          "native_delta": 0,
+          "native_count_delta": 0,
+          "private_delta": -12001280
+        },
+        {
+          "pair": 2,
+          "fresh": {
+            "submit": {
+              "count": 40,
+              "mean": 2.65482,
+              "p50": 2.6037,
+              "p95": 2.8482,
+              "p99": 3.1756,
+              "variance": 0.024213428599999996,
+              "stddev": 0.15560664703026023
+            },
+            "complete": {
+              "count": 40,
+              "mean": 4.9455275,
+              "p50": 4.9263,
+              "p95": 5.3054,
+              "p99": 5.7992,
+              "variance": 0.058117062993749996,
+              "stddev": 0.2410748078786956
+            },
+            "draws": 7720,
+            "scissors": 7640,
+            "clipped": 0,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 2,
+              "reuse": false,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 28639232,
+              "pending": 0
+            }
+          },
+          "reuse": {
+            "submit": {
+              "count": 40,
+              "mean": 2.11462,
+              "p50": 2.0157,
+              "p95": 2.4608,
+              "p99": 2.6524,
+              "variance": 0.03455627709999999,
+              "stddev": 0.18589318734154836
+            },
+            "complete": {
+              "count": 40,
+              "mean": 4.240527500000001,
+              "p50": 4.172,
+              "p95": 4.8947,
+              "p99": 5.4303,
+              "variance": 0.18822950949375,
+              "stddev": 0.43385424913644677
+            },
+            "draws": 80,
+            "scissors": 0,
+            "clipped": 3840,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 2,
+              "reuse": true,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 15933440,
+              "pending": 0
+            }
+          },
+          "submit_change_percent": -22.583246917847685,
+          "complete_change_percent": -15.311694375088821,
+          "draw_reduction_percent": 98.96373056994818,
+          "native_delta": 0,
+          "native_count_delta": 0,
+          "private_delta": -12705792
+        },
+        {
+          "pair": 3,
+          "fresh": {
+            "submit": {
+              "count": 40,
+              "mean": 2.59934,
+              "p50": 2.5833,
+              "p95": 2.7577,
+              "p99": 3.0142,
+              "variance": 0.0110781474,
+              "stddev": 0.10525277858565066
+            },
+            "complete": {
+              "count": 40,
+              "mean": 4.8872675,
+              "p50": 4.8373,
+              "p95": 5.2845,
+              "p99": 5.3288,
+              "variance": 0.03994900669375002,
+              "stddev": 0.19987247607849865
+            },
+            "draws": 7720,
+            "scissors": 7640,
+            "clipped": 0,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 3,
+              "reuse": false,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 31703040,
+              "pending": 0
+            }
+          },
+          "reuse": {
+            "submit": {
+              "count": 40,
+              "mean": 2.06886,
+              "p50": 2.0403,
+              "p95": 2.3056,
+              "p99": 2.4331,
+              "variance": 0.0179771619,
+              "stddev": 0.13407893906203167
+            },
+            "complete": {
+              "count": 40,
+              "mean": 3.9101675,
+              "p50": 3.906,
+              "p95": 4.3832,
+              "p99": 4.5845,
+              "variance": 0.08969546719375003,
+              "stddev": 0.29949201524205954
+            },
+            "draws": 80,
+            "scissors": 0,
+            "clipped": 3840,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 3,
+              "reuse": true,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 17235968,
+              "pending": 0
+            }
+          },
+          "submit_change_percent": -21.0196260596911,
+          "complete_change_percent": -19.252475554544887,
+          "draw_reduction_percent": 98.96373056994818,
+          "native_delta": 0,
+          "native_count_delta": 0,
+          "private_delta": -14467072
+        },
+        {
+          "pair": 4,
+          "fresh": {
+            "submit": {
+              "count": 40,
+              "mean": 2.7748774999999997,
+              "p50": 2.712,
+              "p95": 3.1458,
+              "p99": 3.4065,
+              "variance": 0.04243847624374998,
+              "stddev": 0.2060060102126877
+            },
+            "complete": {
+              "count": 40,
+              "mean": 5.1487175,
+              "p50": 5.1016,
+              "p95": 5.8211,
+              "p99": 5.9649,
+              "variance": 0.09299721094375002,
+              "stddev": 0.3049544407673874
+            },
+            "draws": 7720,
+            "scissors": 7640,
+            "clipped": 0,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 4,
+              "reuse": false,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 28667904,
+              "pending": 0
+            }
+          },
+          "reuse": {
+            "submit": {
+              "count": 40,
+              "mean": 2.1474325,
+              "p50": 2.0763,
+              "p95": 2.6095,
+              "p99": 2.7132,
+              "variance": 0.03809667019375,
+              "stddev": 0.19518368321596455
+            },
+            "complete": {
+              "count": 40,
+              "mean": 4.012575,
+              "p50": 3.9717,
+              "p95": 4.5785,
+              "p99": 5.0013,
+              "variance": 0.10922984587499998,
+              "stddev": 0.3304993886151682
+            },
+            "draws": 80,
+            "scissors": 0,
+            "clipped": 3840,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 4,
+              "reuse": true,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 16801792,
+              "pending": 0
+            }
+          },
+          "submit_change_percent": -23.440265486725675,
+          "complete_change_percent": -22.147953583189597,
+          "draw_reduction_percent": 98.96373056994818,
+          "native_delta": 0,
+          "native_count_delta": 0,
+          "private_delta": -11866112
+        }
+      ],
+      "submit_median_change_percent": -23.01175620228668,
+      "complete_median_change_percent": -20.700214568867242
+    },
+    "hardware": {
+      "header": {
+        "batch_benchmark": "header",
+        "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+        "adapter_id": 96547,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "width": 384,
+        "height": 196,
+        "pixel_hash": 9795890082315390245,
+        "pairs": 4,
+        "frames": 40,
+        "warmup": 8,
+        "validation": false
+      },
+      "pairs": [
+        {
+          "pair": 1,
+          "fresh": {
+            "submit": {
+              "count": 40,
+              "mean": 4.0942799999999995,
+              "p50": 3.9285,
+              "p95": 5.0506,
+              "p99": 5.5049,
+              "variance": 0.2114703981,
+              "stddev": 0.45985910679250447
+            },
+            "complete": {
+              "count": 40,
+              "mean": 7.0473675,
+              "p50": 6.7742,
+              "p95": 9.5738,
+              "p99": 10.0491,
+              "variance": 1.3921646166937498,
+              "stddev": 1.1799002570953825
+            },
+            "draws": 7720,
+            "scissors": 7640,
+            "clipped": 0,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 1,
+              "reuse": false,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 96333824,
+              "pending": 0
+            }
+          },
+          "reuse": {
+            "submit": {
+              "count": 40,
+              "mean": 4.0079225,
+              "p50": 3.9514,
+              "p95": 5.0997,
+              "p99": 5.7135,
+              "variance": 0.27261266574375,
+              "stddev": 0.5221232285042967
+            },
+            "complete": {
+              "count": 40,
+              "mean": 6.710935000000001,
+              "p50": 6.6171,
+              "p95": 7.9365,
+              "p99": 9.0873,
+              "variance": 0.5314246072750001,
+              "stddev": 0.7289887566176861
+            },
+            "draws": 80,
+            "scissors": 0,
+            "clipped": 3840,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 1,
+              "reuse": true,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 98811904,
+              "pending": 0
+            }
+          },
+          "submit_change_percent": 0.582919689448897,
+          "complete_change_percent": -2.31909302943522,
+          "draw_reduction_percent": 98.96373056994818,
+          "native_delta": 0,
+          "native_count_delta": 0,
+          "private_delta": 2478080
+        },
+        {
+          "pair": 2,
+          "fresh": {
+            "submit": {
+              "count": 40,
+              "mean": 3.7786625000000003,
+              "p50": 3.8004,
+              "p95": 4.0998,
+              "p99": 4.4888,
+              "variance": 0.05346387834375003,
+              "stddev": 0.23122257317085204
+            },
+            "complete": {
+              "count": 40,
+              "mean": 6.549495,
+              "p50": 6.4788,
+              "p95": 7.6127,
+              "p99": 8.4467,
+              "variance": 0.4857438184750001,
+              "stddev": 0.6969532398052255
+            },
+            "draws": 7720,
+            "scissors": 7640,
+            "clipped": 0,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 2,
+              "reuse": false,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 99569664,
+              "pending": 0
+            }
+          },
+          "reuse": {
+            "submit": {
+              "count": 40,
+              "mean": 3.979835,
+              "p50": 3.9015,
+              "p95": 4.6097,
+              "p99": 4.8513,
+              "variance": 0.12763891427500001,
+              "stddev": 0.35726588736541864
+            },
+            "complete": {
+              "count": 40,
+              "mean": 6.541345,
+              "p50": 6.3423,
+              "p95": 7.6264,
+              "p99": 8.2962,
+              "variance": 0.431731812475,
+              "stddev": 0.6570630201700595
+            },
+            "draws": 80,
+            "scissors": 0,
+            "clipped": 3840,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 2,
+              "reuse": true,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 98770944,
+              "pending": 0
+            }
+          },
+          "submit_change_percent": 2.66024628986423,
+          "complete_change_percent": -2.1068716428968304,
+          "draw_reduction_percent": 98.96373056994818,
+          "native_delta": 0,
+          "native_count_delta": 0,
+          "private_delta": -798720
+        },
+        {
+          "pair": 3,
+          "fresh": {
+            "submit": {
+              "count": 40,
+              "mean": 4.01534,
+              "p50": 3.7533,
+              "p95": 5.6725,
+              "p99": 7.4509,
+              "variance": 0.6373780494,
+              "stddev": 0.7983595990529581
+            },
+            "complete": {
+              "count": 40,
+              "mean": 6.8878,
+              "p50": 6.7478,
+              "p95": 8.6953,
+              "p99": 9.4479,
+              "variance": 0.8686100364999999,
+              "stddev": 0.9319925088218253
+            },
+            "draws": 7720,
+            "scissors": 7640,
+            "clipped": 0,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 3,
+              "reuse": false,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 99840000,
+              "pending": 0
+            }
+          },
+          "reuse": {
+            "submit": {
+              "count": 40,
+              "mean": 3.95749,
+              "p50": 3.9033,
+              "p95": 4.4117,
+              "p99": 4.5141,
+              "variance": 0.06612759690000002,
+              "stddev": 0.25715286679327537
+            },
+            "complete": {
+              "count": 40,
+              "mean": 6.5818224999999995,
+              "p50": 6.6813,
+              "p95": 7.3254,
+              "p99": 7.8445,
+              "variance": 0.32396740224375,
+              "stddev": 0.5691813438999472
+            },
+            "draws": 80,
+            "scissors": 0,
+            "clipped": 3840,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 3,
+              "reuse": true,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 99987456,
+              "pending": 0
+            }
+          },
+          "submit_change_percent": 3.996483094876518,
+          "complete_change_percent": -0.9855063872669546,
+          "draw_reduction_percent": 98.96373056994818,
+          "native_delta": 0,
+          "native_count_delta": 0,
+          "private_delta": 147456
+        },
+        {
+          "pair": 4,
+          "fresh": {
+            "submit": {
+              "count": 40,
+              "mean": 3.9141500000000002,
+              "p50": 3.8486,
+              "p95": 4.3522,
+              "p99": 4.6308,
+              "variance": 0.0664716825,
+              "stddev": 0.25782102804077095
+            },
+            "complete": {
+              "count": 40,
+              "mean": 6.5686275,
+              "p50": 6.569,
+              "p95": 7.5835,
+              "p99": 7.8306,
+              "variance": 0.46813402149375,
+              "stddev": 0.6842032019025854
+            },
+            "draws": 7720,
+            "scissors": 7640,
+            "clipped": 0,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 4,
+              "reuse": false,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 100720640,
+              "pending": 0
+            }
+          },
+          "reuse": {
+            "submit": {
+              "count": 40,
+              "mean": 4.0720975,
+              "p50": 3.9784,
+              "p95": 4.8157,
+              "p99": 5.7368,
+              "variance": 0.24273526074374993,
+              "stddev": 0.4926817032768214
+            },
+            "complete": {
+              "count": 40,
+              "mean": 7.036135,
+              "p50": 6.8465,
+              "p95": 8.8459,
+              "p99": 10.4893,
+              "variance": 1.147335118275,
+              "stddev": 1.0711373013180896
+            },
+            "draws": 80,
+            "scissors": 0,
+            "clipped": 3840,
+            "bytes": 801120,
+            "pixels": 3010560,
+            "checkpoint": {
+              "batch_benchmark": "checkpoint",
+              "pair": 4,
+              "reuse": true,
+              "native_resources": 1,
+              "native_bytes": 262144,
+              "private_bytes": 101101568,
+              "pending": 0
+            }
+          },
+          "submit_change_percent": 3.372654991425463,
+          "complete_change_percent": 4.224387273557617,
+          "draw_reduction_percent": 98.96373056994818,
+          "native_delta": 0,
+          "native_count_delta": 0,
+          "private_delta": 380928
+        }
+      ],
+      "submit_median_change_percent": 3.0164506406448464,
+      "complete_median_change_percent": -1.5461890150818924
+    }
+  },
+  "checks": {
+    "draw_reduction": true,
+    "gtx_submit": false,
+    "complete_no_regression": true,
+    "bounded_memory_cost": true
+  },
+  "decision": "isolated_candidate_not_adopted",
+  "product_decision": "diagnostic_only"
+}

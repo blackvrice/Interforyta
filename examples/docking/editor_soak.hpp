@@ -20,6 +20,7 @@ struct Settings {
     bool reuse_composition_targets{};
     bool reuse_upload_buffers{};
     bool reuse_command_lists{};
+    bool batch_clipped_glyphs{}, reuse_prepared_geometry{};
     bool trace_gui_handles{};
 };
 
@@ -258,7 +259,8 @@ void runProductBaseline(std::string_view editor, win32::App& app, Viewport& view
     const auto reference = must(viewport.device().finishFrame(viewport.capture()));
     const auto reference_hash = baseline::imageFingerprint(reference);
     baseline::header(editor, "sdk_profiled_present", viewport.window(), viewport.device(), validation,
-        settings.warmup_cycles, settings.baseline_cycles, reference_hash, settings.reuse_composition_targets, settings.reuse_upload_buffers, settings.reuse_command_lists, {}, true);
+        settings.warmup_cycles, settings.baseline_cycles, reference_hash, settings.reuse_composition_targets, settings.reuse_upload_buffers, settings.reuse_command_lists,
+        settings.batch_clipped_glyphs, settings.reuse_prepared_geometry, false, {}, true);
     const auto initial = sample(app, viewport);
     baseline::checkpoint(0, 0, 0, 0., baseline::memory(viewport.device()), baseline::GuiHandles{initial.gdi, initial.user});
     std::vector<baseline::Frame> frames;

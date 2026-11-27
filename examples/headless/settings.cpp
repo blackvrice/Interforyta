@@ -324,6 +324,40 @@ void verifyAccessibility() {
     settings.close();
     std::cout << "Settings accessibility contracts passed\n";
 }
+void verifyLayoutReuse() {
+    Settings fresh, cached;
+    cached.enableLayoutReuse(true);
+    SettingsFrameTiming timing;
+    const auto render = [&](double width) {
+        fresh.render(width);
+        cached.render(width, {}, {}, nullptr, &timing);
+        require(std::ranges::equal(fresh.displayList().commands(), cached.displayList().commands()), "Saved layout changed Settings paint");
+        const auto a = fresh.frame().boxes(), b = cached.frame().boxes();
+        require(a.size() == b.size(), "Saved layout changed visible boxes");
+        for (std::size_t i = 0; i < a.size(); ++i)
+            require(a[i].bounds == b[i].bounds && a[i].parent_index == b[i].parent_index, "Saved layout changed bounds or ancestry");
+        require(cached.layoutCacheEntries() <= 2, "Settings layout working set exceeded two entries");
+    };
+    const auto toggle = [&] { require(fresh.click(Control::language) && cached.click(Control::language), "Could not toggle both popups"); };
+    render(340);
+    require(!timing.layout_cache_hit, "Initial layout was not cold");
+    toggle(); render(340); require(!timing.layout_cache_hit, "First popup layout was not cold");
+    toggle(); render(340); require(timing.layout_cache_hit, "Closed layout did not reuse exact descriptors");
+    for (unsigned i = 0; i < 8; ++i) { toggle(); render(340); require(timing.layout_cache_hit, "Alternating layout missed its bounded cache"); }
+    auto theme = fresh.editableTheme();
+    std::ranges::find(theme.tokens, "panel.padding", &ThemeToken::name)->value = LayoutInsets{18, 16, 18, 16};
+    require(fresh.reloadThemePreview(theme).has_value() && cached.reloadThemePreview(theme).has_value(), "Could not change the layout style");
+    render(340); require(!timing.layout_cache_hit, "Changed layout style used stale bounds");
+    render(260); require(!timing.layout_cache_hit, "Different viewport used stale layout");
+    fresh.mount(false); cached.mount(false); render(260); require(!timing.layout_cache_hit, "Changed tree used stale layout");
+    fresh.mount(true); cached.mount(true); render(260); require(!timing.layout_cache_hit, "Remounted tree used retired identities");
+    fresh.captureLayoutDiagnostics(true); cached.captureLayoutDiagnostics(true);
+    toggle(); render(260); require(!timing.layout_cache_hit && cached.layoutDiagnostics(), "Inspector layout diagnostics were bypassed");
+    cached.enableLayoutReuse(false);
+    require(cached.layoutCacheEntries() == 0, "Disabled Settings layout kept cached entries");
+    fresh.close(); cached.close();
+    std::cout << "{\"settings_layout_reuse\":\"passed\",\"slots\":2,\"alternating\":8,\"style_tree_resize_diagnostics\":true}\n";
+}
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -337,6 +371,7 @@ int main(int argc, char* argv[]) {
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-editing") verifyEditing();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-composition") verifyComposition();
         else if (argc == 2 && std::string_view(argv[1]) == "--verify-accessibility") verifyAccessibility();
+        else if (argc == 2 && std::string_view(argv[1]) == "--verify-layout-reuse") verifyLayoutReuse();
         else throw std::runtime_error("Usage: gui_core_settings [--verify-lifetimes|--verify-style|--verify-theme-preview|--verify-values|--verify-editing|--verify-composition|--verify-accessibility]");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

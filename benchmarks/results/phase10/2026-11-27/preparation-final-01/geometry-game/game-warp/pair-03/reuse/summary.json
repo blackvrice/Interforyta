@@ -1,0 +1,202 @@
+{
+  "frame_count": 360,
+  "workloads_ms": {
+    "editor_cycle": {
+      "cpu_frame_ms": {
+        "count": 360,
+        "mean": 0.7480383333333332,
+        "p50": 0.5857,
+        "p95": 1.893,
+        "p99": 3.4129,
+        "variance": 0.32200836619722223,
+        "stddev": 0.5674578100592345
+      },
+      "completion_wait_ms": {
+        "count": 360,
+        "mean": 13.42714138888889,
+        "p50": 14.217,
+        "p95": 15.1124,
+        "p99": 16.1621,
+        "variance": 4.164007607203627,
+        "stddev": 2.0405900144819946
+      },
+      "update_ms": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "variance": null,
+        "stddev": null
+      },
+      "layout_ms": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "variance": null,
+        "stddev": null
+      },
+      "display_list_ms": {
+        "count": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "variance": null,
+        "stddev": null
+      },
+      "prepare_ms": {
+        "count": 360,
+        "mean": 0.004076388888888889,
+        "p50": 0.0036,
+        "p95": 0.0082,
+        "p99": 0.0119,
+        "variance": 7.996970293209877e-06,
+        "stddev": 0.002827891492474539
+      },
+      "upload_ms": {
+        "count": 360,
+        "mean": 0.34172694444444446,
+        "p50": 0.2006,
+        "p95": 1.152,
+        "p99": 2.9979,
+        "variance": 0.24769781357955248,
+        "stddev": 0.49769248897241003
+      },
+      "record_ms": {
+        "count": 360,
+        "mean": 0.2063472222222222,
+        "p50": 0.1542,
+        "p95": 0.4252,
+        "p99": 1.2146,
+        "variance": 0.04937703377006173,
+        "stddev": 0.22220943672594495
+      },
+      "submit_ms": {
+        "count": 360,
+        "mean": 0.07844722222222222,
+        "p50": 0.0552,
+        "p95": 0.2437,
+        "p99": 0.6077,
+        "variance": 0.025451774381172836,
+        "stddev": 0.15953612249635765
+      },
+      "present_call_ms": {
+        "count": 360,
+        "mean": 0.11528333333333333,
+        "p50": 0.1021,
+        "p95": 0.2131,
+        "p99": 0.2618,
+        "variance": 0.0016137436666666667,
+        "stddev": 0.040171428486757435
+      },
+      "gpu_pass_ms": {
+        "count": 360,
+        "mean": 0.5826797222222222,
+        "p50": 0.534,
+        "p95": 1.0651,
+        "p99": 1.4542,
+        "variance": 0.06517679250547839,
+        "stddev": 0.25529745886999816
+      }
+    }
+  },
+  "cycle_wall_ms": {
+    "count": 40,
+    "mean": 140.59662,
+    "p50": 139.715,
+    "p95": 147.838,
+    "p99": 148.5428,
+    "variance": 10.332272347600005,
+    "stddev": 3.2143852207848402
+  },
+  "process_cpu_ms_per_cycle": {
+    "count": 40,
+    "mean": 42.578125,
+    "p50": 15.625,
+    "p95": 187.5,
+    "p99": 234.375,
+    "variance": 4003.753662109375,
+    "stddev": 63.275221549271365
+  },
+  "memory": {
+    "private_bytes": {
+      "initial": 21991424,
+      "peak": 22843392,
+      "final": 22691840
+    },
+    "working_set_bytes": {
+      "initial": 41730048,
+      "peak": 42557440,
+      "final": 42434560
+    },
+    "native_resources": {
+      "initial": 7,
+      "peak": 7,
+      "final": 7
+    },
+    "native_resource_bytes": {
+      "initial": 7602176,
+      "peak": 7602176,
+      "final": 7602176
+    }
+  },
+  "compared_pixels": 11767680,
+  "composition_targets": {
+    "composition_targets_created": 0,
+    "composition_targets_reused": 0
+  },
+  "upload_frame_buffers": {
+    "upload_buffers_created": 720,
+    "upload_buffers_reused": 0
+  },
+  "upload_workload_buffers": {
+    "total_upload_created": 1680,
+    "total_upload_reused": 0
+  },
+  "upload_working_set": {
+    "retained_upload_buffers": 0,
+    "retained_upload_bytes": 0
+  },
+  "command_frame_lists": {
+    "command_lists_created": 360,
+    "command_lists_reused": 0
+  },
+  "command_workload_lists": {
+    "total_command_created": 840,
+    "total_command_reused": 0
+  },
+  "retained_command_lists": 0,
+  "preparation": {
+    "clipped_glyph_quads": 0,
+    "prepared_geometry_reused": 360,
+    "layout_cache_hit": 0,
+    "layout_frames": 0,
+    "working_set": {
+      "retained_geometry_entries": 2,
+      "retained_geometry_bytes": 376,
+      "retained_layout_entries": 0
+    },
+    "workload_counters": {
+      "draw_calls": 360,
+      "scissor_calls": 0,
+      "geometry_upload_bytes": 37440,
+      "texture_upload_bytes": 0,
+      "submissions": 360
+    }
+  },
+  "gui_handles": {
+    "gdi_handles": {
+      "initial": 3,
+      "peak": 3,
+      "final": 3
+    },
+    "user_handles": {
+      "initial": 5,
+      "peak": 5,
+      "final": 5
+    }
+  }
+}

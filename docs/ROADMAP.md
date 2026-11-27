@@ -10,8 +10,8 @@
 
 | 구분 | 현재 내용 | 세부 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | P10-02 제품 최적화 | **진행중**. 합성 타깃·Settings/Game Upload opt-in 채택, Command List 독립 16쌍 평가 완료(미채택). Media strict gate·batching·layout/cache 남음. |
-| 이번 요청의 작업 | [P10-02 Command List 재사용](COMMAND_LIST_REUSE.md) | **진행중**. 구현/수명 검증·A/B 완료. Settings popup 기준 미달, Game WARP 전체 CPU 비용 초과 → 미채택; 기본 유지. |
+| ▶ 다음 개발 포커스 | P10-03 플랫폼별 CI·실제 장비 matrix | **미진행(착수대기)**. P10-02 후보 평가 완료; 실제 플랫폼/CI 검증은 후속. |
+| 이번 요청의 작업 | [P10-02 최적화 완료 판정](P10_02_COMPLETION.md) | **완료**. 6개 후보 평가, Settings 합성·Upload·geometry 및 Game Upload opt-in 채택; 미채택·Media 보류 보존. |
 | 기준선 확보 | [P10-01 Windows 제품 기준선](PRODUCT_BASELINE.md) | **진행중**. Windows 18라운드 완료; 전체 플랫폼·선행 gate 별도. |
 | 물리 GPU 환경 대기 | [P9-06 실제 surface-churn](EDITOR_VIEWPORT_REUSE.md) | **진행중**. GTX와 Intel UHD 770에서 독립 native resize 메모리 증가를 재현했다. 이전 고정 표면·WARP 통과와 구분한다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](ROADMAP_STATUS.md#p7-06) | Win32 자동 검증을 마쳤고 실제 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
@@ -23,7 +23,7 @@
 | 참여자 대기 | [P1-10 AI·사람군과 순서 편향 통제](ROADMAP_STATUS.md#p1-10) | 운영 파일럿 8슬롯 통과. 본 실험 0/96슬롯. |
 | 환경 대기 | [P1-11 실제 창 표시](ROADMAP_STATUS.md#p1-11) · [P1-12 R3 idle 본 재측정](ROADMAP_STATUS.md#p1-12) | 각 화면 표시·전경 유지 조건을 충족하면 재개한다. |
 
-[진행중11개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
+[진행중13개 상세 — 끝난 부분/미완료 이유/남은 작업/완료 판정](ROADMAP_STATUS.md)에서 근거를 확인할 수 있다.
 `▶`는 다음 우선 관리 과제1개다. 실제 실행 여부와 착수대기/완료 상태는 위 표에서 별도로 표시한다.
 
 ## 1. 목표와 완료의 정의
@@ -438,7 +438,7 @@ Sandbox 또는 Media Platform의 기존 프로젝트를 수정·통합하지 않
 | 작업 ID | 현재 상태 | 완료/미완료 사유·다음 행동 | 구현 순서 | 산출물 | 검증·완료 조건 |
 |---|---|---|---|---|---|
 | P10-01 | 진행중 | Windows Settings/Media/Game correctness 6/6·18라운드·4,080 Present, CPU/GPU/메모리 기준선 확보. 다른 플랫폼·전체 출시 gate는 별도다. [상세](PRODUCT_BASELINE.md) | 실제 병목과 회귀 workload 선정 | CPU/GPU/memory baseline | 화면 correctness 통과 후 frame P50/P95/P99·분산·환경 기록 |
-| P10-02 | 진행중 | **▶ 현재 진행 작업.** 동일 extent source-over 재사용 opt-in 채택. GTX recording P50 53.50~55.11%·CPU P50 38.07~39.57% 개선; memory +3.19MiB. Upload Buffer: Settings·Game opt-in 채택, Media 핸들 검사 미완료; Settings GTX upload P50 96.70~96.92%·CPU P50 14.08~16.82% 개선. Media USER 변동은 GPU 없는 디코더에서도 감소 재현; strict gate와 채택 보류 유지. Command List 16쌍 평가 미채택(Settings popup 미달, Game WARP 전체 CPU 초과). 후속 batching·layout/cache 남음. [합성](COMPOSITION_TARGET_REUSE.md) · [Upload](UPLOAD_BUFFER_REUSE.md) · [GUI 진단](MEDIA_GUI_HANDLE_DIAGNOSTIC.md) · [Command](COMMAND_LIST_REUSE.md) | batching/upload/layout/cache/list 최적화 | 전/후 비교 및 결정 기록 | 같은 workload와 이미지, 메모리/복잡도 비용, 개선 없는 후보도 보존 |
+| P10-02 | 완료 | **최적화 평가 완료(Windows 범위).** 6개 후보·본 68쌍·28,480 Present·1,869,787,840픽셀; Settings 합성/Upload/geometry, Game Upload opt-in 채택. Command/batching/layout 및 Game geometry 미채택; Media strict gate 실패 및 채택 보류 보존. Release 120/120·설치 6/6·ASan 16/16. 플랫폼/제품 release gate 별도. [완료](P10_02_COMPLETION.md) | batching/upload/layout/cache/list 최적화 | 전/후 비교 및 결정 기록 | 같은 workload와 이미지, 메모리/복잡도 비용, 개선 없는 후보도 보존 |
 | P10-03 | 미진행 | 제품 플랫폼별 CI·실제 GPU/IME/a11y 장비 검증표가 없다. 단일 Windows headless 통과로 대신하지 않는다. [상세](ROADMAP_STATUS.md#not-started) | Windows/Linux/macOS CI와 실제 장비 matrix | 플랫폼 지원표 | build/headless/runtime/GPU/IME/a11y 수준을 따로 표시 |
 | P10-04 | 미진행 | Research install은 있지만 제품 Core/선택 Adapter 패키지가 없다. 깨끗한 외부 소비자 검증이 필요하다. [상세](ROADMAP_STATUS.md#not-started) | CMake install/find_package·외부 소비자 | 설치 패키지·consumer 예제 | SDK 없는 Core 소비, 선택 Adapter, 깨끗한 외부 프로젝트 빌드 |
 | P10-05 | 미진행 | SDK pin/보호 정책은 있으나 안정 제품 API/ABI·version/deprecation·release notice는 미확정이다. [상세](ROADMAP_STATUS.md#not-started) | dependency/ABI/API/version/license 정책 | 배포·호환성·notice 문서 | SDK pin 업데이트와 재빌드, semantic version·deprecation 정책 |

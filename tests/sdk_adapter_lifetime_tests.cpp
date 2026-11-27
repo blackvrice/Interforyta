@@ -4,6 +4,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <psapi.h>
 #undef DrawText
 
 #include <algorithm>
@@ -13,6 +14,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <thread>
+#include <tuple>
 #include <utility>
 
 namespace {
@@ -369,6 +371,151 @@ void verifyUploadReuse(sdk::AdapterClass kind, bool validation) {
               << ",\"oversized_and_recovery\":" << !validation << "}\n";
 }
 
+core::DisplayList clippedTextScene() {
+    auto tree = core::ComponentTree::create().value();
+    const std::array<core::ComponentSpec, 1> spec{{{std::nullopt, 1, 0}}};
+    check(tree->commit(spec) == 1, "Clipped scene mount failed");
+    const auto snapshot = tree->snapshot().value();
+    const auto root = snapshot.components.front().handle;
+    core::LayoutStyle layout;
+    layout.preferred_width = target_a.width;
+    layout.preferred_height = target_a.height;
+    const auto frame = core::arrangeLayout(core::measureLayout(snapshot, std::array{core::LayoutNode{root, layout, {}}}).value()).value();
+    std::vector<core::DrawCommand> draws;
+    for (unsigned y = 0; y < 8; ++y) for (unsigned x = 0; x < 12; ++x) {
+        const double left = 2.5 + x * 30., top = -3. + y * 25.;
+        draws.emplace_back(core::FillRect{{left, top + 4, 18, 17}, {70, 29, 53, 120}});
+        draws.emplace_back(core::DrawText{{left, top, 10.5 + double(x % 3), 23.5}, 7, 24, "WWW", {221, 246, 13, 255}});
+    }
+    return core::buildDisplayList(frame, std::array{core::RenderNode{root, true, draws}}).value();
+}
+
+void verifyPreparationReuse(sdk::AdapterClass kind, bool validation) {
+    sdk::Options options; options.adapter_class = kind; options.validation = validation;
+    auto reference = must(sdk::Renderer::create(options));
+    options.batch_clipped_glyphs = true;
+    auto batched = must(sdk::Renderer::create(options));
+    options.batch_clipped_glyphs = false; options.reuse_prepared_geometry = true;
+    options.enable_device_loss_testing = !validation;
+    auto cached = must(sdk::Renderer::create(options));
+    for (auto* r : {reference.get(), batched.get(), cached.get()}) must(r->registerFont(7, "Segoe UI"));
+    const auto clipped = clippedTextScene(), a = scene("A"), b = scene("B");
+    Observation report;
+    std::uint64_t clipped_quads{}, fresh_draws{}, batched_draws{}, fresh_scissors{};
+    for (double dpi : {1., 1.25, 1.5, 2.}) {
+        const auto expected = must(reference->finishFrame(must(reference->submitFrame(clipped, target_a, {dpi}))));
+        const auto actual = must(batched->finishFrame(must(batched->submitFrame(clipped, target_a, {dpi}))));
+        report.compare(actual, expected, validation);
+        check(actual.statistics.clipped_glyph_quads > 0 && actual.statistics.draw_calls < expected.statistics.draw_calls &&
+            actual.statistics.scissor_calls == 0 && expected.statistics.scissor_calls > 0 &&
+            actual.statistics.geometry_upload_bytes == expected.statistics.geometry_upload_bytes, "Clipped glyph batching did not merge ordered draws");
+        clipped_quads += actual.statistics.clipped_glyph_quads; fresh_draws += expected.statistics.draw_calls;
+        batched_draws += actual.statistics.draw_calls; fresh_scissors += expected.statistics.scissor_calls;
+    }
+    const auto expected_a = render(*reference, a, target_a), expected_b = render(*reference, b, target_a);
+    report.compare(must(cached->finishFrame(must(cached->submitFrame(a, target_a)))), expected_a, validation);
+    report.compare(must(cached->finishFrame(must(cached->submitFrame(b, target_a)))), expected_b, validation);
+    // B may add a glyph to the atlas; repopulate A under the current revision.
+    report.compare(must(cached->finishFrame(must(cached->submitFrame(a, target_a)))), expected_a, validation);
+    for (unsigned i = 0; i < 16; ++i) {
+        const auto image = must(cached->finishFrame(must(cached->submitFrame(i % 2 ? a : b, target_a))));
+        report.compare(image, i % 2 ? expected_a : expected_b, validation);
+        check(image.statistics.prepared_geometry_reused, "Alternating prepared geometry missed the exact cache");
+    }
+    auto state = must(cached->resourceStatistics());
+    check(state.retained_geometry_entries == 2 && state.retained_geometry_bytes <= 4 * 1024 * 1024,
+        "Prepared geometry exceeded the working-set bound");
+    const auto resized = must(cached->finishFrame(must(cached->submitFrame(a, target_b, {1.25}))));
+    check(!resized.statistics.prepared_geometry_reused, "Different target or DPI reused stale geometry");
+    report.compare(resized, must(reference->finishFrame(must(reference->submitFrame(a, target_b, {1.25})))), validation);
+    constexpr core::RenderColor red{201, 23, 41, 255}, blue{23, 41, 201, 255};
+    const auto viewport = [&](core::RenderColor color) {
+        const std::array pixels{color, color, color, color};
+        return must(cached->uploadViewport({2, 2, sdk::Format::rgba8_unorm, 8, std::as_bytes(std::span(pixels))}));
+    };
+    const auto old = viewport(red), next = viewport(blue);
+    for (const auto& [image, color, hit] : {std::tuple{old, red, false}, std::tuple{next, blue, true}}) {
+        auto actual = must(cached->finishFrame(must(cached->submitFrame({}, {32, 16}, {1., sdk::ViewportLayer{image, {0, 0, 32, 16}}}))));
+        check(actual.statistics.prepared_geometry_reused == hit && std::ranges::all_of(actual.pixels, [color](auto p) { return p == color; }),
+            "Prepared geometry cached an image instead of its bounds");
+        report.pixels += actual.pixels.size();
+    }
+    must(cached->resetGlyphAtlas());
+    check(must(cached->resourceStatistics()).retained_geometry_entries == 0, "Atlas reset retained old glyph coordinates");
+    const auto fresh = must(cached->finishFrame(must(cached->submitFrame(a, target_a))));
+    check(!fresh.statistics.prepared_geometry_reused, "Atlas reset failed to invalidate geometry");
+    report.compare(fresh, expected_a, validation);
+    if (!validation) {
+        reference.reset(); batched.reset();
+        const auto stale = must(cached->submitFrame(a, target_a));
+        must(cached->removeDeviceForTesting());
+        must(cached->recoverDevice());
+        check(must(cached->resourceStatistics()).retained_geometry_entries == 0 &&
+            rejected(cached->finishFrame(stale), sdk::ErrorCode::stale_frame), "Device recovery retained old prepared geometry or ticket");
+        check(rejected(cached->submitFrame({}, {32, 16}, {1., sdk::ViewportLayer{old, {0, 0, 32, 16}}}), sdk::ErrorCode::stale_viewport),
+            "Prepared geometry bypassed stale viewport validation");
+        const auto rebuilt = must(cached->finishFrame(must(cached->submitFrame(a, target_a))));
+        check(!rebuilt.statistics.prepared_geometry_reused, "Recovered device used a previous-generation geometry entry");
+        report.compare(rebuilt, expected_a, false);
+        const auto reused = must(cached->finishFrame(must(cached->submitFrame(a, target_a))));
+        check(reused.statistics.prepared_geometry_reused, "Recovered device did not retain new prepared geometry");
+        report.compare(reused, expected_a, false);
+    }
+    std::cout << "{\"preparation_reuse\":\"passed\",\"adapter\":" << std::quoted(cached->selection().adapter->name)
+        << ",\"validation\":" << std::boolalpha << validation << ",\"pixels_checked\":" << report.pixels
+        << ",\"clipped_quads\":" << clipped_quads << ",\"fresh_draws\":" << fresh_draws << ",\"batched_draws\":" << batched_draws
+        << ",\"fresh_scissors\":" << fresh_scissors << ",\"retained_geometry_bytes\":" << state.retained_geometry_bytes
+        << ",\"recovery\":" << !validation << "}\n";
+}
+
+void benchmarkClippedBatch(sdk::AdapterClass kind) {
+    sdk::Options options; options.adapter_class = kind;
+    const auto list = clippedTextScene();
+    auto reference = must(sdk::Renderer::create(options));
+    must(reference->registerFont(7, "Segoe UI"));
+    const auto expected = must(reference->finishFrame(must(reference->submitFrame(list, target_a))));
+    const auto adapter = reference->selection().adapter->name;
+    const auto adapter_id = reference->selection().adapter->id;
+    const auto fingerprint = reference->selection().sdk_fingerprint;
+    std::uint64_t pixel_hash = 14695981039346656037ULL;
+    for (const auto byte : std::as_bytes(std::span(expected.pixels))) { pixel_hash ^= std::to_integer<unsigned char>(byte); pixel_hash *= 1099511628211ULL; }
+    reference.reset();
+    using Clock = std::chrono::steady_clock;
+    auto ms = [](auto span) { return std::chrono::duration<double, std::milli>(span).count(); };
+    std::cout << std::fixed << std::setprecision(9) << "{\"batch_benchmark\":\"header\",\"adapter\":" << std::quoted(adapter)
+        << ",\"adapter_id\":" << adapter_id.value << ",\"sdk_fingerprint\":" << std::quoted(fingerprint)
+        << ",\"width\":" << target_a.width << ",\"height\":" << target_a.height << ",\"pixel_hash\":" << pixel_hash
+        << ",\"pairs\":4,\"frames\":40,\"warmup\":8,\"validation\":false}\n";
+    for (unsigned pair = 1; pair <= 4; ++pair) for (unsigned mode = 0; mode < 2; ++mode) {
+        options.batch_clipped_glyphs = (pair % 2) ? mode == 1 : mode == 0;
+        auto renderer = must(sdk::Renderer::create(options));
+        check(renderer->selection().adapter->id == adapter_id && renderer->selection().sdk_fingerprint == fingerprint, "Batch benchmark adapter changed");
+        must(renderer->registerFont(7, "Segoe UI"));
+        for (unsigned i = 0; i < 8; ++i) check(must(renderer->finishFrame(must(renderer->submitFrame(list, target_a)))).pixels == expected.pixels,
+            "Batch benchmark warmup pixels differed");
+        for (unsigned i = 1; i <= 40; ++i) {
+            const auto start = Clock::now();
+            const auto ticket = must(renderer->submitFrame(list, target_a));
+            const auto submitted = Clock::now();
+            const auto image = must(renderer->finishFrame(ticket));
+            const auto end = Clock::now();
+            check(image.pixels == expected.pixels, "Batch benchmark changed pixels");
+            std::cout << "{\"batch_benchmark\":\"frame\",\"pair\":" << pair << ",\"reuse\":" << std::boolalpha << options.batch_clipped_glyphs
+                << ",\"index\":" << i << ",\"submit_ms\":" << ms(submitted-start) << ",\"complete_ms\":" << ms(end-start)
+                << ",\"draws\":" << image.statistics.draw_calls << ",\"scissors\":" << image.statistics.scissor_calls
+                << ",\"clipped\":" << image.statistics.clipped_glyph_quads << ",\"geometry_bytes\":" << image.statistics.geometry_upload_bytes
+                << ",\"pixels\":" << image.pixels.size() << "}\n";
+        }
+        const auto state = must(renderer->resourceStatistics());
+        PROCESS_MEMORY_COUNTERS_EX memory{}; memory.cb = sizeof(memory);
+        check(GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&memory), sizeof(memory)) != 0, "Read batch benchmark process memory");
+        std::cout << "{\"batch_benchmark\":\"checkpoint\",\"pair\":" << pair << ",\"reuse\":" << options.batch_clipped_glyphs
+            << ",\"native_resources\":" << state.native_resources << ",\"native_bytes\":" << state.native_resource_bytes
+            << ",\"private_bytes\":" << memory.PrivateUsage << ",\"pending\":" << state.native_pending_submissions << "}\n";
+    }
+    std::cout << "{\"batch_benchmark\":\"complete\",\"correctness\":true}\n";
+}
+
 void verifyCommandReuse(sdk::AdapterClass kind, bool validation) {
     sdk::Options options;
     options.adapter_class = kind;
@@ -707,7 +854,11 @@ void run(sdk::AdapterClass kind, bool validation, bool recovery) {
 int main(int argc, char** argv) {
     try {
         const auto mode = argc == 2 ? std::string_view(argv[1]) : std::string_view{};
-        if (mode == "--warp-command-reuse") verifyCommandReuse(sdk::AdapterClass::software, false);
+        if (mode == "--warp-display-preparation") verifyPreparationReuse(sdk::AdapterClass::software, false);
+        else if (mode == "--hardware-display-preparation") verifyPreparationReuse(sdk::AdapterClass::hardware, true);
+        else if (mode == "--warp-batch-benchmark") benchmarkClippedBatch(sdk::AdapterClass::software);
+        else if (mode == "--hardware-batch-benchmark") benchmarkClippedBatch(sdk::AdapterClass::hardware);
+        else if (mode == "--warp-command-reuse") verifyCommandReuse(sdk::AdapterClass::software, false);
         else if (mode == "--hardware-command-reuse") verifyCommandReuse(sdk::AdapterClass::hardware, true);
         else if (mode == "--warp-upload-reuse") verifyUploadReuse(sdk::AdapterClass::software, false);
         else if (mode == "--hardware-upload-reuse") verifyUploadReuse(sdk::AdapterClass::hardware, true);

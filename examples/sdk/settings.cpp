@@ -1056,8 +1056,9 @@ void verifyInspector(HWND window, Settings& settings) {
 
 class SettingsHost {
 public:
-    SettingsHost(const sdk::Options& options, const wchar_t* title, RenderColor viewport_color)
+    SettingsHost(const sdk::Options& options, const wchar_t* title, RenderColor viewport_color, bool reuse_layout = false)
         : window_(createWindow(false, title)), renderer_(native(sdk::Renderer::create(options))), input_(settings_) {
+        settings_.enableLayoutReuse(reuse_layout);
         // The initial HWND chooses its monitor. Preserve the desired logical client size on that monitor.
         const auto dpi = GetDpiForWindow(window());
         RECT outer{0, 0, MulDiv(scene_width, dpi, 96), MulDiv(scene_height, dpi, 96)};
@@ -1274,11 +1275,11 @@ private:
 
 class SettingsWindows {
 public:
-    explicit SettingsWindows(sdk::Options options) : options_(options) {}
+    explicit SettingsWindows(sdk::Options options, bool reuse_layout = false) : options_(options), reuse_layout_(reuse_layout) {}
 
     SettingsHost& open(int show_command) {
         const auto title = L"GraphicsUI Settings · " + std::to_wstring(next_window_);
-        auto host = std::make_unique<SettingsHost>(options_, title.c_str(), next_window_ % 2 ? green : orange);
+        auto host = std::make_unique<SettingsHost>(options_, title.c_str(), next_window_ % 2 ? green : orange, reuse_layout_);
         host->show(show_command);
         host->input().rethrow();
         windows_.push_back(std::move(host));
@@ -1323,12 +1324,13 @@ public:
 
 private:
     sdk::Options options_;
+    bool reuse_layout_{};
     std::vector<std::unique_ptr<SettingsHost>> windows_;
     unsigned next_window_ = 1;
 };
 
-void runWindows(const sdk::Options& options, bool multiple) {
-    SettingsWindows windows(options);
+void runWindows(const sdk::Options& options, bool multiple, bool reuse_layout) {
+    SettingsWindows windows(options, reuse_layout);
     windows.open(SW_SHOW);
     if (multiple) windows.open(SW_SHOW);
     while (!windows.empty()) {
@@ -1355,8 +1357,8 @@ void awaitSettingsQueue(SettingsHost& host) {
     }
 }
 
-void verifyThemeEditor(const sdk::Options& options) {
-    SettingsHost host(options, L"GraphicsUI Settings theme verification", green);
+void verifyThemeEditor(const sdk::Options& options, bool reuse_layout) {
+    SettingsHost host(options, L"GraphicsUI Settings theme verification", green, reuse_layout);
     host.show(SW_SHOWNOACTIVATE);
     host.settings().editName("Theme test");
     paintSettings(host);
@@ -1420,8 +1422,8 @@ void verifyThemeEditor(const sdk::Options& options) {
               << ",\"adapter\":" << std::quoted(host.renderer().selection().adapter->name) << "}\n";
 }
 
-void verifyFrameProfiler(const sdk::Options& options) {
-    SettingsHost host(options, L"GraphicsUI Settings profile verification", green);
+void verifyFrameProfiler(const sdk::Options& options, bool reuse_layout) {
+    SettingsHost host(options, L"GraphicsUI Settings profile verification", green, reuse_layout);
     host.show(SW_SHOWNOACTIVATE);
     paintSettings(host);
     require(!host.frameProfile() && !host.gpuProfile(), "Profiling was enabled by default");
@@ -1508,9 +1510,9 @@ void verifyFrameProfiler(const sdk::Options& options) {
     host.close();
 }
 
-void measureProductBaseline(const sdk::Options& options, unsigned cycles) {
+void measureProductBaseline(const sdk::Options& options, unsigned cycles, bool reuse_layout) {
     constexpr unsigned warmup = 8;
-    SettingsHost host(options, L"GraphicsUI Settings product baseline", green);
+    SettingsHost host(options, L"GraphicsUI Settings product baseline", green, reuse_layout);
     const auto capture = [&] {
         auto image = native(host.renderer().finishFrame(host.submitReadback()));
         require(!options.validation || image.validation_errors == 0, "Settings baseline validation failed");
@@ -1534,8 +1536,9 @@ void measureProductBaseline(const sdk::Options& options, unsigned cycles) {
     awaitSettingsQueue(host);
     host.setProfileMode(FrameProfileMode::gpu);
     baseline::header("settings", "wm_paint", host.window(), host.renderer(), options.validation, warmup, cycles,
-        baseline::imageFingerprint(closed), options.reuse_composition_targets, options.reuse_upload_buffers, options.reuse_command_lists, baseline::imageFingerprint(alternate));
-    baseline::checkpoint(0, 0, 0, 0., baseline::memory(host.renderer()));
+        baseline::imageFingerprint(closed), options.reuse_composition_targets, options.reuse_upload_buffers, options.reuse_command_lists,
+        options.batch_clipped_glyphs, options.reuse_prepared_geometry, reuse_layout, baseline::imageFingerprint(alternate));
+    baseline::checkpoint(0, 0, 0, 0., baseline::memory(host.renderer(), host.settings().layoutCacheEntries()));
     std::uint64_t frames{}, pixels{}, last_frame{};
     const auto profiled = [&](const sdk::OffscreenImage& reference) {
         baseline::Frame value;
@@ -1555,6 +1558,7 @@ void measureProductBaseline(const sdk::Options& options, unsigned cycles) {
         value.gpu_ms = gpu ? std::optional(gpu->pass_ms) : std::nullopt;
         value.update_ms = current->settings.update_cpu_ms;
         value.layout_ms = current->settings.layout_cpu_ms;
+        value.layout_cache_hit = current->settings.layout_cache_hit;
         value.list_ms = current->settings.display_list_cpu_ms;
         const auto image = capture();
         require(image.width == reference.width && image.height == reference.height && image.pixels == reference.pixels,
@@ -1573,14 +1577,14 @@ void measureProductBaseline(const sdk::Options& options, unsigned cycles) {
         baseline::writeFrame(++frames, cycle, "steady", steady);
         baseline::writeFrame(++frames, cycle, "popup_open", changed);
         baseline::writeFrame(++frames, cycle, "popup_close", restored);
-        baseline::checkpoint(cycle, frames, pixels, cycle_ms, baseline::memory(host.renderer()));
+        baseline::checkpoint(cycle, frames, pixels, cycle_ms, baseline::memory(host.renderer(), host.settings().layoutCacheEntries()));
     }
     host.close();
     baseline::complete(frames, pixels);
 }
 
-void measureFrameProfiler(const sdk::Options& options) {
-    SettingsHost host(options, L"GraphicsUI Settings frame timing", green);
+void measureFrameProfiler(const sdk::Options& options, bool reuse_layout) {
+    SettingsHost host(options, L"GraphicsUI Settings frame timing", green, reuse_layout);
     const auto& selection = host.renderer().selection();
     constexpr int rounds = 6, warmup = 8, samples = 24;
     RECT client{};
@@ -1645,8 +1649,8 @@ void measureFrameProfiler(const sdk::Options& options) {
     host.close();
 }
 
-void verifyPlatform(const sdk::Options& options) {
-    SettingsWindows windows(options);
+void verifyPlatform(const sdk::Options& options, bool reuse_layout) {
+    SettingsWindows windows(options, reuse_layout);
     auto& first = windows.open(SW_SHOWNOACTIVATE);
     auto& second = windows.open(SW_SHOWNOACTIVATE);
     const auto first_window = first.window(), second_window = second.window();
@@ -1839,6 +1843,7 @@ int main(int argc, char** argv) {
         bool checking_profiler = false, measuring_profiler = false, checking_theme_editor = false;
         unsigned product_baseline_cycles{};
         bool reuse_composition_targets{}, reuse_upload_buffers{}, reuse_command_lists{};
+        bool batch_clipped_glyphs{}, reuse_prepared_geometry{}, reuse_layout{};
         for (int index = 1; index < argc; ++index) {
             const std::string_view argument(argv[index]);
             if (argument == "--verify") checking = true;
@@ -1865,6 +1870,9 @@ int main(int argc, char** argv) {
             else if (argument == "--reuse-composition-targets") reuse_composition_targets = true;
             else if (argument == "--reuse-upload-buffers") reuse_upload_buffers = true;
             else if (argument == "--reuse-command-lists") reuse_command_lists = true;
+            else if (argument == "--batch-clipped-glyphs") batch_clipped_glyphs = true;
+            else if (argument == "--reuse-prepared-geometry") reuse_prepared_geometry = true;
+            else if (argument == "--reuse-settings-layout") reuse_layout = true;
             else if (argument == "--warp") warp = true;
             else if (argument == "--recover") recover = true;
             else if (argument == "--validation") validation = true;
@@ -1897,26 +1905,29 @@ int main(int argc, char** argv) {
         options.reuse_composition_targets = reuse_composition_targets;
         options.reuse_upload_buffers = reuse_upload_buffers;
         options.reuse_command_lists = reuse_command_lists;
+        options.batch_clipped_glyphs = batch_clipped_glyphs;
+        options.reuse_prepared_geometry = reuse_prepared_geometry;
         if (checking_theme_editor) {
-            verifyThemeEditor(options);
+            verifyThemeEditor(options, reuse_layout);
             return EXIT_SUCCESS;
         }
         if (using_profiler) {
-            if (checking_profiler) verifyFrameProfiler(options);
-            else if (product_baseline_cycles) measureProductBaseline(options, product_baseline_cycles);
-            else measureFrameProfiler(options);
+            if (checking_profiler) verifyFrameProfiler(options, reuse_layout);
+            else if (product_baseline_cycles) measureProductBaseline(options, product_baseline_cycles, reuse_layout);
+            else measureFrameProfiler(options, reuse_layout);
             return EXIT_SUCCESS;
         }
         if (checking_platform) {
-            verifyPlatform(options);
+            verifyPlatform(options, reuse_layout);
             return EXIT_SUCCESS;
         }
         if (!(checking || checking_accessibility || checking_inspector || checking_edit || checking_ime)) {
-            runWindows(options, multiple);
+            runWindows(options, multiple, reuse_layout);
             return EXIT_SUCCESS;
         }
         auto window = createWindow(observe);
         Settings settings;
+        settings.enableLayoutReuse(reuse_layout);
         if (desktop) {
             if (checking_inspector) verifyInspector(window.get(), settings);
             else verifyAccessibility(window.get(), settings, desktop->current);

@@ -61,6 +61,10 @@ struct Options {
     bool reuse_upload_buffers{};
     // Retain at most one private command list and reset only completed submissions.
     bool reuse_command_lists{};
+    // Clip integer glyph quads on the CPU so adjacent ordered draws can merge.
+    bool batch_clipped_glyphs{};
+    // Retain a bounded exact-display geometry working set (no native image handles).
+    bool reuse_prepared_geometry{};
 };
 
 struct Capabilities {
@@ -145,6 +149,8 @@ struct FrameStatistics {
     std::uint32_t composition_targets_created{}, composition_targets_reused{};
     std::uint32_t upload_buffers_created{}, upload_buffers_reused{};
     std::uint32_t command_lists_created{}, command_lists_reused{};
+    std::uint32_t clipped_glyph_quads{};
+    bool prepared_geometry_reused{};
 };
 
 struct OffscreenImage {
@@ -208,6 +214,8 @@ struct RendererResourceStatistics {
     std::uint32_t retained_upload_buffers{};
     std::uint64_t command_lists_created{}, command_lists_reused{};
     std::uint32_t retained_command_lists{};
+    std::uint32_t retained_geometry_entries{};
+    std::uint64_t retained_geometry_bytes{};
 };
 
 // Identities are backend scoped and valid for the current adapter topology.

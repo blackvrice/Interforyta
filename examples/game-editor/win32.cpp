@@ -510,6 +510,8 @@ int wmain(int argc, wchar_t** argv) try {
                     options.reuse_command_lists = true;
                     settings.reuse_command_lists = true;
                 }
+                else if (option == L"--batch-clipped-glyphs") options.batch_clipped_glyphs = settings.batch_clipped_glyphs = true;
+                else if (option == L"--reuse-prepared-geometry") options.reuse_prepared_geometry = settings.reuse_prepared_geometry = true;
                 else if (soak && option == L"--fixed-surface-diagnostic") settings.fixed_surface_diagnostic = true;
                 else if (soak && option == L"--product-baseline" && index + 1 < argc) {
                     settings.baseline_cycles = docking::soak::secondsArgument(argv[++index]);

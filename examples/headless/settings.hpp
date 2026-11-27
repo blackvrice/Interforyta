@@ -56,6 +56,7 @@ struct SettingsLayoutUpdate {
 struct SettingsFrameTiming {
     double update_cpu_ms{}, display_list_cpu_ms{};
     std::optional<double> layout_cpu_ms;
+    bool layout_cache_hit{};
 };
 
 struct NameComposition {
@@ -176,6 +177,7 @@ public:
             const auto now = Clock::now();
             timing->update_cpu_ms = elapsed(stage, now);
             timing->layout_cpu_ms.reset();
+            timing->layout_cache_hit = false;
             stage = now;
         }
         if (update.rebuild()) {
@@ -203,8 +205,36 @@ public:
                 layout.back().style.padding = properties.padding;
                 layout.back().style.gap = properties.gap;
             }
-            auto measurement = layout_diagnostics_ ? measureLayout(mounted_, layout, {}, *layout_diagnostics_) : measureLayout(mounted_, layout);
-            frame_ = checked(arrangeLayout(checked(std::move(measurement), "measure settings")), "arrange settings");
+            bool reused = false;
+            if (reuse_layout_ && !layout_diagnostics_) {
+                // These Settings descriptors have no callback/intrinsic input. The
+                // exact mounted revision and styles therefore identify the arrangement.
+                for (std::size_t index = 0; index < layout_cache_.size(); ++index) {
+                    const auto& entry = layout_cache_[index];
+                    if (!entry || entry->revision != mounted_.revision || entry->nodes.size() != layout.size() ||
+                        !std::ranges::equal(entry->nodes, layout, [](const LayoutNode& before, const LayoutNode& now) {
+                            return !before.intrinsic && !now.intrinsic && !before.intrinsic_revision && !now.intrinsic_revision &&
+                                before.component == now.component && before.style == now.style;
+                        })) continue;
+                    frame_ = entry->frame;
+                    next_layout_slot_ = 1 - index;
+                    reused = true;
+                    break;
+                }
+            }
+            if (!reused) {
+                auto measurement = layout_diagnostics_ ? measureLayout(mounted_, layout, {}, *layout_diagnostics_) : measureLayout(mounted_, layout);
+                frame_ = checked(arrangeLayout(checked(std::move(measurement), "measure settings")), "arrange settings");
+                if (reuse_layout_ && !layout_diagnostics_ && layout.size() <= 64) {
+                    try {
+                        SavedLayout next{mounted_.revision, std::move(layout), frame_};
+                        layout_cache_[next_layout_slot_].emplace(std::move(next));
+                        next_layout_slot_ = 1 - next_layout_slot_;
+                    } catch (const std::bad_alloc&) {
+                        // Optional cache allocation is not necessary to publish a layout.
+                    }
+                }
+            }
             layout_width_ = width;
             layout_height_ = height;
             language_open_ = language_highlight.has_value();
@@ -212,6 +242,7 @@ public:
             if (timing) {
                 const auto now = Clock::now();
                 timing->layout_cpu_ms = elapsed(stage, now);
+                timing->layout_cache_hit = reused;
                 stage = now;
             }
         }
@@ -374,6 +405,13 @@ public:
     [[nodiscard]] StateField nameField() const noexcept { return username_; }
     [[nodiscard]] StateField saveEligibilityField() const noexcept { return can_save_; }
     [[nodiscard]] const DisplayList& displayList() const noexcept { return display_; }
+    void enableLayoutReuse(bool enabled) noexcept {
+        reuse_layout_ = enabled;
+        if (!enabled) { layout_cache_ = {}; next_layout_slot_ = 0; }
+    }
+    [[nodiscard]] std::uint32_t layoutCacheEntries() const noexcept {
+        return static_cast<std::uint32_t>(std::ranges::count_if(layout_cache_, [](const auto& entry) { return entry.has_value(); }));
+    }
     [[nodiscard]] const LayoutFrame& frame() const noexcept { return frame_; }
     [[nodiscard]] const StyleFrame& styleFrame() const noexcept { return styles_.frame(); }
 
@@ -658,6 +696,10 @@ private:
     std::optional<LayoutDiagnostics> layout_diagnostics_;
     SettingsLayoutUpdate last_layout_update_, last_layout_rebuild_;
     bool language_open_{};
+    struct SavedLayout { std::uint64_t revision; std::vector<LayoutNode> nodes; LayoutFrame frame; };
+    bool reuse_layout_{};
+    std::array<std::optional<SavedLayout>, 2> layout_cache_;
+    std::size_t next_layout_slot_{};
     LayoutFrame frame_;
     DisplayList display_;
     std::exception_ptr input_error_;

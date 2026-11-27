@@ -2,7 +2,7 @@
 
 기준일: **2026-11-27 · Asia/Seoul**. [전체 로드맵](ROADMAP.md)과 함께 갱신한다.
 
-현재 105개 작업은 **완료84 · 진행중14 · 미진행7**이다. 완료는 각 행의 검증 범위를 따른다.
+현재 105개 작업은 **완료85 · 진행중13 · 미진행7**이다. 완료는 각 행의 검증 범위를 따른다.
 두 headless 제품 예제와 설치 소비자가 G4를 통과했다. P5-01~06에서 D3D12 화면 밖 렌더와 제출 자원, 숨긴 swapchain 리사이즈, 장치 복구를 검증했다.
 진행중은 실제 구현 부족, 검증 부족, 비교 조건 부족, 사용자 환경 대기를 아래에서 구분한다.
 
@@ -11,8 +11,8 @@
 
 | 구분 | 작업 | 실제 상태 |
 |---|---|---|
-| ▶ 현재 개발 포커스 | P10-02 제품 최적화 | **진행중**. 합성 타깃·Settings/Game Upload opt-in 채택, Command List 독립 16쌍 평가 완료(미채택). Media strict gate·batching·layout/cache 남음. |
-| 이번 요청의 작업 | [P10-02 Command List 재사용](COMMAND_LIST_REUSE.md) | **진행중**. 구현/수명 검증·A/B 완료. Settings popup 기준 미달, Game WARP 전체 CPU 비용 초과 → 미채택; 기본 유지. |
+| ▶ 다음 개발 포커스 | P10-03 플랫폼별 CI·실제 장비 matrix | **미진행(착수대기)**. P10-02 후보 평가 완료; 실제 플랫폼/CI 검증은 후속. |
+| 이번 요청의 작업 | [P10-02 최적화 완료 판정](P10_02_COMPLETION.md) | **완료**. 6개 후보 평가, Settings 합성·Upload·geometry 및 Game Upload opt-in 채택; 미채택·Media 보류 보존. |
 | 기준선 확보 | [P10-01 Windows 제품 기준선](PRODUCT_BASELINE.md) | **진행중**. Windows 18라운드 완료; 전체 플랫폼·선행 gate 별도. |
 | 물리 GPU 환경 대기 | [P9-06 실제 surface-churn](EDITOR_VIEWPORT_REUSE.md) | **진행중**. GTX와 Intel UHD 770에서 독립 native resize 메모리 증가를 재현했다. 이전 고정 표면·WARP 통과와 구분한다. |
 | 플랫폼 실기 대기 | [P7-06 플랫폼 품질](#p7-06) | Win32 자동 검증을 마쳤고 모니터 이동·외부 드래그·시스템 클립보드와 다른 OS 확인이 남았다. |
@@ -27,22 +27,13 @@
 `▶`는 다음 우선 관리 과제1개다. 실제 실행과 후속 구현의 착수 여부는 반드시 별도로 적는다.
 작업을 시작·전환·완료할 때 이 표와 로드맵의 포커스 행을 함께 갱신한다.
 
-## 진행중14개 — 끝난 부분과 미완료 이유
-
-<a id="p10-02-active"></a>
-### P10-02 제품 최적화
-
-- **끝난 부분.** Source-over 합성 타깃 3개·64MiB 재사용 후보를 구현했다. WARP·GTX correctness 및 8쌍 Settings A/B 정책 5/5 통과 후 opt-in 채택했다. 4/4쌍에서 recording/CPU P50 개선; GTX recording 53.50~55.11%, CPU 38.07~39.57%, 추가 native allocation 3.19MiB. Media/Game은 직접 합성 no-op 대조로 보존했다. Release 115/115·집중 11/11·설치 소비자 6/6·ASan 11/11 통과. [실행과 사전 채택 정책](COMPOSITION_TARGET_REUSE.md)
-- **두 번째 후보.** Upload Buffer의 fence/예약·16개/16MiB 한도·복구를 구현했다. 20쌍·9,280 Present·550,732,480픽셀의 완료 pair, 실제 staging 수와 memory 비용을 대조했다. Settings·Game opt-in 채택, Media 핸들 검사 미완료. Settings GTX upload P50 96.70~96.92%·CPU P50 14.08~16.82% 개선. ASan 12/12·설치 소비자 6/6·Release 115/116(GXML IR timeout, 독립 진단 1/1 통과/원래 실패 보존). [비교·원자료·회귀](UPLOAD_BUFFER_REUSE.md)
-- **GUI handle 분리 진단.** 제품 8건 중 USER 변동 실패 6건(WARP 7→6, GTX 8→9); GDI 및 관측 3개 HWND 동일. 디코더만의 독립 2건 중 1건에서 USER 4→3 재현, 두 건 worker join 후 시작 전 2개로 복귀; 882 decoded frames·3,069,440 검증 픽셀. [원인 분리](MEDIA_GUI_HANDLE_DIAGNOSTIC.md)
-- **세 번째 후보.** Command List 1개 fence 기반 reuse 및 timing/resize/recovery 계약을 구현했다. 16쌍·7,680 Present·423,905,280픽셀 평가. Settings GTX steady record 50.06% 개선이나 popup 기준 미달·WARP CPU 후퇴, Game GTX record 43.79%·CPU 34.06% 개선이나 WARP 전체 CPU +23.57% 증가로 모두 미채택. Release 118/118·설치 6/6·ASan 14/14 통과. [비교·원자료](COMMAND_LIST_REUSE.md)
-- **미완료 이유와 다음 행동.** Media Foundation/COM/OS 내부 USER 객체 종류 및 GTX 증가 원인 미확정. 원래 strict gate와 Media 채택 보류 유지. 후속 독립 batching·layout/cache 후보 및 타 플랫폼·전체 제품 수용 경계가 남았다.
+## 진행중13개 — 끝난 부분과 미완료 이유
 
 <a id="p10-01-active"></a>
 ### P10-01 제품 성능 기준선
 
 - **끝난 부분.** 실제 Windows Settings의 재페인트·언어 팝업 열기/닫기와 Media/Game의 고정 표면 반복 편집을 선정했다. validation-on correctness 6/6, Release validation-off 18라운드·4,080 Present·254,084,880픽셀 검증. 각 환경의 CPU/GPU/memory/대기/cycle 분포와 참조 지문을 기록했다. Release 113/113·Core-only 설치 소비자 6/6·ASan 7/7 통과.
-- **미완료 이유와 다음 행동.** Windows 기준선 자체는 완료했다. P7 플랫폼·P9-06 실제 surface 수용 및 다른 플랫폼의 동일 제품 workload 성능 조건이 남았다. P10-02의 같은 Windows workload·이미지·환경 대조는 독립적으로 준비할 수 있다. [기준선](PRODUCT_BASELINE.md)
+- **미완료 이유와 다음 행동.** Windows 기준선 자체는 완료했다. P7 플랫폼·P9-06 실제 surface 수용 및 다른 플랫폼의 동일 제품 workload 성능 조건이 남았다. P10-02의 동일 Windows workload 대조는 완료했으며 Media의 새 최적화 strict USER gate 실패를 제품 수용으로 대체하지 않는다. [기준선](PRODUCT_BASELINE.md)
 
 <a id="p9-06-active"></a>
 ### P9-06 전문 앱 통합 회귀·장시간
@@ -162,13 +153,25 @@ G3 기술 판정은 **BLOCKED**다. 제품 GPU·다중 창 수명, 배포 ABI, �
 | 작업 | 선행 조건과 현재 이유 |
 |---|---|
 | P9-07, P10-08 | 공유 스키마·IR·AOT 후보, VS Code 언어 서비스와 Designer를 검증했다. 확장 소비자와 플랫폼별 배포 검증이 필요하다. [버전과 선행 조건](ROADMAP.md#p3-언어-보완과-후속-구현) |
-| P10-03~07 | Windows 기준선과 최적화 후보는 P10-01~02에서 진행 중이다. 안정 API·출시 범위가 없음. Research install/helper·SDK pin 정책은 제품 배포/성능/장시간 gate 완료를 뜻하지 않음 |
+| P10-03~07 | Windows 기준선은 P10-01 진행중, P10-02 후보 평가 완료다. 안정 API·출시 범위가 없음. Research install/helper·SDK pin 정책은 제품 배포/성능/장시간 gate 완료를 뜻하지 않음 |
 
 선행 gate 대기는 환경 오류나 사용자 승인 대기와 다르다. 독립 위험 실험은 진행할 수 있지만,
 그것으로 아직 선택되지 않은 제품 설계의 전체 구현 상태를 바꾸지 않는다.
 
 <a id="completed"></a>
-## 완료84개 — 어디까지 완료인가
+## 완료85개 — 어디까지 완료인가
+
+<a id="p10-02-active"></a>
+<a id="p10-02-completed"></a>
+### P10-02 제품 최적화 — 완료(Windows 평가 범위)
+
+- **끝난 부분.** Source-over 합성 타깃 3개·64MiB 재사용 후보를 구현했다. WARP·GTX correctness 및 8쌍 Settings A/B 정책 5/5 통과 후 opt-in 채택했다. 4/4쌍에서 recording/CPU P50 개선; GTX recording 53.50~55.11%, CPU 38.07~39.57%, 추가 native allocation 3.19MiB. Media/Game은 직접 합성 no-op 대조로 보존했다. Release 115/115·집중 11/11·설치 소비자 6/6·ASan 11/11 통과. [실행과 사전 채택 정책](COMPOSITION_TARGET_REUSE.md)
+- **두 번째 후보.** Upload Buffer의 fence/예약·16개/16MiB 한도·복구를 구현했다. 20쌍·9,280 Present·550,732,480픽셀의 완료 pair, 실제 staging 수와 memory 비용을 대조했다. Settings·Game opt-in 채택, Media 핸들 검사 미완료. Settings GTX upload P50 96.70~96.92%·CPU P50 14.08~16.82% 개선. ASan 12/12·설치 소비자 6/6·Release 115/116(GXML IR timeout, 독립 진단 1/1 통과/원래 실패 보존). [비교·원자료·회귀](UPLOAD_BUFFER_REUSE.md)
+- **GUI handle 분리 진단.** 제품 8건 중 USER 변동 실패 6건(WARP 7→6, GTX 8→9); GDI 및 관측 3개 HWND 동일. 디코더만의 독립 2건 중 1건에서 USER 4→3 재현, 두 건 worker join 후 시작 전 2개로 복귀; 882 decoded frames·3,069,440 검증 픽셀. [원인 분리](MEDIA_GUI_HANDLE_DIAGNOSTIC.md)
+- **세 번째 후보.** Command List 1개 fence 기반 reuse 및 timing/resize/recovery 계약을 구현했다. 16쌍·7,680 Present·423,905,280픽셀 평가. Settings GTX steady record 50.06% 개선이나 popup 기준 미달·WARP CPU 후퇴, Game GTX record 43.79%·CPU 34.06% 개선이나 WARP 전체 CPU +23.57% 증가로 모두 미채택. Release 118/118·설치 6/6·ASan 14/14 통과. [비교·원자료](COMMAND_LIST_REUSE.md)
+- **최종 세 후보.** Clipped glyph batching은 독립 draw 193→2이나 GTX CPU 미달; prepared geometry Settings GTX 준비 97.75~98.28% 감소·CPU 10.63~13.88% 감소로 채택(Game 미채택); Settings layout는 단계 개선에도 전체 CPU 비용 기준 미달. 24쌍·9,600 Present·659,527,680픽셀. Release 120/120·ASan 16/16·설치 6/6. [상세](PREPARATION_OPTIMIZATION.md)
+- **완료 판정.** 6개 후보의 전/후 비교 및 실패/미채택 결정 완료. 총 본 68쌍·28,480 Present·1,869,787,840픽셀. Media strict gate/타 플랫폼 및 제품 출시 수용은 여전히 별도 과제다. [최종 완료](P10_02_COMPLETION.md)
+
 
 | 작업 | 완료 근거 | 포함하지 않는 범위 |
 |---|---|---|

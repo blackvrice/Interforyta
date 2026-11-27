@@ -1,0 +1,709 @@
+{
+  "status": "windows_baseline_observed",
+  "source_base_commit": "2b1a6ddb7ee31e87643c177d431a57fccad8d8e4",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu": "Intel(R) Core(TM) i7-14700K",
+    "logical_cpus": 28,
+    "nvidia_driver_query": [
+      "NVIDIA GeForce GTX 1660 SUPER, 621.01"
+    ]
+  },
+  "config": "Release",
+  "rounds": 1,
+  "cycles": 2,
+  "metric_policy": "nearest-rank quantiles; population variance; per-round settled memory; GPU scope is composition only",
+  "runs": {
+    "game-warp": {
+      "header": {
+        "product_baseline": "header",
+        "app": "game",
+        "cpu_scope": "sdk_profiled_present",
+        "gpu_scope": "ui_composition_pass",
+        "adapter": "Microsoft Basic Render Driver",
+        "adapter_id": 106906,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "validation": false,
+        "gpu_supported": true,
+        "width": 648,
+        "height": 454,
+        "dpi": 96,
+        "warmup": 8,
+        "cycles": 2,
+        "composition_reuse": false,
+        "upload_reuse": true,
+        "command_reuse": false,
+        "batch_glyphs": false,
+        "geometry_reuse": false,
+        "layout_reuse": false,
+        "gui_handles_sampled": true,
+        "reference_hashes": [
+          "b5b55939fb397cb3"
+        ]
+      },
+      "rounds": [
+        {
+          "frame_count": 18,
+          "workloads_ms": {
+            "editor_cycle": {
+              "cpu_frame_ms": {
+                "count": 18,
+                "mean": 0.46105555555555555,
+                "p50": 0.4251,
+                "p95": 0.6614,
+                "p99": 0.6614,
+                "variance": 0.010712716913580249,
+                "stddev": 0.10350225559658228
+              },
+              "completion_wait_ms": {
+                "count": 18,
+                "mean": 13.986377777777777,
+                "p50": 14.5559,
+                "p95": 14.9421,
+                "p99": 14.9421,
+                "variance": 1.7500072539506175,
+                "stddev": 1.3228783972650764
+              },
+              "update_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "layout_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "display_list_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "prepare_ms": {
+                "count": 18,
+                "mean": 0.011561111111111112,
+                "p50": 0.0128,
+                "p95": 0.017,
+                "p99": 0.017,
+                "variance": 1.680570987654321e-05,
+                "stddev": 0.004099476780827428
+              },
+              "upload_ms": {
+                "count": 18,
+                "mean": 0.01796111111111111,
+                "p50": 0.008,
+                "p95": 0.1534,
+                "p99": 0.1534,
+                "variance": 0.0011068157098765433,
+                "stddev": 0.033268839923816754
+              },
+              "record_ms": {
+                "count": 18,
+                "mean": 0.19194444444444445,
+                "p50": 0.1711,
+                "p95": 0.4488,
+                "p99": 0.4488,
+                "variance": 0.005638894691358024,
+                "stddev": 0.07509257414257434
+              },
+              "submit_ms": {
+                "count": 18,
+                "mean": 0.08365555555555555,
+                "p50": 0.0706,
+                "p95": 0.2114,
+                "p99": 0.2114,
+                "variance": 0.0014974213580246914,
+                "stddev": 0.03869652901779036
+              },
+              "present_call_ms": {
+                "count": 18,
+                "mean": 0.15258888888888889,
+                "p50": 0.1389,
+                "p95": 0.3693,
+                "p99": 0.3693,
+                "variance": 0.0033907443209876546,
+                "stddev": 0.0582300980678176
+              },
+              "gpu_pass_ms": {
+                "count": 18,
+                "mean": 0.6408277777777778,
+                "p50": 0.5908,
+                "p95": 1.0524,
+                "p99": 1.0524,
+                "variance": 0.01710646533950617,
+                "stddev": 0.13079168681344458
+              }
+            }
+          },
+          "cycle_wall_ms": {
+            "count": 2,
+            "mean": 141.74655,
+            "p50": 139.7724,
+            "p95": 143.7207,
+            "p99": 143.7207,
+            "variance": 3.8972682224999784,
+            "stddev": 1.9741499999999945
+          },
+          "process_cpu_ms_per_cycle": {
+            "count": 2,
+            "mean": 31.25,
+            "p50": 0.0,
+            "p95": 62.5,
+            "p99": 62.5,
+            "variance": 976.5625,
+            "stddev": 31.25
+          },
+          "memory": {
+            "private_bytes": {
+              "initial": 22704128,
+              "peak": 22704128,
+              "final": 22704128
+            },
+            "working_set_bytes": {
+              "initial": 42016768,
+              "peak": 42127360,
+              "final": 42127360
+            },
+            "native_resources": {
+              "initial": 13,
+              "peak": 13,
+              "final": 13
+            },
+            "native_resource_bytes": {
+              "initial": 7995392,
+              "peak": 7995392,
+              "final": 7995392
+            }
+          },
+          "compared_pixels": 588384,
+          "composition_targets": {
+            "composition_targets_created": 0,
+            "composition_targets_reused": 0
+          },
+          "upload_frame_buffers": {
+            "upload_buffers_created": 0,
+            "upload_buffers_reused": 36
+          },
+          "upload_workload_buffers": {
+            "total_upload_created": 0,
+            "total_upload_reused": 84
+          },
+          "upload_working_set": {
+            "retained_upload_buffers": 6,
+            "retained_upload_bytes": 5720
+          },
+          "command_frame_lists": {
+            "command_lists_created": 18,
+            "command_lists_reused": 0
+          },
+          "command_workload_lists": {
+            "total_command_created": 42,
+            "total_command_reused": 0
+          },
+          "retained_command_lists": 0,
+          "preparation": {
+            "clipped_glyph_quads": 0,
+            "prepared_geometry_reused": 0,
+            "layout_cache_hit": 0,
+            "layout_frames": 0,
+            "working_set": {
+              "retained_geometry_entries": 0,
+              "retained_geometry_bytes": 0,
+              "retained_layout_entries": 0
+            },
+            "workload_counters": {
+              "draw_calls": 18,
+              "scissor_calls": 0,
+              "geometry_upload_bytes": 1872,
+              "texture_upload_bytes": 0,
+              "submissions": 18
+            }
+          },
+          "gui_handles": {
+            "gdi_handles": {
+              "initial": 3,
+              "peak": 3,
+              "final": 3
+            },
+            "user_handles": {
+              "initial": 5,
+              "peak": 5,
+              "final": 5
+            }
+          }
+        }
+      ],
+      "combined_frames_ms": {
+        "editor_cycle": {
+          "cpu_frame_ms": {
+            "count": 18,
+            "mean": 0.46105555555555555,
+            "p50": 0.4251,
+            "p95": 0.6614,
+            "p99": 0.6614,
+            "variance": 0.010712716913580249,
+            "stddev": 0.10350225559658228
+          },
+          "completion_wait_ms": {
+            "count": 18,
+            "mean": 13.986377777777777,
+            "p50": 14.5559,
+            "p95": 14.9421,
+            "p99": 14.9421,
+            "variance": 1.7500072539506175,
+            "stddev": 1.3228783972650764
+          },
+          "update_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "layout_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "display_list_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "prepare_ms": {
+            "count": 18,
+            "mean": 0.011561111111111112,
+            "p50": 0.0128,
+            "p95": 0.017,
+            "p99": 0.017,
+            "variance": 1.680570987654321e-05,
+            "stddev": 0.004099476780827428
+          },
+          "upload_ms": {
+            "count": 18,
+            "mean": 0.01796111111111111,
+            "p50": 0.008,
+            "p95": 0.1534,
+            "p99": 0.1534,
+            "variance": 0.0011068157098765433,
+            "stddev": 0.033268839923816754
+          },
+          "record_ms": {
+            "count": 18,
+            "mean": 0.19194444444444445,
+            "p50": 0.1711,
+            "p95": 0.4488,
+            "p99": 0.4488,
+            "variance": 0.005638894691358024,
+            "stddev": 0.07509257414257434
+          },
+          "submit_ms": {
+            "count": 18,
+            "mean": 0.08365555555555555,
+            "p50": 0.0706,
+            "p95": 0.2114,
+            "p99": 0.2114,
+            "variance": 0.0014974213580246914,
+            "stddev": 0.03869652901779036
+          },
+          "present_call_ms": {
+            "count": 18,
+            "mean": 0.15258888888888889,
+            "p50": 0.1389,
+            "p95": 0.3693,
+            "p99": 0.3693,
+            "variance": 0.0033907443209876546,
+            "stddev": 0.0582300980678176
+          },
+          "gpu_pass_ms": {
+            "count": 18,
+            "mean": 0.6408277777777778,
+            "p50": 0.5908,
+            "p95": 1.0524,
+            "p99": 1.0524,
+            "variance": 0.01710646533950617,
+            "stddev": 0.13079168681344458
+          }
+        }
+      }
+    },
+    "game-hardware": {
+      "header": {
+        "product_baseline": "header",
+        "app": "game",
+        "cpu_scope": "sdk_profiled_present",
+        "gpu_scope": "ui_composition_pass",
+        "adapter": "NVIDIA GeForce GTX 1660 SUPER",
+        "adapter_id": 96547,
+        "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+        "validation": false,
+        "gpu_supported": true,
+        "width": 648,
+        "height": 454,
+        "dpi": 96,
+        "warmup": 8,
+        "cycles": 2,
+        "composition_reuse": false,
+        "upload_reuse": true,
+        "command_reuse": false,
+        "batch_glyphs": false,
+        "geometry_reuse": false,
+        "layout_reuse": false,
+        "gui_handles_sampled": true,
+        "reference_hashes": [
+          "b5b55939fb397cb3"
+        ]
+      },
+      "rounds": [
+        {
+          "frame_count": 18,
+          "workloads_ms": {
+            "editor_cycle": {
+              "cpu_frame_ms": {
+                "count": 18,
+                "mean": 1.8520277777777778,
+                "p50": 1.7013,
+                "p95": 3.2588,
+                "p99": 3.2588,
+                "variance": 0.48179263756172835,
+                "stddev": 0.6941128420953817
+              },
+              "completion_wait_ms": {
+                "count": 18,
+                "mean": 9.214094444444445,
+                "p50": 9.8491,
+                "p95": 15.428,
+                "p99": 15.428,
+                "variance": 26.04317370052469,
+                "stddev": 5.103251287221186
+              },
+              "update_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "layout_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "display_list_ms": {
+                "count": 0,
+                "mean": null,
+                "p50": null,
+                "p95": null,
+                "p99": null,
+                "variance": null,
+                "stddev": null
+              },
+              "prepare_ms": {
+                "count": 18,
+                "mean": 0.007533333333333333,
+                "p50": 0.0072,
+                "p95": 0.0132,
+                "p99": 0.0132,
+                "variance": 3.52e-06,
+                "stddev": 0.0018761663039293718
+              },
+              "upload_ms": {
+                "count": 18,
+                "mean": 0.03571111111111111,
+                "p50": 0.011,
+                "p95": 0.4475,
+                "p99": 0.4475,
+                "variance": 0.009982535432098765,
+                "stddev": 0.0999126390007729
+              },
+              "record_ms": {
+                "count": 18,
+                "mean": 1.5266555555555557,
+                "p50": 1.2521,
+                "p95": 2.941,
+                "p99": 2.941,
+                "variance": 0.5032019802469135,
+                "stddev": 0.7093673098239822
+              },
+              "submit_ms": {
+                "count": 18,
+                "mean": 0.07009444444444445,
+                "p50": 0.0611,
+                "p95": 0.1922,
+                "p99": 0.1922,
+                "variance": 0.0010268149691358027,
+                "stddev": 0.03204395370636717
+              },
+              "present_call_ms": {
+                "count": 18,
+                "mean": 0.20869444444444443,
+                "p50": 0.1968,
+                "p95": 0.2979,
+                "p99": 0.2979,
+                "variance": 0.0013336071913580246,
+                "stddev": 0.03651858692991864
+              },
+              "gpu_pass_ms": {
+                "count": 18,
+                "mean": 0.011870222222222221,
+                "p50": 0.012288,
+                "p95": 0.013504,
+                "p99": 0.013504,
+                "variance": 1.18743861728395e-06,
+                "stddev": 0.0010896965711995014
+              }
+            }
+          },
+          "cycle_wall_ms": {
+            "count": 2,
+            "mean": 133.71645,
+            "p50": 128.3089,
+            "p95": 139.124,
+            "p99": 139.124,
+            "variance": 29.241597002500004,
+            "stddev": 5.4075500000000005
+          },
+          "process_cpu_ms_per_cycle": {
+            "count": 2,
+            "mean": 23.4375,
+            "p50": 15.625,
+            "p95": 31.25,
+            "p99": 31.25,
+            "variance": 61.03515625,
+            "stddev": 7.8125
+          },
+          "memory": {
+            "private_bytes": {
+              "initial": 107016192,
+              "peak": 107016192,
+              "final": 106565632
+            },
+            "working_set_bytes": {
+              "initial": 92520448,
+              "peak": 92520448,
+              "final": 92278784
+            },
+            "native_resources": {
+              "initial": 13,
+              "peak": 13,
+              "final": 13
+            },
+            "native_resource_bytes": {
+              "initial": 8978432,
+              "peak": 8978432,
+              "final": 8978432
+            }
+          },
+          "compared_pixels": 588384,
+          "composition_targets": {
+            "composition_targets_created": 0,
+            "composition_targets_reused": 0
+          },
+          "upload_frame_buffers": {
+            "upload_buffers_created": 0,
+            "upload_buffers_reused": 36
+          },
+          "upload_workload_buffers": {
+            "total_upload_created": 0,
+            "total_upload_reused": 84
+          },
+          "upload_working_set": {
+            "retained_upload_buffers": 6,
+            "retained_upload_bytes": 5720
+          },
+          "command_frame_lists": {
+            "command_lists_created": 18,
+            "command_lists_reused": 0
+          },
+          "command_workload_lists": {
+            "total_command_created": 42,
+            "total_command_reused": 0
+          },
+          "retained_command_lists": 0,
+          "preparation": {
+            "clipped_glyph_quads": 0,
+            "prepared_geometry_reused": 0,
+            "layout_cache_hit": 0,
+            "layout_frames": 0,
+            "working_set": {
+              "retained_geometry_entries": 0,
+              "retained_geometry_bytes": 0,
+              "retained_layout_entries": 0
+            },
+            "workload_counters": {
+              "draw_calls": 18,
+              "scissor_calls": 0,
+              "geometry_upload_bytes": 1872,
+              "texture_upload_bytes": 0,
+              "submissions": 18
+            }
+          },
+          "gui_handles": {
+            "gdi_handles": {
+              "initial": 7,
+              "peak": 7,
+              "final": 7
+            },
+            "user_handles": {
+              "initial": 6,
+              "peak": 6,
+              "final": 6
+            }
+          }
+        }
+      ],
+      "combined_frames_ms": {
+        "editor_cycle": {
+          "cpu_frame_ms": {
+            "count": 18,
+            "mean": 1.8520277777777778,
+            "p50": 1.7013,
+            "p95": 3.2588,
+            "p99": 3.2588,
+            "variance": 0.48179263756172835,
+            "stddev": 0.6941128420953817
+          },
+          "completion_wait_ms": {
+            "count": 18,
+            "mean": 9.214094444444445,
+            "p50": 9.8491,
+            "p95": 15.428,
+            "p99": 15.428,
+            "variance": 26.04317370052469,
+            "stddev": 5.103251287221186
+          },
+          "update_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "layout_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "display_list_ms": {
+            "count": 0,
+            "mean": null,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "variance": null,
+            "stddev": null
+          },
+          "prepare_ms": {
+            "count": 18,
+            "mean": 0.007533333333333333,
+            "p50": 0.0072,
+            "p95": 0.0132,
+            "p99": 0.0132,
+            "variance": 3.52e-06,
+            "stddev": 0.0018761663039293718
+          },
+          "upload_ms": {
+            "count": 18,
+            "mean": 0.03571111111111111,
+            "p50": 0.011,
+            "p95": 0.4475,
+            "p99": 0.4475,
+            "variance": 0.009982535432098765,
+            "stddev": 0.0999126390007729
+          },
+          "record_ms": {
+            "count": 18,
+            "mean": 1.5266555555555557,
+            "p50": 1.2521,
+            "p95": 2.941,
+            "p99": 2.941,
+            "variance": 0.5032019802469135,
+            "stddev": 0.7093673098239822
+          },
+          "submit_ms": {
+            "count": 18,
+            "mean": 0.07009444444444445,
+            "p50": 0.0611,
+            "p95": 0.1922,
+            "p99": 0.1922,
+            "variance": 0.0010268149691358027,
+            "stddev": 0.03204395370636717
+          },
+          "present_call_ms": {
+            "count": 18,
+            "mean": 0.20869444444444443,
+            "p50": 0.1968,
+            "p95": 0.2979,
+            "p99": 0.2979,
+            "variance": 0.0013336071913580246,
+            "stddev": 0.03651858692991864
+          },
+          "gpu_pass_ms": {
+            "count": 18,
+            "mean": 0.011870222222222221,
+            "p50": 0.012288,
+            "p95": 0.013504,
+            "p99": 0.013504,
+            "variance": 1.18743861728395e-06,
+            "stddev": 0.0010896965711995014
+          }
+        }
+      }
+    }
+  },
+  "artifact_sha256": {
+    "game-hardware/correctness/launch.json": "46c209c75885a28f091b77e5c99e961bb2fd02ad2d4ffe58d5f2e47c1aef9d64",
+    "game-hardware/correctness/process.json": "057f09b8cf676c546f75e2a5208e283829e6be6dfb4e221f9f2a014f7c3011eb",
+    "game-hardware/correctness/run.jsonl": "90b16aab097058b8ea9bf69c76b654b1b3b927ba311038bdc7dafdcab1d5aa97",
+    "game-hardware/correctness/summary.json": "29355ff70cc5d9f7a3a8be501135561a9f5bee30718278e2320a33860782f58f",
+    "game-hardware/round-01/fixture/game-7284-7230437.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "game-hardware/round-01/launch.json": "ea6e78964ec00ba1e2b97fe09ca13c8ce61987bed01ab8b6f7467ef56e7cc527",
+    "game-hardware/round-01/process.json": "0bbbdad9b77e9ccd86d671be7dbc0f044068a383dd701ef10c81d3270c01e0a4",
+    "game-hardware/round-01/run.jsonl": "5fa1e082450a95e8a53133e4c6748b40d61fba21d6144dbff155e52380f576e1",
+    "game-hardware/round-01/summary.json": "882293449545e53bae0f6a0cf6f07a957d683b949dbfdfd3f08b6d91109cc1e9",
+    "game-warp/correctness/launch.json": "59ffd900325400980b057e33e2e031cd5e83f48bc08f6fb59783872446e69cdd",
+    "game-warp/correctness/process.json": "445dcd943658d8b97029e80655d4922ed3230057e584e027a30a70df4fb140ff",
+    "game-warp/correctness/run.jsonl": "287cc85d0a6a1eed334dd9fd355286842b226938953b700d2e7ad419dca46da0",
+    "game-warp/correctness/summary.json": "f97b8dfb27dd5e41a0ae59d4d21bbe763282a5ac2d2bff5819639089421b59a4",
+    "game-warp/round-01/fixture/game-26496-7228531.layout": "fd1d66a818a3c0e421166d2a549836eb7c4070df565a22a1e0c445b720bde965",
+    "game-warp/round-01/launch.json": "061190817398ef3708b4b18cd3c506a5eefa3ba081896b08c1bcd272730a316f",
+    "game-warp/round-01/process.json": "e575f16b52d88aac45fd6e39725c3c069a9d9eeaa94dc9efb5989346d0139a9d",
+    "game-warp/round-01/run.jsonl": "a7df70d87bca610fcf9bb560deae23793c078fd60d95de3e3f3617c532e9731d",
+    "game-warp/round-01/summary.json": "1db48fdf9b499874152020c7d3063cbe8d7f58a7b4570b89627644d50d68a017"
+  }
+}

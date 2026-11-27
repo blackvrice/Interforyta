@@ -121,6 +121,18 @@ class ProductBaselineTests(unittest.TestCase):
         rows[2]["command_lists_created"] = 1
         with self.assertRaises(ValueError): validate(raw(rows), "settings", "warp", 1, reuse_commands=True)
 
+    def test_preparation_receipt_bounds(self):
+        rows = receipt()
+        rows[0].update(batch_glyphs=False, geometry_reuse=True, layout_reuse=True)
+        for frame in rows[2:5]:
+            frame.update(clipped_glyph_quads=0, prepared_geometry_reused=True, layout_cache_hit=frame["layout_ms"] is not None)
+        for row in (rows[1], rows[-2]):row.update(retained_geometry_entries=2, retained_geometry_bytes=1024, retained_layout_entries=2)
+        _, frames, checkpoints = validate(raw(rows), "settings", "warp", 1, reuse_geometry=True, reuse_layout=True)
+        self.assertEqual(summarize(frames, checkpoints)["preparation"]["layout_cache_hit"], 2)
+        for index,key,value in ((-2,"retained_geometry_entries",3),(-2,"retained_geometry_bytes",4*1024*1024+1),(2,"layout_cache_hit",True),(2,"clipped_glyph_quads",1)):
+            invalid=copy.deepcopy(rows); invalid[index][key]=value
+            with self.assertRaises(ValueError):validate(raw(invalid), "settings", "warp", 1, reuse_geometry=True, reuse_layout=True)
+
     def test_correctness_gate_requires_validation(self):
         proof = dict(settings_frame_profiler="passed", adapter="Microsoft Basic Render Driver", validation_errors=0)
         self.assertEqual(gate(raw([proof]), "settings", "warp"), proof)

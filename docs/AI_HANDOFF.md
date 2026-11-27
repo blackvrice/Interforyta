@@ -52,3 +52,5 @@
 - **P10-02 Media GUI handle 분리 진단 — 진행중.** 실제 GDI/USER receipt, strict mismatch·현재 프로세스 HWND inventory, opt-in 단계 trace 및 별도 decode-only 대조를 구현했다. 제품 8건 중 6건 USER drift(GDI·관측 HWND 불변), decoder-only 1/2건 USER 4→3, 두 건 모두 worker join 후 시작 전 2개 복귀. 특정 native 객체와 GTX +1 원인은 미확정; 기존 gate/Media 채택 보류 유지. 다음 독립 후보 command-list. [진단](MEDIA_GUI_HANDLE_DIAGNOSTIC.md)
 
 - **P10-02 세 번째 후보 — 평가 완료(미채택), ID 진행중.** `Options::reuse_command_lists`(기본 false, 1개, fence 완료 reset/타이밍 보호/resize purge/recovery). 실제 WARP/GTX 16쌍·7,680 Present·423,905,280픽셀, Settings steady 개선에도 popup/WARP 기준 미달, Game GTX record/CPU 43.79/34.06% 개선에도 WARP 전체 process CPU +23.57% 상한 초과. Media 짧은 diagnostic만; 이전 실패 보존. Release 118/118·설치 6/6·ASan 14/14 통과. 다음 독립 batching·layout/cache. [비교](COMMAND_LIST_REUSE.md)
+
+- **P10-02 완료 — 최적화 평가 범위.** 6개 후보·본 68쌍·28,480 Present·1,869,787,840픽셀. 마지막 batching 미채택, prepared geometry Settings만 opt-in 채택(prepare 97.75~98.28%, CPU 10.63~13.88% 개선), Game geometry 및 Settings layout 미채택. 실제 채택 조합 smoke·전체 Release 120/120·ASan 16/16·설치 6/6. Media USER gate/타 플랫폼·G9/G10은 별도 미완료. 다음 관리 ID P10-03 착수대기. [완료 판정](P10_02_COMPLETION.md)

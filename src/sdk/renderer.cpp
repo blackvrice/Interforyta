@@ -277,6 +277,17 @@ struct DisplayGeometry {
     bool source_over{};
     bool uses_glyphs{};
     bool uses_viewport{};
+    std::uint32_t clipped_glyph_quads{};
+};
+
+struct PreparedGeometry {
+    OffscreenTarget target;
+    double dpi_scale;
+    std::optional<LayoutRect> viewport_bounds;
+    std::uint64_t atlas_revision;
+    std::vector<core::RenderCommand> commands;
+    DisplayGeometry geometry;
+    std::size_t bytes;
 };
 
 struct CachedFrame {
@@ -308,6 +319,8 @@ struct FrameRecording {
     FrameOutput output = FrameOutput::readback;
     bool measure_gpu{};
     bool direct_viewport{};
+    std::uint32_t clipped_glyph_quads{};
+    bool prepared_geometry_reused{};
 };
 
 struct AttachedSurface {
@@ -435,7 +448,8 @@ Result<void> appendShadow(DisplayGeometry& geometry, const core::DropShadow& sha
 }
 
 Result<DisplayGeometry> prepare(const core::RenderRecording& recording, OffscreenTarget target,
-                                const DisplayListOptions& options, bool supports_source_over, detail::GlyphAtlas* glyph_atlas) {
+                                const DisplayListOptions& options, bool supports_source_over, detail::GlyphAtlas* glyph_atlas,
+                                bool batch_clipped_glyphs) {
     if (target.format != Format::rgba8_unorm)
         return std::unexpected(Error{ErrorCode::unsupported_target, "The GPU route supports RGBA8 offscreen targets"});
     checked(gfx::validateTextureDescription({target.width, target.height, gfx::Format::RGBA8UNorm, true}),
@@ -505,10 +519,26 @@ Result<DisplayGeometry> prepare(const core::RenderRecording& recording, Offscree
                 const LayoutRect pixels{double(glyph.left), double(glyph.top), double(glyph.width), double(glyph.height)};
                 if (pixels.x >= visible.right || pixels.y >= visible.bottom ||
                     pixels.x + pixels.width <= visible.left || pixels.y + pixels.height <= visible.top) continue;
-                const PixelRect texels{glyph.atlas_x, glyph.atlas_y, glyph.atlas_x + glyph.width, glyph.atlas_y + glyph.height};
+                PixelRect texels{glyph.atlas_x, glyph.atlas_y, glyph.atlas_x + glyph.width, glyph.atlas_y + glyph.height};
                 const bool needs_clip = pixels.x < visible.left || pixels.y < visible.top ||
                     pixels.x + pixels.width > visible.right || pixels.y + pixels.height > visible.bottom;
-                if (auto result = appendQuad(geometry, pixels, needs_clip ? visible : viewport, target, glyph.color, texels); !result)
+                auto quad = pixels;
+                auto scissor = needs_clip ? visible : viewport;
+                if (needs_clip && batch_clipped_glyphs) {
+                    // Integer glyph/atlas edges have a 1:1 texel mapping. Trim both
+                    // rectangles equally, preserving pixel centers and draw order.
+                    const auto left = std::max(pixels.x, double(visible.left)), top = std::max(pixels.y, double(visible.top));
+                    const auto right = std::min(pixels.x + pixels.width, double(visible.right));
+                    const auto bottom = std::min(pixels.y + pixels.height, double(visible.bottom));
+                    texels = {glyph.atlas_x + static_cast<std::uint32_t>(left - pixels.x),
+                              glyph.atlas_y + static_cast<std::uint32_t>(top - pixels.y),
+                              glyph.atlas_x + static_cast<std::uint32_t>(right - pixels.x),
+                              glyph.atlas_y + static_cast<std::uint32_t>(bottom - pixels.y)};
+                    quad = {left, top, right - left, bottom - top};
+                    scissor = viewport;
+                    ++geometry.clipped_glyph_quads;
+                }
+                if (auto result = appendQuad(geometry, quad, scissor, target, glyph.color, texels); !result)
                     return std::unexpected(std::move(result.error()));
                 geometry.source_over = geometry.uses_glyphs = true;
             }
@@ -1021,6 +1051,53 @@ struct Renderer::Impl {
         }
     }
 
+    std::optional<LayoutRect> geometryViewport(const DisplayListOptions& display) const noexcept {
+        return display.viewport ? std::optional{display.viewport->bounds} : std::nullopt;
+    }
+
+    const DisplayGeometry* findGeometry(const core::DisplayList& list, OffscreenTarget target, const DisplayListOptions& display) noexcept {
+        if (!options.reuse_prepared_geometry) return nullptr;
+        const auto revision = glyph_atlas ? glyph_atlas->revision() : 0;
+        for (std::size_t index = 0; index < geometry_cache.size(); ++index) {
+            const auto& entry = geometry_cache[index];
+            if (!entry || entry->target != target || entry->dpi_scale != display.dpi_scale || entry->atlas_revision != revision ||
+                entry->viewport_bounds != geometryViewport(display) || !std::ranges::equal(entry->commands, list.commands())) continue;
+            next_geometry_slot = 1 - index;
+            return &entry->geometry;
+        }
+        return nullptr;
+    }
+
+    const DisplayGeometry* rememberGeometry(const core::DisplayList& list, OffscreenTarget target, const DisplayListOptions& display,
+                                            DisplayGeometry& geometry) noexcept {
+        if (!options.reuse_prepared_geometry || list.commands().size() > 4096) return &geometry;
+        constexpr std::size_t entry_limit = 2 * 1024 * 1024;
+        std::size_t remaining = entry_limit;
+        const auto charge = [&](std::size_t count, std::size_t stride) {
+            if (count > remaining / stride) return false;
+            remaining -= count * stride;
+            return true;
+        };
+        if (!charge(geometry.vertices.capacity(), sizeof(GeometryVertex)) || !charge(geometry.indices.capacity(), sizeof(std::uint32_t)) ||
+            !charge(geometry.batches.capacity(), sizeof(DrawBatch)) || !charge(list.commands().size(), sizeof(core::RenderCommand))) return &geometry;
+        for (const auto& command : list.commands())
+            if (const auto* text = std::get_if<core::DrawText>(&command); text && !charge(text->utf8.size(), 1)) return &geometry;
+        try {
+            const auto index = next_geometry_slot;
+            auto& entry = geometry_cache[index];
+            PreparedGeometry next{target, display.dpi_scale, geometryViewport(display), glyph_atlas ? glyph_atlas->revision() : 0,
+                {list.commands().begin(), list.commands().end()}, std::move(geometry), entry_limit - remaining};
+            entry.emplace(std::move(next));
+            next_geometry_slot = 1 - index;
+            return &entry->geometry;
+        } catch (const std::bad_alloc&) {
+        } catch (const std::length_error&) {
+        }
+        return &geometry;
+    }
+
+    void clearGeometry() noexcept { geometry_cache = {}; next_geometry_slot = 0; }
+
     Result<void> select() {
         auto listed = enumerateAdapters(options.backend);
         if (!listed) return std::unexpected(std::move(listed.error()));
@@ -1093,6 +1170,8 @@ struct Renderer::Impl {
             stage = now;
         }
         FrameStatistics statistics;
+        statistics.clipped_glyph_quads = recording.clipped_glyph_quads;
+        statistics.prepared_geometry_reused = recording.prepared_geometry_reused;
         UploadBufferPool::Batch uploads(upload_pool, *device, options.reuse_upload_buffers);
         gfx::BufferPtr vertices, indices;
         if (!geometry.indices.empty()) {
@@ -1237,11 +1316,18 @@ struct Renderer::Impl {
                                ProfiledPresentReceipt* profile = nullptr) {
         const auto begin = profile ? Clock::now() : Clock::time_point{};
         auto viewport = viewportTexture(display);
-        core::MockRenderer reference;
-        if (auto replayed = reference.replay(list); !replayed) throw SdkFailure{coreError(replayed.error())};
-        auto geometry = prepare(*reference.recording(), target, display, selection.capabilities.display_list_source_over,
-                                activeAtlas());
-        if (!geometry) throw SdkFailure{std::move(geometry.error())};
+        std::optional<DisplayGeometry> fresh;
+        const auto* geometry = findGeometry(list, target, display);
+        const bool geometry_hit = geometry != nullptr;
+        if (!geometry) {
+            core::MockRenderer reference;
+            if (auto replayed = reference.replay(list); !replayed) throw SdkFailure{coreError(replayed.error())};
+            auto prepared = prepare(*reference.recording(), target, display, selection.capabilities.display_list_source_over,
+                                    activeAtlas(), options.batch_clipped_glyphs);
+            if (!prepared) throw SdkFailure{std::move(prepared.error())};
+            fresh.emplace(std::move(*prepared));
+            geometry = rememberGeometry(list, target, display, *fresh);
+        }
         gfx::TexturePtr backbuffer;
         if (to_surface) {
             checked(device->checkSurfaceSupport(surface->native), "Check the host window");
@@ -1254,11 +1340,13 @@ struct Renderer::Impl {
         if (geometry->uses_viewport && list.commands().empty() && display.dpi_scale == 1. &&
             display.viewport->image.state_->opaque && target.clear.alpha == 255) {
             return recordFrame({std::span(geometry->vertices).first(4), geometry->indices, {}}, target, list.treeRevision(),
-                {geometry->batches, false, false, std::move(backbuffer), std::move(viewport), output, measure_gpu, true}, profile);
+                {geometry->batches, false, false, std::move(backbuffer), std::move(viewport), output, measure_gpu, true,
+                 geometry->clipped_glyph_quads, geometry_hit}, profile);
         }
         return recordFrame({geometry->vertices, geometry->indices, {}}, target, list.treeRevision(),
                            {geometry->batches, geometry->source_over, geometry->uses_glyphs, std::move(backbuffer),
-                            geometry->uses_viewport ? std::move(viewport) : nullptr, output, measure_gpu}, profile);
+                            geometry->uses_viewport ? std::move(viewport) : nullptr, output, measure_gpu, false,
+                            geometry->clipped_glyph_quads, geometry_hit}, profile);
     }
 
     PendingFrame queuePresent(const core::DisplayList& list, RenderColor clear, const DisplayListOptions& display,
@@ -1388,6 +1476,7 @@ struct Renderer::Impl {
         composition_cache.reset();
         upload_pool.clear();
         command_cache.clear();
+        clearGeometry();
         depth_viewport_pipeline.reset();
         uploaded_atlas_revision = 0;
         cached_frame.reset();
@@ -1410,6 +1499,8 @@ struct Renderer::Impl {
     std::optional<CompositionTargets> composition_cache;
     UploadBufferPool upload_pool;
     CommandListCache command_cache;
+    std::array<std::optional<PreparedGeometry>, 2> geometry_cache;
+    std::size_t next_geometry_slot{};
     std::unique_ptr<detail::GlyphAtlas> glyph_atlas;
     gfx::TexturePtr glyph_texture;
     std::uint64_t uploaded_atlas_revision{}, atlas_uploads{};
@@ -1456,7 +1547,9 @@ Result<void> Renderer::registerFont(core::FontId id, std::string_view family) {
             return std::unexpected(Error{ErrorCode::invalid_argument, "Font ID and family must be nonempty"});
         if (!impl_->glyph_atlas)
             return std::unexpected(Error{ErrorCode::unsupported_capability, "Font registration requires the DirectWrite glyph path"});
-        return impl_->glyph_atlas->registerFont(id, family);
+        auto result = impl_->glyph_atlas->registerFont(id, family);
+        if (result) impl_->clearGeometry();
+        return result;
     } catch (const std::bad_alloc&) {
         return std::unexpected(Error{ErrorCode::out_of_memory, {}});
     } catch (const std::length_error&) {
@@ -1483,6 +1576,7 @@ Result<void> Renderer::resetGlyphAtlas() {
     impl_->glyph_texture.reset();
     impl_->uploaded_atlas_revision = 0;
     impl_->cached_frame.reset();
+    impl_->clearGeometry();
     return {};
 }
 
@@ -1507,7 +1601,7 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
 
         checked(impl_->device->checkStatus(), "Check D3D12 device before preparing the frame");
         auto geometry = prepare(recording, target, options, impl_->selection.capabilities.display_list_source_over,
-                                impl_->activeAtlas());
+                                impl_->activeAtlas(), impl_->options.batch_clipped_glyphs);
         if (!geometry) {
             const auto code = geometry.error().code;
             if (mayUseMock(impl_->options) && (code == ErrorCode::unsupported_command || code == ErrorCode::unsupported_target))
@@ -1515,7 +1609,8 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
             return std::unexpected(std::move(geometry.error()));
         }
         auto image = impl_->complete(impl_->recordFrame({geometry->vertices, geometry->indices, {}}, target,
-                                     list.treeRevision(), {geometry->batches, geometry->source_over, geometry->uses_glyphs}));
+                                     list.treeRevision(), {geometry->batches, geometry->source_over, geometry->uses_glyphs, {}, {},
+                                         FrameOutput::readback, false, false, geometry->clipped_glyph_quads}));
         impl_->rememberImage(list, target, options.dpi_scale, image);
         return image;
     } catch (SdkFailure& failure) {
@@ -1854,6 +1949,10 @@ Result<RendererResourceStatistics> Renderer::resourceStatistics() const {
         }
         impl_->upload_pool.statistics(result);
         impl_->command_cache.statistics(result);
+        for (const auto& entry : impl_->geometry_cache) if (entry) {
+            ++result.retained_geometry_entries;
+            result.retained_geometry_bytes += entry->bytes;
+        }
         return result;
     });
 }

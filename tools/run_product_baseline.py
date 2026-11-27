@@ -52,7 +52,8 @@ def distribution(values):
             "p99": rank(.99), "variance": statistics.pvariance(samples), "stddev": statistics.pstdev(samples)}
 
 
-def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=False, reuse_commands=False):
+def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=False, reuse_commands=False,
+             batch_glyphs=False, reuse_geometry=False, reuse_layout=False):
     records = rows(raw)
     require(len(records) >= 3 and records[0].get("product_baseline") == "header" and
             records[-1].get("product_baseline") == "complete", "Missing baseline header or completion")
@@ -62,6 +63,8 @@ def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=Fa
     require(header.get("composition_reuse", False) is reuse_composition, "Composition candidate differs from requested mode")
     require(header.get("upload_reuse", False) is reuse_upload, "Upload buffer candidate differs from requested mode")
     require(header.get("command_reuse", False) is reuse_commands, "Command list candidate differs from requested mode")
+    require(header.get("batch_glyphs", False) is batch_glyphs and header.get("geometry_reuse", False) is reuse_geometry and
+            header.get("layout_reuse", False) is reuse_layout and (not reuse_layout or app == "settings"), "Display preparation candidate differs from requested mode")
     if "gui_handles_sampled" in header:
         require(header["gui_handles_sampled"] is True and app != "settings", "Invalid editor handle sampling scope")
     require(header["cpu_scope"] == ("wm_paint" if app == "settings" else "sdk_profiled_present") and
@@ -104,6 +107,11 @@ def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=Fa
                 created, reused = row["command_lists_created"], row["command_lists_reused"]
                 require(integer(created) and integer(reused) and created + reused == 1 and (reuse_commands or reused == 0),
                         "Command list frame accounting differs from the single submission")
+            if "batch_glyphs" in header:
+                require(integer(row["clipped_glyph_quads"]) and (batch_glyphs or row["clipped_glyph_quads"] == 0) and
+                    type(row["prepared_geometry_reused"]) is bool and (reuse_geometry or not row["prepared_geometry_reused"]) and
+                    type(row["layout_cache_hit"]) is bool and (not row["layout_cache_hit"] or (reuse_layout and row["layout_ms"] is not None)),
+                    "Preparation frame counter differs from the requested candidate")
             frames.append(row)
         require(index < len(records) - 1, "Missing drained checkpoint")
         row = records[index]; index += 1
@@ -149,6 +157,12 @@ def validate(raw, app, adapter, cycles, reuse_composition=False, reuse_upload=Fa
                 require((row["total_command_created"] + row["total_command_reused"]) -
                         (prior["total_command_created"] + prior["total_command_reused"]) >= expected_count,
                         "Cycle omitted its presented command lists")
+        if "batch_glyphs" in header:
+            require(all(integer(row[key]) for key in ("retained_geometry_entries", "retained_geometry_bytes", "retained_layout_entries")) and
+                row["retained_geometry_entries"] <= 2 and row["retained_geometry_bytes"] <= 4 * 1024 * 1024 and row["retained_layout_entries"] <= 2,
+                "Preparation cache exceeded its bounds")
+            require(reuse_geometry or row["retained_geometry_entries"] == row["retained_geometry_bytes"] == 0, "Fresh geometry retained cache entries")
+            require(reuse_layout or row["retained_layout_entries"] == 0, "Fresh layout retained cache entries")
         checkpoints.append(row)
     require(index == len(records) - 1 and end["frames"] == len(frames) and end["compared_pixels"] == checkpoints[-1]["compared_pixels"], "Incomplete or unexpected baseline records")
     return header, frames, checkpoints
@@ -174,6 +188,11 @@ def summarize(frames, checkpoints):
         report["command_frame_lists"] = {key: sum(f[key] for f in frames) for key in ("command_lists_created", "command_lists_reused")}
         report["command_workload_lists"] = {key: checkpoints[-1][key] - checkpoints[0][key] for key in ("total_command_created", "total_command_reused")}
         report["retained_command_lists"] = max(row["retained_command_lists"] for row in checkpoints)
+    if "clipped_glyph_quads" in frames[0]:
+        report["preparation"] = {key: sum(f[key] for f in frames) for key in ("clipped_glyph_quads", "prepared_geometry_reused", "layout_cache_hit")}
+        report["preparation"]["layout_frames"] = sum(f["layout_ms"] is not None for f in frames)
+        report["preparation"]["working_set"] = {key: max(row[key] for row in checkpoints) for key in ("retained_geometry_entries", "retained_geometry_bytes", "retained_layout_entries")}
+        report["preparation"]["workload_counters"] = {key: sum(f[key] for f in frames) for key in ("draw_calls", "scissor_calls", "geometry_upload_bytes", "texture_upload_bytes", "submissions")}
     if "gdi_handles" in checkpoints[0]:
         report["gui_handles"] = {key: {"initial": checkpoints[0][key], "peak": max(row[key] for row in checkpoints),
                                         "final": checkpoints[-1][key]} for key in ("gdi_handles", "user_handles")}
@@ -196,7 +215,8 @@ def gate(raw, app, adapter):
     return result
 
 
-def command_for(app, executable, directory, adapter, cycles=None, reuse_composition=False, reuse_upload=False, reuse_commands=False):
+def command_for(app, executable, directory, adapter, cycles=None, reuse_composition=False, reuse_upload=False, reuse_commands=False,
+                batch_glyphs=False, reuse_geometry=False, reuse_layout=False):
     command = [str(executable)]
     if cycles is None:
         command += {"settings": ["--verify-frame-profiler"], "media": ["--verify-video", str(directory / "fixture")], "game": ["--verify-3d"]}[app]
@@ -209,6 +229,9 @@ def command_for(app, executable, directory, adapter, cycles=None, reuse_composit
     if reuse_composition: command.append("--reuse-composition-targets")
     if reuse_upload: command.append("--reuse-upload-buffers")
     if reuse_commands: command.append("--reuse-command-lists")
+    if batch_glyphs: command.append("--batch-clipped-glyphs")
+    if reuse_geometry: command.append("--reuse-prepared-geometry")
+    if reuse_layout: command.append("--reuse-settings-layout")
     return command
 
 
@@ -249,6 +272,7 @@ def environment():
 
 
 def run(args):
+    require(not args.reuse_settings_layout or args.app == "settings", "Settings layout reuse applies only to Settings")
     output = args.output.resolve(); output.mkdir(parents=True, exist_ok=False)
     exes = {"settings": args.build_dir / args.config / "gui_sdk_settings.exe"}
     exes.update({app: args.build_dir / "examples" / f"{app}-editor" / args.config / f"gui_{app}_editor_win32.exe" for app in APPS[1:]})
@@ -261,14 +285,16 @@ def run(args):
             folder = output / f"{app}-{adapter}"; folder.mkdir()
             print(f"Correctness {app}/{adapter}", flush=True)
             gate_path = folder / "correctness"
-            proof = gate(collect(gate_path, exes[app], command_for(app, exes[app], gate_path, adapter, reuse_composition=args.reuse_composition_targets, reuse_upload=args.reuse_upload_buffers, reuse_commands=args.reuse_command_lists)), app, adapter)
+            flags = (args.reuse_composition_targets, args.reuse_upload_buffers, args.reuse_command_lists,
+                     args.batch_clipped_glyphs, args.reuse_prepared_geometry, args.reuse_settings_layout)
+            proof = gate(collect(gate_path, exes[app], command_for(app, exes[app], gate_path, adapter, None, *flags)), app, adapter)
             write(gate_path / "summary.json", proof)
             combined_frames, per_round = [], []
             header = None
             for round_index in range(1, args.rounds + 1):
                 directory = folder / f"round-{round_index:02d}"
                 print(f"Baseline {app}/{adapter} round {round_index}", flush=True)
-                h, frames, checkpoints = validate(collect(directory, exes[app], command_for(app, exes[app], directory, adapter, args.cycles, args.reuse_composition_targets, args.reuse_upload_buffers, args.reuse_command_lists)), app, adapter, args.cycles, args.reuse_composition_targets, args.reuse_upload_buffers, args.reuse_command_lists)
+                h, frames, checkpoints = validate(collect(directory, exes[app], command_for(app, exes[app], directory, adapter, args.cycles, *flags)), app, adapter, args.cycles, *flags)
                 require(app == "settings" or h.get("gui_handles_sampled") is True, "Current editor baseline must report GDI/USER handles")
                 require(h["adapter"] == proof["adapter"] and h["sdk_fingerprint"] == proof.get("sdk_fingerprint", h["sdk_fingerprint"]), "Correctness and timing identity differ")
                 require(header is None or h == header, "Round environment or extents changed")
@@ -304,6 +330,9 @@ def main():
     parser.add_argument("--reuse-composition-targets", action="store_true", help="Opt in to the bounded composition candidate")
     parser.add_argument("--reuse-upload-buffers", action="store_true", help="Opt in to fence-protected upload buffer reuse")
     parser.add_argument("--reuse-command-lists", action="store_true", help="Opt in to fence-protected command list reuse")
+    parser.add_argument("--batch-clipped-glyphs", action="store_true")
+    parser.add_argument("--reuse-prepared-geometry", action="store_true")
+    parser.add_argument("--reuse-settings-layout", action="store_true")
     try: return run(parser.parse_args())
     except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as error:
         print(error, file=sys.stderr); return 1

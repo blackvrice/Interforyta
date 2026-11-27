@@ -37,6 +37,7 @@ struct Frame {
     double cpu_ms{}, completion_wait_ms{};
     sdk::ProfiledPresentReceipt receipt;
     std::optional<double> gpu_ms, update_ms, layout_ms, list_ms;
+    bool layout_cache_hit{};
 };
 
 // Used only by the product baseline mode. Serialize the timing slot so no sample
@@ -85,6 +86,7 @@ inline std::string imageFingerprint(const sdk::OffscreenImage& image) {
 
 inline void header(std::string_view app, std::string_view cpu_scope, HWND hwnd, sdk::Renderer& renderer,
                    bool validation, unsigned warmup, unsigned cycles, std::string_view reference, bool composition_reuse, bool upload_reuse, bool command_reuse,
+                   bool batch_glyphs, bool geometry_reuse, bool layout_reuse,
                    std::string_view alternate = {}, bool gui_handles_sampled = false) {
     RECT extent{};
     require(GetClientRect(hwnd, &extent) && extent.right > 0 && extent.bottom > 0, "Read baseline client extent");
@@ -98,7 +100,8 @@ inline void header(std::string_view app, std::string_view cpu_scope, HWND hwnd, 
         << ",\"width\":" << extent.right << ",\"height\":" << extent.bottom << ",\"dpi\":" << GetDpiForWindow(hwnd)
         << ",\"warmup\":" << warmup << ",\"cycles\":" << cycles
         << ",\"composition_reuse\":" << composition_reuse
-        << ",\"upload_reuse\":" << upload_reuse << ",\"command_reuse\":" << command_reuse;
+        << ",\"upload_reuse\":" << upload_reuse << ",\"command_reuse\":" << command_reuse
+        << ",\"batch_glyphs\":" << batch_glyphs << ",\"geometry_reuse\":" << geometry_reuse << ",\"layout_reuse\":" << layout_reuse;
     if (gui_handles_sampled) std::cout << ",\"gui_handles_sampled\":true";
     std::cout << ",\"reference_hashes\":[" << std::quoted(reference);
     if (!alternate.empty()) std::cout << ',' << std::quoted(alternate);
@@ -129,17 +132,22 @@ inline void writeFrame(std::uint64_t index, unsigned cycle, std::string_view wor
         << ",\"upload_buffers_created\":" << r.statistics.upload_buffers_created
         << ",\"upload_buffers_reused\":" << r.statistics.upload_buffers_reused
         << ",\"command_lists_created\":" << r.statistics.command_lists_created
-        << ",\"command_lists_reused\":" << r.statistics.command_lists_reused << "}\n";
+        << ",\"command_lists_reused\":" << r.statistics.command_lists_reused
+        << ",\"clipped_glyph_quads\":" << r.statistics.clipped_glyph_quads
+        << ",\"prepared_geometry_reused\":" << r.statistics.prepared_geometry_reused
+        << ",\"layout_cache_hit\":" << value.layout_cache_hit << "}\n";
 }
 
 inline std::uint64_t ticks(FILETIME v) { return (std::uint64_t{v.dwHighDateTime} << 32) | v.dwLowDateTime; }
 struct Memory {
     std::uint64_t private_bytes{}, working_bytes{}, cpu_ticks{};
     sdk::RendererResourceStatistics gpu;
+    std::uint32_t retained_layout_entries{};
 };
-inline Memory memory(sdk::Renderer& renderer) {
+inline Memory memory(sdk::Renderer& renderer, std::uint32_t layout_entries = 0) {
     Memory result;
     result.gpu = must(renderer.resourceStatistics());
+    result.retained_layout_entries = layout_entries;
     require(result.gpu.pending_frames == 0 && result.gpu.native_pending_submissions == 0, "Product baseline checkpoint is not drained");
     PROCESS_MEMORY_COUNTERS_EX counts{}; counts.cb = sizeof(counts);
     require(GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&counts), sizeof(counts)) != 0,
@@ -163,7 +171,9 @@ inline void checkpoint(unsigned cycle, std::uint64_t frames, std::uint64_t pixel
         << ",\"retained_upload_buffers\":" << m.gpu.retained_upload_buffers << ",\"retained_upload_bytes\":" << m.gpu.retained_upload_bytes
         << ",\"total_upload_created\":" << m.gpu.upload_buffers_created << ",\"total_upload_reused\":" << m.gpu.upload_buffers_reused
         << ",\"retained_command_lists\":" << m.gpu.retained_command_lists
-        << ",\"total_command_created\":" << m.gpu.command_lists_created << ",\"total_command_reused\":" << m.gpu.command_lists_reused;
+        << ",\"total_command_created\":" << m.gpu.command_lists_created << ",\"total_command_reused\":" << m.gpu.command_lists_reused
+        << ",\"retained_geometry_entries\":" << m.gpu.retained_geometry_entries << ",\"retained_geometry_bytes\":" << m.gpu.retained_geometry_bytes
+        << ",\"retained_layout_entries\":" << m.retained_layout_entries;
     if (handles) std::cout << ",\"gdi_handles\":" << handles->gdi << ",\"user_handles\":" << handles->user;
     std::cout << "}\n";
 }

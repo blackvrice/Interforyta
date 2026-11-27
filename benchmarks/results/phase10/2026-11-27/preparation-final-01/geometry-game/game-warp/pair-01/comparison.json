@@ -1,0 +1,170 @@
+{
+  "workloads": {
+    "editor_cycle": {
+      "cpu_frame_ms": {
+        "p50": {
+          "fresh": 0.7225,
+          "reuse": 0.6622,
+          "change_percent": -8.346020761245677
+        },
+        "p95": {
+          "fresh": 1.6603,
+          "reuse": 2.6368,
+          "change_percent": 58.81467204722037
+        },
+        "p99": {
+          "fresh": 2.6599,
+          "reuse": 3.4831,
+          "change_percent": 30.948531899695475
+        }
+      },
+      "record_ms": {
+        "p50": {
+          "fresh": 0.1621,
+          "reuse": 0.162,
+          "change_percent": -0.06169031462059777
+        },
+        "p95": {
+          "fresh": 0.4878,
+          "reuse": 0.7039,
+          "change_percent": 44.300943009430085
+        },
+        "p99": {
+          "fresh": 0.6943,
+          "reuse": 1.4676,
+          "change_percent": 111.37836670027365
+        }
+      },
+      "gpu_pass_ms": {
+        "p50": {
+          "fresh": 0.6399,
+          "reuse": 0.6358,
+          "change_percent": -0.6407251132989518
+        },
+        "p95": {
+          "fresh": 1.0792,
+          "reuse": 1.2581,
+          "change_percent": 16.57709414381024
+        },
+        "p99": {
+          "fresh": 1.3057,
+          "reuse": 1.4882,
+          "change_percent": 13.977176993183724
+        }
+      },
+      "completion_wait_ms": {
+        "p50": {
+          "fresh": 14.0021,
+          "reuse": 13.9415,
+          "change_percent": -0.43279222402354556
+        },
+        "p95": {
+          "fresh": 14.8777,
+          "reuse": 15.2009,
+          "change_percent": 2.1723787951094584
+        },
+        "p99": {
+          "fresh": 15.4537,
+          "reuse": 16.0221,
+          "change_percent": 3.678083565748
+        }
+      },
+      "prepare_ms": {
+        "p50": {
+          "fresh": 0.0085,
+          "reuse": 0.0041,
+          "change_percent": -51.764705882352935
+        },
+        "p95": {
+          "fresh": 0.0192,
+          "reuse": 0.0092,
+          "change_percent": -52.08333333333333
+        },
+        "p99": {
+          "fresh": 0.035,
+          "reuse": 0.015,
+          "change_percent": -57.14285714285715
+        }
+      },
+      "layout_ms": {
+        "p50": {
+          "fresh": null,
+          "reuse": null,
+          "change_percent": null
+        },
+        "p95": {
+          "fresh": null,
+          "reuse": null,
+          "change_percent": null
+        },
+        "p99": {
+          "fresh": null,
+          "reuse": null,
+          "change_percent": null
+        }
+      }
+    }
+  },
+  "memory_peak_delta": {
+    "private_bytes": 389120,
+    "native_resource_bytes": 0,
+    "native_resources": 0
+  },
+  "preparation": {
+    "fresh": {
+      "clipped_glyph_quads": 0,
+      "prepared_geometry_reused": 0,
+      "layout_cache_hit": 0,
+      "layout_frames": 0,
+      "working_set": {
+        "retained_geometry_entries": 0,
+        "retained_geometry_bytes": 0,
+        "retained_layout_entries": 0
+      },
+      "workload_counters": {
+        "draw_calls": 360,
+        "scissor_calls": 0,
+        "geometry_upload_bytes": 37440,
+        "texture_upload_bytes": 0,
+        "submissions": 360
+      }
+    },
+    "reuse": {
+      "clipped_glyph_quads": 0,
+      "prepared_geometry_reused": 360,
+      "layout_cache_hit": 0,
+      "layout_frames": 0,
+      "working_set": {
+        "retained_geometry_entries": 2,
+        "retained_geometry_bytes": 376,
+        "retained_layout_entries": 0
+      },
+      "workload_counters": {
+        "draw_calls": 360,
+        "scissor_calls": 0,
+        "geometry_upload_bytes": 37440,
+        "texture_upload_bytes": 0,
+        "submissions": 360
+      }
+    },
+    "reuse_percent": 100.0
+  },
+  "cycle_scope": {
+    "cycle_wall_ms": {
+      "statistic": "p50",
+      "fresh": 139.9569,
+      "reuse": 140.3351,
+      "change_percent": 0.27022604816198487
+    },
+    "process_cpu_ms_per_cycle": {
+      "statistic": "mean",
+      "fresh": 41.40625,
+      "reuse": 48.046875,
+      "change_percent": 16.037735849056602
+    }
+  },
+  "order": [
+    "fresh",
+    "reuse"
+  ]
+}

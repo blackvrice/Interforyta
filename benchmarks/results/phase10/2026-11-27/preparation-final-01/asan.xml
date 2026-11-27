@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-ninja"
+	tests="16"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="sliveriver"
+	time="17"
+	timestamp="2026-11-27T12:53:47"
+	>
+	<testcase name="product_baseline_tool_contracts" classname="product_baseline_tool_contracts" time="0.184019" status="run">
+		<properties/>
+		<system-out>.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.014s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="product_comparison_tool_contracts" classname="product_comparison_tool_contracts" time="0.198612" status="run">
+		<properties/>
+		<system-out>......
+----------------------------------------------------------------------
+Ran 6 tests in 0.015s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="sdk_game_editor_warp_3d" classname="sdk_game_editor_warp_3d" time="0.565843" status="run">
+		<properties/>
+		<system-out>{"game_graph_win32":"passed","selection":true,"zoom_anchor":true,"pan":true,"capture_cancel":true,"scene_isolated":true}
+{"game_3d":"passed","adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"depth_order":true,"pick_orbit_dolly":true,"input_isolated":true,"drawn_pixels":3787,"resize":true,"floating_lifetime":true,"close":true}
+</system-out>
+	</testcase>
+	<testcase name="sdk_game_editor_product_baseline_smoke" classname="sdk_game_editor_product_baseline_smoke" time="1.18923" status="run">
+		<properties/>
+		<system-out>{"product_baseline":"header","app":"game","cpu_scope":"sdk_profiled_present","gpu_scope":"ui_composition_pass","adapter":"Microsoft Basic Render Driver","adapter_id":106906,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"gpu_supported":true,"width":648,"height":454,"dpi":96,"warmup":8,"cycles":2,"composition_reuse":false,"upload_reuse":false,"command_reuse":false,"batch_glyphs":false,"geometry_reuse":false,"layout_reuse":false,"gui_handles_sampled":true,"reference_hashes":["b5b55939fb397cb3"]}
+{"product_baseline":"checkpoint","cycle":0,"frames":0,"compared_pixels":0,"cycle_wall_ms":0.000000000,"private_bytes":207159296,"working_set_bytes":179306496,"process_cpu_ticks":12187500,"native_resources":7,"native_resource_bytes":7602176,"generation":1,"native_pending":0,"logical_pending":0,"retained_upload_buffers":0,"retained_upload_bytes":0,"total_upload_created":348,"total_upload_reused":0,"retained_command_lists":0,"total_command_created":174,"total_command...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="sdk_media_editor_warp_video" classname="sdk_media_editor_warp_video" time="1.0703" status="run">
+		<properties/>
+		<system-out>{"media_video":"passed","decoder":"Media Foundation H.264","backend":"D3D12","adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"compared_pixels":212930,"two_frames_in_flight":true,"latest_seek":true,"letterboxing":true,"padded_upload":true,"resize_and_redock":true,"end_of_source":true,"close":true}
+</system-out>
+	</testcase>
+	<testcase name="sdk_media_editor_product_baseline_smoke" classname="sdk_media_editor_product_baseline_smoke" time="3.51667" status="run">
+		<properties/>
+		<system-out>{"product_baseline":"header","app":"media","cpu_scope":"sdk_profiled_present","gpu_scope":"ui_composition_pass","adapter":"Microsoft Basic Render Driver","adapter_id":106906,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"gpu_supported":true,"width":465,"height":303,"dpi":96,"warmup":8,"cycles":2,"composition_reuse":false,"upload_reuse":false,"command_reuse":false,"batch_glyphs":false,"geometry_reuse":false,"layout_reuse":false,"gui_handles_sampled":true,"reference_hashes":["8d50839727375a2e"]}
+{"product_baseline":"checkpoint","cycle":0,"frames":0,"compared_pixels":0,"cycle_wall_ms":0.000000000,"private_bytes":336121856,"working_set_bytes":292237312,"process_cpu_ticks":27812500,"native_resources":3,"native_resource_bytes":1245184,"generation":1,"native_pending":0,"logical_pending":0,"retained_upload_buffers":0,"retained_upload_bytes":0,"total_upload_created":205,"total_upload_reused":0,"retained_command_lists":0,"total_command_created":123,"total_comman...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="media_decode_handle_probe_smoke" classname="media_decode_handle_probe_smoke" time="3.32278" status="run">
+		<properties/>
+		<system-out>{"decode_handle_probe":"before_worker","cycle":0,"gdi":0,"user":2,"decoded_frames":0,"checked_pixels":0}
+{"decode_handle_probe":"initial","cycle":0,"gdi":0,"user":4,"decoded_frames":41,"checked_pixels":142080}
+{"gui_window_inventory":true,"context":"decoder_only","phase":"initial","cycle":0,"complete":true,"windows":[{"id":9832736,"thread":42652,"message_only":true,"class":"Static"}]}
+{"decode_handle_probe":"checkpoint","cycle":1,"gdi":0,"user":4,"decoded_frames":46,"checked_pixels":159488}
+{"decode_handle_probe":"checkpoint","cycle":2,"gdi":0,"user":4,"decoded_frames":51,"checked_pixels":176896}
+{"gui_window_inventory":true,"context":"decoder_only","phase":"final","cycle":2,"complete":true,"windows":[{"id":9832736,"thread":42652,"message_only":true,"class":"Static"}]}
+{"decode_handle_probe":"after_worker_join","cycle":2,"gdi":0,"user":2,"decoded_frames":51,"checked_pixels":176896}
+{"decode_handle_probe":"complete","cycles":2,"correctness":true}
+</system-out>
+	</testcase>
+	<testcase name="sdk_settings_warp_frame_profiler" classname="sdk_settings_warp_frame_profiler" time="0.591918" status="run">
+		<properties/>
+		<system-out>{"settings_frame_profiler":"passed","layout_rebuild_and_reuse":true,"disabled_default":true,"unchanged_pixels":122720,"gpu_timestamp_supported":true,"validation_errors":null,"adapter":"Microsoft Basic Render Driver"}
+</system-out>
+	</testcase>
+	<testcase name="sdk_settings_product_baseline_smoke" classname="sdk_settings_product_baseline_smoke" time="0.896977" status="run">
+		<properties/>
+		<system-out>{"product_baseline":"header","app":"settings","cpu_scope":"wm_paint","gpu_scope":"ui_composition_pass","adapter":"Microsoft Basic Render Driver","adapter_id":106906,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"gpu_supported":true,"width":520,"height":236,"dpi":96,"warmup":8,"cycles":2,"composition_reuse":false,"upload_reuse":false,"command_reuse":false,"batch_glyphs":false,"geometry_reuse":false,"layout_reuse":false,"reference_hashes":["b9acc5afdc57e9f5","44dc8fa678e6cb36"]}
+{"product_baseline":"checkpoint","cycle":0,"frames":0,"compared_pixels":0,"cycle_wall_ms":0.000000000,"private_bytes":162967552,"working_set_bytes":138452992,"process_cpu_ticks":9062500,"native_resources":4,"native_resource_bytes":1376256,"generation":1,"native_pending":0,"logical_pending":0,"retained_upload_buffers":0,"retained_upload_bytes":0,"total_upload_created":96,"total_upload_reused":0,"retained_command_lists":0,"total_command_created":47,"total_command_reused":0,"retaine...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_warp_lifetime" classname="sdk_adapter_warp_lifetime" time="1.02245" status="run">
+		<properties/>
+		<system-out>{"adapter":"Microsoft Basic Render Driver","adapter_id":106906,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","hidden_surface":true,"present_calls":0,"pixels_checked":400107,"native_pending_peak":2,"retained_pending_peak":4,"zero_poll_timeout":true,"recoveries":2,"device_generation":3,"blocked_recovery_native_code":-2005270523,"final_native_resources":0,"validation_errors":null}
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_warp_viewport_reuse" classname="sdk_adapter_warp_viewport_reuse" time="0.837468" status="run">
+		<properties/>
+		<system-out>{"viewport_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":347136,"bounded_resources":14}
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_warp_composition_reuse" classname="sdk_adapter_warp_composition_reuse" time="1.03163" status="run">
+		<properties/>
+		<system-out>{"composition_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":8643321,"retained_resources":4,"retained_bytes":2228224,"oversized_and_recovery":true}
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_warp_upload_reuse" classname="sdk_adapter_warp_upload_reuse" time="0.801605" status="run">
+		<properties/>
+		<system-out>{"upload_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":2720768,"retained_upload_buffers":16,"retained_upload_bytes":281824,"oversized_and_recovery":true}
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_warp_command_reuse" classname="sdk_adapter_warp_command_reuse" time="0.836625" status="run">
+		<properties/>
+		<system-out>{"command_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":2608384,"retained_command_lists":1,"retained_native_bytes":65536,"recovery":true}
+</system-out>
+	</testcase>
+	<testcase name="sdk_adapter_warp_display_preparation" classname="sdk_adapter_warp_display_preparation" time="0.976588" status="run">
+		<properties/>
+		<system-out>{"preparation_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":1985529,"clipped_quads":246,"fresh_draws":497,"batched_draws":8,"fresh_scissors":489,"retained_geometry_bytes":1874,"recovery":true}
+</system-out>
+	</testcase>
+	<testcase name="core_settings_layout_reuse_contracts" classname="core_settings_layout_reuse_contracts" time="0.0804576" status="run">
+		<properties/>
+		<system-out>{"settings_layout_reuse":"passed","slots":2,"alternating":8,"style_tree_resize_diagnostics":true}
+</system-out>
+	</testcase>
+</testsuite>
