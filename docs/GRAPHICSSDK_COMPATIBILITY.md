@@ -27,7 +27,7 @@ UI 어댑터는 현재 build-tree 대상이며 어댑터 설치/export는 P19-02
 
 External mode는 기존 SDK가 없거나 정적 라이브러리가 아니거나 별도 `GraphicsSDKCore`가 공존하면 구성 단계에서 실패한다. 소스 target의 SDK project version 또는 `find_package`가 보고한 version은 정확히 `0.0.1`이어야 한다. 실제 빌드에서는 `gfx::version` 및 renderer API 컴파일·링크를 확인하며 실행 시 SDK fingerprint를 반환한다. 버전 0.0.1이 같다고 다른 revision/컴파일 설정의 binary가 ABI 호환된다는 뜻은 아니다. 소비자가 같은 target의 헤더/라이브러리/컴파일 설정 및 재빌드를 책임진다. 별도 SDK를 링크하거나 임의 native ABI를 공유하지 않는다.
 
-External mode에서 `GUI_SDK_SOURCE`를 지정하거나 `GUI_SDK_COMPATIBILITY=ON`이면 거부한다. 기존 snapshot 빌드 폴더에서 전환할 때는 새 폴더를 사용하거나 `-U GUI_SDK_SOURCE`로 캐시를 제거해야 한다. Snapshot mode에서 선행 SDK target이 있으면 구성 단계에서 거부한다. Core-only는 SDK 입력/링크를 필요로 하지 않는다. SDK 공급 방식과 별도로 P11-02의 `Renderer::createExternal`이 host Device·기본 graphics queue·submit/fence 수명을 연결한다. P11-03은 동일 SDK device의 RGBA8 image/일반 render target 및 실제 queue fence 연결을 제공한다. [외부 이미지/target](P11_EXTERNAL_IMAGE_TARGET.md). [P11-01 검증 및 재현](P11_EXTERNAL_SDK_TARGET.md) · [P11-02 외부 컨텍스트](P11_EXTERNAL_DEVICE_CONTEXT.md).
+External mode에서 `GUI_SDK_SOURCE`를 지정하거나 `GUI_SDK_COMPATIBILITY=ON`이면 거부한다. 기존 snapshot 빌드 폴더에서 전환할 때는 새 폴더를 사용하거나 `-U GUI_SDK_SOURCE`로 캐시를 제거해야 한다. Snapshot mode에서 선행 SDK target이 있으면 구성 단계에서 거부한다. Core-only는 SDK 입력/링크를 필요로 하지 않는다. SDK 공급 방식과 별도로 P11-02의 `Renderer::createExternal`이 host Device·기본 graphics queue·submit/fence 수명을 연결한다. P11-03은 동일 SDK device의 RGBA8 image/일반 render target 및 실제 queue fence 연결을 제공한다. [외부 이미지/target](P11_EXTERNAL_IMAGE_TARGET.md). P11-04는 동일 SDK의 host-acquired RGBA8 SwapChain buffer를 렌더링하고 host Present를 지원한다. [외부 D3D12 표면](P11_D3D12_EXTERNAL_SURFACE.md). [P11-01 검증 및 재현](P11_EXTERNAL_SDK_TARGET.md) · [P11-02 외부 컨텍스트](P11_EXTERNAL_DEVICE_CONTEXT.md).
 
 ## 기본 snapshot 정책
 

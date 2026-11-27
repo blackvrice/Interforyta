@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "task": "P11-04",
+  "date": "2026-11-27",
+  "ui_base_commit": "b0a3c27caa4cf3b592dbceaf3273fbc356476621",
+  "sdk_current_commit": "95967d2ea3c2412fa1b51ee21a2e8fcee0759a59",
+  "sdk_stable_commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "stable_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "environment": {
+    "platform": "Windows x64",
+    "compiler": "MSVC 19.44.35228",
+    "cmake": "4.3.1",
+    "generator": "Ninja Multi-Config",
+    "configuration": "Release",
+    "adapters": [
+      {
+        "name": "Microsoft Basic Render Driver",
+        "id": 106906,
+        "software": true
+      },
+      {
+        "name": "NVIDIA GeForce GTX 1660 SUPER",
+        "id": 96547,
+        "software": false
+      }
+    ],
+    "asan_flags": "/EHsc /fsanitize=address"
+  },
+  "results": {
+    "stable_release_ctest": "102/102",
+    "stable_warp_and_hardware": {
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "image_checks_per_adapter": 1131,
+      "image_exact_pixels_per_adapter": 704,
+      "blend_pixels_subset": 256,
+      "surface_checks_per_adapter": 23847,
+      "surface_exact_pixels_per_adapter": 23808,
+      "max_channel_delta": 0,
+      "host_presents_per_surface_run": 6,
+      "host_resizes_per_surface_run": 1,
+      "validation": "pass",
+      "zero_copy": "pass",
+      "lifetime": "pass"
+    },
+    "current_source_ctest": "7/7",
+    "current_source_warp_and_hardware": {
+      "sdk_fingerprint": "8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3",
+      "image_checks_per_adapter": 1133,
+      "image_exact_pixels_per_adapter": 704,
+      "blend_pixels_subset": 256,
+      "surface_checks_per_adapter": 23847,
+      "surface_exact_pixels_per_adapter": 23808,
+      "max_channel_delta": 0,
+      "host_presents_per_surface_run": 6,
+      "host_resizes_per_surface_run": 1,
+      "validation": "pass",
+      "zero_copy": "pass",
+      "lifetime": "pass"
+    },
+    "current_installed_ctest": "7/7",
+    "current_installed_warp_and_hardware": {
+      "sdk_fingerprint": "8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3",
+      "image_checks_per_adapter": 1133,
+      "image_exact_pixels_per_adapter": 704,
+      "blend_pixels_subset": 256,
+      "surface_checks_per_adapter": 23847,
+      "surface_exact_pixels_per_adapter": 23808,
+      "max_channel_delta": 0,
+      "host_presents_per_surface_run": 6,
+      "host_resizes_per_surface_run": 1,
+      "validation": "pass",
+      "zero_copy": "pass",
+      "lifetime": "pass"
+    },
+    "negative_configurations": "11/11",
+    "core_only_configure": true,
+    "asan_ctest": "5/5",
+    "asan_warp": {
+      "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+      "image_checks_per_adapter": 1131,
+      "image_exact_pixels_per_adapter": 704,
+      "blend_pixels_subset": 256,
+      "surface_checks_per_adapter": 23847,
+      "surface_exact_pixels_per_adapter": 23808,
+      "max_channel_delta": 0,
+      "host_presents_per_surface_run": 6,
+      "host_resizes_per_surface_run": 1,
+      "validation": "pass",
+      "zero_copy": "pass",
+      "lifetime": "pass"
+    },
+    "initial_hardware_image_failure": {
+      "file": "images-hardware-initial.log",
+      "pixel": [
+        6,
+        5
+      ],
+      "expected": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "actual": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "preserved": true
+    },
+    "desktop_display_observation": false,
+    "long_surface_churn_acceptance": false
+  },
+  "files": [
+    {
+      "file": "asan-build-raw-logs.zip",
+      "bytes": 27925,
+      "sha256": "8b39c5fc7f3f97cea6257dbc6fd7958051b540ac16ca8815d853a78e8aadef76"
+    },
+    {
+      "file": "asan-detail.log",
+      "bytes": 5275,
+      "sha256": "503c146a28ad9d8016f41cd89ab837d6f9428e9da2b56af3787d6ae3a55dd5b1"
+    },
+    {
+      "file": "asan-summary.log",
+      "bytes": 739,
+      "sha256": "d1db31fa1f1feb6f310ba171d7111e45a39cbbfb2b1851a10695b5fdfb11074d"
+    },
+    {
+      "file": "current-consumer-raw-logs.zip",
+      "bytes": 51888,
+      "sha256": "0f9f6d1abe2d657f281e79280552ae167c187f4f0aeee9d01b08d70dfd1555c8"
+    },
+    {
+      "file": "current-consumer-summary.json",
+      "bytes": 1549,
+      "sha256": "b1a1cace57a37e43118e89858b200cc4a994bed896553ae7c9e7ea54c0da1247"
+    },
+    {
+      "file": "current-package-runtime.log",
+      "bytes": 4797,
+      "sha256": "1331048c6596d927daf9122adbc51ee66c9f04994a020962c66edaf965da9020"
+    },
+    {
+      "file": "current-source-runtime.log",
+      "bytes": 4781,
+      "sha256": "e6d54414553fae9b257d70ac9b5af6898e35e1457dbf8440802d4723d365c030"
+    },
+    {
+      "file": "images-hardware-initial.log",
+      "bytes": 109,
+      "sha256": "b3e39faadebb468e3dad3cd3d89f9cb0956713d97368d451a3cc5377bae45dce"
+    },
+    {
+      "file": "images-hardware-rechecked.log",
+      "bytes": 255,
+      "sha256": "fa6b0f773146f6099e72b4b35f304910e5a064ca5f466042f95af446a73af9bf"
+    },
+    {
+      "file": "images-warp-rechecked.log",
+      "bytes": 256,
+      "sha256": "c7954b85cdd9e34c6df86856ae4580f80a0360782757629da63ec2dcf909f073"
+    },
+    {
+      "file": "stable-build-raw-logs.zip",
+      "bytes": 118732,
+      "sha256": "f1e13ba8540674540b46c09bdeb7729218d35863797dbcf25e52ecf5c4311938"
+    },
+    {
+      "file": "stable-release-detail.log",
+      "bytes": 148,
+      "sha256": "c441dfb73cf8001ea530a6bd081aed3c2ba53e5461165c129de7fd6a76aba39d"
+    },
+    {
+      "file": "stable-release-summary.log",
+      "bytes": 13961,
+      "sha256": "201aabf152dbf085a750824c684364b15835af6828d65b05db04708b48b775e2"
+    },
+    {
+      "file": "surface-hardware-initial.log",
+      "bytes": 287,
+      "sha256": "50fade9d580810f10ca41baced7c0385e2ef500fd44f53bc94d56df98eadd902"
+    },
+    {
+      "file": "surface-warp-initial.log",
+      "bytes": 288,
+      "sha256": "caf789a574f881abfea37d8fda3c5cee185df01c4b9fcc119046a9e360053e11"
+    },
+    {
+      "file": "surfaces-hardware-rechecked.log",
+      "bytes": 287,
+      "sha256": "50fade9d580810f10ca41baced7c0385e2ef500fd44f53bc94d56df98eadd902"
+    },
+    {
+      "file": "surfaces-warp-rechecked.log",
+      "bytes": 288,
+      "sha256": "caf789a574f881abfea37d8fda3c5cee185df01c4b9fcc119046a9e360053e11"
+    }
+  ]
+}

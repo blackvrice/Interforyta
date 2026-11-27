@@ -1,0 +1,83 @@
+Start testing: Nov 27 20:34 대한민국 표준시
+----------------------------------------------------------
+61/102 Testing: sdk_adapter_mock_contracts
+61/102 Test: sdk_adapter_mock_contracts
+Command: "D:/source/GraphicsUI/out/p11-04-asan-01/Release/gui_sdk_adapter_tests.exe" "--mock"
+Directory: D:/source/GraphicsUI/out/p11-04-asan-01
+"sdk_adapter_mock_contracts" start time: Nov 27 20:34 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true,"invalid_geometry_cases":18,"invalid_dpi_cases":4}
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_mock_contracts" end time: Nov 27 20:34 대한민국 표준시
+"sdk_adapter_mock_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+64/102 Testing: sdk_adapter_warp_external_surface
+64/102 Test: sdk_adapter_warp_external_surface
+Command: "D:/source/GraphicsUI/out/p11-04-asan-01/Release/gui_sdk_external_surface_tests.exe" "--warp"
+Directory: D:/source/GraphicsUI/out/p11-04-asan-01
+"sdk_adapter_warp_external_surface" start time: Nov 27 20:34 대한민국 표준시
+Output:
+----------------------------------------------------------
+surface_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=23847 pixels=23808 exact_pixels=23808 max_delta=0 host_presents=6 host_resizes=1 validation=pass zero_copy=pass lifetime=pass adapter="Microsoft Basic Render Driver" adapter_id=106906 software=1
+<end of output>
+Test time =   4.25 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_warp_external_surface" end time: Nov 27 20:34 대한민국 표준시
+"sdk_adapter_warp_external_surface" time elapsed: 00:00:04
+----------------------------------------------------------
+
+65/102 Testing: sdk_adapter_warp_external_images
+65/102 Test: sdk_adapter_warp_external_images
+Command: "D:/source/GraphicsUI/out/p11-04-asan-01/Release/gui_sdk_external_image_tests.exe"
+Directory: D:/source/GraphicsUI/out/p11-04-asan-01
+"sdk_adapter_warp_external_images" start time: Nov 27 20:34 대한민국 표준시
+Output:
+----------------------------------------------------------
+image_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=1131 exact_pixels=704 blend_pixels=256 max_delta=0 zero_copy=pass lifetime=pass validation=pass adapter="Microsoft Basic Render Driver" adapter_id=106906 software=1
+<end of output>
+Test time =   4.22 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_warp_external_images" end time: Nov 27 20:34 대한민국 표준시
+"sdk_adapter_warp_external_images" time elapsed: 00:00:04
+----------------------------------------------------------
+
+66/102 Testing: sdk_adapter_warp_external_context
+66/102 Test: sdk_adapter_warp_external_context
+Command: "D:/source/GraphicsUI/out/p11-04-asan-01/Release/gui_sdk_external_context_tests.exe"
+Directory: D:/source/GraphicsUI/out/p11-04-asan-01
+"sdk_adapter_warp_external_context" start time: Nov 27 20:34 대한민국 표준시
+Output:
+----------------------------------------------------------
+context_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=649 exact_pixels=576 host_submit=pass direct_submit=pass loss=pass validation=pass lifetime=pass
+<end of output>
+Test time =   7.06 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_warp_external_context" end time: Nov 27 20:34 대한민국 표준시
+"sdk_adapter_warp_external_context" time elapsed: 00:00:07
+----------------------------------------------------------
+
+67/102 Testing: sdk_adapter_warp_contracts
+67/102 Test: sdk_adapter_warp_contracts
+Command: "D:/source/GraphicsUI/out/p11-04-asan-01/Release/gui_sdk_adapter_tests.exe" "--warp"
+Directory: D:/source/GraphicsUI/out/p11-04-asan-01
+"sdk_adapter_warp_contracts" start time: Nov 27 20:34 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"route":"d3d12","adapter":"Microsoft Basic Render Driver","adapter_id":106906,"software":true,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation_errors":null,"pixels_checked":652,"geometry_pixels_checked":712,"invalid_geometry_cases":18,"invalid_dpi_cases":4,"frame_cache_checks":14,"composition_pixels_checked":1004,"composition_pixels_exact":790,"composition_max_channel_delta":1,"visual_pixels_checked":2420,"visual_max_channel_delta":1,"visual_max_geometry_upload_bytes":1204,"deep_opacity_layers":1024,"deep_opacity_alpha":251,"glyph_reference_pixels":2688,"glyph_atlas_pages":3,"glyph_cached_entries":170,"glyph_color_layers":6,"glyph_texture_uploads":6}
+<end of output>
+Test time =   0.80 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_warp_contracts" end time: Nov 27 20:34 대한민국 표준시
+"sdk_adapter_warp_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 27 20:34 대한민국 표준시

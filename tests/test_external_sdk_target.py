@@ -111,6 +111,11 @@ def build_consumer(args, run_dir, case, *options):
     if args.images:
         options += ("-DCONSUMER_ENABLE_IMAGE_TESTS=ON",)
         targets.append("external_sdk_image_consumer")
+    if args.surface:
+        options += ("-DCONSUMER_ENABLE_SURFACE_TESTS=ON",)
+        targets.append("external_sdk_surface_consumer")
+    if args.hardware:
+        options += ("-DCONSUMER_ENABLE_HARDWARE_TESTS=ON",)
     build = configure(args, run_dir, case, *options)
     run([args.cmake, "--build", build, "--config", args.configuration,
          "--target", *targets, "--parallel", args.parallel],
@@ -139,9 +144,17 @@ def build_consumer(args, run_dir, case, *options):
     if args.images:
         image_identities = [line.split("image_fingerprint=", 1)[1].split()[0]
                             for line in log.splitlines() if "image_fingerprint=" in line]
-        if image_identities != identities[:1]:
+        if image_identities != identities[:1] * (2 if args.hardware else 1):
             raise RuntimeError(f"Unexpected external image identity: {image_identities}")
         audit["external_images"] = True
+    if args.surface:
+        surface_identities = [line.split("surface_fingerprint=", 1)[1].split()[0]
+                              for line in log.splitlines() if "surface_fingerprint=" in line]
+        if surface_identities != identities[:1] * (2 if args.hardware else 1):
+            raise RuntimeError(f"Unexpected external surface identity: {surface_identities}")
+        audit["external_surface"] = True
+    if args.hardware:
+        audit["hardware"] = True
     return build, audit
 
 
@@ -159,7 +172,13 @@ def main():
     parser.add_argument("--warp", action="store_true")
     parser.add_argument("--context", action="store_true", help="Also verify the borrowed device contract on WARP")
     parser.add_argument("--images", action="store_true", help="Also verify DrawImage/external targets on WARP")
+    parser.add_argument("--surface", action="store_true", help="Verify borrowed Win32 swapchain targets")
+    parser.add_argument("--hardware", action="store_true", help="Also run selected external images/surfaces on a physical D3D12 adapter")
     args = parser.parse_args()
+    if args.surface and not args.warp:
+        parser.error("--surface requires --warp")
+    if args.hardware and (not args.warp or not (args.surface or args.images)):
+        parser.error("--hardware requires --warp with --surface or --images")
     if args.images and not args.warp:
         parser.error("--images requires --warp")
     if args.context and not args.warp:

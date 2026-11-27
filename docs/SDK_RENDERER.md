@@ -21,12 +21,14 @@ P11-01: 외부 소비자 프로젝트의 선행 `GraphicsSDK::Core`를 직접 �
 
 P11-02: `<graphics-ui/sdk/external_context.hpp>`를 포함해 `Renderer::createExternal`에 host Device strong reference와 기본 graphics queue를 공급한다. UI 소유 기록/호스트 조정 제출 또는 UI 직접 제출을 선택하고 `frameFence`로 실제 fence를 조회한다. 외부 Device의 recovery/removal과 host swapchain 소유권은 UI에 없다. [외부 Device/Queue 수명 계약](P11_EXTERNAL_DEVICE_CONTEXT.md).
 
-P11-03: `registerExternalImage`/ `unregisterExternalImage`는 외부 동일-device RGBA8 texture를 논리 ImageHandle과 연결한다. `DrawImage`가 UV·tint·alpha 및 painter order를 적용하고 `submitExternalFrame`이 호스트의 일반 RGBA8 render target에 직접 clear/compose해 GPU fence를 반환한다. 외부 target load/present 및 swapchain은 별도 범위. [외부 이미지 및 target 계약](P11_EXTERNAL_IMAGE_TARGET.md).
+P11-03: `registerExternalImage`/ `unregisterExternalImage`는 외부 동일-device RGBA8 texture를 논리 ImageHandle과 연결한다. `DrawImage`가 UV·tint·alpha 및 painter order를 적용하고 `submitExternalFrame`이 호스트의 일반 RGBA8 render target에 직접 clear/compose해 GPU fence를 반환한다. 외부 target의 기존 content load/preserve는 별도 범위. [외부 이미지 및 target 계약](P11_EXTERNAL_IMAGE_TARGET.md).
+
+P11-04: `Renderer::submitExternalSurfaceFrame`은 호스트가 acquire한 동일 Device의 RGBA8 swapchain backbuffer를 직접 clear/compose하며 `Present`로 돌려놓고 실제 fence를 반환한다. Host가 acquire/present/resize/destroy를 전담한다. `external_surface_frames`는 이 borrowed 경로이며 `surface_frames` (UI-owned)와 구분된다. [D3D12 외부 표면 계약 및 검증](P11_D3D12_EXTERNAL_SURFACE.md).
 
 Windows WARP 캡처와 owned/external 수명 시험도 별도 대상에서 확인한다.
 
 ```powershell
-cmake --build out/sdk-adapter --config Release --target gui_sdk_external_context_tests gui_sdk_external_image_tests gui_sdk_adapter_lifetime_tests
+cmake --build out/sdk-adapter --config Release --target gui_sdk_external_context_tests gui_sdk_external_image_tests gui_sdk_external_surface_tests gui_sdk_adapter_lifetime_tests
 ctest --test-dir out/sdk-adapter -C Release -R '^sdk_adapter_warp_' --no-tests=error --output-on-failure
 ```
 

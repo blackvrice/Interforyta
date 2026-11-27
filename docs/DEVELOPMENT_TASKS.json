@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-11-27",
-  "focus": "P11-04",
+  "focus": "P11-05",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -95,16 +95,19 @@
       "id": "P11-04",
       "phase": "P11",
       "title": "D3D12 외부 GPU 경로",
-      "status": "planned",
+      "status": "done",
       "scope": "기존 D3D12 shader/batching·swapchain API를 borrowed target 및 SDK texture 합성에 연결",
       "prerequisites": [
         "P11-03"
       ],
       "acceptance": "WARP/물리 D3D12 전체 픽셀, 실제 external render target 동작·validation 및 수명 확인",
       "tests": "D3D12 hardware+WARP shared-device consumer; validation and readback",
-      "evidence": [],
+      "evidence": [
+        "P11_D3D12_EXTERNAL_SURFACE.md",
+        "../benchmarks/results/phase11/2026-11-27/external-d3d12-surface-01/manifest.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "다음 우선 실행. WARP에서 external image/normal target 완료; 실제 물리 D3D12 외부 renderer 및 target 합성 수용 착수 전."
+      "status_detail": "Windows D3D12 WARP/GTX 1660 SUPER: host-acquired RGBA8 swapchain/actual fence/host Present·resize·retire, 각 표면 23,847 검사/23,808 exact pixels·이미지 1,131/704, 최종 max delta 0·validation/수명/zero-copy 통과. 초기 물리 UV 경계 실패 수정·원로그 보존. 고정 Release 102/102, 현재 source/installed 각 7/7(이미지 1,133/704), ASan 5/5. hidden Present 성공이며 실제 화면/장기 churn/load 별도."
     },
     {
       "id": "P11-05",
@@ -119,7 +122,7 @@
       "tests": "Linux Vulkan software 격리 및 physical device validation color/clip/alpha/readback",
       "evidence": [],
       "blocked_conditions": "Linux Vulkan 실제 실행 환경 필요 (가용성 확인 후 자동/실기 검증).",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "P11-04 D3D12 완료 후 다음 우선 착수 후보. Vulkan 제품 renderer/borrowed context는 미구현·미검증; Linux Vulkan software/physical 실행 환경의 가용성 및 실제 GPU 검증 조건 확인 필요."
     },
     {
       "id": "P11-06",

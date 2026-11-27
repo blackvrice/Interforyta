@@ -90,6 +90,7 @@ struct Capabilities {
     bool depth_viewport{};
     bool external_images{};
     bool external_render_target{};
+    bool external_surface_frames{};
 };
 
 struct Selection {
@@ -273,6 +274,11 @@ public:
     // presentation is performed; the real graphics queue fence is returned.
     [[nodiscard]] Result<ExternalFrameReceipt> submitExternalFrame(const core::DisplayList& list,
         const ExternalRenderTarget& target, core::RenderColor clear, DisplayListOptions options = {});
+    // The host acquires the live RGBA8 swapchain buffer and retains its swapchain.
+    // Record into that buffer, return it to Present and return the SDK fence.
+    // The renderer neither presents nor retains a borrowed backbuffer/command list.
+    [[nodiscard]] Result<ExternalFrameReceipt> submitExternalSurfaceFrame(const core::DisplayList& list,
+        std::shared_ptr<gfx::Texture> acquired_backbuffer, core::RenderColor clear, DisplayListOptions options = {});
     // Queue a GPU frame without waiting. The immutable list can be destroyed after this call.
     [[nodiscard]] Result<FrameTicket> submitFrame(const core::DisplayList& list, OffscreenTarget target,
                                                  DisplayListOptions options = {});

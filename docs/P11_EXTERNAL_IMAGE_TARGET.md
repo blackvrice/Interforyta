@@ -1,6 +1,6 @@
 # P11-03 DrawImage / 외부 Texture·Render Target
 
-P11-02의 같은 Device/graphics queue에 대한 submit/fence 계약을 사용한다. **GPU 소스와 출력은 호스트의 SDK 텍스처**이며 UI가 CPU 픽셀 복사나 별도 SDK Device를 만드는 경로가 아니다. 이 작업은 일반 same-device RGBA8 offscreen texture의 직접 render/sample 계약이다. 외부 swapchain/presentation, 물리 GPU 및 Vulkan/Metal 실제 수용은 P11-04 이후.
+P11-02의 같은 Device/graphics queue에 대한 submit/fence 계약을 사용한다. **GPU 소스와 출력은 호스트의 SDK 텍스처**이며 UI가 CPU 픽셀 복사나 별도 SDK Device를 만드는 경로가 아니다. 이 작업은 일반 same-device RGBA8 offscreen texture의 직접 render/sample 계약이다. 외부 swapchain/presentation, 물리 GPU 및 Vulkan/Metal 실제 수용은 P11-04 이후. 아래 구현·결과는 P11-03 당시 기록이다. P11-04에서 별도 external image shader를 도입해 물리 GPU의 정확한 UV 경계 샘플 선택을 보정하고, D3D12 host swapchain 경로를 추가했다. [P11-04 후속 계약·재현](P11_D3D12_EXTERNAL_SURFACE.md).
 
 ## 1. Core 이미지 명령
 

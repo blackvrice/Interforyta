@@ -6,6 +6,8 @@
 #include <cstring>
 #include <cstdlib>
 #include <iostream>
+#include <iomanip>
+#include <string_view>
 #include <stdexcept>
 #include <thread>
 #include <type_traits>
@@ -39,12 +41,25 @@ template<class T> bool rejected(const sdk::Result<T>& result, sdk::ErrorCode cod
     return !result && result.error().code == code;
 }
 
-std::shared_ptr<gfx::Device> hostDevice(bool validation) {
+gfx::AdapterInfo selectAdapter(bool software) {
+    const auto adapters = take(gfx::enumerateAdapters(gfx::Backend::D3D12));
+    const auto selected = std::ranges::find_if(adapters, [=](const gfx::AdapterInfo& adapter) {
+        return adapter.softwareAdapter == software;
+    });
+    if (selected == adapters.end()) throw std::runtime_error("Requested D3D12 adapter class unavailable");
+    return *selected;
+}
+
+std::shared_ptr<gfx::Device> hostDevice(const gfx::AdapterInfo& adapter, bool validation) {
     gfx::DeviceDesc desc;
     desc.backend = gfx::Backend::D3D12;
-    desc.softwareAdapter = true;
+    desc.softwareAdapter = adapter.softwareAdapter;
     desc.validation = validation;
-    return std::shared_ptr<gfx::Device>(take(gfx::createDevice(desc)));
+    desc.adapter = adapter.id;
+    auto device = std::shared_ptr<gfx::Device>(take(gfx::createDevice(desc)));
+    check(device->caps().adapterId == adapter.id && device->caps().softwareAdapter == adapter.softwareAdapter,
+          "Device did not use the selected exact adapter");
+    return device;
 }
 
 gfx::Fence upload(gfx::Device& device, const gfx::TexturePtr& texture, std::span<const Color> colors);
@@ -218,11 +233,13 @@ void extendedTextureRejections(gfx::Device& device, sdk::Renderer& renderer) {
     }
 }
 
-void zeroCopyContracts() {
-    auto host = hostDevice(true);
-    auto foreign = hostDevice(false);
+void zeroCopyContracts(const gfx::AdapterInfo& adapter) {
+    auto host = hostDevice(adapter, true);
+    auto foreign = hostDevice(adapter, false);
     sdk::Options options;
-    options.adapter_class = sdk::AdapterClass::software; options.validation = true;
+    options.adapter_class = adapter.softwareAdapter ? sdk::AdapterClass::software : sdk::AdapterClass::hardware;
+    options.exact_adapter = sdk::AdapterId{sdk::Backend::d3d12, adapter.id.value};
+    options.validation = true;
     options.reuse_prepared_geometry = true; options.reuse_command_lists = true; options.reuse_upload_buffers = true;
     auto coordinator = std::make_shared<Coordinator>();
     coordinator->device = host.get();
@@ -298,6 +315,15 @@ void zeroCopyContracts() {
     check(receipt.statistics.texture_upload_bytes == 0 && receipt.statistics.readback_bytes == 0 &&
           receipt.statistics.draw_calls >= 5, "Image batches lost ordered composition");
     verify(hostReadback(*host, destination), mixed, samples, true);
+
+    // The old mixed case hits an exact texel boundary; these adjacent
+    // one-pixel samples also bracket it, so snapping cannot hide a real side.
+    const std::array<core::DrawCommand, 3> boundary{
+        core::DrawImage{{0, 0, 1, 1}, handle_a, {0.2498, 0, 0.0002, 0.25}, white},
+        core::DrawImage{{1, 0, 1, 1}, handle_a, {0.2499, 0, 0.0002, 0.25}, white},
+        core::DrawImage{{2, 0, 1, 1}, handle_a, {0.2500, 0, 0.0002, 0.25}, white}};
+    receipt = must(renderer->submitExternalFrame(scene.list(boundary), {destination, gfx::ResourceState::CopySource}, clear));
+    verify(hostReadback(*host, destination), boundary, samples);
 
     // A single physical pixel at fractional logical coordinates and a cropped UV.
     const std::array<core::DrawCommand, 1> one{core::DrawImage{{1.1, 1.1, 0.6, 0.6}, handle_a,
@@ -392,12 +418,17 @@ void zeroCopyContracts() {
 }
 } // namespace
 
-int main() {
+int main(int argc, char* argv[]) {
     try {
-        zeroCopyContracts();
+        const bool hardware = argc == 2 && std::string_view(argv[1]) == "--hardware";
+        if (argc != 1 && !hardware && !(argc == 2 && std::string_view(argv[1]) == "--warp"))
+            throw std::runtime_error("Use --warp or --hardware");
+        const auto adapter = selectAdapter(!hardware);
+        zeroCopyContracts(adapter);
         std::cout << "image_fingerprint=" << gfx::buildFingerprint() << " checks=" << checks
                   << " exact_pixels=" << exact_pixels << " blend_pixels=" << blended_pixels << " max_delta=" << max_delta
-                  << " zero_copy=pass lifetime=pass validation=pass\n";
+                  << " zero_copy=pass lifetime=pass validation=pass adapter=" << std::quoted(adapter.name)
+                  << " adapter_id=" << adapter.id.value << " software=" << adapter.softwareAdapter << '\n';
         return EXIT_SUCCESS;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
