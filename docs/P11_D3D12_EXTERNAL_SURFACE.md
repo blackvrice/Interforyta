@@ -2,7 +2,7 @@
 
 ## 1. 구현 계약
 
-P11-02의 동일 SDK Device/default graphics queue와 P11-03의 논리 DrawImage를 실제 D3D12 SwapChain에 연결한다. `Renderer::submitExternalSurfaceFrame`은 **호스트가 이미 acquire한 현재 RGBA8 swapchain buffer**에 UI를 기록하고 `gfx::ResourceState::Present`로 돌려놓은 뒤 실제 SDK fence와 프레임 통계를 반환한다. 호출 예시는 호스트의 단일 그래픽 큐에서 scene 생산을 먼저 submit했다고 가정한다.
+P11-02의 동일 SDK Device/default graphics queue와 P11-03의 논리 DrawImage를 실제 D3D12 SwapChain에 연결한다. 이 문서는 P11-04의 역사적 RGBA8 범위이며, P11-05에서는 native BGRA8 borrowed surface와 Vulkan backend를 별도로 연결했다. [Vulkan 후속](P11_VULKAN_RENDERER.md). `Renderer::submitExternalSurfaceFrame`은 **호스트가 이미 acquire한 현재 RGBA8 swapchain buffer**에 UI를 기록하고 `gfx::ResourceState::Present`로 돌려놓은 뒤 실제 SDK fence와 프레임 통계를 반환한다. 호출 예시는 호스트의 단일 그래픽 큐에서 scene 생산을 먼저 submit했다고 가정한다.
 
 ```cpp
 // hostSwapchain, renderer, displayList는 기존 호스트 소유 객체.

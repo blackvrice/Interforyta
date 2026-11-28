@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 
@@ -104,6 +105,13 @@ def audit_link(build, configuration, artifact):
 def build_consumer(args, run_dir, case, *options):
     if args.warp:
         options += ("-DCONSUMER_ENABLE_WARP=ON",)
+    vulkan_modes = int(args.vulkan_hardware) + int(args.vulkan_software)
+    if vulkan_modes:
+        options += (f"-DGFX_VULKAN_HEADERS={args.vulkan_headers.resolve()}",)
+        if args.vulkan_hardware:
+            options += ("-DCONSUMER_ENABLE_VULKAN_HARDWARE=ON",)
+        if args.vulkan_software:
+            options += ("-DCONSUMER_ENABLE_VULKAN_SOFTWARE=ON",)
     targets = ["external_sdk_consumer"]
     if args.context:
         options += ("-DCONSUMER_ENABLE_CONTEXT_TESTS=ON",)
@@ -131,7 +139,7 @@ def build_consumer(args, run_dir, case, *options):
               run_dir / f"test-{case}.log")
     identities = [line.split("provider fingerprint=", 1)[1].split()[0]
                   for line in log.splitlines() if "provider fingerprint=" in line]
-    if len(identities) != (2 if args.warp else 1) or len(set(identities)) != 1:
+    if len(identities) != 1 + int(args.warp) + vulkan_modes or len(set(identities)) != 1:
         raise RuntimeError(f"Unexpected consumer identity results: {identities}")
     audit["fingerprint"] = identities[0]
     audit["warp"] = args.warp
@@ -144,17 +152,20 @@ def build_consumer(args, run_dir, case, *options):
     if args.images:
         image_identities = [line.split("image_fingerprint=", 1)[1].split()[0]
                             for line in log.splitlines() if "image_fingerprint=" in line]
-        if image_identities != identities[:1] * (2 if args.hardware else 1):
+        if image_identities != identities[:1] * (int(args.warp) + int(args.hardware) + vulkan_modes):
             raise RuntimeError(f"Unexpected external image identity: {image_identities}")
         audit["external_images"] = True
     if args.surface:
         surface_identities = [line.split("surface_fingerprint=", 1)[1].split()[0]
                               for line in log.splitlines() if "surface_fingerprint=" in line]
-        if surface_identities != identities[:1] * (2 if args.hardware else 1):
+        if surface_identities != identities[:1] * (int(args.warp) + int(args.hardware) + vulkan_modes):
             raise RuntimeError(f"Unexpected external surface identity: {surface_identities}")
         audit["external_surface"] = True
     if args.hardware:
         audit["hardware"] = True
+    if vulkan_modes:
+        audit["vulkan_hardware"] = args.vulkan_hardware
+        audit["vulkan_software"] = args.vulkan_software
     return build, audit
 
 
@@ -172,15 +183,21 @@ def main():
     parser.add_argument("--warp", action="store_true")
     parser.add_argument("--context", action="store_true", help="Also verify the borrowed device contract on WARP")
     parser.add_argument("--images", action="store_true", help="Also verify DrawImage/external targets on WARP")
-    parser.add_argument("--surface", action="store_true", help="Verify borrowed Win32 swapchain targets")
+    parser.add_argument("--surface", action="store_true", help="Verify borrowed Win32/XCB swapchain targets")
     parser.add_argument("--hardware", action="store_true", help="Also run selected external images/surfaces on a physical D3D12 adapter")
+    parser.add_argument("--vulkan-hardware", action="store_true", help="Run physical Vulkan validation fixtures")
+    parser.add_argument("--vulkan-software", action="store_true", help="Run isolated software Vulkan validation fixtures")
+    parser.add_argument("--vulkan-headers", type=Path, help="Reviewed SDK Vulkan-Headers checkout")
     args = parser.parse_args()
-    if args.surface and not args.warp:
-        parser.error("--surface requires --warp")
+    vulkan = args.vulkan_hardware or args.vulkan_software
+    if vulkan and (not args.vulkan_headers or not (args.vulkan_headers / "include/vulkan/vulkan_core.h").is_file()):
+        parser.error("Vulkan requires --vulkan-headers")
+    if args.surface and not ((os.name == "nt" and (args.warp or vulkan)) or (sys.platform.startswith("linux") and vulkan)):
+        parser.error("--surface requires Windows GPU or Linux Vulkan/XCB mode")
     if args.hardware and (not args.warp or not (args.surface or args.images)):
         parser.error("--hardware requires --warp with --surface or --images")
-    if args.images and not args.warp:
-        parser.error("--images requires --warp")
+    if args.images and not (args.warp or vulkan):
+        parser.error("--images requires WARP or Vulkan")
     if args.context and not args.warp:
         parser.error("--context requires --warp")
     if args.warp and os.name != "nt":

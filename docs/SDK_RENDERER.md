@@ -25,6 +25,8 @@ P11-03: `registerExternalImage`/ `unregisterExternalImage`는 외부 동일-devi
 
 P11-04: `Renderer::submitExternalSurfaceFrame`은 호스트가 acquire한 동일 Device의 RGBA8 swapchain backbuffer를 직접 clear/compose하며 `Present`로 돌려놓고 실제 fence를 반환한다. Host가 acquire/present/resize/destroy를 전담한다. `external_surface_frames`는 이 borrowed 경로이며 `surface_frames` (UI-owned)와 구분된다. [D3D12 외부 표면 계약 및 검증](P11_D3D12_EXTERNAL_SURFACE.md).
 
+P11-05 차단(부분 구현·검증 완료): `Backend::vulkan`/`Route::vulkan`로 실제 SDK Vulkan Device를 선택한다. 오프라인 SPIR-V, Windows GTX (DirectWrite glyph 포함), Linux 격리 lavapipe/Xvfb XCB의 native BGRA8 borrowed surface를 실제 실행했다. `GFX_ENABLE_VULKAN=ON` 및 Vulkan-Headers가 필요하다. 일반 external image/target은 RGBA8, borrowed surface는 RGBA8/BGRA8이다. Linux 물리 GPU·native glyph는 미완료. [Vulkan 구현과 검증](P11_VULKAN_RENDERER.md).
+
 Windows WARP 캡처와 owned/external 수명 시험도 별도 대상에서 확인한다.
 
 ```powershell

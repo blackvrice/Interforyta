@@ -1,0 +1,56 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/p11-05-vulkan-pin-01/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/p11-05-vulkan-pin-01/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 64
+    Start 64: sdk_vulkan_shader_identity
+
+64: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/generate_vulkan_shaders.py" "--check"
+64: Working Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+64: Test timeout computed to be: 1500
+64: Vulkan shader source and 11 binary identities verified
+1/4 Test #64: sdk_vulkan_shader_identity .....................   Passed    0.23 sec
+test 65
+    Start 65: sdk_adapter_vulkan_hardware
+
+65: Test command: D:\source\GraphicsUI\out\p11-05-vulkan-pin-01\Release\gui_sdk_adapter_tests.exe "--vulkan-hardware"
+65: Working Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+65: Test timeout computed to be: 180
+65: Create RGBA8 textured pipeline: Only separate sampled float Texture2D supported
+2/4 Test #65: sdk_adapter_vulkan_hardware ....................***Failed    1.17 sec
+test 66
+    Start 66: sdk_adapter_vulkan_hardware_external_images
+
+66: Test command: D:\source\GraphicsUI\out\p11-05-vulkan-pin-01\Release\gui_sdk_external_image_tests.exe "--vulkan-hardware"
+66: Working Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+66: Test timeout computed to be: 180
+66: Create RGBA8 textured pipeline: Only separate sampled float Texture2D supported
+3/4 Test #66: sdk_adapter_vulkan_hardware_external_images ....***Failed    1.08 sec
+test 68
+    Start 68: sdk_adapter_vulkan_hardware_external_surface
+
+68: Test command: D:\source\GraphicsUI\out\p11-05-vulkan-pin-01\Release\gui_sdk_external_surface_tests.exe "--vulkan-hardware"
+68: Working Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+68: Test timeout computed to be: 180
+68: Create RGBA8 textured pipeline: Only separate sampled float Texture2D supported
+4/4 Test #68: sdk_adapter_vulkan_hardware_external_surface ...***Failed    1.33 sec
+
+The following tests passed:
+	sdk_vulkan_shader_identity
+
+25% tests passed, 3 tests failed out of 4
+
+Total Test time (real) =   3.83 sec
+
+The following tests FAILED:
+	 65 - sdk_adapter_vulkan_hardware (Failed)
+	 66 - sdk_adapter_vulkan_hardware_external_images (Failed)
+	 68 - sdk_adapter_vulkan_hardware_external_surface (Failed)
+Errors while running CTest
+Output from these tests are in: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

@@ -21,7 +21,7 @@ enum class AdapterClass { hardware, software };
 enum class Fallback { none, mock };
 enum class SurfaceKind { offscreen, presentation };
 enum class Format { rgba8_unorm, bgra8_unorm, rgba16_float };
-enum class Route { d3d12, mock };
+enum class Route { d3d12, mock, vulkan };
 enum class DeviceOwnership { none, renderer, host };
 enum class SubmissionOwner { renderer, host };
 
@@ -251,7 +251,7 @@ public:
     [[nodiscard]] Result<GlyphAtlasStatistics> glyphAtlasStatistics() const;
     // Release cached masks and the GPU atlas. Registered font IDs and cumulative counters survive.
     [[nodiscard]] Result<void> resetGlyphAtlas();
-    // D3D12 returns complete row-major RGBA8 pixels after its fence. Mock returns a command recording.
+    // GPU routes return complete row-major RGBA8 pixels after their fence. Mock returns a command recording.
     [[nodiscard]] Result<RenderOutput> render(const core::DisplayList& list, OffscreenTarget target,
                                                DisplayListOptions options = {});
     // Borrowed triangle-list data is only used during this call. Geometry has no tree revision or Mock output.
@@ -274,7 +274,7 @@ public:
     // presentation is performed; the real graphics queue fence is returned.
     [[nodiscard]] Result<ExternalFrameReceipt> submitExternalFrame(const core::DisplayList& list,
         const ExternalRenderTarget& target, core::RenderColor clear, DisplayListOptions options = {});
-    // The host acquires the live RGBA8 swapchain buffer and retains its swapchain.
+    // The host acquires the live RGBA8/BGRA8 swapchain buffer and retains its swapchain.
     // Record into that buffer, return it to Present and return the SDK fence.
     // The renderer neither presents nor retains a borrowed backbuffer/command list.
     [[nodiscard]] Result<ExternalFrameReceipt> submitExternalSurfaceFrame(const core::DisplayList& list,

@@ -1,0 +1,92 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/p11-05-current-sdk-01/external-ap0ul7sf/source/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/p11-05-current-sdk-01/external-ap0ul7sf/source
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: external_sdk_consumer_mock
+
+1: Test command: D:\source\GraphicsUI\out\p11-05-current-sdk-01\external-ap0ul7sf\source\Release\external_sdk_consumer.exe
+1: Working Directory: D:/source/GraphicsUI/out/p11-05-current-sdk-01/external-ap0ul7sf/source
+1: Test timeout computed to be: 10000000
+1: provider fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 route=mock
+ 1/10 Test  #1: external_sdk_consumer_mock ......................   Passed    0.05 sec
+test 2
+      Start  2: external_sdk_consumer_warp
+
+2: Test command: D:\source\GraphicsUI\out\p11-05-current-sdk-01\external-ap0ul7sf\source\Release\external_sdk_consumer.exe "--warp"
+2: Working Directory: D:/source/GraphicsUI/out/p11-05-current-sdk-01/external-ap0ul7sf/source
+2: Test timeout computed to be: 10000000
+2: provider fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 route=d3d12-warp pixels=16
+ 2/10 Test  #2: external_sdk_consumer_warp ......................   Passed    0.22 sec
+test 3
+      Start  3: external_sdk_context_consumer_warp
+
+3: Test command: D:\source\GraphicsUI\out\p11-05-current-sdk-01\external-ap0ul7sf\source\Release\external_sdk_context_consumer.exe
+3: Working Directory: D:/source/GraphicsUI/out/p11-05-current-sdk-01/external-ap0ul7sf/source
+3: Test timeout computed to be: 120
+3: context_fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 checks=649 exact_pixels=576 host_submit=pass direct_submit=pass loss=pass validation=pass lifetime=pass
+ 3/10 Test  #3: external_sdk_context_consumer_warp ..............   Passed    2.12 sec
+test 4
+      Start  4: external_sdk_consumer_vulkan_hardware
+
+4: Test command: D:\source\GraphicsUI\out\p11-05-current-sdk-01\external-ap0ul7sf\source\Release\external_sdk_consumer.exe "--vulkan-hardware"
+4: Working Directory: D:/source/GraphicsUI/out/p11-05-current-sdk-01/external-ap0ul7sf/source
+4: Test timeout computed to be: 120
+4: provider fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 route=vulkan-hardware
+ 4/10 Test  #4: external_sdk_consumer_vulkan_hardware ...........   Passed    1.06 sec
+test 5
+      Start  5: external_sdk_image_consumer_warp
+
+5: Test command: D:\source\GraphicsUI\out\p11-05-current-sdk-01\external-ap0ul7sf\source\Release\external_sdk_image_consumer.exe "--warp"
+5: Working Directory: D:/source/GraphicsUI/out/p11-05-current-sdk-01/external-ap0ul7sf/source
+5: Test timeout computed to be: 120
+5: image_fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 checks=1133 exact_pixels=704 blend_pixels=256 max_delta=0 zero_copy=pass lifetime=pass validation=pass adapter="Microsoft Basic Render Driver" adapter_id=105767 software=1 backend=d3d12
+ 5/10 Test  #5: external_sdk_image_consumer_warp ................   Passed    1.27 sec
+test 6
+      Start  6: external_sdk_surface_consumer_warp
+
+6: Test command: D:\source\GraphicsUI\out\p11-05-current-sdk-01\external-ap0ul7sf\source\Release\external_sdk_surface_consumer.exe "--warp"
+6: Working Directory: D:/source/GraphicsUI/out/p11-05-current-sdk-01/external-ap0ul7sf/source
+6: Test timeout computed to be: 120
+6: surface_fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 checks=23847 pixels=23808 exact_pixels=23808 max_delta=0 host_presents=6 host_resizes=1 validation=pass zero_copy=pass lifetime=pass adapter="Microsoft Basic Render Driver" adapter_id=105767 software=1 backend=d3d12
+ 6/10 Test  #6: external_sdk_surface_consumer_warp ..............   Passed    1.39 sec
+test 7
+      Start  7: external_sdk_image_consumer_hardware
+
+7: Test command: D:\source\GraphicsUI\out\p11-05-current-sdk-01\external-ap0ul7sf\source\Release\external_sdk_image_consumer.exe "--hardware"
+7: Working Directory: D:/source/GraphicsUI/out/p11-05-current-sdk-01/external-ap0ul7sf/source
+7: Test timeout computed to be: 120
+7: image_fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 checks=1133 exact_pixels=704 blend_pixels=256 max_delta=0 zero_copy=pass lifetime=pass validation=pass adapter="NVIDIA GeForce GTX 1660 SUPER" adapter_id=95410 software=0 backend=d3d12
+ 7/10 Test  #7: external_sdk_image_consumer_hardware ............   Passed    3.02 sec
+test 8
+      Start  8: external_sdk_surface_consumer_hardware
+
+8: Test command: D:\source\GraphicsUI\out\p11-05-current-sdk-01\external-ap0ul7sf\source\Release\external_sdk_surface_consumer.exe "--hardware"
+8: Working Directory: D:/source/GraphicsUI/out/p11-05-current-sdk-01/external-ap0ul7sf/source
+8: Test timeout computed to be: 120
+8: surface_fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 checks=23847 pixels=23808 exact_pixels=23808 max_delta=0 host_presents=6 host_resizes=1 validation=pass zero_copy=pass lifetime=pass adapter="NVIDIA GeForce GTX 1660 SUPER" adapter_id=95410 software=0 backend=d3d12
+ 8/10 Test  #8: external_sdk_surface_consumer_hardware ..........   Passed    2.95 sec
+test 9
+      Start  9: external_sdk_image_consumer_vulkan_hardware
+
+9: Test command: D:\source\GraphicsUI\out\p11-05-current-sdk-01\external-ap0ul7sf\source\Release\external_sdk_image_consumer.exe "--vulkan-hardware"
+9: Working Directory: D:/source/GraphicsUI/out/p11-05-current-sdk-01/external-ap0ul7sf/source
+9: Test timeout computed to be: 120
+9: image_fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 checks=1133 exact_pixels=704 blend_pixels=256 max_delta=0 zero_copy=pass lifetime=pass validation=pass adapter="NVIDIA GeForce GTX 1660 SUPER" adapter_id=2603889378335162645 software=0 backend=vulkan
+ 9/10 Test  #9: external_sdk_image_consumer_vulkan_hardware .....   Passed    1.45 sec
+test 10
+      Start 10: external_sdk_surface_consumer_vulkan_hardware
+
+10: Test command: D:\source\GraphicsUI\out\p11-05-current-sdk-01\external-ap0ul7sf\source\Release\external_sdk_surface_consumer.exe "--vulkan-hardware"
+10: Working Directory: D:/source/GraphicsUI/out/p11-05-current-sdk-01/external-ap0ul7sf/source
+10: Test timeout computed to be: 120
+10: surface_fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 checks=23847 pixels=23808 exact_pixels=23808 max_delta=0 host_presents=6 host_resizes=1 validation=pass zero_copy=pass lifetime=pass adapter="NVIDIA GeForce GTX 1660 SUPER" adapter_id=2603889378335162645 software=0 backend=vulkan
+10/10 Test #10: external_sdk_surface_consumer_vulkan_hardware ...   Passed    1.52 sec
+
+100% tests passed, 0 tests failed out of 10
+
+Total Test time (real) =  15.26 sec

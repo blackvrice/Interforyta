@@ -1,0 +1,87 @@
+Start testing: Nov 28 12:03 UTC
+----------------------------------------------------------
+54/85 Testing: sdk_adapter_mock_contracts
+54/85 Test: sdk_adapter_mock_contracts
+Command: "/tmp/graphicsui/gui_sdk_adapter_tests" "--mock"
+Directory: /tmp/graphicsui
+"sdk_adapter_mock_contracts" start time: Nov 28 12:03 UTC
+Output:
+----------------------------------------------------------
+{"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true,"invalid_geometry_cases":18,"invalid_dpi_cases":4}
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_mock_contracts" end time: Nov 28 12:03 UTC
+"sdk_adapter_mock_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+57/85 Testing: sdk_vulkan_shader_identity
+57/85 Test: sdk_vulkan_shader_identity
+Command: "/usr/bin/python3" "/ui/tools/generate_vulkan_shaders.py" "--check"
+Directory: /tmp/graphicsui
+"sdk_vulkan_shader_identity" start time: Nov 28 12:03 UTC
+Output:
+----------------------------------------------------------
+Vulkan shader source and 11 binary identities verified
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_vulkan_shader_identity" end time: Nov 28 12:03 UTC
+"sdk_vulkan_shader_identity" time elapsed: 00:00:00
+----------------------------------------------------------
+
+58/85 Testing: sdk_vulkan_shader_profile
+58/85 Test: sdk_vulkan_shader_profile
+Command: "/usr/bin/python3" "/ui/tests/test_vulkan_shader_profile.py"
+Directory: /tmp/graphicsui
+"sdk_vulkan_shader_profile" start time: Nov 28 12:03 UTC
+Output:
+----------------------------------------------------------
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.023s
+
+OK
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_vulkan_shader_profile" end time: Nov 28 12:03 UTC
+"sdk_vulkan_shader_profile" time elapsed: 00:00:00
+----------------------------------------------------------
+
+59/85 Testing: sdk_adapter_vulkan_software
+59/85 Test: sdk_adapter_vulkan_software
+Command: "/tmp/graphicsui/gui_sdk_adapter_tests" "--vulkan-software"
+Directory: /tmp/graphicsui
+"sdk_adapter_vulkan_software" start time: Nov 28 12:03 UTC
+Output:
+----------------------------------------------------------
+Create exact graphics device: Vulkan validation requires debug_utils, validation_features and layer_settings
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Failed.
+"sdk_adapter_vulkan_software" end time: Nov 28 12:03 UTC
+"sdk_adapter_vulkan_software" time elapsed: 00:00:00
+----------------------------------------------------------
+
+60/85 Testing: sdk_adapter_vulkan_software_external_images
+60/85 Test: sdk_adapter_vulkan_software_external_images
+Command: "/tmp/graphicsui/gui_sdk_external_image_tests" "--vulkan-software"
+Directory: /tmp/graphicsui
+"sdk_adapter_vulkan_software_external_images" start time: Nov 28 12:03 UTC
+Output:
+----------------------------------------------------------
+Vulkan validation requires debug_utils, validation_features and layer_settings
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Failed.
+"sdk_adapter_vulkan_software_external_images" end time: Nov 28 12:03 UTC
+"sdk_adapter_vulkan_software_external_images" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 28 12:03 UTC

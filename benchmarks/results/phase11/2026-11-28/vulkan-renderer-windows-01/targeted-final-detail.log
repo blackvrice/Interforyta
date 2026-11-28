@@ -1,0 +1,167 @@
+Start testing: Nov 28 20:57 대한민국 표준시
+----------------------------------------------------------
+61/107 Testing: sdk_adapter_mock_contracts
+61/107 Test: sdk_adapter_mock_contracts
+Command: "D:/source/GraphicsUI/out/p11-05-vulkan-pin-01/Release/gui_sdk_adapter_tests.exe" "--mock"
+Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+"sdk_adapter_mock_contracts" start time: Nov 28 20:57 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true,"invalid_geometry_cases":18,"invalid_dpi_cases":4}
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_mock_contracts" end time: Nov 28 20:57 대한민국 표준시
+"sdk_adapter_mock_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+64/107 Testing: sdk_vulkan_shader_identity
+64/107 Test: sdk_vulkan_shader_identity
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tools/generate_vulkan_shaders.py" "--check"
+Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+"sdk_vulkan_shader_identity" start time: Nov 28 20:57 대한민국 표준시
+Output:
+----------------------------------------------------------
+Vulkan shader source and 11 binary identities verified
+<end of output>
+Test time =   0.23 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_vulkan_shader_identity" end time: Nov 28 20:57 대한민국 표준시
+"sdk_vulkan_shader_identity" time elapsed: 00:00:00
+----------------------------------------------------------
+
+65/107 Testing: sdk_vulkan_shader_profile
+65/107 Test: sdk_vulkan_shader_profile
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tests/test_vulkan_shader_profile.py"
+Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+"sdk_vulkan_shader_profile" start time: Nov 28 20:57 대한민국 표준시
+Output:
+----------------------------------------------------------
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.052s
+
+OK
+<end of output>
+Test time =   0.30 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_vulkan_shader_profile" end time: Nov 28 20:57 대한민국 표준시
+"sdk_vulkan_shader_profile" time elapsed: 00:00:00
+----------------------------------------------------------
+
+66/107 Testing: sdk_adapter_vulkan_hardware
+66/107 Test: sdk_adapter_vulkan_hardware
+Command: "D:/source/GraphicsUI/out/p11-05-vulkan-pin-01/Release/gui_sdk_adapter_tests.exe" "--vulkan-hardware"
+Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+"sdk_adapter_vulkan_hardware" start time: Nov 28 20:57 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"route":"vulkan","adapter":"NVIDIA GeForce GTX 1660 SUPER","adapter_id":2603889378335162645,"software":false,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation_errors":0,"pixels_checked":465,"geometry_pixels_checked":712,"invalid_geometry_cases":18,"invalid_dpi_cases":4,"frame_cache_checks":14,"viewport_pixels_checked":112,"composition_pixels_checked":1004,"composition_pixels_exact":895,"composition_max_channel_delta":1,"visual_pixels_checked":2420,"visual_max_channel_delta":1,"visual_max_geometry_upload_bytes":1204,"deep_opacity_layers":1024,"deep_opacity_alpha":250,"glyph_reference_pixels":2688,"glyph_atlas_pages":3,"glyph_cached_entries":170,"glyph_color_layers":6,"glyph_texture_uploads":6}
+<end of output>
+Test time =   1.40 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_vulkan_hardware" end time: Nov 28 20:57 대한민국 표준시
+"sdk_adapter_vulkan_hardware" time elapsed: 00:00:01
+----------------------------------------------------------
+
+67/107 Testing: sdk_adapter_vulkan_hardware_external_images
+67/107 Test: sdk_adapter_vulkan_hardware_external_images
+Command: "D:/source/GraphicsUI/out/p11-05-vulkan-pin-01/Release/gui_sdk_external_image_tests.exe" "--vulkan-hardware"
+Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+"sdk_adapter_vulkan_hardware_external_images" start time: Nov 28 20:57 대한민국 표준시
+Output:
+----------------------------------------------------------
+image_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=1131 exact_pixels=704 blend_pixels=256 max_delta=0 zero_copy=pass lifetime=pass validation=pass adapter="NVIDIA GeForce GTX 1660 SUPER" adapter_id=2603889378335162645 software=0 backend=vulkan
+<end of output>
+Test time =   1.08 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_vulkan_hardware_external_images" end time: Nov 28 20:57 대한민국 표준시
+"sdk_adapter_vulkan_hardware_external_images" time elapsed: 00:00:01
+----------------------------------------------------------
+
+68/107 Testing: sdk_adapter_warp_external_surface
+68/107 Test: sdk_adapter_warp_external_surface
+Command: "D:/source/GraphicsUI/out/p11-05-vulkan-pin-01/Release/gui_sdk_external_surface_tests.exe" "--warp"
+Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+"sdk_adapter_warp_external_surface" start time: Nov 28 20:57 대한민국 표준시
+Output:
+----------------------------------------------------------
+surface_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=23847 pixels=23808 exact_pixels=23808 max_delta=0 host_presents=6 host_resizes=1 validation=pass zero_copy=pass lifetime=pass adapter="Microsoft Basic Render Driver" adapter_id=105767 software=1 backend=d3d12
+<end of output>
+Test time =   1.27 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_warp_external_surface" end time: Nov 28 20:57 대한민국 표준시
+"sdk_adapter_warp_external_surface" time elapsed: 00:00:01
+----------------------------------------------------------
+
+69/107 Testing: sdk_adapter_vulkan_hardware_external_surface
+69/107 Test: sdk_adapter_vulkan_hardware_external_surface
+Command: "D:/source/GraphicsUI/out/p11-05-vulkan-pin-01/Release/gui_sdk_external_surface_tests.exe" "--vulkan-hardware"
+Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+"sdk_adapter_vulkan_hardware_external_surface" start time: Nov 28 20:57 대한민국 표준시
+Output:
+----------------------------------------------------------
+surface_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=23847 pixels=23808 exact_pixels=23808 max_delta=0 host_presents=6 host_resizes=1 validation=pass zero_copy=pass lifetime=pass adapter="NVIDIA GeForce GTX 1660 SUPER" adapter_id=2603889378335162645 software=0 backend=vulkan
+<end of output>
+Test time =   1.25 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_vulkan_hardware_external_surface" end time: Nov 28 20:57 대한민국 표준시
+"sdk_adapter_vulkan_hardware_external_surface" time elapsed: 00:00:01
+----------------------------------------------------------
+
+70/107 Testing: sdk_adapter_warp_external_images
+70/107 Test: sdk_adapter_warp_external_images
+Command: "D:/source/GraphicsUI/out/p11-05-vulkan-pin-01/Release/gui_sdk_external_image_tests.exe"
+Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+"sdk_adapter_warp_external_images" start time: Nov 28 20:57 대한민국 표준시
+Output:
+----------------------------------------------------------
+image_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=1131 exact_pixels=704 blend_pixels=256 max_delta=0 zero_copy=pass lifetime=pass validation=pass adapter="Microsoft Basic Render Driver" adapter_id=105767 software=1 backend=d3d12
+<end of output>
+Test time =   1.14 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_warp_external_images" end time: Nov 28 20:57 대한민국 표준시
+"sdk_adapter_warp_external_images" time elapsed: 00:00:01
+----------------------------------------------------------
+
+71/107 Testing: sdk_adapter_warp_external_context
+71/107 Test: sdk_adapter_warp_external_context
+Command: "D:/source/GraphicsUI/out/p11-05-vulkan-pin-01/Release/gui_sdk_external_context_tests.exe"
+Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+"sdk_adapter_warp_external_context" start time: Nov 28 20:57 대한민국 표준시
+Output:
+----------------------------------------------------------
+context_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=649 exact_pixels=576 host_submit=pass direct_submit=pass loss=pass validation=pass lifetime=pass
+<end of output>
+Test time =   1.95 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_warp_external_context" end time: Nov 28 20:57 대한민국 표준시
+"sdk_adapter_warp_external_context" time elapsed: 00:00:01
+----------------------------------------------------------
+
+72/107 Testing: sdk_adapter_warp_contracts
+72/107 Test: sdk_adapter_warp_contracts
+Command: "D:/source/GraphicsUI/out/p11-05-vulkan-pin-01/Release/gui_sdk_adapter_tests.exe" "--warp"
+Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+"sdk_adapter_warp_contracts" start time: Nov 28 20:57 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"route":"d3d12","adapter":"Microsoft Basic Render Driver","adapter_id":105767,"software":true,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation_errors":null,"pixels_checked":652,"geometry_pixels_checked":712,"invalid_geometry_cases":18,"invalid_dpi_cases":4,"frame_cache_checks":14,"viewport_pixels_checked":112,"composition_pixels_checked":1004,"composition_pixels_exact":790,"composition_max_channel_delta":1,"visual_pixels_checked":2420,"visual_max_channel_delta":1,"visual_max_geometry_upload_bytes":1204,"deep_opacity_layers":1024,"deep_opacity_alpha":251,"glyph_reference_pixels":2688,"glyph_atlas_pages":3,"glyph_cached_entries":170,"glyph_color_layers":6,"glyph_texture_uploads":6}
+<end of output>
+Test time =   0.31 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_warp_contracts" end time: Nov 28 20:57 대한민국 표준시
+"sdk_adapter_warp_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 28 20:57 대한민국 표준시

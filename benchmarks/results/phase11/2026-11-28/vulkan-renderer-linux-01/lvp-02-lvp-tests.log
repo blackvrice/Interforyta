@@ -1,0 +1,141 @@
+[OUTPUT] 
+Internal ctest changing into directory: /tmp/graphicsui
+
+[HANDLER_VERBOSE_OUTPUT] 
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+[HANDLER_OUTPUT] 
+Test project /tmp/graphicsui
+
+[HANDLER_VERBOSE_OUTPUT] 
+Constructing a list of tests
+
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 54
+[HANDLER_OUTPUT] 
+    Start 54: sdk_adapter_mock_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+54: Test command: /tmp/graphicsui/gui_sdk_adapter_tests "--mock"
+
+54: Working Directory: /tmp/graphicsui
+54: Test timeout computed to be: 60
+54: {"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true,"invalid_geometry_cases":18,"invalid_dpi_cases":4}
+[HANDLER_OUTPUT] 
+1/6 Test #54: sdk_adapter_mock_contracts .....................
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 57
+
+[HANDLER_OUTPUT] 
+    Start 57: sdk_vulkan_shader_identity
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+57: Test command: /usr/bin/python3 "/ui/tools/generate_vulkan_shaders.py" "--check"
+
+57: Working Directory: /tmp/graphicsui
+57: Test timeout computed to be: 1500
+57: Vulkan shader source and 11 binary identities verified
+[HANDLER_OUTPUT] 
+2/6 Test #57: sdk_vulkan_shader_identity .....................
+   Passed    0.09 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 58
+
+[HANDLER_OUTPUT] 
+    Start 58: sdk_vulkan_shader_profile
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+58: Test command: /usr/bin/python3 "/ui/tests/test_vulkan_shader_profile.py"
+
+58: Working Directory: /tmp/graphicsui
+58: Test timeout computed to be: 1500
+58: ....
+58: ----------------------------------------------------------------------
+58: Ran 4 tests in 0.024s
+58: 
+58: OK
+[HANDLER_OUTPUT] 
+3/6 Test #58: sdk_vulkan_shader_profile ......................
+   Passed    0.15 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 59
+
+[HANDLER_OUTPUT] 
+    Start 59: sdk_adapter_vulkan_software
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+59: Test command: /tmp/graphicsui/gui_sdk_adapter_tests "--vulkan-software"
+
+59: Working Directory: /tmp/graphicsui
+59: Test timeout computed to be: 180
+59: {"route":"vulkan","adapter":"llvmpipe (LLVM 20.1.2, 256 bits)","adapter_id":5892941257450743403,"software":true,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation_errors":0,"pixels_checked":465,"geometry_pixels_checked":712,"invalid_geometry_cases":18,"invalid_dpi_cases":4,"frame_cache_checks":14,"viewport_pixels_checked":112,"composition_pixels_checked":1004,"composition_pixels_exact":790,"composition_max_channel_delta":1,"visual_pixels_checked":2420,"visual_max_channel_delta":1,"visual_max_geometry_upload_bytes":1204,"deep_opacity_layers":1024,"deep_opacity_alpha":251}
+[HANDLER_OUTPUT] 
+4/6 Test #59: sdk_adapter_vulkan_software ....................
+   Passed    1.04 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 60
+
+[HANDLER_OUTPUT] 
+    Start 60: sdk_adapter_vulkan_software_external_images
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+60: Test command: /tmp/graphicsui/gui_sdk_external_image_tests "--vulkan-software"
+
+60: Working Directory: /tmp/graphicsui
+60: Test timeout computed to be: 180
+60: image_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=1131 exact_pixels=640 blend_pixels=256 max_delta=0 zero_copy=pass lifetime=pass validation=pass adapter="llvmpipe (LLVM 20.1.2, 256 bits)" adapter_id=5892941257450743403 software=1 backend=vulkan
+[HANDLER_OUTPUT] 
+5/6 Test #60: sdk_adapter_vulkan_software_external_images ....
+   Passed    0.59 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 61
+
+[HANDLER_OUTPUT] 
+    Start 61: sdk_adapter_vulkan_software_external_surface
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+61: Test command: /tmp/graphicsui/gui_sdk_external_surface_tests "--vulkan-software"
+
+61: Working Directory: /tmp/graphicsui
+61: Test timeout computed to be: 180
+61: Fixture must use RGBA8 swapchain
+[HANDLER_OUTPUT] 
+6/6 Test #61: sdk_adapter_vulkan_software_external_surface ...
+***Failed    0.43 sec
+[HANDLER_VERBOSE_OUTPUT] 
+
+The following tests passed:
+
+	sdk_adapter_mock_contracts
+	sdk_vulkan_shader_identity
+	sdk_vulkan_shader_profile
+	sdk_adapter_vulkan_software
+	sdk_adapter_vulkan_software_external_images
+[HANDLER_OUTPUT] 
+
+83% tests passed, 1 tests failed out of 6
+
+
+Total Test time (real) =   2.37 sec
+
+The following tests FAILED:
+	 61 - sdk_adapter_vulkan_software_external_surface (Failed)
+[ERROR_MESSAGE] 
+Errors while running CTest
+
+Output from these tests are in: /tmp/graphicsui/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

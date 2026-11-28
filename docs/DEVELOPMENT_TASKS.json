@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-27",
+  "as_of": "2026-11-28",
   "focus": "P11-05",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
@@ -113,16 +113,20 @@
       "id": "P11-05",
       "phase": "P11",
       "title": "Vulkan 제품 렌더러",
-      "status": "planned",
+      "status": "blocked",
       "scope": "동일 display list, glyph/texture, pipeline/scissor, borrowed context Vulkan",
       "prerequisites": [
         "P11-03"
       ],
       "acceptance": "실제 Vulkan 장치에서 동일 oracle, surface/validation·texture/queue ownership 검증; Mock 불허",
       "tests": "Linux Vulkan software 격리 및 physical device validation color/clip/alpha/readback",
-      "evidence": [],
-      "blocked_conditions": "Linux Vulkan 실제 실행 환경 필요 (가용성 확인 후 자동/실기 검증).",
-      "status_detail": "P11-04 D3D12 완료 후 다음 우선 착수 후보. Vulkan 제품 renderer/borrowed context는 미구현·미검증; Linux Vulkan software/physical 실행 환경의 가용성 및 실제 GPU 검증 조건 확인 필요."
+      "evidence": [
+        "P11_VULKAN_RENDERER.md",
+        "../benchmarks/results/phase11/2026-11-28/vulkan-renderer-windows-01/manifest.json",
+        "../benchmarks/results/phase11/2026-11-28/vulkan-renderer-linux-01/manifest.json"
+      ],
+      "blocked_conditions": "Linux native glyph shaping/rasterization/font discovery provider 및 실제 텍스트 oracle 미구현. 현재 Docker Linux에는 FreeType/HarfBuzz/Fontconfig 개발 패키지와 /dev/dri·/dev/dxg가 노출되지 않음. Linux 물리 GPU·native 화면 실기 환경/검증 필요; software lvp/XCB는 통과.",
+      "status_detail": "Windows 실제 GTX Vulkan 및 Linux isolated lavapipe/Xvfb XCB 연결 검증. SPIR-V 11개 external val, Windows image 704·RGBA8 surface 23,808 exact pixels, glyph 2,688·viewport/depth 112; Linux image 640·native BGRA8 surface 34,560 exact pixels, validation/수명/zero-copy 통과, 기존 일반 합성 max delta 1. 최종 Windows Release 107/107·ASan 10/10·최신 source/installed 각 10/10; Linux 6/6·최신 source/installed 각 4/4. 초기 실패 원자료 보존. Linux glyph/physical 실기 조건을 충족할 실행 환경 대기(차단); Windows/isolated Linux의 검증은 완료."
     },
     {
       "id": "P11-06",

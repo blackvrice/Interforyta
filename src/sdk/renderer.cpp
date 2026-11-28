@@ -1,13 +1,16 @@
 #include <graphics-ui/sdk/external_context.hpp>
 
 #include "glyph_atlas.hpp"
+#include "vulkan_shaders.hpp"
 #include "../core/owner_id.hpp"
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstring>
 #include <exception>
+#include <initializer_list>
 #include <limits>
 #include <new>
 #include <stdexcept>
@@ -74,6 +77,19 @@ bool validBackend(Backend backend) noexcept {
     return backend == Backend::d3d12 || backend == Backend::vulkan || backend == Backend::metal;
 }
 
+bool productBackend(Backend backend) noexcept {
+    return backend == Backend::d3d12 || backend == Backend::vulkan;
+}
+
+gfx::Backend sdkBackend(Backend backend) noexcept {
+    switch (backend) {
+    case Backend::d3d12: return gfx::Backend::D3D12;
+    case Backend::vulkan: return gfx::Backend::Vulkan;
+    case Backend::metal: return gfx::Backend::Metal;
+    }
+    return gfx::Backend::D3D12; // Callers validate the public backend first.
+}
+
 bool validOptions(const Options& options) noexcept {
     return validBackend(options.backend) && (!options.exact_adapter || options.exact_adapter->backend == options.backend) &&
         (options.adapter_class == AdapterClass::hardware || options.adapter_class == AdapterClass::software) &&
@@ -100,13 +116,39 @@ constexpr std::size_t max_buffer_view_bytes = std::numeric_limits<std::uint32_t>
 
 constexpr std::string_view shader = R"(
 struct Vertex { float2 position : POSITION; float2 uv : TEXCOORD; float4 color : COLOR; };
-struct Fragment { float4 position : SV_Position; float2 uv : TEXCOORD; float4 color : COLOR; };
+struct VertexOutput { float4 position : SV_Position; float2 uv : TEXCOORD; float4 color : COLOR; };
+struct Fragment {
+#ifndef GRAPHICSUI_SPIRV
+    float4 position : SV_Position;
+#endif
+    float2 uv : TEXCOORD;
+    float4 color : COLOR;
+};
 Texture2D image : register(t0);
 Texture2D opacity : register(t1);
 Texture2D transmittance : register(t2);
 SamplerState pointClamp : register(s0);
-Fragment VS(Vertex input) {
-    Fragment result;
+#ifdef GRAPHICSUI_SPIRV
+// A fixed image extent is uploaded once at registration. The SDK's portable
+// subset does not accept the ImageQuery capability or extended math imports.
+cbuffer ImageExtent : register(b1) { float4 imageExtent; };
+float clamp01(float value) { return value < 0.0 ? 0.0 : (value > 1.0 ? 1.0 : value); }
+float smaller(float a, float b) { return a < b ? a : b; }
+float positiveSqrt(float value) {
+    if (value <= 0.0) return 0.0;
+    // RGBA16Float inputs become normal float32 values. A bit-exponent seed
+    // followed by four Newton steps converges to float32 rounding precision.
+    float root = asfloat((asuint(value) >> 1) + 0x1fc00000u);
+    [unroll] for (int i = 0; i < 4; ++i) root = 0.5 * (root + value / root);
+    return root;
+}
+#else
+float clamp01(float value) { return saturate(value); }
+float smaller(float a, float b) { return min(a, b); }
+float positiveSqrt(float value) { return sqrt(value); }
+#endif
+VertexOutput VS(Vertex input) {
+    VertexOutput result;
     result.position = float4(input.position, 0.0, 1.0);
     result.uv = input.uv;
     result.color = input.color;
@@ -125,7 +167,7 @@ Accumulated accumulate(float4 color) {
 float4 visualColor(Fragment input) {
     float4 color = input.color;
     // Shadow quads carry two separable feather ramps in a disjoint negative UV range.
-    if (input.uv.x <= -6.0) color.a *= saturate(min(input.uv.x + 8.0, input.uv.y));
+    if (input.uv.x <= -6.0) color.a *= clamp01(smaller(input.uv.x + 8.0, input.uv.y));
     return color;
 }
 Accumulated AccumulatePS(Fragment input) { return accumulate(visualColor(input)); }
@@ -148,22 +190,49 @@ Accumulated ViewportPS(Fragment input) {
 // Select the half-open texel explicitly; point sampler boundary ties can differ
 // between WARP and hardware after raster interpolation.
 float selectTexel(float value) {
+#ifdef GRAPHICSUI_SPIRV
+    // Value is finite and nonnegative after UV clamp. Conversion truncates
+    // toward zero, equivalent to floor in this domain.
+    float boundary = float(int(value + 0.5));
+    float tolerance = (value > 1.0 ? value : 1.0) * (4.0 * 1.1920928955078125e-7);
+    float delta = value - boundary;
+    return float(int((delta < 0.0 ? -delta : delta) <= tolerance ? boundary : value));
+#else
     float boundary = round(value);
     float tolerance = max(1.0, abs(value)) * (4.0 * 1.1920928955078125e-7);
     return floor(abs(value - boundary) <= tolerance ? boundary : value);
+#endif
 }
 Accumulated ImagePS(Fragment input) {
+#ifdef GRAPHICSUI_SPIRV
+    float2 extent = imageExtent.xy;
+    float2 texel = float2(clamp01(input.uv.x), clamp01(input.uv.y)) * extent;
+    int2 pixel = int2(smaller(selectTexel(texel.x), extent.x - 1.0),
+                      smaller(selectTexel(texel.y), extent.y - 1.0));
+#else
     uint width, height;
     image.GetDimensions(width, height);
     float2 texel = saturate(input.uv) * float2(width, height);
     int2 pixel = clamp(int2(selectTexel(texel.x), selectTexel(texel.y)), int2(0, 0), int2(width, height) - 1);
+#endif
     return accumulate(image.Load(int3(pixel, 0)) * input.color);
 }
 float4 ResolvePS(Fragment input) : SV_Target0 {
+#ifdef GRAPHICSUI_SPIRV
+    // SDK Vulkan accepts float varyings, not fragment built-ins. The resolve
+    // triangle carries the same top-left physical pixel coordinates in UV.
+    int3 pixel = int3(int2(input.uv), 0);
+#else
     int3 pixel = int3(int2(input.position.xy), 0);
+#endif
     float coverage = opacity.Load(pixel).r;
-    float alpha = coverage > 0.5 ? 1.0 - sqrt(transmittance.Load(pixel).r) : coverage;
+    float alpha = coverage > 0.5 ? 1.0 - positiveSqrt(transmittance.Load(pixel).r) : coverage;
+#ifdef GRAPHICSUI_SPIRV
+    float3 unbounded = coverage > 0.0 ? image.Load(pixel).rgb / coverage : input.color.rgb;
+    float3 rgb = float3(clamp01(unbounded.r), clamp01(unbounded.g), clamp01(unbounded.b));
+#else
     float3 rgb = coverage > 0.0 ? saturate(image.Load(pixel).rgb / coverage) : input.color.rgb;
+#endif
     return float4(rgb, alpha);
 }
 )";
@@ -173,18 +242,61 @@ gfx::Color clearColor(RenderColor color) noexcept {
 }
 
 struct Pipelines { gfx::PipelinePtr solid, textured, opaque_viewport, accumulate, glyphs, viewport, resolve, image; };
+struct NativeSurfacePipelines { gfx::PipelinePtr solid, opaque_viewport, resolve; };
+
+gfx::ShaderBinary shaderProgram(gfx::Device& device, std::string_view source, std::string_view entry,
+    gfx::ShaderStage stage, std::span<const std::uint32_t> spirv, std::string_view operation) {
+    if (device.caps().backend == gfx::Backend::D3D12)
+        return checked(gfx::compileHlsl(source, entry, stage), operation);
+    if (device.caps().backend != gfx::Backend::Vulkan)
+        throw SdkFailure{{ErrorCode::unsupported_backend, "No renderer shader profile for the selected backend"}};
+    // SDK Vulkan accepts externally validated SPIR-V, with entry point main.
+    // All supported product architectures are little-endian.
+    static_assert(std::endian::native == std::endian::little);
+    const auto bytes = std::as_bytes(spirv);
+    return {stage, {bytes.begin(), bytes.end()}, gfx::ShaderFormat::SPIRV};
+}
+
+std::vector<gfx::BindingLayoutEntry> textureLayout(gfx::Backend backend, std::uint32_t count) {
+    if (backend == gfx::Backend::D3D12)
+        return {{gfx::BindingType::Texture2D, 0, count, 0, gfx::ShaderVisibility::Fragment}};
+    // Vulkan SPIR-V uses separate t0/t1/t2 descriptors at set 0 bindings 0..2.
+    std::vector<gfx::BindingLayoutEntry> entries;
+    entries.reserve(count);
+    for (std::uint32_t i = 0; i < count; ++i)
+        entries.push_back({gfx::BindingType::Texture2D, i, 1, 0, gfx::ShaderVisibility::Fragment});
+    return entries;
+}
+
+gfx::ResourceBindings textureBindings(gfx::Backend backend, std::initializer_list<gfx::TexturePtr> textures) {
+    gfx::ResourceBindings result;
+    result.textures.reserve(textures.size());
+    std::uint32_t i = 0;
+    for (const auto& texture : textures) {
+        if (backend == gfx::Backend::D3D12) result.textures.push_back({0, i, texture});
+        else result.textures.push_back({i, 0, texture});
+        ++i;
+    }
+    return result;
+}
 
 gfx::PipelinePtr createDepthViewportPipeline(gfx::Device& device) {
     constexpr std::string_view source = R"(
 struct Vertex { float4 position : POSITION; float4 color : COLOR; };
-struct Fragment { float4 position : SV_Position; float4 color : COLOR; };
-Fragment VS(Vertex input) { Fragment output; output.position = input.position; output.color = input.color; return output; }
+struct VertexOutput { float4 position : SV_Position; float4 color : COLOR; };
+struct Fragment {
+#ifndef GRAPHICSUI_SPIRV
+    float4 position : SV_Position;
+#endif
+    float4 color : COLOR;
+};
+VertexOutput VS(Vertex input) { VertexOutput output; output.position = input.position; output.color = input.color; return output; }
 float4 PS(Fragment input) : SV_Target0 { return input.color; }
 )";
     static_assert(std::is_trivially_copyable_v<ViewportVertex3D> && sizeof(ViewportVertex3D) == 20);
     gfx::GraphicsPipelineDesc desc;
-    desc.vertex = checked(gfx::compileHlsl(source, "VS", gfx::ShaderStage::Vertex), "Compile depth viewport vertex shader");
-    desc.fragment = checked(gfx::compileHlsl(source, "PS", gfx::ShaderStage::Fragment), "Compile depth viewport pixel shader");
+    desc.vertex = shaderProgram(device, source, "VS", gfx::ShaderStage::Vertex, detail::spirv::depth_vs, "Compile depth viewport vertex shader");
+    desc.fragment = shaderProgram(device, source, "PS", gfx::ShaderStage::Fragment, detail::spirv::depth_ps, "Compile depth viewport pixel shader");
     desc.vertexLayout.buffers = {{0, sizeof(ViewportVertex3D)}};
     desc.vertexLayout.attributes = {{"POSITION", 0, gfx::VertexFormat::Float4, 0, 0},
                                     {"COLOR", 0, gfx::VertexFormat::UNorm8x4, 0, offsetof(ViewportVertex3D, color)}};
@@ -193,10 +305,10 @@ float4 PS(Fragment input) : SV_Target0 { return input.color; }
     return checked(device.createGraphicsPipeline(desc), "Create 3D depth viewport pipeline");
 }
 
-gfx::GraphicsPipelineDesc geometryPipelineDescription() {
+gfx::GraphicsPipelineDesc geometryPipelineDescription(gfx::Device& device) {
     gfx::GraphicsPipelineDesc desc;
     desc.colorFormat = gfx::Format::RGBA8UNorm;
-    desc.vertex = checked(gfx::compileHlsl(shader, "VS", gfx::ShaderStage::Vertex), "Compile geometry vertex shader");
+    desc.vertex = shaderProgram(device, shader, "VS", gfx::ShaderStage::Vertex, detail::spirv::geometry_vs, "Compile geometry vertex shader");
     desc.vertexLayout.buffers = {{0, sizeof(GeometryVertex)}};
     desc.vertexLayout.attributes = {{"POSITION", 0, gfx::VertexFormat::Float2, 0, offsetof(GeometryVertex, x)},
                                     {"TEXCOORD", 0, gfx::VertexFormat::Float2, 0, offsetof(GeometryVertex, u)},
@@ -205,27 +317,29 @@ gfx::GraphicsPipelineDesc geometryPipelineDescription() {
 }
 
 gfx::PipelinePtr createImagePipeline(gfx::Device& device) {
-    auto desc = geometryPipelineDescription();
-    desc.fragment = checked(gfx::compileHlsl(shader, "ImagePS", gfx::ShaderStage::Fragment), "Compile external image shader");
+    auto desc = geometryPipelineDescription(device);
+    desc.fragment = shaderProgram(device, shader, "ImagePS", gfx::ShaderStage::Fragment, detail::spirv::image_ps, "Compile external image shader");
     desc.renderTargets = gfx::RenderTargetLayout{{gfx::Format::RGBA16Float, gfx::Format::RGBA16Float,
                                                  gfx::Format::RGBA16Float}, {}};
     desc.alphaBlend = true;
-    desc.bindingLayout.entries = {{gfx::BindingType::Texture2D, 0, 1, 0, gfx::ShaderVisibility::Fragment}};
+    desc.bindingLayout.entries = textureLayout(device.caps().backend, 1);
+    if (device.caps().backend == gfx::Backend::Vulkan)
+        desc.bindingLayout.entries.push_back({gfx::BindingType::ConstantBuffer, 1, 1, 0, gfx::ShaderVisibility::Fragment});
     return checked(device.createGraphicsPipeline(desc), "Create external image composition pipeline");
 }
 
 Pipelines createPipelines(gfx::Device& device, const gfx::DeviceCaps& caps, bool supports_text) {
-    auto desc = geometryPipelineDescription();
-    desc.fragment = checked(gfx::compileHlsl(shader, "SolidPS", gfx::ShaderStage::Fragment), "Compile solid pixel shader");
+    auto desc = geometryPipelineDescription(device);
+    desc.fragment = shaderProgram(device, shader, "SolidPS", gfx::ShaderStage::Fragment, detail::spirv::solid_ps, "Compile solid pixel shader");
     Pipelines pipelines;
     pipelines.solid = checked(device.createGraphicsPipeline(desc), "Create RGBA8 solid pipeline");
     if (caps.bindingLayouts) {
-        desc.fragment = checked(gfx::compileHlsl(shader, "TexturedPS", gfx::ShaderStage::Fragment), "Compile textured pixel shader");
-        desc.bindingLayout.entries = {{gfx::BindingType::Texture2D, 0, 1, 0, gfx::ShaderVisibility::Fragment}};
+        desc.fragment = shaderProgram(device, shader, "TexturedPS", gfx::ShaderStage::Fragment, detail::spirv::textured_ps, "Compile textured pixel shader");
+        desc.bindingLayout.entries = textureLayout(device.caps().backend, 1);
         desc.bindingLayout.samplers = {{0, 0, gfx::ShaderVisibility::Fragment, gfx::SamplerFilter::Point, gfx::SamplerAddress::Clamp}};
         pipelines.textured = checked(device.createGraphicsPipeline(desc), "Create RGBA8 textured pipeline");
         if (caps.multipleRenderTargets) {
-            desc.fragment = checked(gfx::compileHlsl(shader, "OpaqueViewportPS", gfx::ShaderStage::Fragment), "Compile opaque viewport pixel shader");
+            desc.fragment = shaderProgram(device, shader, "OpaqueViewportPS", gfx::ShaderStage::Fragment, detail::spirv::opaque_viewport_ps, "Compile opaque viewport pixel shader");
             pipelines.opaque_viewport = checked(device.createGraphicsPipeline(desc), "Create opaque viewport pipeline");
             // The pinned SDK blends RGB with source-over factors and overwrites the alpha channel.
             // RGB attachments accumulate opacity and squared transmittance using their own source alpha.
@@ -233,28 +347,49 @@ Pipelines createPipelines(gfx::Device& device, const gfx::DeviceCaps& caps, bool
             desc.renderTargets = gfx::RenderTargetLayout{{gfx::Format::RGBA16Float, gfx::Format::RGBA16Float,
                                                          gfx::Format::RGBA16Float}, {}};
             desc.alphaBlend = true;
-            desc.fragment = checked(gfx::compileHlsl(shader, "AccumulatePS", gfx::ShaderStage::Fragment),
-                                    "Compile source-over accumulation shader");
+            desc.fragment = shaderProgram(device, shader, "AccumulatePS", gfx::ShaderStage::Fragment, detail::spirv::accumulate_ps, "Compile source-over accumulation shader");
             pipelines.accumulate = checked(device.createGraphicsPipeline(desc), "Create source-over accumulation pipeline");
             if (supports_text) {
-                desc.bindingLayout.entries = {{gfx::BindingType::Texture2D, 0, 1, 0, gfx::ShaderVisibility::Fragment}};
-                desc.fragment = checked(gfx::compileHlsl(shader, "GlyphPS", gfx::ShaderStage::Fragment), "Compile glyph shader");
+                desc.bindingLayout.entries = textureLayout(device.caps().backend, 1);
+                desc.fragment = shaderProgram(device, shader, "GlyphPS", gfx::ShaderStage::Fragment, detail::spirv::glyph_ps, "Compile glyph shader");
                 pipelines.glyphs = checked(device.createGraphicsPipeline(desc), "Create glyph composition pipeline");
             }
-            desc.bindingLayout.entries = {{gfx::BindingType::Texture2D, 0, 2, 0, gfx::ShaderVisibility::Fragment}};
+            desc.bindingLayout.entries = textureLayout(device.caps().backend, 2);
             desc.bindingLayout.samplers = {{0, 0, gfx::ShaderVisibility::Fragment, gfx::SamplerFilter::Point, gfx::SamplerAddress::Clamp}};
-            desc.fragment = checked(gfx::compileHlsl(shader, "ViewportPS", gfx::ShaderStage::Fragment), "Compile viewport composition shader");
+            desc.fragment = shaderProgram(device, shader, "ViewportPS", gfx::ShaderStage::Fragment, detail::spirv::viewport_ps, "Compile viewport composition shader");
             pipelines.viewport = checked(device.createGraphicsPipeline(desc), "Create viewport composition pipeline");
             desc.renderTargets.reset();
             desc.alphaBlend = false;
             desc.bindingLayout.samplers.clear();
-            desc.bindingLayout.entries = {{gfx::BindingType::Texture2D, 0, 3, 0, gfx::ShaderVisibility::Fragment}};
-            desc.fragment = checked(gfx::compileHlsl(shader, "ResolvePS", gfx::ShaderStage::Fragment),
-                                    "Compile straight RGBA resolve shader");
+            desc.bindingLayout.entries = textureLayout(device.caps().backend, 3);
+            desc.fragment = shaderProgram(device, shader, "ResolvePS", gfx::ShaderStage::Fragment, detail::spirv::resolve_ps, "Compile straight RGBA resolve shader");
             pipelines.resolve = checked(device.createGraphicsPipeline(desc), "Create RGBA8 resolve pipeline");
         }
     }
     return pipelines;
+}
+
+NativeSurfacePipelines createBgraSurfacePipelines(gfx::Device& device, const Pipelines& rgba) {
+    // Only final color writes depend on the native surface format. All source
+    // textures and the three RGBA16Float accumulation attachments stay unchanged.
+    auto desc = geometryPipelineDescription(device);
+    desc.colorFormat = gfx::Format::BGRA8UNorm;
+    desc.fragment = shaderProgram(device, shader, "SolidPS", gfx::ShaderStage::Fragment, detail::spirv::solid_ps, "Compile BGRA8 solid shader");
+    NativeSurfacePipelines result;
+    result.solid = checked(device.createGraphicsPipeline(desc), "Create BGRA8 surface solid pipeline");
+    if (rgba.opaque_viewport) {
+        desc.fragment = shaderProgram(device, shader, "OpaqueViewportPS", gfx::ShaderStage::Fragment, detail::spirv::opaque_viewport_ps, "Compile BGRA8 viewport shader");
+        desc.bindingLayout.entries = textureLayout(device.caps().backend, 1);
+        desc.bindingLayout.samplers = {{0, 0, gfx::ShaderVisibility::Fragment, gfx::SamplerFilter::Point, gfx::SamplerAddress::Clamp}};
+        result.opaque_viewport = checked(device.createGraphicsPipeline(desc), "Create BGRA8 opaque viewport pipeline");
+    }
+    if (rgba.resolve) {
+        desc.fragment = shaderProgram(device, shader, "ResolvePS", gfx::ShaderStage::Fragment, detail::spirv::resolve_ps, "Compile BGRA8 resolve shader");
+        desc.bindingLayout.entries = textureLayout(device.caps().backend, 3);
+        desc.bindingLayout.samplers.clear();
+        result.resolve = checked(device.createGraphicsPipeline(desc), "Create BGRA8 surface resolve pipeline");
+    }
+    return result;
 }
 
 std::pair<double, double> clipPosition(double x, double y, OffscreenTarget target) noexcept {
@@ -346,7 +481,11 @@ struct PendingFrame {
 
 enum class FrameOutput { readback, present, viewport, external_target };
 
-using ImageTextures = std::unordered_map<std::uint64_t, gfx::TexturePtr>;
+struct RegisteredImage {
+    gfx::TexturePtr texture;
+    gfx::BufferPtr extent; // Vulkan's immutable shader metadata; not a pixel upload.
+};
+using ImageTextures = std::unordered_map<std::uint64_t, RegisteredImage>;
 
 struct FrameRecording {
     std::span<const DrawBatch> batches;
@@ -611,8 +750,11 @@ Result<DisplayGeometry> prepare(const core::RenderRecording& recording, Offscree
     if (geometry.source_over) {
         if (geometry.vertices.size() > max_buffer_view_bytes / sizeof(GeometryVertex) - 3)
             return std::unexpected(Error{ErrorCode::limit_exceeded, "Display resolve exceeds the SDK vertex buffer size"});
+        // Vulkan resolve consumes a pixel-coordinate varying instead of a
+        // fragment-position builtin. The D3D12 resolve still uses SV_Position.
+        const auto width = float(target.width), height = float(target.height);
         geometry.vertices.insert(geometry.vertices.end(), {
-            {-1, -1, 0, 0, target.clear}, {-1, 3, 0, 0, target.clear}, {3, -1, 0, 0, target.clear}});
+            {-1, -1, 0, height, target.clear}, {-1, 3, 0, -height, target.clear}, {3, -1, 2 * width, height, target.clear}});
     }
     return geometry;
 }
@@ -986,13 +1128,14 @@ bool simpleTexture(const Description& desc) noexcept {
     return true;
 }
 
-gfx::TextureDesc validateExternalTexture(const gfx::TexturePtr& texture, bool target) {
+gfx::TextureDesc validateExternalTexture(const gfx::TexturePtr& texture, bool target, bool surface = false) {
     if (!texture || !texture.use_count())
         throw SdkFailure{{ErrorCode::invalid_argument, "External texture requires a strong reference"}};
     const auto desc = texture->description();
     checked(gfx::validateTextureDescription(desc), "Validate external texture description");
-    if (desc.format != gfx::Format::RGBA8UNorm || desc.depthStencil || !simpleTexture(desc) || (target && !desc.renderTarget))
-        throw SdkFailure{{ErrorCode::unsupported_target, "External images/targets require ordinary single-sample RGBA8 2D textures"}};
+    const bool native_color = desc.format == gfx::Format::RGBA8UNorm || (surface && desc.format == gfx::Format::BGRA8UNorm);
+    if (!native_color || desc.depthStencil || !simpleTexture(desc) || (target && !desc.renderTarget))
+        throw SdkFailure{{ErrorCode::unsupported_target, "External images/targets require single-sample RGBA8 2D textures (BGRA8 only for borrowed swapchain buffers)"}};
     return desc;
 }
 
@@ -1003,7 +1146,7 @@ bool validFinalState(gfx::ResourceState state) noexcept {
 
 void verifyDevice(gfx::Device& device, const AdapterInfo& adapter) {
     const auto& caps = device.caps();
-    const gfx::AdapterId exact{gfx::Backend::D3D12, adapter.id.value};
+    const gfx::AdapterId exact{sdkBackend(adapter.id.backend), adapter.id.value};
     if (caps.backend != exact.backend || caps.adapterId != exact ||
         caps.softwareAdapter != (adapter.kind == AdapterClass::software))
         throw SdkFailure{{ErrorCode::backend_failure, "SDK returned a different adapter than requested"}};
@@ -1055,9 +1198,9 @@ struct ViewportImage::State {
 Result<std::vector<AdapterInfo>> enumerateAdapters(Backend backend) {
     try {
         if (!validBackend(backend)) return std::unexpected(Error{ErrorCode::invalid_argument, "Invalid backend"});
-        if (backend != Backend::d3d12 || !gfx::backendCompiled(gfx::Backend::D3D12))
-            return std::unexpected(Error{ErrorCode::unsupported_backend, "The product GPU route requires D3D12"});
-        auto listed = checked(gfx::enumerateAdapters(gfx::Backend::D3D12), "Enumerate D3D12 adapters");
+        if (!productBackend(backend) || !gfx::backendCompiled(sdkBackend(backend)))
+            return std::unexpected(Error{ErrorCode::unsupported_backend, "The requested product GPU backend is unavailable"});
+        auto listed = checked(gfx::enumerateAdapters(sdkBackend(backend)), "Enumerate graphics adapters");
         std::vector<AdapterInfo> result(std::size_t{0});
         result.reserve(listed.size());
         for (auto& adapter : listed) {
@@ -1101,7 +1244,7 @@ struct Renderer::Impl {
         return image->texture;
     }
 
-    const gfx::TexturePtr& imageTexture(core::ImageHandle image) const {
+    const RegisteredImage& imageTexture(core::ImageHandle image) const {
         if (!image)
             throw SdkFailure{{ErrorCode::invalid_argument, "Empty image handle"}};
         if (image.owner != renderer_id)
@@ -1169,11 +1312,11 @@ struct Renderer::Impl {
         // Scene revisions describe publication, so different paint can share a revision.
         if (!cached_frame || cached_frame->target != target || cached_frame->dpi_scale != dpi_scale ||
             !std::ranges::equal(cached_frame->commands, list.commands())) return std::nullopt;
-        checked(device->checkStatus(), "Check D3D12 device before reusing the frame");
+        checked(device->checkStatus(), "Check graphics device before reusing the frame");
         OffscreenImage image{list.treeRevision(), target.width, target.height, cached_frame->pixels, {}, {}};
         image.statistics.offscreen_cache_hit = true;
         if (options.validation)
-            image.validation_errors = checked(device->validationErrorCount(), "Read D3D12 validation count");
+            image.validation_errors = checked(device->validationErrorCount(), "Read SDK validation count");
         return image;
     }
 
@@ -1259,6 +1402,11 @@ struct Renderer::Impl {
         }
         auto candidate_pipelines = createPipelines(candidate, caps, bool(candidate_atlas));
         auto capabilities = capabilitiesFor(caps, candidate_pipelines, options);
+#ifndef _WIN32
+        // Owned surface creation currently accepts only Win32 handles. External
+        // acquired buffers remain available through the SDK's native host.
+        capabilities.surface_frames = false;
+#endif
         if (ownership == DeviceOwnership::host) {
             // Do not create, present, resize or recover host-owned surfaces/devices.
             capabilities.surface_frames = false;
@@ -1271,7 +1419,7 @@ struct Renderer::Impl {
         }
         selection.adapter = std::move(adapter);
         selection.capabilities = capabilities;
-        selection.route = Route::d3d12;
+        selection.route = caps.backend == gfx::Backend::Vulkan ? Route::vulkan : Route::d3d12;
         selection.device_ownership = ownership;
         pipelines = std::move(candidate_pipelines);
         glyph_atlas = std::move(candidate_atlas);
@@ -1288,7 +1436,7 @@ struct Renderer::Impl {
             return std::unexpected(Error{ErrorCode::adapter_not_found, "Requested adapter identity or class was not enumerated"});
 
         const auto software = adapter->kind == AdapterClass::software;
-        const gfx::AdapterId exact{gfx::Backend::D3D12, adapter->id.value};
+        const gfx::AdapterId exact{sdkBackend(adapter->id.backend), adapter->id.value};
         gfx::DeviceDesc desc;
         desc.backend = exact.backend;
         desc.softwareAdapter = software;
@@ -1296,7 +1444,7 @@ struct Renderer::Impl {
         desc.adapter = exact;
         desc.enableDeviceLossTesting = options.enable_device_loss_testing;
         try {
-            auto candidate = checked(gfx::createDevice(desc), "Create exact D3D12 device");
+            auto candidate = checked(gfx::createDevice(desc), "Create exact graphics device");
             auto prepared = prepareDevice(*candidate, std::move(*adapter), DeviceOwnership::renderer);
             if (!prepared) return prepared;
             owned_device = std::move(candidate);
@@ -1315,10 +1463,11 @@ struct Renderer::Impl {
         if (&candidate.queue() != context.queue)
             return std::unexpected(Error{ErrorCode::wrong_device, "External queue does not belong to the supplied device"});
         const auto& caps = candidate.caps();
-        if (caps.backend != gfx::Backend::D3D12 || caps.adapterId.backend != gfx::Backend::D3D12)
-            return std::unexpected(Error{ErrorCode::unsupported_backend, "External renderer currently requires D3D12"});
+        const auto requested = sdkBackend(options.backend);
+        if (caps.backend != requested || caps.adapterId.backend != requested)
+            return std::unexpected(Error{ErrorCode::wrong_device, "External device backend does not match the requested renderer"});
         const auto kind = caps.softwareAdapter ? AdapterClass::software : AdapterClass::hardware;
-        const AdapterId identity{Backend::d3d12, caps.adapterId.value};
+        const AdapterId identity{options.backend, caps.adapterId.value};
         if (kind != options.adapter_class || (options.exact_adapter && *options.exact_adapter != identity))
             return std::unexpected(Error{ErrorCode::wrong_device, "External device does not match the requested adapter"});
         if (options.validation)
@@ -1350,7 +1499,7 @@ struct Renderer::Impl {
     PendingFrame recordFrame(GeometryView geometry, OffscreenTarget target, std::uint64_t revision,
                              const FrameRecording& recording = {}, ProfiledPresentReceipt* profile = nullptr) {
         auto stage = profile ? Clock::now() : Clock::time_point{};
-        checked(device->checkStatus(), "Check D3D12 device");
+        checked(device->checkStatus(), "Check graphics device");
         if (options.reuse_command_lists) command_cache.prepareCompleted(*device);
         const bool renders_surface = bool(recording.backbuffer);
         const bool reads_pixels = recording.output == FrameOutput::readback;
@@ -1370,10 +1519,13 @@ struct Renderer::Impl {
         }
         auto lease = command_cache.acquire(*device, options.reuse_command_lists);
         auto& commands = lease.commands;
+        const bool bgra_surface = recording.borrowed_surface && color->description().format == gfx::Format::BGRA8UNorm;
         if (recording.borrowed_surface) {
             // Present is only valid for a current SDK backbuffer. The SDK
             // checks owner and acquisition/version again when submitting.
             checked(commands->transition(color, gfx::ResourceState::Present), "Validate borrowed swapchain buffer");
+            if (bgra_surface && !bgra_surface_pipelines)
+                bgra_surface_pipelines = createBgraSurfacePipelines(*device, pipelines);
         }
         if (recording.external_target) {
             // An ordinary texture must be sampleable. Reject foreign resources
@@ -1383,9 +1535,12 @@ struct Renderer::Impl {
         if (recording.images) {
             std::unordered_set<std::uint64_t> transitioned;
             for (const auto& batch : recording.batches) {
-                if (batch.image_id && transitioned.insert(batch.image_id).second)
-                    checked(commands->transition(recording.images->at(batch.image_id), gfx::ResourceState::ShaderRead),
-                            "Transition external image for sampling");
+                if (batch.image_id && transitioned.insert(batch.image_id).second) {
+                    const auto& image = recording.images->at(batch.image_id);
+                    checked(commands->transition(image.texture, gfx::ResourceState::ShaderRead), "Transition external image for sampling");
+                    if (image.extent)
+                        checked(commands->transition(image.extent, gfx::ResourceState::ConstantBuffer), "Transition image extent metadata");
+                }
             }
         }
         if (profile) {
@@ -1443,8 +1598,10 @@ struct Renderer::Impl {
             checked(commands->beginRenderPass(color, clear), "Begin geometry render pass");
         }
         if (indices) {
-            const auto& geometry_pipeline = recording.direct_viewport ? pipelines.opaque_viewport :
-                (sampled.texture ? pipelines.textured : pipelines.solid);
+            const auto& solid = bgra_surface ? bgra_surface_pipelines->solid : pipelines.solid;
+            const auto& opaque_viewport = bgra_surface ? bgra_surface_pipelines->opaque_viewport : pipelines.opaque_viewport;
+            const auto& geometry_pipeline = recording.direct_viewport ? opaque_viewport :
+                (sampled.texture ? pipelines.textured : solid);
             const auto& text_pipeline = uses_glyphs ? pipelines.glyphs : pipelines.accumulate;
             const auto& composition_pipeline = recording.viewport ? pipelines.viewport : text_pipeline;
             const auto& pipeline = source_over ? composition_pipeline : geometry_pipeline;
@@ -1462,7 +1619,7 @@ struct Renderer::Impl {
                     checked(commands->bindResources({{{0, 0, recording.viewport}}, {}}), "Bind opaque viewport texture");
                 } else if (recording.viewport) {
                     const auto& mask = uses_glyphs ? atlas : recording.viewport;
-                    checked(commands->bindResources({{{0, 0, recording.viewport}, {0, 1, mask}}, {}}), "Bind viewport and glyph sources");
+                    checked(commands->bindResources(textureBindings(device->caps().backend, {recording.viewport, mask})), "Bind viewport and glyph sources");
                 } else if (uses_glyphs) {
                     checked(commands->bindResources({{{0, 0, atlas}}, {}}), "Bind glyph atlas");
                 }
@@ -1478,9 +1635,11 @@ struct Renderer::Impl {
                     if (active_image != batch.image_id) {
                         active_image = batch.image_id;
                         if (batch.image_id) {
-                            const auto& texture = recording.images->at(batch.image_id);
+                            const auto& image = recording.images->at(batch.image_id);
                             bindGeometry(pipelines.image);
-                            checked(commands->bindResources({{{0, 0, texture}}, {}}), "Bind external image");
+                            gfx::ResourceBindings bindings{{{0, 0, image.texture}}, {}};
+                            if (image.extent) bindings.constants.push_back({1, 0, image.extent, 0, 256});
+                            checked(commands->bindResources(bindings), "Bind external image");
                         } else {
                             bindNormal();
                         }
@@ -1496,9 +1655,9 @@ struct Renderer::Impl {
             checked(commands->transition(squared_transmittance, gfx::ResourceState::ShaderRead), "Read transmittance");
             checked(commands->transition(color, gfx::ResourceState::RenderTarget), "Transition final RGBA8 target");
             checked(commands->beginRenderPass(color, clear), "Begin straight RGBA resolve");
-            checked(commands->setPipeline(pipelines.resolve), "Set straight RGBA resolve pipeline");
+            checked(commands->setPipeline(bgra_surface ? bgra_surface_pipelines->resolve : pipelines.resolve), "Set straight color resolve pipeline");
             checked(commands->bindVertexBuffer(0, vertices, sizeof(GeometryVertex)), "Bind resolve triangle");
-            checked(commands->bindResources({{{0, 0, accumulated_color}, {0, 1, accumulated_opacity}, {0, 2, squared_transmittance}}, {}}),
+            checked(commands->bindResources(textureBindings(device->caps().backend, {accumulated_color, accumulated_opacity, squared_transmittance})),
                     "Bind composition targets");
             const auto first_vertex = static_cast<std::uint32_t>(geometry.vertices.size() - 3);
             checked(commands->draw(3, 1, first_vertex), "Resolve straight RGBA8 pixels");
@@ -1560,7 +1719,7 @@ struct Renderer::Impl {
             std::memcpy(image.pixels.data() + row * target.width, bytes.data() + row * footprint.rowPitch,
                         footprint.rowBytes);
         if (options.validation)
-            image.validation_errors = checked(device->validationErrorCount(), "Read D3D12 validation count");
+            image.validation_errors = checked(device->validationErrorCount(), "Read SDK validation count");
         return image;
     }
 
@@ -1574,7 +1733,7 @@ struct Renderer::Impl {
         const auto images = resolveImages(list);
         const auto& borrowed_target = external_target ? external_target : borrowed_backbuffer;
         if (borrowed_target && (viewport == borrowed_target ||
-            std::ranges::any_of(images, [&](const auto& item) { return item.second == borrowed_target; })))
+            std::ranges::any_of(images, [&](const auto& item) { return item.second.texture == borrowed_target; })))
             throw SdkFailure{{ErrorCode::invalid_argument, "External target aliases an image or viewport source"}};
         std::optional<DisplayGeometry> fresh;
         const auto* geometry = findGeometry(list, target, display);
@@ -1650,7 +1809,7 @@ struct Renderer::Impl {
                                   bool to_surface) {
         if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
         validateDpi(display);
-        checked(device->checkStatus(), "Check D3D12 device before queueing the frame");
+        checked(device->checkStatus(), "Check graphics device before queueing the frame");
         const auto slot = std::ranges::find_if(pending, [](const auto& frame) { return !frame; });
         if (slot == pending.end())
             return std::unexpected(Error{ErrorCode::queue_full, "Finish or discard a pending frame before submitting another"});
@@ -1741,6 +1900,7 @@ struct Renderer::Impl {
         command_cache.clear();
         clearGeometry();
         depth_viewport_pipeline.reset();
+        bgra_surface_pipelines.reset();
         uploaded_atlas_revision = 0;
         cached_frame.reset();
         selection.capabilities = capabilitiesFor(candidate.caps(), replacement, options);
@@ -1766,6 +1926,7 @@ struct Renderer::Impl {
     bool in_host_submission{};
     ImageTextures image_registry;
     Pipelines pipelines;
+    std::optional<NativeSurfacePipelines> bgra_surface_pipelines;
     gfx::PipelinePtr depth_viewport_pipeline;
     ViewportTextureCache viewport_cache;
     std::optional<CompositionTargets> composition_cache;
@@ -1822,8 +1983,8 @@ Result<std::unique_ptr<Renderer>> Renderer::createExternal(ExternalDeviceContext
             (context.submission_owner == SubmissionOwner::renderer &&
              (context.submit || context.user_data || context.user_data.use_count())))
             return std::unexpected(Error{ErrorCode::invalid_argument, "Submission callback must match the external submission owner"});
-        if (options.backend != Backend::d3d12)
-            return std::unexpected(Error{ErrorCode::unsupported_backend, "External renderer currently requires D3D12"});
+        if (!productBackend(options.backend) || !gfx::backendCompiled(sdkBackend(options.backend)))
+            return std::unexpected(Error{ErrorCode::unsupported_backend, "The requested external GPU backend is unavailable"});
         if (options.surface != SurfaceKind::offscreen)
             return std::unexpected(Error{ErrorCode::unsupported_target, "External swapchain/target integration is not implemented"});
         if (options.fallback != Fallback::none || options.enable_device_loss_testing)
@@ -1907,7 +2068,7 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
         if (impl_->selection.route == Route::mock)
             return MockOutput{recording, *impl_->selection.fallback_reason};
 
-        checked(impl_->device->checkStatus(), "Check D3D12 device before preparing the frame");
+        checked(impl_->device->checkStatus(), "Check graphics device before preparing the frame");
         auto geometry = prepare(recording, target, options, impl_->selection.capabilities.display_list_source_over,
                                 impl_->activeAtlas(), impl_->options.batch_clipped_glyphs);
         if (!geometry) {
@@ -1959,7 +2120,7 @@ Result<ViewportImage> Renderer::uploadViewport(TextureView source) {
         if (!impl_->selection.capabilities.viewport_composition || !impl_->selection.capabilities.rgba8_texture_upload)
             return std::unexpected(Error{ErrorCode::unsupported_capability, "The device lacks sampled viewport upload"});
         if (auto validated = validateTextureView(source); !validated) return std::unexpected(std::move(validated.error()));
-        checked(impl_->device->checkStatus(), "Check D3D12 device");
+        checked(impl_->device->checkStatus(), "Check graphics device");
         if (impl_->options.reuse_command_lists) impl_->command_cache.prepareCompleted(*impl_->device);
         auto state = std::make_shared<ViewportImage::State>();
         auto lease = impl_->command_cache.acquire(*impl_->device, impl_->options.reuse_command_lists);
@@ -2060,7 +2221,7 @@ Result<core::ImageHandle> Renderer::registerExternalImage(std::shared_ptr<gfx::T
             return std::unexpected(Error{ErrorCode::unsupported_capability, "External images require a shared graphics device and composition"});
         if (impl_->last_image_id == core::detail::serial_limit)
             return std::unexpected(Error{ErrorCode::limit_exceeded, "Image identity exhausted"});
-        (void)validateExternalTexture(texture, false);
+        const auto description = validateExternalTexture(texture, false);
         checked(impl_->device->checkStatus(), "Check external image device");
         // The SDK owns resource identity; an unsubmitted recording verifies ownership
         // and ShaderRead capability without changing the queue timeline or resource state.
@@ -2072,8 +2233,15 @@ Result<core::ImageHandle> Renderer::registerExternalImage(std::shared_ptr<gfx::T
         }
         // Only external image users pay for the separate point-selection pipeline.
         if (!impl_->pipelines.image) impl_->pipelines.image = createImagePipeline(*impl_->device);
+        gfx::BufferPtr extent;
+        if (impl_->device->caps().backend == gfx::Backend::Vulkan) {
+            std::array<float, 64> metadata{};
+            metadata[0] = float(description.width); metadata[1] = float(description.height);
+            extent = checked(impl_->device->createBuffer({sizeof(metadata), gfx::Memory::Upload}), "Create immutable image extent buffer");
+            checked(extent->write(0, std::as_bytes(std::span(metadata))), "Write external image extent");
+        }
         const auto id = impl_->last_image_id + 1;
-        impl_->image_registry.emplace(id, std::move(texture));
+        impl_->image_registry.emplace(id, RegisteredImage{std::move(texture), std::move(extent)});
         impl_->last_image_id = id;
         return core::ImageHandle{impl_->renderer_id, impl_->device_generation, id};
     });
@@ -2111,7 +2279,7 @@ Result<ExternalFrameReceipt> Renderer::submitExternalSurfaceFrame(const core::Di
         impl_->requireDevice();
         if (!impl_->selection.capabilities.external_surface_frames)
             return std::unexpected(Error{ErrorCode::unsupported_capability, "External surface rendering requires a shared presentation-capable device"});
-        const auto desc = validateExternalTexture(acquired_backbuffer, true);
+        const auto desc = validateExternalTexture(acquired_backbuffer, true, true);
         validateDpi(options);
         const OffscreenTarget extent{desc.width, desc.height, Format::rgba8_unorm, clear};
         auto frame = impl_->recordDisplay(list, extent, options, false, FrameOutput::present, false, nullptr,

@@ -1,0 +1,376 @@
+{
+  "schema": 1,
+  "task": "P11-05",
+  "date": "2026-11-28",
+  "scope": "Linux isolated software Vulkan/XCB; no native Linux hardware, no non-Windows glyph provider",
+  "ui_base_commit": "091348056515e89a2d6224b43f5ec877f8e8386e",
+  "sdk_current_commit": "95967d2ea3c2412fa1b51ee21a2e8fcee0759a59",
+  "sdk_stable_commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "stable_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "environment": {
+    "image": "graphicssdk-llgl-linux-validation-pilot:20261030",
+    "image_id": "sha256:2e9e618b3c8caf84f00131363411ac013333c295aeaaead2589a986021fb3a88",
+    "platform": "Ubuntu 24.04.5 LTS x86_64 Docker Desktop/WSL2",
+    "compiler": "GCC 13.3.0",
+    "cmake": "3.28.3",
+    "generator": "Ninja",
+    "configuration": "Release -O3 -DNDEBUG",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "adapter_id": 5892941257450743403,
+    "software": true,
+    "icd": "/usr/share/vulkan/icd.d/lvp_icd.json",
+    "isolation": "VK_DRIVER_FILES + VK_ICD_FILENAMES; network none; Xvfb private display",
+    "vvl_version": "1.3.290",
+    "vvl_build_description": "reviewed six pinned inputs; GCC 13.3.0 -O0 -DNDEBUG, XCB ON, process-local; no system install",
+    "vvl_library_sha256": "cf32d2d9d8b6ba9c3646c5d09d9da9803d4705fdbbd098eea7c9d76f6267f140",
+    "vvl_manifest_sha256": "0843fe584ffbc25015027d84936981160f39877ee1c1a295d50b2f9d3d4daf8c",
+    "native_device_nodes": {
+      "/dev/dri": "not exposed",
+      "/dev/dxg": "not exposed"
+    },
+    "native_font_development_packages": {
+      "freetype2": "not available via pkg-config",
+      "harfbuzz": "not available via pkg-config",
+      "fontconfig": "not available via pkg-config",
+      "xcb": "1.15"
+    }
+  },
+  "results": {
+    "stable_ctest": "6/6",
+    "stable_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+    "opaque_pixels": 465,
+    "geometry_pixels": 712,
+    "composition_pixels": 1004,
+    "composition_exact": 790,
+    "composition_max_delta": 1,
+    "visual_pixels": 2420,
+    "visual_max_delta": 1,
+    "opacity_layers": 1024,
+    "deep_opacity_alpha": 251,
+    "viewport_depth_exact_pixels": 112,
+    "image_checks": 1131,
+    "image_exact_pixels": 640,
+    "image_max_delta": 0,
+    "surface_format": "BGRA8UNorm",
+    "surface_checks": 34606,
+    "surface_exact_pixels": 34560,
+    "surface_max_delta": 0,
+    "host_presents": 8,
+    "host_resizes": 1,
+    "validation": "pass",
+    "zero_copy": "pass",
+    "lifetime": "pass",
+    "current_fingerprint": "8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3",
+    "current_source_ctest": "4/4",
+    "current_installed_ctest": "4/4",
+    "current_image_checks": 1133,
+    "current_image_exact_pixels": 640,
+    "current_surface_checks": 34606,
+    "current_surface_exact_pixels": 34560,
+    "current_max_delta": 0,
+    "negative_configurations": "11/11",
+    "core_only_configure": true,
+    "linux_glyph_atlas": false,
+    "linux_physical_vulkan": false,
+    "physical_desktop_observation": false,
+    "preserved_attempts": [
+      {
+        "run": "01",
+        "result": "3/5; packaged validation runtime lacks required layer settings"
+      },
+      {
+        "run": "02",
+        "result": "5/6; native XCB BGRA8 target rejected by RGBA8-only fixture"
+      },
+      {
+        "run": "03",
+        "result": "5/6; wrong test viewport opaque precondition"
+      },
+      {
+        "run": "04",
+        "result": "GCC 13 internal compiler error on unchanged Core style.cpp; compile halted"
+      },
+      {
+        "run": "05",
+        "result": "6/6; no source/Release or validation relaxation, build parallel 4"
+      }
+    ]
+  },
+  "files": [
+    {
+      "file": "current-consumer-console.log",
+      "bytes": 2109,
+      "sha256": "09d680e196a12f619d3da7fb129d7fa6aaa986c993cb75928d688e9b7e636219"
+    },
+    {
+      "file": "current-consumer-raw-logs.zip",
+      "bytes": 27816,
+      "sha256": "462c008e33dabda17fa3165ce217966cc3a3a539cc878caaa7fb2b3cf4a40182"
+    },
+    {
+      "file": "current-consumer-run-linux-consumer.sh",
+      "bytes": 704,
+      "sha256": "a6101047ec1a8c85774847c7fc8104d971166da372e2377822fa4211b4fc1ca3"
+    },
+    {
+      "file": "current-consumer-summary.json",
+      "bytes": 1422,
+      "sha256": "b24395d88bb5a6c360a3470e032e11e75ce94386f59bc53c367359cbee65c46b"
+    },
+    {
+      "file": "current-consumer-xvfb.log",
+      "bytes": 31698,
+      "sha256": "d5c87506ce52cd17f755b3268f7b6704977566b23c231450298e83f59493200a"
+    },
+    {
+      "file": "current-package-runtime.log",
+      "bytes": 3077,
+      "sha256": "40f8b46dc770fdfbf396d9b6ac181eb24bbf72da171b7640dd3dfd019b770802"
+    },
+    {
+      "file": "current-source-runtime.log",
+      "bytes": 3065,
+      "sha256": "10ab2b0f7ab9a8993810512de74a63258d4dd76b8ee87116edf70e929aa4a0a7"
+    },
+    {
+      "file": "docker-linux-probe.log",
+      "bytes": 951,
+      "sha256": "5f930230b7d40ffdf582700716a642e2883282028642319d4dba09eeb1177d4e"
+    },
+    {
+      "file": "linux-environment-availability.log",
+      "bytes": 357,
+      "sha256": "95081e44a1421d460a6ee0d94417287660f7f52d8ac2ba94264fde453f831793"
+    },
+    {
+      "file": "linux-initial-configure.log",
+      "bytes": 693,
+      "sha256": "77835ce525201ced84ebfea92ce9471becbc771350ee04d9961450a7c9099e38"
+    },
+    {
+      "file": "linux-initial-console.log",
+      "bytes": 3361,
+      "sha256": "3f8bbe5f1f54b1e0d6c7e708b1c2c025d760669c205bb2cae9d625b2bf19d205"
+    },
+    {
+      "file": "linux-initial-lvp-detail.log",
+      "bytes": 3682,
+      "sha256": "f5b4eafdb1e3b9f025388d01717e6a0ba3b4ffb8d8b7dd0bab8d5ab01867aa57"
+    },
+    {
+      "file": "linux-initial-lvp-icd.json",
+      "bytes": 135,
+      "sha256": "70d49f7fd41a7593a4e283543ed4855c139c700e5c1b31792f56e9576ede2398"
+    },
+    {
+      "file": "linux-initial-lvp-tests.log",
+      "bytes": 3685,
+      "sha256": "526103e5e4329e52b79ea8e596201b81365aa44aad4d3b0e6e5742480f6ac092"
+    },
+    {
+      "file": "linux-initial-run-linux.sh",
+      "bytes": 1481,
+      "sha256": "2d522dba42886eef57bafe326d4be8ba22593342c595cb58043f3ef81f691852"
+    },
+    {
+      "file": "lvp-02-configure.log",
+      "bytes": 874,
+      "sha256": "4de1cee2768bfaf8023a673af56b0cb7392dd64420379b76cec7cb47aed11f66"
+    },
+    {
+      "file": "lvp-02-console.log",
+      "bytes": 4293,
+      "sha256": "d3672d61f6a450b4b58feec6ebddd54166dae3fe4876ceebbe513f6497f74504"
+    },
+    {
+      "file": "lvp-02-lvp-detail.log",
+      "bytes": 5117,
+      "sha256": "edaf4487ee9aa71855da74f8cb993fa2ee0b95aac4053040c75dbbe3aefbd3b9"
+    },
+    {
+      "file": "lvp-02-lvp-icd.json",
+      "bytes": 135,
+      "sha256": "70d49f7fd41a7593a4e283543ed4855c139c700e5c1b31792f56e9576ede2398"
+    },
+    {
+      "file": "lvp-02-lvp-tests.log",
+      "bytes": 4885,
+      "sha256": "48412c7312eea0cdb972be1da454f2e252935ecc183dd299174d8380ccd4bfb5"
+    },
+    {
+      "file": "lvp-02-run-linux.sh",
+      "bytes": 1303,
+      "sha256": "56b49d8d49d47b4a991c4872e4876e66d75818d6473b0c288ca64e533a35dcc1"
+    },
+    {
+      "file": "lvp-02-validation-runtime-sha256.log",
+      "bytes": 221,
+      "sha256": "fc0ddb83595f8ae4cb82c242ad182b97635328d45e5e0b5c5f342f0b1f0e874f"
+    },
+    {
+      "file": "lvp-02-xvfb.log",
+      "bytes": 22994,
+      "sha256": "3cc28a2906cffeed47b9f713228f0c5bf4272c9772a56710b325d9096de190ba"
+    },
+    {
+      "file": "lvp-03-configure.log",
+      "bytes": 874,
+      "sha256": "134866036bae50d42e9411c1a86e61db12a0181e3298ae3282b982e30a733f1a"
+    },
+    {
+      "file": "lvp-03-console.log",
+      "bytes": 4313,
+      "sha256": "2bcabe2f377d48b6db536986fd5f6e3b82bf8756211d816822c9d3ce20fa8978"
+    },
+    {
+      "file": "lvp-03-lvp-detail.log",
+      "bytes": 5137,
+      "sha256": "e8ff68920af1ef8efa18e6e2e39cf1bdb647e4016f8e2a95690ce7ab5053d6cb"
+    },
+    {
+      "file": "lvp-03-lvp-icd.json",
+      "bytes": 135,
+      "sha256": "70d49f7fd41a7593a4e283543ed4855c139c700e5c1b31792f56e9576ede2398"
+    },
+    {
+      "file": "lvp-03-lvp-tests.log",
+      "bytes": 4905,
+      "sha256": "85ea2d9c4cf482bd1564578cbe2ba36bde7e3d94ed50d5d5a2fbe992430b4406"
+    },
+    {
+      "file": "lvp-03-run-linux.sh",
+      "bytes": 1303,
+      "sha256": "56b49d8d49d47b4a991c4872e4876e66d75818d6473b0c288ca64e533a35dcc1"
+    },
+    {
+      "file": "lvp-03-validation-runtime-sha256.log",
+      "bytes": 221,
+      "sha256": "fc0ddb83595f8ae4cb82c242ad182b97635328d45e5e0b5c5f342f0b1f0e874f"
+    },
+    {
+      "file": "lvp-03-xvfb.log",
+      "bytes": 23078,
+      "sha256": "586312036877d91ca2c11fb9ad6422c954cd5c11d9796ab35a566fea1f4e9295"
+    },
+    {
+      "file": "lvp-04-configure.log",
+      "bytes": 874,
+      "sha256": "49afe5c90291cdb4c517bc4c17f961635dff440b6c2546d17b5a0aab9d4e5cb2"
+    },
+    {
+      "file": "lvp-04-console.log",
+      "bytes": 17860,
+      "sha256": "045d707a27ecdddefd5e5c36804cd6879f6e3788f7e42e5f91c01cb9b3005244"
+    },
+    {
+      "file": "lvp-04-lvp-icd.json",
+      "bytes": 135,
+      "sha256": "70d49f7fd41a7593a4e283543ed4855c139c700e5c1b31792f56e9576ede2398"
+    },
+    {
+      "file": "lvp-04-run-linux.sh",
+      "bytes": 1303,
+      "sha256": "56b49d8d49d47b4a991c4872e4876e66d75818d6473b0c288ca64e533a35dcc1"
+    },
+    {
+      "file": "lvp-04-validation-runtime-sha256.log",
+      "bytes": 221,
+      "sha256": "fc0ddb83595f8ae4cb82c242ad182b97635328d45e5e0b5c5f342f0b1f0e874f"
+    },
+    {
+      "file": "lvp-04-xvfb.log",
+      "bytes": 1174,
+      "sha256": "f172a1b0f5cf2a0d462c51dfc335af1a1dfc8e873cb66f61d018c8b1b35fe416"
+    },
+    {
+      "file": "lvp-05-configure.log",
+      "bytes": 874,
+      "sha256": "4de1cee2768bfaf8023a673af56b0cb7392dd64420379b76cec7cb47aed11f66"
+    },
+    {
+      "file": "lvp-05-console.log",
+      "bytes": 4366,
+      "sha256": "bb5eb099551bfaec42e42f29d6508f3c6983ba90cf3bd11ccab68228d2185d30"
+    },
+    {
+      "file": "lvp-05-lvp-detail.log",
+      "bytes": 5423,
+      "sha256": "143683a7dc0e39ebcc537fb7d4e0bb7cd61761bcb2659c92f9f8bdac7f3d7c1d"
+    },
+    {
+      "file": "lvp-05-lvp-icd.json",
+      "bytes": 135,
+      "sha256": "70d49f7fd41a7593a4e283543ed4855c139c700e5c1b31792f56e9576ede2398"
+    },
+    {
+      "file": "lvp-05-lvp-tests.log",
+      "bytes": 4945,
+      "sha256": "fcbb4a274b33090cb7b7b3e79ab484131953589b9951ac577fcc416859ba5a70"
+    },
+    {
+      "file": "lvp-05-run-linux.sh",
+      "bytes": 1303,
+      "sha256": "9204b39eb67c9d4c5a707da2c93ef00daf717e4abec5b01a073de6e790fc247e"
+    },
+    {
+      "file": "lvp-05-validation-runtime-sha256.log",
+      "bytes": 221,
+      "sha256": "fc0ddb83595f8ae4cb82c242ad182b97635328d45e5e0b5c5f342f0b1f0e874f"
+    },
+    {
+      "file": "lvp-05-xvfb.log",
+      "bytes": 23012,
+      "sha256": "7623bd8976f481a3feb2b5ecca4f7bb74a5854f85885d14c7226abe509049992"
+    },
+    {
+      "file": "lvp-build-raw-logs.zip",
+      "bytes": 36089,
+      "sha256": "17467dd54b740f1b40c2196fce1bad4a04645c3768b831fc8a8fdfe6628cea2b"
+    },
+    {
+      "file": "native-font-and-device-availability.log",
+      "bytes": 222,
+      "sha256": "4c5610f94d710597bbdedc899608736cc5174b65a94bc426fc04ede79114fc23"
+    },
+    {
+      "file": "vvl-build-raw-logs.zip",
+      "bytes": 11241,
+      "sha256": "c225e1b9b7c704e899cbcdc9fad67e87a49aa5eed82e2feafc0fe7415ee74caa"
+    },
+    {
+      "file": "vvl-build-vvl.sh",
+      "bytes": 2969,
+      "sha256": "a81ffdf869bb972eda2b743af78f5922a5b3be4da942b4e8c2175f7510811a97"
+    },
+    {
+      "file": "vvl-console.log",
+      "bytes": 794,
+      "sha256": "ad4132eeaee5d05635d2747c21daa5e002015bf802a34f6a1c3c3fcf58d3725b"
+    },
+    {
+      "file": "vvl-input-revisions.log",
+      "bytes": 643,
+      "sha256": "a48a170da5677ce422559bdad9271b35aa94024c109742f94684d9738686b47e"
+    },
+    {
+      "file": "vvl-ldd.log",
+      "bytes": 374,
+      "sha256": "61ad3da88dad60d07e5bc98d0bac60e8eccb980da17e24aaf2f2f7789d234349"
+    },
+    {
+      "file": "vvl-original-layer-manifest.json",
+      "bytes": 95948,
+      "sha256": "e7a747e87a6663097db54662a353efe25fa92061995b89db9f2693ffd219f4ef"
+    },
+    {
+      "file": "vvl-runtime-manifest.json",
+      "bytes": 65108,
+      "sha256": "0843fe584ffbc25015027d84936981160f39877ee1c1a295d50b2f9d3d4daf8c"
+    },
+    {
+      "file": "vvl-runtime-sha256.log",
+      "bytes": 223,
+      "sha256": "47cf910ec86cdca246265bb90391087c2270387870a2a0d519759497125d135c"
+    }
+  ]
+}

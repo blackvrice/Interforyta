@@ -29,6 +29,8 @@ on:
       - 'tests/sdk-external-consumer/**'
       - 'tests/test_external_sdk_target.py'
       - 'tools/prepare_sdk.py'
+      - 'tools/generate_vulkan_shaders.py'
+      - 'tests/test_vulkan_shader_profile.py'
       - 'tools/run_editor_soak.py'
       - 'tests/test_editor_soak_runner.py'
       - 'tools/run_product_baseline.py'
@@ -64,6 +66,8 @@ on:
       - 'tests/sdk-external-consumer/**'
       - 'tests/test_external_sdk_target.py'
       - 'tools/prepare_sdk.py'
+      - 'tools/generate_vulkan_shaders.py'
+      - 'tests/test_vulkan_shader_profile.py'
       - 'tools/run_editor_soak.py'
       - 'tests/test_editor_soak_runner.py'
       - 'tools/run_product_baseline.py'
@@ -105,7 +109,7 @@ jobs:
       - name: Build and verify the Mock and stable-pin contracts
         run: |
           cmake --build build --config Release --target gui_sdk_adapter_tests --parallel 2
-          ctest --test-dir build -C Release -R '^sdk_adapter_(mock_contracts|pin_rejection)$' --no-tests=error --output-on-failure
+          ctest --test-dir build -C Release -R '^sdk_(adapter_(mock_contracts|pin_rejection)|vulkan_shader_(identity|profile))$' --no-tests=error --output-on-failure
       - name: Verify external SDK source and installed-target consumer contracts
         run: ctest --test-dir build -C Release -R '^sdk_adapter_external_target_contracts$' --no-tests=error --output-on-failure
       - name: Build the Windows screens, lifetime, profiling and video executables

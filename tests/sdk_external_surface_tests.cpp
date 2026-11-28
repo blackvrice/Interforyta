@@ -1,10 +1,14 @@
 #include <graphics-ui/sdk/external_context.hpp>
 
+#ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
 #undef DrawText
+#else
+#include <xcb/xcb.h>
+#endif
 
 #include <algorithm>
 #include <array>
@@ -27,6 +31,7 @@ constexpr Color blue{0, 0, 255, 255}, green{0, 255, 0, 255}, red{255, 0, 0, 255}
     clear{0, 0, 0, 255};
 std::uint64_t checks{}, pixels{}, exact_pixels{}, presents{}, resizes{};
 unsigned max_delta{};
+gfx::Format native_format = gfx::Format::RGBA8UNorm;
 
 void check(bool condition, const char* message) {
     ++checks;
@@ -46,29 +51,98 @@ template<class T> bool rejected(const sdk::Result<T>& result, sdk::ErrorCode cod
 
 bool sameFence(gfx::Fence a, gfx::Fence b) { return a.value == b.value && a.device == b.device; }
 
-class HiddenWindow {
+#ifdef _WIN32
+class HostWindow {
 public:
-    HiddenWindow() {
+    HostWindow() {
         handle = CreateWindowExW(WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, L"STATIC", L"GraphicsUI external swapchain verification",
                                  WS_OVERLAPPEDWINDOW, 0, 0, 320, 200, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
         check(handle && !IsWindowVisible(handle), "Hidden host window creation failed");
     }
-    HiddenWindow(const HiddenWindow&) = delete;
-    HiddenWindow& operator=(const HiddenWindow&) = delete;
-    ~HiddenWindow() { if (handle) DestroyWindow(handle); }
+    HostWindow(const HostWindow&) = delete;
+    HostWindow& operator=(const HostWindow&) = delete;
+    ~HostWindow() { if (handle) DestroyWindow(handle); }
+    void resizeClient(std::uint32_t width, std::uint32_t height) {
+        RECT outer{0, 0, LONG(width), LONG(height)};
+        const auto style = DWORD(GetWindowLongPtrW(handle, GWL_STYLE));
+        const auto extended = DWORD(GetWindowLongPtrW(handle, GWL_EXSTYLE));
+        if (!AdjustWindowRectEx(&outer, style, FALSE, extended) ||
+            !SetWindowPos(handle, nullptr, 0, 0, outer.right - outer.left, outer.bottom - outer.top,
+                          SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE))
+            throw std::runtime_error("Cannot resize hidden host window");
+        RECT client{};
+        if (!GetClientRect(handle, &client) || client.right != LONG(width) || client.bottom != LONG(height))
+            throw std::runtime_error("Hidden host window client extent differs");
+    }
+    gfx::Surface surface() const noexcept { return {gfx::SurfaceKind::Win32, handle}; }
+    void* win32Handle() const noexcept { return handle; }
+    bool displayIntact() const noexcept { return IsWindow(handle) && !IsWindowVisible(handle); }
+private:
     HWND handle{};
 };
+#else
+// The Linux fixture uses a mapped XCB window in the caller's display. The
+// software replay supplies a fresh private Xvfb server, never the host desktop.
+class HostWindow {
+public:
+    HostWindow() {
+        int screen_index{};
+        connection = xcb_connect(nullptr, &screen_index);
+        try {
+            if (!connection || xcb_connection_has_error(connection))
+                throw std::runtime_error("Cannot connect to the XCB display");
+            auto screen = xcb_setup_roots_iterator(xcb_get_setup(connection));
+            while (screen_index-- > 0 && screen.rem) xcb_screen_next(&screen);
+            if (!screen.rem) throw std::runtime_error("XCB display has no requested screen");
+            window = xcb_generate_id(connection);
+            require(xcb_create_window_checked(connection, XCB_COPY_FROM_PARENT, window, screen.data->root,
+                0, 0, 320, 200, 0, XCB_WINDOW_CLASS_INPUT_OUTPUT, screen.data->root_visual, 0, nullptr));
+            require(xcb_map_window_checked(connection, window));
+            check(displayIntact(), "XCB host window creation failed");
+        } catch (...) {
+            if (connection) xcb_disconnect(connection);
+            throw;
+        }
+    }
+    HostWindow(const HostWindow&) = delete;
+    HostWindow& operator=(const HostWindow&) = delete;
+    ~HostWindow() { if (connection) { xcb_destroy_window(connection, window); xcb_disconnect(connection); } }
+    void resizeClient(std::uint32_t width, std::uint32_t height) {
+        const std::array values{width, height};
+        require(xcb_configure_window_checked(connection, window, XCB_CONFIG_WINDOW_WIDTH | XCB_CONFIG_WINDOW_HEIGHT, values.data()));
+        std::unique_ptr<xcb_get_geometry_reply_t, decltype(&std::free)> geometry(
+            xcb_get_geometry_reply(connection, xcb_get_geometry(connection, window), nullptr), &std::free);
+        if (!geometry || geometry->width != width || geometry->height != height)
+            throw std::runtime_error("XCB host client extent differs");
+    }
+    gfx::Surface surface() const noexcept { return {gfx::SurfaceKind::Xcb, nullptr, connection, window}; }
+    void* win32Handle() const noexcept { return nullptr; }
+    bool displayIntact() const noexcept {
+        if (!connection || xcb_connection_has_error(connection)) return false;
+        std::unique_ptr<xcb_get_geometry_reply_t, decltype(&std::free)> geometry(
+            xcb_get_geometry_reply(connection, xcb_get_geometry(connection, window), nullptr), &std::free);
+        return bool(geometry);
+    }
+private:
+    void require(xcb_void_cookie_t cookie) {
+        std::unique_ptr<xcb_generic_error_t, decltype(&std::free)> error(xcb_request_check(connection, cookie), &std::free);
+        if (error) throw std::runtime_error("XCB host window operation failed");
+    }
+    xcb_connection_t* connection{};
+    xcb_window_t window{};
+};
+#endif
 
-gfx::AdapterInfo selectAdapter(bool software) {
-    const auto adapters = take(gfx::enumerateAdapters(gfx::Backend::D3D12));
+gfx::AdapterInfo selectAdapter(gfx::Backend backend, bool software) {
+    const auto adapters = take(gfx::enumerateAdapters(backend));
     const auto found = std::ranges::find_if(adapters, [=](const gfx::AdapterInfo& adapter){ return adapter.softwareAdapter == software; });
-    if (found == adapters.end()) throw std::runtime_error("Requested D3D12 adapter class unavailable");
+    if (found == adapters.end()) throw std::runtime_error("Requested graphics adapter class unavailable");
     return *found;
 }
 
 std::shared_ptr<gfx::Device> makeDevice(const gfx::AdapterInfo& adapter, bool validation) {
     gfx::DeviceDesc options;
-    options.backend = gfx::Backend::D3D12;
+    options.backend = adapter.id.backend;
     options.validation = validation;
     options.softwareAdapter = adapter.softwareAdapter;
     options.adapter = adapter.id;
@@ -81,13 +155,20 @@ std::shared_ptr<gfx::Device> makeDevice(const gfx::AdapterInfo& adapter, bool va
 template<class Desc>
 Desc swapDescription(std::uint32_t width, std::uint32_t height) {
     Desc desc{width, height, 2, false};
-    if constexpr (requires { desc.format; }) desc.format = gfx::Format::RGBA8UNorm;
+    if constexpr (requires { desc.format; }) {
+#ifdef _WIN32
+        desc.format = gfx::Format::RGBA8UNorm;
+#else
+        // The software XCB surface advertises native BGRA8.
+        desc.format = gfx::Format::BGRA8UNorm;
+#endif
+    }
     return desc;
 }
 
-std::unique_ptr<gfx::SwapChain> makeSwapchain(gfx::Device& device, const HiddenWindow& window,
+std::unique_ptr<gfx::SwapChain> makeSwapchain(gfx::Device& device, const HostWindow& window,
                                              std::uint32_t width, std::uint32_t height) {
-    const gfx::Surface surface{gfx::SurfaceKind::Win32, window.handle};
+    const auto surface = window.surface();
     take(device.checkSurfaceSupport(surface));
     return take(device.createSwapChain(surface, swapDescription<gfx::SwapChainDesc>(width, height)));
 }
@@ -125,6 +206,9 @@ std::vector<Color> readBackbuffer(gfx::Device& device, const gfx::TexturePtr& bu
     std::vector<Color> result(std::size_t(desc.width) * desc.height);
     for (std::size_t row = 0; row != desc.height; ++row)
         std::memcpy(result.data() + row * desc.width, raw.data() + row * footprint.rowPitch, footprint.rowBytes);
+    // Readback is native byte order; compare every channel in logical RGBA.
+    if (desc.format == gfx::Format::BGRA8UNorm)
+        for (auto& pixel : result) std::swap(pixel.red, pixel.blue);
     return result;
 }
 
@@ -223,7 +307,9 @@ void checkReceipt(const sdk::ExternalFrameReceipt& receipt, const Scene& scene) 
 
 void run(const gfx::AdapterInfo& adapter) {
     constexpr std::uint32_t width = 80, height = 48, new_width = 96, new_height = 56;
-    HiddenWindow window, foreign_window;
+    HostWindow window, foreign_window;
+    window.resizeClient(width, height);
+    foreign_window.resizeClient(width, height);
     auto host = makeDevice(adapter, true);
     auto foreign = makeDevice(adapter, false);
     const auto base_errors = take(host->validationErrorCount());
@@ -236,7 +322,8 @@ void run(const gfx::AdapterInfo& adapter) {
 
     sdk::Options options;
     options.adapter_class = adapter.softwareAdapter ? sdk::AdapterClass::software : sdk::AdapterClass::hardware;
-    options.exact_adapter = sdk::AdapterId{sdk::Backend::d3d12, adapter.id.value};
+    options.backend = adapter.id.backend == gfx::Backend::Vulkan ? sdk::Backend::vulkan : sdk::Backend::d3d12;
+    options.exact_adapter = sdk::AdapterId{options.backend, adapter.id.value};
     options.validation = true;
     options.reuse_command_lists = true; options.reuse_prepared_geometry = true;
     options.reuse_composition_targets = true; options.reuse_upload_buffers = true;
@@ -245,21 +332,27 @@ void run(const gfx::AdapterInfo& adapter) {
     auto renderer = must(sdk::Renderer::createExternal({host, &host->queue(), sdk::SubmissionOwner::host, coordinate, coordinator}, options));
     check(renderer->selection().capabilities.external_surface_frames && !renderer->selection().capabilities.surface_frames,
           "Borrowed surface capability was not separately advertised");
-    check(rejected(renderer->attachSurface({window.handle, width, height}), sdk::ErrorCode::unsupported_capability),
+    check(rejected(renderer->attachSurface({window.win32Handle(), width, height}), sdk::ErrorCode::unsupported_capability),
           "External renderer took ownership of the host swapchain");
     const auto image = must(renderer->registerExternalImage(scene_texture));
     const Scene scene(width, height);
     const auto list = scene.list(image);
     auto backbuffer = take(chain->acquire());
-    check(backbuffer->description().format == gfx::Format::RGBA8UNorm, "Fixture must use RGBA8 swapchain");
+    native_format = backbuffer->description().format;
+    check(native_format == gfx::Format::RGBA8UNorm || native_format == gfx::Format::BGRA8UNorm,
+          "Fixture must use RGBA8 or BGRA8 swapchain");
     const auto before = marker(*host);
     check(before.value == host_scene_fence.value + 1, "Registration or acquisition submitted UI work");
     const auto callbacks = coordinator->calls;
     check(rejected(renderer->submitExternalSurfaceFrame(list, {}, clear), sdk::ErrorCode::invalid_argument), "Null swapchain buffer accepted");
     check(rejected(renderer->submitExternalSurfaceFrame(list, wrong_target, clear), sdk::ErrorCode::invalid_argument), "Ordinary render target treated as a backbuffer");
     check(rejected(renderer->submitExternalSurfaceFrame(list, foreign_buffer, clear), sdk::ErrorCode::wrong_device), "Foreign swapchain buffer accepted");
-    check(rejected(renderer->registerExternalImage(backbuffer), sdk::ErrorCode::invalid_argument), "Backbuffer accepted as a sampled image");
-    check(rejected(renderer->submitExternalFrame(list, {backbuffer}, clear), sdk::ErrorCode::invalid_argument), "Backbuffer accepted as an ordinary external target");
+    // Vulkan declares swapchain sampling unsupported, while D3D12 treats it
+    // as an invalid argument. Both must reject without any UI submission.
+    const auto unsampleable = native_format == gfx::Format::BGRA8UNorm ? sdk::ErrorCode::unsupported_target :
+        (adapter.id.backend == gfx::Backend::Vulkan ? sdk::ErrorCode::unsupported_capability : sdk::ErrorCode::invalid_argument);
+    check(rejected(renderer->registerExternalImage(backbuffer), unsampleable), "Backbuffer accepted as a sampled image");
+    check(rejected(renderer->submitExternalFrame(list, {backbuffer}, clear), unsampleable), "Backbuffer accepted as an ordinary external target");
     check(coordinator->calls == callbacks, "Rejected target reached host submit callback");
     const auto after = marker(*host);
     check(after.value == before.value + 1, "Rejected surface targets advanced queue");
@@ -309,6 +402,7 @@ void run(const gfx::AdapterInfo& adapter) {
     // A renderer configured to reuse command lists must not keep the borrowed
     // backbuffer or tracker. Host resizes while the renderer remains alive.
     check(must(renderer->resourceStatistics()).retained_command_lists == 0, "Borrowed command list was retained");
+    window.resizeClient(new_width, new_height);
     take(chain->resize(new_width, new_height)); ++resizes;
     const Scene resized(new_width, new_height);
     const auto resized_list = resized.list(image);
@@ -331,6 +425,32 @@ void run(const gfx::AdapterInfo& adapter) {
     hostPresent(*chain);
     backbuffer.reset();
     take(host->queue().wait(direct_frame.fence));
+    if (native_format == gfx::Format::BGRA8UNorm) {
+        const auto verify_uniform = [&](const std::vector<Color>& data, Color expected) {
+            check(data.size() == std::size_t(new_width) * new_height, "BGRA8 surface readback extent changed");
+            for (auto pixel : data) {
+                check(pixel == expected, "BGRA8 surface color channels changed");
+                ++pixels; ++exact_pixels;
+            }
+        };
+        // Exercise both final native-format pipelines that bypass accumulation.
+        const std::array<core::DrawCommand, 1> opaque{core::FillRect{{0, 0, double(new_width), double(new_height)}, red}};
+        const auto solid_list = core::buildDisplayList(resized.frame, std::array{core::RenderNode{resized.root, false, opaque}}).value();
+        backbuffer = take(chain->acquire());
+        const auto solid = must(direct->submitExternalSurfaceFrame(solid_list, backbuffer, clear));
+        checkReceipt(solid, resized);
+        verify_uniform(readBackbuffer(*host, backbuffer), red);
+        hostPresent(*chain); backbuffer.reset(); take(host->queue().wait(solid.fence));
+        const auto viewport = must(direct->renderDepthViewport({}, {}, {new_width, new_height, sdk::Format::rgba8_unorm, blue}));
+        backbuffer = take(chain->acquire());
+        const auto opaque_viewport = must(direct->submitExternalSurfaceFrame({}, backbuffer, clear,
+            {1., sdk::ViewportLayer{viewport, {0, 0, double(new_width), double(new_height)}}}));
+        checkReceipt(opaque_viewport, resized);
+        check(opaque_viewport.statistics.composition_targets_created == 0 && opaque_viewport.statistics.composition_targets_reused == 0,
+              "Opaque BGRA8 viewport unexpectedly used accumulation");
+        verify_uniform(readBackbuffer(*host, backbuffer), blue);
+        hostPresent(*chain); backbuffer.reset(); take(host->queue().wait(opaque_viewport.fence));
+    }
     must(direct->unregisterExternalImage(direct_image)); direct.reset();
 
     // A host can retire its swapchain independently; a retained stale handle
@@ -348,22 +468,27 @@ void run(const gfx::AdapterInfo& adapter) {
     scene_texture.reset(); wrong_target.reset();
     take(host->queue().wait(marker(*host)));
     check(take(host->validationErrorCount()) == base_errors, "Borrowed swapchain validation errors increased");
-    check(!IsWindowVisible(window.handle) && !IsWindowVisible(foreign_window.handle), "Hidden windows were displayed");
+    check(window.displayIntact() && foreign_window.displayIntact(), "Host display lifetime changed");
 }
 } // namespace
 
 int main(int argc, char* argv[]) {
     try {
-        const bool hardware = argc == 2 && std::string_view(argv[1]) == "--hardware";
-        if (argc != 1 && !hardware && !(argc == 2 && std::string_view(argv[1]) == "--warp"))
-            throw std::runtime_error("Use --warp or --hardware");
-        const auto adapter = selectAdapter(!hardware);
+        const auto mode = argc == 1 ? std::string_view("--warp") : std::string_view(argv[1]);
+        if (argc > 2 || (mode != "--warp" && mode != "--hardware" &&
+            mode != "--vulkan-hardware" && mode != "--vulkan-software"))
+            throw std::runtime_error("Use --warp, --hardware, --vulkan-hardware or --vulkan-software");
+        const auto backend = mode.starts_with("--vulkan-") ? gfx::Backend::Vulkan : gfx::Backend::D3D12;
+        const bool software = mode == "--warp" || mode == "--vulkan-software";
+        const auto adapter = selectAdapter(backend, software);
         run(adapter);
         std::cout << "surface_fingerprint=" << gfx::buildFingerprint() << " checks=" << checks
                   << " pixels=" << pixels << " exact_pixels=" << exact_pixels << " max_delta=" << max_delta
                   << " host_presents=" << presents << " host_resizes=" << resizes
                   << " validation=pass zero_copy=pass lifetime=pass adapter=" << std::quoted(adapter.name)
-                  << " adapter_id=" << adapter.id.value << " software=" << adapter.softwareAdapter << '\n';
+                  << " adapter_id=" << adapter.id.value << " software=" << adapter.softwareAdapter
+                  << " backend=" << (backend == gfx::Backend::Vulkan ? "vulkan" : "d3d12")
+                  << " surface_format=" << (native_format == gfx::Format::BGRA8UNorm ? "bgra8" : "rgba8") << '\n';
         return EXIT_SUCCESS;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

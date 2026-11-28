@@ -204,7 +204,7 @@ void rejectContexts(const std::shared_ptr<gfx::Device>& host, const std::shared_
     context.submission_owner = static_cast<sdk::SubmissionOwner>(99);
     check(rejected(sdk::Renderer::createExternal(context, valid), sdk::ErrorCode::invalid_argument), "Unknown submit owner accepted");
     auto invalid = valid;
-    invalid.backend = sdk::Backend::vulkan;
+    invalid.backend = sdk::Backend::metal;
     invalid.exact_adapter.reset();
     check(rejected(sdk::Renderer::createExternal(direct(host), invalid), sdk::ErrorCode::unsupported_backend), "Unsupported backend accepted");
     invalid = valid;

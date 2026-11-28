@@ -1,0 +1,46 @@
+Internal ctest changing into directory: /ui/out/p11-05-linux-current-sdk-01/external-8eaotri_/source
+UpdateCTestConfiguration  from :/ui/out/p11-05-linux-current-sdk-01/external-8eaotri_/source/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/ui/out/p11-05-linux-current-sdk-01/external-8eaotri_/source/DartConfiguration.tcl
+Test project /ui/out/p11-05-linux-current-sdk-01/external-8eaotri_/source
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: external_sdk_consumer_mock
+
+1: Test command: /ui/out/p11-05-linux-current-sdk-01/external-8eaotri_/source/external_sdk_consumer
+1: Working Directory: /ui/out/p11-05-linux-current-sdk-01/external-8eaotri_/source
+1: Test timeout computed to be: 10000000
+1: provider fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 route=mock
+1/4 Test #1: external_sdk_consumer_mock ......................   Passed    0.01 sec
+test 2
+    Start 2: external_sdk_consumer_vulkan_software
+
+2: Test command: /ui/out/p11-05-linux-current-sdk-01/external-8eaotri_/source/external_sdk_consumer "--vulkan-software"
+2: Working Directory: /ui/out/p11-05-linux-current-sdk-01/external-8eaotri_/source
+2: Test timeout computed to be: 120
+2: provider fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 route=vulkan-software
+2/4 Test #2: external_sdk_consumer_vulkan_software ...........   Passed    0.47 sec
+test 3
+    Start 3: external_sdk_image_consumer_vulkan_software
+
+3: Test command: /ui/out/p11-05-linux-current-sdk-01/external-8eaotri_/source/external_sdk_image_consumer "--vulkan-software"
+3: Working Directory: /ui/out/p11-05-linux-current-sdk-01/external-8eaotri_/source
+3: Test timeout computed to be: 120
+3: image_fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 checks=1133 exact_pixels=640 blend_pixels=256 max_delta=0 zero_copy=pass lifetime=pass validation=pass adapter="llvmpipe (LLVM 20.1.2, 256 bits)" adapter_id=5892941257450743403 software=1 backend=vulkan
+3/4 Test #3: external_sdk_image_consumer_vulkan_software .....   Passed    0.62 sec
+test 4
+    Start 4: external_sdk_surface_consumer_vulkan_software
+
+4: Test command: /ui/out/p11-05-linux-current-sdk-01/external-8eaotri_/source/external_sdk_surface_consumer "--vulkan-software"
+4: Working Directory: /ui/out/p11-05-linux-current-sdk-01/external-8eaotri_/source
+4: Test timeout computed to be: 120
+4: surface_fingerprint=8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3 checks=34606 pixels=34560 exact_pixels=34560 max_delta=0 host_presents=8 host_resizes=1 validation=pass zero_copy=pass lifetime=pass adapter="llvmpipe (LLVM 20.1.2, 256 bits)" adapter_id=5892941257450743403 software=1 backend=vulkan surface_format=bgra8
+4/4 Test #4: external_sdk_surface_consumer_vulkan_software ...   Passed    0.61 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   1.80 sec

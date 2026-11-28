@@ -1,0 +1,124 @@
+[OUTPUT] 
+Internal ctest changing into directory: /tmp/graphicsui
+
+[HANDLER_VERBOSE_OUTPUT] 
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+[HANDLER_OUTPUT] 
+Test project /tmp/graphicsui
+
+[HANDLER_VERBOSE_OUTPUT] 
+Constructing a list of tests
+
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 54
+[HANDLER_OUTPUT] 
+    Start 54: sdk_adapter_mock_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+54: Test command: /tmp/graphicsui/gui_sdk_adapter_tests "--mock"
+
+54: Working Directory: /tmp/graphicsui
+54: Test timeout computed to be: 60
+54: {"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true,"invalid_geometry_cases":18,"invalid_dpi_cases":4}
+[HANDLER_OUTPUT] 
+1/5 Test #54: sdk_adapter_mock_contracts ....................
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 57
+
+[HANDLER_OUTPUT] 
+    Start 57: sdk_vulkan_shader_identity
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+57: Test command: /usr/bin/python3 "/ui/tools/generate_vulkan_shaders.py" "--check"
+
+57: Working Directory: /tmp/graphicsui
+57: Test timeout computed to be: 1500
+57: Vulkan shader source and 11 binary identities verified
+[HANDLER_OUTPUT] 
+2/5 Test #57: sdk_vulkan_shader_identity ....................
+   Passed    0.08 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 58
+
+[HANDLER_OUTPUT] 
+    Start 58: sdk_vulkan_shader_profile
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+58: Test command: /usr/bin/python3 "/ui/tests/test_vulkan_shader_profile.py"
+
+58: Working Directory: /tmp/graphicsui
+58: Test timeout computed to be: 1500
+58: ....
+58: ----------------------------------------------------------------------
+58: Ran 4 tests in 0.023s
+58: 
+58: OK
+[HANDLER_OUTPUT] 
+3/5 Test #58: sdk_vulkan_shader_profile .....................
+   Passed    0.14 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 59
+
+[HANDLER_OUTPUT] 
+    Start 59: sdk_adapter_vulkan_software
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+59: Test command: /tmp/graphicsui/gui_sdk_adapter_tests "--vulkan-software"
+
+59: Working Directory: /tmp/graphicsui
+59: Test timeout computed to be: 180
+59: Create exact graphics device: Vulkan validation requires debug_utils, validation_features and layer_settings
+[HANDLER_OUTPUT] 
+4/5 Test #59: sdk_adapter_vulkan_software ...................
+***Failed    0.09 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 60
+
+[HANDLER_OUTPUT] 
+    Start 60: sdk_adapter_vulkan_software_external_images
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+60: Test command: /tmp/graphicsui/gui_sdk_external_image_tests "--vulkan-software"
+
+60: Working Directory: /tmp/graphicsui
+60: Test timeout computed to be: 180
+60: Vulkan validation requires debug_utils, validation_features and layer_settings
+[HANDLER_OUTPUT] 
+5/5 Test #60: sdk_adapter_vulkan_software_external_images ...
+***Failed    0.01 sec
+[HANDLER_VERBOSE_OUTPUT] 
+
+The following tests passed:
+
+	sdk_adapter_mock_contracts
+	sdk_vulkan_shader_identity
+	sdk_vulkan_shader_profile
+[HANDLER_OUTPUT] 
+
+60% tests passed, 2 tests failed out of 5
+
+
+Total Test time (real) =   0.37 sec
+
+The following tests FAILED:
+	 59 - sdk_adapter_vulkan_software (Failed)
+	 60 - sdk_adapter_vulkan_software_external_images (Failed)
+[ERROR_MESSAGE] 
+Errors while running CTest
+
+Output from these tests are in: /tmp/graphicsui/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

@@ -41,18 +41,18 @@ template<class T> bool rejected(const sdk::Result<T>& result, sdk::ErrorCode cod
     return !result && result.error().code == code;
 }
 
-gfx::AdapterInfo selectAdapter(bool software) {
-    const auto adapters = take(gfx::enumerateAdapters(gfx::Backend::D3D12));
+gfx::AdapterInfo selectAdapter(gfx::Backend backend, bool software) {
+    const auto adapters = take(gfx::enumerateAdapters(backend));
     const auto selected = std::ranges::find_if(adapters, [=](const gfx::AdapterInfo& adapter) {
         return adapter.softwareAdapter == software;
     });
-    if (selected == adapters.end()) throw std::runtime_error("Requested D3D12 adapter class unavailable");
+    if (selected == adapters.end()) throw std::runtime_error("Requested graphics adapter class unavailable");
     return *selected;
 }
 
 std::shared_ptr<gfx::Device> hostDevice(const gfx::AdapterInfo& adapter, bool validation) {
     gfx::DeviceDesc desc;
-    desc.backend = gfx::Backend::D3D12;
+    desc.backend = adapter.id.backend;
     desc.softwareAdapter = adapter.softwareAdapter;
     desc.validation = validation;
     desc.adapter = adapter.id;
@@ -238,7 +238,8 @@ void zeroCopyContracts(const gfx::AdapterInfo& adapter) {
     auto foreign = hostDevice(adapter, false);
     sdk::Options options;
     options.adapter_class = adapter.softwareAdapter ? sdk::AdapterClass::software : sdk::AdapterClass::hardware;
-    options.exact_adapter = sdk::AdapterId{sdk::Backend::d3d12, adapter.id.value};
+    options.backend = adapter.id.backend == gfx::Backend::Vulkan ? sdk::Backend::vulkan : sdk::Backend::d3d12;
+    options.exact_adapter = sdk::AdapterId{options.backend, adapter.id.value};
     options.validation = true;
     options.reuse_prepared_geometry = true; options.reuse_command_lists = true; options.reuse_upload_buffers = true;
     auto coordinator = std::make_shared<Coordinator>();
@@ -372,6 +373,7 @@ void zeroCopyContracts(const gfx::AdapterInfo& adapter) {
           refreshed.statistics.texture_upload_bytes == 0 && refreshed.pixels != initial_image.pixels, "Mutable source used a stale cache");
     verify(refreshed.pixels, crop, updated_samples);
 
+#ifdef _WIN32
     // The image-specific binding path must interleave with existing glyph batches.
     must(renderer->registerFont(7, "Segoe UI"));
     const core::DrawText text{{0, 0, 8, 8}, 7, 7, "A", white};
@@ -384,6 +386,11 @@ void zeroCopyContracts(const gfx::AdapterInfo& adapter) {
     check(image_text_pixels == solid_text_pixels && std::ranges::any_of(image_text_pixels, [](Color value){ return value != green; }),
           "Image/glyph/image painter order or atlas binding changed");
     exact_pixels += image_text_pixels.size();
+#else
+    // Native glyph shaping is still platform-specific; fail explicitly if a
+    // backend advertises text without a supported font implementation.
+    check(!renderer->selection().capabilities.display_list_text, "Unexpected non-Windows glyph support");
+#endif
 
     coordinator->decline = true;
     check(rejected(renderer->submitExternalFrame(crop_list, {destination}, clear), sdk::ErrorCode::submission_declined),
@@ -420,15 +427,19 @@ void zeroCopyContracts(const gfx::AdapterInfo& adapter) {
 
 int main(int argc, char* argv[]) {
     try {
-        const bool hardware = argc == 2 && std::string_view(argv[1]) == "--hardware";
-        if (argc != 1 && !hardware && !(argc == 2 && std::string_view(argv[1]) == "--warp"))
-            throw std::runtime_error("Use --warp or --hardware");
-        const auto adapter = selectAdapter(!hardware);
+        const auto mode = argc == 1 ? std::string_view("--warp") : std::string_view(argv[1]);
+        if (argc > 2 || (mode != "--warp" && mode != "--hardware" &&
+            mode != "--vulkan-hardware" && mode != "--vulkan-software"))
+            throw std::runtime_error("Use --warp, --hardware, --vulkan-hardware or --vulkan-software");
+        const auto backend = mode.starts_with("--vulkan-") ? gfx::Backend::Vulkan : gfx::Backend::D3D12;
+        const bool software = mode == "--warp" || mode == "--vulkan-software";
+        const auto adapter = selectAdapter(backend, software);
         zeroCopyContracts(adapter);
         std::cout << "image_fingerprint=" << gfx::buildFingerprint() << " checks=" << checks
                   << " exact_pixels=" << exact_pixels << " blend_pixels=" << blended_pixels << " max_delta=" << max_delta
                   << " zero_copy=pass lifetime=pass validation=pass adapter=" << std::quoted(adapter.name)
-                  << " adapter_id=" << adapter.id.value << " software=" << adapter.softwareAdapter << '\n';
+                  << " adapter_id=" << adapter.id.value << " software=" << adapter.softwareAdapter
+                  << " backend=" << (backend == gfx::Backend::Vulkan ? "vulkan" : "d3d12") << '\n';
         return EXIT_SUCCESS;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

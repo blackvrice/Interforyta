@@ -855,17 +855,43 @@ TextObservation glyphContracts(sdk::Renderer& renderer, bool validation) {
 }
 #endif
 
-void gpuContracts(sdk::AdapterClass kind, bool validation) {
-    const auto candidates = must(sdk::enumerateAdapters(sdk::Backend::d3d12));
+std::size_t viewportPipelineContracts(sdk::Renderer& renderer, bool validation) {
+    check(renderer.selection().capabilities.depth_viewport && renderer.selection().capabilities.viewport_composition,
+          "GPU route lacks viewport shader capabilities");
+    constexpr sdk::OffscreenTarget extent{8, 7, sdk::Format::rgba8_unorm, clear};
+    const auto verify = [&](const sdk::ViewportImage& viewport, core::RenderColor expected) {
+        auto output = must(renderer.render({}, extent, {1., sdk::ViewportLayer{viewport, {0, 0, 8, 7}}}));
+        const auto& image = std::get<sdk::OffscreenImage>(output);
+        check(image.pixels.size() == 56 && std::ranges::all_of(image.pixels, [&](auto pixel){ return pixel == expected; }) &&
+              (!validation || image.validation_errors == 0), "Viewport pipeline changed full-frame pixels");
+        return image.pixels.size();
+    };
+    const std::array colors{red, red, red, red};
+    const auto uploaded = must(renderer.uploadViewport({2, 2, sdk::Format::rgba8_unorm, 8, std::as_bytes(std::span(colors))}));
+    // The near triangle is recorded before the far triangle. The complete
+    // frame must remain green, not become the later red painter's result.
+    const std::array vertices{
+        sdk::ViewportVertex3D{-1, -1, 0.2f, 1, green}, sdk::ViewportVertex3D{-1, 3, 0.2f, 1, green},
+        sdk::ViewportVertex3D{3, -1, 0.2f, 1, green}, sdk::ViewportVertex3D{-1, -1, 0.8f, 1, red},
+        sdk::ViewportVertex3D{-1, 3, 0.8f, 1, red}, sdk::ViewportVertex3D{3, -1, 0.8f, 1, red}};
+    constexpr std::array<std::uint32_t, 6> indices{0, 1, 2, 3, 4, 5};
+    const auto depth = must(renderer.renderDepthViewport(vertices, indices, extent));
+    return verify(uploaded, red) + verify(depth, green);
+}
+
+void gpuContracts(sdk::AdapterClass kind, bool validation, sdk::Backend backend = sdk::Backend::d3d12) {
+    const auto candidates = must(sdk::enumerateAdapters(backend));
     const auto adapter = std::ranges::find(candidates, kind, &sdk::AdapterInfo::kind);
     check(adapter != candidates.end(), "No enumerated adapter of the required class");
     sdk::Options options;
+    options.backend = backend;
+    const auto expected_route = backend == sdk::Backend::vulkan ? sdk::Route::vulkan : sdk::Route::d3d12;
     options.adapter_class = kind;
     options.exact_adapter = adapter->id;
     options.validation = validation;
     const auto renderer = must(sdk::Renderer::create(options));
     const auto& selection = renderer->selection();
-    check(selection.route == sdk::Route::d3d12 && selection.device_ownership == sdk::DeviceOwnership::renderer &&
+    check(selection.route == expected_route && selection.device_ownership == sdk::DeviceOwnership::renderer &&
           selection.submission_owner == sdk::SubmissionOwner::renderer && selection.adapter && selection.adapter->id == adapter->id &&
           selection.adapter->kind == kind && selection.capabilities.opaque_integer_rectangles &&
           selection.capabilities.rgba8_offscreen && selection.capabilities.indexed_geometry &&
@@ -905,7 +931,7 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
         const auto* mock_format = std::get_if<sdk::MockOutput>(&format);
         check(mock && mock->recording.draws().size() == 1 && mock->reason.code == sdk::ErrorCode::unsupported_command &&
               mock_format && mock_format->reason.code == sdk::ErrorCode::unsupported_target &&
-              mixed->selection().route == sdk::Route::d3d12, "Explicit per-frame fallback did not preserve route and reason");
+              mixed->selection().route == expected_route, "Explicit per-frame fallback did not preserve route and reason");
         pixels += verifyPixels(*mixed, list, target, false, false);
     }
     const auto rejected_cases = verifyGeometryRejections(*renderer);
@@ -914,17 +940,19 @@ void gpuContracts(sdk::AdapterClass kind, bool validation) {
     const auto composition = compositionContracts(*renderer, validation);
     const auto visual = visualContracts(*renderer, validation);
     const auto cache_checks = frameCacheContracts(*renderer, validation);
+    const auto viewport_pixels = viewportPipelineContracts(*renderer, validation);
 #ifdef _WIN32
-    check(selection.capabilities.display_list_text, "D3D12 adapter did not advertise DirectWrite text");
+    check(selection.capabilities.display_list_text, "GPU adapter did not advertise DirectWrite text");
     const auto glyphs = glyphContracts(*renderer, validation);
 #endif
-    std::cout << "{\"route\":\"d3d12\",\"adapter\":" << std::quoted(selection.adapter->name)
+    std::cout << "{\"route\":" << std::quoted(backend == sdk::Backend::vulkan ? "vulkan" : "d3d12") << ",\"adapter\":" << std::quoted(selection.adapter->name)
               << ",\"adapter_id\":" << selection.adapter->id.value << ",\"software\":"
               << (kind == sdk::AdapterClass::software ? "true" : "false") << ",\"sdk_fingerprint\":"
               << std::quoted(selection.sdk_fingerprint) << ",\"validation_errors\":" << (validation ? "0" : "null")
               << ",\"pixels_checked\":" << pixels << ",\"geometry_pixels_checked\":" << geometry_pixels
               << ",\"invalid_geometry_cases\":" << rejected_cases << ",\"invalid_dpi_cases\":" << invalid_dpi
               << ",\"frame_cache_checks\":" << cache_checks
+              << ",\"viewport_pixels_checked\":" << viewport_pixels
               << ",\"composition_pixels_checked\":" << composition.compared << ",\"composition_pixels_exact\":" << composition.exact
               << ",\"composition_max_channel_delta\":" << composition.max_channel_delta
               << ",\"visual_pixels_checked\":" << visual.pixels
@@ -945,8 +973,10 @@ int main(int argc, char** argv) {
         const auto mode = argc == 2 ? std::string_view(argv[1]) : std::string_view{};
         if (mode == "--mock") mockContracts();
         else if (mode == "--warp") gpuContracts(sdk::AdapterClass::software, false);
+        else if (mode == "--vulkan-hardware") gpuContracts(sdk::AdapterClass::hardware, true, sdk::Backend::vulkan);
+        else if (mode == "--vulkan-software") gpuContracts(sdk::AdapterClass::software, true, sdk::Backend::vulkan);
         else if (mode == "--hardware" || mode == "--validation") gpuContracts(sdk::AdapterClass::hardware, mode == "--validation");
-        else throw std::runtime_error("Use --mock, --warp, --hardware or --validation");
+        else throw std::runtime_error("Use --mock, --warp, --hardware, --validation, --vulkan-hardware or --vulkan-software");
     } catch (const std::exception& failure) {
         std::cerr << failure.what() << '\n';
         return EXIT_FAILURE;

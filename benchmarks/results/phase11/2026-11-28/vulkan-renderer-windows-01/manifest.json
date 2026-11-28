@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "task": "P11-05",
+  "date": "2026-11-28",
+  "scope": "Windows D3D12 regression and real physical Vulkan GPU; Linux isolated results separately recorded",
+  "ui_base_commit": "091348056515e89a2d6224b43f5ec877f8e8386e",
+  "sdk_current_commit": "95967d2ea3c2412fa1b51ee21a2e8fcee0759a59",
+  "sdk_stable_commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "stable_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "environment": {
+    "platform": "Windows x64",
+    "compiler": "MSVC 19.44.35228",
+    "cmake": "4.3.1",
+    "generator": "Ninja Multi-Config",
+    "configuration": "Release",
+    "vulkan_validation_layer": "Khronos 1.3.290",
+    "vulkan_physical_adapter": "NVIDIA GeForce GTX 1660 SUPER",
+    "vulkan_adapter_id": 2603889378335162645,
+    "vulkan_adapter_software": false,
+    "other_enumerated_vulkan_adapter": "Intel(R) UHD Graphics 770 (not counted as executed)",
+    "d3d12_warp_adapter_id": 105767,
+    "d3d12_hardware_adapter_id": 95410,
+    "dxc": "b106a961d / 1.8.2505.32",
+    "spirv_tools": "0cfe9e7219148716dfd30b37f4d21753f098707a / v2024.3",
+    "asan_flags": "/EHsc /fsanitize=address"
+  },
+  "results": {
+    "stable_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+    "shader_modules_validated": 11,
+    "raw_and_specialized_modules_validated": 22,
+    "offline_profile_tests": 4,
+    "positive_sqrt_half_inputs": 15361,
+    "targeted_ctest": "10/10",
+    "initial_full_ctest": "107/107",
+    "initial_full_seconds": 196.99,
+    "final_full_ctest": "107/107",
+    "final_full_seconds": 169.3,
+    "initial_asan_ctest": "10/10",
+    "final_asan_ctest": "10/10",
+    "final_asan_seconds": 22.62,
+    "vulkan_owned": {
+      "opaque_pixels": 465,
+      "geometry_pixels": 712,
+      "composition_pixels": 1004,
+      "composition_exact": 895,
+      "composition_max_delta": 1,
+      "visual_pixels": 2420,
+      "visual_max_delta": 1,
+      "deep_opacity_layers": 1024,
+      "deep_opacity_alpha": 250,
+      "glyph_reference_pixels": 2688,
+      "viewport_depth_exact_pixels": 112,
+      "validation_errors": 0
+    },
+    "stable_external_image_checks": 1131,
+    "stable_external_image_exact_pixels": 704,
+    "stable_surface_checks": 23847,
+    "stable_surface_exact_pixels": 23808,
+    "surface_native_format": "RGBA8UNorm",
+    "external_max_delta": 0,
+    "surface_host_presents": 6,
+    "surface_host_resizes": 1,
+    "validation": "pass",
+    "zero_copy": "pass",
+    "lifetime": "pass",
+    "current_fingerprint": "8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3",
+    "initial_current_source_ctest": "10/10",
+    "initial_current_installed_ctest": "10/10",
+    "final_current_source_ctest": "10/10",
+    "final_current_installed_ctest": "10/10",
+    "current_image_checks": 1133,
+    "current_image_exact_pixels": 704,
+    "current_surface_checks": 23847,
+    "current_surface_exact_pixels": 23808,
+    "negative_configurations": "11/11",
+    "core_only_configure": true,
+    "desktop_display_observed": false,
+    "long_surface_churn_acceptance": false,
+    "initial_failures_preserved": [
+      "Unsupported builtin interface and HWND client extent",
+      "Only separate sampled float Texture2D supported",
+      "Vulkan backbuffer rejection code differed from D3D12 expectation"
+    ],
+    "linux_evidence": "../vulkan-renderer-linux-01/manifest.json"
+  },
+  "files": [
+    {
+      "file": "asan-final-detail.log",
+      "bytes": 10643,
+      "sha256": "3f6ad0f61c202ab9e4eb8baf1c29bb3c1811ad12b9070051ba7883703fe5484e"
+    },
+    {
+      "file": "asan-final.log",
+      "bytes": 8008,
+      "sha256": "13d5831e761e4f823cdc85ec9ab8c2ae8e7f0ffb7c8ddd3f083ac869d2c5ece2"
+    },
+    {
+      "file": "asan-native-final-console.log",
+      "bytes": 8050,
+      "sha256": "99b8a1d18a4870fa5a28321a7774984d68c32a5c7387deb2a5c1095ca1c17f74"
+    },
+    {
+      "file": "asan-native-final-detail.log",
+      "bytes": 10685,
+      "sha256": "c645db862b72b8eeeb78a2e4676669fc6435c2ef84a9f649a97731f629c6bd7e"
+    },
+    {
+      "file": "asan-native-final.log",
+      "bytes": 8050,
+      "sha256": "99b8a1d18a4870fa5a28321a7774984d68c32a5c7387deb2a5c1095ca1c17f74"
+    },
+    {
+      "file": "configure.log",
+      "bytes": 883,
+      "sha256": "811e8e48eb148fecd198f88b082aa1be52a2956c1375e38da01abebdac87829e"
+    },
+    {
+      "file": "current-consumer-raw-logs.zip",
+      "bytes": 54777,
+      "sha256": "80f5a7687ffb38c109bb8adb42288b347b2e37a42576ed466abf545446168f17"
+    },
+    {
+      "file": "current-consumer-summary.json",
+      "bytes": 1671,
+      "sha256": "7cc825fa252211e88a8bb45dac53bb3b863802b9e443c17aebf887ba90d45525"
+    },
+    {
+      "file": "current-final-consumer-raw-logs.zip",
+      "bytes": 53630,
+      "sha256": "e685255e3fed10564c80844f63fd78786b5396524a8ec05992f56bd655bf4198"
+    },
+    {
+      "file": "current-final-consumer-summary.json",
+      "bytes": 1695,
+      "sha256": "6a88fe775237b78b1cdb85e9983dc3226fec8b4b4fcdcd46464363fc82c8ff20"
+    },
+    {
+      "file": "current-final-package-runtime.log",
+      "bytes": 7169,
+      "sha256": "d68cedda72cbb7ab1ed3426fd647ce8592906e8fa2a4bf844419b1b6b1ff10dd"
+    },
+    {
+      "file": "current-final-source-runtime.log",
+      "bytes": 7147,
+      "sha256": "b2b6c0e6119c0f2ef850e0d393ae810e62dc3f869aaee7b912461b8a76e2980e"
+    },
+    {
+      "file": "current-package-runtime.log",
+      "bytes": 6974,
+      "sha256": "f85b0f067886d4c1ed93f1552a91b9bfc53b548ebe52d28e776fca767acf81b8"
+    },
+    {
+      "file": "current-source-runtime.log",
+      "bytes": 6952,
+      "sha256": "83c82bcd0a56dc5d0fc5cb114e68c154760b3c03c5644832e8df1c7f4e8b9bae"
+    },
+    {
+      "file": "d3d12-hardware-final.log",
+      "bytes": 736,
+      "sha256": "3b92b01e62c63411e9b826648ebc72b925a848bd6e91de4b32658616911ba588"
+    },
+    {
+      "file": "docker-linux-probe.log",
+      "bytes": 951,
+      "sha256": "5f930230b7d40ffdf582700716a642e2883282028642319d4dba09eeb1177d4e"
+    },
+    {
+      "file": "full-release-console.log",
+      "bytes": 95650,
+      "sha256": "ee4cf5239904dbd3269f091096e5f046b4aee8aa6251cbdfe18ebb41426394a0"
+    },
+    {
+      "file": "full-release-detail.log",
+      "bytes": 129108,
+      "sha256": "9fc391c8ed488a54265bc186fde3160db0e04072121bd8195b0569f2c0d517cb"
+    },
+    {
+      "file": "full-release-final-console.log",
+      "bytes": 95703,
+      "sha256": "9a81b35fcc1c31c38e168f5aa7b6d894d3394102fafd452e46f24e94d8ae3f7c"
+    },
+    {
+      "file": "full-release-final-detail.log",
+      "bytes": 129161,
+      "sha256": "0d170b40beef4bdec7b0bbaa04f3d7839c94beff24ead06bf59f86ea35ebeecb"
+    },
+    {
+      "file": "full-release-final.log",
+      "bytes": 95651,
+      "sha256": "c5a8f1942169c2222a77d743cbb432f03aacbc0c8356ce75e59c7fd06f18a562"
+    },
+    {
+      "file": "full-release.log",
+      "bytes": 95598,
+      "sha256": "17b6162d7c6cdcbc60571d5efe7f19fa17a6f1f8b7bc551f2eaf52803e616a56"
+    },
+    {
+      "file": "linux-environment-availability.log",
+      "bytes": 357,
+      "sha256": "95081e44a1421d460a6ee0d94417287660f7f52d8ac2ba94264fde453f831793"
+    },
+    {
+      "file": "linux-initial-configure.log",
+      "bytes": 693,
+      "sha256": "77835ce525201ced84ebfea92ce9471becbc771350ee04d9961450a7c9099e38"
+    },
+    {
+      "file": "linux-initial-console.log",
+      "bytes": 3361,
+      "sha256": "3f8bbe5f1f54b1e0d6c7e708b1c2c025d760669c205bb2cae9d625b2bf19d205"
+    },
+    {
+      "file": "linux-initial-lvp-detail.log",
+      "bytes": 3682,
+      "sha256": "f5b4eafdb1e3b9f025388d01717e6a0ba3b4ffb8d8b7dd0bab8d5ab01867aa57"
+    },
+    {
+      "file": "linux-initial-lvp-icd.json",
+      "bytes": 135,
+      "sha256": "70d49f7fd41a7593a4e283543ed4855c139c700e5c1b31792f56e9576ede2398"
+    },
+    {
+      "file": "linux-initial-lvp-tests.log",
+      "bytes": 3685,
+      "sha256": "526103e5e4329e52b79ea8e596201b81365aa44aad4d3b0e6e5742480f6ac092"
+    },
+    {
+      "file": "linux-initial-run-linux.sh",
+      "bytes": 1481,
+      "sha256": "2d522dba42886eef57bafe326d4be8ba22593342c595cb58043f3ef81f691852"
+    },
+    {
+      "file": "shader-generation-modules.zip",
+      "bytes": 35082,
+      "sha256": "89e7c8935a7b64e095ee0f02e20db4aaa1a64a7620aa7f8c3ea7ce78eabd9b43"
+    },
+    {
+      "file": "shader-toolchain-validation.log",
+      "bytes": 3080,
+      "sha256": "3cf5df796448e294c87d1dabd6996279f1ccc03bff6e28126f519ea24ea651da"
+    },
+    {
+      "file": "surface-cross-host-hardware.log",
+      "bytes": 301,
+      "sha256": "262865c743719c96320a72269e1c506903682f7acede779c7417d647c407b5b3"
+    },
+    {
+      "file": "surface-cross-host-vulkan-hardware.log",
+      "bytes": 316,
+      "sha256": "22154d4300c419e930e32917532f5b2931552b4cb39f03044c5f6b97e02e1e82"
+    },
+    {
+      "file": "surface-cross-host-warp.log",
+      "bytes": 302,
+      "sha256": "7a447a12ca487f3bd2584729bdf04d0a73fecd283f2cd0ceb2ef4afbe10c053d"
+    },
+    {
+      "file": "targeted-final-detail.log",
+      "bytes": 10625,
+      "sha256": "4503e46a8ef38a47c8646ce75237208448d21c21240a507869407f697bc0953e"
+    },
+    {
+      "file": "targeted-final.log",
+      "bytes": 7987,
+      "sha256": "7c7411908a548b746cf9c0702c6ebd90a3adbc75a2b12ecfd5b20ff581b74972"
+    },
+    {
+      "file": "vulkan-contract-fix-detail.log",
+      "bytes": 3451,
+      "sha256": "577f5f3ed59ac937ff4e5f6483ec69f9861c6398768d154ba7a3e31533350054"
+    },
+    {
+      "file": "vulkan-contract-fix.log",
+      "bytes": 2882,
+      "sha256": "121cf9eabd505cbc2ae95e428d7ff095685577b89e5685b1ed7ea15d092b3de7"
+    },
+    {
+      "file": "vulkan-initial-detail.log",
+      "bytes": 3408,
+      "sha256": "16403d297336968db4154333cff506156a66a7a5496522667580c3446bd274f8"
+    },
+    {
+      "file": "vulkan-initial.log",
+      "bytes": 2839,
+      "sha256": "ba7757f2a6365e8e01e7de230d8ee89abfbdb85738d3b25c13ca4e7c375774ef"
+    },
+    {
+      "file": "vulkan-profile-fix-detail.log",
+      "bytes": 4253,
+      "sha256": "f3a1367b0e59ebaa4f9358bd2b66ea1c90cc3df5ac4d4a65965bf8f336e7172f"
+    },
+    {
+      "file": "vulkan-profile-fix.log",
+      "bytes": 3654,
+      "sha256": "17f96d4e75ff6aa51c7465e1072ea2ad93afef5bd5e20ce81cda9027d07825c9"
+    },
+    {
+      "file": "vulkan-surface-rejection-fix.log",
+      "bytes": 316,
+      "sha256": "22154d4300c419e930e32917532f5b2931552b4cb39f03044c5f6b97e02e1e82"
+    },
+    {
+      "file": "vulkaninfo.log",
+      "bytes": 3374,
+      "sha256": "f017d038b1398b5fa5fec305af0285bc6d2e8d6ca8a1a4b548ea64f4c4701124"
+    },
+    {
+      "file": "windows-build-raw-logs.zip",
+      "bytes": 170832,
+      "sha256": "42f281cf5206e78bfe01b8ca01be0a233dc94a934d482b98f20ee6060d9f2cf7"
+    },
+    {
+      "file": "windows-native-bgra-final-build-logs.zip",
+      "bytes": 56620,
+      "sha256": "0e8e13dee03f829734b289a2b616ba97af94eafd68d0946c864b3dcdfae9f703"
+    }
+  ]
+}
