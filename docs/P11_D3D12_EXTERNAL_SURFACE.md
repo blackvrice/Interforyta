@@ -73,6 +73,8 @@ GraphicsUI 시작 커밋 `b0a3c27caa4cf3b592dbceaf3273fbc356476621`, Windows x64
 
 고정 fingerprint `f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d`; 최신 source/installed fingerprint `8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3`. 최신 SDK 이미지 검사에 확장 texture description 거부 2개가 추가된다. 모든 최종 실제 GPU fixture에서 SDK validation error 증가 0, receipt의 UI texture upload/readback 0, host 및 UI submit owner와 lifetime 검증이 통과했다. 초기 물리 이미지 실패, 초기 및 최종 surface 결과와 빌드/회귀 raw logs를 별도 증거 폴더에 그대로 보존했다.
 
+**상세 로그 추가 채증 (2026-11-27):** 첫 102/102 통과의 192.80초 전체 요약은 보존했다. 뒤이은 `ctest -N` 목록 조회로 첫 실행의 `LastTest.log`가 148바이트 목록 로그로 바뀌어, 해당 원본 파일도 그대로 보존했다. 별도 verbose 로그 경로로 동일 테스트 102/102(167.18초)를 한 번 더 수행하고 전체 상세·console·독립 소비자 빌드 로그를 새 파일로 추가했다. 최초 성공을 재채증 결과로 대체하지 않는다.
+
 [원자료 및 SHA-256 manifest](../benchmarks/results/phase11/2026-11-27/external-d3d12-surface-01/manifest.json).
 
 **P11-04 완료 (Windows D3D12 WARP/GTX; 일반 RGBA8 target 및 호스트 소유 RGBA8 swapchain).** 실제 화면 표시/다중 표면, load/preserve, 장기 physical resize/churn(P9-06/P11-09), Vulkan(P11-05), Metal(P11-06), CI(P19-04)는 별도의 미완료 수용 조건을 유지한다. 단일 bounded resize를 P9-06 장기 memory gate의 결과로 사용하지 않는다.

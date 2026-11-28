@@ -110,7 +110,16 @@
       "preserved": true
     },
     "desktop_display_observation": false,
-    "long_surface_churn_acceptance": false
+    "long_surface_churn_acceptance": false,
+    "stable_release_verbose_replay": {
+      "date": "2026-11-27",
+      "ctest": "102/102",
+      "wall_seconds": 167.18,
+      "purpose": "independent verbose evidence capture; original passing 192.80 s summary is retained",
+      "detail": "stable-release-replay-detail.log",
+      "verbose": "stable-release-verbose-replay.log"
+    },
+    "stable_release_first_detail_note": "The later ctest -N test listing replaced Testing/Temporary/LastTest.log after the first successful run. The resulting 148-byte listing (stable-release-detail.log) and original complete pass summary are preserved without alteration. A separate second run produced the new detailed logs."
   },
   "files": [
     {
@@ -174,9 +183,29 @@
       "sha256": "c441dfb73cf8001ea530a6bd081aed3c2ba53e5461165c129de7fd6a76aba39d"
     },
     {
+      "file": "stable-release-replay-console.log",
+      "bytes": 90409,
+      "sha256": "719cc3b23b7fb134cf0c2d090b168005f6523895a6441e60b14c69004149bf91"
+    },
+    {
+      "file": "stable-release-replay-consumer-raw-logs.zip",
+      "bytes": 39343,
+      "sha256": "ccfe74c0ad0dbe6449f453c8ae95686ed210a42790e6059f9501552e91d22410"
+    },
+    {
+      "file": "stable-release-replay-detail.log",
+      "bytes": 122614,
+      "sha256": "3d3eab96ab19dd04bd7ccbe59482ec3e448f8c75777081ee0d2574bc7af2a38c"
+    },
+    {
       "file": "stable-release-summary.log",
       "bytes": 13961,
       "sha256": "201aabf152dbf085a750824c684364b15835af6828d65b05db04708b48b775e2"
+    },
+    {
+      "file": "stable-release-verbose-replay.log",
+      "bytes": 90357,
+      "sha256": "84233db29cca545f82023148bb4193e7e2fd9187dc681053c286f3d91eb23a94"
     },
     {
       "file": "surface-hardware-initial.log",
