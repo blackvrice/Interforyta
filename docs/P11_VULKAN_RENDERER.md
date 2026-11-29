@@ -2,7 +2,7 @@
 
 **범위 (2026-11-28 기준 원래 실행):** Windows 물리 Vulkan과 독립 Linux lavapipe/XCB software Vulkan에서 공통 GPU renderer를 실행했다. 당시 Linux 물리 Vulkan 및 Linux native glyph 제공자·텍스트 시각 검증은 미완료였다. SDK 안정 pin과 Core 의존성 경계를 유지한다.
 
-**2026-11-29 후속:** [선택형 PangoFT2 Linux glyph provider](P11_LINUX_GLYPH_PROVIDER.md)는 별도 구현·software 검증했다. 회색조 glyph 및 외부 image/표면 oracle은 통과했으나 Linux 물리 GPU/native desktop은 미실행이므로 P11-05는 여전히 차단이다. 아래의 2026-11-28 수치와 당시 미지원 scope는 변경하지 않는다.
+**2026-11-29 후속:** [선택형 PangoFT2 Linux glyph provider](P11_LINUX_GLYPH_PROVIDER.md)는 별도 구현·software 검증했다. 회색조 glyph 및 외부 image/표면 oracle은 통과했으나 Linux 물리 GPU/native desktop은 미실행이므로 P11-05는 여전히 차단이다. 아래의 2026-11-28 수치와 당시 미지원 scope는 변경하지 않는다. **P11-14 후속:** 실제 선택형 X11 Application Host가 제공한 Xlib-owned shared XCB 연결에서 동일 software Vulkan native BGRA8 표면 34,560/34,560 exact pixels, validation/zero-copy/lifetime 통과. [Linux Host](P11_LINUX_X11_HOST.md). 물리 Linux 수용 미완료는 유지한다.
 
 ## 1. 사용 계약
 

@@ -1,0 +1,129 @@
+Internal ctest changing into directory: /tmp/graphicsui
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+Test project /tmp/graphicsui
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: x11_host_contracts
+
+1: Test command: /usr/bin/cmake "-E" "env" "GRAPHICSUI_TEST_X11_ISOLATED=1" "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 800x600x24 -nolisten tcp" "/tmp/graphicsui/gui_x11_host_tests"
+1: Working Directory: /tmp/graphicsui
+1: Test timeout computed to be: 60
+1: Unexpected Host error 0
+ 1/12 Test  #1: x11_host_contracts ......................***Failed    0.19 sec
+test 8
+      Start  8: core_application_host_contracts
+
+8: Test command: /tmp/graphicsui/gui_core_application_host_tests
+8: Working Directory: /tmp/graphicsui
+8: Test timeout computed to be: 60
+8: application_host_checks=47 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+ 2/12 Test  #8: core_application_host_contracts .........   Passed    0.00 sec
+test 57
+      Start 57: core_settings_snapshot_contracts
+
+57: Test command: /usr/bin/cmake "-DPROGRAM=/tmp/graphicsui/examples/headless/gui_core_settings" "-DEXPECTED=/ui/examples/headless/snapshots/settings.txt" "-DACTUAL=/tmp/graphicsui/examples/headless/settings-Release.actual.txt" "-P" "/ui/examples/headless/compare_snapshot.cmake"
+57: Working Directory: /tmp/graphicsui/examples/headless
+57: Test timeout computed to be: 60
+57: -- Two runs matched /ui/examples/headless/snapshots/settings.txt
+ 3/12 Test #57: core_settings_snapshot_contracts ........   Passed    0.03 sec
+test 58
+      Start 58: core_example_lifetime_contracts
+
+58: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-lifetimes"
+58: Working Directory: /tmp/graphicsui/examples/headless
+58: Test timeout computed to be: 60
+58: Verified 64 complete Settings create/remove/remount/close cycles
+ 4/12 Test #58: core_example_lifetime_contracts .........   Passed    0.00 sec
+test 59
+      Start 59: core_settings_style_contracts
+
+59: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-style"
+59: Working Directory: /tmp/graphicsui/examples/headless
+59: Test timeout computed to be: 60
+ 5/12 Test #59: core_settings_style_contracts ...........   Passed    0.00 sec
+test 60
+      Start 60: core_settings_theme_preview_contracts
+
+60: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-theme-preview"
+60: Working Directory: /tmp/graphicsui/examples/headless
+60: Test timeout computed to be: 60
+60: {"theme_preview":"passed","invalid_draft_preserved_frame":true,"invalid_rule_preserved_theme":true,"separate_variants":true,"application_state_retained":true}
+ 6/12 Test #60: core_settings_theme_preview_contracts ...   Passed    0.00 sec
+test 61
+      Start 61: core_settings_value_contracts
+
+61: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-values"
+61: Working Directory: /tmp/graphicsui/examples/headless
+61: Test timeout computed to be: 60
+ 7/12 Test #61: core_settings_value_contracts ...........   Passed    0.00 sec
+test 62
+      Start 62: core_settings_editing_contracts
+
+62: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-editing"
+62: Working Directory: /tmp/graphicsui/examples/headless
+62: Test timeout computed to be: 60
+62: {"settings_editing":"passed","clipboard":"in_memory","saved":1}
+ 8/12 Test #62: core_settings_editing_contracts .........   Passed    0.00 sec
+test 63
+      Start 63: core_settings_composition_contracts
+
+63: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-composition"
+63: Working Directory: /tmp/graphicsui/examples/headless
+63: Test timeout computed to be: 60
+63: Settings composition contracts passed
+ 9/12 Test #63: core_settings_composition_contracts .....   Passed    0.00 sec
+test 64
+      Start 64: core_settings_accessibility_contracts
+
+64: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-accessibility"
+64: Working Directory: /tmp/graphicsui/examples/headless
+64: Test timeout computed to be: 60
+64: Settings accessibility contracts passed
+10/12 Test #64: core_settings_accessibility_contracts ...   Passed    0.00 sec
+test 65
+      Start 65: core_settings_layout_reuse_contracts
+
+65: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-layout-reuse"
+65: Working Directory: /tmp/graphicsui/examples/headless
+65: Test timeout computed to be: 60
+65: {"settings_layout_reuse":"passed","slots":2,"alternating":8,"style_tree_resize_diagnostics":true}
+11/12 Test #65: core_settings_layout_reuse_contracts ....   Passed    0.00 sec
+test 72
+      Start 72: core_settings_fixture_contracts
+
+72: Test command: /tmp/graphicsui/examples/headless/gui_core_screens "settings"
+72: Working Directory: /tmp/graphicsui/examples/headless
+72: Test timeout computed to be: 60
+72: {"screen":"settings","events":8,"saves":1,"username_scalar_limit":32,"status":"passed"}
+12/12 Test #72: core_settings_fixture_contracts .........   Passed    0.00 sec
+
+The following tests passed:
+	core_application_host_contracts
+	core_settings_snapshot_contracts
+	core_example_lifetime_contracts
+	core_settings_style_contracts
+	core_settings_theme_preview_contracts
+	core_settings_value_contracts
+	core_settings_editing_contracts
+	core_settings_composition_contracts
+	core_settings_accessibility_contracts
+	core_settings_layout_reuse_contracts
+	core_settings_fixture_contracts
+
+92% tests passed, 1 tests failed out of 12
+
+Total Test time (real) =   0.33 sec
+
+The following tests FAILED:
+	  1 - x11_host_contracts (Failed)
+Errors while running CTest
+Output from these tests are in: /tmp/graphicsui/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

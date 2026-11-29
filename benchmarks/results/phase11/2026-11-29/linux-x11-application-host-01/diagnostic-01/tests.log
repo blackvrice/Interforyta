@@ -1,0 +1,50 @@
+[OUTPUT] 
+Internal ctest changing into directory: /tmp/graphicsui
+
+[HANDLER_VERBOSE_OUTPUT] 
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+[HANDLER_OUTPUT] 
+Test project /tmp/graphicsui
+
+[HANDLER_VERBOSE_OUTPUT] 
+Constructing a list of tests
+
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+[HANDLER_OUTPUT] 
+    Start 1: x11_host_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+1: Test command: /usr/bin/cmake "-E" "env" "GRAPHICSUI_TEST_X11_ISOLATED=1" "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 800x600x24 -nolisten tcp" "/tmp/graphicsui/gui_x11_host_tests"
+
+1: Working Directory: /tmp/graphicsui
+1: Test timeout computed to be: 60
+1: stage: create windows
+1: stage: ASCII
+1: stage: XIM compose
+1: stage: canonical key
+1: Unexpected Host error 0 at line 51
+[HANDLER_OUTPUT] 
+1/1 Test #1: x11_host_contracts ...............
+***Failed    0.07 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.08 sec
+
+The following tests FAILED:
+	  1 - x11_host_contracts (Failed)
+[ERROR_MESSAGE] 
+Errors while running CTest
+
+Output from these tests are in: /tmp/graphicsui/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

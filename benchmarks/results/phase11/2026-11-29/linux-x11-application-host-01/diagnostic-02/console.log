@@ -1,0 +1,39 @@
+Internal ctest changing into directory: /tmp/graphicsui
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+Test project /tmp/graphicsui
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: x11_host_contracts
+
+1: Test command: /usr/bin/cmake "-E" "env" "GRAPHICSUI_TEST_X11_ISOLATED=1" "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 800x600x24 -nolisten tcp" "/tmp/graphicsui/gui_x11_host_tests"
+1: Working Directory: /tmp/graphicsui
+1: Test timeout computed to be: 60
+1: stage: create windows
+1: stage: ASCII
+1: stage: XIM compose
+1: stage: canonical key
+1: stage: repeat
+1: stage: grab
+1: stage: wheel
+1: stage: resize
+1: stage: common preedit
+1: stage: clipboard
+1: stage: unmap
+1: stage: close
+1: x11_host_checks=137 native_windows=2 xcb_shared=pass native_key=pass xim_local_compose=pass inline_preedit=false native_grab=pass dpi_scroll=pass common_ime_retirement=pass external_clipboard=pass clipboard_limits_timeout=pass lifecycle=pass
+1/1 Test #1: x11_host_contracts ...............   Passed    0.37 sec
+
+The following tests passed:
+	x11_host_contracts
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.39 sec

@@ -107,7 +107,7 @@ if (!result || !result->handled) return 1;
 <a id="layout"></a>
 ## 공통 Application Host
 
-`<graphics-ui/core/application_host.hpp>`는 OS 독립 창별 tree/dispatcher session, stable logical keys, native focus/capture·물리 DPI 및 scroll, UTF-8 commit/IME preview token, clipboard callback 계약을 제공한다. `ApplicationHost`가 owner thread 및 window generation을 검증하고 native 자원은 platform host가 관리한다. 기존 독립 InputDispatcher/DocumentSession 경로는 유지한다. [공개 API, Win32 protocol 및 portable 검증](P11_APPLICATION_HOST.md).
+`<graphics-ui/core/application_host.hpp>`는 OS 독립 창별 tree/dispatcher session, stable logical keys, native focus/capture·물리 DPI 및 scroll, UTF-8 commit/IME preview token, clipboard callback 계약을 제공한다. `ApplicationHost`가 owner thread 및 window generation을 검증하고 native 자원은 platform host가 관리한다. 기존 독립 InputDispatcher/DocumentSession 경로는 유지한다. [공개 API, Win32 protocol 및 portable 검증](P11_APPLICATION_HOST.md). Linux의 선택형 source platform target GraphicsUI::X11Host는 Core와 별도로 native X11 window/input/XIM UTF-8/clipboard를 제공한다. [Linux native Host](P11_LINUX_X11_HOST.md).
 
 ## 레이아웃
 

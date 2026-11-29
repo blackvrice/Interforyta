@@ -1,0 +1,31 @@
+Start testing: Nov 29 01:56 UTC
+----------------------------------------------------------
+1/80 Testing: x11_host_contracts
+1/80 Test: x11_host_contracts
+Command: "/usr/bin/cmake" "-E" "env" "GRAPHICSUI_TEST_X11_ISOLATED=1" "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 800x600x24 -nolisten tcp" "/tmp/graphicsui/gui_x11_host_tests"
+Directory: /tmp/graphicsui
+"x11_host_contracts" start time: Nov 29 01:56 UTC
+Output:
+----------------------------------------------------------
+stage: create windows
+stage: ASCII
+stage: XIM compose
+stage: canonical key
+stage: repeat
+stage: grab
+stage: wheel
+stage: resize
+stage: common preedit
+stage: clipboard
+stage: unmap
+stage: close
+x11_host_checks=137 native_windows=2 xcb_shared=pass native_key=pass xim_local_compose=pass inline_preedit=false native_grab=pass dpi_scroll=pass common_ime_retirement=pass external_clipboard=pass clipboard_limits_timeout=pass lifecycle=pass
+<end of output>
+Test time =   0.37 sec
+----------------------------------------------------------
+Test Passed.
+"x11_host_contracts" end time: Nov 29 01:56 UTC
+"x11_host_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 29 01:56 UTC

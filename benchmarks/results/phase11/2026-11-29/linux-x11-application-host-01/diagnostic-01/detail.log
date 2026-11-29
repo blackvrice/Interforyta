@@ -1,0 +1,23 @@
+Start testing: Nov 29 01:56 UTC
+----------------------------------------------------------
+1/80 Testing: x11_host_contracts
+1/80 Test: x11_host_contracts
+Command: "/usr/bin/cmake" "-E" "env" "GRAPHICSUI_TEST_X11_ISOLATED=1" "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 800x600x24 -nolisten tcp" "/tmp/graphicsui/gui_x11_host_tests"
+Directory: /tmp/graphicsui
+"x11_host_contracts" start time: Nov 29 01:56 UTC
+Output:
+----------------------------------------------------------
+stage: create windows
+stage: ASCII
+stage: XIM compose
+stage: canonical key
+Unexpected Host error 0 at line 51
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Failed.
+"x11_host_contracts" end time: Nov 29 01:56 UTC
+"x11_host_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 29 01:56 UTC

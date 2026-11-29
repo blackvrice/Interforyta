@@ -1,0 +1,193 @@
+Start testing: Nov 29 10:59 대한민국 표준시
+----------------------------------------------------------
+7/84 Testing: core_application_host_contracts
+7/84 Test: core_application_host_contracts
+Command: "D:/source/GraphicsUI/out/p11-14-host-win-off-01/gui_core_application_host_tests.exe"
+Directory: D:/source/GraphicsUI/out/p11-14-host-win-off-01
+"core_application_host_contracts" start time: Nov 29 10:59 대한민국 표준시
+Output:
+----------------------------------------------------------
+application_host_checks=47 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"core_application_host_contracts" end time: Nov 29 10:59 대한민국 표준시
+"core_application_host_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/84 Testing: application_host_win32_contracts
+8/84 Test: application_host_win32_contracts
+Command: "D:/source/GraphicsUI/out/p11-14-host-win-off-01/gui_win32_application_host_tests.exe"
+Directory: D:/source/GraphicsUI/out/p11-14-host-win-off-01
+"application_host_win32_contracts" start time: Nov 29 10:59 대한민국 표준시
+Output:
+----------------------------------------------------------
+win32_application_host_checks=25 hidden_hwnds=2 message_protocol=pass dpi=pass key=pass pointer=pass scroll=pass utf16=pass ime_fixture=pass clipboard_fixture=pass lifecycle=pass
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"application_host_win32_contracts" end time: Nov 29 10:59 대한민국 표준시
+"application_host_win32_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+57/84 Testing: core_settings_snapshot_contracts
+57/84 Test: core_settings_snapshot_contracts
+Command: "C:/Users/black/AppData/Local/Programs/CLion/bin/cmake/win/x64/bin/cmake.exe" "-DPROGRAM=D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless/gui_core_settings.exe" "-DEXPECTED=D:/source/GraphicsUI/examples/headless/snapshots/settings.txt" "-DACTUAL=D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless/settings-Release.actual.txt" "-P" "D:/source/GraphicsUI/examples/headless/compare_snapshot.cmake"
+Directory: D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless
+"core_settings_snapshot_contracts" start time: Nov 29 10:59 대한민국 표준시
+Output:
+----------------------------------------------------------
+-- Two runs matched D:/source/GraphicsUI/examples/headless/snapshots/settings.txt
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_snapshot_contracts" end time: Nov 29 10:59 대한민국 표준시
+"core_settings_snapshot_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+58/84 Testing: core_example_lifetime_contracts
+58/84 Test: core_example_lifetime_contracts
+Command: "D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless/gui_core_settings.exe" "--verify-lifetimes"
+Directory: D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless
+"core_example_lifetime_contracts" start time: Nov 29 10:59 대한민국 표준시
+Output:
+----------------------------------------------------------
+Verified 64 complete Settings create/remove/remount/close cycles
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"core_example_lifetime_contracts" end time: Nov 29 10:59 대한민국 표준시
+"core_example_lifetime_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+59/84 Testing: core_settings_style_contracts
+59/84 Test: core_settings_style_contracts
+Command: "D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless/gui_core_settings.exe" "--verify-style"
+Directory: D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless
+"core_settings_style_contracts" start time: Nov 29 10:59 대한민국 표준시
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_style_contracts" end time: Nov 29 10:59 대한민국 표준시
+"core_settings_style_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+60/84 Testing: core_settings_theme_preview_contracts
+60/84 Test: core_settings_theme_preview_contracts
+Command: "D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless/gui_core_settings.exe" "--verify-theme-preview"
+Directory: D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless
+"core_settings_theme_preview_contracts" start time: Nov 29 10:59 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"theme_preview":"passed","invalid_draft_preserved_frame":true,"invalid_rule_preserved_theme":true,"separate_variants":true,"application_state_retained":true}
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_theme_preview_contracts" end time: Nov 29 10:59 대한민국 표준시
+"core_settings_theme_preview_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+61/84 Testing: core_settings_value_contracts
+61/84 Test: core_settings_value_contracts
+Command: "D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless/gui_core_settings.exe" "--verify-values"
+Directory: D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless
+"core_settings_value_contracts" start time: Nov 29 10:59 대한민국 표준시
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_value_contracts" end time: Nov 29 10:59 대한민국 표준시
+"core_settings_value_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+62/84 Testing: core_settings_editing_contracts
+62/84 Test: core_settings_editing_contracts
+Command: "D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless/gui_core_settings.exe" "--verify-editing"
+Directory: D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless
+"core_settings_editing_contracts" start time: Nov 29 10:59 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"settings_editing":"passed","clipboard":"in_memory","saved":1}
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_editing_contracts" end time: Nov 29 10:59 대한민국 표준시
+"core_settings_editing_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+63/84 Testing: core_settings_composition_contracts
+63/84 Test: core_settings_composition_contracts
+Command: "D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless/gui_core_settings.exe" "--verify-composition"
+Directory: D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless
+"core_settings_composition_contracts" start time: Nov 29 10:59 대한민국 표준시
+Output:
+----------------------------------------------------------
+Settings composition contracts passed
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_composition_contracts" end time: Nov 29 10:59 대한민국 표준시
+"core_settings_composition_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+64/84 Testing: core_settings_accessibility_contracts
+64/84 Test: core_settings_accessibility_contracts
+Command: "D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless/gui_core_settings.exe" "--verify-accessibility"
+Directory: D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless
+"core_settings_accessibility_contracts" start time: Nov 29 10:59 대한민국 표준시
+Output:
+----------------------------------------------------------
+Settings accessibility contracts passed
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_accessibility_contracts" end time: Nov 29 10:59 대한민국 표준시
+"core_settings_accessibility_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+65/84 Testing: core_settings_layout_reuse_contracts
+65/84 Test: core_settings_layout_reuse_contracts
+Command: "D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless/gui_core_settings.exe" "--verify-layout-reuse"
+Directory: D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless
+"core_settings_layout_reuse_contracts" start time: Nov 29 10:59 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"settings_layout_reuse":"passed","slots":2,"alternating":8,"style_tree_resize_diagnostics":true}
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_layout_reuse_contracts" end time: Nov 29 10:59 대한민국 표준시
+"core_settings_layout_reuse_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+72/84 Testing: core_settings_fixture_contracts
+72/84 Test: core_settings_fixture_contracts
+Command: "D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless/gui_core_screens.exe" "settings"
+Directory: D:/source/GraphicsUI/out/p11-14-host-win-off-01/examples/headless
+"core_settings_fixture_contracts" start time: Nov 29 10:59 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"screen":"settings","events":8,"saves":1,"username_scalar_limit":32,"status":"passed"}
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_fixture_contracts" end time: Nov 29 10:59 대한민국 표준시
+"core_settings_fixture_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 29 10:59 대한민국 표준시

@@ -7,6 +7,7 @@ on:
       - 'CMakeLists.txt'
       - 'cmake/GraphicsUI*'
       - 'include/graphics-ui/core/**'
+      - 'include/graphics-ui/platform/**'
       - 'examples/headless/**'
       - 'examples/win32_input.hpp'
       - 'examples/docking/**'
@@ -20,11 +21,13 @@ on:
       - 'tools/fixture_codegen.py'
       - 'tools/*_assets.py'
       - 'src/core/**'
+      - 'src/platform/**'
       - 'tests/core_contract_tests.cpp'
       - 'tests/core_lifecycle_tests.cpp'
       - 'tests/core_state_tests.cpp'
       - 'tests/core_input_tests.cpp'
       - 'tests/core_application_host_tests.cpp'
+      - 'tests/x11_host_tests.cpp'
       - 'tests/win32_application_host_tests.cpp'
       - 'tests/core_layout_tests.cpp'
       - 'tests/core_docking_tests.cpp'
@@ -43,6 +46,7 @@ on:
       - 'CMakeLists.txt'
       - 'cmake/GraphicsUI*'
       - 'include/graphics-ui/core/**'
+      - 'include/graphics-ui/platform/**'
       - 'examples/headless/**'
       - 'examples/win32_input.hpp'
       - 'examples/docking/**'
@@ -56,11 +60,13 @@ on:
       - 'tools/fixture_codegen.py'
       - 'tools/*_assets.py'
       - 'src/core/**'
+      - 'src/platform/**'
       - 'tests/core_contract_tests.cpp'
       - 'tests/core_lifecycle_tests.cpp'
       - 'tests/core_state_tests.cpp'
       - 'tests/core_input_tests.cpp'
       - 'tests/core_application_host_tests.cpp'
+      - 'tests/x11_host_tests.cpp'
       - 'tests/win32_application_host_tests.cpp'
       - 'tests/core_layout_tests.cpp'
       - 'tests/core_docking_tests.cpp'
@@ -94,6 +100,14 @@ jobs:
         run: |
           cmake --build build --config Release --target gui_core_contract_tests gui_core_lifecycle_tests gui_core_state_tests gui_core_input_tests gui_core_application_host_tests gui_core_layout_tests gui_core_docking_tests gui_docking_demo gui_media_editor_demo gui_game_editor_demo gui_game_graph_demo gui_core_render_tests gui_core_style_tests gui_core_controls_tests gui_core_scroll_tests gui_core_data_view_tests gui_core_text_tests gui_core_hello_world gui_core_settings gui_core_virtual_list gui_core_data_views gui_core_visual_effects gui_core_screens gui_core_inspector gui_core_snapshot_learning --parallel 2
           ctest --test-dir build -C Release -R '^(core_.*contracts|docking_demo_contracts|(media|game)_editor_demo_contracts|game_graph_demo_contracts)$' --no-tests=error --output-on-failure
+      - name: Verify optional X11 Application Host on a private Xvfb
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libx11-dev libx11-xcb-dev libxcb1-dev libxtst-dev xvfb xauth
+          cmake -S . -B x11-host -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DGUI_BUILD_X11_HOST=ON
+          cmake --build x11-host --config Release --target gui_x11_host_tests --parallel 2
+          ctest --test-dir x11-host -C Release -R '^x11_host_contracts$' --no-tests=error --output-on-failure
       - name: Verify the native Dock and editor workspaces
         if: runner.os == 'Windows'
         run: |

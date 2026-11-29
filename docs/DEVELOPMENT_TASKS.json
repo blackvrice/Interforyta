@@ -125,10 +125,11 @@
         "../benchmarks/results/phase11/2026-11-28/vulkan-renderer-windows-01/manifest.json",
         "../benchmarks/results/phase11/2026-11-28/vulkan-renderer-linux-01/manifest.json",
         "P11_LINUX_GLYPH_PROVIDER.md",
-        "../benchmarks/results/phase11/2026-11-29/linux-glyph-provider-01/manifest.json"
+        "../benchmarks/results/phase11/2026-11-29/linux-glyph-provider-01/manifest.json",
+        "../benchmarks/results/phase11/2026-11-29/linux-x11-application-host-01/manifest.json"
       ],
       "blocked_conditions": "Linux 실제 물리 Vulkan GPU/native desktop 수용 검증: 현재 isolated Docker 환경의 /dev/dri·/dev/dxg 미노출. Linux grayscale native provider/software oracle은 완료했지만 물리 화면·GPU 결과를 대체하지 않는다. Linux 색 글꼴·portable caret/cluster/IME 편집은 P13-06 범위.",
-      "status_detail": "부분 구현·검증 완료: 이전 Windows GTX Vulkan, Linux lavapipe/XCB 외부 표면 + 선택형 PangoFT2 Linux grayscale glyph 구현. Linux stable 7/7, glyph 368,640·image 704·surface 34,560 exact (max delta 0), 최신 source/installed 각 5/5, Core 설치 1/1, 옵션 OFF 6/6·negative 2/2. Windows 105/107 후 MSVC 개발 셸 재확인 2/2. Linux ASan 원래 0/3(Fontconfig 320B, Pango-only 재현), test-process 종료 정리 후 3/3. 물리 Linux 조건 미수용; portable color/편집은 별도 P13-06."
+      "status_detail": "부분 구현·검증 완료: 이전 Windows GTX Vulkan, Linux lavapipe/XCB 외부 표면 + 선택형 PangoFT2 Linux grayscale glyph 구현. Linux stable 7/7, glyph 368,640·image 704·surface 34,560 exact (max delta 0), 최신 source/installed 각 5/5, Core 설치 1/1, 옵션 OFF 6/6·negative 2/2. Windows 105/107 후 MSVC 개발 셸 재확인 2/2. Linux ASan 원래 0/3(Fontconfig 320B, Pango-only 재현), test-process 종료 정리 후 3/3. 물리 Linux 조건 미수용; portable color/편집은 별도 P13-06. P11-14 실제 X11Host shared XCB software BGRA8 surface 34,560 exact 추가 검증; 물리 Linux 조건 유지."
     },
     {
       "id": "P11-06",
@@ -227,16 +228,18 @@
         "P4-04",
         "P7-02",
         "P11-12",
-        "P11-13"
+        "P11-13",
+        "P11-14"
       ],
       "acceptance": "Core에 OS type 없음, 기존 key compatibility 및 host lifecycle, 각 OS native window/IME protocol fixture",
       "tests": "fake host, Win32/Linux native/AppKit integration and input trace; real IME P19-05",
       "evidence": [
         "P11_APPLICATION_HOST.md",
-        "P11_WIN32_SETTINGS_HOST.md"
+        "P11_WIN32_SETTINGS_HOST.md",
+        "P11_LINUX_X11_HOST.md"
       ],
-      "blocked_conditions": "Linux native bridge는 독립 착수 가능; AppKit은 macOS 실행 환경 확보 필요. Windows 제품/fixture 결과를 Linux/macOS native 수용으로 대체하지 않는다.",
-      "status_detail": "P11-12 portable Host/Win32 fixture 및 P11-13 실제 Win32 Settings/IMM32 공통 Host 제품 연동 완료. Linux native window/input bridge 및 AppKit integration의 common protocol fixture가 남음. 실제 시스템 IME와 foreground 수용은 P19-05."
+      "blocked_conditions": "Linux X11 commit 범위는 완료했으나 외부 IME preedit/candidate 및 AppKit protocol fixture가 남음. macOS 실행 환경 필요. Xvfb software 및 local Compose 결과로 실제 Linux desktop/IME/다른 OS 수용을 대체하지 않는다.",
+      "status_detail": "P11-12 portable/Win32 fixture, P11-13 실제 Win32 Settings, P11-14 Linux X11 native window/input/capture/clipboard 및 local XIM commit·software surface 완료. Linux 외부 IME inline preedit/candidate protocol 및 macOS AppKit integration fixture 미완료; 실제 시스템 다국어 IME/foreground는 P19-05. Wayland 미검증."
     },
     {
       "id": "P11-12",
@@ -275,6 +278,25 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Win32 Settings 제품/fixture 범위): shared ApplicationHost의 실제 독립 tree/dispatcher·canonical key/pointer/DPI/focus/capture·UTF-16/IMM32 common token·clipboard. Windows Release 116/116, WARP/GTX validation-on 10/10(IME 235/텍스트 929 changed pixels, 3 DPI/2 HWND), ASan 21/21+validation 2/2, Linux headless O3 14/14. 초기 ASan 미빌드 fixture Not Run 보존."
+    },
+    {
+      "id": "P11-14",
+      "phase": "P11",
+      "title": "Linux X11 네이티브 Application Host 및 XIM text bridge",
+      "status": "done",
+      "scope": "선택형 X11/Xlib-XCB host; 실제 native 창·logical key/pointer/scroll/focus/grab/DPI·XIM UTF-8 commit·bounded X11 clipboard, 기존 SDK XCB surface 연동",
+      "prerequisites": [
+        "P11-12",
+        "P11-03"
+      ],
+      "acceptance": "격리 Xvfb에서 실제 2개 native 창/입력/resize/focus 수명과 local XIM compose/UTF-8·selection clipboard/native common token retirement; SDK XCB 표면 oracle 및 Core 의존성 경계 통과",
+      "tests": "XTest/X11 actual events, local XIM compose, separate XCB clipboard peer, software Vulkan surface validation, Core install/ASan; external IME inline preedit·Wayland·AppKit 별도",
+      "evidence": [
+        "P11_LINUX_X11_HOST.md",
+        "../benchmarks/results/phase11/2026-11-29/linux-x11-application-host-01/manifest.json"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(X11/local XIM commit·software Vulkan): native 2창 actual events/147 assertions, XKB key/scroll/grab/focus·DPI/close·XIM Compose UTF-8·common token retirement·external selection clipboard. 안정 SDK+Core 19/19, X11Host BGRA8 34,560/image 704/glyph 368,640 exact max delta 0, installed Core 1/1·SDK-OFF ASan 2/2, Windows OFF 12/12/Linux OFF 1/1·negative 2/2. 초기 non-text input 실패 보존. external IME inline/Wayland/AppKit 별도."
     },
     {
       "id": "P12-01",
@@ -2270,7 +2292,8 @@
       "P11-11",
       "P12-05",
       "P11-12",
-      "P11-13"
+      "P11-13",
+      "P11-14"
     ],
     "GUI-UP-09": [
       "P12-06"

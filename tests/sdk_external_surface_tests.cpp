@@ -8,6 +8,9 @@
 #undef DrawText
 #else
 #include <xcb/xcb.h>
+#ifdef GRAPHICSUI_TEST_X11_HOST
+#include <graphics-ui/platform/x11_host.hpp>
+#endif
 #endif
 
 #include <algorithm>
@@ -79,6 +82,54 @@ public:
     bool displayIntact() const noexcept { return IsWindow(handle) && !IsWindowVisible(handle); }
 private:
     HWND handle{};
+};
+#elif defined(GRAPHICSUI_TEST_X11_HOST)
+// The real X11 ApplicationHost owns the window and Xlib event queue. SDK
+// receives only the borrowed XCB connection/XID for its native surface.
+class HostWindow {
+public:
+    HostWindow() {
+        auto created = graphics_ui::x11::Host::create();
+        if (!created) throw std::runtime_error("Create common X11 Host failed");
+        host = std::move(*created);
+        const auto opened = host->openWindow({"GraphicsUI external swapchain verification", 320, 200});
+        if (!opened) throw std::runtime_error("Create common X11 Host window failed");
+        handle = *opened;
+        const auto native = host->nativeSurface(handle);
+        if (!native) throw std::runtime_error("Read common X11 Host surface failed");
+        connection = static_cast<xcb_connection_t*>(native->connection);
+        window = native->window;
+        check(displayIntact(), "Common X11 host window creation failed");
+    }
+    HostWindow(const HostWindow&) = delete;
+    HostWindow& operator=(const HostWindow&) = delete;
+    ~HostWindow() { if (host) (void)host->closeWindow(handle); }
+    void resizeClient(std::uint32_t width, std::uint32_t height) {
+        if (!width || !height || width > 65535 || height > 65535 ||
+            !host->resizeWindow(handle, static_cast<std::uint16_t>(width), static_cast<std::uint16_t>(height)))
+            throw std::runtime_error("Resize common X11 Host failed");
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+        while (std::chrono::steady_clock::now() < deadline) {
+            const auto state = host->application().state(handle);
+            if (state && state->metrics.physical_width == width && state->metrics.physical_height == height) return;
+            if (!host->dispatchNext(std::chrono::milliseconds(20)))
+                throw std::runtime_error("Dispatch common X11 Host resize failed");
+        }
+        throw std::runtime_error("Common X11 Host client extent did not update");
+    }
+    gfx::Surface surface() const noexcept { return {gfx::SurfaceKind::Xcb, nullptr, connection, window}; }
+    void* win32Handle() const noexcept { return nullptr; }
+    bool displayIntact() const noexcept {
+        if (!connection || xcb_connection_has_error(connection)) return false;
+        std::unique_ptr<xcb_get_geometry_reply_t, decltype(&std::free)> geometry(
+            xcb_get_geometry_reply(connection, xcb_get_geometry(connection, window), nullptr), &std::free);
+        return bool(geometry);
+    }
+private:
+    std::unique_ptr<graphics_ui::x11::Host> host;
+    core::HostWindowHandle handle;
+    xcb_connection_t* connection{};
+    xcb_window_t window{};
 };
 #else
 // The Linux fixture uses a mapped XCB window in the caller's display. The
@@ -488,7 +539,11 @@ int main(int argc, char* argv[]) {
                   << " validation=pass zero_copy=pass lifetime=pass adapter=" << std::quoted(adapter.name)
                   << " adapter_id=" << adapter.id.value << " software=" << adapter.softwareAdapter
                   << " backend=" << (backend == gfx::Backend::Vulkan ? "vulkan" : "d3d12")
-                  << " surface_format=" << (native_format == gfx::Format::BGRA8UNorm ? "bgra8" : "rgba8") << '\n';
+                  << " surface_format=" << (native_format == gfx::Format::BGRA8UNorm ? "bgra8" : "rgba8")
+#ifdef GRAPHICSUI_TEST_X11_HOST
+                  << " host_window=x11_application_host"
+#endif
+                  << '\n';
         return EXIT_SUCCESS;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

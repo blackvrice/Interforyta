@@ -1,6 +1,6 @@
 # P11-12 — 공통 Application Host portable 계약 및 Win32 protocol fixture
 
-2026-11-29. P11-05 물리 Linux 수용과 P11-06 Metal 장비가 필요한 조건을 우회해 완료로 처리하지 않고, 선행 조건이 충족된 P11-11의 OS 독립 기반을 독립 ID P11-12로 분리했다. 이 항목은 portable Core 계약 및 숨김 Win32 protocol fixture까지만 수용한다. 당시 Linux native window/IME(실제 디스플레이 protocol), AppKit, Windows product host/IMM32 연결 및 실제 IME·다중 모니터는 P11-11/후속 P19-05 범위였다. **후속 P11-13**에서 실제 Windows Settings product/IMM32 연결을 검증했다. [제품 연동과 검증](P11_WIN32_SETTINGS_HOST.md).
+2026-11-29. P11-05 물리 Linux 수용과 P11-06 Metal 장비가 필요한 조건을 우회해 완료로 처리하지 않고, 선행 조건이 충족된 P11-11의 OS 독립 기반을 독립 ID P11-12로 분리했다. 이 항목은 portable Core 계약 및 숨김 Win32 protocol fixture까지만 수용한다. 당시 Linux native window/IME(실제 디스플레이 protocol), AppKit, Windows product host/IMM32 연결 및 실제 IME·다중 모니터는 P11-11/후속 P19-05 범위였다. **후속 P11-13**에서 실제 Windows Settings product/IMM32 연결을 검증했다. [제품 연동과 검증](P11_WIN32_SETTINGS_HOST.md). 후속 P11-14는 선택형 Linux X11/XCB native Host 및 local XIM UTF-8 commit·clipboard/실제 software surface를 검증했다. [Linux Host](P11_LINUX_X11_HOST.md). 외부 IME inline preedit와 macOS AppKit은 후속 범위다.
 
 ## 공개 API와 소유권
 

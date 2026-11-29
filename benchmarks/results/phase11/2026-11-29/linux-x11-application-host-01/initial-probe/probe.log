@@ -1,0 +1,32 @@
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+Package x11-xcb was not found in the pkg-config search path.
+Perhaps you should add the directory containing `x11-xcb.pc'
+to the PKG_CONFIG_PATH environment variable
+Package 'x11-xcb', required by 'virtual:world', not found
+Package 'xtst', required by 'virtual:world', not found
+Package 'xkbcommon-x11', required by 'virtual:world', not found
+dpkg-query: no packages found matching libx11-xcb-dev
+dpkg-query: no packages found matching libxtst-dev
+libx11-dev:amd64	2:1.8.7-1ubuntu0.1
+libxcb1-dev:amd64	1.15-1ubuntu2
+xvfb	2:21.1.12-1ubuntu1.9
+ls: cannot access '/usr/include/X11/Xlib-xcb.h': No such file or directory
+ls: cannot access '/usr/include/X11/extensions/XTest.h': No such file or directory
+-rw-r--r-- 1 root root 30994 Oct  8 11:13 /usr/include/X11/XKBlib.h
+-rw-r--r-- 1 root root 99853 Oct  8 11:13 /usr/include/X11/Xlib.h
+C
+C.utf8
+POSIX
+/usr/bin/Xvfb

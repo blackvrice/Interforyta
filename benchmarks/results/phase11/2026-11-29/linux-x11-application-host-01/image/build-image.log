@@ -1,0 +1,101 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 241B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/graphicsui-linux-glyph-validation:20261128
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/graphicsui-linux-glyph-validation:20261128@sha256:d0136510a40477b79f7167fa596aa5f5c02dca87626b2b5670ff7e662ef8570f
+#4 resolve docker.io/library/graphicsui-linux-glyph-validation:20261128@sha256:d0136510a40477b79f7167fa596aa5f5c02dca87626b2b5670ff7e662ef8570f 0.0s done
+#4 DONE 0.0s
+
+#5 [2/2] RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libx11-xcb-dev libxtst-dev && rm -rf /var/lib/apt/lists/*
+#5 1.282 Get:1 https://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
+#5 1.282 Get:2 https://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+#5 2.360 Get:3 https://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1514 kB]
+#5 2.512 Get:4 https://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+#5 2.839 Get:5 https://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+#5 3.169 Get:6 https://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+#5 3.464 Get:7 https://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]
+#5 3.770 Get:8 https://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [2277 kB]
+#5 4.185 Get:9 https://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [55.6 kB]
+#5 4.192 Get:10 https://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1563 kB]
+#5 5.435 Get:11 https://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
+#5 5.549 Get:12 https://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
+#5 5.557 Get:13 https://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [61.7 kB]
+#5 5.561 Get:14 https://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2403 kB]
+#5 5.720 Get:15 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1843 kB]
+#5 5.842 Get:16 https://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2184 kB]
+#5 5.982 Get:17 https://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [36.0 kB]
+#5 5.985 Get:18 https://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [49.0 kB]
+#5 5.989 Get:19 https://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [669 B]
+#5 6.044 Fetched 34.2 MB in 6s (5869 kB/s)
+#5 6.044 Reading package lists...
+#5 6.584 Reading package lists...
+#5 7.105 Building dependency tree...
+#5 7.225 Reading state information...
+#5 7.333 The following additional packages will be installed:
+#5 7.333   libxtst6
+#5 7.350 The following NEW packages will be installed:
+#5 7.350   libx11-xcb-dev libxtst-dev libxtst6
+#5 8.318 0 upgraded, 3 newly installed, 0 to remove and 49 not upgraded.
+#5 8.318 Need to get 38.3 kB of archives.
+#5 8.318 After this operation, 194 kB of additional disk space will be used.
+#5 8.318 Get:1 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 libx11-xcb-dev amd64 2:1.8.7-1ubuntu0.1 [9954 B]
+#5 8.753 Get:2 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 libxtst6 amd64 2:1.2.3-1.1ubuntu0.1 [12.6 kB]
+#5 8.861 Get:3 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 libxtst-dev amd64 2:1.2.3-1.1ubuntu0.1 [15.8 kB]
+#5 8.987 debconf: delaying package configuration, since apt-utils is not installed
+#5 9.010 Fetched 38.3 kB in 2s (25.5 kB/s)
+#5 9.030 Selecting previously unselected package libx11-xcb-dev:amd64.
+#5 9.030 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 25676 files and directories currently installed.)
+#5 9.119 Preparing to unpack .../libx11-xcb-dev_2%3a1.8.7-1ubuntu0.1_amd64.deb ...
+#5 9.123 Unpacking libx11-xcb-dev:amd64 (2:1.8.7-1ubuntu0.1) ...
+#5 9.160 Selecting previously unselected package libxtst6:amd64.
+#5 9.161 Preparing to unpack .../libxtst6_2%3a1.2.3-1.1ubuntu0.1_amd64.deb ...
+#5 9.171 Unpacking libxtst6:amd64 (2:1.2.3-1.1ubuntu0.1) ...
+#5 9.198 Selecting previously unselected package libxtst-dev:amd64.
+#5 9.200 Preparing to unpack .../libxtst-dev_2%3a1.2.3-1.1ubuntu0.1_amd64.deb ...
+#5 9.208 Unpacking libxtst-dev:amd64 (2:1.2.3-1.1ubuntu0.1) ...
+#5 9.246 Setting up libx11-xcb-dev:amd64 (2:1.8.7-1ubuntu0.1) ...
+#5 9.261 Setting up libxtst6:amd64 (2:1.2.3-1.1ubuntu0.1) ...
+#5 9.276 Setting up libxtst-dev:amd64 (2:1.2.3-1.1ubuntu0.1) ...
+#5 9.290 Processing triggers for libc-bin (2.39-0ubuntu8.9) ...
+#5 DONE 9.4s
+
+#6 exporting to image
+#6 exporting layers 0.1s done
+#6 exporting manifest sha256:72eaf1911c2ba29a623b518451415e05eab7c6e0ea6013af999b013dd4f23838 0.0s done
+#6 exporting config sha256:06be8ef4e90e85318887fd1342c9be3229b4bf8f7448b65b1272f38296f7a60f 0.0s done
+#6 exporting attestation manifest sha256:736d70201f1b1b9c5aa4e99975c46406821c226af3e4f7c3e58ad01665268a67 0.0s done
+#6 exporting manifest list sha256:530995c6f8d74393fd40c3824be800d30166d37be3bb268497e17b2adbda2df7 0.0s done
+#6 naming to docker.io/library/graphicsui-linux-host-validation:20261129
+#6 naming to docker.io/library/graphicsui-linux-host-validation:20261129 done
+#6 unpacking to docker.io/library/graphicsui-linux-host-validation:20261129 0.0s done
+#6 DONE 0.3s
