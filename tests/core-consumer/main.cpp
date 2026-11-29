@@ -1,3 +1,4 @@
+#include <graphics-ui/core/application_host.hpp>
 #include <graphics-ui/core/controls.hpp>
 #include <graphics-ui/core/document.hpp>
 #include <graphics-ui/core/document_ir.hpp>
@@ -14,6 +15,23 @@ static_assert(version.major == 0 && version.minor == 0 && version.patch == 1);
 
 int main(int argc, char** argv) {
     if (loadDocumentIr({}) != std::unexpected(ErrorCode::invalid_argument)) return 1;
+    {
+        auto application = ApplicationHost::create();
+        if (!application) return 1;
+        const auto window = (*application)->openWindow({300, 200, 1.5, false});
+        if (!window) return 1;
+        const auto context = (*application)->context(*window);
+        if (!context || context->tree.commit(std::array<ComponentSpec, 1>{{{std::nullopt, 1, 1}}}) != 1) return 1;
+        const auto root = context->tree.snapshot();
+        if (!root) return 1;
+        const auto root_handle = root->components.front().handle;
+        if (!context->input.setFocusable(root_handle, true) || !(*application)->setFocused(*window, true)) return 1;
+        const auto traversed = (*application)->key(*window, {KeyAction::down, {keyCode(LogicalKey::tab)}});
+        if (!traversed || !traversed->handled ||
+            (*application)->toLogical(*window, {150, 90}) != LayoutPoint{100, 60} ||
+            !(*application)->closeWindow(*window) || (*application)->state(*window) != std::unexpected(ErrorCode::stale_handle)) return 1;
+    }
+
     Document document;
     if (argc == 2) {
         std::ifstream input(argv[1], std::ios::binary | std::ios::ate);

@@ -1,0 +1,33 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/p11-12-host-win-release-01/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/p11-12-host-win-release-01/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/p11-12-host-win-release-01
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 7
+    Start 7: core_application_host_contracts
+
+7: Test command: D:\source\GraphicsUI\out\p11-12-host-win-release-01\gui_core_application_host_tests.exe
+7: Working Directory: D:/source/GraphicsUI/out/p11-12-host-win-release-01
+7: Test timeout computed to be: 60
+7: application_host_checks=41 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+1/2 Test #7: core_application_host_contracts ....   Passed    0.03 sec
+test 8
+    Start 8: application_host_win32_contracts
+
+8: Test command: D:\source\GraphicsUI\out\p11-12-host-win-release-01\gui_win32_application_host_tests.exe
+8: Working Directory: D:/source/GraphicsUI/out/p11-12-host-win-release-01
+8: Test timeout computed to be: 30
+8: win32_application_host_checks=25 hidden_hwnds=2 message_protocol=pass dpi=pass key=pass pointer=pass scroll=pass utf16=pass ime_fixture=pass clipboard_fixture=pass lifecycle=pass
+2/2 Test #8: application_host_win32_contracts ...   Passed    0.04 sec
+
+The following tests passed:
+	core_application_host_contracts
+	application_host_win32_contracts
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.08 sec

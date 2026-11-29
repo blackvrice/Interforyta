@@ -1,0 +1,78 @@
+[OUTPUT] 
+Internal ctest changing into directory: /tmp/host-o3
+
+[HANDLER_VERBOSE_OUTPUT] 
+UpdateCTestConfiguration  from :/tmp/host-o3/DartConfiguration.tcl
+
+Parse Config file:/tmp/host-o3/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/host-o3/DartConfiguration.tcl
+Parse Config file:/tmp/host-o3/DartConfiguration.tcl
+[HANDLER_OUTPUT] 
+Test project /tmp/host-o3
+
+[HANDLER_VERBOSE_OUTPUT] 
+Constructing a list of tests
+
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 6
+[HANDLER_OUTPUT] 
+    Start  6: core_input_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+6: Test command: /tmp/host-o3/gui_core_input_tests
+
+6: Working Directory: /tmp/host-o3
+6: Test timeout computed to be: 60
+[HANDLER_OUTPUT] 
+1/3 Test  #6: core_input_contracts ..............
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 7
+
+[HANDLER_OUTPUT] 
+    Start  7: core_application_host_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+7: Test command: /tmp/host-o3/gui_core_application_host_tests
+
+7: Working Directory: /tmp/host-o3
+7: Test timeout computed to be: 60
+7: application_host_checks=47 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+[HANDLER_OUTPUT] 
+2/3 Test  #7: core_application_host_contracts ...
+   Passed    0.01 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 15
+
+[HANDLER_OUTPUT] 
+    Start 15: core_text_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+15: Test command: /tmp/host-o3/gui_core_text_tests "/ui/third_party/unicode/17.0.0/GraphemeBreakTest.txt"
+
+15: Working Directory: /tmp/host-o3
+15: Test timeout computed to be: 1500
+15: {"unicode":"17.0.0","corpus_cases":766}
+[HANDLER_OUTPUT] 
+3/3 Test #15: core_text_contracts ...............
+   Passed    0.01 sec
+[HANDLER_VERBOSE_OUTPUT] 
+
+The following tests passed:
+
+	core_input_contracts
+	core_application_host_contracts
+	core_text_contracts
+[HANDLER_OUTPUT] 
+
+100% tests passed, 0 tests failed out of 3
+
+
+Total Test time (real) =   0.05 sec

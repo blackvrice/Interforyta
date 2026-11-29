@@ -1,0 +1,66 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/p11-12-host-win-asan-01/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/p11-12-host-win-asan-01/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/p11-12-host-win-asan-01
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 4
+    Start  4: core_lifecycle_contracts
+
+4: Test command: D:\source\GraphicsUI\out\p11-12-host-win-asan-01\gui_core_lifecycle_tests.exe
+4: Working Directory: D:/source/GraphicsUI/out/p11-12-host-win-asan-01
+4: Test timeout computed to be: 1500
+1/6 Test  #4: core_lifecycle_contracts ...........   Passed    0.07 sec
+test 6
+    Start  6: core_input_contracts
+
+6: Test command: D:\source\GraphicsUI\out\p11-12-host-win-asan-01\gui_core_input_tests.exe
+6: Working Directory: D:/source/GraphicsUI/out/p11-12-host-win-asan-01
+6: Test timeout computed to be: 60
+2/6 Test  #6: core_input_contracts ...............   Passed    0.07 sec
+test 7
+    Start  7: core_application_host_contracts
+
+7: Test command: D:\source\GraphicsUI\out\p11-12-host-win-asan-01\gui_core_application_host_tests.exe
+7: Working Directory: D:/source/GraphicsUI/out/p11-12-host-win-asan-01
+7: Test timeout computed to be: 60
+7: application_host_checks=47 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+3/6 Test  #7: core_application_host_contracts ....   Passed    0.07 sec
+test 8
+    Start  8: application_host_win32_contracts
+
+8: Test command: D:\source\GraphicsUI\out\p11-12-host-win-asan-01\gui_win32_application_host_tests.exe
+8: Working Directory: D:/source/GraphicsUI/out/p11-12-host-win-asan-01
+8: Test timeout computed to be: 30
+8: win32_application_host_checks=25 hidden_hwnds=2 message_protocol=pass dpi=pass key=pass pointer=pass scroll=pass utf16=pass ime_fixture=pass clipboard_fixture=pass lifecycle=pass
+4/6 Test  #8: application_host_win32_contracts ...   Passed    0.10 sec
+test 13
+    Start 13: core_controls_contracts
+
+13: Test command: D:\source\GraphicsUI\out\p11-12-host-win-asan-01\gui_core_controls_tests.exe
+13: Working Directory: D:/source/GraphicsUI/out/p11-12-host-win-asan-01
+13: Test timeout computed to be: 60
+5/6 Test #13: core_controls_contracts ............   Passed    0.07 sec
+test 16
+    Start 16: core_text_contracts
+
+16: Test command: D:\source\GraphicsUI\out\p11-12-host-win-asan-01\gui_core_text_tests.exe "D:/source/GraphicsUI/third_party/unicode/17.0.0/GraphemeBreakTest.txt"
+16: Working Directory: D:/source/GraphicsUI/out/p11-12-host-win-asan-01
+16: Test timeout computed to be: 1500
+16: {"unicode":"17.0.0","corpus_cases":766}
+6/6 Test #16: core_text_contracts ................   Passed    0.11 sec
+
+The following tests passed:
+	core_lifecycle_contracts
+	core_input_contracts
+	core_application_host_contracts
+	application_host_win32_contracts
+	core_controls_contracts
+	core_text_contracts
+
+100% tests passed, 0 tests failed out of 6
+
+Total Test time (real) =   0.50 sec

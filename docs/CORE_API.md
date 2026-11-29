@@ -105,6 +105,10 @@ if (!result || !result->handled) return 1;
 ```
 
 <a id="layout"></a>
+## 공통 Application Host
+
+`<graphics-ui/core/application_host.hpp>`는 OS 독립 창별 tree/dispatcher session, stable logical keys, native focus/capture·물리 DPI 및 scroll, UTF-8 commit/IME preview token, clipboard callback 계약을 제공한다. `ApplicationHost`가 owner thread 및 window generation을 검증하고 native 자원은 platform host가 관리한다. 기존 독립 InputDispatcher/DocumentSession 경로는 유지한다. [공개 API, Win32 protocol 및 portable 검증](P11_APPLICATION_HOST.md).
+
 ## 레이아웃
 
 `graphics-ui/core/layout.hpp`의 `measureLayout()`은 `ComponentSnapshot`과 컴포넌트별 `LayoutNode`를 받아 논리 단위로 크기를 계산한다. 마운트된 각 컴포넌트의 세대 핸들에 설명을 하나씩 연결한다. 설명을 제공하는 순서는 자유다. 유효 가시성이 꺼진 하위 트리는 내용 측정·배치·hit-test에서 빠진다.

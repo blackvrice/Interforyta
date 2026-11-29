@@ -1,0 +1,60 @@
+  233 |     require(host->scroll(second.handle, {{50, 25}, 0, 3, HostScrollUnit::line}));
+      |             ~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[29/81] Linking CXX executable gui_core_application_host_tests
+[30/81] Building CXX object CMakeFiles/gui_core_docking_tests.dir/tests/core_docking_tests.cpp.o
+[31/81] Linking CXX executable gui_core_docking_tests
+[32/81] Building CXX object CMakeFiles/gui_core_layout_tests.dir/tests/core_layout_tests.cpp.o
+/ui/tests/core_layout_tests.cpp: In function 'graphics_ui::core::LayoutNode {anonymous}::container(graphics_ui::core::ComponentHandle, graphics_ui::core::LayoutKind, graphics_ui::core::LayoutInsets, double)':
+/ui/tests/core_layout_tests.cpp:24:30: warning: missing initializer for member 'graphics_ui::core::LayoutNode::intrinsic_revision' [-Wmissing-field-initializers]
+   24 |     return {handle, style, {}};
+      |                              ^
+/ui/tests/core_layout_tests.cpp: In function 'graphics_ui::core::LayoutNode {anonymous}::leaf(graphics_ui::core::ComponentHandle, graphics_ui::core::LayoutSize)':
+/ui/tests/core_layout_tests.cpp:28:96: warning: missing initializer for member 'graphics_ui::core::LayoutNode::intrinsic_revision' [-Wmissing-field-initializers]
+   28 |     return {handle, {}, [size](const LayoutConstraints&) -> Result<LayoutSize> { return size; }};
+      |                                                                                                ^
+/ui/tests/core_layout_tests.cpp: In function 'void {anonymous}::nestedGeometryAndHitOrder()':
+/ui/tests/core_layout_tests.cpp:56:10: warning: missing initializer for member 'graphics_ui::core::LayoutNode::intrinsic_revision' [-Wmissing-field-initializers]
+   56 |         }},
+      |          ^
+/ui/tests/core_layout_tests.cpp: In function 'void {anonymous}::resizeConstraintsAndOverflow()':
+/ui/tests/core_layout_tests.cpp:94:6: warning: missing initializer for member 'graphics_ui::core::LayoutNode::intrinsic_revision' [-Wmissing-field-initializers]
+   94 |     }};
+      |      ^
+/ui/tests/core_layout_tests.cpp: In function 'void {anonymous}::gridLayoutAndResize()':
+/ui/tests/core_layout_tests.cpp:138:6: warning: missing initializer for member 'graphics_ui::core::LayoutNode::intrinsic_revision' [-Wmissing-field-initializers]
+  138 |     }};
+      |      ^
+/ui/tests/core_layout_tests.cpp:143:6: warning: missing initializer for member 'graphics_ui::core::LayoutNode::intrinsic_revision' [-Wmissing-field-initializers]
+  143 |     }};
+      |      ^
+[33/81] Linking CXX executable gui_core_layout_tests
+[34/81] Building CXX object CMakeFiles/gui_core_controls_tests.dir/tests/core_controls_tests.cpp.o
+FAILED: CMakeFiles/gui_core_controls_tests.dir/tests/core_controls_tests.cpp.o 
+/usr/bin/c++  -I/ui/include -I/tmp/graphicsui/generated/include -O3 -DNDEBUG -std=gnu++23 -Wall -Wextra -Wpedantic -MD -MT CMakeFiles/gui_core_controls_tests.dir/tests/core_controls_tests.cpp.o -MF CMakeFiles/gui_core_controls_tests.dir/tests/core_controls_tests.cpp.o.d -o CMakeFiles/gui_core_controls_tests.dir/tests/core_controls_tests.cpp.o -c /ui/tests/core_controls_tests.cpp
+/ui/tests/core_controls_tests.cpp: In function 'void {anonymous}::textInputEditsGraphemesAndHistory()':
+/ui/tests/core_controls_tests.cpp:346:28: warning: loop variable 'malformed' creates a copy from type 'const std::string' {aka 'const std::__cxx11::basic_string<char>'} [-Wrange-loop-construct]
+  346 |     for (const std::string malformed : {std::string("\xed\xa0\x80"), std::string("line\n"), std::string(129, 'x')}) {
+      |                            ^~~~~~~~~
+/ui/tests/core_controls_tests.cpp:346:28: note: use reference type to prevent copying
+  346 |     for (const std::string malformed : {std::string("\xed\xa0\x80"), std::string("line\n"), std::string(129, 'x')}) {
+      |                            ^~~~~~~~~
+      |                            &
+during RTL pass: cprop
+/ui/tests/core_controls_tests.cpp: In function 'void {anonymous}::toggleProposesThroughState()':
+/ui/tests/core_controls_tests.cpp:136:1: internal compiler error: in try_forward_edges, at cfgcleanup.cc:580
+  136 | }
+      | ^
+0x1153298 internal_error(char const*, ...)
+	???:0
+0x1147927 fancy_abort(char const*, int, char const*)
+	???:0
+Please submit a full bug report, with preprocessed source (by using -freport-bug).
+Please include the complete backtrace with any bug report.
+See <file:///usr/share/doc/gcc-13/README.Bugs> for instructions.
+[35/81] Building CXX object CMakeFiles/gui_core_style_tests.dir/tests/core_style_tests.cpp.o
+[36/81] Building CXX object CMakeFiles/gui_core_render_tests.dir/tests/core_render_tests.cpp.o
+/ui/tests/core_render_tests.cpp: In function 'graphics_ui::core::LayoutNode {anonymous}::fixedBox(graphics_ui::core::ComponentHandle, double, double, graphics_ui::core::LayoutKind)':
+/ui/tests/core_render_tests.cpp:27:30: warning: missing initializer for member 'graphics_ui::core::LayoutNode::intrinsic_revision' [-Wmissing-field-initializers]
+   27 |     return {target, style, {}};
+      |                              ^
+ninja: build stopped: subcommand failed.
