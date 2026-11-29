@@ -63,6 +63,7 @@ struct SettingsFrameTiming {
 struct NameComposition {
     std::string text;
     TextSelection caret, range;
+    std::vector<TextFeedbackSpan> feedback{}; // Projected grapheme ranges in text.
 };
 
 inline ThemeDefinition settingsTheme(bool dark) {
@@ -308,12 +309,26 @@ public:
                     name_paint.push_back(commands[index][0]);
                     for (const auto& region : decoration.selection) name_paint.emplace_back(region);
                     if (composition) {
-                        const auto clause = decorate_name(label, composition->range);
-                        for (const auto& region : clause.selection) {
-                            const auto& rect = region.bounds;
-                            name_paint.emplace_back(FillRect{{rect.x, rect.y + std::max(0.0, rect.height - 1.5),
-                                rect.width, std::min(rect.height, 1.5)}, label.color});
-                        }
+                        const auto paint_feedback = [&](TextSelection range, TextFeedbackStyle style) {
+                            const auto clause = decorate_name(label, range);
+                            for (const auto& region : clause.selection) {
+                                if (hasTextFeedback(style, TextFeedbackStyle::reverse | TextFeedbackStyle::highlight |
+                                        TextFeedbackStyle::primary))
+                                    name_paint.emplace_back(region);
+                                if (hasTextFeedback(style, TextFeedbackStyle::underline | TextFeedbackStyle::secondary |
+                                        TextFeedbackStyle::tertiary)) {
+                                    const auto thickness = hasTextFeedback(style, TextFeedbackStyle::secondary) ? 2.5 :
+                                        hasTextFeedback(style, TextFeedbackStyle::underline) ? 1.5 : 0.75;
+                                    const auto& rect = region.bounds;
+                                    name_paint.emplace_back(FillRect{{rect.x, rect.y + std::max(0.0, rect.height - thickness),
+                                        rect.width, std::min(rect.height, thickness)}, label.color});
+                                }
+                            }
+                        };
+                        if (composition->feedback.empty())
+                            paint_feedback(composition->range, TextFeedbackStyle::underline);
+                        else for (const auto& span : composition->feedback)
+                            paint_feedback({span.begin, span.end}, span.style);
                     }
                     name_paint.push_back(std::move(commands[index][1]));
                     name_paint.emplace_back(decoration.caret);

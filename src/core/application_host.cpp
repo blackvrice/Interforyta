@@ -390,14 +390,20 @@ Result<HostCompositionHandle> ApplicationHost::beginComposition(HostWindowHandle
 
 Result<void> ApplicationHost::updateComposition(HostWindowHandle handle, HostCompositionHandle token,
     std::string_view utf8, TextSelection selection) {
+    return updateComposition(handle, token, utf8, selection, {});
+}
+
+Result<void> ApplicationHost::updateComposition(HostWindowHandle handle, HostCompositionHandle token,
+    std::string_view utf8, TextSelection selection, std::span<const TextFeedbackSpan> feedback) {
     auto found = impl_->find(handle);
     if (!found) return std::unexpected(found.error());
-    if (!validText(utf8) || !validSelection(utf8, selection)) return std::unexpected(ErrorCode::invalid_argument);
+    if (!validSelection(utf8, selection) || !validateTextFeedback(utf8, feedback))
+        return std::unexpected(ErrorCode::invalid_argument);
     auto& window = **found;
     Impl::Operation operation(*impl_);
     auto current = impl_->matching(window, token);
     if (!current) return std::unexpected(current.error());
-    auto result = window.callbacks.text({HostTextAction::update, current->target, token, utf8, selection});
+    auto result = window.callbacks.text({HostTextAction::update, current->target, token, utf8, selection, feedback});
     if (!result) return result;
     return impl_->reconcile(window);
 }

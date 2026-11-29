@@ -55,6 +55,7 @@ struct Window {
             reentry_blocked = this->host.closeWindow(handle) == std::unexpected(ErrorCode::busy);
             if (event.action == HostTextAction::cancel) {
                 preview.clear();
+                feedback.clear();
                 ++cancels;
                 if (reject_cancel) return std::unexpected(ErrorCode::evaluation_failed);
                 return {};
@@ -62,11 +63,13 @@ struct Window {
             if (event.target != text_handle) return std::unexpected(ErrorCode::invalid_argument);
             if (event.action == HostTextAction::start) {
                 ++starts;
+                feedback.clear();
                 return {};
             }
             if (event.action == HostTextAction::update) {
                 preview = event.utf8;
                 cursor = event.selection;
+                feedback.assign(event.feedback.begin(), event.feedback.end());
                 return {};
             }
             if (reject_publication) return std::unexpected(ErrorCode::evaluation_failed);
@@ -75,6 +78,7 @@ struct Window {
             auto edited = text->edit(**session, {TextEditAction::replace_selection, event.utf8});
             if (!edited) return std::unexpected(edited.error());
             preview.clear();
+            feedback.clear();
             ++commits;
             return {};
         };
@@ -139,6 +143,7 @@ struct Window {
     PointerEvent last_pointer;
     TextSelection cursor;
     std::string preview, clipboard;
+    std::vector<TextFeedbackSpan> feedback;
     unsigned hit_calls{}, scrolls{}, text_events{}, starts{}, commits{}, cancels{}, activations{}, shortcuts{};
     unsigned clipboard_reads{}, clipboard_writes{}, pointer_cancels{};
     bool reentry_blocked{}, clipboard_recursion_blocked{}, reject_publication{}, reject_cancel{}, callback_error{};
@@ -174,9 +179,31 @@ void verifyHost() {
     const auto composition = require(host->beginComposition(first.handle));
     require(host->updateComposition(first.handle, composition, "한글", {3, 6}));
     check(first.preview == "한글" && first.cursor == TextSelection{3, 6} && first.text->text() == "base🙂", "Preview edited model");
+    const std::array<TextFeedbackSpan, 2> styled{{{0, 3, TextFeedbackStyle::underline},
+        {3, 6, TextFeedbackStyle::highlight | TextFeedbackStyle::primary}}};
+    require(host->updateComposition(first.handle, composition, "한글", {3, 6}, styled));
+    check(first.feedback == std::vector(styled.begin(), styled.end()) && first.text->text() == "base🙂",
+        "Feedback did not preserve preview/model");
+    check(require(projectTextFeedback("e\xcc\x81Z", 1, 2,
+        std::array{TextFeedbackSpan{0, 2, TextFeedbackStyle::reverse}})) ==
+        std::vector{TextFeedbackSpan{0, 3, TextFeedbackStyle::reverse}}, "Projection split a cross-boundary grapheme");
+    check(projectTextFeedback("e\xcc\x81Z", 2, 0, {}) == std::unexpected(ErrorCode::invalid_argument),
+        "Projection accepted interior preedit offset");
     const auto event_count = first.text_events;
     check(host->updateComposition(first.handle, composition, "한글", {1, 3}) ==
         std::unexpected(ErrorCode::invalid_argument) && first.text_events == event_count, "Interior UTF-8 offset accepted");
+    for (const auto& invalid : std::array<std::array<TextFeedbackSpan, 2>, 6>{{
+            {{{0, 3, TextFeedbackStyle::underline}, {2, 6, TextFeedbackStyle::primary}}},
+            {{{0, 1, TextFeedbackStyle::underline}, {3, 6, TextFeedbackStyle::primary}}},
+            {{{0, 3, TextFeedbackStyle::none}, {3, 6, TextFeedbackStyle::primary}}},
+            {{{0, 3, static_cast<TextFeedbackStyle>(128)}, {3, 6, TextFeedbackStyle::primary}}},
+            {{{3, 6, TextFeedbackStyle::underline}, {0, 3, TextFeedbackStyle::primary}}},
+            {{{0, 3, TextFeedbackStyle::underline}, {6, 7, TextFeedbackStyle::primary}}},
+        }}) {
+        check(host->updateComposition(first.handle, composition, "한글", {3, 6}, invalid) ==
+            std::unexpected(ErrorCode::invalid_argument) && first.text_events == event_count &&
+            first.feedback == std::vector(styled.begin(), styled.end()), "Invalid feedback published or replaced prior state");
+    }
     check(host->commitComposition(first.handle, composition, "\xF0\x80\x80\x80") ==
         std::unexpected(ErrorCode::invalid_argument), "Malformed UTF-8 accepted");
     check(host->commitText(first.handle, "x") == std::unexpected(ErrorCode::busy) &&
@@ -184,18 +211,20 @@ void verifyHost() {
         "Native key/text bypassed active composition");
     first.reject_publication = true;
     check(host->commitComposition(first.handle, composition, "한글") == std::unexpected(ErrorCode::evaluation_failed) &&
-        first.preview == "한글" && first.text->text() == "base🙂", "Failed publication changed preview/model");
+        first.preview == "한글" && first.text->text() == "base🙂" &&
+        first.feedback == std::vector(styled.begin(), styled.end()), "Failed publication changed preview/model");
     first.reject_publication = false;
     require(host->commitComposition(first.handle, composition, "한글"));
-    check(first.text->text() == "base🙂한글" && first.preview.empty() &&
+    check(first.text->text() == "base🙂한글" && first.preview.empty() && first.feedback.empty() &&
         host->commitComposition(first.handle, composition, "again") == std::unexpected(ErrorCode::stale_handle), "Composition committed twice");
 
     const auto invalidated = require(host->beginComposition(first.handle));
-    require(host->updateComposition(first.handle, invalidated, "x", {1, 1}));
+    require(host->updateComposition(first.handle, invalidated, "x", {1, 1},
+        std::array{TextFeedbackSpan{0, 1, TextFeedbackStyle::reverse}}));
     require(first.input->setFocus(first.button_handle));
     require(first.input->setFocus(first.text_handle));
     require(host->synchronizeInput(first.handle));
-    check(first.preview.empty() && first.cancels == 1, "Frame synchronization left invalid composition preview");
+    check(first.preview.empty() && first.feedback.empty() && first.cancels == 1, "Frame synchronization left invalid composition preview");
     check(host->commitComposition(first.handle, invalidated, "bad") == std::unexpected(ErrorCode::stale_handle) &&
         first.preview.empty() && first.cancels == 1, "Blur/refocus revived stale IME");
     const auto newer = require(host->beginComposition(first.handle));

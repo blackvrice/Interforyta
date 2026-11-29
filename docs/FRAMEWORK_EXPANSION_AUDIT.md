@@ -46,7 +46,7 @@ GraphicsSDK 공개 헤더에는 `gfx::Device`, `CommandQueue::submit`, `Fence`, 
 | GUI-UP-05 | Win32 OLE 예제와 일부 내부 드롭; 범용 payload+OS bridge 미완 | P12-04,05 | 내부/외부 파일 drop, capture/cancel/DPI, R3-01,R3-10 |
 | GUI-UP-06 | Graph는 Game Editor 예제에 국한 | P12-09 | 공개 node graph library, R3 trigger canvas |
 | GUI-UP-07 | DirectWrite 제품 경로, portable 후보 연구 단계 | P13-06, P19-05 | shaping/raster·fallback·한국어/다국어; SDK-02, R1-10,R8-02/03 |
-| GUI-UP-08 | 입력에 Win32 virtual-key 의존, host마다 메시지 변환 | P11-11, P12-05, P11-12, P11-13, P11-14, P11-15, P11-16 | canonical key/IME/clipboard/window/DPI, R1-03,R1-08 |
+| GUI-UP-08 | 입력에 Win32 virtual-key 의존, host마다 메시지 변환 | P11-11, P12-05, P11-12, P11-13, P11-14, P11-15, P11-16, P11-17, P11-18 | canonical key/IME/clipboard/window/DPI, R1-03,R1-08 |
 | GUI-UP-09 | List/Tree stable key 단일 선택 | P12-06 | range/add/remove, 정렬/필터/가시 범위, R3-02 |
 | GUI-UP-10 | P9-06 실제 표면 resize 실패 | P11-09 | 원래 물리 GPU 300초+20초 수용, 실패 원인 SDK upstream 분리; R2-06,R4-05,R8-05 |
 | GUI-UP-11 | P9-05 게임 에디터, P9-07 게임 runtime 미진행 | P17-01~07 | HUD/world/gamepad, 예산·기본 실행 권한 제한, R7 |

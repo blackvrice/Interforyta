@@ -33,6 +33,8 @@ using core::HostWindowHandle;
 using core::LogicalKey;
 using core::KeyModifiers;
 using core::PointerButton;
+using core::TextFeedbackSpan;
+using core::TextFeedbackStyle;
 template<class T> using Reply = std::unique_ptr<T, decltype(&std::free)>;
 #if defined(GRAPHICSUI_X11_CALLBACK_SPOT)
 constexpr bool callback_spot_supported = true;
@@ -141,6 +143,7 @@ struct Host::Impl {
         std::optional<core::HostCompositionHandle> composition;
         std::optional<XPoint> last_ime_spot;
         std::u32string preedit;
+        std::vector<TextFeedbackStyle> feedback;
         std::size_t caret{};
         bool protocol_active{}, done_pending{}, discard_orphan{};
         std::bitset<256> pressed;
@@ -308,6 +311,7 @@ struct Host::Impl {
         if (window.composition || window.protocol_active || window.done_pending) window.discard_orphan = true;
         window.composition.reset();
         window.preedit.clear();
+        window.feedback.clear();
         window.caret = 0;
         window.protocol_active = window.done_pending = false;
     }
@@ -343,23 +347,45 @@ struct Host::Impl {
         }
         return true;
     }
-    void publishPreedit(NativeWindow& window, std::u32string next, std::size_t caret) {
-        if (!window.composition || caret > next.size() || next.size() > clipboard_byte_limit) {
+    static TextFeedbackStyle mapFeedback(XIMFeedback native) noexcept {
+        auto style = TextFeedbackStyle::none;
+        if (native & XIMUnderline) style = style | TextFeedbackStyle::underline;
+        if (native & XIMReverse) style = style | TextFeedbackStyle::reverse;
+        if (native & XIMHighlight) style = style | TextFeedbackStyle::highlight;
+        if (native & XIMPrimary) style = style | TextFeedbackStyle::primary;
+        if (native & XIMSecondary) style = style | TextFeedbackStyle::secondary;
+        if (native & XIMTertiary) style = style | TextFeedbackStyle::tertiary;
+        return style;
+    }
+
+    void publishPreedit(NativeWindow& window, std::u32string next,
+        std::vector<TextFeedbackStyle> feedback, std::size_t caret) {
+        if (!window.composition || caret > next.size() || feedback.size() != next.size() ||
+            next.size() > clipboard_byte_limit) {
             callbackFailure(window, ErrorCode::invalid_argument);
             return;
         }
         std::string utf8;
+        std::vector<TextFeedbackSpan> spans;
         std::size_t offset = 0;
         for (std::size_t i = 0; i < next.size(); ++i) {
             if (i == caret) offset = utf8.size();
+            const auto begin = utf8.size();
             if (!appendScalar(utf8, next[i])) { callbackFailure(window, ErrorCode::invalid_argument); return; }
+            const auto style = feedback[i];
+            if (style != TextFeedbackStyle::none) {
+                if (!spans.empty() && spans.back().end == begin && spans.back().style == style)
+                    spans.back().end = utf8.size();
+                else spans.push_back({begin, utf8.size(), style});
+            }
         }
         if (caret == next.size()) offset = utf8.size();
         if (utf8.size() > clipboard_byte_limit) { callbackFailure(window, ErrorCode::limit_exceeded); return; }
-        const auto result = common->updateComposition(window.handle, *window.composition, utf8, {offset, offset});
+        const auto result = common->updateComposition(window.handle, *window.composition, utf8, {offset, offset}, spans);
         if (!result) { callbackFailure(window, result.error()); return; }
         if (!window.composition) return;
         window.preedit = std::move(next);
+        window.feedback = std::move(feedback);
         window.caret = caret;
         callback_event = WindowEvent{window.handle, EventKind::input, true};
     }
@@ -382,6 +408,7 @@ struct Host::Impl {
             return;
         }
         auto next = window.preedit;
+        auto feedback = window.feedback;
         const auto* text = draw.text;
         // Null text deletes a range; null string with feedback only preserves it.
         if (!text || (text->encoding_is_wchar ? text->string.wide_char != nullptr : text->string.multi_byte != nullptr)) {
@@ -406,8 +433,23 @@ struct Host::Impl {
                 }
             }
             next.replace(draw.chg_first, draw.chg_length, insertion);
+            std::vector<TextFeedbackStyle> inserted_feedback(insertion.size(), TextFeedbackStyle::none);
+            if (text && text->feedback)
+                for (std::size_t i = 0; i < insertion.size(); ++i) inserted_feedback[i] = mapFeedback(text->feedback[i]);
+            const auto first = feedback.begin() + draw.chg_first;
+            const auto position = feedback.erase(first, first + draw.chg_length);
+            feedback.insert(position, inserted_feedback.begin(), inserted_feedback.end());
+        } else if (text->feedback) {
+            // A feedback-only XIMText applies length elements at chg_first,
+            // independently of the replacement character count.
+            if (text->length > feedback.size() - static_cast<std::size_t>(draw.chg_first)) {
+                callbackFailure(window, ErrorCode::invalid_argument);
+                return;
+            }
+            for (std::size_t i = 0; i < text->length; ++i)
+                feedback[static_cast<std::size_t>(draw.chg_first) + i] = mapFeedback(text->feedback[i]);
         }
-        publishPreedit(window, std::move(next), static_cast<std::size_t>(draw.caret));
+        publishPreedit(window, std::move(next), std::move(feedback), static_cast<std::size_t>(draw.caret));
     }
     void caretPreedit(NativeWindow& window, XIMPreeditCaretCallbackStruct& caret) {
         if (!window.protocol_active || !window.composition) return;
@@ -423,7 +465,7 @@ struct Host::Impl {
         case XIMLineEnd: position = window.preedit.size(); break;
         default: break;
         }
-        publishPreedit(window, window.preedit, position);
+        publishPreedit(window, window.preedit, window.feedback, position);
         caret.position = static_cast<int>(window.caret);
     }
     void donePreedit(NativeWindow& window) {
@@ -432,7 +474,7 @@ struct Host::Impl {
         if (!window.composition) return;
         // DONE can precede a synthetic COMMIT. Clear the preview but keep
         // the focus-bound token until the subsequent key or cancellation.
-        publishPreedit(window, {}, 0);
+        publishPreedit(window, {}, {}, 0);
         window.done_pending = window.composition.has_value();
     }
     template<class Action> static void invokeCallback(XPointer data, Action&& action) noexcept {
@@ -549,6 +591,7 @@ struct Host::Impl {
                 if (result) {
                     window.composition.reset();
                     window.preedit.clear();
+                    window.feedback.clear();
                     window.caret = 0;
                     window.done_pending = false;
                     return true;

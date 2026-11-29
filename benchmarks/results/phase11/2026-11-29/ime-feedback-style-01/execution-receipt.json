@@ -1,0 +1,67 @@
+{
+  "linux_initial": {
+    "exit_code": 1,
+    "ctest": "3/4",
+    "failure": "Feedback-only draw did not publish: libX11 drops style before XIMText callback on no-string wire bit",
+    "scope": "same-text feedback replacement and no-string limitation diagnostic separated in subsequent fixture; unsupported wire remains P11-18"
+  },
+  "linux_release": {
+    "exit_code": 0,
+    "ctest": "4/4",
+    "external_checks": 77,
+    "local_checks": 149,
+    "core_host_checks": 56,
+    "unicode_cases": 766,
+    "no_string_wire": "libx11_limitation_cancelled"
+  },
+  "linux_asan": {
+    "exit_code": 0,
+    "ctest": "5/5",
+    "optimization": "O2",
+    "asan_lsan": "pass",
+    "styled_draw_rects": 3
+  },
+  "linux_stable": {
+    "exit_code": 0,
+    "ctest": "21/21",
+    "optimization": "O2",
+    "installed_core": "1/1",
+    "consumer_source": "initial literal source; final same UTF-8 bytes reverified independently"
+  },
+  "windows_build": {
+    "exit_code": 0,
+    "compiler": "MSVC 19.44.35228.0"
+  },
+  "windows_cpu": {
+    "ctest": "4/4",
+    "win32_hidden_hwnd_checks": 25,
+    "core_host_checks": 56,
+    "unicode_cases": 766,
+    "styled_draw_rects": 3
+  },
+  "windows_warp": {
+    "exit_code": 0,
+    "ime_preview_changed_pixels": 235,
+    "feedback_changed_pixels": 193,
+    "validation_errors": 0,
+    "all_changed_pixels_inside_username_clip": true,
+    "actual_system_ime": false
+  },
+  "windows_installed_initial": {
+    "exit_code": 1,
+    "build": "failed",
+    "failure": "MSVC CP949 C4819/C2001 reading new UTF-8 Korean literal in standalone consumer (did not inherit root /utf-8)",
+    "disposition": "same UTF-8 bytes expressed as ASCII hex literal; product Core unchanged, separate consumer build"
+  },
+  "windows_installed_final": {
+    "exit_code": 0,
+    "ctest": "1/1"
+  },
+  "linux_installed_final": {
+    "exit_code": 0,
+    "ctest": "1/1",
+    "sdk": "OFF",
+    "x11_host": "OFF",
+    "fixture": "not installed"
+  }
+}

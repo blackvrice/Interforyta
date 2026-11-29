@@ -52,13 +52,15 @@ public:
     }
 
     [[nodiscard]] Result<bool> update(Settings& settings, std::string_view preedit, TextSelection cursor,
-                                      std::optional<TextSelection> replacement = {}) {
+                                      std::optional<TextSelection> replacement = {},
+                                      std::span<const TextFeedbackSpan> feedback = {}) {
         if (synchronize(settings) || !session_) return std::unexpected(ErrorCode::stale_handle);
         const auto range = replacement.value_or(replacement_.value_or(selected_));
         auto boundaries = textBoundaries(preedit);
         if (!boundaries) return std::unexpected(boundaries.error());
         if (!std::ranges::binary_search(boundaries->scalars, cursor.anchor) ||
-            !std::ranges::binary_search(boundaries->scalars, cursor.caret) || !validRange(range))
+            !std::ranges::binary_search(boundaries->scalars, cursor.caret) || !validRange(range) ||
+            !validateTextFeedback(preedit, feedback))
             return std::unexpected(ErrorCode::invalid_argument);
         if (preedit.empty()) {
             const auto changed = preview_.has_value();
@@ -77,8 +79,14 @@ public:
         const auto floor = [&](std::size_t byte) { return *std::prev(std::ranges::upper_bound(graphemes, byte)); };
         const auto ceil = [&](std::size_t byte) { return *std::ranges::lower_bound(graphemes, byte); };
         const auto end = first + preedit.size();
+        std::vector<TextFeedbackSpan> projected_feedback;
+        if (!feedback.empty()) {
+            auto styled = projectTextFeedback(*valid, first, preedit.size(), feedback);
+            if (!styled) return std::unexpected(styled.error());
+            projected_feedback = std::move(*styled);
+        }
         preview_ = NameComposition{std::move(*valid), {ceil(first + cursor.anchor), ceil(first + cursor.caret)},
-                                   {floor(first), ceil(end)}};
+                                   {floor(first), ceil(end)}, std::move(projected_feedback)};
         replacement_ = range;
         mark_ = TextSelection{first, end};
         selection_ = TextSelection{first + cursor.anchor, first + cursor.caret};

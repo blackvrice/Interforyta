@@ -1,5 +1,7 @@
 # P11-16 — Linux X11 XIM 후보 위치(spot) 전달
 
+> 후속 공통 preedit feedback span 및 Settings 표시, 순수 XIM no-string의 libX11 한계는 [P11-17/P11-18](P11_IME_FEEDBACK_STYLE.md)을 참고한다. 이 문서의 검증 결과는 P11-16 실행 당시의 기록이다.
+
 ## 범위
 
 P11-15의 외부 XIM callback-style XIC에 현재 caret baseline을 전달하는 선택형 native API를 연결한다.

@@ -261,6 +261,50 @@ void verifyComposition() {
     require(checked(composition.update(settings, "한", {0, 3}, TextSelection{0, 3}), "apply preview") &&
             composition.preview()->text == "한🙂G" && composition.markedBytes() == TextSelection{0, 3} &&
             settings.name() == "e\xcc\x81🙂G" && settings.nameSelection() == TextSelection{7, 8}, "preview published model state");
+    const std::array<TextFeedbackSpan, 3> feedback{{{0, 1, TextFeedbackStyle::underline},
+        {1, 3, TextFeedbackStyle::highlight}, {3, 6, TextFeedbackStyle::secondary}}};
+    require(checked(composition.update(settings, "A\xcc\x81漢", {6, 6}, TextSelection{0, 3}, feedback),
+                    "apply styled preview") &&
+        composition.preview()->feedback == std::vector<TextFeedbackSpan>{
+            {0, 3, TextFeedbackStyle::underline | TextFeedbackStyle::highlight},
+            {3, 6, TextFeedbackStyle::secondary}} &&
+        settings.name() == "e\xcc\x81🙂G", "Feedback did not project to complete graphemes");
+    const auto stored_feedback = composition.preview()->feedback;
+    require(composition.update(settings, "A\xcc\x81漢", {6, 6}, TextSelection{0, 3},
+        std::array{TextFeedbackSpan{1, 2, TextFeedbackStyle::underline}}) == std::unexpected(ErrorCode::invalid_argument) &&
+        composition.preview()->feedback == stored_feedback, "Rejected feedback changed preview");
+    // A deterministic range-geometry oracle; the production Settings path
+    // supplies shaped rectangles through the same DecorateName callback.
+    const auto decorate = [](const DrawText& draw, TextSelection range) {
+        const auto first = std::min(range.anchor, range.caret), past = std::max(range.anchor, range.caret);
+        NameDecoration result;
+        if (first != past) result.selection.push_back({{draw.bounds.x + 4.0 * first, draw.bounds.y,
+            4.0 * (past - first), 8}, {50, 130, 216, 140}});
+        result.caret = {{draw.bounds.x + 4.0 * range.caret, draw.bounds.y, 2, 8}, draw.color};
+        return result;
+    };
+    settings.render(340, {}, decorate, composition.preview());
+    MockRenderer renderer;
+    checked(renderer.replay(settings.displayList()), "replay styled Settings preview");
+    const auto draws = renderer.recording()->draws();
+    const auto label = std::ranges::find_if(draws, [](const RecordedDraw& item) {
+        const auto* text = std::get_if<DrawText>(&item.command);
+        return text && text->utf8 == "Name: A\xcc\x81漢🙂G";
+    });
+    require(label != draws.end(), "Styled preview text missing");
+    const auto& text = std::get<DrawText>(label->command);
+    const std::array<FillRect, 3> expected{{
+        {{text.bounds.x, text.bounds.y, 12, 8}, {50, 130, 216, 140}},
+        {{text.bounds.x, text.bounds.y + 6.5, 12, 1.5}, text.color},
+        {{text.bounds.x + 12, text.bounds.y + 5.5, 12, 2.5}, text.color},
+    }};
+    for (const auto& fill : expected)
+        require(std::ranges::any_of(draws.begin(), label, [&](const RecordedDraw& item) {
+            const auto* rect = std::get_if<FillRect>(&item.command);
+            return rect && *rect == fill;
+        }), "Styled feedback background/underline missing before text");
+    require(checked(composition.update(settings, "한", {0, 3}, TextSelection{0, 3}), "restore plain preview") &&
+        composition.preview()->feedback.empty(), "Plain Preview retained old feedback");
     require(checked(composition.commit(settings, "漢"), "commit composition") && settings.name() == "漢🙂G" &&
             settings.nameSelection() == TextSelection{3, 3} && !composition.preview(), "explicit replacement did not commit");
     require(checked(settings.editName(session, {TextEditAction::undo}), "undo replacement") &&
@@ -272,7 +316,7 @@ void verifyComposition() {
     require(composition.commit(settings, " stale") == std::unexpected(ErrorCode::stale_handle) &&
             !composition.preview() && settings.name() == "e\xcc\x81🙂G", "retired session committed across focus changes");
     settings.close();
-    std::cout << "Settings composition contracts passed\n";
+    std::cout << "Settings composition contracts passed; feedback_projection=pass feedback_draw_rects=3 legacy_preview=pass\n";
 }
 
 void verifyAccessibility() {

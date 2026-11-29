@@ -176,7 +176,13 @@ public:
         const auto stop = *std::ranges::lower_bound(graphemes, first + event.utf8.size());
         const auto anchor = *std::ranges::lower_bound(graphemes, first + event.selection.anchor);
         const auto caret = *std::ranges::lower_bound(graphemes, first + event.selection.caret);
-        preview_ = NameComposition{std::move(*valid), {anchor, caret}, {start, stop}};
+        std::vector<TextFeedbackSpan> feedback;
+        if (!event.feedback.empty()) {
+            auto projected_feedback = projectTextFeedback(*valid, first, event.utf8.size(), event.feedback);
+            if (!projected_feedback) return std::unexpected(projected_feedback.error());
+            feedback = std::move(*projected_feedback);
+        }
+        preview_ = NameComposition{std::move(*valid), {anchor, caret}, {start, stop}, std::move(feedback)};
         return {};
     }
 

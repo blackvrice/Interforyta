@@ -6,15 +6,15 @@
 ## 현재 작업
 
 - 실제 실행: **없음**
-- 다음 우선: **P11-11** 공통 Application Host 기반 — 미진행(착수 가능)
+- 다음 우선: **P13-01** 대용량 문서 자료구조 비교 — 미진행(착수 가능)
 - 선행 충족은 환경/권한/실기 준비와 별개다. 완료는 해당 ID 범위의 검증을 뜻한다.
 
 | 범위 | 전체 | 완료 | 진행중 | 미진행 | 차단 | QA 대기 | 완료율 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 기존 P0~P10 | 105 | 85 | 13 | 7 | 0 | 0 | 81.0% |
-| 신규 P11~P19 | 87 | 10 | 0 | 74 | 3 | 0 | 11.5% |
-| 전체 | 192 | 95 | 13 | 81 | 3 | 0 | 49.5% |
-| P11 | 17 | 10 | 0 | 5 | 2 | 0 | 58.8% |
+| 신규 P11~P19 | 89 | 11 | 0 | 73 | 5 | 0 | 12.4% |
+| 전체 | 194 | 96 | 13 | 80 | 5 | 0 | 49.5% |
+| P11 | 19 | 11 | 0 | 4 | 4 | 0 | 57.9% |
 | P12 | 11 | 0 | 0 | 11 | 0 | 0 | 0.0% |
 | P13 | 8 | 0 | 0 | 8 | 0 | 0 | 0.0% |
 | P14 | 8 | 0 | 0 | 8 | 0 | 0 | 0.0% |
@@ -29,7 +29,6 @@
 | ID | 내용 | 환경 조건 |
 |---|---|---|
 | P11-06 | Metal 제품 렌더러 | macOS Metal 실제 물리 장치 필요 (가용성 확인 후 실제 실행). |
-| P11-11 | 공통 Application Host 기반 | Linux X11 native/local commit, 외부 callback XIM 및 실제 서버 candidate spot 전달 완료. Preview feedback clause/visual styling과 macOS AppKit native protocol이 남으며 macOS 실행 환경이 필요. 실제 시스템 언어 IME·후보창 표시·physical Linux·Wayland 수용은 별개. |
 | P13-01 | 대용량 문서 자료구조 비교 | 실행 시 확인 |
 
 ## 차단·QA 대기
@@ -38,6 +37,8 @@
 |---|---|---|
 | P11-05 | 차단 | Linux 실제 물리 Vulkan GPU/native desktop 수용 검증: 현재 isolated Docker 환경의 /dev/dri·/dev/dxg 미노출. Linux grayscale native provider/software oracle은 완료했지만 물리 화면·GPU 결과를 대체하지 않는다. Linux 색 글꼴·portable caret/cluster/IME 편집은 P13-06 범위. |
 | P11-09 | 차단 | 원래 physical full-churn 증거 미충족. GTX validation-on 및 Intel UHD 770 독립 resize 메모리 증가; GraphicsSDK/driver 분리 조사 및 실제 장치 gate 필요. |
+| P11-11 | 차단 | Linux X11 inline/XIM spot/supportable feedback 및 Settings 시각 표시 완료. P11-18 순수 no-string XIM wire는 libX11 transport 제약, macOS AppKit integration은 실행 환경 미가용. 실제 시스템 언어 IME/candidate UI·Wayland·physical Linux는 별도 수용. |
+| P11-18 | 차단 | 현재 Ubuntu libX11 1.8.7의 공개 XIM callback에서 no-string wire의 feedback array가 손실되어 deletion과 구별 불가. 공개 API가 정보를 전달하는 libX11/별도 backend 검증 환경 필요. 시스템 패치·비공개 Xlib transport 가로채기는 하지 않음. |
 | P19-04 | 차단 | GitHub 계정 결제/지출 한도 해결 및 실제 CI 재실행이 필요하다. 최종 패키지 선행 조건도 별도 충족해야 한다. |
 
 ## 기존 미완료 작업

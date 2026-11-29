@@ -36,7 +36,8 @@ void must(ui::Result<void> result, std::source_location loc = std::source_locati
         " at line " + std::to_string(loc.line()));
 }
 
-enum class Command { idle, start, replace, caret, done_commit, start_cancel, late_commit, invalid, commit_done, deletion };
+enum class Command { idle, start, replace, restyle, no_string, neutral, caret, done_commit, start_cancel,
+    late_commit, invalid, commit_done, deletion };
 
 // Real external XIM server, on its own XCB connection. No direct access to
 // the Host or its callbacks; all interaction uses Xlib's XIM transport.
@@ -79,17 +80,17 @@ struct Server {
         }
     }
     bool draw(xcb_im_t* im, unsigned first, unsigned length, unsigned caret,
-        std::string_view text, unsigned characters) {
+        std::string_view text, std::initializer_list<uint32_t> styles) {
         size_t encoded_size{};
         char* encoded = xcb_utf8_to_compound_text(text.data(), text.size(), &encoded_size);
-        if (!encoded || encoded_size > UINT16_MAX || characters > 8) { std::free(encoded); return false; }
-        std::array<uint32_t, 8> feedback{};
-        feedback.fill(XCB_XIM_UNDERLINE);
+        if (!encoded || encoded_size > UINT16_MAX) { std::free(encoded); return false; }
+        std::vector<uint32_t> feedback(styles);
         xcb_im_preedit_draw_fr_t frame{};
         frame.chg_first = first; frame.chg_length = length; frame.caret = caret;
         frame.length_of_preedit_string = static_cast<uint16_t>(encoded_size);
         frame.preedit_string = reinterpret_cast<uint8_t*>(encoded);
-        frame.feedback_array.size = characters; frame.feedback_array.items = feedback.data();
+        frame.status = feedback.empty() ? 2 : 0;
+        frame.feedback_array.size = static_cast<uint32_t>(feedback.size()); frame.feedback_array.items = feedback.data();
         xcb_im_preedit_draw_callback(im, ic, &frame);
         std::free(encoded);
         return true;
@@ -108,7 +109,8 @@ struct Server {
         case Command::start:
         case Command::start_cancel:
             xcb_im_preedit_start_callback(im, ic);
-            return draw(im, 0, 0, 2, "A\xe3\x81\x82" "B", 3);
+            return draw(im, 0, 0, 2, "A\xe3\x81\x82" "B",
+                {XCB_XIM_UNDERLINE, XCB_XIM_REVERSE | XCB_XIM_PRIMARY, XCB_XIM_TERTIARY});
         case Command::deletion: {
             xcb_im_preedit_draw_fr_t frame{};
             frame.chg_first = 2; frame.chg_length = 1; frame.caret = 1;
@@ -117,7 +119,24 @@ struct Server {
             return true;
         }
         case Command::replace:
-            return draw(im, 1, 1, 2, "\xe6\xbc\xa2", 1);
+            return draw(im, 1, 1, 2, "\xe6\xbc\xa2", {XCB_XIM_HIGHLIGHT | XCB_XIM_SECONDARY});
+        case Command::restyle:
+            // Xlib transports style changes when the server repeats the
+            // affected text unchanged together with its feedback array.
+            return draw(im, 1, 2, 2, "\xe6\xbc\xa2" "B",
+                {XCB_XIM_UNDERLINE, XCB_XIM_UNDERLINE | XCB_XIM_VISIBLE_TO_CENTER});
+        case Command::no_string: {
+            std::array<uint32_t, 2> feedback{XCB_XIM_UNDERLINE, XCB_XIM_UNDERLINE | XCB_XIM_VISIBLE_TO_CENTER};
+            xcb_im_preedit_draw_fr_t frame{};
+            frame.chg_first = 1; frame.chg_length = 2; frame.caret = 2;
+            frame.status = 1; // no string, feedback-only update
+            frame.feedback_array.size = static_cast<uint32_t>(feedback.size());
+            frame.feedback_array.items = feedback.data();
+            xcb_im_preedit_draw_callback(im, ic, &frame);
+            return true;
+        }
+        case Command::neutral:
+            return draw(im, 1, 1, 2, "\xe6\xbc\xa2", {});
         case Command::caret: {
             xcb_im_preedit_caret_fr_t frame{};
             frame.position = 1; frame.direction = XIMAbsolutePosition; frame.style = XIMIsPrimary;
@@ -132,7 +151,7 @@ struct Server {
             xcb_im_preedit_done_callback(im, ic);
             return true;
         case Command::late_commit: return commit(im, "stale");
-        case Command::invalid: return draw(im, 50, 1, 0, "X", 1);
+        case Command::invalid: return draw(im, 50, 1, 0, "X", {XCB_XIM_UNDERLINE});
         default: return true;
         }
     }
@@ -199,6 +218,7 @@ struct TextWindow {
     ui::ComponentHandle target;
     ui::InputDispatcher* input{};
     std::string preview, committed;
+    std::vector<ui::TextFeedbackSpan> feedback;
     std::unique_ptr<ui::TextInput> model;
     ui::TextSelection selection{};
     std::optional<ui::HostCompositionHandle> token;
@@ -209,11 +229,12 @@ struct TextWindow {
         callbacks.text = [&](const ui::HostTextEvent& event) -> ui::Result<void> {
             if (event.target != target) return std::unexpected(ui::ErrorCode::invalid_argument);
             if (event.action == ui::HostTextAction::start) {
-                ++starts; token = event.composition; return {};
+                ++starts; token = event.composition; feedback.clear(); return {};
             }
             if (event.composition != token) token_mismatch = true;
             if (event.action == ui::HostTextAction::update) {
                 ++updates; preview = event.utf8; selection = event.selection;
+                feedback.assign(event.feedback.begin(), event.feedback.end());
                 reentry_blocked = host.closeWindow(handle) == std::unexpected(ui::ErrorCode::busy);
                 spot_reentry_blocked = host.setImeSpot(handle, target, {1, 2}) == std::unexpected(ui::ErrorCode::busy);
             } else if (event.action == ui::HostTextAction::commit) {
@@ -221,9 +242,9 @@ struct TextWindow {
                 if (!lease || !*lease) return std::unexpected(ui::ErrorCode::stale_handle);
                 const auto result = model->edit(**lease, {ui::TextEditAction::replace_selection, event.utf8});
                 if (!result) return std::unexpected(result.error());
-                ++commits; committed = model->text(); preview.clear(); token.reset();
+                ++commits; committed = model->text(); preview.clear(); feedback.clear(); token.reset();
             } else {
-                ++cancels; preview.clear(); token.reset();
+                ++cancels; preview.clear(); feedback.clear(); token.reset();
             }
             return {};
         };
@@ -325,20 +346,41 @@ int main() try {
     until(*host, server, [&] { return first.preview == "A\xe3\x81\x82" "B"; }, "START/DRAW preview missing");
     check(first.starts == 1 && first.updates == 1 && first.committed.empty() && first.model->text().empty(), "preview mutated committed content");
     check(first.selection == ui::TextSelection{4, 4} && first.reentry_blocked, "UTF-8 caret or reentry failed");
+    using Style = ui::TextFeedbackStyle;
+    check(first.feedback == std::vector<ui::TextFeedbackSpan>{{0, 1, Style::underline},
+        {1, 4, Style::reverse | Style::primary}, {4, 5, Style::tertiary}}, "Mixed XIM feedback ranges incorrect");
     check(first.spot_reentry_blocked, "Text callback reentered spot submission");
     const auto token = first.token;
     if (spot_supported) expectSpot(first, {40, 30}, 60, 45);
     send(Command::replace);
     until(*host, server, [&] { return first.preview == "A\xe6\xbc\xa2" "B"; }, "incremental replacement failed");
     check(first.token == token && first.selection == ui::TextSelection{4, 4}, "replacement invalidated token/offset");
+    check(first.feedback == std::vector<ui::TextFeedbackSpan>{{0, 1, Style::underline},
+        {1, 4, Style::highlight | Style::secondary}, {4, 5, Style::tertiary}}, "Replacement lost adjacent feedback");
+    const auto restyle_updates = first.updates;
+    send(Command::restyle);
+    until(*host, server, [&] { return first.updates > restyle_updates; }, "Same-text restyle draw did not publish");
+    check(first.preview == "A\xe6\xbc\xa2" "B" && first.token == token &&
+        first.feedback == std::vector<ui::TextFeedbackSpan>{{0, 5, Style::underline}},
+        "Same-text restyle changed text or failed to coalesce styles");
+    const auto neutral_updates = first.updates;
+    send(Command::neutral);
+    until(*host, server, [&] { return first.updates > neutral_updates; }, "No-feedback replacement did not publish");
+    check(first.preview == "A\xe6\xbc\xa2" "B" &&
+        first.feedback == std::vector<ui::TextFeedbackSpan>{{0, 1, Style::underline}, {4, 5, Style::underline}},
+        "No-feedback replacement did not reset only its range");
     send(Command::caret);
     until(*host, server, [&] { return first.selection == ui::TextSelection{1, 1}; }, "CARET message failed");
+    check(first.feedback == std::vector<ui::TextFeedbackSpan>{{0, 1, Style::underline}, {4, 5, Style::underline}},
+        "Caret-only update lost feedback");
     send(Command::deletion);
     until(*host, server, [&] { return first.preview == "A\xe6\xbc\xa2"; }, "DRAW deletion failed");
     check(first.selection == ui::TextSelection{1, 1} && first.token == token, "deletion caret or token changed");
+    check(first.feedback == std::vector<ui::TextFeedbackSpan>{{0, 1, Style::underline}}, "Deletion retained retired feedback");
     send(Command::done_commit);
     until(*host, server, [&] { return first.commits == 1; }, "DONE then COMMIT missing");
-    check(first.preview.empty() && first.committed == "\xe6\xbc\xa2" && !first.token_mismatch, "commit token/text mismatch");
+    check(first.preview.empty() && first.feedback.empty() && first.committed == "\xe6\xbc\xa2" && !first.token_mismatch,
+        "commit token/text/feedback mismatch");
     auto edit_lease = must(first.model->beginInput());
     check(edit_lease.has_value(), "TextInput edit lease missing");
     check(must(first.model->edit(*edit_lease, {ui::TextEditAction::undo})) && first.model->text().empty(),
@@ -348,7 +390,7 @@ int main() try {
     send(Command::start_cancel);
     until(*host, server, [&] { return first.starts == 2 && !first.preview.empty(); }, "second preedit missing");
     focus(second);
-    check(first.cancels == 1 && first.preview.empty(), "focus lost with active composition");
+    check(first.cancels == 1 && first.preview.empty() && first.feedback.empty(), "focus lost with active composition");
     if (spot_supported) {
         must(host->setDpiScale(second.handle, 2.0));
         expectSpot(second, {12.25, 18.25}, 25, 37);
@@ -374,6 +416,27 @@ int main() try {
     settle(*host);
     check(first.committed == "\xe6\xbc\xa2\xe3\x81\x82" && first.preview.empty() && !first.token_mismatch,
         "recovering commit text or token mismatch");
+    // libX11 1.8.7 discards feedback on the wire's no-string bit, leaving
+    // the same callback shape as a deletion. The resulting impossible caret
+    // must cancel rather than interpreting missing data or committing text.
+    send(Command::start);
+    until(*host, server, [&] { return first.starts == 5 && !first.preview.empty(); }, "No-string limitation fixture missing");
+    const auto no_string_updates = first.updates;
+    send(Command::no_string);
+    until(*host, server, [&] { return first.cancels == 3 || first.updates > no_string_updates; },
+        "No-string draw did not reach callback");
+    const bool no_string_delivered = first.cancels != 3;
+    if (no_string_delivered) {
+        check(first.preview == "A\xe3\x81\x82" "B" && first.commits == 2 &&
+            first.feedback == std::vector<ui::TextFeedbackSpan>{{0, 5, Style::underline}},
+            "Native feedback-only callback changed text or styles incorrectly");
+    } else {
+        check(first.preview.empty() && first.feedback.empty() && first.commits == 2,
+            "Undeliverable feedback mutated committed content");
+        send(Command::late_commit);
+        settle(*host);
+        check(first.commits == 2, "No-string cancellation accepted stale commit");
+    }
     if (spot_supported) {
         XUnmapWindow(display.get(), first.surface.window);
         XSync(display.get(), False);
@@ -392,6 +455,8 @@ int main() try {
         "Retired window accepted spot");
     must(host->close());
     std::cout << "external XIM protocol checks=" << checks
+        << " feedback=pass mixed_flags=pass same_text_restyle=pass neutral_replacement=pass"
+        << " no_string_wire=" << (no_string_delivered ? "delivered" : "libx11_limitation_cancelled")
         << " candidate_spot=" << (spot_supported ? "pass" : "unavailable")
         << " spot_receipts=" << server.spotReceipt().count << '\n';
     return 0;

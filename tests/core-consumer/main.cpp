@@ -18,7 +18,15 @@ int main(int argc, char** argv) {
     {
         auto application = ApplicationHost::create();
         if (!application) return 1;
-        const auto window = (*application)->openWindow({300, 200, 1.5, false});
+        const std::array feedback{TextFeedbackSpan{0, 3, TextFeedbackStyle::underline | TextFeedbackStyle::primary}};
+        bool saw_feedback = false;
+        HostWindowCallbacks callbacks;
+        callbacks.text = [&](const HostTextEvent& event) -> Result<void> {
+            if (event.action == HostTextAction::update)
+                saw_feedback = event.utf8 == "\xed\x95\x9c" && event.feedback.size() == 1 && event.feedback.front() == feedback.front();
+            return {};
+        };
+        const auto window = (*application)->openWindow({300, 200, 1.5, false}, std::move(callbacks));
         if (!window) return 1;
         const auto context = (*application)->context(*window);
         if (!context || context->tree.commit(std::array<ComponentSpec, 1>{{{std::nullopt, 1, 1}}}) != 1) return 1;
@@ -27,7 +35,12 @@ int main(int argc, char** argv) {
         const auto root_handle = root->components.front().handle;
         if (!context->input.setFocusable(root_handle, true) || !(*application)->setFocused(*window, true)) return 1;
         const auto traversed = (*application)->key(*window, {KeyAction::down, {keyCode(LogicalKey::tab)}});
-        if (!traversed || !traversed->handled ||
+        if (!traversed || !traversed->handled) return 1;
+        const auto composition = (*application)->beginComposition(*window);
+        if (!composition || !(*application)->updateComposition(*window, *composition, "\xed\x95\x9c", {3, 3}, feedback) ||
+            !saw_feedback || !(*application)->cancelComposition(*window, *composition) ||
+            projectTextFeedback("A\xed\x95\x9c", 1, 3, feedback) !=
+                std::vector{TextFeedbackSpan{1, 4, feedback.front().style}} ||
             (*application)->toLogical(*window, {150, 90}) != LayoutPoint{100, 60} ||
             !(*application)->closeWindow(*window) || (*application)->state(*window) != std::unexpected(ErrorCode::stale_handle)) return 1;
     }

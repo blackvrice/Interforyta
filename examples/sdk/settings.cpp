@@ -931,7 +931,7 @@ void verifyNameIme(HWND window, Settings& settings, WindowInput& input, sdk::Ren
         Case{1.25, L"\u306b\u307b\u3093", L"\u65e5\u672c\u8a9e"},
         Case{2, L"zhong", L"\u4e2d\u6587"},
     };
-    std::size_t changed_pixels{};
+    std::size_t changed_pixels{}, feedback_changed_pixels{};
     for (const auto& fixture : cases) {
         dpi = fixture.dpi;
         start();
@@ -962,6 +962,27 @@ void verifyNameIme(HWND window, Settings& settings, WindowInput& input, sdk::Ren
                         "IME preview escaped the input clip");
                 ++changed_pixels;
             }
+            const auto utf8 = checked(clipboardUtf8(fixture.preedit), "convert feedback fixture preedit");
+            const std::array<TextFeedbackSpan, 2> styles{{{0, 3, TextFeedbackStyle::highlight | TextFeedbackStyle::primary},
+                {3, utf8.size(), TextFeedbackStyle::secondary}}};
+            checked(input.host.updateComposition(input.handle, *input.ime.token(), utf8, {0, 0}, styles),
+                "deliver portable feedback to Settings");
+            require(input.ime.preview() && input.ime.preview()->feedback == std::vector<TextFeedbackSpan>{
+                {1, 4, styles[0].style}, {4, 1 + utf8.size(), styles[1].style}} &&
+                settings.name() == "AoldZ", "Feedback escaped preview or lost its projected styles");
+            settings.render(340, {}, [&](const DrawText& draw, TextSelection selection) {
+                return input.hits.decoration(draw, selection, dpi);
+            }, input.ime.preview());
+            const auto styled = render(settings.displayList());
+            require(after.pixels.size() == styled.pixels.size(), "Feedback render extent changed");
+            for (std::size_t i = 0; i < after.pixels.size(); ++i) {
+                if (after.pixels[i] == styled.pixels[i]) continue;
+                const auto x = (i % after.width + 0.5) / dpi, y = (i / after.width + 0.5) / dpi;
+                const auto rect = name->bounds;
+                require(x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height,
+                    "Feedback paint escaped the input clip");
+                ++feedback_changed_pixels;
+            }
         }
         send(WM_CHAR, L'x');
         require(settings.name() == "AoldZ", "Ordinary character was admitted during composition");
@@ -981,7 +1002,7 @@ void verifyNameIme(HWND window, Settings& settings, WindowInput& input, sdk::Ren
                 settings.name() == "AoldZ" && settings.nameSelection() == TextSelection{1, 4},
                 "Result appeared twice or lost its single undo boundary");
     }
-    require(changed_pixels > 30, "D3D12 did not render the provisional text");
+    require(changed_pixels > 30 && feedback_changed_pixels > 30, "D3D12 did not render preview or styled feedback");
 
     start();
     deliver(GCS_COMPSTR | GCS_CURSORPOS, {{}, std::wstring(L"\xd83d\xde42"), 1});
@@ -1064,6 +1085,7 @@ void verifyNameIme(HWND window, Settings& settings, WindowInput& input, sdk::Ren
     }
     std::cout << "{\"ime_bridge\":\"passed\",\"language_fixtures\":[\"ko\",\"ja\",\"zh\"],"
               << "\"dpi_scales\":[1,1.25,2],\"candidate_positions\":" << positions << ",\"changed_pixels\":" << changed_pixels
+              << ",\"feedback_changed_pixels\":" << feedback_changed_pixels
               << ",\"loaded_imm_layouts\":{\"ko\":" << std::boolalpha << loaded(LANG_KOREAN)
               << ",\"ja\":" << loaded(LANG_JAPANESE) << ",\"zh\":" << loaded(LANG_CHINESE) << "},\"native_context\":"
               << (native_context.get() != nullptr) << ",\"native_candidate_geometry_roundtrip\":" << native_candidate

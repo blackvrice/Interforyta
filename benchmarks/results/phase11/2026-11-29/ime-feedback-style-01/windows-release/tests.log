@@ -1,0 +1,51 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/p11-17-ime-feedback-windows-01/build/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/p11-17-ime-feedback-windows-01/build/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/p11-17-ime-feedback-windows-01/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 7
+    Start  7: core_application_host_contracts
+
+7: Test command: D:\source\GraphicsUI\out\p11-17-ime-feedback-windows-01\build\gui_core_application_host_tests.exe
+7: Working Directory: D:/source/GraphicsUI/out/p11-17-ime-feedback-windows-01/build
+7: Test timeout computed to be: 60
+7: application_host_checks=56 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+1/4 Test  #7: core_application_host_contracts .......   Passed    0.37 sec
+test 8
+    Start  8: application_host_win32_contracts
+
+8: Test command: D:\source\GraphicsUI\out\p11-17-ime-feedback-windows-01\build\gui_win32_application_host_tests.exe
+8: Working Directory: D:/source/GraphicsUI/out/p11-17-ime-feedback-windows-01/build
+8: Test timeout computed to be: 30
+8: win32_application_host_checks=25 hidden_hwnds=2 message_protocol=pass dpi=pass key=pass pointer=pass scroll=pass utf16=pass ime_fixture=pass clipboard_fixture=pass lifecycle=pass
+2/4 Test  #8: application_host_win32_contracts ......   Passed    0.38 sec
+test 16
+    Start 16: core_text_contracts
+
+16: Test command: D:\source\GraphicsUI\out\p11-17-ime-feedback-windows-01\build\gui_core_text_tests.exe "D:/source/GraphicsUI/third_party/unicode/17.0.0/GraphemeBreakTest.txt"
+16: Working Directory: D:/source/GraphicsUI/out/p11-17-ime-feedback-windows-01/build
+16: Test timeout computed to be: 1500
+16: {"unicode":"17.0.0","corpus_cases":766}
+3/4 Test #16: core_text_contracts ...................   Passed    0.38 sec
+test 95
+    Start 95: core_settings_composition_contracts
+
+95: Test command: D:\source\GraphicsUI\out\p11-17-ime-feedback-windows-01\build\examples\headless\gui_core_settings.exe "--verify-composition"
+95: Working Directory: D:/source/GraphicsUI/out/p11-17-ime-feedback-windows-01/build/examples/headless
+95: Test timeout computed to be: 60
+95: Settings composition contracts passed; feedback_projection=pass feedback_draw_rects=3 legacy_preview=pass
+4/4 Test #95: core_settings_composition_contracts ...   Passed    0.42 sec
+
+The following tests passed:
+	core_application_host_contracts
+	application_host_win32_contracts
+	core_text_contracts
+	core_settings_composition_contracts
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   1.72 sec

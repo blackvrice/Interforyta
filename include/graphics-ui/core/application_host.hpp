@@ -1,6 +1,7 @@
 #pragma once
 
 #include <graphics-ui/core/controls.hpp>
+#include <graphics-ui/core/text.hpp>
 
 #include <chrono>
 #include <functional>
@@ -76,6 +77,8 @@ struct HostTextEvent {
     std::string_view utf8; // Borrowed during callback.
     // Selection in the preview, expressed as UTF-8 byte offsets.
     TextSelection selection;
+    // Borrowed preview-relative feedback, populated only for update events.
+    std::span<const TextFeedbackSpan> feedback{};
 };
 
 struct HostWindowCallbacks {
@@ -127,6 +130,8 @@ public:
     [[nodiscard]] Result<HostCompositionHandle> beginComposition(HostWindowHandle window);
     [[nodiscard]] Result<void> updateComposition(HostWindowHandle window, HostCompositionHandle composition,
         std::string_view utf8, TextSelection selection);
+    [[nodiscard]] Result<void> updateComposition(HostWindowHandle window, HostCompositionHandle composition,
+        std::string_view utf8, TextSelection selection, std::span<const TextFeedbackSpan> feedback);
     [[nodiscard]] Result<void> commitComposition(HostWindowHandle window, HostCompositionHandle composition,
         std::string_view utf8);
     [[nodiscard]] Result<void> cancelComposition(HostWindowHandle window, HostCompositionHandle composition);
