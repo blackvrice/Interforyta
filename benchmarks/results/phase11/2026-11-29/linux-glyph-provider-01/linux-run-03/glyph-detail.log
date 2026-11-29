@@ -1,0 +1,120 @@
+Start testing: Nov 28 12:46 UTC
+----------------------------------------------------------
+54/87 Testing: sdk_adapter_mock_contracts
+54/87 Test: sdk_adapter_mock_contracts
+Command: "/tmp/graphicsui/gui_sdk_adapter_tests" "--mock"
+Directory: /tmp/graphicsui
+"sdk_adapter_mock_contracts" start time: Nov 28 12:46 UTC
+Output:
+----------------------------------------------------------
+{"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true,"invalid_geometry_cases":18,"invalid_dpi_cases":4}
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_mock_contracts" end time: Nov 28 12:46 UTC
+"sdk_adapter_mock_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+57/87 Testing: sdk_vulkan_shader_identity
+57/87 Test: sdk_vulkan_shader_identity
+Command: "/usr/bin/python3" "/ui/tools/generate_vulkan_shaders.py" "--check"
+Directory: /tmp/graphicsui
+"sdk_vulkan_shader_identity" start time: Nov 28 12:46 UTC
+Output:
+----------------------------------------------------------
+Vulkan shader source and 11 binary identities verified
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_vulkan_shader_identity" end time: Nov 28 12:46 UTC
+"sdk_vulkan_shader_identity" time elapsed: 00:00:00
+----------------------------------------------------------
+
+58/87 Testing: sdk_vulkan_shader_profile
+58/87 Test: sdk_vulkan_shader_profile
+Command: "/usr/bin/python3" "/ui/tests/test_vulkan_shader_profile.py"
+Directory: /tmp/graphicsui
+"sdk_vulkan_shader_profile" start time: Nov 28 12:46 UTC
+Output:
+----------------------------------------------------------
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.023s
+
+OK
+<end of output>
+Test time =   0.14 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_vulkan_shader_profile" end time: Nov 28 12:46 UTC
+"sdk_vulkan_shader_profile" time elapsed: 00:00:00
+----------------------------------------------------------
+
+59/87 Testing: sdk_adapter_vulkan_software
+59/87 Test: sdk_adapter_vulkan_software
+Command: "/tmp/graphicsui/gui_sdk_adapter_tests" "--vulkan-software"
+Directory: /tmp/graphicsui
+"sdk_adapter_vulkan_software" start time: Nov 28 12:46 UTC
+Output:
+----------------------------------------------------------
+{"route":"vulkan","adapter":"llvmpipe (LLVM 20.1.2, 256 bits)","adapter_id":5892941257450743403,"software":true,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation_errors":0,"pixels_checked":465,"geometry_pixels_checked":712,"invalid_geometry_cases":18,"invalid_dpi_cases":4,"frame_cache_checks":14,"viewport_pixels_checked":112,"composition_pixels_checked":1004,"composition_pixels_exact":790,"composition_max_channel_delta":1,"visual_pixels_checked":2420,"visual_max_channel_delta":1,"visual_max_geometry_upload_bytes":1204,"deep_opacity_layers":1024,"deep_opacity_alpha":251}
+<end of output>
+Test time =   0.95 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_vulkan_software" end time: Nov 28 12:46 UTC
+"sdk_adapter_vulkan_software" time elapsed: 00:00:00
+----------------------------------------------------------
+
+60/87 Testing: sdk_adapter_vulkan_software_external_images
+60/87 Test: sdk_adapter_vulkan_software_external_images
+Command: "/tmp/graphicsui/gui_sdk_external_image_tests" "--vulkan-software"
+Directory: /tmp/graphicsui
+"sdk_adapter_vulkan_software_external_images" start time: Nov 28 12:46 UTC
+Output:
+----------------------------------------------------------
+image_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=1132 exact_pixels=704 blend_pixels=256 max_delta=0 zero_copy=pass lifetime=pass validation=pass adapter="llvmpipe (LLVM 20.1.2, 256 bits)" adapter_id=5892941257450743403 software=1 backend=vulkan
+<end of output>
+Test time =   0.63 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_vulkan_software_external_images" end time: Nov 28 12:46 UTC
+"sdk_adapter_vulkan_software_external_images" time elapsed: 00:00:00
+----------------------------------------------------------
+
+61/87 Testing: sdk_adapter_vulkan_software_linux_glyphs
+61/87 Test: sdk_adapter_vulkan_software_linux_glyphs
+Command: "/tmp/graphicsui/gui_sdk_linux_glyph_tests" "--vulkan-software"
+Directory: /tmp/graphicsui
+"sdk_adapter_vulkan_software_linux_glyphs" start time: Nov 28 12:46 UTC
+Output:
+----------------------------------------------------------
+mixed bidi pixel 142,23 expected 255,255,255,255 actual 255,255,255,240
+Linux glyph pixel differs from whole-layout CPU reference
+<end of output>
+Test time =   0.51 sec
+----------------------------------------------------------
+Test Failed.
+"sdk_adapter_vulkan_software_linux_glyphs" end time: Nov 28 12:46 UTC
+"sdk_adapter_vulkan_software_linux_glyphs" time elapsed: 00:00:00
+----------------------------------------------------------
+
+62/87 Testing: sdk_adapter_vulkan_software_external_surface
+62/87 Test: sdk_adapter_vulkan_software_external_surface
+Command: "/tmp/graphicsui/gui_sdk_external_surface_tests" "--vulkan-software"
+Directory: /tmp/graphicsui
+"sdk_adapter_vulkan_software_external_surface" start time: Nov 28 12:46 UTC
+Output:
+----------------------------------------------------------
+surface_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=34606 pixels=34560 exact_pixels=34560 max_delta=0 host_presents=8 host_resizes=1 validation=pass zero_copy=pass lifetime=pass adapter="llvmpipe (LLVM 20.1.2, 256 bits)" adapter_id=5892941257450743403 software=1 backend=vulkan surface_format=bgra8
+<end of output>
+Test time =   0.55 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_vulkan_software_external_surface" end time: Nov 28 12:46 UTC
+"sdk_adapter_vulkan_software_external_surface" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 28 12:46 UTC

@@ -373,9 +373,14 @@ void zeroCopyContracts(const gfx::AdapterInfo& adapter) {
           refreshed.statistics.texture_upload_bytes == 0 && refreshed.pixels != initial_image.pixels, "Mutable source used a stale cache");
     verify(refreshed.pixels, crop, updated_samples);
 
-#ifdef _WIN32
+#if defined(_WIN32) || defined(GRAPHICSUI_EXPECT_LINUX_GLYPHS)
     // The image-specific binding path must interleave with existing glyph batches.
+    check(renderer->selection().capabilities.display_list_text, "Configured native glyph provider is unavailable");
+#ifdef _WIN32
     must(renderer->registerFont(7, "Segoe UI"));
+#else
+    must(renderer->registerFont(7, "DejaVu Sans"));
+#endif
     const core::DrawText text{{0, 0, 8, 8}, 7, 7, "A", white};
     const std::array<core::DrawCommand, 3> image_text{core::DrawImage{{0, 0, 8, 8}, handle_a},
         text, core::DrawImage{{7, 7, 1, 1}, handle_a}};
@@ -389,7 +394,7 @@ void zeroCopyContracts(const gfx::AdapterInfo& adapter) {
 #else
     // Native glyph shaping is still platform-specific; fail explicitly if a
     // backend advertises text without a supported font implementation.
-    check(!renderer->selection().capabilities.display_list_text, "Unexpected non-Windows glyph support");
+    check(!renderer->selection().capabilities.display_list_text, "Unexpected glyph support without a configured provider");
 #endif
 
     coordinator->decline = true;

@@ -1,0 +1,463 @@
+{
+  "schema": 1,
+  "task": "P11-05",
+  "date": "2026-11-29",
+  "scope": "Optional Linux PangoFT2 native grayscale glyphs; isolated Vulkan software/XCB; Windows regressions; no Linux physical/native desktop or color glyph adoption.",
+  "ui_base_commit": "6f48b7515c5288cf3b29e8037be45365758aaf9f",
+  "sdk_current_commit": "95967d2ea3c2412fa1b51ee21a2e8fcee0759a59",
+  "sdk_stable_commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "stable_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "environment": {
+    "image": "graphicsui-linux-glyph-validation:20261128",
+    "image_id": "sha256:d0136510a40477b79f7167fa596aa5f5c02dca87626b2b5670ff7e662ef8570f",
+    "base_image": "graphicssdk-llgl-linux-validation-pilot:20261030",
+    "base_image_id": "sha256:2e9e618b3c8caf84f00131363411ac013333c295aeaaead2589a986021fb3a88",
+    "platform": "Ubuntu 24.04.5 LTS x86_64 Docker Desktop/WSL2",
+    "compiler": "GCC 13.3.0",
+    "cmake": "3.28.3",
+    "generator": "Ninja",
+    "configuration": "Release -O3 -DNDEBUG",
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "adapter_id": 5892941257450743403,
+    "software": true,
+    "icd": "/usr/share/vulkan/icd.d/lvp_icd.json",
+    "isolation": "VK_DRIVER_FILES + VK_ICD_FILENAMES; network none; read-only source; Xvfb private display",
+    "vvl_version": "1.3.290",
+    "vvl_library_sha256": "cf32d2d9d8b6ba9c3646c5d09d9da9803d4705fdbbd098eea7c9d76f6267f140",
+    "vvl_manifest_sha256": "0843fe584ffbc25015027d84936981160f39877ee1c1a295d50b2f9d3d4daf8c",
+    "native_device_nodes": {
+      "/dev/dri": "not exposed in prior isolated probe",
+      "/dev/dxg": "not exposed in prior isolated probe"
+    },
+    "dpkg_packages": {
+      "fonts-dejavu-core": "2.37-8",
+      "fonts-noto-cjk": "1:20230817+repack1-3",
+      "fonts-noto-color-emoji": "2.047-0ubuntu0.24.04.1",
+      "libfontconfig-dev:amd64": "2.15.0-1.1ubuntu2",
+      "libfreetype-dev:amd64": "2.13.2+dfsg-1ubuntu0.2",
+      "libfribidi-dev:amd64": "1.0.13-3build1",
+      "libglib2.0-dev:amd64": "2.80.0-6ubuntu3.10",
+      "libharfbuzz-dev:amd64": "8.3.0-2build2",
+      "libpango1.0-dev:amd64": "1.52.1+ds-1build1",
+      "libpangoft2-1.0-0:amd64": "1.52.1+ds-1build1"
+    },
+    "pango_minimum_api": "1.50",
+    "pango_tested": "1.52.1"
+  },
+  "results": {
+    "stable_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+    "current_fingerprint": "8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3",
+    "stable_ctest": "7/7",
+    "glyph_frames": 12,
+    "glyph_checks": 706579,
+    "glyph_pixels": 368640,
+    "glyph_exact_pixels": 368640,
+    "glyph_max_delta": 0,
+    "fallback_faces": 2,
+    "rtl_runs": 1,
+    "overlap_pixels": 42,
+    "overlap_native_aggregate_differences": 6,
+    "missing_glyph": "pass",
+    "color_glyph_rejection": "pass",
+    "cache": "pass",
+    "reset": "pass",
+    "image_checks": 1132,
+    "image_exact_pixels": 704,
+    "image_blend_pixels": 256,
+    "image_max_delta": 0,
+    "surface_format": "BGRA8UNorm",
+    "surface_checks": 34606,
+    "surface_exact_pixels": 34560,
+    "surface_max_delta": 0,
+    "host_presents": 8,
+    "host_resizes": 1,
+    "validation": "pass",
+    "zero_copy": "pass",
+    "lifetime": "pass",
+    "current_source_ctest": "5/5",
+    "current_installed_ctest": "5/5",
+    "negative_configurations": "11/11",
+    "core_only_configure": true,
+    "core_installed_ctest": "1/1",
+    "core_link_dependency_boundary": "pass",
+    "provider_off_ctest": "6/6",
+    "provider_negative_configurations": "2/2",
+    "windows_initial_ctest": "105/107; two nested CMake tests missing compiler environment",
+    "windows_explicit_devshell_ctest": "2/2",
+    "linux_asan_original_ctest": "0/3; LeakSanitizer Fontconfig FcInit 320 bytes / 3 allocations each",
+    "linux_asan_pango_only": "same 320-byte LSan report without GraphicsUI or SDK; exit 1",
+    "linux_asan_pango_only_explicit_process_FcFini": "exit 0; no sanitizer report",
+    "linux_physical_vulkan": false,
+    "physical_desktop_observation": false,
+    "linux_color_glyph_provider": false,
+    "preserved_attempts": [
+      {
+        "run": "linux-run-01",
+        "ctest": "6/7",
+        "failure": "reference did not clip combining accent at (12,3)"
+      },
+      {
+        "run": "linux-run-02",
+        "ctest": "6/7",
+        "failure": "CJK hinting coverage outside nominal ink at (74,11); product fixed"
+      },
+      {
+        "run": "linux-run-03",
+        "ctest": "6/7",
+        "failure": "overlapping RTL glyphs native aggregate saturation vs source-over at (142,23); independent oracle fixed"
+      },
+      {
+        "run": "linux-run-04",
+        "ctest": "7/7"
+      }
+    ],
+    "linux_asan_explicit_process_shutdown_ctest": "3/3; full ASan/LSan, no suppression; test-only FcFini after automatic test object destruction, before LSan; all original pixel/validation checks passed"
+  },
+  "artifacts": {
+    "asan-diagnostic/console.log": {
+      "bytes": 64,
+      "sha256": "2269255417bde2edc179bbdb349cc71e9de67c85aa7ac9700d114f9c5275399f"
+    },
+    "asan-diagnostic/ldd.log": {
+      "bytes": 2357,
+      "sha256": "e63ede28141d45af12981a534e17970fdcbf2d8636109e444f6054ddcd1b7424"
+    },
+    "asan-diagnostic/pango-only-fini.log": {
+      "bytes": 36,
+      "sha256": "4292d4055c7c131e1405da53df00736585a5b40de154bb426f86095a66e70778"
+    },
+    "asan-diagnostic/pango-only.log": {
+      "bytes": 7336,
+      "sha256": "62b7e091d0162258c957f70f31de8e950e900099c8df72398b1fcc40e9e1b2c9"
+    },
+    "asan-diagnostic/probe.cpp": {
+      "bytes": 893,
+      "sha256": "0a723ea0093c97eba27e2ebaa2d58dff976006389a8aa318486ae3e429274a57"
+    },
+    "asan-diagnostic/run.sh": {
+      "bytes": 464,
+      "sha256": "51ae5092e0b17525c8a756b3895faa569d1b63ac9b3578ed35a96815845c797b"
+    },
+    "asan-diagnostic/summary.log": {
+      "bytes": 63,
+      "sha256": "c78da53b186805a8233b09852cb9eb6cc672fb441f8ef854ad5adff74dbeff9d"
+    },
+    "asan-original/configure.log": {
+      "bytes": 950,
+      "sha256": "d9d2751c54421c470bdde440f4a3ba9742adf676f4bf6a6d315f23a4a54c50f5"
+    },
+    "asan-original/console.log": {
+      "bytes": 24988,
+      "sha256": "30ec7b43a3760167eee75a9e5a0f3586ea809213df0fed301623b3cdd3228bb8"
+    },
+    "asan-original/glyph-detail.log": {
+      "bytes": 24140,
+      "sha256": "005733374f88c278acb0bcd4e1c0eca44c347e89dd3b652e61cb0624647e5c5c"
+    },
+    "asan-original/glyph-tests.log": {
+      "bytes": 25096,
+      "sha256": "86711d6a9b10c7b4b3e51de6a1626557f8dbc9b49f853d6732d4394a37ddf290"
+    },
+    "asan-original/run-linux.sh": {
+      "bytes": 1339,
+      "sha256": "003669a19a67901ddc0a2a39170112f43eaa56c6a4ea4f1af2899043f20193f3"
+    },
+    "asan-original-build-logs.zip": {
+      "bytes": 10802,
+      "sha256": "001c3fb996a5b6d31266b9cc483527913ea60fce825c7904b7be789a04f268ed"
+    },
+    "asan-shutdown/configure.log": {
+      "bytes": 950,
+      "sha256": "50690a8665fad86324897b4feb180792c498f672fec98680f418f24268d77797"
+    },
+    "asan-shutdown/console.log": {
+      "bytes": 2922,
+      "sha256": "99383546399127652dc4053a49117a0d37a0f7c5917f411ad97171fff841be37"
+    },
+    "asan-shutdown/glyph-detail.log": {
+      "bytes": 3265,
+      "sha256": "30aa41046d27b51af4a3a337160ec56243eb28e3787541d4c31b95e99478a557"
+    },
+    "asan-shutdown/glyph-tests.log": {
+      "bytes": 3253,
+      "sha256": "02e074bd8422634db8ab639b585aa7491c5b6c763041d86606d35c18ffd289b0"
+    },
+    "asan-shutdown/run-linux.sh": {
+      "bytes": 1873,
+      "sha256": "e3ee108cb591870e658b4812583cabd40ddfe08d93b57122571e36dd7706d2c2"
+    },
+    "asan-shutdown/shutdown.cpp": {
+      "bytes": 466,
+      "sha256": "5401254137fd96a6595bc4566aae1f1d5947cddd933d9c7539ddd04f054ac8c1"
+    },
+    "asan-shutdown-build-logs.zip": {
+      "bytes": 10802,
+      "sha256": "2caeb423a621e888eea7ff96875ef67ea285c565e96999f7e60ef7b701b61c7d"
+    },
+    "build-and-xvfb-logs.zip": {
+      "bytes": 88562,
+      "sha256": "3b7c2832b73645b9144a4bb6e2234e304f452f98c93a0fd047dd86ab6274e050"
+    },
+    "current-sdk/console.log": {
+      "bytes": 3223,
+      "sha256": "509140f00c1af14cd8a09c3f677677650029f22f3cabf653e5780d11b0f24d92"
+    },
+    "current-sdk/core-build.log": {
+      "bytes": 109,
+      "sha256": "14e76ea43bb18381638f8b8d44e5c46ce73112beae47e6ce1d230f9cc369e12b"
+    },
+    "current-sdk/core-configure.log": {
+      "bytes": 368,
+      "sha256": "86e2824d93796e640b4018bb7f34e09b5576cc9eb89dadcdb5cf6d523eededcb"
+    },
+    "current-sdk/core-install.log": {
+      "bytes": 1768,
+      "sha256": "d75a6556c53e6d966c0a126e3fabbc17a2859f3b209cad00847339e20d912be8"
+    },
+    "current-sdk/core-ldd.log": {
+      "bytes": 374,
+      "sha256": "7e931945ca842df70bc7266c403e7a43af29a616a0db5fc6662074191463c36d"
+    },
+    "current-sdk/core-test.log": {
+      "bytes": 920,
+      "sha256": "891cff4cada5becae2030f0b4a6903b705c35e424a291607575e900be339dac1"
+    },
+    "current-sdk/package-glyph-ldd.log": {
+      "bytes": 2284,
+      "sha256": "d7c2abde905f095233e74f404fb152b40f66a8b5f703d2ed050310e17e4c2e4c"
+    },
+    "current-sdk/run-linux-consumer.sh": {
+      "bytes": 1798,
+      "sha256": "ed89e8f9826c79ddab828177dd91ea62d35405441feca97bc57bbf9ae95debd6"
+    },
+    "current-sdk/source-glyph-ldd.log": {
+      "bytes": 2284,
+      "sha256": "6e9b7e365236eed9fa2e465bf7786bc318f1df89380863e7a2779cdf0de544dd"
+    },
+    "current-sdk/summary.json": {
+      "bytes": 1498,
+      "sha256": "0e4328dc7ffc63caf682f345cdba5886a1d887ec3780f2908dcf667228727c8a"
+    },
+    "current-sdk/test-package.log": {
+      "bytes": 3977,
+      "sha256": "150127654d80324d88615e683906b9d2fdc8d8aa2b4ae4d7629803df3adcf7d8"
+    },
+    "current-sdk/test-source.log": {
+      "bytes": 3963,
+      "sha256": "a783d62202af1c799ec8ba9b5e52b778453415259ee0ba543ecfdae9ed6b8d29"
+    },
+    "current-sdk/xvfb.log": {
+      "bytes": 45786,
+      "sha256": "35ca8e6a0f4ad4fcc6540860d8729c3ec34b5b797d8678df352fe4917e3b903b"
+    },
+    "diagnostic-01/probe.cpp": {
+      "bytes": 3203,
+      "sha256": "33165cfa637fedaa212c351d5f14205bbe6ffa2f3c1fbbf74638ea870af39759"
+    },
+    "diagnostic-01/probe.log": {
+      "bytes": 804,
+      "sha256": "783bb5e37a6da366db244caf1613ae405f0346fb7ab550fd4d997a611c3a8469"
+    },
+    "diagnostic-02/probe.cpp": {
+      "bytes": 2320,
+      "sha256": "c22b1023fb5c46bc514b59cfe7659d7784c56f9151adc15deb831d5edeee51a9"
+    },
+    "diagnostic-02/probe.log": {
+      "bytes": 151,
+      "sha256": "0196d523055102f36ed3db65ad561edd21d3c182e80f9715a881cc0331ed2a3d"
+    },
+    "image/build-image.log": {
+      "bytes": 30416,
+      "sha256": "f485b7a10d82d69aaac1ef5999b3828a8c1bca26ec905f670b0fdb4caa139288"
+    },
+    "image/Dockerfile": {
+      "bytes": 235,
+      "sha256": "4f3001a51281d78a5e3f99ebd4597c39bca1a12f9a45fabc6f415c99259943da"
+    },
+    "image/dpkg-identities.log": {
+      "bytes": 388,
+      "sha256": "e25221b3cbd3645aede1e9695fc1a2515fba40b8e8eaf37558dbca063c1cbb37"
+    },
+    "image/font-hashes.log": {
+      "bytes": 550,
+      "sha256": "f9dfa3899d8afbf0a8fb70cf4d57a3acb605d3b31c51def1a38cec82819ec174"
+    },
+    "image/package-identities.log": {
+      "bytes": 491,
+      "sha256": "b4f970b5ed42ed0be01c72df106dafb471530775c94f49c7285f838723e9c48c"
+    },
+    "image/pkgconfig-versions.log": {
+      "bytes": 95,
+      "sha256": "b74ec3003c5f1da41e7700788e21cc3b8f17349e8ef449462b2b019eabd767be"
+    },
+    "linux-off/configure.log": {
+      "bytes": 874,
+      "sha256": "49afe5c90291cdb4c517bc4c17f961635dff440b6c2546d17b5a0aab9d4e5cb2"
+    },
+    "linux-off/console.log": {
+      "bytes": 4366,
+      "sha256": "ac5616b5365126f4abfabc0c1a7b0adb68bae73b779096ca251c5723738cf16f"
+    },
+    "linux-off/lvp-detail.log": {
+      "bytes": 5423,
+      "sha256": "61590b8bdefcf5519884cc214ccff4ae7896eefb97add6e6a1bc3b44377bb16c"
+    },
+    "linux-off/lvp-icd.json": {
+      "bytes": 135,
+      "sha256": "70d49f7fd41a7593a4e283543ed4855c139c700e5c1b31792f56e9576ede2398"
+    },
+    "linux-off/lvp-tests.log": {
+      "bytes": 4945,
+      "sha256": "6b8d8c4d7264c2d70ea6e34f69ac15349642d6109d157034d8c2e0e0c4abb5f2"
+    },
+    "linux-off/missing-pango.log": {
+      "bytes": 1118,
+      "sha256": "8cecc795c987286c5836e893aecafd003547c642e9aaaa9407de7306be01494d"
+    },
+    "linux-off/negative-summary.log": {
+      "bytes": 53,
+      "sha256": "76e6fdbd27aee6a23bec744f90ea6238865ccc6031bab9fdfcd9344260952c49"
+    },
+    "linux-off/no-adapter.log": {
+      "bytes": 407,
+      "sha256": "1b7fe2ab1d4c4bcdbcced356ddbbd2617f753a067010f6486a2b338910a9c029"
+    },
+    "linux-off/run-linux.sh": {
+      "bytes": 2127,
+      "sha256": "7b2b209f056db59499d42f4d0840889f252988075669acaca9ef54713a4c9230"
+    },
+    "linux-off/validation-runtime-sha256.log": {
+      "bytes": 221,
+      "sha256": "fc0ddb83595f8ae4cb82c242ad182b97635328d45e5e0b5c5f342f0b1f0e874f"
+    },
+    "linux-run-01/configure.log": {
+      "bytes": 950,
+      "sha256": "d9d2751c54421c470bdde440f4a3ba9742adf676f4bf6a6d315f23a4a54c50f5"
+    },
+    "linux-run-01/console.log": {
+      "bytes": 5080,
+      "sha256": "e0c2f6bfb344ac0c479963698cd0ad6c26b9e4cf7c67df0a98d1e743be0ba500"
+    },
+    "linux-run-01/glyph-detail.log": {
+      "bytes": 6195,
+      "sha256": "c331411d3dee3dcf4d82bc76f9790542dad51db26c7163b8077a3fd0bc1c2d15"
+    },
+    "linux-run-01/glyph-tests.log": {
+      "bytes": 5754,
+      "sha256": "d4b31fcbb0c673c45581c0140f5d4173550c07f1e294e426fa69a17a074c614e"
+    },
+    "linux-run-01/run-linux.sh": {
+      "bytes": 1258,
+      "sha256": "c87457925b6927ca654253196c13420a99c2c915cef966bdcc3e2fab3cb8a4e4"
+    },
+    "linux-run-02/configure.log": {
+      "bytes": 950,
+      "sha256": "71cd04c2b30602b585d2201394637a585d33dcd9fc260bca140dc09009b94d32"
+    },
+    "linux-run-02/console.log": {
+      "bytes": 5084,
+      "sha256": "9e4c9b06bb5118f1e68adc4d501dccd7e3152214de61a19ff74533da09148664"
+    },
+    "linux-run-02/glyph-detail.log": {
+      "bytes": 6199,
+      "sha256": "13d0e1121ba95dce6c0bc7ecb3423853f97d093b914dab6e071fe53893cf3ef5"
+    },
+    "linux-run-02/glyph-tests.log": {
+      "bytes": 5758,
+      "sha256": "bab46488438405a65f949f4dfd24ba94b68b9e2d2f41b65ea3d38d6d303e2e06"
+    },
+    "linux-run-02/run-linux.sh": {
+      "bytes": 1258,
+      "sha256": "c87457925b6927ca654253196c13420a99c2c915cef966bdcc3e2fab3cb8a4e4"
+    },
+    "linux-run-03/configure.log": {
+      "bytes": 950,
+      "sha256": "6577611de408e5cd253ce150900469c5c620f1c122416edc6fa93ff79c7280c3"
+    },
+    "linux-run-03/console.log": {
+      "bytes": 5093,
+      "sha256": "b8aceba95ff728d65805e9352db39403e21d85bd524667465cc493a28c22afb8"
+    },
+    "linux-run-03/glyph-detail.log": {
+      "bytes": 6208,
+      "sha256": "fbd848d666a24a79056060a1b1d8a6b7008768fa150f38a297d32de7d581e6c7"
+    },
+    "linux-run-03/glyph-tests.log": {
+      "bytes": 5767,
+      "sha256": "029ba998d7c34d355a7b8a42dcf295464c02b1348924858d3b3ea2c260b04922"
+    },
+    "linux-run-03/run-linux.sh": {
+      "bytes": 1258,
+      "sha256": "c87457925b6927ca654253196c13420a99c2c915cef966bdcc3e2fab3cb8a4e4"
+    },
+    "linux-run-04/configure.log": {
+      "bytes": 950,
+      "sha256": "d9d2751c54421c470bdde440f4a3ba9742adf676f4bf6a6d315f23a4a54c50f5"
+    },
+    "linux-run-04/console.log": {
+      "bytes": 5110,
+      "sha256": "d018ce2e8d3e2ee4197e59f1b8915c96b4f5868b92d78a13e95a1da75e4b9cea"
+    },
+    "linux-run-04/glyph-detail.log": {
+      "bytes": 6463,
+      "sha256": "68d82f52d3ca3984cc6be65a574b45ea8b8df3e4dd0511c3d32e9f111eda4379"
+    },
+    "linux-run-04/glyph-tests.log": {
+      "bytes": 5772,
+      "sha256": "b956841a54d048935d4fc743f8871bdc11819537dbb55c77b961ff4835a8090b"
+    },
+    "linux-run-04/run-linux.sh": {
+      "bytes": 1258,
+      "sha256": "c87457925b6927ca654253196c13420a99c2c915cef966bdcc3e2fab3cb8a4e4"
+    },
+    "package-notices.zip": {
+      "bytes": 58752,
+      "sha256": "58b6a67dc46923af1bc81e19d0559bd1d73e28ef31eed559fc804e05f92c033f"
+    },
+    "windows/devshell-consumer/summary.json": {
+      "bytes": 1325,
+      "sha256": "d8a49a3b5f8ac577adc0e3057bb0d3ed789aa42635ada014f7c95d0792c457db"
+    },
+    "windows/devshell-consumer/test-package.log": {
+      "bytes": 982,
+      "sha256": "30a3dccfaeeb5d96b1d2c55bab122a70022829f211bf757182d182ad39bb2267"
+    },
+    "windows/devshell-consumer/test-source.log": {
+      "bytes": 978,
+      "sha256": "2101852abb9e8b698da995a36fc28fc6b6b06d1d5f3f768300175cd1e88380da"
+    },
+    "windows/p11-glyph-windows-console.log": {
+      "bytes": 95652,
+      "sha256": "dca7580e22c6bf246770238c7f3807a730c727e1af3a3dbc29a8b6dc78b73196"
+    },
+    "windows/p11-glyph-windows-detail.log": {
+      "bytes": 128840,
+      "sha256": "d6397465234615495a9d36a878311876cba1cb4bca92248bc19298e925f84acb"
+    },
+    "windows/p11-glyph-windows-devshell-console.log": {
+      "bytes": 4715,
+      "sha256": "b255a1f5d5987f17453bc503d53d95dcf6c9bc892ad8bcb30c7162f7bd488a45"
+    },
+    "windows/p11-glyph-windows-devshell-detail.log": {
+      "bytes": 4697,
+      "sha256": "590a68df485333eeeceff94834c95141cbbdc8e8700fd426cbcd03a2e3df98c2"
+    },
+    "windows/p11-glyph-windows-devshell.log": {
+      "bytes": 4715,
+      "sha256": "b255a1f5d5987f17453bc503d53d95dcf6c9bc892ad8bcb30c7162f7bd488a45"
+    },
+    "windows/p11-glyph-windows-final.log": {
+      "bytes": 95600,
+      "sha256": "752cfcdc54f44c29460135299b7cbd6ee03234f081a002a04ec7d9a620588732"
+    }
+  },
+  "implemented_source_sha256": {
+    "CMakeLists.txt": "19df3e7b0508b797efc49d28d84db38215d12c3c2832d48344eac51fec1235c6",
+    "src/sdk/glyph_atlas_linux.cpp": "4867539c4d7561d7dce0325b1fd7bd6ebea232ae6fff68c8da35312ee78bd5db",
+    "src/sdk/renderer.cpp": "c5a4dc219dbf5a76f520f899138c53e2b76da57cda787644c41c4664e4173e1c",
+    "tests/sdk_linux_glyph_tests.cpp": "56362b72bc2d4fa3100ba3fce0a90273743d8c78623519c73fa9efcc810692a1",
+    "tests/sdk_external_image_tests.cpp": "abb5700d81bbc9058ac7f1449e8e14a37d6f5081b008a45b3df8c90efeb8b0c6",
+    "tests/sdk-external-consumer/CMakeLists.txt": "0de2aef17f49cbee8e922c931f4c9232abc4b92430d44e0aa3c50a10d12a0a1a",
+    "tests/test_external_sdk_target.py": "61e7aec934d8b78f778f8ee2f625f24e90c1d4c7d968cce9beab3fda8bb709be"
+  }
+}

@@ -1,6 +1,8 @@
 # P11-05 Vulkan 제품 렌더러 — Windows 물리 및 Linux software 검증
 
-**범위:** Windows 물리 Vulkan과 독립 Linux lavapipe/XCB software Vulkan에서 공통 GPU renderer를 실행했다. Linux 물리 Vulkan 및 Linux native glyph 제공자·텍스트 시각 검증은 미완료이므로 P11-05 전체는 Linux native 조건 대기(차단)로 유지한다. SDK 안정 pin과 Core 의존성 경계를 유지한다.
+**범위 (2026-11-28 기준 원래 실행):** Windows 물리 Vulkan과 독립 Linux lavapipe/XCB software Vulkan에서 공통 GPU renderer를 실행했다. 당시 Linux 물리 Vulkan 및 Linux native glyph 제공자·텍스트 시각 검증은 미완료였다. SDK 안정 pin과 Core 의존성 경계를 유지한다.
+
+**2026-11-29 후속:** [선택형 PangoFT2 Linux glyph provider](P11_LINUX_GLYPH_PROVIDER.md)는 별도 구현·software 검증했다. 회색조 glyph 및 외부 image/표면 oracle은 통과했으나 Linux 물리 GPU/native desktop은 미실행이므로 P11-05는 여전히 차단이다. 아래의 2026-11-28 수치와 당시 미지원 scope는 변경하지 않는다.
 
 ## 1. 사용 계약
 

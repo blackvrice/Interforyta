@@ -715,7 +715,7 @@ Result<DisplayGeometry> prepare(const core::RenderRecording& recording, Offscree
                 return std::unexpected(std::move(result.error()));
         } else {
             if (!glyph_atlas)
-                return std::unexpected(Error{ErrorCode::unsupported_command, "The device lacks the DirectWrite glyph path"});
+                return std::unexpected(Error{ErrorCode::unsupported_command, "The device lacks a native glyph provider"});
             const auto glyphs = glyph_atlas->layout(std::get<core::DrawText>(draw.command), options.dpi_scale);
             if (!glyphs) return std::unexpected(glyphs.error());
             for (const auto& glyph : *glyphs) {
@@ -2009,7 +2009,7 @@ Result<void> Renderer::registerFont(core::FontId id, std::string_view family) {
         if (!id || family.empty() || family.contains('\0'))
             return std::unexpected(Error{ErrorCode::invalid_argument, "Font ID and family must be nonempty"});
         if (!impl_->glyph_atlas)
-            return std::unexpected(Error{ErrorCode::unsupported_capability, "Font registration requires the DirectWrite glyph path"});
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "Font registration requires a native glyph provider"});
         auto result = impl_->glyph_atlas->registerFont(id, family);
         if (result) impl_->clearGeometry();
         return result;
@@ -2026,7 +2026,7 @@ Result<GlyphAtlasStatistics> Renderer::glyphAtlasStatistics() const {
     if (impl_->in_host_submission)
         return std::unexpected(Error{ErrorCode::invalid_state, "Cannot reenter the renderer during host submission"});
     if (!impl_->glyph_atlas)
-        return std::unexpected(Error{ErrorCode::unsupported_capability, "The DirectWrite glyph path is unavailable"});
+        return std::unexpected(Error{ErrorCode::unsupported_capability, "The native glyph provider is unavailable"});
     auto stats = impl_->glyph_atlas->statistics();
     stats.texture_uploads = impl_->atlas_uploads;
     return stats;
@@ -2038,7 +2038,7 @@ Result<void> Renderer::resetGlyphAtlas() {
     if (impl_->in_host_submission)
         return std::unexpected(Error{ErrorCode::invalid_state, "Cannot reenter the renderer during host submission"});
     if (!impl_->glyph_atlas)
-        return std::unexpected(Error{ErrorCode::unsupported_capability, "The DirectWrite glyph path is unavailable"});
+        return std::unexpected(Error{ErrorCode::unsupported_capability, "The native glyph provider is unavailable"});
     impl_->glyph_atlas->reset();
     impl_->glyph_texture.reset();
     impl_->uploaded_atlas_revision = 0;

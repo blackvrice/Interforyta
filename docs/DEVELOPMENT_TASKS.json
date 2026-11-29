@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-28",
+  "as_of": "2026-11-29",
   "focus": "P11-05",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
@@ -123,10 +123,12 @@
       "evidence": [
         "P11_VULKAN_RENDERER.md",
         "../benchmarks/results/phase11/2026-11-28/vulkan-renderer-windows-01/manifest.json",
-        "../benchmarks/results/phase11/2026-11-28/vulkan-renderer-linux-01/manifest.json"
+        "../benchmarks/results/phase11/2026-11-28/vulkan-renderer-linux-01/manifest.json",
+        "P11_LINUX_GLYPH_PROVIDER.md",
+        "../benchmarks/results/phase11/2026-11-29/linux-glyph-provider-01/manifest.json"
       ],
-      "blocked_conditions": "Linux native glyph shaping/rasterization/font discovery provider 및 실제 텍스트 oracle 미구현. 현재 Docker Linux에는 FreeType/HarfBuzz/Fontconfig 개발 패키지와 /dev/dri·/dev/dxg가 노출되지 않음. Linux 물리 GPU·native 화면 실기 환경/검증 필요; software lvp/XCB는 통과.",
-      "status_detail": "Windows 실제 GTX Vulkan 및 Linux isolated lavapipe/Xvfb XCB 연결 검증. SPIR-V 11개 external val, Windows image 704·RGBA8 surface 23,808 exact pixels, glyph 2,688·viewport/depth 112; Linux image 640·native BGRA8 surface 34,560 exact pixels, validation/수명/zero-copy 통과, 기존 일반 합성 max delta 1. 최종 Windows Release 107/107·ASan 10/10·최신 source/installed 각 10/10; Linux 6/6·최신 source/installed 각 4/4. 초기 실패 원자료 보존. Linux glyph/physical 실기 조건을 충족할 실행 환경 대기(차단); Windows/isolated Linux의 검증은 완료."
+      "blocked_conditions": "Linux 실제 물리 Vulkan GPU/native desktop 수용 검증: 현재 isolated Docker 환경의 /dev/dri·/dev/dxg 미노출. Linux grayscale native provider/software oracle은 완료했지만 물리 화면·GPU 결과를 대체하지 않는다. Linux 색 글꼴·portable caret/cluster/IME 편집은 P13-06 범위.",
+      "status_detail": "부분 구현·검증 완료: 이전 Windows GTX Vulkan, Linux lavapipe/XCB 외부 표면 + 선택형 PangoFT2 Linux grayscale glyph 구현. Linux stable 7/7, glyph 368,640·image 704·surface 34,560 exact (max delta 0), 최신 source/installed 각 5/5, Core 설치 1/1, 옵션 OFF 6/6·negative 2/2. Windows 105/107 후 MSVC 개발 셸 재확인 2/2. Linux ASan 원래 0/3(Fontconfig 320B, Pango-only 재현), test-process 종료 정리 후 3/3. 물리 Linux 조건 미수용; portable color/편집은 별도 P13-06."
     },
     {
       "id": "P11-06",

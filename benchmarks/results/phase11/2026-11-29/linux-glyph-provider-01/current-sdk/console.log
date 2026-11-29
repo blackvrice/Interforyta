@@ -1,0 +1,90 @@
+Results: /ui/out/p11-05-linux-glyph-current-sdk-01/external-qwu83yu0
+PASS configure-missing_target.log
+PASS configure-invalid_type.log
+PASS configure-second_target.log
+PASS configure-invalid_mode.log
+PASS configure-snapshot_collision.log
+PASS configure-snapshot_path.log
+PASS configure-compatibility.log
+PASS configure-invalid_version.log
+PASS configure-unknown_version.log
+PASS configure-research.log
+PASS configure-adapter_disabled.log
+PASS configure-core_only.log
+PASS configure-source.log
+PASS build-source.log
+PASS test-source.log
+PASS install-sdk.log
+PASS configure-package.log
+PASS build-package.log
+PASS test-package.log
+{
+  "negative_configurations": [
+    "adapter_disabled",
+    "compatibility",
+    "invalid_mode",
+    "invalid_type",
+    "invalid_version",
+    "missing_target",
+    "research",
+    "second_target",
+    "snapshot_collision",
+    "snapshot_path",
+    "unknown_version"
+  ],
+  "core_only_configure": true,
+  "source": {
+    "archive": "/ui/out/p11-05-linux-glyph-current-sdk-01/external-qwu83yu0/source/consumer-sdk/libGraphicsSDKCore.a",
+    "link_fragments": [
+      "consumer-sdk/libGraphicsSDKCore.a",
+      "consumer-sdk/libGraphicsSDKCore.a"
+    ],
+    "source_target": true,
+    "fingerprint": "8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3",
+    "warp": false,
+    "external_images": true,
+    "external_surface": true,
+    "linux_glyphs": true,
+    "vulkan_hardware": false,
+    "vulkan_software": true
+  },
+  "installed": {
+    "archive": "/ui/out/p11-05-linux-glyph-current-sdk-01/external-qwu83yu0/installed-sdk/lib/libGraphicsSDKCore.a",
+    "link_fragments": [
+      "/ui/out/p11-05-linux-glyph-current-sdk-01/external-qwu83yu0/installed-sdk/lib/libGraphicsSDKCore.a",
+      "/ui/out/p11-05-linux-glyph-current-sdk-01/external-qwu83yu0/installed-sdk/lib/libGraphicsSDKCore.a"
+    ],
+    "source_target": false,
+    "fingerprint": "8c31153515136da38fc23ea9335fd49d20b3d9bb642c0863be74961e4df292f3",
+    "warp": false,
+    "external_images": true,
+    "external_surface": true,
+    "linux_glyphs": true,
+    "vulkan_hardware": false,
+    "vulkan_software": true
+  }
+}
+	libpangoft2-1.0.so.0 => /lib/x86_64-linux-gnu/libpangoft2-1.0.so.0 (0x00007f8074a28000)
+	libpangoft2-1.0.so.0 => /lib/x86_64-linux-gnu/libpangoft2-1.0.so.0 (0x00007f9b529d4000)
+Internal ctest changing into directory: /tmp/core-consumer
+UpdateCTestConfiguration  from :/tmp/core-consumer/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/core-consumer/DartConfiguration.tcl
+Test project /tmp/core-consumer
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: installed_core_consumer
+
+1: Test command: /tmp/core-consumer/core_consumer
+1: Working Directory: /tmp/core-consumer
+1: Test timeout computed to be: 10000000
+1/1 Test #1: installed_core_consumer ..........   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+PASS installed Core without native renderer dependencies

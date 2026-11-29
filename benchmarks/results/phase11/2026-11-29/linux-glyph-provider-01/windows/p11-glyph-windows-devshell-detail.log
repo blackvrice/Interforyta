@@ -1,0 +1,91 @@
+Start testing: Nov 29 09:46 대한민국 표준시
+----------------------------------------------------------
+62/107 Testing: sdk_adapter_pin_rejection
+62/107 Test: sdk_adapter_pin_rejection
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tests/reject_modified_sdk.py" "--source" "D:/source/GraphicsUI" "--snapshot" "D:/source/GraphicsUI/.deps/sdk-stable-verified" "--scratch" "D:/source/GraphicsUI/out/sdk-adapter-guard" "--cmake" "C:/Users/black/AppData/Local/Programs/CLion/bin/cmake/win/x64/bin/cmake.exe" "--python" "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "--generator" "Ninja Multi-Config" "--platform=" "--make-program=C:/PROGRA~1/MICROS~1/2022/COMMUN~1/Common7/IDE/COMMON~1/MICROS~1/CMake/Ninja/ninja.exe" "--product-adapter"
+Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+"sdk_adapter_pin_rejection" start time: Nov 29 09:46 대한민국 표준시
+Output:
+----------------------------------------------------------
+Expected rejection: changed SDK header blocked during CMake configuration; original snapshot preserved
+Expected rejection: product adapter refuses compatibility mode
+<end of output>
+Test time =   4.41 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_pin_rejection" end time: Nov 29 09:46 대한민국 표준시
+"sdk_adapter_pin_rejection" time elapsed: 00:00:04
+----------------------------------------------------------
+
+63/107 Testing: sdk_adapter_external_target_contracts
+63/107 Test: sdk_adapter_external_target_contracts
+Command: "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "D:/source/GraphicsUI/tests/test_external_sdk_target.py" "--source" "D:/source/GraphicsUI" "--sdk-source" "D:/source/GraphicsUI/.deps/sdk-stable-verified" "--scratch" "D:/source/GraphicsUI/out/sdk-external-contracts" "--cmake" "C:/Users/black/AppData/Local/Programs/CLion/bin/cmake/win/x64/bin/cmake.exe" "--generator" "Ninja Multi-Config" "--platform=" "--make-program=C:/PROGRA~1/MICROS~1/2022/COMMUN~1/Common7/IDE/COMMON~1/MICROS~1/CMake/Ninja/ninja.exe" "--configuration" "Release"
+Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+"sdk_adapter_external_target_contracts" start time: Nov 29 09:46 대한민국 표준시
+Output:
+----------------------------------------------------------
+Results: D:\source\GraphicsUI\out\sdk-external-contracts\external-g3vi5w4_
+PASS configure-missing_target.log
+PASS configure-invalid_type.log
+PASS configure-second_target.log
+PASS configure-invalid_mode.log
+PASS configure-snapshot_collision.log
+PASS configure-snapshot_path.log
+PASS configure-compatibility.log
+PASS configure-invalid_version.log
+PASS configure-unknown_version.log
+PASS configure-research.log
+PASS configure-adapter_disabled.log
+PASS configure-core_only.log
+PASS configure-source.log
+PASS build-source.log
+PASS test-source.log
+PASS install-sdk.log
+PASS configure-package.log
+PASS build-package.log
+PASS test-package.log
+{
+  "negative_configurations": [
+    "adapter_disabled",
+    "compatibility",
+    "invalid_mode",
+    "invalid_type",
+    "invalid_version",
+    "missing_target",
+    "research",
+    "second_target",
+    "snapshot_collision",
+    "snapshot_path",
+    "unknown_version"
+  ],
+  "core_only_configure": true,
+  "source": {
+    "archive": "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-g3vi5w4_\\source\\consumer-sdk\\Release\\GraphicsSDKCore.lib",
+    "link_fragments": [
+      "consumer-sdk\\Release\\GraphicsSDKCore.lib",
+      "consumer-sdk\\Release\\GraphicsSDKCore.lib"
+    ],
+    "source_target": true,
+    "fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+    "warp": false
+  },
+  "installed": {
+    "archive": "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-g3vi5w4_\\installed-sdk\\lib\\GraphicsSDKCore.lib",
+    "link_fragments": [
+      "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-g3vi5w4_\\installed-sdk\\lib\\GraphicsSDKCore.lib",
+      "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-g3vi5w4_\\installed-sdk\\lib\\GraphicsSDKCore.lib"
+    ],
+    "source_target": false,
+    "fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+    "warp": false
+  }
+}
+<end of output>
+Test time =  79.91 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_external_target_contracts" end time: Nov 29 09:47 대한민국 표준시
+"sdk_adapter_external_target_contracts" time elapsed: 00:01:19
+----------------------------------------------------------
+
+End testing: Nov 29 09:47 대한민국 표준시

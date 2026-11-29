@@ -1,0 +1,275 @@
+[OUTPUT] 
+Internal ctest changing into directory: /tmp/graphicsui
+
+[HANDLER_VERBOSE_OUTPUT] 
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+[HANDLER_OUTPUT] 
+Test project /tmp/graphicsui
+
+[HANDLER_VERBOSE_OUTPUT] 
+Constructing a list of tests
+
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 60
+[HANDLER_OUTPUT] 
+    Start 60: sdk_adapter_vulkan_software_external_images
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+60: Test command: /tmp/graphicsui/gui_sdk_external_image_tests "--vulkan-software"
+
+60: Working Directory: /tmp/graphicsui
+60: Test timeout computed to be: 180
+60: 
+60: =================================================================
+60: ==285==ERROR: LeakSanitizer: detected memory leaks
+60: 
+60: Direct leak of 256 byte(s) in 1 object(s) allocated from:
+60:     #0 0x7342c51cb9c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+60:     #1 0x7342c4d5e7fc  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x227fc) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #2 0x7342c4d62ed8  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x26ed8) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #3 0x7342c4d71331  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x35331) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #4 0x7342c43db968  (/lib/x86_64-linux-gnu/libexpat.so.1+0xb968) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #5 0x7342c43dcc32  (/lib/x86_64-linux-gnu/libexpat.so.1+0xcc32) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #6 0x7342c43dd381  (/lib/x86_64-linux-gnu/libexpat.so.1+0xd381) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #7 0x7342c43e00a0  (/lib/x86_64-linux-gnu/libexpat.so.1+0x100a0) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #8 0x7342c43d434e  (/lib/x86_64-linux-gnu/libexpat.so.1+0x434e) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #9 0x7342c43d8acf in XML_ParseBuffer (/lib/x86_64-linux-gnu/libexpat.so.1+0x8acf) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #10 0x7342c4d6b83d  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x2f83d) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #11 0x7342c4d6c22c  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x3022c) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #12 0x7342c4d6c478  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x30478) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #13 0x7342c4d6f436  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x33436) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #14 0x7342c43db968  (/lib/x86_64-linux-gnu/libexpat.so.1+0xb968) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #15 0x7342c43dcc32  (/lib/x86_64-linux-gnu/libexpat.so.1+0xcc32) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #16 0x7342c43dd381  (/lib/x86_64-linux-gnu/libexpat.so.1+0xd381) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #17 0x7342c43e00a0  (/lib/x86_64-linux-gnu/libexpat.so.1+0x100a0) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #18 0x7342c43d434e  (/lib/x86_64-linux-gnu/libexpat.so.1+0x434e) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #19 0x7342c43d8acf in XML_ParseBuffer (/lib/x86_64-linux-gnu/libexpat.so.1+0x8acf) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #20 0x7342c4d6b83d  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x2f83d) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #21 0x7342c4d6c22c  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x3022c) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #22 0x7342c4d533b5  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x173b5) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #23 0x7342c4d4e1c0  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x121c0) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #24 0x7342c4d536bc in FcInit (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x176bc) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #25 0x7342c50bf224  (/lib/x86_64-linux-gnu/libpangoft2-1.0.so.0+0xc224) (BuildId: 2dfacc1d29a390d6ddaed0a2a1881a97e2862c59)
+60:     #26 0x7342c4f280e1  (/lib/x86_64-linux-gnu/libglib-2.0.so.0+0x8c0e1) (BuildId: 32e71bdc4300e9f407c74441d1b02d962c8af007)
+60:     #27 0x7342c512ca41 in asan_thread_start ../../../../src/libsanitizer/asan/asan_interceptors.cpp:234
+60:     #28 0x7342c4762b83  (/lib/x86_64-linux-gnu/libc.so.6+0x9cb83) (BuildId: a4a7992a8e66555c8141ab2a08a8465ff6e0ea65)
+60: 
+60: Indirect leak of 64 byte(s) in 2 object(s) allocated from:
+60:     #0 0x7342c51cb340 in calloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:77
+60:     #1 0x7342c4d62e6f  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x26e6f) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #2 0x7342c4d71331  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x35331) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #3 0x7342c43db968  (/lib/x86_64-linux-gnu/libexpat.so.1+0xb968) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #4 0x7342c43dcc32  (/lib/x86_64-linux-gnu/libexpat.so.1+0xcc32) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #5 0x7342c43dd381  (/lib/x86_64-linux-gnu/libexpat.so.1+0xd381) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #6 0x7342c43e00a0  (/lib/x86_64-linux-gnu/libexpat.so.1+0x100a0) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #7 0x7342c43d434e  (/lib/x86_64-linux-gnu/libexpat.so.1+0x434e) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #8 0x7342c43d8acf in XML_ParseBuffer (/lib/x86_64-linux-gnu/libexpat.so.1+0x8acf) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #9 0x7342c4d6b83d  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x2f83d) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #10 0x7342c4d6c22c  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x3022c) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #11 0x7342c4d6c478  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x30478) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #12 0x7342c4d6f436  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x33436) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #13 0x7342c43db968  (/lib/x86_64-linux-gnu/libexpat.so.1+0xb968) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #14 0x7342c43dcc32  (/lib/x86_64-linux-gnu/libexpat.so.1+0xcc32) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #15 0x7342c43dd381  (/lib/x86_64-linux-gnu/libexpat.so.1+0xd381) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #16 0x7342c43e00a0  (/lib/x86_64-linux-gnu/libexpat.so.1+0x100a0) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #17 0x7342c43d434e  (/lib/x86_64-linux-gnu/libexpat.so.1+0x434e) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #18 0x7342c43d8acf in XML_ParseBuffer (/lib/x86_64-linux-gnu/libexpat.so.1+0x8acf) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+60:     #19 0x7342c4d6b83d  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x2f83d) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #20 0x7342c4d6c22c  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x3022c) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #21 0x7342c4d533b5  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x173b5) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #22 0x7342c4d4e1c0  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x121c0) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #23 0x7342c4d536bc in FcInit (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x176bc) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+60:     #24 0x7342c50bf224  (/lib/x86_64-linux-gnu/libpangoft2-1.0.so.0+0xc224) (BuildId: 2dfacc1d29a390d6ddaed0a2a1881a97e2862c59)
+60:     #25 0x7342c4f280e1  (/lib/x86_64-linux-gnu/libglib-2.0.so.0+0x8c0e1) (BuildId: 32e71bdc4300e9f407c74441d1b02d962c8af007)
+60:     #26 0x7342c512ca41 in asan_thread_start ../../../../src/libsanitizer/asan/asan_interceptors.cpp:234
+60:     #27 0x7342c4762b83  (/lib/x86_64-linux-gnu/libc.so.6+0x9cb83) (BuildId: a4a7992a8e66555c8141ab2a08a8465ff6e0ea65)
+60: 
+60: SUMMARY: AddressSanitizer: 320 byte(s) leaked in 3 allocation(s).
+[HANDLER_OUTPUT] 
+1/3 Test #60: sdk_adapter_vulkan_software_external_images ....
+***Failed    1.11 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 61
+
+[HANDLER_OUTPUT] 
+    Start 61: sdk_adapter_vulkan_software_linux_glyphs
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+61: Test command: /tmp/graphicsui/gui_sdk_linux_glyph_tests "--vulkan-software"
+
+61: Working Directory: /tmp/graphicsui
+61: Test timeout computed to be: 180
+61: 
+61: =================================================================
+61: ==421==ERROR: LeakSanitizer: detected memory leaks
+61: 
+61: Direct leak of 256 byte(s) in 1 object(s) allocated from:
+61:     #0 0x782a43b1d9c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+61:     #1 0x782a436b07fc  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x227fc) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #2 0x782a436b4ed8  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x26ed8) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #3 0x782a436c3331  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x35331) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #4 0x782a42d2d968  (/lib/x86_64-linux-gnu/libexpat.so.1+0xb968) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #5 0x782a42d2ec32  (/lib/x86_64-linux-gnu/libexpat.so.1+0xcc32) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #6 0x782a42d2f381  (/lib/x86_64-linux-gnu/libexpat.so.1+0xd381) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #7 0x782a42d320a0  (/lib/x86_64-linux-gnu/libexpat.so.1+0x100a0) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #8 0x782a42d2634e  (/lib/x86_64-linux-gnu/libexpat.so.1+0x434e) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #9 0x782a42d2aacf in XML_ParseBuffer (/lib/x86_64-linux-gnu/libexpat.so.1+0x8acf) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #10 0x782a436bd83d  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x2f83d) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #11 0x782a436be22c  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x3022c) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #12 0x782a436be478  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x30478) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #13 0x782a436c1436  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x33436) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #14 0x782a42d2d968  (/lib/x86_64-linux-gnu/libexpat.so.1+0xb968) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #15 0x782a42d2ec32  (/lib/x86_64-linux-gnu/libexpat.so.1+0xcc32) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #16 0x782a42d2f381  (/lib/x86_64-linux-gnu/libexpat.so.1+0xd381) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #17 0x782a42d320a0  (/lib/x86_64-linux-gnu/libexpat.so.1+0x100a0) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #18 0x782a42d2634e  (/lib/x86_64-linux-gnu/libexpat.so.1+0x434e) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #19 0x782a42d2aacf in XML_ParseBuffer (/lib/x86_64-linux-gnu/libexpat.so.1+0x8acf) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #20 0x782a436bd83d  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x2f83d) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #21 0x782a436be22c  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x3022c) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #22 0x782a436a53b5  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x173b5) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #23 0x782a436a01c0  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x121c0) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #24 0x782a436a56bc in FcInit (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x176bc) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #25 0x782a43a11224  (/lib/x86_64-linux-gnu/libpangoft2-1.0.so.0+0xc224) (BuildId: 2dfacc1d29a390d6ddaed0a2a1881a97e2862c59)
+61:     #26 0x782a4387a0e1  (/lib/x86_64-linux-gnu/libglib-2.0.so.0+0x8c0e1) (BuildId: 32e71bdc4300e9f407c74441d1b02d962c8af007)
+61:     #27 0x782a43a7ea41 in asan_thread_start ../../../../src/libsanitizer/asan/asan_interceptors.cpp:234
+61:     #28 0x782a430b4b83  (/lib/x86_64-linux-gnu/libc.so.6+0x9cb83) (BuildId: a4a7992a8e66555c8141ab2a08a8465ff6e0ea65)
+61: 
+61: Indirect leak of 64 byte(s) in 2 object(s) allocated from:
+61:     #0 0x782a43b1d340 in calloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:77
+61:     #1 0x782a436b4e6f  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x26e6f) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #2 0x782a436c3331  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x35331) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #3 0x782a42d2d968  (/lib/x86_64-linux-gnu/libexpat.so.1+0xb968) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #4 0x782a42d2ec32  (/lib/x86_64-linux-gnu/libexpat.so.1+0xcc32) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #5 0x782a42d2f381  (/lib/x86_64-linux-gnu/libexpat.so.1+0xd381) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #6 0x782a42d320a0  (/lib/x86_64-linux-gnu/libexpat.so.1+0x100a0) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #7 0x782a42d2634e  (/lib/x86_64-linux-gnu/libexpat.so.1+0x434e) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #8 0x782a42d2aacf in XML_ParseBuffer (/lib/x86_64-linux-gnu/libexpat.so.1+0x8acf) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #9 0x782a436bd83d  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x2f83d) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #10 0x782a436be22c  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x3022c) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #11 0x782a436be478  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x30478) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #12 0x782a436c1436  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x33436) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #13 0x782a42d2d968  (/lib/x86_64-linux-gnu/libexpat.so.1+0xb968) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #14 0x782a42d2ec32  (/lib/x86_64-linux-gnu/libexpat.so.1+0xcc32) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #15 0x782a42d2f381  (/lib/x86_64-linux-gnu/libexpat.so.1+0xd381) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #16 0x782a42d320a0  (/lib/x86_64-linux-gnu/libexpat.so.1+0x100a0) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #17 0x782a42d2634e  (/lib/x86_64-linux-gnu/libexpat.so.1+0x434e) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #18 0x782a42d2aacf in XML_ParseBuffer (/lib/x86_64-linux-gnu/libexpat.so.1+0x8acf) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+61:     #19 0x782a436bd83d  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x2f83d) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #20 0x782a436be22c  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x3022c) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #21 0x782a436a53b5  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x173b5) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #22 0x782a436a01c0  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x121c0) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #23 0x782a436a56bc in FcInit (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x176bc) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+61:     #24 0x782a43a11224  (/lib/x86_64-linux-gnu/libpangoft2-1.0.so.0+0xc224) (BuildId: 2dfacc1d29a390d6ddaed0a2a1881a97e2862c59)
+61:     #25 0x782a4387a0e1  (/lib/x86_64-linux-gnu/libglib-2.0.so.0+0x8c0e1) (BuildId: 32e71bdc4300e9f407c74441d1b02d962c8af007)
+61:     #26 0x782a43a7ea41 in asan_thread_start ../../../../src/libsanitizer/asan/asan_interceptors.cpp:234
+61:     #27 0x782a430b4b83  (/lib/x86_64-linux-gnu/libc.so.6+0x9cb83) (BuildId: a4a7992a8e66555c8141ab2a08a8465ff6e0ea65)
+61: 
+61: SUMMARY: AddressSanitizer: 320 byte(s) leaked in 3 allocation(s).
+[HANDLER_OUTPUT] 
+2/3 Test #61: sdk_adapter_vulkan_software_linux_glyphs .......
+***Failed    0.81 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 62
+
+[HANDLER_OUTPUT] 
+    Start 62: sdk_adapter_vulkan_software_external_surface
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+62: Test command: /tmp/graphicsui/gui_sdk_external_surface_tests "--vulkan-software"
+
+62: Working Directory: /tmp/graphicsui
+62: Test timeout computed to be: 180
+62: 
+62: =================================================================
+62: ==500==ERROR: LeakSanitizer: detected memory leaks
+62: 
+62: Direct leak of 256 byte(s) in 1 object(s) allocated from:
+62:     #0 0x74f8b2eb89c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+62:     #1 0x74f8b2a4b7fc  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x227fc) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #2 0x74f8b2a4fed8  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x26ed8) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #3 0x74f8b2a5e331  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x35331) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #4 0x74f8b209f968  (/lib/x86_64-linux-gnu/libexpat.so.1+0xb968) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #5 0x74f8b20a0c32  (/lib/x86_64-linux-gnu/libexpat.so.1+0xcc32) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #6 0x74f8b20a1381  (/lib/x86_64-linux-gnu/libexpat.so.1+0xd381) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #7 0x74f8b20a40a0  (/lib/x86_64-linux-gnu/libexpat.so.1+0x100a0) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #8 0x74f8b209834e  (/lib/x86_64-linux-gnu/libexpat.so.1+0x434e) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #9 0x74f8b209cacf in XML_ParseBuffer (/lib/x86_64-linux-gnu/libexpat.so.1+0x8acf) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #10 0x74f8b2a5883d  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x2f83d) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #11 0x74f8b2a5922c  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x3022c) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #12 0x74f8b2a59478  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x30478) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #13 0x74f8b2a5c436  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x33436) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #14 0x74f8b209f968  (/lib/x86_64-linux-gnu/libexpat.so.1+0xb968) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #15 0x74f8b20a0c32  (/lib/x86_64-linux-gnu/libexpat.so.1+0xcc32) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #16 0x74f8b20a1381  (/lib/x86_64-linux-gnu/libexpat.so.1+0xd381) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #17 0x74f8b20a40a0  (/lib/x86_64-linux-gnu/libexpat.so.1+0x100a0) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #18 0x74f8b209834e  (/lib/x86_64-linux-gnu/libexpat.so.1+0x434e) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #19 0x74f8b209cacf in XML_ParseBuffer (/lib/x86_64-linux-gnu/libexpat.so.1+0x8acf) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #20 0x74f8b2a5883d  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x2f83d) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #21 0x74f8b2a5922c  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x3022c) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #22 0x74f8b2a403b5  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x173b5) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #23 0x74f8b2a3b1c0  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x121c0) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #24 0x74f8b2a406bc in FcInit (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x176bc) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #25 0x74f8b2dac224  (/lib/x86_64-linux-gnu/libpangoft2-1.0.so.0+0xc224) (BuildId: 2dfacc1d29a390d6ddaed0a2a1881a97e2862c59)
+62:     #26 0x74f8b2c150e1  (/lib/x86_64-linux-gnu/libglib-2.0.so.0+0x8c0e1) (BuildId: 32e71bdc4300e9f407c74441d1b02d962c8af007)
+62:     #27 0x74f8b2e19a41 in asan_thread_start ../../../../src/libsanitizer/asan/asan_interceptors.cpp:234
+62:     #28 0x74f8b2426b83  (/lib/x86_64-linux-gnu/libc.so.6+0x9cb83) (BuildId: a4a7992a8e66555c8141ab2a08a8465ff6e0ea65)
+62: 
+62: Indirect leak of 64 byte(s) in 2 object(s) allocated from:
+62:     #0 0x74f8b2eb8340 in calloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:77
+62:     #1 0x74f8b2a4fe6f  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x26e6f) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #2 0x74f8b2a5e331  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x35331) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #3 0x74f8b209f968  (/lib/x86_64-linux-gnu/libexpat.so.1+0xb968) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #4 0x74f8b20a0c32  (/lib/x86_64-linux-gnu/libexpat.so.1+0xcc32) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #5 0x74f8b20a1381  (/lib/x86_64-linux-gnu/libexpat.so.1+0xd381) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #6 0x74f8b20a40a0  (/lib/x86_64-linux-gnu/libexpat.so.1+0x100a0) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #7 0x74f8b209834e  (/lib/x86_64-linux-gnu/libexpat.so.1+0x434e) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #8 0x74f8b209cacf in XML_ParseBuffer (/lib/x86_64-linux-gnu/libexpat.so.1+0x8acf) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #9 0x74f8b2a5883d  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x2f83d) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #10 0x74f8b2a5922c  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x3022c) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #11 0x74f8b2a59478  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x30478) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #12 0x74f8b2a5c436  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x33436) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #13 0x74f8b209f968  (/lib/x86_64-linux-gnu/libexpat.so.1+0xb968) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #14 0x74f8b20a0c32  (/lib/x86_64-linux-gnu/libexpat.so.1+0xcc32) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #15 0x74f8b20a1381  (/lib/x86_64-linux-gnu/libexpat.so.1+0xd381) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #16 0x74f8b20a40a0  (/lib/x86_64-linux-gnu/libexpat.so.1+0x100a0) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #17 0x74f8b209834e  (/lib/x86_64-linux-gnu/libexpat.so.1+0x434e) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #18 0x74f8b209cacf in XML_ParseBuffer (/lib/x86_64-linux-gnu/libexpat.so.1+0x8acf) (BuildId: 111c7b5cb318386a8142997b357ff180159779f0)
+62:     #19 0x74f8b2a5883d  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x2f83d) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #20 0x74f8b2a5922c  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x3022c) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #21 0x74f8b2a403b5  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x173b5) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #22 0x74f8b2a3b1c0  (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x121c0) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #23 0x74f8b2a406bc in FcInit (/lib/x86_64-linux-gnu/libfontconfig.so.1+0x176bc) (BuildId: 9ea8985291d6ca9e904a796a5767d191039d813d)
+62:     #24 0x74f8b2dac224  (/lib/x86_64-linux-gnu/libpangoft2-1.0.so.0+0xc224) (BuildId: 2dfacc1d29a390d6ddaed0a2a1881a97e2862c59)
+62:     #25 0x74f8b2c150e1  (/lib/x86_64-linux-gnu/libglib-2.0.so.0+0x8c0e1) (BuildId: 32e71bdc4300e9f407c74441d1b02d962c8af007)
+62:     #26 0x74f8b2e19a41 in asan_thread_start ../../../../src/libsanitizer/asan/asan_interceptors.cpp:234
+62:     #27 0x74f8b2426b83  (/lib/x86_64-linux-gnu/libc.so.6+0x9cb83) (BuildId: a4a7992a8e66555c8141ab2a08a8465ff6e0ea65)
+62: 
+62: SUMMARY: AddressSanitizer: 320 byte(s) leaked in 3 allocation(s).
+[HANDLER_OUTPUT] 
+3/3 Test #62: sdk_adapter_vulkan_software_external_surface ...
+***Failed    0.99 sec
+
+0% tests passed, 3 tests failed out of 3
+
+Total Test time (real) =   2.94 sec
+
+The following tests FAILED:
+	 60 - sdk_adapter_vulkan_software_external_images (Failed)
+	 61 - sdk_adapter_vulkan_software_linux_glyphs (Failed)
+	 62 - sdk_adapter_vulkan_software_external_surface (Failed)
+[ERROR_MESSAGE] 
+Errors while running CTest
+
+Output from these tests are in: /tmp/graphicsui/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

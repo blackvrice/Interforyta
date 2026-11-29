@@ -1,0 +1,89 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/p11-05-vulkan-pin-01/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/p11-05-vulkan-pin-01/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 62
+    Start 62: sdk_adapter_pin_rejection
+
+62: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/reject_modified_sdk.py" "--source" "D:/source/GraphicsUI" "--snapshot" "D:/source/GraphicsUI/.deps/sdk-stable-verified" "--scratch" "D:/source/GraphicsUI/out/sdk-adapter-guard" "--cmake" "C:/Users/black/AppData/Local/Programs/CLion/bin/cmake/win/x64/bin/cmake.exe" "--python" "C:/Users/black/AppData/Local/Programs/Python/Python314/python.exe" "--generator" "Ninja Multi-Config" "--platform=" "--make-program=C:/PROGRA~1/MICROS~1/2022/COMMUN~1/Common7/IDE/COMMON~1/MICROS~1/CMake/Ninja/ninja.exe" "--product-adapter"
+62: Working Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+62: Test timeout computed to be: 150
+62: Expected rejection: changed SDK header blocked during CMake configuration; original snapshot preserved
+62: Expected rejection: product adapter refuses compatibility mode
+1/2 Test #62: sdk_adapter_pin_rejection ...............   Passed    4.41 sec
+test 63
+    Start 63: sdk_adapter_external_target_contracts
+
+63: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_external_sdk_target.py" "--source" "D:/source/GraphicsUI" "--sdk-source" "D:/source/GraphicsUI/.deps/sdk-stable-verified" "--scratch" "D:/source/GraphicsUI/out/sdk-external-contracts" "--cmake" "C:/Users/black/AppData/Local/Programs/CLion/bin/cmake/win/x64/bin/cmake.exe" "--generator" "Ninja Multi-Config" "--platform=" "--make-program=C:/PROGRA~1/MICROS~1/2022/COMMUN~1/Common7/IDE/COMMON~1/MICROS~1/CMake/Ninja/ninja.exe" "--configuration" "Release"
+63: Working Directory: D:/source/GraphicsUI/out/p11-05-vulkan-pin-01
+63: Test timeout computed to be: 1500
+63: Results: D:\source\GraphicsUI\out\sdk-external-contracts\external-g3vi5w4_
+63: PASS configure-missing_target.log
+63: PASS configure-invalid_type.log
+63: PASS configure-second_target.log
+63: PASS configure-invalid_mode.log
+63: PASS configure-snapshot_collision.log
+63: PASS configure-snapshot_path.log
+63: PASS configure-compatibility.log
+63: PASS configure-invalid_version.log
+63: PASS configure-unknown_version.log
+63: PASS configure-research.log
+63: PASS configure-adapter_disabled.log
+63: PASS configure-core_only.log
+63: PASS configure-source.log
+63: PASS build-source.log
+63: PASS test-source.log
+63: PASS install-sdk.log
+63: PASS configure-package.log
+63: PASS build-package.log
+63: PASS test-package.log
+63: {
+63:   "negative_configurations": [
+63:     "adapter_disabled",
+63:     "compatibility",
+63:     "invalid_mode",
+63:     "invalid_type",
+63:     "invalid_version",
+63:     "missing_target",
+63:     "research",
+63:     "second_target",
+63:     "snapshot_collision",
+63:     "snapshot_path",
+63:     "unknown_version"
+63:   ],
+63:   "core_only_configure": true,
+63:   "source": {
+63:     "archive": "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-g3vi5w4_\\source\\consumer-sdk\\Release\\GraphicsSDKCore.lib",
+63:     "link_fragments": [
+63:       "consumer-sdk\\Release\\GraphicsSDKCore.lib",
+63:       "consumer-sdk\\Release\\GraphicsSDKCore.lib"
+63:     ],
+63:     "source_target": true,
+63:     "fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+63:     "warp": false
+63:   },
+63:   "installed": {
+63:     "archive": "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-g3vi5w4_\\installed-sdk\\lib\\GraphicsSDKCore.lib",
+63:     "link_fragments": [
+63:       "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-g3vi5w4_\\installed-sdk\\lib\\GraphicsSDKCore.lib",
+63:       "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-g3vi5w4_\\installed-sdk\\lib\\GraphicsSDKCore.lib"
+63:     ],
+63:     "source_target": false,
+63:     "fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+63:     "warp": false
+63:   }
+63: }
+2/2 Test #63: sdk_adapter_external_target_contracts ...   Passed   79.91 sec
+
+The following tests passed:
+	sdk_adapter_pin_rejection
+	sdk_adapter_external_target_contracts
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =  84.35 sec

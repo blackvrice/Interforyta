@@ -1,7 +1,7 @@
 # GraphicsUI 개발 진행 대시보드
 
 **자동 생성:** [상태 정본](DEVELOPMENT_TASKS.json). 역사적 범위는 [P0~P10 상세](ROADMAP_STATUS.md), 신규 실행은 [P11~P19](EXTENSION_ROADMAP.md).
-기준일: 2026-11-28
+기준일: 2026-11-29
 
 ## 현재 작업
 
@@ -36,7 +36,7 @@
 
 | ID | 상태 | 이유 / 필요한 증거 |
 |---|---|---|
-| P11-05 | 차단 | Linux native glyph shaping/rasterization/font discovery provider 및 실제 텍스트 oracle 미구현. 현재 Docker Linux에는 FreeType/HarfBuzz/Fontconfig 개발 패키지와 /dev/dri·/dev/dxg가 노출되지 않음. Linux 물리 GPU·native 화면 실기 환경/검증 필요; software lvp/XCB는 통과. |
+| P11-05 | 차단 | Linux 실제 물리 Vulkan GPU/native desktop 수용 검증: 현재 isolated Docker 환경의 /dev/dri·/dev/dxg 미노출. Linux grayscale native provider/software oracle은 완료했지만 물리 화면·GPU 결과를 대체하지 않는다. Linux 색 글꼴·portable caret/cluster/IME 편집은 P13-06 범위. |
 | P11-09 | 차단 | 원래 physical full-churn 증거 미충족. GTX validation-on 및 Intel UHD 770 독립 resize 메모리 증가; GraphicsSDK/driver 분리 조사 및 실제 장치 gate 필요. |
 | P19-04 | 차단 | GitHub 계정 결제/지출 한도 해결 및 실제 CI 재실행이 필요하다. 최종 패키지 선행 조건도 별도 충족해야 한다. |
 

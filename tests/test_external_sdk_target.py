@@ -113,6 +113,9 @@ def build_consumer(args, run_dir, case, *options):
         if args.vulkan_software:
             options += ("-DCONSUMER_ENABLE_VULKAN_SOFTWARE=ON",)
     targets = ["external_sdk_consumer"]
+    if args.linux_glyphs:
+        options += ("-DGUI_ENABLE_LINUX_GLYPHS=ON",)
+        targets.append("external_sdk_linux_glyph_consumer")
     if args.context:
         options += ("-DCONSUMER_ENABLE_CONTEXT_TESTS=ON",)
         targets.append("external_sdk_context_consumer")
@@ -161,6 +164,12 @@ def build_consumer(args, run_dir, case, *options):
         if surface_identities != identities[:1] * (int(args.warp) + int(args.hardware) + vulkan_modes):
             raise RuntimeError(f"Unexpected external surface identity: {surface_identities}")
         audit["external_surface"] = True
+    if args.linux_glyphs:
+        glyph_ids = [line.split("glyph_fingerprint=", 1)[1].split()[0]
+                     for line in log.splitlines() if "glyph_fingerprint=" in line]
+        if glyph_ids != identities[:1] * vulkan_modes:
+            raise RuntimeError(f"Unexpected external Linux glyph identity: {glyph_ids}")
+        audit["linux_glyphs"] = True
     if args.hardware:
         audit["hardware"] = True
     if vulkan_modes:
@@ -188,8 +197,11 @@ def main():
     parser.add_argument("--vulkan-hardware", action="store_true", help="Run physical Vulkan validation fixtures")
     parser.add_argument("--vulkan-software", action="store_true", help="Run isolated software Vulkan validation fixtures")
     parser.add_argument("--vulkan-headers", type=Path, help="Reviewed SDK Vulkan-Headers checkout")
+    parser.add_argument("--linux-glyphs", action="store_true", help="Enable and verify PangoFT2 Linux glyph provider")
     args = parser.parse_args()
     vulkan = args.vulkan_hardware or args.vulkan_software
+    if args.linux_glyphs and (not sys.platform.startswith("linux") or not vulkan):
+        parser.error("--linux-glyphs requires Linux Vulkan")
     if vulkan and (not args.vulkan_headers or not (args.vulkan_headers / "include/vulkan/vulkan_core.h").is_file()):
         parser.error("Vulkan requires --vulkan-headers")
     if args.surface and not ((os.name == "nt" and (args.warp or vulkan)) or (sys.platform.startswith("linux") and vulkan)):

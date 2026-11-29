@@ -25,7 +25,7 @@ P11-03: `registerExternalImage`/ `unregisterExternalImage`는 외부 동일-devi
 
 P11-04: `Renderer::submitExternalSurfaceFrame`은 호스트가 acquire한 동일 Device의 RGBA8 swapchain backbuffer를 직접 clear/compose하며 `Present`로 돌려놓고 실제 fence를 반환한다. Host가 acquire/present/resize/destroy를 전담한다. `external_surface_frames`는 이 borrowed 경로이며 `surface_frames` (UI-owned)와 구분된다. [D3D12 외부 표면 계약 및 검증](P11_D3D12_EXTERNAL_SURFACE.md).
 
-P11-05 차단(부분 구현·검증 완료): `Backend::vulkan`/`Route::vulkan`로 실제 SDK Vulkan Device를 선택한다. 오프라인 SPIR-V, Windows GTX (DirectWrite glyph 포함), Linux 격리 lavapipe/Xvfb XCB의 native BGRA8 borrowed surface를 실제 실행했다. `GFX_ENABLE_VULKAN=ON` 및 Vulkan-Headers가 필요하다. 일반 external image/target은 RGBA8, borrowed surface는 RGBA8/BGRA8이다. Linux 물리 GPU·native glyph는 미완료. [Vulkan 구현과 검증](P11_VULKAN_RENDERER.md).
+P11-05 차단(부분 구현·검증 완료): `Backend::vulkan`/`Route::vulkan`로 실제 SDK Vulkan Device를 선택한다. 오프라인 SPIR-V, Windows GTX (DirectWrite glyph 포함), Linux 격리 lavapipe/Xvfb XCB의 native BGRA8 borrowed surface를 실제 실행했다. `GFX_ENABLE_VULKAN=ON` 및 Vulkan-Headers가 필요하다. 일반 external image/target은 RGBA8, borrowed surface는 RGBA8/BGRA8이다. Linux에서 선택형 `GUI_ENABLE_LINUX_GLYPHS=ON`은 PangoFT2 native grayscale glyph를 활성화한다. 368,640픽셀 exact software oracle을 검증했으며 기본 OFF·Core 독립성은 유지한다. Linux 물리 GPU/native 화면 및 색 글꼴은 미완료. [Vulkan 구현과 검증](P11_VULKAN_RENDERER.md) · [Linux text provider](P11_LINUX_GLYPH_PROVIDER.md).
 
 Windows WARP 캡처와 owned/external 수명 시험도 별도 대상에서 확인한다.
 
@@ -124,6 +124,8 @@ Windows D3D12에서 `renderer.registerFont(1, "Segoe UI")`로 UTF-8 시스템 �
 DirectWrite가 수평 무줄바꿈 레이아웃과 시스템 글꼴 대체로 실제 글꼴·글리프 위치를 결정한다. DPI를 적용한 크기로 정수 위치의 이진 알파 마스크를 만든다. 글리프 0은 네모 테두리로 표시한다. COLR v0 레이어는 기본 팔레트와 현재 그리기 순서를 적용한다. SVG·비트맵·COLRv1 컬러 표현과 글자 가장자리 안티앨리어싱은 별도 검증 범위다. [DirectWrite 글리프 위치](https://learn.microsoft.com/en-us/windows/win32/api/dwrite_3/nf-dwrite_3-idwritefactory4-computeglyphorigins%28dwrite_glyph_runconst_dwrite_measuring_mode_d2d1_point_2f_dwrite_matrixconst_d2d1_point_2f%29) · [DirectWrite 컬러 레이어](https://learn.microsoft.com/en-us/windows/win32/api/dwrite_3/nf-dwrite_3-idwritefactory4-translatecolorglyphrun)
 
 렌더러는 물리 글꼴 참조, 글리프 인덱스, 물리 글자 크기와 측정 방식을 키로 마스크를 재사용한다. 아틀라스는 256×256 페이지를 세로로 최대 32개까지 붙인다. 글리프마다 가장자리에 한 픽셀을 비우며, 한 글리프에 허용되는 최대 크기는 254×254다. 새 마스크가 있으면 GPU 텍스처를 한 번 교체하고 펜스 완료 뒤 새 사본을 재사용한다. 바뀌지 않은 프레임은 기존 텍스처에서 읽는다.
+
+Linux 선택형 PangoFT2 provider는 시스템 글꼴 검색·시각적 run·bidi/fallback/ligature·8-bit coverage atlas를 사용한다. 자동 줄바꿈 없이 기존 bounds로 clip하며 color glyph와 embedded NUL은 명시적인 미지원 오류를 반환한다. [Linux glyph 계약과 검증](P11_LINUX_GLYPH_PROVIDER.md).
 
 `glyphAtlasStatistics()`로 페이지 수, 캐시 항목, 재사용·래스터화·누락·컬러 레이어·텍스처 업로드 누적 횟수를 조회한다. `resetGlyphAtlas()`는 CPU 마스크와 GPU 텍스처를 해제하고 글꼴 등록과 누적 횟수를 보존한다. 글꼴 등록·조회·초기화·렌더링은 렌더러 생성 스레드에서 수행한다.
 
