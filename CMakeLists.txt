@@ -104,6 +104,11 @@ if(GUI_BUILD_X11_HOST)
   add_library(GraphicsUI::X11Host ALIAS GraphicsUIX11Host)
   set_target_properties(GraphicsUIX11Host PROPERTIES CXX_EXTENSIONS OFF)
   target_link_libraries(GraphicsUIX11Host PUBLIC GraphicsUI::Core PRIVATE PkgConfig::GUI_X11)
+  # Xlib 1.8.2 enabled XNSpotLocation for the callback (on-the-spot) style.
+  # Older libraries can still provide commit and inline preedit.
+  if(GUI_X11_x11_VERSION VERSION_GREATER_EQUAL "1.8.2")
+    target_compile_definitions(GraphicsUIX11Host PRIVATE GRAPHICSUI_X11_CALLBACK_SPOT=1)
+  endif()
   if(BUILD_TESTING)
     pkg_check_modules(GUI_XTEST REQUIRED IMPORTED_TARGET xtst)
     add_executable(gui_x11_host_tests tests/x11_host_tests.cpp)

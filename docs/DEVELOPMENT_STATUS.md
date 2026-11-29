@@ -12,9 +12,9 @@
 | 범위 | 전체 | 완료 | 진행중 | 미진행 | 차단 | QA 대기 | 완료율 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 기존 P0~P10 | 105 | 85 | 13 | 7 | 0 | 0 | 81.0% |
-| 신규 P11~P19 | 86 | 9 | 0 | 74 | 3 | 0 | 10.5% |
-| 전체 | 191 | 94 | 13 | 81 | 3 | 0 | 49.2% |
-| P11 | 16 | 9 | 0 | 5 | 2 | 0 | 56.2% |
+| 신규 P11~P19 | 87 | 10 | 0 | 74 | 3 | 0 | 11.5% |
+| 전체 | 192 | 95 | 13 | 81 | 3 | 0 | 49.5% |
+| P11 | 17 | 10 | 0 | 5 | 2 | 0 | 58.8% |
 | P12 | 11 | 0 | 0 | 11 | 0 | 0 | 0.0% |
 | P13 | 8 | 0 | 0 | 8 | 0 | 0 | 0.0% |
 | P14 | 8 | 0 | 0 | 8 | 0 | 0 | 0.0% |
@@ -29,7 +29,7 @@
 | ID | 내용 | 환경 조건 |
 |---|---|---|
 | P11-06 | Metal 제품 렌더러 | macOS Metal 실제 물리 장치 필요 (가용성 확인 후 실제 실행). |
-| P11-11 | 공통 Application Host 기반 | Linux X11 native/local commit 및 외부 callback XIM fixture 완료. Candidate geometry/feedback UX 및 macOS AppKit native protocol이 남으며 macOS 실행 환경이 필요하다. 실제 시스템 언어 IME·physical Linux·Wayland 수용은 별개. |
+| P11-11 | 공통 Application Host 기반 | Linux X11 native/local commit, 외부 callback XIM 및 실제 서버 candidate spot 전달 완료. Preview feedback clause/visual styling과 macOS AppKit native protocol이 남으며 macOS 실행 환경이 필요. 실제 시스템 언어 IME·후보창 표시·physical Linux·Wayland 수용은 별개. |
 | P13-01 | 대용량 문서 자료구조 비교 | 실행 시 확인 |
 
 ## 차단·QA 대기

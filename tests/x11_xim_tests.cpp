@@ -10,6 +10,8 @@
 #include <clocale>
 #include <cstdlib>
 #include <iostream>
+#include <limits>
+#include <mutex>
 #include <poll.h>
 #include <source_location>
 #include <stdexcept>
@@ -39,15 +41,33 @@ enum class Command { idle, start, replace, caret, done_commit, start_cancel, lat
 // Real external XIM server, on its own XCB connection. No direct access to
 // the Host or its callbacks; all interaction uses Xlib's XIM transport.
 struct Server {
+    struct SpotReceipt {
+        xcb_window_t window{};
+        std::int16_t x{}, y{};
+        unsigned count{};
+    };
     std::atomic<Command> command{Command::idle};
     std::atomic<bool> ready{}, failed{}, focused{};
     xcb_im_input_context_t* ic{};
+    std::mutex spot_mutex;
+    SpotReceipt spot;
     std::jthread worker;
 
     Server() : worker([this](std::stop_token stop) { run(stop); }) {}
+    SpotReceipt spotReceipt() {
+        std::scoped_lock lock(spot_mutex);
+        return spot;
+    }
     static void protocol(xcb_im_t*, xcb_im_client_t*, xcb_im_input_context_t* context,
         const xcb_im_packet_header_fr_t* header, void*, void*, void* user) {
         auto& self = *static_cast<Server*>(user);
+        if (context && (header->major_opcode == XCB_XIM_SET_IC_VALUES ||
+            (header->major_opcode == XCB_XIM_EXTENSION && header->minor_opcode == XCB_XIM_EXT_MOVE)) &&
+            (xcb_im_input_context_get_preedit_attr_mask(context) & XCB_XIM_XNSpotLocation_MASK)) {
+            const auto point = xcb_im_input_context_get_preedit_attr(context)->spot_location;
+            std::scoped_lock lock(self.spot_mutex);
+            self.spot = {xcb_im_input_context_get_client_window(context), point.x, point.y, self.spot.count + 1};
+        }
         if (header->major_opcode == XCB_XIM_SET_IC_FOCUS) {
             self.ic = context;
             self.focused = true;
@@ -183,8 +203,8 @@ struct TextWindow {
     ui::TextSelection selection{};
     std::optional<ui::HostCompositionHandle> token;
     unsigned starts{}, updates{}, commits{}, cancels{};
-    bool token_mismatch{}, reentry_blocked{};
-    TextWindow(native::Host& host, const char* title) {
+    bool token_mismatch{}, reentry_blocked{}, spot_reentry_blocked{};
+    TextWindow(native::Host& host, const char* title, std::int16_t x, std::int16_t y) {
         ui::HostWindowCallbacks callbacks;
         callbacks.text = [&](const ui::HostTextEvent& event) -> ui::Result<void> {
             if (event.target != target) return std::unexpected(ui::ErrorCode::invalid_argument);
@@ -195,6 +215,7 @@ struct TextWindow {
             if (event.action == ui::HostTextAction::update) {
                 ++updates; preview = event.utf8; selection = event.selection;
                 reentry_blocked = host.closeWindow(handle) == std::unexpected(ui::ErrorCode::busy);
+                spot_reentry_blocked = host.setImeSpot(handle, target, {1, 2}) == std::unexpected(ui::ErrorCode::busy);
             } else if (event.action == ui::HostTextAction::commit) {
                 auto lease = model->beginInput();
                 if (!lease || !*lease) return std::unexpected(ui::ErrorCode::stale_handle);
@@ -206,7 +227,7 @@ struct TextWindow {
             }
             return {};
         };
-        handle = must(host.openWindow({title, 160, 100}, std::move(callbacks)));
+        handle = must(host.openWindow({title, 160, 100, x, y}, std::move(callbacks)));
         surface = must(host.nativeSurface(handle));
         auto context = must(host.application().context(handle));
         input = &context.input;
@@ -233,7 +254,7 @@ int main() try {
     auto host = must(native::Host::create(options));
     std::unique_ptr<Display, decltype(&XCloseDisplay)> display(XOpenDisplay(nullptr), &XCloseDisplay);
     check(display != nullptr, "X11 focus peer failed");
-    TextWindow first(*host, "XIM protocol one"), second(*host, "XIM protocol two");
+    TextWindow first(*host, "XIM protocol one", 80, 100), second(*host, "XIM protocol two", 320, 220);
     check(must(host->capabilities(first.handle)).inline_preedit, "callback XIC not negotiated");
     check(must(host->capabilities(second.handle)).inline_preedit, "second callback XIC not negotiated");
     auto focus = [&](TextWindow& window) {
@@ -244,13 +265,69 @@ int main() try {
         settle(*host);
     };
     auto send = [&](Command action) { server.command = action; };
+    const bool spot_supported = must(host->capabilities(first.handle)).ime_spot_request;
+    check(must(host->capabilities(second.handle)).ime_spot_request == spot_supported,
+        "XIM spot eligibility differs between equivalent XICs");
+    auto expectSpot = [&](TextWindow& window, ui::LayoutPoint logical, std::int16_t x, std::int16_t y) {
+        const auto before = server.spotReceipt().count;
+        must(host->setImeSpot(window.handle, window.target, logical));
+        until(*host, server, [&] { return server.spotReceipt().count > before; }, "XIM server spot receipt missing");
+        const auto receipt = server.spotReceipt();
+        check(receipt.count == before + 1 && receipt.window == window.surface.window && receipt.x == x && receipt.y == y,
+            "XIM server received wrong physical client spot or IC");
+        std::cout << "spot_receipt=" << receipt.count << " xid=" << receipt.window
+            << " logical=(" << logical.x << ',' << logical.y << ") expected=(" << x << ',' << y
+            << ") received=(" << receipt.x << ',' << receipt.y << ")\n";
+    };
     settle(*host);
     focus(first);
+    if (spot_supported) {
+        expectSpot(first, {17.4, 21.6}, 17, 22);
+        const auto count = server.spotReceipt().count;
+        must(host->setImeSpot(first.handle, first.target, {17.1, 22.1}));
+        check(host->setImeSpot(second.handle, second.target, {1, 2}) == std::unexpected(ui::ErrorCode::busy),
+            "Unfocused XIC accepted a spot");
+        check(host->setImeSpot(first.handle, second.target, {1, 2}) == std::unexpected(ui::ErrorCode::stale_handle),
+            "Foreign focus target accepted a spot");
+        must(first.input->setFocus(std::nullopt));
+        check(host->setImeSpot(first.handle, first.target, {17.4, 21.6}) == std::unexpected(ui::ErrorCode::stale_handle),
+            "Unfocused component reused cached spot");
+        must(first.input->setFocus(first.target));
+        const auto nan = std::numeric_limits<double>::quiet_NaN();
+        const auto inf = std::numeric_limits<double>::infinity();
+        check(host->setImeSpot(first.handle, first.target, {nan, 1}) == std::unexpected(ui::ErrorCode::invalid_argument) &&
+            host->setImeSpot(first.handle, first.target, {1, inf}) == std::unexpected(ui::ErrorCode::invalid_argument) &&
+            host->setImeSpot(first.handle, first.target, {32767.5, 0}) == std::unexpected(ui::ErrorCode::invalid_argument) &&
+            host->setImeSpot(first.handle, first.target, {0, -32768.5}) == std::unexpected(ui::ErrorCode::invalid_argument),
+            "Invalid/overflowing XPoint accepted");
+        bool wrong_thread = false;
+        std::thread other([&] {
+            wrong_thread = host->setImeSpot(first.handle, first.target, {1, 2}) == std::unexpected(ui::ErrorCode::wrong_thread);
+        });
+        other.join();
+        check(wrong_thread, "Foreign thread accepted a spot");
+        settle(*host);
+        check(server.spotReceipt().count == count, "Duplicate or rejected spot reached server");
+        expectSpot(first, {-0.5, -1.5}, -1, -2);
+        expectSpot(first, {-32768, 32767}, -32768, 32767);
+        must(host->setDpiScale(first.handle, 1.5));
+        expectSpot(first, {17.4, 21.6}, 26, 32);
+        const auto scaled_count = server.spotReceipt().count;
+        check(host->setImeSpot(first.handle, first.target, {std::numeric_limits<double>::max(), 1}) ==
+            std::unexpected(ui::ErrorCode::invalid_argument), "Overflow during DPI multiplication accepted");
+        settle(*host);
+        check(server.spotReceipt().count == scaled_count, "Rejected scaled coordinate reached server");
+    } else {
+        check(host->setImeSpot(first.handle, first.target, {1, 2}) == std::unexpected(ui::ErrorCode::invalid_argument),
+            "Unsupported libX11 spot submission succeeded");
+    }
     send(Command::start);
     until(*host, server, [&] { return first.preview == "A\xe3\x81\x82" "B"; }, "START/DRAW preview missing");
     check(first.starts == 1 && first.updates == 1 && first.committed.empty() && first.model->text().empty(), "preview mutated committed content");
     check(first.selection == ui::TextSelection{4, 4} && first.reentry_blocked, "UTF-8 caret or reentry failed");
+    check(first.spot_reentry_blocked, "Text callback reentered spot submission");
     const auto token = first.token;
+    if (spot_supported) expectSpot(first, {40, 30}, 60, 45);
     send(Command::replace);
     until(*host, server, [&] { return first.preview == "A\xe6\xbc\xa2" "B"; }, "incremental replacement failed");
     check(first.token == token && first.selection == ui::TextSelection{4, 4}, "replacement invalidated token/offset");
@@ -272,7 +349,14 @@ int main() try {
     until(*host, server, [&] { return first.starts == 2 && !first.preview.empty(); }, "second preedit missing");
     focus(second);
     check(first.cancels == 1 && first.preview.empty(), "focus lost with active composition");
+    if (spot_supported) {
+        must(host->setDpiScale(second.handle, 2.0));
+        expectSpot(second, {12.25, 18.25}, 25, 37);
+        check(host->setImeSpot(first.handle, first.target, {40, 30}) == std::unexpected(ui::ErrorCode::busy),
+            "Old window accepted spot after focus transfer");
+    }
     focus(first);
+    if (spot_supported) expectSpot(first, {40, 30}, 60, 45); // cache invalidated on native focus loss
     send(Command::late_commit);
     settle(*host);
     check(first.commits == 1 && second.commits == 0, "late commit crossed focus lease");
@@ -290,10 +374,26 @@ int main() try {
     settle(*host);
     check(first.committed == "\xe6\xbc\xa2\xe3\x81\x82" && first.preview.empty() && !first.token_mismatch,
         "recovering commit text or token mismatch");
+    if (spot_supported) {
+        XUnmapWindow(display.get(), first.surface.window);
+        XSync(display.get(), False);
+        until(*host, server, [&] { return must(host->application().state(first.handle)).metrics.minimized; }, "Unmap missing");
+        check(host->setImeSpot(first.handle, first.target, {40, 30}) == std::unexpected(ui::ErrorCode::busy),
+            "Unmapped XIC accepted a spot");
+        XMapWindow(display.get(), first.surface.window);
+        XSync(display.get(), False);
+        until(*host, server, [&] { return !must(host->application().state(first.handle)).metrics.minimized; }, "Remap missing");
+        focus(first);
+        expectSpot(first, {40, 30}, 60, 45);
+    }
     must(host->closeWindow(second.handle));
     must(host->closeWindow(first.handle));
+    check(host->setImeSpot(first.handle, first.target, {1, 2}) == std::unexpected(ui::ErrorCode::stale_handle),
+        "Retired window accepted spot");
     must(host->close());
-    std::cout << "external XIM protocol checks=" << checks << '\n';
+    std::cout << "external XIM protocol checks=" << checks
+        << " candidate_spot=" << (spot_supported ? "pass" : "unavailable")
+        << " spot_receipts=" << server.spotReceipt().count << '\n';
     return 0;
 } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

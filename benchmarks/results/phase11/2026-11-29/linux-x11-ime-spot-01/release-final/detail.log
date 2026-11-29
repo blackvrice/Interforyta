@@ -1,0 +1,71 @@
+Start testing: Nov 29 06:31 UTC
+----------------------------------------------------------
+1/81 Testing: x11_host_contracts
+1/81 Test: x11_host_contracts
+Command: "/usr/bin/cmake" "-E" "env" "GRAPHICSUI_TEST_X11_ISOLATED=1" "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 800x600x24 -nolisten tcp" "/out/build/gui_x11_host_tests"
+Directory: /out/build
+"x11_host_contracts" start time: Nov 29 06:31 UTC
+Output:
+----------------------------------------------------------
+stage: create windows
+stage: ASCII
+stage: XIM compose
+stage: canonical key
+stage: repeat
+stage: grab
+stage: wheel
+stage: resize
+stage: common preedit
+stage: clipboard
+stage: unmap
+stage: close
+x11_host_checks=149 native_windows=2 xcb_shared=pass native_key=pass xim_local_compose=pass inline_preedit=false native_grab=pass dpi_scroll=pass common_ime_retirement=pass external_clipboard=pass clipboard_limits_timeout=pass lifecycle=pass
+<end of output>
+Test time =   0.41 sec
+----------------------------------------------------------
+Test Passed.
+"x11_host_contracts" end time: Nov 29 06:31 UTC
+"x11_host_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/81 Testing: x11_external_xim_contracts
+2/81 Test: x11_external_xim_contracts
+Command: "/usr/bin/cmake" "-E" "env" "GRAPHICSUI_TEST_X11_ISOLATED=1" "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 800x600x24 -nolisten tcp" "/out/build/gui_x11_xim_tests"
+Directory: /out/build
+"x11_external_xim_contracts" start time: Nov 29 06:31 UTC
+Output:
+----------------------------------------------------------
+spot_receipt=1 xid=4194308 logical=(17.4,21.6) expected=(17,22) received=(17,22)
+spot_receipt=2 xid=4194308 logical=(-0.5,-1.5) expected=(-1,-2) received=(-1,-2)
+spot_receipt=3 xid=4194308 logical=(-32768,32767) expected=(-32768,32767) received=(-32768,32767)
+spot_receipt=4 xid=4194308 logical=(17.4,21.6) expected=(26,32) received=(26,32)
+spot_receipt=5 xid=4194308 logical=(40,30) expected=(60,45) received=(60,45)
+spot_receipt=6 xid=4194309 logical=(12.25,18.25) expected=(25,37) received=(25,37)
+spot_receipt=7 xid=4194308 logical=(40,30) expected=(60,45) received=(60,45)
+spot_receipt=8 xid=4194308 logical=(40,30) expected=(60,45) received=(60,45)
+external XIM protocol checks=65 candidate_spot=pass spot_receipts=8
+<end of output>
+Test time =   1.15 sec
+----------------------------------------------------------
+Test Passed.
+"x11_external_xim_contracts" end time: Nov 29 06:31 UTC
+"x11_external_xim_contracts" time elapsed: 00:00:01
+----------------------------------------------------------
+
+9/81 Testing: core_application_host_contracts
+9/81 Test: core_application_host_contracts
+Command: "/out/build/gui_core_application_host_tests"
+Directory: /out/build
+"core_application_host_contracts" start time: Nov 29 06:31 UTC
+Output:
+----------------------------------------------------------
+application_host_checks=47 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"core_application_host_contracts" end time: Nov 29 06:31 UTC
+"core_application_host_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 29 06:31 UTC

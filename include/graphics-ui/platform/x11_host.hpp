@@ -35,6 +35,9 @@ struct WindowCapabilities {
     bool xim_utf8_commit{};
     // True only for a negotiated callback-style IC.
     bool inline_preedit{};
+    // The profile and build-time Xlib version permit a spot request.
+    // This does not guarantee that a particular IME displays a candidate window.
+    bool ime_spot_request{};
 };
 
 enum class EventKind { input, resized, mapped, unmapped, exposed, focus, close_requested, destroyed };
@@ -60,6 +63,11 @@ public:
     [[nodiscard]] core::Result<core::HostWindowHandle> openWindow(WindowDesc desc, core::HostWindowCallbacks callbacks = {});
     [[nodiscard]] core::Result<void> resizeWindow(core::HostWindowHandle window, std::uint16_t width, std::uint16_t height);
     [[nodiscard]] core::Result<void> setDpiScale(core::HostWindowHandle window, double scale);
+    // Submit the current text caret baseline, in logical client coordinates,
+    // outside callbacks. Resubmit after layout/DPI or native focus changes.
+    // The component must be the current focus in this native window.
+    [[nodiscard]] core::Result<void> setImeSpot(core::HostWindowHandle window,
+        core::ComponentHandle target, core::LayoutPoint baseline);
     [[nodiscard]] core::Result<NativeSurface> nativeSurface(core::HostWindowHandle window) const noexcept;
     [[nodiscard]] core::Result<WindowCapabilities> capabilities(core::HostWindowHandle window) const noexcept;
     // Process one native event, servicing selection/IME protocol internally.

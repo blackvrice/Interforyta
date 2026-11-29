@@ -1,5 +1,7 @@
 # P11-15 — Linux X11 외부 XIM 인라인 조합 입력
 
+> 이 문서는 P11-15 당시의 외부 XIM inline protocol 기록이다. 후속 후보 위치 전달 계약은 [P11-16](P11_LINUX_XIM_SPOT.md)을 참고한다. 기존 결과/한계는 해당 실행 당시의 근거로 보존한다.
+
 ## 범위와 완료 기준
 
 P11-14의 X11 ApplicationHost에 선택 가능한 callback style을 추가했다.

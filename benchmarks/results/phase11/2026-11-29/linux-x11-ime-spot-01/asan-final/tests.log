@@ -1,0 +1,99 @@
+[OUTPUT] 
+Internal ctest changing into directory: /out/build
+
+[HANDLER_VERBOSE_OUTPUT] 
+UpdateCTestConfiguration  from :/out/build/DartConfiguration.tcl
+
+Parse Config file:/out/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/out/build/DartConfiguration.tcl
+Parse Config file:/out/build/DartConfiguration.tcl
+[HANDLER_OUTPUT] 
+Test project /out/build
+
+[HANDLER_VERBOSE_OUTPUT] 
+Constructing a list of tests
+
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+[HANDLER_OUTPUT] 
+    Start 1: x11_host_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+1: Test command: /usr/bin/cmake "-E" "env" "GRAPHICSUI_TEST_X11_ISOLATED=1" "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 800x600x24 -nolisten tcp" "/out/build/gui_x11_host_tests"
+
+1: Working Directory: /out/build
+1: Test timeout computed to be: 60
+1: stage: create windows
+1: stage: ASCII
+1: stage: XIM compose
+1: stage: canonical key
+1: stage: repeat
+1: stage: grab
+1: stage: wheel
+1: stage: resize
+1: stage: common preedit
+1: stage: clipboard
+1: stage: unmap
+1: stage: close
+1: x11_host_checks=149 native_windows=2 xcb_shared=pass native_key=pass xim_local_compose=pass inline_preedit=false native_grab=pass dpi_scroll=pass common_ime_retirement=pass external_clipboard=pass clipboard_limits_timeout=pass lifecycle=pass
+[HANDLER_OUTPUT] 
+1/3 Test #1: x11_host_contracts ................
+   Passed    0.55 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 2
+
+[HANDLER_OUTPUT] 
+    Start 2: x11_external_xim_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+2: Test command: /usr/bin/cmake "-E" "env" "GRAPHICSUI_TEST_X11_ISOLATED=1" "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 800x600x24 -nolisten tcp" "/out/build/gui_x11_xim_tests"
+
+2: Working Directory: /out/build
+2: Test timeout computed to be: 60
+2: spot_receipt=1 xid=4194308 logical=(17.4,21.6) expected=(17,22) received=(17,22)
+2: spot_receipt=2 xid=4194308 logical=(-0.5,-1.5) expected=(-1,-2) received=(-1,-2)
+2: spot_receipt=3 xid=4194308 logical=(-32768,32767) expected=(-32768,32767) received=(-32768,32767)
+2: spot_receipt=4 xid=4194308 logical=(17.4,21.6) expected=(26,32) received=(26,32)
+2: spot_receipt=5 xid=4194308 logical=(40,30) expected=(60,45) received=(60,45)
+2: spot_receipt=6 xid=4194309 logical=(12.25,18.25) expected=(25,37) received=(25,37)
+2: spot_receipt=7 xid=4194308 logical=(40,30) expected=(60,45) received=(60,45)
+2: spot_receipt=8 xid=4194308 logical=(40,30) expected=(60,45) received=(60,45)
+2: external XIM protocol checks=65 candidate_spot=pass spot_receipts=8
+[HANDLER_OUTPUT] 
+2/3 Test #2: x11_external_xim_contracts ........
+   Passed    1.21 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 9
+
+[HANDLER_OUTPUT] 
+    Start 9: core_application_host_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+9: Test command: /out/build/gui_core_application_host_tests
+
+9: Working Directory: /out/build
+9: Test timeout computed to be: 60
+9: application_host_checks=47 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+[HANDLER_OUTPUT] 
+3/3 Test #9: core_application_host_contracts ...
+   Passed    0.02 sec
+[HANDLER_VERBOSE_OUTPUT] 
+
+The following tests passed:
+
+	x11_host_contracts
+	x11_external_xim_contracts
+	core_application_host_contracts
+[HANDLER_OUTPUT] 
+
+100% tests passed, 0 tests failed out of 3
+
+
+Total Test time (real) =   1.96 sec

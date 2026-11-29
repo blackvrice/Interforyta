@@ -230,7 +230,8 @@
         "P11-12",
         "P11-13",
         "P11-14",
-        "P11-15"
+        "P11-15",
+        "P11-16"
       ],
       "acceptance": "Core에 OS type 없음, 기존 key compatibility 및 host lifecycle, 각 OS native window/IME protocol fixture",
       "tests": "fake host, Win32/Linux native/AppKit integration and input trace; real IME P19-05",
@@ -238,10 +239,11 @@
         "P11_APPLICATION_HOST.md",
         "P11_WIN32_SETTINGS_HOST.md",
         "P11_LINUX_X11_HOST.md",
-        "P11_LINUX_XIM_INLINE.md"
+        "P11_LINUX_XIM_INLINE.md",
+        "P11_LINUX_XIM_SPOT.md"
       ],
-      "blocked_conditions": "Linux X11 native/local commit 및 외부 callback XIM fixture 완료. Candidate geometry/feedback UX 및 macOS AppKit native protocol이 남으며 macOS 실행 환경이 필요하다. 실제 시스템 언어 IME·physical Linux·Wayland 수용은 별개.",
-      "status_detail": "부분 완료: P11-12 portable/Win32 fixture, P11-13 실제 Win32 Settings, P11-14 Linux X11 native input/clipboard/local commit 및 software Vulkan surface, P11-15 실제 외부 XIM protocol fixture 33 checks·stable Vulkan 20/20·ASan 3/3 완료. Linux candidate 위치/feedback UX 및 AppKit integration fixture 미완료. 실제 시스템 다국어 IME/foreground는 P19-05; physical Linux/Wayland 미검증."
+      "blocked_conditions": "Linux X11 native/local commit, 외부 callback XIM 및 실제 서버 candidate spot 전달 완료. Preview feedback clause/visual styling과 macOS AppKit native protocol이 남으며 macOS 실행 환경이 필요. 실제 시스템 언어 IME·후보창 표시·physical Linux·Wayland 수용은 별개.",
+      "status_detail": "부분 완료: P11-12 portable/Win32 fixture, P11-13 실제 Win32 Settings, P11-14 Linux X11 native input/local commit/clipboard/software surface, P11-15 external callback XIM, P11-16 XIM spot 실제 wire 8/8 exact·external 65/local 149 checks·ASan 3/3·O3 대상 10/10/O2 전체 20/20 완료. Preview feedback clause/visual styling 및 AppKit fixture 미완료; 실제 시스템 다국어 IME/candidate UI/foreground는 P19-05, physical Linux/Wayland 미검증."
     },
     {
       "id": "P11-12",
@@ -317,6 +319,24 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(실제 X11 외부 XIM protocol fixture): callback XIC 및 START/DRAW/CARET/DONE/COMMIT, UTF-8 caret/증분 preedit·token, actual TextInput commit undo/redo·two-window stale rejection. 최종 external 33/local 148/common 47 checks, Release·ASan 3/3씩, stable Vulkan+Core 20/20, BGRA8 34,560/image 704/glyph 368,640 exact max delta 0, installed Core 1/1, fixture 없음 1/1 및 negative 2/2. 초기 boundary script CRLF 오류 원자료 보존. 실제 언어 IME/candidate/Wayland/AppKit 별도."
+    },
+    {
+      "id": "P11-16",
+      "phase": "P11",
+      "title": "Linux XIM 후보 위치(spot) 전달 계약",
+      "status": "done",
+      "scope": "현재 포커스의 logical caret baseline을 DPI 변환하여 callback-style XIC XNSpotLocation으로 전달; 좌표/수명/재진입 경계",
+      "prerequisites": [
+        "P11-15"
+      ],
+      "acceptance": "실제 private Xvfb 외부 XIM 서버에서 XIC별 spot 좌표 수신, fractional DPI/duplicate suppression/focus/invalid/unsupported profile 검증, 기존 X11·Core 계약 회귀 통과",
+      "tests": "XCB IMDKit 외부 XIM 프로토콜 fixture, local XIM fallback, Release/ASan, stable software Vulkan",
+      "evidence": [
+        "P11_LINUX_XIM_SPOT.md",
+        "../benchmarks/results/phase11/2026-11-29/linux-x11-ime-spot-01/manifest.json"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(실제 XIM 후보점 전달 계약): callback-style XIC의 client-relative DPI signed pixel spot·duplicate suppression·current focus/owner/lifecycle 거부. 실제 server 8/8 exact coordinate receipts, external 65/local 149/common 47, Release·ASan 3/3씩. 최초 full O3 GCC13 ICE(변경 없는 Settings fixture) 로그 보존, 별도 O3 SDK+Host 10/10·전체 O2 20/20, 각 BGRA8 surface 34,560/image 704/glyph 368,640 exact max delta 0·설치 Core 1/1씩. fixture 미설치 local 1/1·negative 2/2. 실제 후보창 화면, feedback UX, Wayland/AppKit 별도."
     },
     {
       "id": "P12-01",
@@ -2314,7 +2334,8 @@
       "P11-12",
       "P11-13",
       "P11-14",
-      "P11-15"
+      "P11-15",
+      "P11-16"
     ],
     "GUI-UP-09": [
       "P12-06"

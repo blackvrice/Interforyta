@@ -1,0 +1,390 @@
+[OUTPUT] 
+Internal ctest changing into directory: /tmp/graphicsui
+
+[HANDLER_VERBOSE_OUTPUT] 
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+[HANDLER_OUTPUT] 
+Test project /tmp/graphicsui
+
+[HANDLER_VERBOSE_OUTPUT] 
+Constructing a list of tests
+
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+[HANDLER_OUTPUT] 
+      Start  1: x11_host_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+1: Test command: /usr/bin/cmake "-E" "env" "GRAPHICSUI_TEST_X11_ISOLATED=1" "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 800x600x24 -nolisten tcp" "/tmp/graphicsui/gui_x11_host_tests"
+
+1: Working Directory: /tmp/graphicsui
+1: Test timeout computed to be: 60
+1: stage: create windows
+1: stage: ASCII
+1: stage: XIM compose
+1: stage: canonical key
+1: stage: repeat
+1: stage: grab
+1: stage: wheel
+1: stage: resize
+1: stage: common preedit
+1: stage: clipboard
+1: stage: unmap
+1: stage: close
+1: x11_host_checks=149 native_windows=2 xcb_shared=pass native_key=pass xim_local_compose=pass inline_preedit=false native_grab=pass dpi_scroll=pass common_ime_retirement=pass external_clipboard=pass clipboard_limits_timeout=pass lifecycle=pass
+[HANDLER_OUTPUT] 
+ 1/20 Test  #1: x11_host_contracts .............................
+   Passed    0.39 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 2
+
+[HANDLER_OUTPUT] 
+      Start  2: x11_external_xim_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+2: Test command: /usr/bin/cmake "-E" "env" "GRAPHICSUI_TEST_X11_ISOLATED=1" "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 800x600x24 -nolisten tcp" "/tmp/graphicsui/gui_x11_xim_tests"
+
+2: Working Directory: /tmp/graphicsui
+2: Test timeout computed to be: 60
+2: spot_receipt=1 xid=4194308 logical=(17.4,21.6) expected=(17,22) received=(17,22)
+2: spot_receipt=2 xid=4194308 logical=(-0.5,-1.5) expected=(-1,-2) received=(-1,-2)
+2: spot_receipt=3 xid=4194308 logical=(-32768,32767) expected=(-32768,32767) received=(-32768,32767)
+2: spot_receipt=4 xid=4194308 logical=(17.4,21.6) expected=(26,32) received=(26,32)
+2: spot_receipt=5 xid=4194308 logical=(40,30) expected=(60,45) received=(60,45)
+2: spot_receipt=6 xid=4194309 logical=(12.25,18.25) expected=(25,37) received=(25,37)
+2: spot_receipt=7 xid=4194308 logical=(40,30) expected=(60,45) received=(60,45)
+2: spot_receipt=8 xid=4194308 logical=(40,30) expected=(60,45) received=(60,45)
+2: external XIM protocol checks=65 candidate_spot=pass spot_receipts=8
+[HANDLER_OUTPUT] 
+ 2/20 Test  #2: x11_external_xim_contracts .....................
+   Passed    1.14 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 9
+
+[HANDLER_OUTPUT] 
+      Start  9: core_application_host_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+9: Test command: /tmp/graphicsui/gui_core_application_host_tests
+
+9: Working Directory: /tmp/graphicsui
+9: Test timeout computed to be: 60
+9: application_host_checks=47 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+[HANDLER_OUTPUT] 
+ 3/20 Test  #9: core_application_host_contracts ................
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 57
+
+[HANDLER_OUTPUT] 
+      Start 57: sdk_adapter_mock_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+57: Test command: /tmp/graphicsui/gui_sdk_adapter_tests "--mock"
+
+57: Working Directory: /tmp/graphicsui
+57: Test timeout computed to be: 60
+57: {"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true,"invalid_geometry_cases":18,"invalid_dpi_cases":4}
+[HANDLER_OUTPUT] 
+ 4/20 Test #57: sdk_adapter_mock_contracts .....................
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 60
+
+[HANDLER_OUTPUT] 
+      Start 60: sdk_vulkan_shader_identity
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+60: Test command: /usr/bin/python3 "/ui/tools/generate_vulkan_shaders.py" "--check"
+
+60: Working Directory: /tmp/graphicsui
+60: Test timeout computed to be: 1500
+60: Vulkan shader source and 11 binary identities verified
+[HANDLER_OUTPUT] 
+ 5/20 Test #60: sdk_vulkan_shader_identity .....................
+   Passed    0.08 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 61
+
+[HANDLER_OUTPUT] 
+      Start 61: sdk_vulkan_shader_profile
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+61: Test command: /usr/bin/python3 "/ui/tests/test_vulkan_shader_profile.py"
+
+61: Working Directory: /tmp/graphicsui
+61: Test timeout computed to be: 1500
+61: ....
+61: ----------------------------------------------------------------------
+61: Ran 4 tests in 0.022s
+61: 
+61: OK
+[HANDLER_OUTPUT] 
+ 6/20 Test #61: sdk_vulkan_shader_profile ......................
+   Passed    0.14 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 62
+
+[HANDLER_OUTPUT] 
+      Start 62: sdk_adapter_vulkan_software
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+62: Test command: /tmp/graphicsui/gui_sdk_adapter_tests "--vulkan-software"
+
+62: Working Directory: /tmp/graphicsui
+62: Test timeout computed to be: 180
+62: {"route":"vulkan","adapter":"llvmpipe (LLVM 20.1.2, 256 bits)","adapter_id":5892941257450743403,"software":true,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation_errors":0,"pixels_checked":465,"geometry_pixels_checked":712,"invalid_geometry_cases":18,"invalid_dpi_cases":4,"frame_cache_checks":14,"viewport_pixels_checked":112,"composition_pixels_checked":1004,"composition_pixels_exact":790,"composition_max_channel_delta":1,"visual_pixels_checked":2420,"visual_max_channel_delta":1,"visual_max_geometry_upload_bytes":1204,"deep_opacity_layers":1024,"deep_opacity_alpha":251}
+[HANDLER_OUTPUT] 
+ 7/20 Test #62: sdk_adapter_vulkan_software ....................
+   Passed    0.96 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 63
+
+[HANDLER_OUTPUT] 
+      Start 63: sdk_adapter_vulkan_software_external_images
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+63: Test command: /tmp/graphicsui/gui_sdk_external_image_tests "--vulkan-software"
+
+63: Working Directory: /tmp/graphicsui
+63: Test timeout computed to be: 180
+63: image_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=1132 exact_pixels=704 blend_pixels=256 max_delta=0 zero_copy=pass lifetime=pass validation=pass adapter="llvmpipe (LLVM 20.1.2, 256 bits)" adapter_id=5892941257450743403 software=1 backend=vulkan
+[HANDLER_OUTPUT] 
+ 8/20 Test #63: sdk_adapter_vulkan_software_external_images ....
+   Passed    0.60 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 64
+
+[HANDLER_OUTPUT] 
+      Start 64: sdk_adapter_vulkan_software_linux_glyphs
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+64: Test command: /tmp/graphicsui/gui_sdk_linux_glyph_tests "--vulkan-software"
+
+64: Working Directory: /tmp/graphicsui
+64: Test timeout computed to be: 180
+64: glyph_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=706579 pixels=368640 exact_pixels=368640 max_delta=0 fallback_faces=2 rtl_runs=1 overlap_pixels=42 overlap_mask_differences=6 missing=pass color_rejected=pass cache=pass reset=pass validation=pass pango=1.52.1 adapter="llvmpipe (LLVM 20.1.2, 256 bits)" adapter_id=5892941257450743403 software=1
+[HANDLER_OUTPUT] 
+ 9/20 Test #64: sdk_adapter_vulkan_software_linux_glyphs .......
+   Passed    0.55 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 65
+
+[HANDLER_OUTPUT] 
+      Start 65: sdk_adapter_vulkan_software_external_surface
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+65: Test command: /tmp/graphicsui/gui_sdk_external_surface_tests "--vulkan-software"
+
+65: Working Directory: /tmp/graphicsui
+65: Test timeout computed to be: 180
+65: surface_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=34606 pixels=34560 exact_pixels=34560 max_delta=0 host_presents=8 host_resizes=1 validation=pass zero_copy=pass lifetime=pass adapter="llvmpipe (LLVM 20.1.2, 256 bits)" adapter_id=5892941257450743403 software=1 backend=vulkan surface_format=bgra8 host_window=x11_application_host
+[HANDLER_OUTPUT] 
+10/20 Test #65: sdk_adapter_vulkan_software_external_surface ...
+   Passed    0.61 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 67
+
+[HANDLER_OUTPUT] 
+      Start 67: core_settings_snapshot_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+67: Test command: /usr/bin/cmake "-DPROGRAM=/tmp/graphicsui/examples/headless/gui_core_settings" "-DEXPECTED=/ui/examples/headless/snapshots/settings.txt" "-DACTUAL=/tmp/graphicsui/examples/headless/settings-Release.actual.txt" "-P" "/ui/examples/headless/compare_snapshot.cmake"
+
+67: Working Directory: /tmp/graphicsui/examples/headless
+67: Test timeout computed to be: 60
+67: -- Two runs matched /ui/examples/headless/snapshots/settings.txt
+[HANDLER_OUTPUT] 
+11/20 Test #67: core_settings_snapshot_contracts ...............
+   Passed    0.03 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 68
+
+[HANDLER_OUTPUT] 
+      Start 68: core_example_lifetime_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+68: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-lifetimes"
+
+68: Working Directory: /tmp/graphicsui/examples/headless
+68: Test timeout computed to be: 60
+68: Verified 64 complete Settings create/remove/remount/close cycles
+[HANDLER_OUTPUT] 
+12/20 Test #68: core_example_lifetime_contracts ................
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 69
+
+[HANDLER_OUTPUT] 
+      Start 69: core_settings_style_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+69: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-style"
+
+69: Working Directory: /tmp/graphicsui/examples/headless
+69: Test timeout computed to be: 60
+[HANDLER_OUTPUT] 
+13/20 Test #69: core_settings_style_contracts ..................
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 70
+
+[HANDLER_OUTPUT] 
+      Start 70: core_settings_theme_preview_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+70: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-theme-preview"
+
+70: Working Directory: /tmp/graphicsui/examples/headless
+70: Test timeout computed to be: 60
+70: {"theme_preview":"passed","invalid_draft_preserved_frame":true,"invalid_rule_preserved_theme":true,"separate_variants":true,"application_state_retained":true}
+[HANDLER_OUTPUT] 
+14/20 Test #70: core_settings_theme_preview_contracts ..........
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 71
+
+[HANDLER_OUTPUT] 
+      Start 71: core_settings_value_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+71: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-values"
+
+71: Working Directory: /tmp/graphicsui/examples/headless
+71: Test timeout computed to be: 60
+[HANDLER_OUTPUT] 
+15/20 Test #71: core_settings_value_contracts ..................
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 72
+
+[HANDLER_OUTPUT] 
+      Start 72: core_settings_editing_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+72: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-editing"
+
+72: Working Directory: /tmp/graphicsui/examples/headless
+72: Test timeout computed to be: 60
+72: {"settings_editing":"passed","clipboard":"in_memory","saved":1}
+[HANDLER_OUTPUT] 
+16/20 Test #72: core_settings_editing_contracts ................
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 73
+
+[HANDLER_OUTPUT] 
+      Start 73: core_settings_composition_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+73: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-composition"
+
+73: Working Directory: /tmp/graphicsui/examples/headless
+73: Test timeout computed to be: 60
+73: Settings composition contracts passed
+[HANDLER_OUTPUT] 
+17/20 Test #73: core_settings_composition_contracts ............
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 74
+
+[HANDLER_OUTPUT] 
+      Start 74: core_settings_accessibility_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+74: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-accessibility"
+
+74: Working Directory: /tmp/graphicsui/examples/headless
+74: Test timeout computed to be: 60
+74: Settings accessibility contracts passed
+[HANDLER_OUTPUT] 
+18/20 Test #74: core_settings_accessibility_contracts ..........
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 75
+
+[HANDLER_OUTPUT] 
+      Start 75: core_settings_layout_reuse_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+75: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-layout-reuse"
+
+75: Working Directory: /tmp/graphicsui/examples/headless
+75: Test timeout computed to be: 60
+75: {"settings_layout_reuse":"passed","slots":2,"alternating":8,"style_tree_resize_diagnostics":true}
+[HANDLER_OUTPUT] 
+19/20 Test #75: core_settings_layout_reuse_contracts ...........
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 82
+
+[HANDLER_OUTPUT] 
+      Start 82: core_settings_fixture_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+82: Test command: /tmp/graphicsui/examples/headless/gui_core_screens "settings"
+
+82: Working Directory: /tmp/graphicsui/examples/headless
+82: Test timeout computed to be: 60
+82: {"screen":"settings","events":8,"saves":1,"username_scalar_limit":32,"status":"passed"}
+[HANDLER_OUTPUT] 
+20/20 Test #82: core_settings_fixture_contracts ................
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+
+The following tests passed:
+
+	x11_host_contracts
+	x11_external_xim_contracts
+	core_application_host_contracts
+	sdk_adapter_mock_contracts
+	sdk_vulkan_shader_identity
+	sdk_vulkan_shader_profile
+	sdk_adapter_vulkan_software
+	sdk_adapter_vulkan_software_external_images
+	sdk_adapter_vulkan_software_linux_glyphs
+	sdk_adapter_vulkan_software_external_surface
+	core_settings_snapshot_contracts
+	core_example_lifetime_contracts
+	core_settings_style_contracts
+	core_settings_theme_preview_contracts
+	core_settings_value_contracts
+	core_settings_editing_contracts
+	core_settings_composition_contracts
+	core_settings_accessibility_contracts
+	core_settings_layout_reuse_contracts
+	core_settings_fixture_contracts
+[HANDLER_OUTPUT] 
+
+100% tests passed, 0 tests failed out of 20
+
+
+Total Test time (real) =   4.68 sec

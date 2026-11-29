@@ -1,0 +1,56 @@
+{
+  "initial_release": {
+    "exit_code": 0,
+    "ctest": "3/3",
+    "external_checks": 62,
+    "local_checks": 149,
+    "common_checks": 47,
+    "spot_receipts": 8,
+    "scope": "first implementation before extra checks and coordinate receipt logging"
+  },
+  "release_final": {
+    "exit_code": 0,
+    "ctest": "3/3",
+    "external_checks": 65,
+    "local_checks": 149,
+    "common_checks": 47,
+    "spot_receipts": 8,
+    "optimization": "-O3 -DNDEBUG"
+  },
+  "asan_final": {
+    "exit_code": 0,
+    "ctest": "3/3",
+    "external_checks": 65,
+    "local_checks": 149,
+    "common_checks": 47,
+    "spot_receipts": 8,
+    "optimization": "-O3 -DNDEBUG with ASan/LSan"
+  },
+  "full_o3_failed": {
+    "exit_code": 1,
+    "ctest": null,
+    "build": "failed",
+    "failure": "GCC 13 internal compiler error in try_forward_edges at cfgcleanup.cc:580 during RTL jump2 in unchanged examples/headless/settings.hpp:600, compiling settings_fixture.cpp",
+    "disposition": "original logs preserved; no CTest invoked; separate O3 targeted and O2 full runs"
+  },
+  "o3_targeted": {
+    "exit_code": 0,
+    "ctest": "10/10",
+    "installed_core": "1/1",
+    "scope": "X11 Host/external XIM/Core Host/SDK Mock, shader, software Vulkan image/glyph/surface; headless Settings and screen examples not selected because full O3 failed"
+  },
+  "o2_full": {
+    "exit_code": 0,
+    "ctest": "20/20",
+    "installed_core": "1/1",
+    "optimization": "-O2 -DNDEBUG",
+    "scope": "same full 20-test correctness selection as P11-15; compiler workaround, no acceptance criterion change"
+  },
+  "boundary_final": {
+    "exit_code": 0,
+    "local_ctest": "1/1",
+    "local_checks": 149,
+    "negative_configurations": "2/2",
+    "no_fixture_link": true
+  }
+}

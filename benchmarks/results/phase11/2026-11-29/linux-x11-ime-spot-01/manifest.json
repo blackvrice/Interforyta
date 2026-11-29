@@ -1,0 +1,460 @@
+{
+  "schema": 1,
+  "task": "P11-16",
+  "parent": "P11-11",
+  "date": "2026-11-29",
+  "ui_base_commit": "4d49970af6a6a78ac43edaa28caf07b133b878e0",
+  "sdk_stable_commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "stable_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+  "scope": "callback-style XIC spot requests received by actual external XIM server on two private Xvfb windows; not actual candidate popup or system language engine",
+  "environment": {
+    "image": "graphicsui-x11-xim-validation:20261129",
+    "image_id": "sha256:1a3a606a1de260c9afa381894ec26a574cee074d0c55e8fe3ef091c31fa9733f",
+    "without_fixture_image": "graphicsui-linux-host-validation:20261129",
+    "without_fixture_image_id": "sha256:530995c6f8d74393fd40c3824be800d30166d37be3bb268497e17b2adbda2df7",
+    "platform": "Ubuntu 24.04.5 LTS x86_64 Docker Desktop/WSL2",
+    "compiler": "GCC 13.3.0",
+    "libx11": "1.8.7",
+    "test_fixture": "xcb-imdkit 1.0.6-1, dynamic link only in test",
+    "dependency_notices": "../linux-x11-inline-xim-01/package-notices.zip",
+    "native_display": "private xvfb-run -a xauth 800x600x24; C.UTF-8",
+    "gpu_display": "private Xvfb :97 640x480x24 lavapipe validation-on",
+    "vulkan_adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "adapter_id": 5892941257450743403,
+    "vvl_version": "1.3.290",
+    "source_mount": "read-only",
+    "network": "none",
+    "physical_gpu": false
+  },
+  "results": {
+    "native_release": "3/3",
+    "asan": "3/3",
+    "external_xim_assertions": 65,
+    "local_x11_assertions": 149,
+    "core_host_assertions": 47,
+    "spot_wire_receipts": [
+      {
+        "sequence": 1,
+        "xid": 4194308,
+        "logical": [
+          17.4,
+          21.6
+        ],
+        "physical_expected": [
+          17,
+          22
+        ],
+        "physical_received": [
+          17,
+          22
+        ]
+      },
+      {
+        "sequence": 2,
+        "xid": 4194308,
+        "logical": [
+          -0.5,
+          -1.5
+        ],
+        "physical_expected": [
+          -1,
+          -2
+        ],
+        "physical_received": [
+          -1,
+          -2
+        ]
+      },
+      {
+        "sequence": 3,
+        "xid": 4194308,
+        "logical": [
+          -32768.0,
+          32767.0
+        ],
+        "physical_expected": [
+          -32768,
+          32767
+        ],
+        "physical_received": [
+          -32768,
+          32767
+        ]
+      },
+      {
+        "sequence": 4,
+        "xid": 4194308,
+        "logical": [
+          17.4,
+          21.6
+        ],
+        "physical_expected": [
+          26,
+          32
+        ],
+        "physical_received": [
+          26,
+          32
+        ]
+      },
+      {
+        "sequence": 5,
+        "xid": 4194308,
+        "logical": [
+          40.0,
+          30.0
+        ],
+        "physical_expected": [
+          60,
+          45
+        ],
+        "physical_received": [
+          60,
+          45
+        ]
+      },
+      {
+        "sequence": 6,
+        "xid": 4194309,
+        "logical": [
+          12.25,
+          18.25
+        ],
+        "physical_expected": [
+          25,
+          37
+        ],
+        "physical_received": [
+          25,
+          37
+        ]
+      },
+      {
+        "sequence": 7,
+        "xid": 4194308,
+        "logical": [
+          40.0,
+          30.0
+        ],
+        "physical_expected": [
+          60,
+          45
+        ],
+        "physical_received": [
+          60,
+          45
+        ]
+      },
+      {
+        "sequence": 8,
+        "xid": 4194308,
+        "logical": [
+          40.0,
+          30.0
+        ],
+        "physical_expected": [
+          60,
+          45
+        ],
+        "physical_received": [
+          60,
+          45
+        ]
+      }
+    ],
+    "duplicate_or_rejected_wire_receipts": 0,
+    "focus_and_unmap_cache_invalidation": true,
+    "full_o3_compile_failed": true,
+    "o3_targeted": "10/10",
+    "full_o2": "20/20",
+    "installed_core_o3_and_o2": "1/1 each",
+    "boundary_local": "1/1",
+    "negative_configurations": "2/2",
+    "o3_and_o2_pixel_oracles": {
+      "surface_format": "bgra8",
+      "host_window": "x11_application_host",
+      "surface_exact_pixels": 34560,
+      "image_exact_pixels": 704,
+      "glyph_exact_pixels": 368640,
+      "max_delta": 0,
+      "validation": "pass",
+      "zero_copy": "pass",
+      "lifetime": "pass"
+    },
+    "actual_language_ime": false,
+    "actual_candidate_popup_observed": false,
+    "old_libx11_runtime": false
+  },
+  "unchanged_ice_source_git_blobs": {
+    "examples/headless/settings.hpp": "9a48b9dce6b935c075e9bd7233b2d492d44df71a",
+    "examples/headless/settings_fixture.cpp": "421bf8219072423d5051304f762f602db503e011"
+  },
+  "final_source": {
+    "CMakeLists.txt": {
+      "bytes": 47122,
+      "sha256": "31ddaf7bd8c1688a08619e59994b0dde2fc0632c7ddb8c4ef82a8b23eb5953b6",
+      "git_blob": "6e5caeae667955e6163a703d8bfe28496e6fd867"
+    },
+    "include/graphics-ui/platform/x11_host.hpp": {
+      "bytes": 3389,
+      "sha256": "04edd3b214199e5282ea657c6deb789d586da8bca5437cc9a09595b6be10a81c",
+      "git_blob": "e5312412c5e3b18ef22783699f4d76ce23f27c1e"
+    },
+    "src/platform/x11_host.cpp": {
+      "bytes": 56925,
+      "sha256": "784eeaad45cccaa34a0c0904afe96595075ababbaeb0754dd49ad0c18c2126bd",
+      "git_blob": "f278e7dd67ed9a726025f4783df08d76d93002d8"
+    },
+    "tests/x11_host_tests.cpp": {
+      "bytes": 29915,
+      "sha256": "65f603a1960c6fe507aabe0debb6d4fef148f5b7048f799efe79bb4e12c9a46e",
+      "git_blob": "84d272e009cfe7b676369aea5f00edc7660d8110"
+    },
+    "tests/x11_xim_tests.cpp": {
+      "bytes": 21448,
+      "sha256": "4a424571eb6c181ff05c3f7cff6014f9a1289eda2fba1443dfac53f7b2a088d9",
+      "git_blob": "993ca5a142b3bf9824c3dea34103faee4d03b866"
+    }
+  },
+  "raw_files": {
+    "asan-final/configure.log": {
+      "bytes": 822,
+      "sha256": "77cfa6f99bfe105a6938d33dfe910ad203247dab1f3e47ef77c15e7672fd04fa"
+    },
+    "asan-final/detail.log": {
+      "bytes": 3321,
+      "sha256": "afcfbf6eef7c5f73b971778608fde459baa5afa4005bd05869fe8ba25427b8de"
+    },
+    "asan-final/run-linux.sh": {
+      "bytes": 686,
+      "sha256": "0c2073fa52a99d6d6fe3bfaf8d36f60fe6ad9cf0fb9cebb910434311c70ac6e1"
+    },
+    "asan-final/tests.log": {
+      "bytes": 3426,
+      "sha256": "f64fb305eecdaebc8feee16694fe522d3d46e5d0b4129db86aebbc8fb371c3ec"
+    },
+    "boundary-final/configure.log": {
+      "bytes": 756,
+      "sha256": "72940036a06a445bf5886bd270765bdc9413e6a9e223595c4fe30adebba0b719"
+    },
+    "boundary-final/host-ldd.log": {
+      "bytes": 1027,
+      "sha256": "cf7fe78bb85de9cf655df38bb0dcfd4c1d014a57779d447b5cbd2f9675a3f6e7"
+    },
+    "boundary-final/negative-host.log": {
+      "bytes": 423,
+      "sha256": "b16996ef425a39427df992b923bf35f2a792d822a049e77af586ccf45dc7a3ae"
+    },
+    "boundary-final/negative-package.log": {
+      "bytes": 1108,
+      "sha256": "7da581860fbd6d840433c230787b80a6585b878ec9a288daf0214739cb1dfa6e"
+    },
+    "boundary-final/run-linux.sh": {
+      "bytes": 1047,
+      "sha256": "4c34fd0e1f36dec260518c99dab69e59f6c27fc030fd3cf3f3b18ff0acdd425e"
+    },
+    "boundary-final/tests.log": {
+      "bytes": 1721,
+      "sha256": "41107a7cb1f6598abe21d65c7f588a83575983f97bb996bb075d370caee8104d"
+    },
+    "build-and-xvfb-logs.zip": {
+      "bytes": 47920,
+      "sha256": "fa627c5dbdfe1ac46ebac904b2328d367fbaf9678440af295183c48b70c44e8e"
+    },
+    "execution-receipt.json": {
+      "bytes": 1790,
+      "sha256": "2c357138a0ac9129602b8e90b87556856a54c491203ab248ea4bf20cf40873ae"
+    },
+    "full-o3-build-failed/configure.log": {
+      "bytes": 1219,
+      "sha256": "34f3654d6bbb423b944b3f884efdc88b6dc0e6e5d724cc40b42dfc25ee46608e"
+    },
+    "full-o3-build-failed/run-linux.sh": {
+      "bytes": 2579,
+      "sha256": "e1873027aed55913ca76ad7bed335d91e2d3e9342e1ac240d15a8f224ac85d25"
+    },
+    "full-o3-build-failed/validation-runtime-sha256.log": {
+      "bytes": 221,
+      "sha256": "fc0ddb83595f8ae4cb82c242ad182b97635328d45e5e0b5c5f342f0b1f0e874f"
+    },
+    "initial-release/configure.log": {
+      "bytes": 822,
+      "sha256": "949c280685c7d951349d1d183a932a8bd5e52054681da0ef9488572f5e1eab55"
+    },
+    "initial-release/detail.log": {
+      "bytes": 2666,
+      "sha256": "c818c18b065b6cf5535f8a8eacaac0f7189d3ae4cd378dd3ece5afc9c1cbb5ea"
+    },
+    "initial-release/run-linux.sh": {
+      "bytes": 579,
+      "sha256": "dac7700fce14e522bc8d76697432ac0e5a73592137a6a6a6e703f76e61a20c71"
+    },
+    "initial-release/tests.log": {
+      "bytes": 2747,
+      "sha256": "0410d7d93ac4b18c11c4e219d637e3c07db206824343b83071535bb0ca884cc9"
+    },
+    "o2-full/configure.log": {
+      "bytes": 1219,
+      "sha256": "878775a2139862a4d461b6f4780ffb6488605abe7691acec16a9b57c200162d0"
+    },
+    "o2-full/core-consumer-build.log": {
+      "bytes": 109,
+      "sha256": "14e76ea43bb18381638f8b8d44e5c46ce73112beae47e6ce1d230f9cc369e12b"
+    },
+    "o2-full/core-consumer-configure.log": {
+      "bytes": 368,
+      "sha256": "86e2824d93796e640b4018bb7f34e09b5576cc9eb89dadcdb5cf6d523eededcb"
+    },
+    "o2-full/core-consumer-tests.log": {
+      "bytes": 920,
+      "sha256": "891cff4cada5becae2030f0b4a6903b705c35e424a291607575e900be339dac1"
+    },
+    "o2-full/core-install.log": {
+      "bytes": 1797,
+      "sha256": "75ae7b889a443beb11ee332fcd0ad2e1e8a0d8c1fac4bfd5dec88757a876b3f5"
+    },
+    "o2-full/core-ldd.log": {
+      "bytes": 374,
+      "sha256": "86b26412008d2bc329d5445bba673bd48746ff28203d8835aba472ac4cb27ac2"
+    },
+    "o2-full/detail.log": {
+      "bytes": 17005,
+      "sha256": "a890fd917f086ff9e13e42308e7204b5c665527ff4504a910802520eda11321a"
+    },
+    "o2-full/host-ldd.log": {
+      "bytes": 1027,
+      "sha256": "3341da768bc01c8cf4336f74b465b05251f0b3322274e5dd5fa04c20a9bf6562"
+    },
+    "o2-full/run-linux.sh": {
+      "bytes": 2661,
+      "sha256": "951186bb867b45aaca765f54accf09de27000ca7c0dd907503a2c5b55daf414c"
+    },
+    "o2-full/tests.log": {
+      "bytes": 14007,
+      "sha256": "4146b3c370a19fcb2499b28364edfd869e79c45c7925d39312af4b0078520296"
+    },
+    "o2-full/validation-runtime-sha256.log": {
+      "bytes": 221,
+      "sha256": "fc0ddb83595f8ae4cb82c242ad182b97635328d45e5e0b5c5f342f0b1f0e874f"
+    },
+    "o2-full/xim-fixture-ldd.log": {
+      "bytes": 1047,
+      "sha256": "05be562340b81fb277481a9564e27a97142796e1d47bf9da6c10b18d397a07bd"
+    },
+    "o3-targeted/configure.log": {
+      "bytes": 1219,
+      "sha256": "cbf87e07dea1c6f0028c286a0072942b33510cde012704e854311520127c11c8"
+    },
+    "o3-targeted/core-consumer-build.log": {
+      "bytes": 109,
+      "sha256": "14e76ea43bb18381638f8b8d44e5c46ce73112beae47e6ce1d230f9cc369e12b"
+    },
+    "o3-targeted/core-consumer-configure.log": {
+      "bytes": 368,
+      "sha256": "86e2824d93796e640b4018bb7f34e09b5576cc9eb89dadcdb5cf6d523eededcb"
+    },
+    "o3-targeted/core-consumer-tests.log": {
+      "bytes": 920,
+      "sha256": "891cff4cada5becae2030f0b4a6903b705c35e424a291607575e900be339dac1"
+    },
+    "o3-targeted/core-install.log": {
+      "bytes": 1797,
+      "sha256": "75ae7b889a443beb11ee332fcd0ad2e1e8a0d8c1fac4bfd5dec88757a876b3f5"
+    },
+    "o3-targeted/core-ldd.log": {
+      "bytes": 374,
+      "sha256": "69f809030e67d8b7fa97021f1c77f4e66c06c0ee561969bdfe9fe3294cdcb098"
+    },
+    "o3-targeted/detail.log": {
+      "bytes": 9726,
+      "sha256": "e7381a0071ac4c351f7d942c44b4c9207c96308d21b730f32616aea0f8c0ba5a"
+    },
+    "o3-targeted/host-ldd.log": {
+      "bytes": 1027,
+      "sha256": "06953421e35e0fb6f65ef5366849d7253f74c17860067b3a0707ae568c504005"
+    },
+    "o3-targeted/run-linux.sh": {
+      "bytes": 2486,
+      "sha256": "1b2b8e4176f79070c437cbbd8ce9f909ad9d220c7e3a470c31a46c700bea4064"
+    },
+    "o3-targeted/tests.log": {
+      "bytes": 8620,
+      "sha256": "7aba8466d8a8da02fa6f704ce7f95afd9a1bc0c0165b925608ae6b51d61baddc"
+    },
+    "o3-targeted/validation-runtime-sha256.log": {
+      "bytes": 221,
+      "sha256": "fc0ddb83595f8ae4cb82c242ad182b97635328d45e5e0b5c5f342f0b1f0e874f"
+    },
+    "o3-targeted/xim-fixture-ldd.log": {
+      "bytes": 1047,
+      "sha256": "3aac70b841c796547ac4020c786ce48793a5645ef9e526677ccc4c38fdb694e4"
+    },
+    "release-final/configure.log": {
+      "bytes": 822,
+      "sha256": "68ea5259d4b453140d643dedda3bb51e0b249e0a5a2694e9cd365b986996de6d"
+    },
+    "release-final/detail.log": {
+      "bytes": 3321,
+      "sha256": "0c4707432222c3aabd0b7cabe1c348149fec001aef39cefb358ffda70c7b7ff4"
+    },
+    "release-final/run-linux.sh": {
+      "bytes": 579,
+      "sha256": "dac7700fce14e522bc8d76697432ac0e5a73592137a6a6a6e703f76e61a20c71"
+    },
+    "release-final/tests.log": {
+      "bytes": 3426,
+      "sha256": "e2660c384d2667925c80d0f958f3d775e876de318cd3fd1fe1f721c8a210f53e"
+    }
+  },
+  "archive_entries": {
+    "initial-release/build.log": {
+      "bytes": 22259,
+      "sha256": "bcd8f79978d20ac75610b7e65e89adb85967ff6e1c53d467971d391be5c205c6"
+    },
+    "release-final/build.log": {
+      "bytes": 22259,
+      "sha256": "62c6f60ae4ddc5435b983db102c3773c98321e3c3cfb426faf3d1ff10f738c67"
+    },
+    "asan-final/build.log": {
+      "bytes": 20548,
+      "sha256": "36c0b281b3af5aa24cb854a58194403ffae127ffa1460568fed83cd69a9fa18e"
+    },
+    "full-o3-build-failed/build.log": {
+      "bytes": 132780,
+      "sha256": "5c9c2585dcc6b11d1e15d0083123b51cbcb831be410637da233006b42ca58a94"
+    },
+    "full-o3-build-failed/xvfb.log": {
+      "bytes": 1174,
+      "sha256": "f172a1b0f5cf2a0d462c51dfc335af1a1dfc8e873cb66f61d018c8b1b35fe416"
+    },
+    "o3-targeted/build.log": {
+      "bytes": 125916,
+      "sha256": "83d9fb8557a610b934bc03fb85d08c41d79d5673e2f8e2c5e2213d6be1b20f58"
+    },
+    "o3-targeted/xvfb.log": {
+      "bytes": 30524,
+      "sha256": "9a88d3c34cde12e7c08d33f760c382949e248ca74cbec341e6ca716469bbe544"
+    },
+    "o2-full/build.log": {
+      "bytes": 115381,
+      "sha256": "54d6dfdc1bc8063aa6b2989e62b078fcf7ececa9373ed44b79a76b97716279b8"
+    },
+    "o2-full/xvfb.log": {
+      "bytes": 30524,
+      "sha256": "9a88d3c34cde12e7c08d33f760c382949e248ca74cbec341e6ca716469bbe544"
+    },
+    "boundary-final/build.log": {
+      "bytes": 21945,
+      "sha256": "4c5c2a8a2dd0983b7153fca2f35f026c9afa4a8214e7df135dd1a9872e4cb797"
+    }
+  },
+  "remaining": [
+    "actual candidate popup and system language engine",
+    "feedback clauses/visual styling",
+    "Wayland and macOS AppKit",
+    "physical display and GPU",
+    "real older Xlib library and server rejection paths not separately exercised",
+    "no latency benchmark"
+  ]
+}

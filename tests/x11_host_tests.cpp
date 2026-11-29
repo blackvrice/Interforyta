@@ -256,13 +256,16 @@ void verify() {
         first.surface.connection && first.surface.connection == second.surface.connection,
         "Native window generation/shared XCB connection incorrect");
     check(must(host->capabilities(first.handle)).xim_utf8_commit && must(host->capabilities(second.handle)).xim_utf8_commit &&
-        !must(host->capabilities(first.handle)).inline_preedit, "XIM profile advertised incorrectly");
+        !must(host->capabilities(first.handle)).inline_preedit && !must(host->capabilities(first.handle)).ime_spot_request,
+        "XIM profile advertised incorrectly");
     XWindowAttributes attributes{};
     check(XGetWindowAttributes(client.display, first.surface.window, &attributes) && attributes.map_state == IsViewable,
         "Actual X11 window not mapped");
 
     std::cerr << "stage: ASCII\n";
     focus(client, first);
+    check(host->setImeSpot(first.handle, first.text_handle, {20, 30}) == std::unexpected(ui::ErrorCode::invalid_argument),
+        "Local commit-only XIM accepted a candidate spot");
     key(client, *host, XK_a, true, true);
     check(first.text->text() == "a" && second.text->text().empty() && first.commits == 1, "Native ASCII commit did not isolate windows");
     // A local XIM Compose sequence, not injected UTF-8 and not an external

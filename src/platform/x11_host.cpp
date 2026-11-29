@@ -16,6 +16,7 @@
 #include <cstring>
 #include <cwchar>
 #include <exception>
+#include <limits>
 #include <map>
 #include <new>
 #include <poll.h>
@@ -33,6 +34,11 @@ using core::LogicalKey;
 using core::KeyModifiers;
 using core::PointerButton;
 template<class T> using Reply = std::unique_ptr<T, decltype(&std::free)>;
+#if defined(GRAPHICSUI_X11_CALLBACK_SPOT)
+constexpr bool callback_spot_supported = true;
+#else
+constexpr bool callback_spot_supported = false;
+#endif
 
 bool checked(xcb_connection_t* connection, xcb_void_cookie_t cookie) noexcept {
     Reply<xcb_generic_error_t> error(xcb_request_check(connection, cookie), &std::free);
@@ -133,6 +139,7 @@ struct Host::Impl {
         bool ic_focused{}, text_enabled{}, inline_preedit{}, suppress_callbacks{};
         Impl* owner{};
         std::optional<core::HostCompositionHandle> composition;
+        std::optional<XPoint> last_ime_spot;
         std::u32string preedit;
         std::size_t caret{};
         bool protocol_active{}, done_pending{}, discard_orphan{};
@@ -464,6 +471,7 @@ struct Host::Impl {
 
     void resetIc(NativeWindow& window) noexcept {
         window.pressed.reset();
+        window.last_ime_spot.reset();
         invalidatePreedit(window);
         window.suppress_callbacks = true;
         if (window.ic && window.ic_focused) {
@@ -936,6 +944,42 @@ Result<void> Host::setDpiScale(HostWindowHandle handle, double scale) {
     Impl::Operation operation(*impl_);
     return impl_->common->setMetrics(handle, state->metrics);
 }
+Result<void> Host::setImeSpot(HostWindowHandle handle, core::ComponentHandle target, core::LayoutPoint baseline) {
+    const auto found = impl_->find(handle);
+    if (!found) return std::unexpected(found.error());
+    auto& window = **found;
+    if (!callback_spot_supported || !window.inline_preedit) return std::unexpected(ErrorCode::invalid_argument);
+    const auto state = impl_->common->state(handle);
+    if (!state) return std::unexpected(state.error());
+    if (!state->focused || state->metrics.minimized || !window.ic_focused) return std::unexpected(ErrorCode::busy);
+    const auto context = impl_->common->context(handle);
+    if (!context) return std::unexpected(context.error());
+    const auto focus = context->input.focus();
+    if (!focus) return std::unexpected(focus.error());
+    if (!*focus || **focus != target) return std::unexpected(ErrorCode::stale_handle);
+
+    // XIM uses a signed 16-bit client-relative baseline, not root/screen
+    // coordinates. Check the rounded value before narrowing to XPoint.
+    const double x = std::round(baseline.x * state->metrics.dpi_scale);
+    const double y = std::round(baseline.y * state->metrics.dpi_scale);
+    const auto valid = [](double value) {
+        return std::isfinite(value) && value >= std::numeric_limits<std::int16_t>::min() &&
+            value <= std::numeric_limits<std::int16_t>::max();
+    };
+    if (!valid(x) || !valid(y)) return std::unexpected(ErrorCode::invalid_argument);
+    XPoint spot{static_cast<short>(x), static_cast<short>(y)};
+    if (window.last_ime_spot && window.last_ime_spot->x == spot.x && window.last_ime_spot->y == spot.y)
+        return {};
+    Impl::Operation operation(*impl_);
+    auto* attributes = XVaCreateNestedList(0, XNSpotLocation, &spot, nullptr);
+    if (!attributes) return std::unexpected(ErrorCode::out_of_memory);
+    const bool rejected = XSetICValues(window.ic, XNPreeditAttributes, attributes, nullptr) != nullptr;
+    XFree(attributes);
+    if (rejected) return std::unexpected(ErrorCode::evaluation_failed);
+    XFlush(impl_->display);
+    window.last_ime_spot = spot;
+    return {};
+}
 Result<NativeSurface> Host::nativeSurface(HostWindowHandle handle) const noexcept {
     const auto window = impl_->find(handle, false);
     if (!window) return std::unexpected(window.error());
@@ -944,7 +988,8 @@ Result<NativeSurface> Host::nativeSurface(HostWindowHandle handle) const noexcep
 Result<WindowCapabilities> Host::capabilities(HostWindowHandle handle) const noexcept {
     const auto window = impl_->find(handle, false);
     if (!window) return std::unexpected(window.error());
-    return WindowCapabilities{(*window)->ic != nullptr, (*window)->inline_preedit};
+    return WindowCapabilities{(*window)->ic != nullptr, (*window)->inline_preedit,
+        callback_spot_supported && (*window)->inline_preedit};
 }
 Result<std::optional<WindowEvent>> Host::dispatchNext(std::chrono::milliseconds timeout) {
     if (auto error = impl_->access()) return std::unexpected(*error);
