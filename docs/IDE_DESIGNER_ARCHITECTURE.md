@@ -64,6 +64,7 @@ graph TD
 - P11-12 공통 Host portable 계약: `ApplicationHost`의 generation형 창과 독립 Core tree/dispatcher, canonical key·DPI/focus/capture/scroll·IME token·clipboard, 실제 숨김 Win32 메시지 fixture. [계약 및 검증](P11_APPLICATION_HOST.md).
 - P11-13 완료: 실제 Win32 Settings 제품은 shared ApplicationHost와 창별 tree/dispatcher를 사용하고 canonical input·DPI/focus/capture·IMM32/UTF-16·clipboard를 연결한다. WARP/GTX validation-on 및 원래 IME, 표면, UIA, 개발도구, Core/ASan 회귀 통과. [제품 연결](P11_WIN32_SETTINGS_HOST.md).
 - P11-14 완료: 선택형 Linux X11Host는 실제 Xlib event queue/shared XCB native surface, XKB key/scroll/grab/focus·local XIM UTF-8 commit 및 bounded clipboard. private Xvfb actual events/147 assertions, stable software Vulkan BGRA8 34,560 exact pixels. 외부 IME inline preedit/Wayland 및 AppKit·physical Linux는 후속 수용. [Linux native Host](P11_LINUX_X11_HOST.md).
+- P11-15 완료: Linux XIM callback-style XIC와 실제 외부 XIM transport fixture에서 START/DRAW/CARET/DONE/COMMIT, UTF-8 offset·증분 preview와 실제 TextInput undo/redo, focus-bound stale commit 거부. private Xvfb protocol 33/local 148, Release·ASan 3/3씩, stable Vulkan 20/20. 실제 다국어 IME/candidate geometry 및 AppKit/Wayland 실기는 남음. [Linux 외부 XIM](P11_LINUX_XIM_INLINE.md).
 - 공통 host: canonical logical key, pointer/capture/scroll, text composition vs commit, clipboard read/write, monotonic time, focus traversal 및 OS semantics mapping, DPI/logical-to-physical conversion. Windows Win32, Linux native window protocol/IME bridge, macOS AppKit; GTK4의 기존 실험을 제품 Qt/GTK runtime 강제 요소로 만들지 않는다. 지원 Linux display server 조합은 실제 검증 후 명시한다.
 
 ## 3. Controls / Text / GXML

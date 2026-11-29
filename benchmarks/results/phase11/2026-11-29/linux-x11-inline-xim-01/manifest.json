@@ -1,0 +1,310 @@
+{
+  "schema": 1,
+  "task": "P11-15",
+  "parent": "P11-11",
+  "date": "2026-11-29",
+  "ui_base_commit": "1f856fb2612cfb5a8d0419d7ba26df120f4635d4",
+  "sdk_stable_commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "stable_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+  "scope": "real X11 transport with deterministic external XIM protocol server; not a system language IME or physical desktop",
+  "environment": {
+    "image": "graphicsui-x11-xim-validation:20261129",
+    "image_id": "sha256:1a3a606a1de260c9afa381894ec26a574cee074d0c55e8fe3ef091c31fa9733f",
+    "base_image": "graphicsui-linux-host-validation:20261129",
+    "base_image_id": "sha256:530995c6f8d74393fd40c3824be800d30166d37be3bb268497e17b2adbda2df7",
+    "platform": "Ubuntu 24.04.5 LTS x86_64 Docker Desktop/WSL2",
+    "compiler": "GCC 13.3.0",
+    "fixture": "libxcb-imdkit-dev / libxcb-imdkit1=1.0.6-1 dynamically linked to test only",
+    "native_display": "private xvfb-run -a and xauth, 800x600x24, C.UTF-8, @im=graphicsui_fixture or @im=none",
+    "gpu_display": "private Xvfb :97 640x480x24 lavapipe validation-on",
+    "vulkan_adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "adapter_id": 5892941257450743403,
+    "vvl_version": "1.3.290",
+    "network": "none",
+    "source_mount": "read-only"
+  },
+  "results": {
+    "release_ctest": "3/3",
+    "asan_ctest": "3/3",
+    "stable_vulkan_ctest": "20/20",
+    "installed_core_consumer": "1/1",
+    "external_xim_assertions": 33,
+    "local_x11_assertions": 148,
+    "core_host_assertions": 47,
+    "native_callback_xic": true,
+    "local_fallback_inline_preedit": false,
+    "real_external_xim_transport": true,
+    "actual_language_ime": false,
+    "candidate_geometry": false,
+    "wayland": false,
+    "macos_appkit": false,
+    "physical_linux_gpu": false,
+    "textinput_single_undo_redo": true,
+    "focus_late_commit_rejected": true,
+    "surface_format": "bgra8",
+    "host_window": "x11_application_host",
+    "surface_exact_pixels": 34560,
+    "image_exact_pixels": 704,
+    "glyph_exact_pixels": 368640,
+    "max_pixel_delta": 0,
+    "validation": "pass",
+    "zero_copy": "pass",
+    "lifetime": "pass",
+    "missing_fixture_package_default_host": "1/1",
+    "negative_configurations": "2/2",
+    "fixture_isolation_ldd": "pass"
+  },
+  "final_source": {
+    "CMakeLists.txt": {
+      "bytes": 46826,
+      "sha256": "a0914cf3ddc3b4e39619e2dd53a822b2be7c1f079711d1c5284f5c02e8f6f09e",
+      "git_blob": "16ed8dde374189ffbefcb99241f5f5e6df7db7c2"
+    },
+    "include/graphics-ui/platform/x11_host.hpp": {
+      "bytes": 2837,
+      "sha256": "a628852cbdb825703cf026af9d0034b150b579fb19f2d080ada2e1826e2473c7",
+      "git_blob": "ca1355e41764a6fb3694c3f7f12a1fb1fb811969"
+    },
+    "src/platform/x11_host.cpp": {
+      "bytes": 54496,
+      "sha256": "155740f1eedf7b3a6937fb421e793d1fc7f398bd386025c04d186c3c096ef252",
+      "git_blob": "f72e02043506f8268c0badee4dfd543545871060"
+    },
+    "tests/x11_host_tests.cpp": {
+      "bytes": 29664,
+      "sha256": "3db3c8b06689c6dc1427f6bcfef9467c6080b1fcee9272c0b986c59e6510a172",
+      "git_blob": "a25e8cf910cc58e6b3d41bd9976af3d4f9bb97c3"
+    },
+    "tests/x11_xim_tests.cpp": {
+      "bytes": 15046,
+      "sha256": "d648d84c3300cdd937f3058ee9ce0ef87b754ae45f4eed5af14fb5bb4f74ff07",
+      "git_blob": "74fa8393c6d2c6b083c7b4f296c43ea0aa5c50fe"
+    },
+    ".github/workflows/core-contracts.yml": {
+      "bytes": 7770,
+      "sha256": "2be47698575f1ef6af91ffcef6aa4c86e1f1bb6e9fe7d865e8bc8575832aef73",
+      "git_blob": "e9e605753739a5416220736ec29b6a11e4d15456"
+    }
+  },
+  "raw_files": {
+    "asan-final/configure.log": {
+      "bytes": 822,
+      "sha256": "12a29e992e3540d741652b4a502eeaaa39697895638cbe442308e3508ff55486"
+    },
+    "asan-final/detail.log": {
+      "bytes": 2630,
+      "sha256": "f0f0aad380c45dbdce60cf5186f308254125e129a6fe30d915335007767a3de0"
+    },
+    "asan-final/run-linux.sh": {
+      "bytes": 687,
+      "sha256": "7f575f5833edf51e0ca09c3a6ee9436ca0f862ba5ea95527411badf0277f0a4d"
+    },
+    "asan-final/tests.log": {
+      "bytes": 2711,
+      "sha256": "176b3905146ba0c2f4c3357462d28f7cc2617f99bae991ccc54c931adb5bfa42"
+    },
+    "boundary-final/configure.log": {
+      "bytes": 756,
+      "sha256": "72940036a06a445bf5886bd270765bdc9413e6a9e223595c4fe30adebba0b719"
+    },
+    "boundary-final/host-ldd.log": {
+      "bytes": 1027,
+      "sha256": "71ebe922a7c8d49c8ae5e0ec97af020554ac11f6b0b74499d87ae785179161c9"
+    },
+    "boundary-final/negative-host.log": {
+      "bytes": 423,
+      "sha256": "b16996ef425a39427df992b923bf35f2a792d822a049e77af586ccf45dc7a3ae"
+    },
+    "boundary-final/negative-package.log": {
+      "bytes": 1108,
+      "sha256": "8c6499eee2b45c84861faea88143ff0a0a199fb0c2577b43983a12fd7715dd51"
+    },
+    "boundary-final/run-linux.sh": {
+      "bytes": 1047,
+      "sha256": "4c34fd0e1f36dec260518c99dab69e59f6c27fc030fd3cf3f3b18ff0acdd425e"
+    },
+    "boundary-final/tests.log": {
+      "bytes": 1721,
+      "sha256": "281367cf20727a4c804d3fba813bf8af5602092c6e8a5e55b9fbc0a57434eea5"
+    },
+    "boundary-initial/configure.log": {
+      "bytes": 756,
+      "sha256": "a0151ca6fb904bae319a3794f27cdcade4bffbc22d6063597006c2b2a126d0a2"
+    },
+    "boundary-initial/host-ldd.log": {
+      "bytes": 1027,
+      "sha256": "e9cd3311456e9540ba843f215c050a61d4512ec0faf00ea896483b42fe48e3b4"
+    },
+    "boundary-initial/negative-host.log": {
+      "bytes": 423,
+      "sha256": "b16996ef425a39427df992b923bf35f2a792d822a049e77af586ccf45dc7a3ae"
+    },
+    "boundary-initial/negative-package.log": {
+      "bytes": 1108,
+      "sha256": "8c6499eee2b45c84861faea88143ff0a0a199fb0c2577b43983a12fd7715dd51"
+    },
+    "boundary-initial/run-linux.sh": {
+      "bytes": 1048,
+      "sha256": "8ee3620e2ea265799217c44f55925fba6d7aad61539808fd5b433fd23703dd7e"
+    },
+    "boundary-initial/tests.log": {
+      "bytes": 1721,
+      "sha256": "9aa4499ca09f45fd6f7d338eb8e3efc887681400a0175945f751d38a733e7176"
+    },
+    "build-and-xvfb-logs.zip": {
+      "bytes": 29633,
+      "sha256": "d2843f323d8fb10bae9341e5f04efef10280238ea564bb9f9cf1db891b4ac9f2"
+    },
+    "execution-receipt.json": {
+      "bytes": 1395,
+      "sha256": "bfa334ead4458e62350868d1ee32d7510c26060a3f3d835d5b74f2247f75324b"
+    },
+    "image/Dockerfile": {
+      "bytes": 192,
+      "sha256": "d14ff018d3c29e687e3397119fc1d619d84f422e28bb5896de60aeb72462839a"
+    },
+    "image/image-id.log": {
+      "bytes": 73,
+      "sha256": "515378cf7bab09546b5bb1ed6d9b8926ec909767000e247f5d4b9829fce04dad"
+    },
+    "image/packages.log": {
+      "bytes": 165,
+      "sha256": "5cf862c1c5e033ac205641d31d86240ddbc0ddd01fdf30fffe1d9b0a8077880c"
+    },
+    "initial-release/configure.log": {
+      "bytes": 822,
+      "sha256": "4ac64a2192e3ca83c726a327461544a90be92dceeb634599b62f3e7d4732b4e9"
+    },
+    "initial-release/detail.log": {
+      "bytes": 2630,
+      "sha256": "3e4fa8467f752d4422e6301dbf2c30ee27499b595a94bf30b072c3c30d0c8120"
+    },
+    "initial-release/run-linux.sh": {
+      "bytes": 580,
+      "sha256": "32dde593d565333d300600ec7c19268201db1fc24fb99c254d92715981e1a152"
+    },
+    "initial-release/tests.log": {
+      "bytes": 2711,
+      "sha256": "05d66a0680da640228770e19266e138b12cbbe59d1b7616a05c54c124e5c82b5"
+    },
+    "package-notices.zip": {
+      "bytes": 4542,
+      "sha256": "b427329b6d57a40f6d59b32b971a9892be4efa5571af0a22eafa11148e75d9bb"
+    },
+    "release-final/configure.log": {
+      "bytes": 822,
+      "sha256": "cfa6f4ffa296825ac1c25bd37ac684dc8c901d10d5ab3a9b5e8b3cd7603b0c70"
+    },
+    "release-final/detail.log": {
+      "bytes": 2630,
+      "sha256": "9a4595819c6b46f8a8a2d52ba075b18339652ab46fb4530c955e61b8caa50999"
+    },
+    "release-final/run-linux.sh": {
+      "bytes": 580,
+      "sha256": "32dde593d565333d300600ec7c19268201db1fc24fb99c254d92715981e1a152"
+    },
+    "release-final/tests.log": {
+      "bytes": 2711,
+      "sha256": "3f6ea65dea4eed719497a3d05403264fbc1619a621d52c7d40282025a60e0c8b"
+    },
+    "vulkan-final/configure.log": {
+      "bytes": 1219,
+      "sha256": "6934f8749e274591ed07d51d3eceb794870097311aa6e4154f009400307a7ffa"
+    },
+    "vulkan-final/core-consumer-build.log": {
+      "bytes": 109,
+      "sha256": "14e76ea43bb18381638f8b8d44e5c46ce73112beae47e6ce1d230f9cc369e12b"
+    },
+    "vulkan-final/core-consumer-configure.log": {
+      "bytes": 368,
+      "sha256": "86e2824d93796e640b4018bb7f34e09b5576cc9eb89dadcdb5cf6d523eededcb"
+    },
+    "vulkan-final/core-consumer-tests.log": {
+      "bytes": 920,
+      "sha256": "891cff4cada5becae2030f0b4a6903b705c35e424a291607575e900be339dac1"
+    },
+    "vulkan-final/core-install.log": {
+      "bytes": 1797,
+      "sha256": "75ae7b889a443beb11ee332fcd0ad2e1e8a0d8c1fac4bfd5dec88757a876b3f5"
+    },
+    "vulkan-final/core-ldd.log": {
+      "bytes": 374,
+      "sha256": "7ad294568da22da9af707d7833cfc7539c6310d37daa56817b8e7023d240f5f8"
+    },
+    "vulkan-final/detail.log": {
+      "bytes": 16314,
+      "sha256": "88aa02133136c377ba6c59e9c8ee2bce030b42772fbf9345272f4f46ab3f75d5"
+    },
+    "vulkan-final/host-ldd.log": {
+      "bytes": 1027,
+      "sha256": "98195c64543833650621a3c23d0544e06d6631b568a3556c6245fadb297bad58"
+    },
+    "vulkan-final/run-linux.sh": {
+      "bytes": 2579,
+      "sha256": "e1873027aed55913ca76ad7bed335d91e2d3e9342e1ac240d15a8f224ac85d25"
+    },
+    "vulkan-final/tests.log": {
+      "bytes": 13292,
+      "sha256": "4295b968acc1680c484ad07f02842cc8c48f542e74b52653d78665b78abc3158"
+    },
+    "vulkan-final/validation-runtime-sha256.log": {
+      "bytes": 221,
+      "sha256": "fc0ddb83595f8ae4cb82c242ad182b97635328d45e5e0b5c5f342f0b1f0e874f"
+    },
+    "vulkan-final/xim-fixture-ldd.log": {
+      "bytes": 1047,
+      "sha256": "38b1a3938be807f3b3b75bb38d8fc4bc4b920e4730cacfb6ba3ad54f3dca6453"
+    }
+  },
+  "archive_entries": {
+    "initial-release/build.log": {
+      "bytes": 22259,
+      "sha256": "e9f9519a35818b6f293392f3c112f33a3672ba583602102f28fbd2794fc9cc60"
+    },
+    "release-final/build.log": {
+      "bytes": 22259,
+      "sha256": "01b4db4dfe757723f94fd23a2eb76ab0c173a6ac3bd8a585c9be9c8aa3c6f44b"
+    },
+    "asan-final/build.log": {
+      "bytes": 20548,
+      "sha256": "e11a2ce7b64372e7244b08710dca81997262c5be7d88fe5aa9745a67584dcfe8"
+    },
+    "vulkan-final/build.log": {
+      "bytes": 132044,
+      "sha256": "aa91aaf9b68246b82cccd804dd06e4339620a2ea3268b6a22ce6683415861e7c"
+    },
+    "vulkan-final/xvfb.log": {
+      "bytes": 30524,
+      "sha256": "9a88d3c34cde12e7c08d33f760c382949e248ca74cbec341e6ca716469bbe544"
+    },
+    "boundary-initial/build.log": {
+      "bytes": 21945,
+      "sha256": "827488f86468e3be26ce3b3a61924bf1388868bac27638a5a19dc5321fc23bd3"
+    },
+    "boundary-final/build.log": {
+      "bytes": 21945,
+      "sha256": "cb1b8e6435ddce0d7e64c14cf232c1f7baac94e26e706885b4f986e1d0a7a62f"
+    },
+    "image/build-image.log": {
+      "bytes": 7369,
+      "sha256": "cc9a3f58288380f65b4d8bab2dc30960fb8faee585f8e38ee14a8306d56d6cd9"
+    },
+    "package-notices/libxcb-imdkit-dev.copyright": {
+      "bytes": 5778,
+      "sha256": "a73f281be894b0b6315e1f7b2a22c613660a968b9b4ebee4dc20a94099e36cbb"
+    },
+    "package-notices/libxcb-imdkit1.copyright": {
+      "bytes": 5778,
+      "sha256": "a73f281be894b0b6315e1f7b2a22c613660a968b9b4ebee4dc20a94099e36cbb"
+    }
+  },
+  "limits": [
+    "actual language engine/candidate popup UX unverified",
+    "legacy locale/wchar and feedback-only styling not independently exercised",
+    "physical desktop/GPU, Wayland, AppKit unverified",
+    "orphan commit distinction after new native key/START not guaranteed by XIM wire token",
+    "DONE-only pending token retirement after normal key/START/focus",
+    "XIMProc start callback ABI cast diagnostic preserved"
+  ]
+}

@@ -14,6 +14,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <cwchar>
 #include <exception>
 #include <map>
 #include <new>
@@ -121,6 +122,7 @@ struct Host::Impl {
     struct NativeWindow {
         explicit NativeWindow(xcb_connection_t* connection) noexcept : connection(connection) {}
         ~NativeWindow() noexcept {
+            suppress_callbacks = true;
             if (ic) XDestroyIC(ic);
             if (id) (void)checked(connection, xcb_destroy_window_checked(connection, id));
         }
@@ -128,7 +130,12 @@ struct Host::Impl {
         xcb_window_t id{};
         HostWindowHandle handle;
         XIC ic{};
-        bool ic_focused{}, text_enabled{};
+        bool ic_focused{}, text_enabled{}, inline_preedit{}, suppress_callbacks{};
+        Impl* owner{};
+        std::optional<core::HostCompositionHandle> composition;
+        std::u32string preedit;
+        std::size_t caret{};
+        bool protocol_active{}, done_pending{}, discard_orphan{};
         std::bitset<256> pressed;
     };
     struct Operation {
@@ -141,6 +148,7 @@ struct Host::Impl {
     explicit Impl(Options opts) : options(std::move(opts)) {}
     ~Impl() noexcept {
         // Destruction, unlike explicit close, does not call user callbacks.
+        for (auto& [id, window] : windows) window->suppress_callbacks = true;
         common.reset();
         if (display && grabbed) XUngrabPointer(display, CurrentTime);
         windows.clear();
@@ -285,14 +293,186 @@ struct Host::Impl {
             XFlush(display);
         }
     }
+    static bool editableError(ErrorCode error) noexcept {
+        return error == ErrorCode::busy || error == ErrorCode::invalid_argument ||
+            error == ErrorCode::stale_handle || error == ErrorCode::limit_exceeded;
+    }
+    void invalidatePreedit(NativeWindow& window) noexcept {
+        if (window.composition || window.protocol_active || window.done_pending) window.discard_orphan = true;
+        window.composition.reset();
+        window.preedit.clear();
+        window.caret = 0;
+        window.protocol_active = window.done_pending = false;
+    }
+    void cancelPreedit(NativeWindow& window) {
+        auto token = window.composition;
+        invalidatePreedit(window);
+        if (!token) return;
+        const auto result = common->cancelComposition(window.handle, *token);
+        if (!result && !editableError(result.error())) callback_error = result.error();
+        if (result) callback_event = WindowEvent{window.handle, EventKind::input, true};
+    }
+    void callbackFailure(NativeWindow& window, ErrorCode error) {
+        cancelPreedit(window);
+        window.discard_orphan = true;
+        if (!editableError(error)) callback_error = error;
+    }
+    // The XIM character index is not a UTF-8 byte offset.
+    static bool appendScalar(std::string& bytes, char32_t scalar) {
+        if (!scalar || scalar > 0x10ffff || (scalar >= 0xd800 && scalar <= 0xdfff)) return false;
+        if (scalar <= 0x7f) bytes.push_back(static_cast<char>(scalar));
+        else if (scalar <= 0x7ff) {
+            bytes.push_back(static_cast<char>(0xc0 | (scalar >> 6)));
+            bytes.push_back(static_cast<char>(0x80 | (scalar & 0x3f)));
+        } else if (scalar <= 0xffff) {
+            bytes.push_back(static_cast<char>(0xe0 | (scalar >> 12)));
+            bytes.push_back(static_cast<char>(0x80 | ((scalar >> 6) & 0x3f)));
+            bytes.push_back(static_cast<char>(0x80 | (scalar & 0x3f)));
+        } else {
+            bytes.push_back(static_cast<char>(0xf0 | (scalar >> 18)));
+            bytes.push_back(static_cast<char>(0x80 | ((scalar >> 12) & 0x3f)));
+            bytes.push_back(static_cast<char>(0x80 | ((scalar >> 6) & 0x3f)));
+            bytes.push_back(static_cast<char>(0x80 | (scalar & 0x3f)));
+        }
+        return true;
+    }
+    void publishPreedit(NativeWindow& window, std::u32string next, std::size_t caret) {
+        if (!window.composition || caret > next.size() || next.size() > clipboard_byte_limit) {
+            callbackFailure(window, ErrorCode::invalid_argument);
+            return;
+        }
+        std::string utf8;
+        std::size_t offset = 0;
+        for (std::size_t i = 0; i < next.size(); ++i) {
+            if (i == caret) offset = utf8.size();
+            if (!appendScalar(utf8, next[i])) { callbackFailure(window, ErrorCode::invalid_argument); return; }
+        }
+        if (caret == next.size()) offset = utf8.size();
+        if (utf8.size() > clipboard_byte_limit) { callbackFailure(window, ErrorCode::limit_exceeded); return; }
+        const auto result = common->updateComposition(window.handle, *window.composition, utf8, {offset, offset});
+        if (!result) { callbackFailure(window, result.error()); return; }
+        if (!window.composition) return;
+        window.preedit = std::move(next);
+        window.caret = caret;
+        callback_event = WindowEvent{window.handle, EventKind::input, true};
+    }
+    int startPreedit(NativeWindow& window) {
+        cancelPreedit(window);
+        const auto token = common->beginComposition(window.handle);
+        if (!token) { callbackFailure(window, token.error()); return 0; }
+        window.composition = *token;
+        window.protocol_active = true;
+        window.discard_orphan = false;
+        callback_event = WindowEvent{window.handle, EventKind::input, true};
+        return static_cast<int>(clipboard_byte_limit);
+    }
+    void drawPreedit(NativeWindow& window, const XIMPreeditDrawCallbackStruct& draw) {
+        if (!window.protocol_active || !window.composition) return;
+        if (draw.chg_first < 0 || draw.chg_length < 0 || draw.caret < 0 ||
+            static_cast<std::size_t>(draw.chg_first) > window.preedit.size() ||
+            static_cast<std::size_t>(draw.chg_length) > window.preedit.size() - draw.chg_first) {
+            callbackFailure(window, ErrorCode::invalid_argument);
+            return;
+        }
+        auto next = window.preedit;
+        const auto* text = draw.text;
+        // Null text deletes a range; null string with feedback only preserves it.
+        if (!text || (text->encoding_is_wchar ? text->string.wide_char != nullptr : text->string.multi_byte != nullptr)) {
+            std::u32string insertion;
+            if (text) {
+                if (text->encoding_is_wchar) {
+                    for (unsigned i = 0; i < text->length; ++i)
+                        insertion.push_back(static_cast<char32_t>(text->string.wide_char[i]));
+                } else {
+                    std::mbstate_t state{};
+                    const char* bytes = text->string.multi_byte;
+                    for (unsigned i = 0; i < text->length; ++i) {
+                        wchar_t value{};
+                        const auto count = std::mbrtowc(&value, bytes, MB_CUR_MAX, &state);
+                        if (count == static_cast<std::size_t>(-1) || count == static_cast<std::size_t>(-2) || !count) {
+                            callbackFailure(window, ErrorCode::invalid_argument);
+                            return;
+                        }
+                        bytes += count;
+                        insertion.push_back(static_cast<char32_t>(value));
+                    }
+                }
+            }
+            next.replace(draw.chg_first, draw.chg_length, insertion);
+        }
+        publishPreedit(window, std::move(next), static_cast<std::size_t>(draw.caret));
+    }
+    void caretPreedit(NativeWindow& window, XIMPreeditCaretCallbackStruct& caret) {
+        if (!window.protocol_active || !window.composition) return;
+        auto position = window.caret;
+        switch (caret.direction) {
+        case XIMAbsolutePosition:
+            if (caret.position >= 0 && static_cast<std::size_t>(caret.position) <= window.preedit.size())
+                position = static_cast<std::size_t>(caret.position);
+            break;
+        case XIMForwardChar: position = std::min(position + 1, window.preedit.size()); break;
+        case XIMBackwardChar: if (position) --position; break;
+        case XIMLineStart: position = 0; break;
+        case XIMLineEnd: position = window.preedit.size(); break;
+        default: break;
+        }
+        publishPreedit(window, window.preedit, position);
+        caret.position = static_cast<int>(window.caret);
+    }
+    void donePreedit(NativeWindow& window) {
+        if (!window.protocol_active) return;
+        window.protocol_active = false;
+        if (!window.composition) return;
+        // DONE can precede a synthetic COMMIT. Clear the preview but keep
+        // the focus-bound token until the subsequent key or cancellation.
+        publishPreedit(window, {}, 0);
+        window.done_pending = window.composition.has_value();
+    }
+    template<class Action> static void invokeCallback(XPointer data, Action&& action) noexcept {
+        auto& window = *reinterpret_cast<NativeWindow*>(data);
+        if (window.suppress_callbacks || !window.ic_focused || !window.owner->common) return;
+        try {
+            action(*window.owner, window);
+        } catch (const std::bad_alloc&) {
+            try { window.owner->cancelPreedit(window); } catch (...) {}
+            window.discard_orphan = true;
+            window.owner->callback_error = ErrorCode::out_of_memory;
+        } catch (...) {
+            try { window.owner->cancelPreedit(window); } catch (...) {}
+            window.discard_orphan = true;
+            window.owner->callback_error = ErrorCode::evaluation_failed;
+        }
+    }
+    static int ximStart(XIM, XPointer data, XPointer) noexcept {
+        int limit = 0;
+        invokeCallback(data, [&](Impl& owner, NativeWindow& window) { limit = owner.startPreedit(window); });
+        return limit;
+    }
+    static void ximDraw(XIM, XPointer data, XPointer call) noexcept {
+        if (call) invokeCallback(data, [&](Impl& owner, NativeWindow& window) {
+            owner.drawPreedit(window, *reinterpret_cast<const XIMPreeditDrawCallbackStruct*>(call));
+        });
+    }
+    static void ximCaret(XIM, XPointer data, XPointer call) noexcept {
+        if (call) invokeCallback(data, [&](Impl& owner, NativeWindow& window) {
+            owner.caretPreedit(window, *reinterpret_cast<XIMPreeditCaretCallbackStruct*>(call));
+        });
+    }
+    static void ximDone(XIM, XPointer data, XPointer) noexcept {
+        invokeCallback(data, [](Impl& owner, NativeWindow& window) { owner.donePreedit(window); });
+    }
+
     void resetIc(NativeWindow& window) noexcept {
         window.pressed.reset();
+        invalidatePreedit(window);
+        window.suppress_callbacks = true;
         if (window.ic && window.ic_focused) {
             // Do not commit XIM's reset string into a different focus lease.
             if (auto* discarded = Xutf8ResetIC(window.ic)) XFree(discarded);
             XUnsetICFocus(window.ic);
             window.ic_focused = false;
         }
+        window.suppress_callbacks = false;
     }
     Result<void> blur(NativeWindow& window) {
         resetIc(window);
@@ -350,6 +530,30 @@ struct Host::Impl {
         if (!state) return std::unexpected(state.error());
         if (!state->focused || state->metrics.minimized) return false;
         if (event.keycode >= window.pressed.size()) return false;
+        // Xlib delivers an external XIM commit as a synthetic keycode-0
+        // KeyPress. Consume its composition token before routing logical keys.
+        if (window.inline_preedit && down && event.keycode == 0) {
+            auto text = lookupText(window, event);
+            if (!text) return std::unexpected(text.error());
+            if (window.discard_orphan || !printable(*text)) return false;
+            if (window.composition) {
+                const auto result = common->commitComposition(window.handle, *window.composition, *text);
+                if (result) {
+                    window.composition.reset();
+                    window.preedit.clear();
+                    window.caret = 0;
+                    window.done_pending = false;
+                    return true;
+                }
+                callbackFailure(window, result.error());
+                if (editableError(result.error())) return false;
+                return std::unexpected(result.error());
+            }
+            const auto result = common->commitText(window.handle, *text);
+            if (!result && editableError(result.error())) return false;
+            if (!result) return std::unexpected(result.error());
+            return true;
+        }
         const auto symbol = XkbKeycodeToKeysym(display, static_cast<::KeyCode>(event.keycode),
             XkbGroupForCoreState(event.state), 0);
         const auto logical = logicalKey(symbol);
@@ -368,6 +572,9 @@ struct Host::Impl {
             if (!result) return std::unexpected(result.error());
             return result->handled;
         }
+        if (window.done_pending) cancelPreedit(window);
+        if (window.protocol_active) return false;
+        window.discard_orphan = false;
         auto text = lookupText(window, event);
         if (!text) return std::unexpected(text.error());
         const bool repeat = window.pressed.test(event.keycode);
@@ -536,7 +743,9 @@ struct Host::Impl {
     xcb_connection_t* connection{};
     xcb_screen_t* screen{};
     XIM im{};
-    XIMStyle im_style{};
+    XIMStyle im_style{}, inline_style{};
+    std::optional<WindowEvent> callback_event;
+    std::optional<ErrorCode> callback_error;
     xcb_atom_t wm_protocols{}, wm_delete{}, clipboard{}, utf8{}, targets{}, transfer{};
     xcb_window_t grabbed{}, clipboard_owner{};
     std::string clipboard_text;
@@ -586,10 +795,16 @@ Result<std::unique_ptr<Host>> Host::create(Options options) {
                         if (styles->supported_styles[i] == candidate) { impl->im_style = candidate; break; }
                     if (impl->im_style) break;
                 }
+                for (const auto candidate : std::array<XIMStyle, 2>{XIMPreeditCallbacks | XIMStatusNothing, XIMPreeditCallbacks | XIMStatusNone}) {
+                    for (unsigned short i = 0; i < styles->count_styles; ++i)
+                        if (styles->supported_styles[i] == candidate) { impl->inline_style = candidate; break; }
+                    if (impl->inline_style) break;
+                }
                 XFree(styles);
             }
         }
-        if (impl->options.require_xim && !impl->im_style) return std::unexpected(ErrorCode::evaluation_failed);
+        if (impl->options.require_inline_preedit && !impl->inline_style) return std::unexpected(ErrorCode::evaluation_failed);
+        if (impl->options.require_xim && !impl->im_style && !impl->inline_style) return std::unexpected(ErrorCode::evaluation_failed);
         return std::unique_ptr<Host>(new Host(std::move(impl)));
     } catch (const std::bad_alloc&) {
         return std::unexpected(ErrorCode::out_of_memory);
@@ -619,6 +834,8 @@ Result<HostWindowHandle> Host::openWindow(WindowDesc desc, core::HostWindowCallb
             impl_->screen->root_visual, XCB_CW_EVENT_MASK, &base_mask)))
             return std::unexpected(ErrorCode::evaluation_failed);
         window->id = id;
+        window->owner = impl_.get();
+        window->text_enabled = bool(callbacks.text);
         if (!checked(impl_->connection, xcb_change_property_checked(impl_->connection, XCB_PROP_MODE_REPLACE, id,
             impl_->wm_protocols, XCB_ATOM_ATOM, 32, 1, &impl_->wm_delete)))
             return std::unexpected(ErrorCode::evaluation_failed);
@@ -626,19 +843,36 @@ Result<HostWindowHandle> Host::openWindow(WindowDesc desc, core::HostWindowCallb
         if (!name || !checked(impl_->connection, xcb_change_property_checked(impl_->connection, XCB_PROP_MODE_REPLACE,
             id, name, impl_->utf8, 8, static_cast<std::uint32_t>(desc.title.size()), desc.title.data())))
             return std::unexpected(ErrorCode::evaluation_failed);
-        if (impl_->im && impl_->im_style) {
+        if (impl_->inline_style && window->text_enabled) {
+            const auto data = reinterpret_cast<XPointer>(window.get());
+            // Xlib's XIMProc typedef returns void, but PREEDIT_START's
+            // specified callback ABI returns an int maximum length.
+            XIMCallback start{data, reinterpret_cast<XIMProc>(&Impl::ximStart)};
+            XIMCallback draw{data, &Impl::ximDraw};
+            XIMCallback caret{data, &Impl::ximCaret};
+            XIMCallback done{data, &Impl::ximDone};
+            auto* attributes = XVaCreateNestedList(0, XNPreeditStartCallback, &start,
+                XNPreeditDrawCallback, &draw, XNPreeditCaretCallback, &caret, XNPreeditDoneCallback, &done, nullptr);
+            if (!attributes) return std::unexpected(ErrorCode::out_of_memory);
+            window->ic = XCreateIC(impl_->im, XNInputStyle, impl_->inline_style, XNClientWindow,
+                static_cast<Window>(id), XNFocusWindow, static_cast<Window>(id), XNPreeditAttributes, attributes, nullptr);
+            XFree(attributes);
+            window->inline_preedit = window->ic != nullptr;
+        }
+        if (impl_->options.require_inline_preedit && window->text_enabled && !window->inline_preedit)
+            return std::unexpected(ErrorCode::evaluation_failed);
+        if (!window->ic && impl_->im && impl_->im_style) {
             window->ic = XCreateIC(impl_->im, XNInputStyle, impl_->im_style, XNClientWindow,
                 static_cast<Window>(id), XNFocusWindow, static_cast<Window>(id), nullptr);
-            if (window->ic) {
-                long mask{};
-                if (XGetICValues(window->ic, XNFilterEvents, &mask, nullptr)) return std::unexpected(ErrorCode::evaluation_failed);
-                const auto selected = base_mask | static_cast<std::uint32_t>(mask);
-                if (!checked(impl_->connection, xcb_change_window_attributes_checked(impl_->connection, id, XCB_CW_EVENT_MASK, &selected)))
-                    return std::unexpected(ErrorCode::evaluation_failed);
-            }
+        }
+        if (window->ic) {
+            long mask{};
+            if (XGetICValues(window->ic, XNFilterEvents, &mask, nullptr)) return std::unexpected(ErrorCode::evaluation_failed);
+            const auto selected = base_mask | static_cast<std::uint32_t>(mask);
+            if (!checked(impl_->connection, xcb_change_window_attributes_checked(impl_->connection, id, XCB_CW_EVENT_MASK, &selected)))
+                return std::unexpected(ErrorCode::evaluation_failed);
         }
         if (impl_->options.require_xim && !window->ic) return std::unexpected(ErrorCode::evaluation_failed);
-        window->text_enabled = bool(callbacks.text);
         // Core callbacks may be reached through the borrowed application()
         // as well as dispatchNext. Preserve the native reentry guard in both.
         const auto state = impl_.get();
@@ -655,8 +889,10 @@ Result<HostWindowHandle> Host::openWindow(WindowDesc desc, core::HostWindowCallb
             };
         }
         if (callbacks.text) {
-            callbacks.text = [state, callback = std::move(callbacks.text)](const core::HostTextEvent& event) {
+            callbacks.text = [state, native = window.get(), callback = std::move(callbacks.text)](const core::HostTextEvent& event) {
                 Impl::Operation active(*state);
+                if (event.action == core::HostTextAction::cancel && native->composition == event.composition)
+                    state->invalidatePreedit(*native);
                 return callback(event);
             };
         }
@@ -708,7 +944,7 @@ Result<NativeSurface> Host::nativeSurface(HostWindowHandle handle) const noexcep
 Result<WindowCapabilities> Host::capabilities(HostWindowHandle handle) const noexcept {
     const auto window = impl_->find(handle, false);
     if (!window) return std::unexpected(window.error());
-    return WindowCapabilities{(*window)->ic != nullptr, false};
+    return WindowCapabilities{(*window)->ic != nullptr, (*window)->inline_preedit};
 }
 Result<std::optional<WindowEvent>> Host::dispatchNext(std::chrono::milliseconds timeout) {
     if (auto error = impl_->access()) return std::unexpected(*error);
@@ -728,9 +964,26 @@ Result<std::optional<WindowEvent>> Host::dispatchNext(std::chrono::milliseconds 
             }
             XEvent event{};
             XNextEvent(impl_->display, &event);
-            if (XFilterEvent(&event, None)) continue;
+            // A new physical key renews the native input lease even when the
+            // external server filters it and later sends a standalone commit.
+            if (event.type == KeyPress && event.xkey.keycode != 0) {
+                const auto found = impl_->windows.find(static_cast<xcb_window_t>(event.xkey.window));
+                if (found != impl_->windows.end() && found->second->ic_focused)
+                    found->second->discard_orphan = false;
+            }
+            const bool filtered = XFilterEvent(&event, None);
+            if (impl_->callback_error) return std::unexpected(*std::exchange(impl_->callback_error, std::nullopt));
+            if (filtered) {
+                if (impl_->callback_event) return std::exchange(impl_->callback_event, std::nullopt);
+                continue;
+            }
             auto result = impl_->route(event);
-            if (!result || *result) return result;
+            if (impl_->callback_error) return std::unexpected(*std::exchange(impl_->callback_error, std::nullopt));
+            if (!result || *result) {
+                impl_->callback_event.reset();
+                return result;
+            }
+            if (impl_->callback_event) return std::exchange(impl_->callback_event, std::nullopt);
         }
         return std::optional<WindowEvent>{};
     } catch (const std::bad_alloc&) {

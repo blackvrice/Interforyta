@@ -229,17 +229,19 @@
         "P7-02",
         "P11-12",
         "P11-13",
-        "P11-14"
+        "P11-14",
+        "P11-15"
       ],
       "acceptance": "Core에 OS type 없음, 기존 key compatibility 및 host lifecycle, 각 OS native window/IME protocol fixture",
       "tests": "fake host, Win32/Linux native/AppKit integration and input trace; real IME P19-05",
       "evidence": [
         "P11_APPLICATION_HOST.md",
         "P11_WIN32_SETTINGS_HOST.md",
-        "P11_LINUX_X11_HOST.md"
+        "P11_LINUX_X11_HOST.md",
+        "P11_LINUX_XIM_INLINE.md"
       ],
-      "blocked_conditions": "Linux X11 commit 범위는 완료했으나 외부 IME preedit/candidate 및 AppKit protocol fixture가 남음. macOS 실행 환경 필요. Xvfb software 및 local Compose 결과로 실제 Linux desktop/IME/다른 OS 수용을 대체하지 않는다.",
-      "status_detail": "P11-12 portable/Win32 fixture, P11-13 실제 Win32 Settings, P11-14 Linux X11 native window/input/capture/clipboard 및 local XIM commit·software surface 완료. Linux 외부 IME inline preedit/candidate protocol 및 macOS AppKit integration fixture 미완료; 실제 시스템 다국어 IME/foreground는 P19-05. Wayland 미검증."
+      "blocked_conditions": "Linux X11 native/local commit 및 외부 callback XIM fixture 완료. Candidate geometry/feedback UX 및 macOS AppKit native protocol이 남으며 macOS 실행 환경이 필요하다. 실제 시스템 언어 IME·physical Linux·Wayland 수용은 별개.",
+      "status_detail": "부분 완료: P11-12 portable/Win32 fixture, P11-13 실제 Win32 Settings, P11-14 Linux X11 native input/clipboard/local commit 및 software Vulkan surface, P11-15 실제 외부 XIM protocol fixture 33 checks·stable Vulkan 20/20·ASan 3/3 완료. Linux candidate 위치/feedback UX 및 AppKit integration fixture 미완료. 실제 시스템 다국어 IME/foreground는 P19-05; physical Linux/Wayland 미검증."
     },
     {
       "id": "P11-12",
@@ -297,6 +299,24 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(X11/local XIM commit·software Vulkan): native 2창 actual events/147 assertions, XKB key/scroll/grab/focus·DPI/close·XIM Compose UTF-8·common token retirement·external selection clipboard. 안정 SDK+Core 19/19, X11Host BGRA8 34,560/image 704/glyph 368,640 exact max delta 0, installed Core 1/1·SDK-OFF ASan 2/2, Windows OFF 12/12/Linux OFF 1/1·negative 2/2. 초기 non-text input 실패 보존. external IME inline/Wayland/AppKit 별도."
+    },
+    {
+      "id": "P11-15",
+      "phase": "P11",
+      "title": "Linux XIM 외부 인라인 조합 입력 계약",
+      "status": "done",
+      "scope": "XIM callback-style XIC, Unicode preedit/caret and focus-bound composition token; external protocol fixture, local commit-only fallback",
+      "prerequisites": [
+        "P11-14"
+      ],
+      "acceptance": "실제 private Xvfb 외부 XIM START/DRAW/CARET/DONE/COMMIT, UTF-8 offset 및 stale-focus 거부, local XIM fallback와 Core 회귀 통과",
+      "tests": "XCB IMDKit test-only XIM server, X11 Host/portable application host, Release/ASan",
+      "evidence": [
+        "P11_LINUX_XIM_INLINE.md",
+        "../benchmarks/results/phase11/2026-11-29/linux-x11-inline-xim-01/manifest.json"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(실제 X11 외부 XIM protocol fixture): callback XIC 및 START/DRAW/CARET/DONE/COMMIT, UTF-8 caret/증분 preedit·token, actual TextInput commit undo/redo·two-window stale rejection. 최종 external 33/local 148/common 47 checks, Release·ASan 3/3씩, stable Vulkan+Core 20/20, BGRA8 34,560/image 704/glyph 368,640 exact max delta 0, installed Core 1/1, fixture 없음 1/1 및 negative 2/2. 초기 boundary script CRLF 오류 원자료 보존. 실제 언어 IME/candidate/Wayland/AppKit 별도."
     },
     {
       "id": "P12-01",
@@ -2293,7 +2313,8 @@
       "P12-05",
       "P11-12",
       "P11-13",
-      "P11-14"
+      "P11-14",
+      "P11-15"
     ],
     "GUI-UP-09": [
       "P12-06"

@@ -14,6 +14,7 @@ struct Options {
     std::string display;
     bool require_xim{};
     std::chrono::milliseconds clipboard_timeout{250};
+    bool require_inline_preedit{};
 };
 
 struct WindowDesc {
@@ -32,7 +33,7 @@ struct NativeSurface {
 
 struct WindowCapabilities {
     bool xim_utf8_commit{};
-    // Inline preedit callbacks are not exposed by this commit-only profile.
+    // True only for a negotiated callback-style IC.
     bool inline_preedit{};
 };
 

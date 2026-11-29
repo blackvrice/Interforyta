@@ -10,6 +10,7 @@ Competitor source and binaries are stored under ignored `.deps/`. Core includes 
 | RmlUi 6.1 | competitor + official backend | [license files](https://github.com/mikke89/RmlUi/tree/6.1); third-party container notices remain upstream |
 | FreeType 2.13.3 | RmlUi font engine and isolated P7-01 raster probe | [FTL/GPL terms](https://github.com/freetype/freetype/blob/VER-2-13-3/docs/LICENSE.TXT) |
 | HarfBuzz 12.3.2 | Isolated Windows OpenType shaping probe | [official release and upstream notices](https://github.com/harfbuzz/harfbuzz/releases/tag/12.3.2) · [COPYING](https://raw.githubusercontent.com/harfbuzz/harfbuzz/12.3.2/COPYING) |
+| xcb-imdkit 1.0.6 (Ubuntu 1.0.6-1) | optional Linux external XIM protocol fixture only; not a product dependency | [upstream](https://github.com/fcitx/xcb-imdkit); LGPL-2.1 / LGPL-2.1+, ISC and BSD-1-Clause component notices in [verification package archive](benchmarks/results/phase11/2026-11-29/linux-x11-inline-xim-01/package-notices.zip) |
 | Unicode 17.0.0 UCD | Generated extended grapheme properties in Core and an upstream conformance fixture | [Unicode License v3](third_party/unicode/17.0.0/license.txt) · [Pinned sources](third_party/unicode/17.0.0/SOURCES.json) |
 | Qt 6.8.3 | competitor executable only | [Qt licensing](https://doc.qt.io/qt-6.8/licensing.html); check each distributed module's LGPL/GPL/commercial terms |
 | Slint 1.13.1 | competitor generated C++ and runtime | [upstream license options](https://github.com/slint-ui/slint/tree/v1.13.1): GPL-3.0-only / Slint Royalty-free / Slint Software terms; not MIT |

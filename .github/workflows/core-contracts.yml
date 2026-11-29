@@ -28,6 +28,7 @@ on:
       - 'tests/core_input_tests.cpp'
       - 'tests/core_application_host_tests.cpp'
       - 'tests/x11_host_tests.cpp'
+      - 'tests/x11_xim_tests.cpp'
       - 'tests/win32_application_host_tests.cpp'
       - 'tests/core_layout_tests.cpp'
       - 'tests/core_docking_tests.cpp'
@@ -67,6 +68,7 @@ on:
       - 'tests/core_input_tests.cpp'
       - 'tests/core_application_host_tests.cpp'
       - 'tests/x11_host_tests.cpp'
+      - 'tests/x11_xim_tests.cpp'
       - 'tests/win32_application_host_tests.cpp'
       - 'tests/core_layout_tests.cpp'
       - 'tests/core_docking_tests.cpp'
@@ -104,10 +106,10 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libx11-dev libx11-xcb-dev libxcb1-dev libxtst-dev xvfb xauth
-          cmake -S . -B x11-host -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DGUI_BUILD_X11_HOST=ON
-          cmake --build x11-host --config Release --target gui_x11_host_tests --parallel 2
-          ctest --test-dir x11-host -C Release -R '^x11_host_contracts$' --no-tests=error --output-on-failure
+          sudo apt-get install -y --no-install-recommends libx11-dev libx11-xcb-dev libxcb1-dev libxtst-dev libxcb-imdkit-dev xvfb xauth
+          cmake -S . -B x11-host -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DGUI_BUILD_X11_HOST=ON -DGUI_TEST_X11_EXTERNAL_XIM=ON
+          cmake --build x11-host --config Release --target gui_x11_host_tests gui_x11_xim_tests --parallel 2
+          ctest --test-dir x11-host -C Release -R '^(x11_host_contracts|x11_external_xim_contracts)$' --no-tests=error --output-on-failure
       - name: Verify the native Dock and editor workspaces
         if: runner.os == 'Windows'
         run: |

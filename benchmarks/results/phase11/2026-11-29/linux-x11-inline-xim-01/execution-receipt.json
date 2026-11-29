@@ -1,0 +1,44 @@
+{
+  "boundary_initial": {
+    "exit_code": 1,
+    "native_ctest": "1/1 pass",
+    "negative_configuration": "2/2 verified",
+    "ldd": "captured; no imdkit",
+    "failure": "shell syntax error on final if line due to CRLF; /out/run-linux.sh: 12: Syntax error: end of file unexpected (expecting \"fi\")"
+  },
+  "boundary_final": {
+    "exit_code": 0,
+    "native_ctest": "1/1 pass",
+    "negative_configuration": "2/2 verified",
+    "ldd": "no imdkit",
+    "change": "LF including final newline, no acceptance/test changes"
+  },
+  "initial_release": {
+    "exit_code": 0,
+    "ctest": "3/3",
+    "native_checks": 147,
+    "external_checks": 28,
+    "common_checks": 47,
+    "scope": "pre-final code"
+  },
+  "release_final": {
+    "exit_code": 0,
+    "ctest": "3/3",
+    "native_checks": 148,
+    "external_checks": 33,
+    "common_checks": 47
+  },
+  "asan_final": {
+    "exit_code": 0,
+    "ctest": "3/3",
+    "native_checks": 148,
+    "external_checks": 33,
+    "common_checks": 47
+  },
+  "vulkan_final": {
+    "exit_code": 0,
+    "ctest": "20/20",
+    "installed_core": "1/1"
+  },
+  "log_filename_note": "Initial/final Release and ASan scripts used CRLF; CTest output-log filename had an encoded CR suffix in the Docker bind mount. The raw content is preserved as tests.log; LastTest.log is preserved as detail.log. All three executions exited 0."
+}

@@ -1,0 +1,337 @@
+Start testing: Nov 29 06:19 UTC
+----------------------------------------------------------
+1/90 Testing: x11_host_contracts
+1/90 Test: x11_host_contracts
+Command: "/usr/bin/cmake" "-E" "env" "GRAPHICSUI_TEST_X11_ISOLATED=1" "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 800x600x24 -nolisten tcp" "/tmp/graphicsui/gui_x11_host_tests"
+Directory: /tmp/graphicsui
+"x11_host_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+stage: create windows
+stage: ASCII
+stage: XIM compose
+stage: canonical key
+stage: repeat
+stage: grab
+stage: wheel
+stage: resize
+stage: common preedit
+stage: clipboard
+stage: unmap
+stage: close
+x11_host_checks=148 native_windows=2 xcb_shared=pass native_key=pass xim_local_compose=pass inline_preedit=false native_grab=pass dpi_scroll=pass common_ime_retirement=pass external_clipboard=pass clipboard_limits_timeout=pass lifecycle=pass
+<end of output>
+Test time =   0.39 sec
+----------------------------------------------------------
+Test Passed.
+"x11_host_contracts" end time: Nov 29 06:19 UTC
+"x11_host_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/90 Testing: x11_external_xim_contracts
+2/90 Test: x11_external_xim_contracts
+Command: "/usr/bin/cmake" "-E" "env" "GRAPHICSUI_TEST_X11_ISOLATED=1" "/usr/bin/xvfb-run" "-a" "-s" "-screen 0 800x600x24 -nolisten tcp" "/tmp/graphicsui/gui_x11_xim_tests"
+Directory: /tmp/graphicsui
+"x11_external_xim_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+external XIM protocol checks=33
+<end of output>
+Test time =   0.80 sec
+----------------------------------------------------------
+Test Passed.
+"x11_external_xim_contracts" end time: Nov 29 06:19 UTC
+"x11_external_xim_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/90 Testing: core_application_host_contracts
+9/90 Test: core_application_host_contracts
+Command: "/tmp/graphicsui/gui_core_application_host_tests"
+Directory: /tmp/graphicsui
+"core_application_host_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+application_host_checks=47 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_application_host_contracts" end time: Nov 29 06:19 UTC
+"core_application_host_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+57/90 Testing: sdk_adapter_mock_contracts
+57/90 Test: sdk_adapter_mock_contracts
+Command: "/tmp/graphicsui/gui_sdk_adapter_tests" "--mock"
+Directory: /tmp/graphicsui
+"sdk_adapter_mock_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+{"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true,"invalid_geometry_cases":18,"invalid_dpi_cases":4}
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_mock_contracts" end time: Nov 29 06:19 UTC
+"sdk_adapter_mock_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+60/90 Testing: sdk_vulkan_shader_identity
+60/90 Test: sdk_vulkan_shader_identity
+Command: "/usr/bin/python3" "/ui/tools/generate_vulkan_shaders.py" "--check"
+Directory: /tmp/graphicsui
+"sdk_vulkan_shader_identity" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+Vulkan shader source and 11 binary identities verified
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_vulkan_shader_identity" end time: Nov 29 06:19 UTC
+"sdk_vulkan_shader_identity" time elapsed: 00:00:00
+----------------------------------------------------------
+
+61/90 Testing: sdk_vulkan_shader_profile
+61/90 Test: sdk_vulkan_shader_profile
+Command: "/usr/bin/python3" "/ui/tests/test_vulkan_shader_profile.py"
+Directory: /tmp/graphicsui
+"sdk_vulkan_shader_profile" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.022s
+
+OK
+<end of output>
+Test time =   0.11 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_vulkan_shader_profile" end time: Nov 29 06:19 UTC
+"sdk_vulkan_shader_profile" time elapsed: 00:00:00
+----------------------------------------------------------
+
+62/90 Testing: sdk_adapter_vulkan_software
+62/90 Test: sdk_adapter_vulkan_software
+Command: "/tmp/graphicsui/gui_sdk_adapter_tests" "--vulkan-software"
+Directory: /tmp/graphicsui
+"sdk_adapter_vulkan_software" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+{"route":"vulkan","adapter":"llvmpipe (LLVM 20.1.2, 256 bits)","adapter_id":5892941257450743403,"software":true,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation_errors":0,"pixels_checked":465,"geometry_pixels_checked":712,"invalid_geometry_cases":18,"invalid_dpi_cases":4,"frame_cache_checks":14,"viewport_pixels_checked":112,"composition_pixels_checked":1004,"composition_pixels_exact":790,"composition_max_channel_delta":1,"visual_pixels_checked":2420,"visual_max_channel_delta":1,"visual_max_geometry_upload_bytes":1204,"deep_opacity_layers":1024,"deep_opacity_alpha":251}
+<end of output>
+Test time =   0.89 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_vulkan_software" end time: Nov 29 06:19 UTC
+"sdk_adapter_vulkan_software" time elapsed: 00:00:00
+----------------------------------------------------------
+
+63/90 Testing: sdk_adapter_vulkan_software_external_images
+63/90 Test: sdk_adapter_vulkan_software_external_images
+Command: "/tmp/graphicsui/gui_sdk_external_image_tests" "--vulkan-software"
+Directory: /tmp/graphicsui
+"sdk_adapter_vulkan_software_external_images" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+image_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=1132 exact_pixels=704 blend_pixels=256 max_delta=0 zero_copy=pass lifetime=pass validation=pass adapter="llvmpipe (LLVM 20.1.2, 256 bits)" adapter_id=5892941257450743403 software=1 backend=vulkan
+<end of output>
+Test time =   0.57 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_vulkan_software_external_images" end time: Nov 29 06:19 UTC
+"sdk_adapter_vulkan_software_external_images" time elapsed: 00:00:00
+----------------------------------------------------------
+
+64/90 Testing: sdk_adapter_vulkan_software_linux_glyphs
+64/90 Test: sdk_adapter_vulkan_software_linux_glyphs
+Command: "/tmp/graphicsui/gui_sdk_linux_glyph_tests" "--vulkan-software"
+Directory: /tmp/graphicsui
+"sdk_adapter_vulkan_software_linux_glyphs" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+glyph_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=706579 pixels=368640 exact_pixels=368640 max_delta=0 fallback_faces=2 rtl_runs=1 overlap_pixels=42 overlap_mask_differences=6 missing=pass color_rejected=pass cache=pass reset=pass validation=pass pango=1.52.1 adapter="llvmpipe (LLVM 20.1.2, 256 bits)" adapter_id=5892941257450743403 software=1
+<end of output>
+Test time =   0.48 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_vulkan_software_linux_glyphs" end time: Nov 29 06:19 UTC
+"sdk_adapter_vulkan_software_linux_glyphs" time elapsed: 00:00:00
+----------------------------------------------------------
+
+65/90 Testing: sdk_adapter_vulkan_software_external_surface
+65/90 Test: sdk_adapter_vulkan_software_external_surface
+Command: "/tmp/graphicsui/gui_sdk_external_surface_tests" "--vulkan-software"
+Directory: /tmp/graphicsui
+"sdk_adapter_vulkan_software_external_surface" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+surface_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=34606 pixels=34560 exact_pixels=34560 max_delta=0 host_presents=8 host_resizes=1 validation=pass zero_copy=pass lifetime=pass adapter="llvmpipe (LLVM 20.1.2, 256 bits)" adapter_id=5892941257450743403 software=1 backend=vulkan surface_format=bgra8 host_window=x11_application_host
+<end of output>
+Test time =   0.52 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_adapter_vulkan_software_external_surface" end time: Nov 29 06:19 UTC
+"sdk_adapter_vulkan_software_external_surface" time elapsed: 00:00:00
+----------------------------------------------------------
+
+67/90 Testing: core_settings_snapshot_contracts
+67/90 Test: core_settings_snapshot_contracts
+Command: "/usr/bin/cmake" "-DPROGRAM=/tmp/graphicsui/examples/headless/gui_core_settings" "-DEXPECTED=/ui/examples/headless/snapshots/settings.txt" "-DACTUAL=/tmp/graphicsui/examples/headless/settings-Release.actual.txt" "-P" "/ui/examples/headless/compare_snapshot.cmake"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_snapshot_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+-- Two runs matched /ui/examples/headless/snapshots/settings.txt
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_snapshot_contracts" end time: Nov 29 06:19 UTC
+"core_settings_snapshot_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+68/90 Testing: core_example_lifetime_contracts
+68/90 Test: core_example_lifetime_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-lifetimes"
+Directory: /tmp/graphicsui/examples/headless
+"core_example_lifetime_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+Verified 64 complete Settings create/remove/remount/close cycles
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_example_lifetime_contracts" end time: Nov 29 06:19 UTC
+"core_example_lifetime_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+69/90 Testing: core_settings_style_contracts
+69/90 Test: core_settings_style_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-style"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_style_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_style_contracts" end time: Nov 29 06:19 UTC
+"core_settings_style_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+70/90 Testing: core_settings_theme_preview_contracts
+70/90 Test: core_settings_theme_preview_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-theme-preview"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_theme_preview_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+{"theme_preview":"passed","invalid_draft_preserved_frame":true,"invalid_rule_preserved_theme":true,"separate_variants":true,"application_state_retained":true}
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_theme_preview_contracts" end time: Nov 29 06:19 UTC
+"core_settings_theme_preview_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+71/90 Testing: core_settings_value_contracts
+71/90 Test: core_settings_value_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-values"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_value_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_value_contracts" end time: Nov 29 06:19 UTC
+"core_settings_value_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+72/90 Testing: core_settings_editing_contracts
+72/90 Test: core_settings_editing_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-editing"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_editing_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+{"settings_editing":"passed","clipboard":"in_memory","saved":1}
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_editing_contracts" end time: Nov 29 06:19 UTC
+"core_settings_editing_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+73/90 Testing: core_settings_composition_contracts
+73/90 Test: core_settings_composition_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-composition"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_composition_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+Settings composition contracts passed
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_composition_contracts" end time: Nov 29 06:19 UTC
+"core_settings_composition_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+74/90 Testing: core_settings_accessibility_contracts
+74/90 Test: core_settings_accessibility_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-accessibility"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_accessibility_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+Settings accessibility contracts passed
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_accessibility_contracts" end time: Nov 29 06:19 UTC
+"core_settings_accessibility_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+75/90 Testing: core_settings_layout_reuse_contracts
+75/90 Test: core_settings_layout_reuse_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-layout-reuse"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_layout_reuse_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+{"settings_layout_reuse":"passed","slots":2,"alternating":8,"style_tree_resize_diagnostics":true}
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_layout_reuse_contracts" end time: Nov 29 06:19 UTC
+"core_settings_layout_reuse_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+82/90 Testing: core_settings_fixture_contracts
+82/90 Test: core_settings_fixture_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_screens" "settings"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_fixture_contracts" start time: Nov 29 06:19 UTC
+Output:
+----------------------------------------------------------
+{"screen":"settings","events":8,"saves":1,"username_scalar_limit":32,"status":"passed"}
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_fixture_contracts" end time: Nov 29 06:19 UTC
+"core_settings_fixture_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 29 06:19 UTC

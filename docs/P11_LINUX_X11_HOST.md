@@ -1,5 +1,7 @@
 # P11-14 — Linux X11 Application Host 및 XIM UTF-8 commit
 
+> 이 문서는 P11-14 당시 commit-only profile의 역사적 구현/증거다. 이후 P11-15 외부 XIM callback-style 추가 구현과 새 증거는 [Linux 외부 XIM](P11_LINUX_XIM_INLINE.md)을 참조한다.
+
 2026-11-29. [P11-12 공통 Host 계약](P11_APPLICATION_HOST.md)과 [P11-13 Windows Settings 연결](P11_WIN32_SETTINGS_HOST.md) 후 Linux 제품 기반의 독립 native adapter를 추가했다. P11-14의 수용 범위는 **X11 native 창/input/clipboard, local XIM commit 및 SDK XCB software surface**다. P11-11 전체와 P11-05 물리 Linux GPU 수용은 별도 미완료다.
 
 ## 선택형 빌드 및 API

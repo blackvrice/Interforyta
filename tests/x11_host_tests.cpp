@@ -239,6 +239,8 @@ void verify() {
     Client client;
     int event_base{}, error_base{}, major{}, minor{};
     check(XTestQueryExtension(client.display, &event_base, &error_base, &major, &minor), "XTest unavailable in private Xvfb");
+    check(native::Host::create({{}, true, 200ms, true}) == std::unexpected(ui::ErrorCode::evaluation_failed),
+        "Local commit-only XIM satisfied mandatory inline preedit");
     auto host = must(native::Host::create({{}, true, 200ms}));
     auto& application = host->application();
     check(native::Host::create({{}, false, 0ms}) == std::unexpected(ui::ErrorCode::invalid_argument),

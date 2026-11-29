@@ -1,0 +1,27 @@
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found Python3: /usr/bin/python3 (found suitable version "3.12.3", minimum required is "3.11") found components: Interpreter 
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1") 
+-- Checking for modules 'x11;x11-xcb;xcb'
+--   Found x11, version 1.8.7
+--   Found x11-xcb, version 1.8.7
+--   Found xcb, version 1.15
+-- Checking for module 'xtst'
+--   Found xtst, version 1.2.3
+-- Checking for module 'xcb-imdkit'
+--   Package 'xcb-imdkit', required by 'virtual:world', not found
+CMake Error at /usr/share/cmake-3.28/Modules/FindPkgConfig.cmake:619 (message):
+  The following required packages were not found:
+
+   - xcb-imdkit
+
+Call Stack (most recent call first):
+  /usr/share/cmake-3.28/Modules/FindPkgConfig.cmake:841 (_pkg_check_modules_internal)
+  CMakeLists.txt:117 (pkg_check_modules)
+
+
+-- Configuring incomplete, errors occurred!
