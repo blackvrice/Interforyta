@@ -1,0 +1,37 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/p13-01-document-windows-02/build/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/p13-01-document-windows-02/build/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/p13-01-document-windows-02/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: document_buffer_contracts
+
+1: Test command: D:\source\GraphicsUI\out\p13-01-document-windows-02\build\gui_document_buffer_study.exe "--verify"
+1: Working Directory: D:/source/GraphicsUI/out/p13-01-document-windows-02/build
+1: Test timeout computed to be: 180
+1: {"document_buffer_contracts":"pass","candidates":4,"seeds":3,"boundary_cases":"pass","exact_checkpoints":25764,"exact_bytes":539610560,"edit_undo_redo_probes":25728,"timed_range_reads":24576,"retired_bytes":0}
+1/2 Test #1: document_buffer_contracts ..........   Passed    0.87 sec
+test 2
+    Start 2: document_buffer_driver_contracts
+
+2: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_document_buffer_study.py"
+2: Working Directory: D:/source/GraphicsUI/out/p13-01-document-windows-02/build
+2: Test timeout computed to be: 30
+2: ....
+2: ----------------------------------------------------------------------
+2: Ran 4 tests in 0.005s
+2: 
+2: OK
+2/2 Test #2: document_buffer_driver_contracts ...   Passed    0.24 sec
+
+The following tests passed:
+	document_buffer_contracts
+	document_buffer_driver_contracts
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   1.18 sec

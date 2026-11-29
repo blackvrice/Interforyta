@@ -1,0 +1,69 @@
+{
+  "initial_release": {
+    "windows": "1/1",
+    "linux": "1/1",
+    "exact_checkpoints_each": 25764,
+    "exact_bytes_each": 129979880,
+    "scope": "initial small verification trace; observed shrinking corpus and GCC missing initializer warnings; raw logs preserved"
+  },
+  "final_release": {
+    "windows": "2/2",
+    "linux": "2/2",
+    "exact_checkpoints_each": 25764,
+    "exact_bytes_each": 539610560,
+    "probes_each": 25728,
+    "range_reads_each": 24576,
+    "retired_bytes": 0,
+    "change": "8-byte erase limit in small verification only; explicit aggregate initialization; formal matrix remains 64-byte erase limit"
+  },
+  "asan": {
+    "linux": "1/1",
+    "sanitizers": "ASan/UBSan/LeakSanitizer",
+    "exact_checkpoints": 25764,
+    "exact_bytes": 539610560
+  },
+  "default_off": {
+    "linux": "2/2",
+    "core_host": 56,
+    "unicode_corpus": 766,
+    "study_target_and_ctest_absent": true
+  },
+  "matrix": {
+    "windows": {
+      "runs": 36,
+      "timed_operations": 21888,
+      "full_checkpoints": 108,
+      "exact_bytes": 4400802944
+    },
+    "linux": {
+      "runs": 36,
+      "timed_operations": 21888,
+      "full_checkpoints": 108,
+      "exact_bytes": 4400802944
+    }
+  },
+  "cross_platform_trace_identities_match": true,
+  "selection": {
+    "selected": "piece",
+    "scores": {
+      "flat": 93.20124655704643,
+      "gap": 26.09282383681051,
+      "rope": 2.512418451750004,
+      "piece": 1.080679723097586
+    },
+    "eligible": [
+      "flat",
+      "gap",
+      "rope",
+      "piece"
+    ],
+    "within_5_percent": [
+      "piece"
+    ],
+    "platforms": [
+      "windows-msvc-native",
+      "linux-gcc-docker-wsl2"
+    ],
+    "policy": "geomean of ratio to fastest median per-run P95 and smallest median combined peak; each cell equal; <=5% tie uses lower 100MiB peak"
+  }
+}

@@ -1,0 +1,537 @@
+{
+  "platform": "linux-gcc-docker-wsl2",
+  "seeds": [
+    305419896,
+    2654435769,
+    3518319154
+  ],
+  "sizes_mib": [
+    1,
+    10,
+    100
+  ],
+  "run_count": 36,
+  "trace_identities": {
+    "1:305419896": [
+      4999168740660697279,
+      16886290591719485582,
+      8915459
+    ],
+    "1:2654435769": [
+      17062670817805959279,
+      10238202104325028277,
+      8915526
+    ],
+    "1:3518319154": [
+      7639237657438839224,
+      11286744391967249185,
+      8948350
+    ],
+    "10:305419896": [
+      13108925375151326192,
+      7380742824869734333,
+      37315792
+    ],
+    "10:2654435769": [
+      10422710407610111349,
+      14500807637115716005,
+      37352699
+    ],
+    "10:3518319154": [
+      441584441858437242,
+      4109575817444116777,
+      37352345
+    ],
+    "100:305419896": [
+      3231180734617494083,
+      10624254640721766271,
+      320467845
+    ],
+    "100:2654435769": [
+      5144001986188933738,
+      11392209937607192237,
+      320464844
+    ],
+    "100:3518319154": [
+      3261990467985415696,
+      10510609428469958502,
+      320467876
+    ]
+  },
+  "candidates": {
+    "flat": {
+      "eligible": true,
+      "sizes": {
+        "1": {
+          "latency_ns": {
+            "local_edit": {
+              "p50": 5789,
+              "p95": 6977,
+              "p99": 15976
+            },
+            "distributed_edit": {
+              "p50": 5821,
+              "p95": 12116,
+              "p99": 21034
+            },
+            "read": {
+              "p50": 73,
+              "p95": 1204,
+              "p99": 1825
+            },
+            "undo": {
+              "p50": 5695,
+              "p95": 11236,
+              "p99": 17640
+            },
+            "redo": {
+              "p50": 5823,
+              "p95": 12226,
+              "p99": 13628
+            }
+          },
+          "init_ns_median": 359475,
+          "document_live_bytes_median": 2097153,
+          "history_live_bytes_median": 28471,
+          "combined_peak_bytes_median": 3145730,
+          "combined_peak_bytes_max": 3145730,
+          "elements_median": 1,
+          "depth_max": 1
+        },
+        "10": {
+          "latency_ns": {
+            "local_edit": {
+              "p50": 97202,
+              "p95": 118993,
+              "p99": 362010
+            },
+            "distributed_edit": {
+              "p50": 95874,
+              "p95": 274399,
+              "p99": 388559
+            },
+            "read": {
+              "p50": 143,
+              "p95": 2900,
+              "p99": 5563
+            },
+            "undo": {
+              "p50": 108812,
+              "p95": 294410,
+              "p99": 401050
+            },
+            "redo": {
+              "p50": 114281,
+              "p95": 287440,
+              "p99": 309353
+            }
+          },
+          "init_ns_median": 4151601,
+          "document_live_bytes_median": 20971521,
+          "history_live_bytes_median": 28500,
+          "combined_peak_bytes_median": 31457282,
+          "combined_peak_bytes_max": 31457282,
+          "elements_median": 1,
+          "depth_max": 1
+        },
+        "100": {
+          "latency_ns": {
+            "local_edit": {
+              "p50": 7469331,
+              "p95": 9663194,
+              "p99": 10318343
+            },
+            "distributed_edit": {
+              "p50": 9375110,
+              "p95": 18229632,
+              "p99": 21256617
+            },
+            "read": {
+              "p50": 2094,
+              "p95": 19430,
+              "p99": 23748
+            },
+            "undo": {
+              "p50": 9556644,
+              "p95": 18255208,
+              "p99": 19919211
+            },
+            "redo": {
+              "p50": 9682716,
+              "p95": 19642468,
+              "p99": 22029162
+            }
+          },
+          "init_ns_median": 32734578,
+          "document_live_bytes_median": 209715201,
+          "history_live_bytes_median": 28486,
+          "combined_peak_bytes_median": 314572802,
+          "combined_peak_bytes_max": 314572802,
+          "elements_median": 1,
+          "depth_max": 1
+        }
+      }
+    },
+    "gap": {
+      "eligible": true,
+      "sizes": {
+        "1": {
+          "latency_ns": {
+            "local_edit": {
+              "p50": 71,
+              "p95": 376,
+              "p99": 4617
+            },
+            "distributed_edit": {
+              "p50": 3347,
+              "p95": 9716,
+              "p99": 11221
+            },
+            "read": {
+              "p50": 69,
+              "p95": 1036,
+              "p99": 1382
+            },
+            "undo": {
+              "p50": 3112,
+              "p95": 9235,
+              "p99": 11682
+            },
+            "redo": {
+              "p50": 2438,
+              "p95": 9696,
+              "p99": 10985
+            }
+          },
+          "init_ns_median": 357251,
+          "document_live_bytes_median": 1052672,
+          "history_live_bytes_median": 28471,
+          "combined_peak_bytes_median": 1089624,
+          "combined_peak_bytes_max": 1089723,
+          "elements_median": 1,
+          "depth_max": 1
+        },
+        "10": {
+          "latency_ns": {
+            "local_edit": {
+              "p50": 69,
+              "p95": 1844,
+              "p99": 9184
+            },
+            "distributed_edit": {
+              "p50": 52837,
+              "p95": 158543,
+              "p99": 194094
+            },
+            "read": {
+              "p50": 90,
+              "p95": 2367,
+              "p99": 3743
+            },
+            "undo": {
+              "p50": 68102,
+              "p95": 145947,
+              "p99": 173242
+            },
+            "redo": {
+              "p50": 67143,
+              "p95": 145514,
+              "p99": 172865
+            }
+          },
+          "init_ns_median": 5249050,
+          "document_live_bytes_median": 10489856,
+          "history_live_bytes_median": 28500,
+          "combined_peak_bytes_median": 10526844,
+          "combined_peak_bytes_max": 10526906,
+          "elements_median": 1,
+          "depth_max": 1
+        },
+        "100": {
+          "latency_ns": {
+            "local_edit": {
+              "p50": 70,
+              "p95": 1653,
+              "p99": 15827
+            },
+            "distributed_edit": {
+              "p50": 4538840,
+              "p95": 13906324,
+              "p99": 17588386
+            },
+            "read": {
+              "p50": 806,
+              "p95": 16869,
+              "p99": 21298
+            },
+            "undo": {
+              "p50": 4831873,
+              "p95": 14149056,
+              "p99": 16463359
+            },
+            "redo": {
+              "p50": 4146339,
+              "p95": 13546321,
+              "p99": 14833007
+            }
+          },
+          "init_ns_median": 43118861,
+          "document_live_bytes_median": 104861696,
+          "history_live_bytes_median": 28486,
+          "combined_peak_bytes_median": 104898664,
+          "combined_peak_bytes_max": 104898714,
+          "elements_median": 1,
+          "depth_max": 1
+        }
+      }
+    },
+    "rope": {
+      "eligible": true,
+      "sizes": {
+        "1": {
+          "latency_ns": {
+            "local_edit": {
+              "p50": 657,
+              "p95": 1600,
+              "p99": 3581
+            },
+            "distributed_edit": {
+              "p50": 813,
+              "p95": 1703,
+              "p99": 3462
+            },
+            "read": {
+              "p50": 156,
+              "p95": 1787,
+              "p99": 2413
+            },
+            "undo": {
+              "p50": 262,
+              "p95": 484,
+              "p99": 630
+            },
+            "redo": {
+              "p50": 297,
+              "p95": 744,
+              "p99": 1452
+            }
+          },
+          "init_ns_median": 314679,
+          "document_live_bytes_median": 1084387,
+          "history_live_bytes_median": 28471,
+          "combined_peak_bytes_median": 1116538,
+          "combined_peak_bytes_max": 1119296,
+          "elements_median": 500,
+          "depth_max": 23
+        },
+        "10": {
+          "latency_ns": {
+            "local_edit": {
+              "p50": 660,
+              "p95": 2432,
+              "p99": 3417
+            },
+            "distributed_edit": {
+              "p50": 1767,
+              "p95": 3643,
+              "p99": 9659
+            },
+            "read": {
+              "p50": 803,
+              "p95": 5940,
+              "p99": 7075
+            },
+            "undo": {
+              "p50": 513,
+              "p95": 1143,
+              "p99": 2773
+            },
+            "redo": {
+              "p50": 472,
+              "p95": 949,
+              "p99": 2617
+            }
+          },
+          "init_ns_median": 3722927,
+          "document_live_bytes_median": 10708242,
+          "history_live_bytes_median": 28500,
+          "combined_peak_bytes_median": 10740278,
+          "combined_peak_bytes_max": 10743636,
+          "elements_median": 2804,
+          "depth_max": 29
+        },
+        "100": {
+          "latency_ns": {
+            "local_edit": {
+              "p50": 1005,
+              "p95": 3103,
+              "p99": 7986
+            },
+            "distributed_edit": {
+              "p50": 3994,
+              "p95": 9374,
+              "p99": 15698
+            },
+            "read": {
+              "p50": 1134,
+              "p95": 10161,
+              "p99": 12944
+            },
+            "undo": {
+              "p50": 2597,
+              "p95": 6965,
+              "p99": 11962
+            },
+            "redo": {
+              "p50": 4456,
+              "p95": 8291,
+              "p99": 10586
+            }
+          },
+          "init_ns_median": 38264538,
+          "document_live_bytes_median": 106946409,
+          "history_live_bytes_median": 28486,
+          "combined_peak_bytes_median": 106978552,
+          "combined_peak_bytes_max": 106981841,
+          "elements_median": 25846,
+          "depth_max": 33
+        }
+      }
+    },
+    "piece": {
+      "eligible": true,
+      "sizes": {
+        "1": {
+          "latency_ns": {
+            "local_edit": {
+              "p50": 158,
+              "p95": 832,
+              "p99": 2843
+            },
+            "distributed_edit": {
+              "p50": 198,
+              "p95": 513,
+              "p99": 896
+            },
+            "read": {
+              "p50": 132,
+              "p95": 2244,
+              "p99": 3536
+            },
+            "undo": {
+              "p50": 176,
+              "p95": 243,
+              "p99": 553
+            },
+            "redo": {
+              "p50": 157,
+              "p95": 294,
+              "p99": 342
+            }
+          },
+          "init_ns_median": 442753,
+          "document_live_bytes_median": 1058818,
+          "history_live_bytes_median": 28471,
+          "combined_peak_bytes_median": 1089338,
+          "combined_peak_bytes_max": 1096189,
+          "elements_median": 238,
+          "depth_max": 1
+        },
+        "10": {
+          "latency_ns": {
+            "local_edit": {
+              "p50": 152,
+              "p95": 1189,
+              "p99": 1725
+            },
+            "distributed_edit": {
+              "p50": 312,
+              "p95": 863,
+              "p99": 1987
+            },
+            "read": {
+              "p50": 312,
+              "p95": 3884,
+              "p99": 4320
+            },
+            "undo": {
+              "p50": 212,
+              "p95": 484,
+              "p99": 2273
+            },
+            "redo": {
+              "p50": 179,
+              "p95": 497,
+              "p99": 734
+            }
+          },
+          "init_ns_median": 3839164,
+          "document_live_bytes_median": 10496002,
+          "history_live_bytes_median": 28500,
+          "combined_peak_bytes_median": 10526551,
+          "combined_peak_bytes_max": 10533329,
+          "elements_median": 236,
+          "depth_max": 1
+        },
+        "100": {
+          "latency_ns": {
+            "local_edit": {
+              "p50": 171,
+              "p95": 1769,
+              "p99": 4324
+            },
+            "distributed_edit": {
+              "p50": 601,
+              "p95": 1212,
+              "p99": 3169
+            },
+            "read": {
+              "p50": 609,
+              "p95": 5446,
+              "p99": 6082
+            },
+            "undo": {
+              "p50": 242,
+              "p95": 767,
+              "p99": 4429
+            },
+            "redo": {
+              "p50": 186,
+              "p95": 563,
+              "p99": 973
+            }
+          },
+          "init_ns_median": 32044245,
+          "document_live_bytes_median": 104867842,
+          "history_live_bytes_median": 28486,
+          "combined_peak_bytes_median": 104898377,
+          "combined_peak_bytes_max": 104905144,
+          "elements_median": 237,
+          "depth_max": 1
+        }
+      }
+    }
+  },
+  "selection": {
+    "selected": "piece",
+    "scores": {
+      "flat": 87.50828075476727,
+      "gap": 24.40354755198701,
+      "rope": 2.6662345896049366,
+      "piece": 1.1256318220851649
+    },
+    "eligible": [
+      "flat",
+      "gap",
+      "rope",
+      "piece"
+    ],
+    "within_5_percent": [
+      "piece"
+    ],
+    "platforms": [
+      "linux-gcc-docker-wsl2"
+    ],
+    "policy": "geomean of ratio to fastest median per-run P95 and smallest median combined peak; each cell equal; <=5% tie uses lower 100MiB peak"
+  }
+}

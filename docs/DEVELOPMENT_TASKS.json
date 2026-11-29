@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-11-29",
-  "focus": "P13-01",
+  "focus": "P13-02",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -561,7 +561,7 @@
       "id": "P13-01",
       "phase": "P13",
       "title": "대용량 문서 자료구조 비교",
-      "status": "planned",
+      "status": "done",
       "scope": "flat/gap/rope/piece table, edit/read/undo/memory, Unicode document traces",
       "prerequisites": [
         "P7-01",
@@ -569,9 +569,12 @@
       ],
       "acceptance": "동일 1/10/100MiB 자료·편집 결과 및 P50/95/99, memory, 측정으로 선택",
       "tests": "repeat benchmark with fixed seeds and exact text oracle, failed candidates",
-      "evidence": [],
+      "evidence": [
+        "P13_DOCUMENT_BUFFER_STUDY.md",
+        "../benchmarks/results/phase13/2026-11-29/document-buffer-comparison-01/manifest.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "완료(독립 CPU 후보 평가): flat/gap/4KiB rope/coalescing-vector piece table, 동일 1/10/100MiB×3 seeds×4 candidates×Windows/Linux=72/72, timed 43,776 ops·216 full checkpoints·8,801,605,888 exact bytes, cross-platform 9 trace IDs 일치. Piece Table 선정(통합 score 1.0807; Windows1.0375/Linux1.1256). 100MiB 분산 edit P95 Windows1.20µs/Linux1.21µs, peak100.056/100.039MiB requested. Release 각2/2·ASan/UBSan/LSan1/1·OFF Core2/2. 제품 versioning/index/grapheme/history 및 장기 piece scaling은 P13-02 이후."
     },
     {
       "id": "P13-02",
@@ -586,7 +589,7 @@
       "tests": "property-based Unicode edit/index tests, memory accounting",
       "evidence": [],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "착수 가능: P13-01 72/72 정확성/성능 평가에서 coalescing-vector Piece Table을 제품 후보로 선정. 신규 TextDocument version, UTF-8 grapheme/line index, transactional edits/snapshot, revision/rollback 및 bounded grouped undo는 이 ID에서 구현·검증한다. 장기 descriptor/add-storage scaling은 측정 후 정책 결정."
     },
     {
       "id": "P13-03",

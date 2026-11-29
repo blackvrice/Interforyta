@@ -1,0 +1,45 @@
+[OUTPUT] 
+Internal ctest changing into directory: /out/build
+
+[HANDLER_VERBOSE_OUTPUT] 
+UpdateCTestConfiguration  from :/out/build/DartConfiguration.tcl
+
+Parse Config file:/out/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/out/build/DartConfiguration.tcl
+Parse Config file:/out/build/DartConfiguration.tcl
+[HANDLER_OUTPUT] 
+Test project /out/build
+
+[HANDLER_VERBOSE_OUTPUT] 
+Constructing a list of tests
+
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+[HANDLER_OUTPUT] 
+    Start 1: document_buffer_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+1: Test command: /out/build/gui_document_buffer_study "--verify"
+
+1: Working Directory: /out/build
+1: Test timeout computed to be: 180
+1: {"document_buffer_contracts":"pass","candidates":4,"seeds":3,"boundary_cases":"pass","exact_checkpoints":25764,"exact_bytes":539610560,"edit_undo_redo_probes":25728,"timed_range_reads":24576,"retired_bytes":0}
+[HANDLER_OUTPUT] 
+1/1 Test #1: document_buffer_contracts ........
+   Passed    1.55 sec
+[HANDLER_VERBOSE_OUTPUT] 
+
+The following tests passed:
+
+	document_buffer_contracts
+[HANDLER_OUTPUT] 
+
+100% tests passed, 0 tests failed out of 1
+
+
+Total Test time (real) =   1.65 sec

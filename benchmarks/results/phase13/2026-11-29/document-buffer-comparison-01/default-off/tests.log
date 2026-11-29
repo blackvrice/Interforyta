@@ -1,0 +1,62 @@
+[OUTPUT] 
+Internal ctest changing into directory: /tmp/core
+
+[HANDLER_VERBOSE_OUTPUT] 
+UpdateCTestConfiguration  from :/tmp/core/DartConfiguration.tcl
+
+Parse Config file:/tmp/core/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/core/DartConfiguration.tcl
+Parse Config file:/tmp/core/DartConfiguration.tcl
+[HANDLER_OUTPUT] 
+Test project /tmp/core
+
+[HANDLER_VERBOSE_OUTPUT] 
+Constructing a list of tests
+
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 7
+[HANDLER_OUTPUT] 
+    Start  7: core_application_host_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+7: Test command: /tmp/core/gui_core_application_host_tests
+
+7: Working Directory: /tmp/core
+7: Test timeout computed to be: 60
+7: application_host_checks=56 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+[HANDLER_OUTPUT] 
+1/2 Test  #7: core_application_host_contracts ...
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 15
+
+[HANDLER_OUTPUT] 
+    Start 15: core_text_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+15: Test command: /tmp/core/gui_core_text_tests "/ui/third_party/unicode/17.0.0/GraphemeBreakTest.txt"
+
+15: Working Directory: /tmp/core
+15: Test timeout computed to be: 1500
+15: {"unicode":"17.0.0","corpus_cases":766}
+[HANDLER_OUTPUT] 
+2/2 Test #15: core_text_contracts ...............
+   Passed    0.01 sec
+[HANDLER_VERBOSE_OUTPUT] 
+
+The following tests passed:
+
+	core_application_host_contracts
+	core_text_contracts
+[HANDLER_OUTPUT] 
+
+100% tests passed, 0 tests failed out of 2
+
+
+Total Test time (real) =   0.03 sec
