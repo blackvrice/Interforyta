@@ -1,0 +1,1213 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/p11-13-settings-host-release-01/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/p11-13-settings-host-release-01/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+        Start   1: development_roadmap_contracts
+
+1: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_development_roadmap.py"
+1: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+1: Test timeout computed to be: 1500
+1: ...........
+1: ----------------------------------------------------------------------
+1: Ran 11 tests in 0.014s
+1: 
+1: OK
+  1/116 Test   #1: development_roadmap_contracts ..............   Passed    0.10 sec
+test 2
+        Start   2: development_roadmap_sync
+
+2: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/development_roadmap.py" "--check"
+2: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+2: Test timeout computed to be: 1500
+2: registry valid: 105 legacy + 84 expansion tasks
+  2/116 Test   #2: development_roadmap_sync ...................   Passed    0.08 sec
+test 3
+        Start   3: core_contracts
+
+3: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_contract_tests.exe
+3: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+3: Test timeout computed to be: 1500
+3: Core error and allocation ownership contracts passed
+  3/116 Test   #3: core_contracts .............................   Passed    0.02 sec
+test 4
+        Start   4: core_lifecycle_contracts
+
+4: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_lifecycle_tests.exe
+4: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+4: Test timeout computed to be: 1500
+  4/116 Test   #4: core_lifecycle_contracts ...................   Passed    0.02 sec
+test 5
+        Start   5: core_state_contracts
+
+5: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_state_tests.exe
+5: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+5: Test timeout computed to be: 60
+  5/116 Test   #5: core_state_contracts .......................   Passed    0.02 sec
+test 6
+        Start   6: core_input_contracts
+
+6: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_input_tests.exe
+6: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+6: Test timeout computed to be: 60
+  6/116 Test   #6: core_input_contracts .......................   Passed    0.02 sec
+test 7
+        Start   7: core_application_host_contracts
+
+7: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_application_host_tests.exe
+7: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+7: Test timeout computed to be: 60
+7: application_host_checks=47 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+  7/116 Test   #7: core_application_host_contracts ............   Passed    0.01 sec
+test 8
+        Start   8: application_host_win32_contracts
+
+8: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_win32_application_host_tests.exe
+8: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+8: Test timeout computed to be: 30
+8: win32_application_host_checks=25 hidden_hwnds=2 message_protocol=pass dpi=pass key=pass pointer=pass scroll=pass utf16=pass ime_fixture=pass clipboard_fixture=pass lifecycle=pass
+  8/116 Test   #8: application_host_win32_contracts ...........   Passed    0.02 sec
+test 9
+        Start   9: core_layout_contracts
+
+9: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_layout_tests.exe
+9: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+9: Test timeout computed to be: 60
+  9/116 Test   #9: core_layout_contracts ......................   Passed    0.02 sec
+test 10
+        Start  10: core_docking_contracts
+
+10: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_docking_tests.exe
+10: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+10: Test timeout computed to be: 1500
+10: {"core_docking":"passed","groups":4,"archive_boundaries":true,"thread_affinity":true}
+ 10/116 Test  #10: core_docking_contracts .....................   Passed    0.02 sec
+test 11
+        Start  11: core_render_contracts
+
+11: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_render_tests.exe
+11: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+11: Test timeout computed to be: 60
+ 11/116 Test  #11: core_render_contracts ......................   Passed    0.02 sec
+test 12
+        Start  12: core_style_contracts
+
+12: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_style_tests.exe
+12: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+12: Test timeout computed to be: 60
+ 12/116 Test  #12: core_style_contracts .......................   Passed    0.02 sec
+test 13
+        Start  13: core_controls_contracts
+
+13: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_controls_tests.exe
+13: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+13: Test timeout computed to be: 60
+ 13/116 Test  #13: core_controls_contracts ....................   Passed    0.02 sec
+test 14
+        Start  14: core_scroll_contracts
+
+14: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_scroll_tests.exe
+14: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+14: Test timeout computed to be: 60
+ 14/116 Test  #14: core_scroll_contracts ......................   Passed    0.02 sec
+test 15
+        Start  15: core_data_view_contracts
+
+15: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_data_view_tests.exe
+15: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+15: Test timeout computed to be: 60
+ 15/116 Test  #15: core_data_view_contracts ...................   Passed    0.02 sec
+test 16
+        Start  16: core_text_contracts
+
+16: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_text_tests.exe "D:/source/GraphicsUI/third_party/unicode/17.0.0/GraphemeBreakTest.txt"
+16: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+16: Test timeout computed to be: 1500
+16: {"unicode":"17.0.0","corpus_cases":766}
+ 16/116 Test  #16: core_text_contracts ........................   Passed    0.04 sec
+test 17
+        Start  17: fixture_contracts
+
+17: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_fixture_tests.exe
+17: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+17: Test timeout computed to be: 1500
+17: Settings, UTF-8 and virtual-list fixture contracts passed
+ 17/116 Test  #17: fixture_contracts ..........................   Passed    0.03 sec
+test 18
+        Start  18: settings_negative_contracts
+
+18: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_settings_contract_tests.exe
+18: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+18: Test timeout computed to be: 1500
+18: Broken Settings/Dashboard/Editor/M1 hosts rejected; stable data and drop receipts verified
+ 18/116 Test  #18: settings_negative_contracts ................   Passed    0.16 sec
+test 19
+        Start  19: research_tools_contracts
+
+19: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_research_tools.py"
+19: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+19: Test timeout computed to be: 90
+19: ..........................................
+19: ----------------------------------------------------------------------
+19: Ran 42 tests in 2.825s
+19: 
+19: OK
+ 19/116 Test  #19: research_tools_contracts ...................   Passed    3.05 sec
+test 20
+        Start  20: change_trial_contracts
+
+20: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_change_trials.py"
+20: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+20: Test timeout computed to be: 30
+20: ........
+20: ----------------------------------------------------------------------
+20: Ran 8 tests in 0.103s
+20: 
+20: OK
+ 20/116 Test  #20: change_trial_contracts .....................   Passed    0.25 sec
+test 21
+        Start  21: first_implementation_contracts
+
+21: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_first_implementation.py"
+21: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+21: Test timeout computed to be: 30
+21: .......
+21: ----------------------------------------------------------------------
+21: Ran 7 tests in 0.754s
+21: 
+21: OK
+ 21/116 Test  #21: first_implementation_contracts .............   Passed    0.92 sec
+test 22
+        Start  22: complexity_diagnostics_contracts
+
+22: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_complexity_diagnostics.py"
+22: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+22: Test timeout computed to be: 30
+22: .........
+22: ----------------------------------------------------------------------
+22: Ran 9 tests in 0.003s
+22: 
+22: OK
+ 22/116 Test  #22: complexity_diagnostics_contracts ...........   Passed    0.11 sec
+test 23
+        Start  23: repeated_change_contracts
+
+23: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_repeated_change.py"
+23: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+23: Test timeout computed to be: 30
+23: .........
+23: ----------------------------------------------------------------------
+23: Ran 9 tests in 0.004s
+23: 
+23: OK
+ 23/116 Test  #23: repeated_change_contracts ..................   Passed    0.12 sec
+test 24
+        Start  24: cohort_trial_contracts
+
+24: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_cohort_trial.py"
+24: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+24: Test timeout computed to be: 30
+24: .........
+24: ----------------------------------------------------------------------
+24: Ran 9 tests in 0.337s
+24: 
+24: OK
+ 24/116 Test  #24: cohort_trial_contracts .....................   Passed    0.49 sec
+test 25
+        Start  25: debug_binding_tool_contracts
+
+25: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_debug_binding.py"
+25: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+25: Test timeout computed to be: 30
+25: ........
+25: ----------------------------------------------------------------------
+25: Ran 8 tests in 0.008s
+25: 
+25: OK
+ 25/116 Test  #25: debug_binding_tool_contracts ...............   Passed    0.12 sec
+test 26
+        Start  26: runtime_startup_tool_contracts
+
+26: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_startup.py"
+26: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+26: Test timeout computed to be: 30
+26: ..........
+26: ----------------------------------------------------------------------
+26: Ran 10 tests in 0.333s
+26: 
+26: OK
+ 26/116 Test  #26: runtime_startup_tool_contracts .............   Passed    0.45 sec
+test 27
+        Start  27: runtime_list_tool_contracts
+
+27: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_list.py"
+27: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+27: Test timeout computed to be: 30
+27: ..........
+27: ----------------------------------------------------------------------
+27: Ran 10 tests in 0.003s
+27: 
+27: OK
+ 27/116 Test  #27: runtime_list_tool_contracts ................   Passed    0.12 sec
+test 28
+        Start  28: runtime_idle_tool_contracts
+
+28: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_idle.py"
+28: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+28: Test timeout computed to be: 30
+28: .....{"state": "foreground", "status": "failed", "cpu_one_core_percent": 0.0, "failure": "ValueError: R3 target exited during idle window"}
+28: {"state": "foreground", "status": "failed", "cpu_one_core_percent": null, "failure": "ValueError: R3 target exited during idle window"}
+28: ..........
+28: ----------------------------------------------------------------------
+28: Ran 15 tests in 0.017s
+28: 
+28: OK
+ 28/116 Test  #28: runtime_idle_tool_contracts ................   Passed    0.18 sec
+test 29
+        Start  29: editor_soak_runner_contracts
+
+29: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_editor_soak_runner.py"
+29: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+29: Test timeout computed to be: 1500
+29: ....
+29: ----------------------------------------------------------------------
+29: Ran 4 tests in 0.001s
+29: 
+29: OK
+ 29/116 Test  #29: editor_soak_runner_contracts ...............   Passed    0.11 sec
+test 30
+        Start  30: product_baseline_tool_contracts
+
+30: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_product_baseline.py"
+30: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+30: Test timeout computed to be: 30
+30: .........
+30: ----------------------------------------------------------------------
+30: Ran 9 tests in 0.008s
+30: 
+30: OK
+ 30/116 Test  #30: product_baseline_tool_contracts ............   Passed    0.12 sec
+test 31
+        Start  31: product_comparison_tool_contracts
+
+31: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_product_comparison.py"
+31: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+31: Test timeout computed to be: 30
+31: ......
+31: ----------------------------------------------------------------------
+31: Ran 6 tests in 0.010s
+31: 
+31: OK
+ 31/116 Test  #31: product_comparison_tool_contracts ..........   Passed    0.12 sec
+test 32
+        Start  32: runtime_components_model_contracts
+
+32: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_runtime_components_tests.exe
+32: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+32: Test timeout computed to be: 1500
+32: R4 domain create/layout/state/destroy contracts passed; no GUI or runtime samples
+ 32/116 Test  #32: runtime_components_model_contracts .........   Passed    0.02 sec
+test 33
+        Start  33: runtime_components_tool_contracts
+
+33: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_components.py"
+33: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+33: Test timeout computed to be: 30
+33: .......................................
+33: ----------------------------------------------------------------------
+33: Ran 39 tests in 5.059s
+33: 
+33: OK
+ 33/116 Test  #33: runtime_components_tool_contracts ..........   Passed    5.19 sec
+test 34
+        Start  34: runtime_component_phases_contracts
+
+34: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_component_phases.py"
+34: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+34: Test timeout computed to be: 30
+34: .........
+34: ----------------------------------------------------------------------
+34: Ran 9 tests in 0.010s
+34: 
+34: OK
+ 34/116 Test  #34: runtime_component_phases_contracts .........   Passed    0.14 sec
+test 35
+        Start  35: runtime_animation_contracts
+
+35: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_animation.py"
+35: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+35: Test timeout computed to be: 30
+35: ........
+35: ----------------------------------------------------------------------
+35: Ran 8 tests in 0.018s
+35: 
+35: OK
+ 35/116 Test  #35: runtime_animation_contracts ................   Passed    0.14 sec
+test 36
+        Start  36: runtime_observer_contracts
+
+36: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_observer.py"
+36: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+36: Test timeout computed to be: 30
+36: .........
+36: ----------------------------------------------------------------------
+36: Ran 9 tests in 0.014s
+36: 
+36: OK
+ 36/116 Test  #36: runtime_observer_contracts .................   Passed    0.14 sec
+test 37
+        Start  37: runtime_coverage_contracts
+
+37: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_runtime_coverage.py"
+37: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+37: Test timeout computed to be: 60
+37: ..............
+37: ----------------------------------------------------------------------
+37: Ran 14 tests in 4.179s
+37: 
+37: OK
+37: {"status": "passed", "registered_processes": 0, "process_statistics_rows": 0, "repeated_statistics_rows": 0, "idle_windows": 0}
+37: {"status": "passed", "registered_processes": 0, "process_statistics_rows": 0, "repeated_statistics_rows": 0, "idle_windows": 0}
+ 37/116 Test  #37: runtime_coverage_contracts .................   Passed    4.37 sec
+test 38
+        Start  38: authoring_recording_contracts
+
+38: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_authoring_recording_tests.exe
+38: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+38: Test timeout computed to be: 1500
+38: {"schema_version":1,"case_id":"p2-authoring-recording-v1","artifact_kind":"candidate-recording","candidate":"cpp-builder","fixture_sha256":{"fixtures/test.json":"test-only"},"frames":[{"workload":"settings","sequence":0,"event":"initial","viewport":[1000,700],"nodes":[{"id":"root","role":"canvas","bounds":[0,0,1000,700],"text":"","value":null,"enabled":true},{"id":"toggle","role":"toggle","bounds":[24,80,952,32],"text":"Toggle","value":false,"enabled":false},{"id":"counter","role":"label","bounds":[-7,136,952,32],"text":"Count","value":9223372036854775807,"enabled":true},{"id":"name","role":"input","bounds":[24,192,952,32],"text":"í•œê¸€ \"quote\" \\ line\u000a\u0009\u0001","value":"í•œê¸€ \"quote\" \\ line\u000a\u0009\u0001","enabled":true}],"paint":[{"op":"fill_rect","node":"root","bounds":[0,0,1000,700],"color":"#151922","text":""},{"op":"text","node":"name","bounds":[24,192,952,32],"color":"#eef2f9","text":"í•œê¸€ \"quote\" \\ line\u000a\u0009\u0001"}]}]}
+ 38/116 Test  #38: authoring_recording_contracts ..............   Passed    0.02 sec
+test 39
+        Start  39: authoring_prototype_tool_contracts
+
+39: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_authoring_prototypes.py" "--recorder" "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/gui_authoring_recording_tests.exe"
+39: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+39: Test timeout computed to be: 30
+39: .................
+39: ----------------------------------------------------------------------
+39: Ran 17 tests in 0.750s
+39: 
+39: OK
+ 39/116 Test  #39: authoring_prototype_tool_contracts .........   Passed    0.92 sec
+test 40
+        Start  40: component_change_tool_contracts
+
+40: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_authoring_component_change.py"
+40: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+40: Test timeout computed to be: 30
+40: ......
+40: ----------------------------------------------------------------------
+40: Ran 6 tests in 0.153s
+40: 
+40: OK
+ 40/116 Test  #40: component_change_tool_contracts ............   Passed    0.35 sec
+test 41
+        Start  41: dynamic_list_tool_contracts
+
+41: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_authoring_dynamic_list.py"
+41: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+41: Test timeout computed to be: 30
+41: ........
+41: ----------------------------------------------------------------------
+41: Ran 8 tests in 0.049s
+41: 
+41: OK
+ 41/116 Test  #41: dynamic_list_tool_contracts ................   Passed    0.27 sec
+test 42
+        Start  42: authoring_scale_tool_contracts
+
+42: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_authoring_scale.py"
+42: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+42: Test timeout computed to be: 30
+42: ...............
+42: ----------------------------------------------------------------------
+42: Ran 15 tests in 0.665s
+42: 
+42: OK
+42: {"status": "passed", "summary": "C:\\Users\\black\\AppData\\Local\\Temp\\tmpz818qs7n\\result\\summary.json"}
+42: {"status": "passed", "summary": "C:\\Users\\black\\AppData\\Local\\Temp\\tmpcrekghl6\\result\\summary.json"}
+ 42/116 Test  #42: authoring_scale_tool_contracts .............   Passed    0.91 sec
+test 43
+        Start  43: model_transaction_copy_tool_contracts
+
+43: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_model_transaction_copy.py"
+43: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+43: Test timeout computed to be: 30
+43: .Transaction copy output unavailable: [WinError 183] ÆÄÀÏÀÌ ÀÌ¹Ì ÀÖÀ¸¹Ç·Î ¸¸µé ¼ö ¾ø½À´Ï´Ù: 'C:\\Users\\black\\AppData\\Local\\Temp\\tmp51i_akvu\\result'
+43: .........
+43: ----------------------------------------------------------------------
+43: Ran 10 tests in 1.268s
+43: 
+43: OK
+43: {"status": "passed", "summary": "C:\\Users\\black\\AppData\\Local\\Temp\\tmp51i_akvu\\result\\summary.json"}
+ 43/116 Test  #43: model_transaction_copy_tool_contracts ......   Passed    1.45 sec
+test 44
+        Start  44: hybrid_input_preflight_tool_contracts
+
+44: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_hybrid_input_preflight.py"
+44: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+44: Test timeout computed to be: 30
+44: ........
+44: ----------------------------------------------------------------------
+44: Ran 8 tests in 0.971s
+44: 
+44: OK
+ 44/116 Test  #44: hybrid_input_preflight_tool_contracts ......   Passed    1.17 sec
+test 45
+        Start  45: row_staging_tool_contracts
+
+45: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_hybrid_row_staging.py"
+45: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+45: Test timeout computed to be: 30
+45: ........
+45: ----------------------------------------------------------------------
+45: Ran 8 tests in 0.814s
+45: 
+45: OK
+ 45/116 Test  #45: row_staging_tool_contracts .................   Passed    1.04 sec
+test 46
+        Start  46: row_structure_tool_contracts
+
+46: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_hybrid_row_structure.py"
+46: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+46: Test timeout computed to be: 30
+46: ........
+46: ----------------------------------------------------------------------
+46: Ran 8 tests in 0.784s
+46: 
+46: OK
+ 46/116 Test  #46: row_structure_tool_contracts ...............   Passed    0.98 sec
+test 47
+        Start  47: row_cost_tool_contracts
+
+47: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_hybrid_row_cost.py"
+47: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+47: Test timeout computed to be: 30
+47: ..........
+47: ----------------------------------------------------------------------
+47: Ran 10 tests in 0.631s
+47: 
+47: OK
+ 47/116 Test  #47: row_cost_tool_contracts ....................   Passed    0.92 sec
+test 48
+        Start  48: row_history_tool_contracts
+
+48: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_hybrid_row_history.py"
+48: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+48: Test timeout computed to be: 30
+48: ..........
+48: ----------------------------------------------------------------------
+48: Ran 10 tests in 1.134s
+48: 
+48: OK
+ 48/116 Test  #48: row_history_tool_contracts .................   Passed    1.32 sec
+test 49
+        Start  49: row_memory_protocol_contracts
+
+49: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_hybrid_row_memory.py"
+49: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+49: Test timeout computed to be: 30
+49: ..............
+49: ----------------------------------------------------------------------
+49: Ran 14 tests in 0.052s
+49: 
+49: OK
+ 49/116 Test  #49: row_memory_protocol_contracts ..............   Passed    0.22 sec
+test 50
+        Start  50: allocation_observer_tool_contracts
+
+50: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_allocation_observer.py"
+50: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+50: Test timeout computed to be: 30
+50: ............
+50: ----------------------------------------------------------------------
+50: Ran 12 tests in 3.075s
+50: 
+50: OK
+ 50/116 Test  #50: allocation_observer_tool_contracts .........   Passed    3.24 sec
+test 51
+        Start  51: model_memory_tool_contracts
+
+51: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_model_memory_gate.py"
+51: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+51: Test timeout computed to be: 45
+51: ............
+51: ----------------------------------------------------------------------
+51: Ran 12 tests in 1.212s
+51: 
+51: OK
+ 51/116 Test  #51: model_memory_tool_contracts ................   Passed    1.38 sec
+test 52
+        Start  52: model_memory_pilot_tool_contracts
+
+52: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_model_memory_pilot.py"
+52: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+52: Test timeout computed to be: 45
+52: ............
+52: ----------------------------------------------------------------------
+52: Ran 12 tests in 1.404s
+52: 
+52: OK
+ 52/116 Test  #52: model_memory_pilot_tool_contracts ..........   Passed    1.58 sec
+test 53
+        Start  53: nested_state_protocol_contracts
+
+53: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_authoring_nested_state.py"
+53: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+53: Test timeout computed to be: 45
+53: ..............
+53: ----------------------------------------------------------------------
+53: Ran 14 tests in 0.416s
+53: 
+53: OK
+ 53/116 Test  #53: nested_state_protocol_contracts ............   Passed    0.71 sec
+test 54
+        Start  54: controlled_change_tool_contracts
+
+54: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_controlled_change.py"
+54: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+54: Test timeout computed to be: 45
+54: ............
+54: ----------------------------------------------------------------------
+54: Ran 12 tests in 0.569s
+54: 
+54: OK
+ 54/116 Test  #54: controlled_change_tool_contracts ...........   Passed    0.74 sec
+test 55
+        Start  55: nested_state_domain_input_contracts
+
+55: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_nested_state_input_tests.exe
+55: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+55: Test timeout computed to be: 1500
+55: Nested domain-only C++ inputs: 40 checkpoints/76 actions, UTF-8 paths, int64 boundary and transaction grouping passed; no native nested candidate executed; protocol_sha256=0e7990d06c654a88e0b4c7f8419270c9cc67f370e40ca2c9c82ff0c1afd8e156
+ 55/116 Test  #55: nested_state_domain_input_contracts ........   Passed    0.02 sec
+test 56
+        Start  56: sdk_game_editor_warp_3d
+
+56: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\game-editor\gui_game_editor_win32.exe "--verify-3d" "--warp"
+56: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+56: Test timeout computed to be: 90
+56: {"game_graph_win32":"passed","selection":true,"zoom_anchor":true,"pan":true,"capture_cancel":true,"scene_isolated":true}
+56: {"game_3d":"passed","adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"depth_order":true,"pick_orbit_dolly":true,"input_isolated":true,"drawn_pixels":3787,"resize":true,"floating_lifetime":true,"close":true}
+ 56/116 Test  #56: sdk_game_editor_warp_3d ....................   Passed    0.16 sec
+test 57
+        Start  57: sdk_game_editor_soak_smoke
+
+57: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\game-editor\gui_game_editor_win32.exe "--soak-3d" "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/editor-soak-smoke/game" "--warp" "--warmup" "4" "--active-seconds" "3" "--idle-seconds" "2"
+57: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+57: Test timeout computed to be: 90
+57: {"editor_soak":"sample","editor":"game","phase":"baseline","seconds":0,"cycles":0,"private_bytes":24854528,"working_set_bytes":44285952,"cpu_ticks_100ns":1718750,"gdi":3,"user":5,"device_generation":1,"native_resources":11,"native_resource_bytes":10747904,"native_pending":0,"logical_pending":0,"presents":54}
+57: {"editor_soak":"sample","editor":"game","phase":"active","seconds":1.02853,"cycles":5,"private_bytes":25153536,"working_set_bytes":45080576,"cpu_ticks_100ns":5625000,"gdi":3,"user":5,"device_generation":1,"native_resources":11,"native_resource_bytes":10747904,"native_pending":0,"logical_pending":0,"presents":119}
+57: {"editor_soak":"sample","editor":"game","phase":"active","seconds":2.27672,"cycles":10,"private_bytes":25833472,"working_set_bytes":45907968,"cpu_ticks_100ns":8906250,"gdi":3,"user":5,"device_generation":1,"native_resources":11,"native_resource_bytes":10747904,"native_pending":0,"logical_pending":0,"presents":184}
+57: {"editor_soak":"sample","editor":"game","phase":"active_end","seconds":3.00081,"cycles":12,"private_bytes":25821184,"working_set_bytes":45891584,"cpu_ticks_100ns":9531250,"gdi":3,"user":5,"device_generation":1,"native_resources":11,"native_resource_bytes":10747904,"native_pending":0,"logical_pending":0,"presents":210}
+57: {"editor_soak":"sample","editor":"game","phase":"idle_end","seconds":5.00175,"cycles":12,"private_bytes":25821184,"working_set_bytes":45891584,"cpu_ticks_100ns":9531250,"gdi":3,"user":5,"device_generation":1,"native_resources":11,"native_resource_bytes":10747904,"native_pending":0,"logical_pending":0,"presents":210}
+57: {"editor_soak":"passed","editor":"game","adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"surface_churn":true,"warmup_cycles":4,"cycles":12,"compared_pixels":3530304,"active_seconds":3.00081,"idle_seconds":2.00093,"active_presents":156,"idle_presents":0,"idle_cpu_percent_one_core":0,"private_peak_growth_bytes":978944,"private_tail_growth_bytes":966656,"private_final_growth_bytes":966656,"native_resources_stable":true,"handles_stable":true,"close":true}
+ 57/116 Test  #57: sdk_game_editor_soak_smoke .................   Passed    5.21 sec
+test 58
+        Start  58: sdk_game_editor_product_baseline_smoke
+
+58: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\game-editor\gui_game_editor_win32.exe "--soak-3d" "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/product-baseline-smoke/game" "--warp" "--warmup" "8" "--product-baseline" "2"
+58: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+58: Test timeout computed to be: 90
+58: {"product_baseline":"header","app":"game","cpu_scope":"sdk_profiled_present","gpu_scope":"ui_composition_pass","adapter":"Microsoft Basic Render Driver","adapter_id":106090,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"gpu_supported":true,"width":648,"height":454,"dpi":96,"warmup":8,"cycles":2,"composition_reuse":false,"upload_reuse":false,"command_reuse":false,"batch_glyphs":false,"geometry_reuse":false,"layout_reuse":false,"gui_handles_sampled":true,"reference_hashes":["b5b55939fb397cb3"]}
+58: {"product_baseline":"checkpoint","cycle":0,"frames":0,"compared_pixels":0,"cycle_wall_ms":0.000000000,"private_bytes":22724608,"working_set_bytes":42823680,"process_cpu_ticks":3593750,"native_resources":7,"native_resource_bytes":7602176,"generation":1,"native_pending":0,"logical_pending":0,"retained_upload_buffers":0,"retained_upload_bytes":0,"total_upload_created":348,"total_upload_reused":0,"retained_command_lists":0,"total_command_created":174,"total_command_reused":0,"retained_geometry_entries":0,"retained_geometry_bytes":0,"retained_layout_entries":0,"gdi_handles":3,"user_handles":5}
+58: {"product_baseline":"frame","index":1,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.407700000,"completion_wait_ms":1.928900000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.006300000,"upload_ms":0.157700000,"record_ms":0.118100000,"submit_ms":0.037300000,"present_call_ms":0.086500000,"gpu_pass_ms":0.290200000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":2,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.439000000,"completion_wait_ms":1.358000000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.006200000,"upload_ms":0.191500000,"record_ms":0.135700000,"submit_ms":0.034300000,"present_call_ms":0.069500000,"gpu_pass_ms":0.270800000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":3,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.281400000,"completion_wait_ms":1.521900000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.002700000,"upload_ms":0.074100000,"record_ms":0.106600000,"submit_ms":0.033700000,"present_call_ms":0.063000000,"gpu_pass_ms":0.268800000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":4,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.399700000,"completion_wait_ms":1.438500000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.002500000,"upload_ms":0.106600000,"record_ms":0.088100000,"submit_ms":0.152800000,"present_call_ms":0.048200000,"gpu_pass_ms":0.251900000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":5,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.440200000,"completion_wait_ms":1.446200000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.002500000,"upload_ms":0.203600000,"record_ms":0.142800000,"submit_ms":0.031300000,"present_call_ms":0.058800000,"gpu_pass_ms":0.241800000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":6,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.409900000,"completion_wait_ms":1.441700000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.002400000,"upload_ms":0.195100000,"record_ms":0.120700000,"submit_ms":0.027500000,"present_call_ms":0.063000000,"gpu_pass_ms":0.251000000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":7,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.380500000,"completion_wait_ms":1.521000000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.002500000,"upload_ms":0.175700000,"record_ms":0.122400000,"submit_ms":0.031100000,"present_call_ms":0.047300000,"gpu_pass_ms":0.264900000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":8,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.342500000,"completion_wait_ms":2.141100000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.002700000,"upload_ms":0.147600000,"record_ms":0.116700000,"submit_ms":0.028400000,"present_call_ms":0.045800000,"gpu_pass_ms":0.263700000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":9,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.379500000,"completion_wait_ms":1.504000000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.002600000,"upload_ms":0.076000000,"record_ms":0.133500000,"submit_ms":0.117400000,"present_call_ms":0.048800000,"gpu_pass_ms":0.295900000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"checkpoint","cycle":1,"frames":9,"compared_pixels":294192,"cycle_wall_ms":24.503700000,"private_bytes":22798336,"working_set_bytes":42930176,"process_cpu_ticks":3593750,"native_resources":7,"native_resource_bytes":7602176,"generation":1,"native_pending":0,"logical_pending":0,"retained_upload_buffers":0,"retained_upload_bytes":0,"total_upload_created":390,"total_upload_reused":0,"retained_command_lists":0,"total_command_created":195,"total_command_reused":0,"retained_geometry_entries":0,"retained_geometry_bytes":0,"retained_layout_entries":0,"gdi_handles":3,"user_handles":5}
+58: {"product_baseline":"frame","index":10,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.301300000,"completion_wait_ms":1.891200000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.003400000,"upload_ms":0.074300000,"record_ms":0.115700000,"submit_ms":0.033800000,"present_call_ms":0.072800000,"gpu_pass_ms":0.268400000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":11,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.296900000,"completion_wait_ms":1.364900000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.002900000,"upload_ms":0.082200000,"record_ms":0.121000000,"submit_ms":0.035800000,"present_call_ms":0.053500000,"gpu_pass_ms":0.271500000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":12,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.471200000,"completion_wait_ms":1.446000000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.007500000,"upload_ms":0.132100000,"record_ms":0.255800000,"submit_ms":0.031300000,"present_call_ms":0.042500000,"gpu_pass_ms":0.244200000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":13,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.647100000,"completion_wait_ms":2.019900000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.009100000,"upload_ms":0.292600000,"record_ms":0.145200000,"submit_ms":0.117600000,"present_call_ms":0.081100000,"gpu_pass_ms":0.261300000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":14,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.270200000,"completion_wait_ms":1.491600000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.003100000,"upload_ms":0.089600000,"record_ms":0.084500000,"submit_ms":0.036600000,"present_call_ms":0.054800000,"gpu_pass_ms":0.294100000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":15,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.414300000,"completion_wait_ms":1.473400000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.004400000,"upload_ms":0.154900000,"record_ms":0.154500000,"submit_ms":0.030400000,"present_call_ms":0.068900000,"gpu_pass_ms":0.251300000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":16,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.401800000,"completion_wait_ms":1.398200000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.002800000,"upload_ms":0.176000000,"record_ms":0.119300000,"submit_ms":0.028200000,"present_call_ms":0.074300000,"gpu_pass_ms":0.265300000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":17,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.637600000,"completion_wait_ms":2.331900000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.003400000,"upload_ms":0.339800000,"record_ms":0.116700000,"submit_ms":0.058800000,"present_call_ms":0.116200000,"gpu_pass_ms":0.279200000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"frame","index":18,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.275400000,"completion_wait_ms":1.534200000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.003100000,"upload_ms":0.072600000,"record_ms":0.107800000,"submit_ms":0.042200000,"present_call_ms":0.048100000,"gpu_pass_ms":0.257100000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+58: {"product_baseline":"checkpoint","cycle":2,"frames":18,"compared_pixels":588384,"cycle_wall_ms":25.778400000,"private_bytes":22908928,"working_set_bytes":43085824,"process_cpu_ticks":3750000,"native_resources":7,"native_resource_bytes":7602176,"generation":1,"native_pending":0,"logical_pending":0,"retained_upload_buffers":0,"retained_upload_bytes":0,"total_upload_created":432,"total_upload_reused":0,"retained_command_lists":0,"total_command_created":216,"total_command_reused":0,"retained_geometry_entries":0,"retained_geometry_bytes":0,"retained_layout_entries":0,"gdi_handles":3,"user_handles":5}
+58: {"product_baseline":"complete","frames":18,"compared_pixels":588384,"correctness":true,"close":true}
+ 58/116 Test  #58: sdk_game_editor_product_baseline_smoke .....   Passed    0.25 sec
+test 59
+        Start  59: sdk_media_editor_warp_video
+
+59: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\media-editor\gui_media_editor_win32.exe "--verify-video" "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/media-video-fixtures" "--warp"
+59: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+59: Test timeout computed to be: 90
+59: {"media_video":"passed","decoder":"Media Foundation H.264","backend":"D3D12","adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"compared_pixels":212930,"two_frames_in_flight":true,"latest_seek":true,"letterboxing":true,"padded_upload":true,"resize_and_redock":true,"end_of_source":true,"close":true}
+ 59/116 Test  #59: sdk_media_editor_warp_video ................   Passed    0.28 sec
+test 60
+        Start  60: sdk_media_editor_soak_smoke
+
+60: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\media-editor\gui_media_editor_win32.exe "--soak-video" "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/editor-soak-smoke/media" "--warp" "--warmup" "4" "--active-seconds" "3" "--idle-seconds" "2"
+60: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+60: Test timeout computed to be: 90
+60: {"editor_soak":"sample","editor":"media","phase":"baseline","seconds":0,"cycles":0,"private_bytes":23658496,"working_set_bytes":50843648,"cpu_ticks_100ns":7968750,"gdi":3,"user":7,"device_generation":1,"native_resources":3,"native_resource_bytes":1245184,"native_pending":0,"logical_pending":0,"presents":37}
+60: {"editor_soak":"sample","editor":"media","phase":"active","seconds":1.06333,"cycles":5,"private_bytes":24215552,"working_set_bytes":51392512,"cpu_ticks_100ns":14218750,"gdi":3,"user":7,"device_generation":1,"native_resources":3,"native_resource_bytes":1245184,"native_pending":0,"logical_pending":0,"presents":82}
+60: {"editor_soak":"sample","editor":"media","phase":"active","seconds":2.07598,"cycles":9,"private_bytes":24764416,"working_set_bytes":51924992,"cpu_ticks_100ns":19062500,"gdi":3,"user":7,"device_generation":1,"native_resources":3,"native_resource_bytes":1245184,"native_pending":0,"logical_pending":0,"presents":118}
+60: {"editor_soak":"sample","editor":"media","phase":"active_end","seconds":3.00133,"cycles":12,"private_bytes":24813568,"working_set_bytes":51994624,"cpu_ticks_100ns":22187500,"gdi":3,"user":7,"device_generation":1,"native_resources":3,"native_resource_bytes":1245184,"native_pending":0,"logical_pending":0,"presents":145}
+60: {"editor_soak":"sample","editor":"media","phase":"idle_end","seconds":5.0016,"cycles":12,"private_bytes":24813568,"working_set_bytes":51998720,"cpu_ticks_100ns":22187500,"gdi":3,"user":7,"device_generation":1,"native_resources":3,"native_resource_bytes":1245184,"native_pending":0,"logical_pending":0,"presents":145}
+60: {"editor_soak":"passed","editor":"media","adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"surface_churn":true,"warmup_cycles":4,"cycles":12,"compared_pixels":4316640,"active_seconds":3.00133,"idle_seconds":2.00027,"active_presents":108,"idle_presents":0,"idle_cpu_percent_one_core":0,"private_peak_growth_bytes":1155072,"private_tail_growth_bytes":1155072,"private_final_growth_bytes":1155072,"native_resources_stable":true,"handles_stable":true,"close":true}
+ 60/116 Test  #60: sdk_media_editor_soak_smoke ................   Passed    5.52 sec
+test 61
+        Start  61: sdk_media_editor_product_baseline_smoke
+
+61: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\media-editor\gui_media_editor_win32.exe "--soak-video" "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/product-baseline-smoke/media" "--warp" "--warmup" "8" "--product-baseline" "2"
+61: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+61: Test timeout computed to be: 90
+61: {"product_baseline":"header","app":"media","cpu_scope":"sdk_profiled_present","gpu_scope":"ui_composition_pass","adapter":"Microsoft Basic Render Driver","adapter_id":106090,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"gpu_supported":true,"width":465,"height":303,"dpi":96,"warmup":8,"cycles":2,"composition_reuse":false,"upload_reuse":false,"command_reuse":false,"batch_glyphs":false,"geometry_reuse":false,"layout_reuse":false,"gui_handles_sampled":true,"reference_hashes":["8d50839727375a2e"]}
+61: {"product_baseline":"checkpoint","cycle":0,"frames":0,"compared_pixels":0,"cycle_wall_ms":0.000000000,"private_bytes":24039424,"working_set_bytes":50757632,"process_cpu_ticks":17031250,"native_resources":3,"native_resource_bytes":1245184,"generation":1,"native_pending":0,"logical_pending":0,"retained_upload_buffers":0,"retained_upload_bytes":0,"total_upload_created":205,"total_upload_reused":0,"retained_command_lists":0,"total_command_created":123,"total_command_reused":0,"retained_geometry_entries":0,"retained_geometry_bytes":0,"retained_layout_entries":0,"gdi_handles":1,"user_handles":7}
+61: {"product_baseline":"frame","index":1,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.314000000,"completion_wait_ms":1.616800000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.004100000,"upload_ms":0.049100000,"record_ms":0.150600000,"submit_ms":0.039000000,"present_call_ms":0.069600000,"gpu_pass_ms":0.147200000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+61: {"product_baseline":"frame","index":2,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.430500000,"completion_wait_ms":2.180300000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.007800000,"upload_ms":0.061100000,"record_ms":0.180000000,"submit_ms":0.048300000,"present_call_ms":0.130600000,"gpu_pass_ms":0.189000000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+61: {"product_baseline":"frame","index":3,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.532500000,"completion_wait_ms":1.209500000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.008100000,"upload_ms":0.084100000,"record_ms":0.250900000,"submit_ms":0.065500000,"present_call_ms":0.120800000,"gpu_pass_ms":0.165500000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+61: {"product_baseline":"frame","index":4,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.342700000,"completion_wait_ms":1.489400000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.004000000,"upload_ms":0.062300000,"record_ms":0.181200000,"submit_ms":0.032000000,"present_call_ms":0.061400000,"gpu_pass_ms":0.167900000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+61: {"product_baseline":"frame","index":5,"cycle":1,"workload":"editor_cycle","cpu_frame_ms":0.401200000,"completion_wait_ms":1.395000000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.007400000,"upload_ms":0.076500000,"record_ms":0.208700000,"submit_ms":0.039400000,"present_call_ms":0.066800000,"gpu_pass_ms":0.167700000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+61: {"product_baseline":"checkpoint","cycle":1,"frames":5,"compared_pixels":396335,"cycle_wall_ms":77.832600000,"private_bytes":24158208,"working_set_bytes":50937856,"process_cpu_ticks":21093750,"native_resources":3,"native_resource_bytes":1245184,"generation":1,"native_pending":0,"logical_pending":0,"retained_upload_buffers":0,"retained_upload_bytes":0,"total_upload_created":230,"total_upload_reused":0,"retained_command_lists":0,"total_command_created":138,"total_command_reused":0,"retained_geometry_entries":0,"retained_geometry_bytes":0,"retained_layout_entries":0,"gdi_handles":1,"user_handles":7}
+61: {"product_baseline":"frame","index":6,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.410600000,"completion_wait_ms":1.378900000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.007700000,"upload_ms":0.079100000,"record_ms":0.212900000,"submit_ms":0.039700000,"present_call_ms":0.068500000,"gpu_pass_ms":0.181800000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+61: {"product_baseline":"frame","index":7,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.504000000,"completion_wait_ms":1.156300000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.009800000,"upload_ms":0.073400000,"record_ms":0.242500000,"submit_ms":0.063800000,"present_call_ms":0.111100000,"gpu_pass_ms":0.153500000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+61: {"product_baseline":"frame","index":8,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.485600000,"completion_wait_ms":1.400400000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.004500000,"upload_ms":0.089900000,"record_ms":0.226000000,"submit_ms":0.058400000,"present_call_ms":0.104300000,"gpu_pass_ms":0.200900000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+61: {"product_baseline":"frame","index":9,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.480100000,"completion_wait_ms":1.289100000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.006400000,"upload_ms":0.087000000,"record_ms":0.221600000,"submit_ms":0.054200000,"present_call_ms":0.107600000,"gpu_pass_ms":0.150700000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+61: {"product_baseline":"frame","index":10,"cycle":2,"workload":"editor_cycle","cpu_frame_ms":0.412900000,"completion_wait_ms":1.424100000,"update_ms":null,"layout_ms":null,"display_list_ms":null,"prepare_ms":0.006300000,"upload_ms":0.059000000,"record_ms":0.249000000,"submit_ms":0.034800000,"present_call_ms":0.061700000,"gpu_pass_ms":0.156800000,"draw_calls":1,"scissor_calls":0,"geometry_upload_bytes":104,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":0,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+61: {"product_baseline":"checkpoint","cycle":2,"frames":10,"compared_pixels":792670,"cycle_wall_ms":75.987800000,"private_bytes":23330816,"working_set_bytes":50176000,"process_cpu_ticks":22812500,"native_resources":3,"native_resource_bytes":1245184,"generation":1,"native_pending":0,"logical_pending":0,"retained_upload_buffers":0,"retained_upload_bytes":0,"total_upload_created":255,"total_upload_reused":0,"retained_command_lists":0,"total_command_created":153,"total_command_reused":0,"retained_geometry_entries":0,"retained_geometry_bytes":0,"retained_layout_entries":0,"gdi_handles":1,"user_handles":7}
+61: {"product_baseline":"complete","frames":10,"compared_pixels":792670,"correctness":true,"close":true}
+ 61/116 Test  #61: sdk_media_editor_product_baseline_smoke ....   Passed    0.87 sec
+test 62
+        Start  62: media_decode_handle_probe_smoke
+
+62: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\media-editor\gui_media_editor_win32.exe "--diagnose-decode-handles" "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/media-decode-handle-smoke" "2"
+62: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+62: Test timeout computed to be: 90
+62: {"decode_handle_probe":"before_worker","cycle":0,"gdi":0,"user":2,"decoded_frames":0,"checked_pixels":0}
+62: {"decode_handle_probe":"initial","cycle":0,"gdi":0,"user":4,"decoded_frames":41,"checked_pixels":142080}
+62: {"gui_window_inventory":true,"context":"decoder_only","phase":"initial","cycle":0,"complete":true,"windows":[{"id":2231126,"thread":26468,"message_only":true,"class":"Static"}]}
+62: {"decode_handle_probe":"checkpoint","cycle":1,"gdi":0,"user":4,"decoded_frames":46,"checked_pixels":159488}
+62: {"decode_handle_probe":"checkpoint","cycle":2,"gdi":0,"user":4,"decoded_frames":51,"checked_pixels":176896}
+62: {"gui_window_inventory":true,"context":"decoder_only","phase":"final","cycle":2,"complete":true,"windows":[{"id":2231126,"thread":26468,"message_only":true,"class":"Static"}]}
+62: {"decode_handle_probe":"after_worker_join","cycle":2,"gdi":0,"user":2,"decoded_frames":51,"checked_pixels":176896}
+62: {"decode_handle_probe":"complete","cycles":2,"correctness":true}
+ 62/116 Test  #62: media_decode_handle_probe_smoke ............   Passed    2.68 sec
+test 63
+        Start  63: sdk_settings_warp_viewport
+
+63: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify" "--warp"
+63: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+63: Test timeout computed to be: 90
+63: {"prepare_submit_cpu_ms":0.5759,"present_call_cpu_ms":0.6011,"gpu_pass_ms":1.0189,"gpu_query_wait_cpu_ms":0.4542,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+63: {"prepare_submit_cpu_ms":0.5762,"present_call_cpu_ms":0.1667,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+63: {"prepare_submit_cpu_ms":0.7387,"present_call_cpu_ms":0.046,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+63: {"prepare_submit_cpu_ms":0.6356,"present_call_cpu_ms":0.0525,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+63: {"prepare_submit_cpu_ms":0.5273,"present_call_cpu_ms":0.1886,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+63: {"status":"passed","observed":false,"recovered":false,"adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d"}
+ 63/116 Test  #63: sdk_settings_warp_viewport .................   Passed    0.49 sec
+test 64
+        Start  64: sdk_settings_warp_text_edit
+
+64: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify-text" "--warp"
+64: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+64: Test timeout computed to be: 90
+64: {"text_editing":"passed","grapheme_hit_probes":145,"changed_pixels":929,"clipboard":"injected_utf16","validation_errors":null,"adapter":"Microsoft Basic Render Driver"}
+ 64/116 Test  #64: sdk_settings_warp_text_edit ................   Passed    0.40 sec
+test 65
+        Start  65: sdk_settings_warp_ime
+
+65: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify-ime" "--warp"
+65: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+65: Test timeout computed to be: 90
+65: {"ime_bridge":"passed","language_fixtures":["ko","ja","zh"],"dpi_scales":[1,1.25,2],"candidate_positions":26,"changed_pixels":235,"loaded_imm_layouts":{"ko":true,"ja":false,"zh":false},"native_context":true,"native_candidate_geometry_roundtrip":true,"end_before_result":true,"common_ime_tokens":true,"active_ime_verified":false,"validation_errors":null,"adapter":"Microsoft Basic Render Driver"}
+ 65/116 Test  #65: sdk_settings_warp_ime ......................   Passed    0.41 sec
+test 66
+        Start  66: sdk_settings_accessibility
+
+66: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify-accessibility"
+66: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+66: Test timeout computed to be: 60
+66: {"settings_uia":"passed","isolated_desktop":true,"keyboard_focus":true,"native_value_event":true,"native_invoke_event":true,"retired_provider":true,"screen_reader_observed":false}
+ 66/116 Test  #66: sdk_settings_accessibility .................   Passed    2.41 sec
+test 67
+        Start  67: sdk_settings_inspector
+
+67: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify-inspector"
+67: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+67: Test timeout computed to be: 30
+67: {"settings_inspector":"passed","owned_native_panel":true,"read_only_pick":true,"retired_selection":true,"layout_diagnostics":true,"binding_diagnostics":true}
+ 67/116 Test  #67: sdk_settings_inspector .....................   Passed    0.42 sec
+test 68
+        Start  68: sdk_settings_warp_frame_profiler
+
+68: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify-frame-profiler" "--warp"
+68: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+68: Test timeout computed to be: 60
+68: {"settings_frame_profiler":"passed","layout_rebuild_and_reuse":true,"disabled_default":true,"unchanged_pixels":122720,"gpu_timestamp_supported":true,"validation_errors":null,"adapter":"Microsoft Basic Render Driver"}
+ 68/116 Test  #68: sdk_settings_warp_frame_profiler ...........   Passed    0.46 sec
+test 69
+        Start  69: sdk_settings_product_baseline_smoke
+
+69: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--warp" "--product-baseline" "2"
+69: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+69: Test timeout computed to be: 90
+69: {"product_baseline":"header","app":"settings","cpu_scope":"wm_paint","gpu_scope":"ui_composition_pass","adapter":"Microsoft Basic Render Driver","adapter_id":106090,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation":false,"gpu_supported":true,"width":520,"height":236,"dpi":96,"warmup":8,"cycles":2,"composition_reuse":false,"upload_reuse":false,"command_reuse":false,"batch_glyphs":false,"geometry_reuse":false,"layout_reuse":false,"reference_hashes":["b9acc5afdc57e9f5","44dc8fa678e6cb36"]}
+69: {"product_baseline":"checkpoint","cycle":0,"frames":0,"compared_pixels":0,"cycle_wall_ms":0.000000000,"private_bytes":26316800,"working_set_bytes":49631232,"process_cpu_ticks":5468750,"native_resources":4,"native_resource_bytes":1376256,"generation":1,"native_pending":0,"logical_pending":0,"retained_upload_buffers":0,"retained_upload_bytes":0,"total_upload_created":96,"total_upload_reused":0,"retained_command_lists":0,"total_command_created":47,"total_command_reused":0,"retained_geometry_entries":0,"retained_geometry_bytes":0,"retained_layout_entries":0}
+69: {"product_baseline":"frame","index":1,"cycle":1,"workload":"steady","cpu_frame_ms":0.844300000,"completion_wait_ms":1.856500000,"update_ms":0.008300000,"layout_ms":null,"display_list_ms":0.010400000,"prepare_ms":0.126700000,"upload_ms":0.138200000,"record_ms":0.327900000,"submit_ms":0.047600000,"present_call_ms":0.133800000,"gpu_pass_ms":0.760500000,"draw_calls":2,"scissor_calls":0,"geometry_upload_bytes":9420,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":3,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+69: {"product_baseline":"frame","index":2,"cycle":1,"workload":"popup_open","cpu_frame_ms":1.091600000,"completion_wait_ms":2.066000000,"update_ms":0.011300000,"layout_ms":0.009000000,"display_list_ms":0.014400000,"prepare_ms":0.298500000,"upload_ms":0.111500000,"record_ms":0.409100000,"submit_ms":0.042600000,"present_call_ms":0.095800000,"gpu_pass_ms":0.906700000,"draw_calls":2,"scissor_calls":0,"geometry_upload_bytes":9836,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":3,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+69: {"product_baseline":"frame","index":3,"cycle":1,"workload":"popup_close","cpu_frame_ms":1.099400000,"completion_wait_ms":2.087100000,"update_ms":0.011500000,"layout_ms":0.008900000,"display_list_ms":0.013900000,"prepare_ms":0.193500000,"upload_ms":0.133900000,"record_ms":0.436600000,"submit_ms":0.072600000,"present_call_ms":0.139300000,"gpu_pass_ms":0.777000000,"draw_calls":2,"scissor_calls":0,"geometry_upload_bytes":9420,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":3,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+69: {"product_baseline":"checkpoint","cycle":1,"frames":3,"compared_pixels":368160,"cycle_wall_ms":15.157500000,"private_bytes":27459584,"working_set_bytes":50733056,"process_cpu_ticks":5468750,"native_resources":4,"native_resource_bytes":1376256,"generation":1,"native_pending":0,"logical_pending":0,"retained_upload_buffers":0,"retained_upload_bytes":0,"total_upload_created":108,"total_upload_reused":0,"retained_command_lists":0,"total_command_created":53,"total_command_reused":0,"retained_geometry_entries":0,"retained_geometry_bytes":0,"retained_layout_entries":0}
+69: {"product_baseline":"frame","index":4,"cycle":2,"workload":"steady","cpu_frame_ms":0.727200000,"completion_wait_ms":1.304900000,"update_ms":0.007600000,"layout_ms":null,"display_list_ms":0.011000000,"prepare_ms":0.114700000,"upload_ms":0.078400000,"record_ms":0.291200000,"submit_ms":0.043800000,"present_call_ms":0.136600000,"gpu_pass_ms":0.857600000,"draw_calls":2,"scissor_calls":0,"geometry_upload_bytes":9420,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":3,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+69: {"product_baseline":"frame","index":5,"cycle":2,"workload":"popup_open","cpu_frame_ms":1.062400000,"completion_wait_ms":2.077200000,"update_ms":0.009800000,"layout_ms":0.008900000,"display_list_ms":0.014100000,"prepare_ms":0.281000000,"upload_ms":0.098800000,"record_ms":0.445800000,"submit_ms":0.049100000,"present_call_ms":0.086900000,"gpu_pass_ms":0.824700000,"draw_calls":2,"scissor_calls":0,"geometry_upload_bytes":9836,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":3,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+69: {"product_baseline":"frame","index":6,"cycle":2,"workload":"popup_close","cpu_frame_ms":1.161500000,"completion_wait_ms":2.066700000,"update_ms":0.012100000,"layout_ms":0.009500000,"display_list_ms":0.013500000,"prepare_ms":0.205900000,"upload_ms":0.095200000,"record_ms":0.470200000,"submit_ms":0.080900000,"present_call_ms":0.171600000,"gpu_pass_ms":0.855700000,"draw_calls":2,"scissor_calls":0,"geometry_upload_bytes":9420,"texture_upload_bytes":0,"submissions":1,"composition_targets_created":3,"composition_targets_reused":0,"upload_buffers_created":2,"upload_buffers_reused":0,"command_lists_created":1,"command_lists_reused":0,"clipped_glyph_quads":0,"prepared_geometry_reused":false,"layout_cache_hit":false}
+69: {"product_baseline":"checkpoint","cycle":2,"frames":6,"compared_pixels":736320,"cycle_wall_ms":14.508400000,"private_bytes":26345472,"working_set_bytes":49700864,"process_cpu_ticks":5625000,"native_resources":4,"native_resource_bytes":1376256,"generation":1,"native_pending":0,"logical_pending":0,"retained_upload_buffers":0,"retained_upload_bytes":0,"total_upload_created":120,"total_upload_reused":0,"retained_command_lists":0,"total_command_created":59,"total_command_reused":0,"retained_geometry_entries":0,"retained_geometry_bytes":0,"retained_layout_entries":0}
+69: {"product_baseline":"complete","frames":6,"compared_pixels":736320,"correctness":true,"close":true}
+ 69/116 Test  #69: sdk_settings_product_baseline_smoke ........   Passed    0.57 sec
+test 70
+        Start  70: sdk_settings_warp_theme_editor
+
+70: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify-theme-editor" "--warp"
+70: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+70: Test timeout computed to be: 60
+70: {"settings_theme_editor":"passed","invalid_pixels_preserved":true,"reset_pixels":122720,"state_retained":true,"validation_errors":null,"adapter":"Microsoft Basic Render Driver"}
+ 70/116 Test  #70: sdk_settings_warp_theme_editor .............   Passed    0.50 sec
+test 71
+        Start  71: sdk_settings_warp_platform
+
+71: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify-platform" "--warp"
+71: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+71: Test timeout computed to be: 90
+71: {"settings_platform":"passed","independent_hwnds":2,"dpi_percent":[100,125,200],"client_extents":[[384,236],[480,295],[768,472]],"drag_drop":"registered_ole_fixture","clipboard":"utf16_fixture","physical_monitor_move":false,"common_application_host":true,"common_ime_tokens":true,"minimize_restore_protocol":true,"adapter":"Microsoft Basic Render Driver","validation_errors":null}
+ 71/116 Test  #71: sdk_settings_warp_platform .................   Passed    0.51 sec
+test 72
+        Start  72: sdk_common_screens_warp
+
+72: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_common_screens.exe "--warp"
+72: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+72: Test timeout computed to be: 180
+72: {"screen":"settings","events":8,"saves":1,"username_scalar_limit":32,"status":"passed"}
+72: {"screen":"dashboard","model_rows":100000,"peak_submitted_rows":10,"selected":99999,"wide_columns":3,"latency_ms":null,"status":"passed"}
+72: {"screen":"editor","saves":3,"drops":2,"selected":"Cube","x":2.5,"status":"passed"}
+72: {"screen":"m1","model_rows":100000,"peak_submitted_rows":10,"selected":99999,"wide_columns":4,"latency_ms":42,"status":"passed"}
+72: {"route":"d3d12","adapter":"Microsoft Basic Render Driver","captures":19,"pixels_read":19380000,"color_probes":32,"validation_errors":null}
+ 72/116 Test  #72: sdk_common_screens_warp ....................   Passed    0.33 sec
+test 73
+        Start  73: sdk_adapter_mock_contracts
+
+73: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_adapter_tests.exe "--mock"
+73: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+73: Test timeout computed to be: 60
+73: {"route":"mock","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","recorded_draws":3,"unsupported_backend":true,"thread_affinity":true,"invalid_geometry_cases":18,"invalid_dpi_cases":4}
+ 73/116 Test  #73: sdk_adapter_mock_contracts .................   Passed    0.02 sec
+test 74
+        Start  74: sdk_adapter_pin_rejection
+
+74: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/reject_modified_sdk.py" "--source" "D:/source/GraphicsUI" "--snapshot" "D:/source/GraphicsUI/.deps/sdk-stable-verified" "--scratch" "D:/source/GraphicsUI/out/sdk-adapter-guard" "--cmake" "C:/Users/black/AppData/Local/Programs/CLion/bin/cmake/win/x64/bin/cmake.exe" "--python" "C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe" "--generator" "Ninja" "--platform=" "--make-program=C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" "--product-adapter"
+74: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+74: Test timeout computed to be: 150
+74: Expected rejection: changed SDK header blocked during CMake configuration; original snapshot preserved
+74: Expected rejection: product adapter refuses compatibility mode
+ 74/116 Test  #74: sdk_adapter_pin_rejection ..................   Passed    2.40 sec
+test 75
+        Start  75: sdk_adapter_external_target_contracts
+
+75: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_external_sdk_target.py" "--source" "D:/source/GraphicsUI" "--sdk-source" "D:/source/GraphicsUI/.deps/sdk-stable-verified" "--scratch" "D:/source/GraphicsUI/out/sdk-external-contracts" "--cmake" "C:/Users/black/AppData/Local/Programs/CLion/bin/cmake/win/x64/bin/cmake.exe" "--generator" "Ninja" "--platform=" "--make-program=C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" "--configuration" "Release"
+75: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+75: Test timeout computed to be: 1500
+75: Results: D:\source\GraphicsUI\out\sdk-external-contracts\external-1y3mwvwd
+75: PASS configure-missing_target.log
+75: PASS configure-invalid_type.log
+75: PASS configure-second_target.log
+75: PASS configure-invalid_mode.log
+75: PASS configure-snapshot_collision.log
+75: PASS configure-snapshot_path.log
+75: PASS configure-compatibility.log
+75: PASS configure-invalid_version.log
+75: PASS configure-unknown_version.log
+75: PASS configure-research.log
+75: PASS configure-adapter_disabled.log
+75: PASS configure-core_only.log
+75: PASS configure-source.log
+75: PASS build-source.log
+75: PASS test-source.log
+75: PASS install-sdk.log
+75: PASS configure-package.log
+75: PASS build-package.log
+75: PASS test-package.log
+75: {
+75:   "negative_configurations": [
+75:     "adapter_disabled",
+75:     "compatibility",
+75:     "invalid_mode",
+75:     "invalid_type",
+75:     "invalid_version",
+75:     "missing_target",
+75:     "research",
+75:     "second_target",
+75:     "snapshot_collision",
+75:     "snapshot_path",
+75:     "unknown_version"
+75:   ],
+75:   "core_only_configure": true,
+75:   "source": {
+75:     "archive": "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-1y3mwvwd\\source\\consumer-sdk\\GraphicsSDKCore.lib",
+75:     "link_fragments": [
+75:       "consumer-sdk\\GraphicsSDKCore.lib",
+75:       "consumer-sdk\\GraphicsSDKCore.lib"
+75:     ],
+75:     "source_target": true,
+75:     "fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+75:     "warp": false
+75:   },
+75:   "installed": {
+75:     "archive": "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-1y3mwvwd\\installed-sdk\\lib\\GraphicsSDKCore.lib",
+75:     "link_fragments": [
+75:       "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-1y3mwvwd\\installed-sdk\\lib\\GraphicsSDKCore.lib",
+75:       "D:\\source\\GraphicsUI\\out\\sdk-external-contracts\\external-1y3mwvwd\\installed-sdk\\lib\\GraphicsSDKCore.lib"
+75:     ],
+75:     "source_target": false,
+75:     "fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+75:     "warp": false
+75:   }
+75: }
+ 75/116 Test  #75: sdk_adapter_external_target_contracts ......   Passed   44.18 sec
+test 76
+        Start  76: sdk_vulkan_shader_identity
+
+76: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tools/generate_vulkan_shaders.py" "--check"
+76: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+76: Test timeout computed to be: 1500
+76: Vulkan shader source and 11 binary identities verified
+ 76/116 Test  #76: sdk_vulkan_shader_identity .................   Passed    0.08 sec
+test 77
+        Start  77: sdk_vulkan_shader_profile
+
+77: Test command: C:\Users\black\AppData\Local\Programs\Python\Python314\python.exe "D:/source/GraphicsUI/tests/test_vulkan_shader_profile.py"
+77: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+77: Test timeout computed to be: 1500
+77: ....
+77: ----------------------------------------------------------------------
+77: Ran 4 tests in 0.029s
+77: 
+77: OK
+ 77/116 Test  #77: sdk_vulkan_shader_profile ..................   Passed    0.12 sec
+test 78
+        Start  78: sdk_adapter_warp_external_surface
+
+78: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_external_surface_tests.exe "--warp"
+78: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+78: Test timeout computed to be: 120
+78: surface_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=23847 pixels=23808 exact_pixels=23808 max_delta=0 host_presents=6 host_resizes=1 validation=pass zero_copy=pass lifetime=pass adapter="Microsoft Basic Render Driver" adapter_id=106090 software=1 backend=d3d12 surface_format=rgba8
+ 78/116 Test  #78: sdk_adapter_warp_external_surface ..........   Passed    0.53 sec
+test 79
+        Start  79: sdk_adapter_warp_external_images
+
+79: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_external_image_tests.exe
+79: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+79: Test timeout computed to be: 120
+79: image_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=1132 exact_pixels=704 blend_pixels=256 max_delta=0 zero_copy=pass lifetime=pass validation=pass adapter="Microsoft Basic Render Driver" adapter_id=106090 software=1 backend=d3d12
+ 79/116 Test  #79: sdk_adapter_warp_external_images ...........   Passed    0.53 sec
+test 80
+        Start  80: sdk_adapter_warp_external_context
+
+80: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_external_context_tests.exe
+80: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+80: Test timeout computed to be: 120
+80: context_fingerprint=f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d checks=649 exact_pixels=576 host_submit=pass direct_submit=pass loss=pass validation=pass lifetime=pass
+ 80/116 Test  #80: sdk_adapter_warp_external_context ..........   Passed    0.91 sec
+test 81
+        Start  81: sdk_adapter_warp_contracts
+
+81: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_adapter_tests.exe "--warp"
+81: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+81: Test timeout computed to be: 120
+81: {"route":"d3d12","adapter":"Microsoft Basic Render Driver","adapter_id":106090,"software":true,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","validation_errors":null,"pixels_checked":652,"geometry_pixels_checked":712,"invalid_geometry_cases":18,"invalid_dpi_cases":4,"frame_cache_checks":14,"viewport_pixels_checked":112,"composition_pixels_checked":1004,"composition_pixels_exact":790,"composition_max_channel_delta":1,"visual_pixels_checked":2420,"visual_max_channel_delta":1,"visual_max_geometry_upload_bytes":1204,"deep_opacity_layers":1024,"deep_opacity_alpha":251,"glyph_reference_pixels":2688,"glyph_atlas_pages":3,"glyph_cached_entries":170,"glyph_color_layers":6,"glyph_texture_uploads":6}
+ 81/116 Test  #81: sdk_adapter_warp_contracts .................   Passed    0.18 sec
+test 82
+        Start  82: sdk_adapter_warp_lifetime
+
+82: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_adapter_lifetime_tests.exe "--warp-recover"
+82: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+82: Test timeout computed to be: 120
+82: {"adapter":"Microsoft Basic Render Driver","adapter_id":106090,"sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d","hidden_surface":true,"present_calls":0,"pixels_checked":400107,"native_pending_peak":2,"retained_pending_peak":4,"zero_poll_timeout":true,"recoveries":2,"device_generation":3,"blocked_recovery_native_code":-2005270523,"final_native_resources":0,"validation_errors":null}
+ 82/116 Test  #82: sdk_adapter_warp_lifetime ..................   Passed    0.25 sec
+test 83
+        Start  83: sdk_adapter_warp_viewport_reuse
+
+83: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_adapter_lifetime_tests.exe "--warp-viewport-reuse"
+83: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+83: Test timeout computed to be: 120
+83: {"viewport_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":347136,"bounded_resources":14}
+ 83/116 Test  #83: sdk_adapter_warp_viewport_reuse ............   Passed    0.19 sec
+test 84
+        Start  84: sdk_adapter_warp_composition_reuse
+
+84: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_adapter_lifetime_tests.exe "--warp-composition-reuse"
+84: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+84: Test timeout computed to be: 120
+84: {"composition_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":8643321,"retained_resources":4,"retained_bytes":2228224,"oversized_and_recovery":true}
+ 84/116 Test  #84: sdk_adapter_warp_composition_reuse .........   Passed    0.27 sec
+test 85
+        Start  85: sdk_adapter_warp_upload_reuse
+
+85: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_adapter_lifetime_tests.exe "--warp-upload-reuse"
+85: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+85: Test timeout computed to be: 120
+85: {"upload_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":2720768,"retained_upload_buffers":16,"retained_upload_bytes":281824,"oversized_and_recovery":true}
+ 85/116 Test  #85: sdk_adapter_warp_upload_reuse ..............   Passed    0.20 sec
+test 86
+        Start  86: sdk_adapter_warp_command_reuse
+
+86: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_adapter_lifetime_tests.exe "--warp-command-reuse"
+86: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+86: Test timeout computed to be: 120
+86: {"command_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":2608384,"retained_command_lists":1,"retained_native_bytes":65536,"recovery":true}
+ 86/116 Test  #86: sdk_adapter_warp_command_reuse .............   Passed    0.21 sec
+test 87
+        Start  87: sdk_adapter_warp_display_preparation
+
+87: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_adapter_lifetime_tests.exe "--warp-display-preparation"
+87: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+87: Test timeout computed to be: 120
+87: {"preparation_reuse":"passed","adapter":"Microsoft Basic Render Driver","validation":false,"pixels_checked":1985529,"clipped_quads":246,"fresh_draws":497,"batched_draws":8,"fresh_scissors":489,"retained_geometry_bytes":1970,"recovery":true}
+ 87/116 Test  #87: sdk_adapter_warp_display_preparation .......   Passed    0.20 sec
+test 88
+        Start  88: core_hello_world_snapshot_contracts
+
+88: Test command: C:\Users\black\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe "-DPROGRAM=D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless/gui_core_hello_world.exe" "-DEXPECTED=D:/source/GraphicsUI/examples/headless/snapshots/hello_world.txt" "-DACTUAL=D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless/hello_world-Release.actual.txt" "-P" "D:/source/GraphicsUI/examples/headless/compare_snapshot.cmake"
+88: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+88: Test timeout computed to be: 60
+88: -- Two runs matched D:/source/GraphicsUI/examples/headless/snapshots/hello_world.txt
+ 88/116 Test  #88: core_hello_world_snapshot_contracts ........   Passed    0.06 sec
+test 89
+        Start  89: core_settings_snapshot_contracts
+
+89: Test command: C:\Users\black\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe "-DPROGRAM=D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless/gui_core_settings.exe" "-DEXPECTED=D:/source/GraphicsUI/examples/headless/snapshots/settings.txt" "-DACTUAL=D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless/settings-Release.actual.txt" "-P" "D:/source/GraphicsUI/examples/headless/compare_snapshot.cmake"
+89: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+89: Test timeout computed to be: 60
+89: -- Two runs matched D:/source/GraphicsUI/examples/headless/snapshots/settings.txt
+ 89/116 Test  #89: core_settings_snapshot_contracts ...........   Passed    0.06 sec
+test 90
+        Start  90: core_example_lifetime_contracts
+
+90: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_settings.exe "--verify-lifetimes"
+90: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+90: Test timeout computed to be: 60
+90: Verified 64 complete Settings create/remove/remount/close cycles
+ 90/116 Test  #90: core_example_lifetime_contracts ............   Passed    0.01 sec
+test 91
+        Start  91: core_settings_style_contracts
+
+91: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_settings.exe "--verify-style"
+91: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+91: Test timeout computed to be: 60
+ 91/116 Test  #91: core_settings_style_contracts ..............   Passed    0.01 sec
+test 92
+        Start  92: core_settings_theme_preview_contracts
+
+92: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_settings.exe "--verify-theme-preview"
+92: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+92: Test timeout computed to be: 60
+92: {"theme_preview":"passed","invalid_draft_preserved_frame":true,"invalid_rule_preserved_theme":true,"separate_variants":true,"application_state_retained":true}
+ 92/116 Test  #92: core_settings_theme_preview_contracts ......   Passed    0.01 sec
+test 93
+        Start  93: core_settings_value_contracts
+
+93: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_settings.exe "--verify-values"
+93: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+93: Test timeout computed to be: 60
+ 93/116 Test  #93: core_settings_value_contracts ..............   Passed    0.01 sec
+test 94
+        Start  94: core_settings_editing_contracts
+
+94: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_settings.exe "--verify-editing"
+94: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+94: Test timeout computed to be: 60
+94: {"settings_editing":"passed","clipboard":"in_memory","saved":1}
+ 94/116 Test  #94: core_settings_editing_contracts ............   Passed    0.01 sec
+test 95
+        Start  95: core_settings_composition_contracts
+
+95: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_settings.exe "--verify-composition"
+95: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+95: Test timeout computed to be: 60
+95: Settings composition contracts passed
+ 95/116 Test  #95: core_settings_composition_contracts ........   Passed    0.01 sec
+test 96
+        Start  96: core_settings_accessibility_contracts
+
+96: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_settings.exe "--verify-accessibility"
+96: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+96: Test timeout computed to be: 60
+96: Settings accessibility contracts passed
+ 96/116 Test  #96: core_settings_accessibility_contracts ......   Passed    0.01 sec
+test 97
+        Start  97: core_settings_layout_reuse_contracts
+
+97: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_settings.exe "--verify-layout-reuse"
+97: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+97: Test timeout computed to be: 60
+97: {"settings_layout_reuse":"passed","slots":2,"alternating":8,"style_tree_resize_diagnostics":true}
+ 97/116 Test  #97: core_settings_layout_reuse_contracts .......   Passed    0.01 sec
+test 98
+        Start  98: core_inspector_contracts
+
+98: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_inspector.exe "--verify"
+98: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+98: Test timeout computed to be: 60
+98: {"component_inspector":"passed","live_settings":true,"remount_generation_changed":true,"hidden_selection":true,"wrong_thread_rejected":true,"interactive_commands":true}
+ 98/116 Test  #98: core_inspector_contracts ...................   Passed    0.01 sec
+test 99
+        Start  99: core_layout_debugger_contracts
+
+99: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_inspector.exe "--verify-layout"
+99: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+99: Test timeout computed to be: 60
+99: {"layout_debugger":"passed","settings_frame_reuse":true,"constraints":true,"cache_invalidation":true,"flex_final_offer":true}
+ 99/116 Test  #99: core_layout_debugger_contracts .............   Passed    0.01 sec
+test 100
+        Start 100: core_binding_inspector_contracts
+
+100: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_inspector.exe "--verify-bindings"
+100: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+100: Test timeout computed to be: 60
+100: {"binding_inspector":"passed","live_settings":true,"dynamic_dependencies":true,"rejected_update_kept_graph":true,"retired_generation":true,"broken_path_repaired":true,"expired_entry":true}
+100/116 Test #100: core_binding_inspector_contracts ...........   Passed    0.01 sec
+test 101
+        Start 101: core_virtual_list_contracts
+
+101: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_virtual_list.exe
+101: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+101: Test timeout computed to be: 60
+101: {"items":10000,"frames":257,"row_bound":7,"max_realized_rows":7,"max_recorded_draws":14,"total_realized_rows":1612,"selection_checks_passed":true}
+101: {"items":100000,"frames":257,"row_bound":7,"max_realized_rows":7,"max_recorded_draws":14,"total_realized_rows":1620,"selection_checks_passed":true}
+101/116 Test #101: core_virtual_list_contracts ................   Passed    0.05 sec
+test 102
+        Start 102: core_data_view_scale_contracts
+
+102: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_data_views.exe
+102: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+102: Test timeout computed to be: 60
+102: {"items":10000,"scroll_frames_per_view":33,"table_peak_rows":6,"table_peak_draws":24,"tree_peak_rows":6,"tree_peak_draws":12,"identity_checks_passed":true}
+102: {"items":100000,"scroll_frames_per_view":33,"table_peak_rows":7,"table_peak_draws":28,"tree_peak_rows":7,"tree_peak_draws":14,"identity_checks_passed":true}
+102/116 Test #102: core_data_view_scale_contracts .............   Passed    0.15 sec
+test 103
+        Start 103: core_visual_effects_contracts
+
+103: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_visual_effects.exe
+103: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+103: Test timeout computed to be: 60
+103: {"active_frames":240,"idle_ticks":240,"idle_rebuilds":0,"forced_idle_rebuilds":240,"draws_per_frame":4,"active_frame_p50_ns":1400,"active_frame_p95_ns":1500,"idle_sample_total_ns":1200,"forced_idle_total_ns":316700,"completion_and_cancel_passed":true}
+103/116 Test #103: core_visual_effects_contracts ..............   Passed    0.02 sec
+test 104
+        Start 104: core_settings_fixture_contracts
+
+104: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_screens.exe "settings"
+104: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+104: Test timeout computed to be: 60
+104: {"screen":"settings","events":8,"saves":1,"username_scalar_limit":32,"status":"passed"}
+104/116 Test #104: core_settings_fixture_contracts ............   Passed    0.02 sec
+test 105
+        Start 105: core_dashboard_fixture_contracts
+
+105: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_screens.exe "dashboard"
+105: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+105: Test timeout computed to be: 60
+105: {"screen":"dashboard","model_rows":100000,"peak_submitted_rows":10,"selected":99999,"wide_columns":3,"latency_ms":null,"status":"passed"}
+105/116 Test #105: core_dashboard_fixture_contracts ...........   Passed    0.02 sec
+test 106
+        Start 106: core_editor_fixture_contracts
+
+106: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_screens.exe "editor"
+106: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+106: Test timeout computed to be: 60
+106: {"screen":"editor","saves":3,"drops":2,"selected":"Cube","x":2.5,"status":"passed"}
+106/116 Test #106: core_editor_fixture_contracts ..............   Passed    0.01 sec
+test 107
+        Start 107: core_m1_fixture_contracts
+
+107: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_screens.exe "m1"
+107: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+107: Test timeout computed to be: 60
+107: {"screen":"m1","model_rows":100000,"peak_submitted_rows":10,"selected":99999,"wide_columns":4,"latency_ms":42,"status":"passed"}
+107/116 Test #107: core_m1_fixture_contracts ..................   Passed    0.02 sec
+test 108
+        Start 108: core_learning_counter_snapshot_contracts
+
+108: Test command: C:\Users\black\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe "-DPROGRAM=D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless/learning/gui_core_snapshot_learning.exe" "-DEXPECTED=D:/source/GraphicsUI/examples/headless/learning/counter.txt" "-DACTUAL=D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless/learning/counter-Release.actual.txt" "-P" "D:/source/GraphicsUI/examples/headless/learning/../compare_snapshot.cmake"
+108: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless/learning
+108: Test timeout computed to be: 60
+108: -- Two runs matched D:/source/GraphicsUI/examples/headless/learning/counter.txt
+108/116 Test #108: core_learning_counter_snapshot_contracts ...   Passed    0.06 sec
+test 109
+        Start 109: docking_demo_contracts
+
+109: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\docking\gui_docking_demo.exe
+109: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/docking
+109: Test timeout computed to be: 1500
+109: {"dock_demo":"passed","panes":4,"drag_cancel":true,"vertical_split":true,"keyboard_focus":true,"serialized_bytes":105}
+109/116 Test #109: docking_demo_contracts .....................   Passed    0.02 sec
+test 110
+        Start 110: docking_win32_contracts
+
+110: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\docking\gui_docking_win32.exe "--verify" "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/docking/dock-verified.layout"
+110: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/docking
+110: Test timeout computed to be: 60
+110: {"dock_win32":"passed","dpi_messages":[96,120,192],"real_owned_windows":3,"native_move_save_restore":true,"invalid_file_preserved_layout":true,"floating_dpi_changes":3,"redocked":3}
+110/116 Test #110: docking_win32_contracts ....................   Passed    0.06 sec
+test 111
+        Start 111: media_editor_demo_contracts
+
+111: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\media-editor\gui_media_editor_demo.exe
+111: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/media-editor
+111: Test timeout computed to be: 60
+111: {"media_editor_demo":"passed","tracks":8,"inserted":100000,"moved_in_one_edit":12500,"trimmed":4096,"erased":2048,"query_windows":2048,"max_visible":10,"insert_ms":16.4729,"move_ms":2.9785,"trim_ms":0.5036,"erase_ms":0.1332,"query_ms":2.7349,"cpu_clock":"steady_clock","reference_matches":true}
+111/116 Test #111: media_editor_demo_contracts ................   Passed    0.07 sec
+test 112
+        Start 112: media_editor_win32_contracts
+
+112: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\media-editor\gui_media_editor_win32.exe "--verify" "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/media-editor/media-editor-verified.layout"
+112: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/media-editor
+112: Test timeout computed to be: 60
+112: {"media_editor_win32":"passed","dpi":120,"clip_and_preview_pixels":true,"move_trim_group_cancel_scrub":true,"library_effects_audio":true,"inspector_repaint":true,"floating_layout_roundtrip":true,"zoom_delete":true}
+112/116 Test #112: media_editor_win32_contracts ...............   Passed    0.08 sec
+test 113
+        Start 113: game_editor_demo_contracts
+
+113: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\game-editor\gui_game_editor_demo.exe
+113: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/game-editor
+113: Test timeout computed to be: 60
+113: {"game_editor_demo":"passed","entities":8194,"windows":2048,"max_visible_rows":10,"console_limit":128,"shared_revision":true,"cycles_rejected":true,"selection_repaired":true,"utf8_names":true,"seed_ms":3.6026,"projection_ms":1.2717,"scroll_ms":0.8688}
+113/116 Test #113: game_editor_demo_contracts .................   Passed    0.03 sec
+test 114
+        Start 114: game_graph_demo_contracts
+
+114: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\game-editor\gui_game_graph_demo.exe
+114: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/game-editor
+114: Test timeout computed to be: 1500
+114: {"game_graph_demo":"passed","nodes":10000,"edges":19800,"windows":1024,"max_visible":25,"max_visited_cells":36,"reference_matches":true,"camera_pick":true,"query_and_reference_ms":21.4166}
+114/116 Test #114: game_graph_demo_contracts ..................   Passed    0.04 sec
+test 115
+        Start 115: game_editor_win32_contracts
+
+115: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\game-editor\gui_game_editor_win32.exe "--verify" "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/game-editor/game-editor-verified.layout"
+115: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/game-editor
+115: Test timeout computed to be: 60
+115: {"game_editor_win32":"passed","dpi_messages":[120,192],"hierarchy_and_viewport_selection":true,"inspector_console_pixels":true,"asset_create_assign":true,"parent_and_visibility":true,"cycle_and_asset_rejection":true,"floating_inspector":true,"layout_roundtrip":true,"subtree_delete":true}
+115/116 Test #115: game_editor_win32_contracts ................   Passed    0.17 sec
+test 116
+        Start 116: game_graph_win32_contracts
+
+116: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\game-editor\gui_game_editor_win32.exe "--verify-graph" "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/game-editor/game-graph-verified.layout"
+116: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/game-editor
+116: Test timeout computed to be: 60
+116: {"game_graph_win32":"passed","selection":true,"zoom_anchor":true,"pan":true,"capture_cancel":true,"scene_isolated":true}
+116/116 Test #116: game_graph_win32_contracts .................   Passed    0.03 sec
+
+100% tests passed, 0 tests failed out of 116
+
+Total Test time (real) = 106.94 sec

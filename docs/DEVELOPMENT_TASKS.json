@@ -226,15 +226,17 @@
         "P11-00",
         "P4-04",
         "P7-02",
-        "P11-12"
+        "P11-12",
+        "P11-13"
       ],
       "acceptance": "Core에 OS type 없음, 기존 key compatibility 및 host lifecycle, 각 OS native window/IME protocol fixture",
       "tests": "fake host, Win32/Linux native/AppKit integration and input trace; real IME P19-05",
       "evidence": [
-        "P11_APPLICATION_HOST.md"
+        "P11_APPLICATION_HOST.md",
+        "P11_WIN32_SETTINGS_HOST.md"
       ],
-      "blocked_conditions": "Linux native bridge와 Windows 제품 통합은 독립 착수 가능; AppKit은 macOS 실행 환경 확보 필요. P11-12의 hidden fixture를 모든 플랫폼 실제 native 수용으로 대체하지 않는다.",
-      "status_detail": "P11-12 portable Core/Win32 hidden protocol fixture 완료. 남은 범위: 기존 Win32 실제 product host/IMM32 연결과 Linux native window/input bridge 및 AppKit integration의 공통 protocol fixture. 실제 시스템 IME와 foreground 수용 P19-05."
+      "blocked_conditions": "Linux native bridge는 독립 착수 가능; AppKit은 macOS 실행 환경 확보 필요. Windows 제품/fixture 결과를 Linux/macOS native 수용으로 대체하지 않는다.",
+      "status_detail": "P11-12 portable Host/Win32 fixture 및 P11-13 실제 Win32 Settings/IMM32 공통 Host 제품 연동 완료. Linux native window/input bridge 및 AppKit integration의 common protocol fixture가 남음. 실제 시스템 IME와 foreground 수용은 P19-05."
     },
     {
       "id": "P11-12",
@@ -255,6 +257,24 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(portable Core·Win32 protocol fixture 범위): 창별 tree/dispatcher generation·canonical key·DPI/focus/capture/scroll·IME token/clipboard, fake Host 47/숨김 HWND 2개 native message 25 assertions. Windows Release 43/43·ASan 6/6·설치 1/1, Linux default O3 선택 3/3·O2 전체 38/38·설치 1/1. 기존 GCC13 O3 ICE와 초기 consumer 실패 보존. Linux/macOS native/제품 host는 P11-11."
+    },
+    {
+      "id": "P11-13",
+      "phase": "P11",
+      "title": "Win32 Settings 제품 Application Host 연동",
+      "status": "done",
+      "scope": "실제 SettingsHost 공유 ApplicationHost 창/session·canonical key/pointer/DPI/focus/capture 및 UTF-16/IMM32·clipboard bridge, 기존 GPU/DirectWrite/접근성 경로 유지",
+      "prerequisites": [
+        "P11-12"
+      ],
+      "acceptance": "기존 Settings 제품 창이 host 소유 Core tree/dispatcher를 사용; cross-window session/IME token, 실제 Win32 메시지 및 기존 pixel/수명 회귀 통과",
+      "tests": "WARP/physical D3D12 Settings IME·platform·text/pixel·hidden UIA/inspector; Core/headless regressions and ASan",
+      "evidence": [
+        "P11_WIN32_SETTINGS_HOST.md",
+        "../benchmarks/results/phase11/2026-11-29/win32-settings-application-host-01/manifest.json"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Win32 Settings 제품/fixture 범위): shared ApplicationHost의 실제 독립 tree/dispatcher·canonical key/pointer/DPI/focus/capture·UTF-16/IMM32 common token·clipboard. Windows Release 116/116, WARP/GTX validation-on 10/10(IME 235/텍스트 929 changed pixels, 3 DPI/2 HWND), ASan 21/21+validation 2/2, Linux headless O3 14/14. 초기 ASan 미빌드 fixture Not Run 보존."
     },
     {
       "id": "P12-01",
@@ -2249,7 +2269,8 @@
     "GUI-UP-08": [
       "P11-11",
       "P12-05",
-      "P11-12"
+      "P11-12",
+      "P11-13"
     ],
     "GUI-UP-09": [
       "P12-06"

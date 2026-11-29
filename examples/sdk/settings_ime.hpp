@@ -95,47 +95,105 @@ inline void cancelIme(HWND window) noexcept {
 
 class NameIme {
 public:
+    NameIme(ApplicationHost& host, HostWindowHandle window) noexcept : host_(host), window_(window) {}
+
     void start(Settings& settings) {
         end();
-        session_ = checked(settings.beginNameInput(), "read IME focus session");
-        if (!session_) return;
-        base_ = settings.name();
-        replaced_ = settings.nameSelection();
+        if (!checked(settings.beginNameInput(), "read IME focus session")) return;
+        checked(host_.beginComposition(window_), "begin Settings host composition");
     }
 
-    void end() noexcept {
-        session_.reset();
-        clearPreedit();
-        base_.clear();
+    void end() {
+        if (token_) {
+            const auto result = host_.cancelComposition(window_, *token_);
+            if (!result && result.error() != ErrorCode::stale_handle)
+                checked(result, "cancel Settings host composition");
+        }
+        clearSession();
     }
 
     bool synchronize(Settings& settings) {
-        if (session_ && (checked(settings.beginNameInput(), "verify IME focus session") != session_ ||
-                settings.nameSelection() != replaced_ || settings.name() != base_)) {
-            end();
-            return true;
-        }
-        return false;
+        const bool previous = active();
+        checked(host_.synchronizeInput(window_), "synchronize Settings host input");
+        if (token_ && (checked(settings.beginNameInput(), "verify IME focus session") != session_ ||
+                settings.nameSelection() != replaced_ || settings.name() != base_)) end();
+        return previous && !active();
     }
 
-    [[nodiscard]] Result<bool> update(Settings& settings, ImeUpdate update) {
-        if (synchronize(settings) || !session_) return std::unexpected(ErrorCode::stale_handle);
-        bool changed{};
-        if (update.result) {
-            auto value = clipboardUtf8(*update.result);
-            if (!value) return std::unexpected(value.error());
-            if (!value->empty()) {
-                const auto result = settings.editName(*session_, {TextEditAction::replace_selection, *value});
+    // Called only through the common host's validated UTF-8 token protocol.
+    // The Settings model retains its existing selection/preview and undo logic.
+    [[nodiscard]] Result<void> accept(Settings& settings, const HostTextEvent& event) {
+        if (event.action == HostTextAction::cancel) {
+            if (event.composition == token_) clearSession();
+            return {};
+        }
+        if (event.target != settings.handle(Control::username))
+            return std::unexpected(ErrorCode::invalid_argument);
+        const auto session = settings.beginNameInput();
+        if (!session) return std::unexpected(session.error());
+        if (!*session) return std::unexpected(ErrorCode::stale_handle);
+        if (!event.composition) {
+            if (event.action != HostTextAction::commit) return std::unexpected(ErrorCode::invalid_argument);
+            const auto changed = settings.editName(**session, {TextEditAction::replace_selection, event.utf8});
+            return changed ? Result<void>{} : Result<void>{std::unexpected(changed.error())};
+        }
+        if (event.action == HostTextAction::start) {
+            auto base = settings.name();
+            token_ = event.composition;
+            session_ = **session;
+            base_ = std::move(base);
+            replaced_ = settings.nameSelection();
+            clearPreedit();
+            return {};
+        }
+        if (event.composition != token_ || session_ != *session ||
+            settings.nameSelection() != replaced_ || settings.name() != base_)
+            return std::unexpected(ErrorCode::stale_handle);
+        if (event.action == HostTextAction::commit) {
+            if (!event.utf8.empty()) {
+                const auto result = settings.editName(*session_, {TextEditAction::replace_selection, event.utf8});
                 if (!result) {
                     clearPreedit();
                     return std::unexpected(result.error());
                 }
-                changed = *result;
-                base_ = settings.name();
-                replaced_ = settings.nameSelection();
             }
-            changed |= preview_.has_value();
+            clearSession();
+            return {};
+        }
+        if (event.action != HostTextAction::update) return std::unexpected(ErrorCode::invalid_argument);
+        if (event.utf8.empty()) {
             clearPreedit();
+            return {};
+        }
+        const auto [first, past] = std::minmax(replaced_.anchor, replaced_.caret);
+        auto projected = base_;
+        projected.replace(first, past - first, event.utf8);
+        auto valid = settings.validateNamePreview(*session_, projected);
+        if (!valid) return std::unexpected(valid.error());
+        const auto edges = checked(textBoundaries(*valid), "analyze IME preview");
+        const auto& graphemes = edges.graphemes;
+        const auto start = *std::prev(std::ranges::upper_bound(graphemes, first));
+        const auto stop = *std::ranges::lower_bound(graphemes, first + event.utf8.size());
+        const auto anchor = *std::ranges::lower_bound(graphemes, first + event.selection.anchor);
+        const auto caret = *std::ranges::lower_bound(graphemes, first + event.selection.caret);
+        preview_ = NameComposition{std::move(*valid), {anchor, caret}, {start, stop}};
+        return {};
+    }
+
+    [[nodiscard]] Result<bool> update(Settings& settings, ImeUpdate update) {
+        if (synchronize(settings) || !token_) return std::unexpected(ErrorCode::stale_handle);
+        bool changed{};
+        if (update.result) {
+            auto value = clipboardUtf8(*update.result);
+            if (!value) return std::unexpected(value.error());
+            changed = !value->empty() || preview_.has_value();
+            const auto committed = host_.commitComposition(window_, *token_, *value);
+            if (!committed) return std::unexpected(committed.error());
+            // IMM32 may report one result and a new preedit in the same
+            // message, or remain composing until END. A fresh common token
+            // captures the committed model's new caret/range.
+            const auto next = host_.beginComposition(window_);
+            if (!next) return std::unexpected(next.error());
         }
         if (!update.preedit && !update.cursor) return changed;
         const auto& wide = update.preedit ? *update.preedit : preedit_;
@@ -144,36 +202,37 @@ public:
         if (cursor > 0 && cursor < wide.size() && wide[cursor] >= 0xdc00 && wide[cursor] <= 0xdfff) --cursor;
         auto text = clipboardUtf8(wide);
         if (!text) return std::unexpected(text.error());
-        if (text->empty()) {
-            changed |= preview_.has_value();
-            clearPreedit();
-            return changed;
-        }
-        const auto prefix = clipboardUtf8(std::wstring_view(wide).substr(0, cursor));
+        auto prefix = clipboardUtf8(std::wstring_view(wide).substr(0, cursor));
         if (!prefix) return std::unexpected(prefix.error());
-        const auto [first, past] = std::minmax(replaced_.anchor, replaced_.caret);
-        auto projected = base_;
-        projected.replace(first, past - first, *text);
-        auto valid = settings.validateNamePreview(*session_, projected);
-        if (!valid) return std::unexpected(valid.error());
-        const auto edges = checked(textBoundaries(*valid), "analyze IME preview");
-        const auto& graphemes = edges.graphemes;
-        const auto start = *std::prev(std::ranges::upper_bound(graphemes, first));
-        const auto stop = *std::ranges::lower_bound(graphemes, first + text->size());
-        const auto caret = *std::ranges::lower_bound(graphemes, first + prefix->size());
-        if (update.preedit) preedit_ = std::move(*update.preedit);
-        cursor_ = cursor;
-        preview_ = NameComposition{std::move(*valid), {caret, caret}, {start, stop}};
-        return true;
+        changed |= preview_.has_value() || !text->empty();
+        const auto updated = host_.updateComposition(window_, *token_, *text, {prefix->size(), prefix->size()});
+        if (!updated) return std::unexpected(updated.error());
+        if (!token_) return std::unexpected(ErrorCode::stale_handle);
+        // A successful empty update cleared the backing preedit too.
+        if (!text->empty()) {
+            if (update.preedit) preedit_ = std::move(*update.preedit);
+            cursor_ = cursor;
+        }
+        return changed;
     }
 
-    bool active() const noexcept { return session_.has_value(); }
+    bool active() const noexcept { return token_.has_value(); }
+    std::optional<HostCompositionHandle> token() const noexcept { return token_; }
     const NameComposition* preview() const & noexcept { return preview_ ? &*preview_ : nullptr; }
     const NameComposition* preview() const && = delete;
 
 private:
     void clearPreedit() noexcept { preedit_.clear(); preview_.reset(); cursor_ = 0; }
+    void clearSession() noexcept {
+        token_.reset();
+        session_.reset();
+        clearPreedit();
+        base_.clear();
+    }
 
+    ApplicationHost& host_;
+    HostWindowHandle window_;
+    std::optional<HostCompositionHandle> token_;
     std::optional<TextInput::EditSession> session_;
     TextSelection replaced_;
     std::string base_;

@@ -1,0 +1,225 @@
+Start testing: Nov 29 01:31 UTC
+----------------------------------------------------------
+7/79 Testing: core_application_host_contracts
+7/79 Test: core_application_host_contracts
+Command: "/tmp/graphicsui/gui_core_application_host_tests"
+Directory: /tmp/graphicsui
+"core_application_host_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+application_host_checks=47 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_application_host_contracts" end time: Nov 29 01:31 UTC
+"core_application_host_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+56/79 Testing: core_settings_snapshot_contracts
+56/79 Test: core_settings_snapshot_contracts
+Command: "/usr/bin/cmake" "-DPROGRAM=/tmp/graphicsui/examples/headless/gui_core_settings" "-DEXPECTED=/ui/examples/headless/snapshots/settings.txt" "-DACTUAL=/tmp/graphicsui/examples/headless/settings-Release.actual.txt" "-P" "/ui/examples/headless/compare_snapshot.cmake"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_snapshot_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+-- Two runs matched /ui/examples/headless/snapshots/settings.txt
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_snapshot_contracts" end time: Nov 29 01:31 UTC
+"core_settings_snapshot_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+57/79 Testing: core_example_lifetime_contracts
+57/79 Test: core_example_lifetime_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-lifetimes"
+Directory: /tmp/graphicsui/examples/headless
+"core_example_lifetime_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+Verified 64 complete Settings create/remove/remount/close cycles
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_example_lifetime_contracts" end time: Nov 29 01:31 UTC
+"core_example_lifetime_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+58/79 Testing: core_settings_style_contracts
+58/79 Test: core_settings_style_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-style"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_style_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_style_contracts" end time: Nov 29 01:31 UTC
+"core_settings_style_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+59/79 Testing: core_settings_theme_preview_contracts
+59/79 Test: core_settings_theme_preview_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-theme-preview"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_theme_preview_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+{"theme_preview":"passed","invalid_draft_preserved_frame":true,"invalid_rule_preserved_theme":true,"separate_variants":true,"application_state_retained":true}
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_theme_preview_contracts" end time: Nov 29 01:31 UTC
+"core_settings_theme_preview_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+60/79 Testing: core_settings_value_contracts
+60/79 Test: core_settings_value_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-values"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_value_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_value_contracts" end time: Nov 29 01:31 UTC
+"core_settings_value_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+61/79 Testing: core_settings_editing_contracts
+61/79 Test: core_settings_editing_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-editing"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_editing_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+{"settings_editing":"passed","clipboard":"in_memory","saved":1}
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_editing_contracts" end time: Nov 29 01:31 UTC
+"core_settings_editing_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+62/79 Testing: core_settings_composition_contracts
+62/79 Test: core_settings_composition_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-composition"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_composition_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+Settings composition contracts passed
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_composition_contracts" end time: Nov 29 01:31 UTC
+"core_settings_composition_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+63/79 Testing: core_settings_accessibility_contracts
+63/79 Test: core_settings_accessibility_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-accessibility"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_accessibility_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+Settings accessibility contracts passed
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_accessibility_contracts" end time: Nov 29 01:31 UTC
+"core_settings_accessibility_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+64/79 Testing: core_settings_layout_reuse_contracts
+64/79 Test: core_settings_layout_reuse_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_settings" "--verify-layout-reuse"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_layout_reuse_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+{"settings_layout_reuse":"passed","slots":2,"alternating":8,"style_tree_resize_diagnostics":true}
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_layout_reuse_contracts" end time: Nov 29 01:31 UTC
+"core_settings_layout_reuse_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+65/79 Testing: core_inspector_contracts
+65/79 Test: core_inspector_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_inspector" "--verify"
+Directory: /tmp/graphicsui/examples/headless
+"core_inspector_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+{"component_inspector":"passed","live_settings":true,"remount_generation_changed":true,"hidden_selection":true,"wrong_thread_rejected":true,"interactive_commands":true}
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_inspector_contracts" end time: Nov 29 01:31 UTC
+"core_inspector_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+66/79 Testing: core_layout_debugger_contracts
+66/79 Test: core_layout_debugger_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_inspector" "--verify-layout"
+Directory: /tmp/graphicsui/examples/headless
+"core_layout_debugger_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+{"layout_debugger":"passed","settings_frame_reuse":true,"constraints":true,"cache_invalidation":true,"flex_final_offer":true}
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_layout_debugger_contracts" end time: Nov 29 01:31 UTC
+"core_layout_debugger_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+67/79 Testing: core_binding_inspector_contracts
+67/79 Test: core_binding_inspector_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_inspector" "--verify-bindings"
+Directory: /tmp/graphicsui/examples/headless
+"core_binding_inspector_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+{"binding_inspector":"passed","live_settings":true,"dynamic_dependencies":true,"rejected_update_kept_graph":true,"retired_generation":true,"broken_path_repaired":true,"expired_entry":true}
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_binding_inspector_contracts" end time: Nov 29 01:31 UTC
+"core_binding_inspector_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+71/79 Testing: core_settings_fixture_contracts
+71/79 Test: core_settings_fixture_contracts
+Command: "/tmp/graphicsui/examples/headless/gui_core_screens" "settings"
+Directory: /tmp/graphicsui/examples/headless
+"core_settings_fixture_contracts" start time: Nov 29 01:31 UTC
+Output:
+----------------------------------------------------------
+{"screen":"settings","events":8,"saves":1,"username_scalar_limit":32,"status":"passed"}
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"core_settings_fixture_contracts" end time: Nov 29 01:31 UTC
+"core_settings_fixture_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 29 01:31 UTC

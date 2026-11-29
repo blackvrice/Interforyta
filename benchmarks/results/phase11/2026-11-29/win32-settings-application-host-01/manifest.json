@@ -1,0 +1,325 @@
+{
+  "schema": 1,
+  "task": "P11-13",
+  "parent": "P11-11",
+  "date": "2026-11-29",
+  "ui_base_commit": "4c09643402e831108e263a3c5b0969f0ee69c4c8",
+  "scope": "Win32 real SettingsHost shared ApplicationHost, actual GPU/hidden or isolated HWND message/function fixture, native IMM32 and clipboard fixture payloads; Linux headless old path regression only.",
+  "sdk_stable_commit": "9ae01bb7cd7d5dae23f1064b20ee6641e0117848",
+  "stable_manifest_sha256": "02086f5212a09856d2714645f796a0367da74791c5dd8eb0e94acb07160fa07a",
+  "sdk_fingerprint": "f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d",
+  "sdk_pin_changed": false,
+  "environment": {
+    "windows": {
+      "compiler": "MSVC 19.44.35228.0",
+      "build": "Release, D3D12 ON,Vulkan OFF, verified SNAPSHOT, Core examples ON",
+      "software_adapter": "Microsoft Basic Render Driver",
+      "physical_adapter": "NVIDIA GeForce GTX 1660 SUPER",
+      "asan_flags": "/EHsc /fsanitize=address /Zi; /INCREMENTAL:NO /DEBUG",
+      "display": "hidden windows or isolated desktop; no actual user foreground or clipboard changes"
+    },
+    "linux": {
+      "platform": "Ubuntu 24.04.5 LTS x86_64 Docker Desktop/WSL2",
+      "image": "graphicssdk-llgl-linux-validation-pilot:20261030",
+      "image_id": "sha256:2e9e618b3c8caf84f00131363411ac013333c295aeaaead2589a986021fb3a88",
+      "compiler": "GCC 13.3.0",
+      "cmake": "3.28.3",
+      "configuration": "Release -O3 -DNDEBUG, no SDK, readonly source, network none"
+    }
+  },
+  "results": {
+    "initial_selected_ctest": "9/9",
+    "windows_release_full_ctest": "116/116",
+    "windows_validation_on_direct": "10/10",
+    "windows_asan_initial": "20/21; core_settings_fixture_contracts not run because gui_core_screens not built",
+    "windows_asan_final": "21/21",
+    "windows_asan_warp_validation_direct": "2/2 (IME, platform)",
+    "linux_headless_default_release_ctest": "14/14",
+    "shared_application_host": true,
+    "exact_tree_dispatcher_identity": true,
+    "independent_hwnds": 2,
+    "dpi_percent": [
+      100,
+      125,
+      200
+    ],
+    "client_extents": [
+      [
+        384,
+        236
+      ],
+      [
+        480,
+        295
+      ],
+      [
+        768,
+        472
+      ]
+    ],
+    "ime_fixtures": [
+      "ko",
+      "ja",
+      "zh"
+    ],
+    "ime_candidate_positions": 26,
+    "ime_changed_pixels": 235,
+    "text_grapheme_probes": 145,
+    "text_changed_pixels": 929,
+    "native_candidate_geometry_roundtrip": true,
+    "loaded_imm_layouts": {
+      "ko": true,
+      "ja": false,
+      "zh": false
+    },
+    "common_ime_token_reissue_stale_rejection": true,
+    "minimize_restore_protocol": true,
+    "settings_product_baseline_smoke_frames": 6,
+    "settings_product_baseline_exact_pixels": 736320,
+    "physical_profiler_unchanged_pixels": 122720,
+    "physical_theme_reset_pixels": 122720,
+    "explicit_validation_error_counters": 0,
+    "physical_monitor_move": false,
+    "actual_system_ime": false,
+    "actual_user_clipboard": false,
+    "actual_foreground_observation": false,
+    "linux_native_input": false,
+    "macos_native_input": false,
+    "performance_comparison": false
+  },
+  "implemented_source_sha256": {
+    "examples/headless/settings.hpp": "115c97b2462e5ea85f894a9815ba3b4fefecd864c0645a6b3efb805d1df83171",
+    "examples/sdk/settings.cpp": "a470bdf7d7d97e0c7b5dacade31c4fc86ba79b8dd42353629eba556abb9135b5",
+    "examples/sdk/settings_ime.hpp": "83c2715fe1adc9970207c871a00df91f0c058387feae047b0a07ab4139a7ba32",
+    "examples/win32_input.hpp": "6bd4b60fae148c2c9e6342df50b8c47ecffc4dc9ec2f1de608f6f3defc4bde6b",
+    "tests/win32_application_host_tests.cpp": "37de08f2a40049d54ebfe56bdc53c394d20d266367c45fe04bc33714d4023d7c",
+    ".github/workflows/core-contracts.yml": "5dee78cf3f2e4bf50a16b1945f8a0df3d2c43aec3c5714eeea232544f8376863",
+    ".github/workflows/sdk-adapter-contracts.yml": "07217d11090d973b628d07130e0a05182b276b3fc0fa8ab52258583213f9e80b"
+  },
+  "artifacts": {
+    "build-logs.zip": {
+      "bytes": 151174,
+      "sha256": "3d4f9823aeb784ff5fbaa2a6a2022a57b948ddb4a2ad7b992951cff605e98f05"
+    },
+    "external-sdk-consumer/configure-adapter_disabled.log": {
+      "bytes": 558,
+      "sha256": "4289bac2129ca2652f2f707b06cf8e63b34ea7b268af86fcfcc394df25d4f405"
+    },
+    "external-sdk-consumer/configure-compatibility.log": {
+      "bytes": 684,
+      "sha256": "4c8488cd99c71d4c43832751cf241bb4380f2404408bff156c5463bd91deb719"
+    },
+    "external-sdk-consumer/configure-core_only.log": {
+      "bytes": 525,
+      "sha256": "b0af6d6aeb2456bf9fa69cf5c637968a34a5c0a8827a18d632e7d84f21ab815c"
+    },
+    "external-sdk-consumer/configure-invalid_mode.log": {
+      "bytes": 514,
+      "sha256": "aaa81204d4f443d3e0ef31555555ac39825c4a73f84d031c37b9b1264fac0777"
+    },
+    "external-sdk-consumer/configure-invalid_type.log": {
+      "bytes": 649,
+      "sha256": "e723aa22edf9d737134b89292805733e2735d2371eb82946ad5717f16574afd8"
+    },
+    "external-sdk-consumer/configure-invalid_version.log": {
+      "bytes": 643,
+      "sha256": "74324960ae2273c4ef64242c711082ce60f4de3256f42c212f5b0f3c001653a0"
+    },
+    "external-sdk-consumer/configure-missing_target.log": {
+      "bytes": 651,
+      "sha256": "b039574ab0c2c406c8b670bdde6376e9627ee6031548d5155bd03f35f8d40fa6"
+    },
+    "external-sdk-consumer/configure-package.log": {
+      "bytes": 595,
+      "sha256": "949c3b57eceb692f32cf63ea0a5dd4dc03603f59e66a69b80ca6c6e739aae4c0"
+    },
+    "external-sdk-consumer/configure-research.log": {
+      "bytes": 558,
+      "sha256": "4289bac2129ca2652f2f707b06cf8e63b34ea7b268af86fcfcc394df25d4f405"
+    },
+    "external-sdk-consumer/configure-second_target.log": {
+      "bytes": 644,
+      "sha256": "adc43557c9bb47b93043bc200af67b1191c960234e5c54a4f47b7eff67ae9458"
+    },
+    "external-sdk-consumer/configure-snapshot_collision.log": {
+      "bytes": 700,
+      "sha256": "2c3a4653fb0e54bcd6e5aa4734c3fc59c37a0528ffa892e898617cd844c980ba"
+    },
+    "external-sdk-consumer/configure-snapshot_path.log": {
+      "bytes": 684,
+      "sha256": "4c8488cd99c71d4c43832751cf241bb4380f2404408bff156c5463bd91deb719"
+    },
+    "external-sdk-consumer/configure-source.log": {
+      "bytes": 594,
+      "sha256": "51eaf64ac62c097d321d70f965d268ab7a5bb8c9d54ab33a810c7aa1f4f1985a"
+    },
+    "external-sdk-consumer/configure-unknown_version.log": {
+      "bytes": 638,
+      "sha256": "b5b4962a38c59b255c9542150305871605af65399664ff90df510ffef618f936"
+    },
+    "external-sdk-consumer/install-sdk.log": {
+      "bytes": 2560,
+      "sha256": "62fc6f1a75bda729cc2e364cb7156c7015a167f79198bd5199a9a4340303ab6b"
+    },
+    "external-sdk-consumer/summary.json": {
+      "bytes": 1298,
+      "sha256": "155c78e2526f741b21389199c54d21a82c5f020189d07297d2c04a16f99946ed"
+    },
+    "external-sdk-consumer/test-package.log": {
+      "bytes": 974,
+      "sha256": "85aa245fab0a2a51920a853bc6383c512efb45bf4c5ef0dce60d6d759c3d9b72"
+    },
+    "external-sdk-consumer/test-source.log": {
+      "bytes": 970,
+      "sha256": "a980f150fe63f1c767e6b4375f0291d324ed4a1871dbf8fb3c91ccacbb87f578"
+    },
+    "linux-headless/configure.log": {
+      "bytes": 493,
+      "sha256": "8d74494b5eed7431f2d524d84c57caefaf9bec6ae882877b97e1840da3334f7a"
+    },
+    "linux-headless/console.log": {
+      "bytes": 7184,
+      "sha256": "3ccd01f234fcaa53833d5a90f990a436f39485aed3ae64b1cb666e814ee008cb"
+    },
+    "linux-headless/environment.log": {
+      "bytes": 737,
+      "sha256": "d8ccb5f7f1b9a4508185dc3d772f8afde849e9ed06df318f166e0a1a5e1373af"
+    },
+    "linux-headless/headless-detail.log": {
+      "bytes": 10500,
+      "sha256": "2fe00dca4ca59707a8a732c4fc04213dd2c7ae50a0a351e28d235208f7b9d6e4"
+    },
+    "linux-headless/headless-tests.log": {
+      "bytes": 8433,
+      "sha256": "a7ebe3593f1389d83630ad66e7729c993868bac813faffd7a8a4ac556ce28271"
+    },
+    "linux-headless/run-linux.sh": {
+      "bytes": 874,
+      "sha256": "570374639f8f006c62281ec28923714f94ee61f8bb9eb671c23b421401a5d0e8"
+    },
+    "validation-on/console.log": {
+      "bytes": 2860,
+      "sha256": "c0e288fa6ed1ceb851ef14a555000a4f1e1499bacb5d7827a6dd317b437160b1"
+    },
+    "validation-on/physical-ime.log": {
+      "bytes": 394,
+      "sha256": "1d30d27a22cfc5baf8276888b55d6ca7eba7fe062ab708e338881c7b33a34697"
+    },
+    "validation-on/physical-platform.log": {
+      "bytes": 379,
+      "sha256": "6c0c35daf732f6285d2593291643bdba611073829cf2658621b1509af872cee6"
+    },
+    "validation-on/physical-profiler.log": {
+      "bytes": 215,
+      "sha256": "12272d120c2f74d3182aa361c8abf88c40c7281f2c09e140ad729e2055384b27"
+    },
+    "validation-on/physical-text.log": {
+      "bytes": 167,
+      "sha256": "82524dd00e9e0eae19b53e17370c09276e466d2a17e14fafe3e486964fabbcd5"
+    },
+    "validation-on/physical-theme.log": {
+      "bytes": 176,
+      "sha256": "7b091f359264c0076f11d6a3ecb144c1f2d90a226dbfd8ce22e0405ef99fd9e9"
+    },
+    "validation-on/physical-viewport.log": {
+      "bytes": 1242,
+      "sha256": "7100b28bb1d6738e8bdc7ae38d6d72804f697566262de0c34e06ad48e264cfb4"
+    },
+    "validation-on/run-validation.ps1": {
+      "bytes": 1195,
+      "sha256": "7d6a3630bde3e7bdb5e29c4bd7987428fd8ae28ce3fa0e81547ee331f5becbbb"
+    },
+    "validation-on/summary.json": {
+      "bytes": 1390,
+      "sha256": "2c1a8276385c09cf2b53a39c3b5f2333cc6877a95a4e2436c8ba0aa3e115dfea"
+    },
+    "validation-on/warp-ime.log": {
+      "bytes": 394,
+      "sha256": "7a14e1c886fd7d82a6936c9b179e1b58b508e1360d06f1e089e310038477dc52"
+    },
+    "validation-on/warp-platform.log": {
+      "bytes": 379,
+      "sha256": "3431af64044cbb84ca7a6af352b9121feda4789677db3d57fd3e3aefb0c92e04"
+    },
+    "validation-on/warp-text.log": {
+      "bytes": 167,
+      "sha256": "dc71b6c109583182b864df9b20c2047d05df53c70cd762be93f2c842fb42d02b"
+    },
+    "validation-on/warp-viewport.log": {
+      "bytes": 1241,
+      "sha256": "7a6ad5854a0c1e0b360344eaa73b93609de8ad9503153a71274ea22e0203e8e9"
+    },
+    "windows-asan/asan-console.log": {
+      "bytes": 22283,
+      "sha256": "c36ff8a1c60cd001216c0335bd4a0b53149a80e4a97c26cfb4227bef14a17bf1"
+    },
+    "windows-asan/asan-detail.log": {
+      "bytes": 26428,
+      "sha256": "4e0ba2e48cbd3a12199936738fda0faa73ff803a9e30f2b311a32e54e630d4f9"
+    },
+    "windows-asan/asan-tests.log": {
+      "bytes": 22283,
+      "sha256": "56a030c406c4f9b9abb6cf576c0bb5acdfa922eda4b0f08670d84a337d6b37de"
+    },
+    "windows-asan/asan-validation-ime.log": {
+      "bytes": 394,
+      "sha256": "7a14e1c886fd7d82a6936c9b179e1b58b508e1360d06f1e089e310038477dc52"
+    },
+    "windows-asan/asan-validation-platform.log": {
+      "bytes": 379,
+      "sha256": "3431af64044cbb84ca7a6af352b9121feda4789677db3d57fd3e3aefb0c92e04"
+    },
+    "windows-asan/cache-profile.txt": {
+      "bytes": 647,
+      "sha256": "aa61135efea960f6dfa697f7b2387e1194a009c99ffb51aa2290db36ba9ec19d"
+    },
+    "windows-asan/configure.log": {
+      "bytes": 891,
+      "sha256": "43806e04d843bb3c5ba0b978120fbfd508c909dd32f2522655b99eda05ac1749"
+    },
+    "windows-asan/final-asan-console.log": {
+      "bytes": 20489,
+      "sha256": "5e4ebed0fe50affda336a2ef0a458d112fe172fe7028d55059581e671a3a6a60"
+    },
+    "windows-asan/final-asan-detail.log": {
+      "bytes": 26514,
+      "sha256": "b901a973f3cad2eb6c539b4dbd4fd68b1bc5cfa527863012efb8ef128dd7924a"
+    },
+    "windows-asan/final-asan-tests.log": {
+      "bytes": 20489,
+      "sha256": "5e4ebed0fe50affda336a2ef0a458d112fe172fe7028d55059581e671a3a6a60"
+    },
+    "windows-release/cache-profile.txt": {
+      "bytes": 633,
+      "sha256": "e14d63df66df69675582e7c2fbd3213e28a550b106fdc05bdf174f87a2b04d44"
+    },
+    "windows-release/configure.log": {
+      "bytes": 894,
+      "sha256": "7979c9afd4637fabcaff3005314a604d3bcbc79fecd25fca7e594f370842be7c"
+    },
+    "windows-release/final-console.log": {
+      "bytes": 109145,
+      "sha256": "8e2f746b77cb75be9a74b8aaaa4a0297f81d4df5c419f560f191f4a5d150d5ef"
+    },
+    "windows-release/final-detail.log": {
+      "bytes": 145712,
+      "sha256": "2c894ef78f0187bc134a89609dc36e6d23036115f9ae8e596571ba7635df181b"
+    },
+    "windows-release/final-tests.log": {
+      "bytes": 109093,
+      "sha256": "dadef51a66c190e94cd6299435429809f812648e9725b628ee379a48f1f3d433"
+    },
+    "windows-release/initial-console.log": {
+      "bytes": 7130,
+      "sha256": "1f0b12e62d2401992057017c0289a3bed7ffd1f95c08027258213ec675e6653c"
+    },
+    "windows-release/initial-detail.log": {
+      "bytes": 9438,
+      "sha256": "3370697cf322a3867bb2381718eb1105f80780f354d3ac905d91b18ee15edea1"
+    },
+    "windows-release/initial-tests.log": {
+      "bytes": 7130,
+      "sha256": "1f0b12e62d2401992057017c0289a3bed7ffd1f95c08027258213ec675e6653c"
+    }
+  }
+}

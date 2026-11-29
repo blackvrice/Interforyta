@@ -6,6 +6,8 @@ Per-Monitor DPI Awareness V2를 사용한다. 새 창은 해당 모니터에서 
 
 이름 필드는 OLE `CF_UNICODETEXT` 복사 드롭을 받아 전체 값을 교체한다. 성공한 드롭은 한 번의 실행 취소로 복원한다. 다른 컨트롤, 이동 전용 소스, 취소된 드래그, 줄바꿈, 손상된 UTF-16 또는 Settings의 길이 한계를 넘는 값은 거부한다. 붙여넣기도 동일한 UTF-16 읽기 및 Settings 검증을 사용한다. 영어 레이블 안에서 히브리어, 한국어, 숫자, 결합 문자와 이모지가 포함된 이름의 값과 그래핌 경계가 유지되는지 확인한다. [Win32 OLE 드롭 대상](https://learn.microsoft.com/en-us/windows/win32/api/oleidl/nn-oleidl-idroptarget) · [윈도우 스테이션별 클립보드](https://learn.microsoft.com/en-us/windows/win32/winstation/window-stations)
 
+**2026-11-29 P11-13 후속:** 실제 SettingsWindows는 하나의 ApplicationHost를 공유하고 각 HWND의 tree/dispatcher·metrics·focus/capture·composition token을 독립적으로 관리한다. WARP/GTX 두 창과 3개 DPI, minimize/restore protocol, stale common session 및 clipboard fixture를 확인했다. [제품 연동](P11_WIN32_SETTINGS_HOST.md). 물리 모니터 이동 및 실제 사용자 clipboard 조건은 그대로다.
+
 ## 검증 결과
 
 - Windows x64 Release Core 62개와 SDK·Settings 테스트 10개가 통과했다. 새 WARP 검증에서 100%·125%·200% DPI의 두 swapchain, 창별 프레임 티켓, 캡처 해제, 늦은 IME 결과 거부, OLE 드롭과 창 간 Unicode 편집을 확인했다.

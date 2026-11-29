@@ -1,0 +1,264 @@
+[OUTPUT] 
+Internal ctest changing into directory: /tmp/graphicsui
+
+[HANDLER_VERBOSE_OUTPUT] 
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/graphicsui/DartConfiguration.tcl
+Parse Config file:/tmp/graphicsui/DartConfiguration.tcl
+[HANDLER_OUTPUT] 
+Test project /tmp/graphicsui
+
+[HANDLER_VERBOSE_OUTPUT] 
+Constructing a list of tests
+
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 7
+[HANDLER_OUTPUT] 
+      Start  7: core_application_host_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+7: Test command: /tmp/graphicsui/gui_core_application_host_tests
+
+7: Working Directory: /tmp/graphicsui
+7: Test timeout computed to be: 60
+7: application_host_checks=47 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+[HANDLER_OUTPUT] 
+ 1/14 Test  #7: core_application_host_contracts .........
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 56
+
+[HANDLER_OUTPUT] 
+      Start 56: core_settings_snapshot_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+56: Test command: /usr/bin/cmake "-DPROGRAM=/tmp/graphicsui/examples/headless/gui_core_settings" "-DEXPECTED=/ui/examples/headless/snapshots/settings.txt" "-DACTUAL=/tmp/graphicsui/examples/headless/settings-Release.actual.txt" "-P" "/ui/examples/headless/compare_snapshot.cmake"
+
+56: Working Directory: /tmp/graphicsui/examples/headless
+56: Test timeout computed to be: 60
+56: -- Two runs matched /ui/examples/headless/snapshots/settings.txt
+[HANDLER_OUTPUT] 
+ 2/14 Test #56: core_settings_snapshot_contracts ........
+   Passed    0.02 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 57
+
+[HANDLER_OUTPUT] 
+      Start 57: core_example_lifetime_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+57: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-lifetimes"
+
+57: Working Directory: /tmp/graphicsui/examples/headless
+57: Test timeout computed to be: 60
+57: Verified 64 complete Settings create/remove/remount/close cycles
+[HANDLER_OUTPUT] 
+ 3/14 Test #57: core_example_lifetime_contracts .........
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 58
+
+[HANDLER_OUTPUT] 
+      Start 58: core_settings_style_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+58: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-style"
+
+58: Working Directory: /tmp/graphicsui/examples/headless
+58: Test timeout computed to be: 60
+[HANDLER_OUTPUT] 
+ 4/14 Test #58: core_settings_style_contracts ...........
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 59
+
+[HANDLER_OUTPUT] 
+      Start 59: core_settings_theme_preview_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+59: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-theme-preview"
+
+59: Working Directory: /tmp/graphicsui/examples/headless
+59: Test timeout computed to be: 60
+59: {"theme_preview":"passed","invalid_draft_preserved_frame":true,"invalid_rule_preserved_theme":true,"separate_variants":true,"application_state_retained":true}
+[HANDLER_OUTPUT] 
+ 5/14 Test #59: core_settings_theme_preview_contracts ...
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 60
+
+[HANDLER_OUTPUT] 
+      Start 60: core_settings_value_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+60: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-values"
+
+60: Working Directory: /tmp/graphicsui/examples/headless
+60: Test timeout computed to be: 60
+[HANDLER_OUTPUT] 
+ 6/14 Test #60: core_settings_value_contracts ...........
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 61
+
+[HANDLER_OUTPUT] 
+      Start 61: core_settings_editing_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+61: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-editing"
+
+61: Working Directory: /tmp/graphicsui/examples/headless
+61: Test timeout computed to be: 60
+61: {"settings_editing":"passed","clipboard":"in_memory","saved":1}
+[HANDLER_OUTPUT] 
+ 7/14 Test #61: core_settings_editing_contracts .........
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 62
+
+[HANDLER_OUTPUT] 
+      Start 62: core_settings_composition_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+62: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-composition"
+
+62: Working Directory: /tmp/graphicsui/examples/headless
+62: Test timeout computed to be: 60
+62: Settings composition contracts passed
+[HANDLER_OUTPUT] 
+ 8/14 Test #62: core_settings_composition_contracts .....
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 63
+
+[HANDLER_OUTPUT] 
+      Start 63: core_settings_accessibility_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+63: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-accessibility"
+
+63: Working Directory: /tmp/graphicsui/examples/headless
+63: Test timeout computed to be: 60
+63: Settings accessibility contracts passed
+[HANDLER_OUTPUT] 
+ 9/14 Test #63: core_settings_accessibility_contracts ...
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 64
+
+[HANDLER_OUTPUT] 
+      Start 64: core_settings_layout_reuse_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+64: Test command: /tmp/graphicsui/examples/headless/gui_core_settings "--verify-layout-reuse"
+
+64: Working Directory: /tmp/graphicsui/examples/headless
+64: Test timeout computed to be: 60
+64: {"settings_layout_reuse":"passed","slots":2,"alternating":8,"style_tree_resize_diagnostics":true}
+[HANDLER_OUTPUT] 
+10/14 Test #64: core_settings_layout_reuse_contracts ....
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 65
+
+[HANDLER_OUTPUT] 
+      Start 65: core_inspector_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+65: Test command: /tmp/graphicsui/examples/headless/gui_core_inspector "--verify"
+
+65: Working Directory: /tmp/graphicsui/examples/headless
+65: Test timeout computed to be: 60
+65: {"component_inspector":"passed","live_settings":true,"remount_generation_changed":true,"hidden_selection":true,"wrong_thread_rejected":true,"interactive_commands":true}
+[HANDLER_OUTPUT] 
+11/14 Test #65: core_inspector_contracts ................
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 66
+
+[HANDLER_OUTPUT] 
+      Start 66: core_layout_debugger_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+66: Test command: /tmp/graphicsui/examples/headless/gui_core_inspector "--verify-layout"
+
+66: Working Directory: /tmp/graphicsui/examples/headless
+66: Test timeout computed to be: 60
+66: {"layout_debugger":"passed","settings_frame_reuse":true,"constraints":true,"cache_invalidation":true,"flex_final_offer":true}
+[HANDLER_OUTPUT] 
+12/14 Test #66: core_layout_debugger_contracts ..........
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 67
+
+[HANDLER_OUTPUT] 
+      Start 67: core_binding_inspector_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+67: Test command: /tmp/graphicsui/examples/headless/gui_core_inspector "--verify-bindings"
+
+67: Working Directory: /tmp/graphicsui/examples/headless
+67: Test timeout computed to be: 60
+67: {"binding_inspector":"passed","live_settings":true,"dynamic_dependencies":true,"rejected_update_kept_graph":true,"retired_generation":true,"broken_path_repaired":true,"expired_entry":true}
+[HANDLER_OUTPUT] 
+13/14 Test #67: core_binding_inspector_contracts ........
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+test 71
+
+[HANDLER_OUTPUT] 
+      Start 71: core_settings_fixture_contracts
+
+[HANDLER_VERBOSE_OUTPUT] 
+
+71: Test command: /tmp/graphicsui/examples/headless/gui_core_screens "settings"
+
+71: Working Directory: /tmp/graphicsui/examples/headless
+71: Test timeout computed to be: 60
+71: {"screen":"settings","events":8,"saves":1,"username_scalar_limit":32,"status":"passed"}
+[HANDLER_OUTPUT] 
+14/14 Test #71: core_settings_fixture_contracts .........
+   Passed    0.00 sec
+[HANDLER_VERBOSE_OUTPUT] 
+
+The following tests passed:
+
+	core_application_host_contracts
+	core_settings_snapshot_contracts
+	core_example_lifetime_contracts
+	core_settings_style_contracts
+	core_settings_theme_preview_contracts
+	core_settings_value_contracts
+	core_settings_editing_contracts
+	core_settings_composition_contracts
+	core_settings_accessibility_contracts
+	core_settings_layout_reuse_contracts
+	core_inspector_contracts
+	core_layout_debugger_contracts
+	core_binding_inspector_contracts
+	core_settings_fixture_contracts
+[HANDLER_OUTPUT] 
+
+100% tests passed, 0 tests failed out of 14
+
+
+Total Test time (real) =   0.12 sec

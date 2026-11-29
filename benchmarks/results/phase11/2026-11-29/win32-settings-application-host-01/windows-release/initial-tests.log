@@ -1,0 +1,101 @@
+UpdateCTestConfiguration  from :D:/source/GraphicsUI/out/p11-13-settings-host-release-01/DartConfiguration.tcl
+Parse Config file:D:/source/GraphicsUI/out/p11-13-settings-host-release-01/DartConfiguration.tcl
+Test project D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 7
+    Start  7: core_application_host_contracts
+
+7: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_core_application_host_tests.exe
+7: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+7: Test timeout computed to be: 60
+7: application_host_checks=47 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+1/9 Test  #7: core_application_host_contracts ....   Passed    0.02 sec
+test 8
+    Start  8: application_host_win32_contracts
+
+8: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_win32_application_host_tests.exe
+8: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+8: Test timeout computed to be: 30
+8: win32_application_host_checks=25 hidden_hwnds=2 message_protocol=pass dpi=pass key=pass pointer=pass scroll=pass utf16=pass ime_fixture=pass clipboard_fixture=pass lifecycle=pass
+2/9 Test  #8: application_host_win32_contracts ...   Passed    0.03 sec
+test 63
+    Start 63: sdk_settings_warp_viewport
+
+63: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify" "--warp"
+63: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+63: Test timeout computed to be: 90
+63: {"prepare_submit_cpu_ms":0.529,"present_call_cpu_ms":0.7889,"gpu_pass_ms":1.2192,"gpu_query_wait_cpu_ms":0.4683,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+63: {"prepare_submit_cpu_ms":0.6698,"present_call_cpu_ms":0.1845,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+63: {"prepare_submit_cpu_ms":0.5862,"present_call_cpu_ms":0.0878,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+63: {"prepare_submit_cpu_ms":0.9376,"present_call_cpu_ms":0.0682,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+63: {"prepare_submit_cpu_ms":0.4759,"present_call_cpu_ms":0.1714,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+63: {"status":"passed","observed":false,"recovered":false,"adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d"}
+3/9 Test #63: sdk_settings_warp_viewport .........   Passed    0.16 sec
+test 64
+    Start 64: sdk_settings_warp_text_edit
+
+64: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify-text" "--warp"
+64: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+64: Test timeout computed to be: 90
+64: {"text_editing":"passed","grapheme_hit_probes":145,"changed_pixels":929,"clipboard":"injected_utf16","validation_errors":null,"adapter":"Microsoft Basic Render Driver"}
+4/9 Test #64: sdk_settings_warp_text_edit ........   Passed    0.09 sec
+test 65
+    Start 65: sdk_settings_warp_ime
+
+65: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify-ime" "--warp"
+65: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+65: Test timeout computed to be: 90
+65: {"ime_bridge":"passed","language_fixtures":["ko","ja","zh"],"dpi_scales":[1,1.25,2],"candidate_positions":26,"changed_pixels":235,"loaded_imm_layouts":{"ko":true,"ja":false,"zh":false},"native_context":true,"native_candidate_geometry_roundtrip":true,"end_before_result":true,"active_ime_verified":false,"validation_errors":null,"adapter":"Microsoft Basic Render Driver"}
+5/9 Test #65: sdk_settings_warp_ime ..............   Passed    0.09 sec
+test 66
+    Start 66: sdk_settings_accessibility
+
+66: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify-accessibility"
+66: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+66: Test timeout computed to be: 60
+66: {"settings_uia":"passed","isolated_desktop":true,"keyboard_focus":true,"native_value_event":true,"native_invoke_event":true,"retired_provider":true,"screen_reader_observed":false}
+6/9 Test #66: sdk_settings_accessibility .........   Passed    2.10 sec
+test 67
+    Start 67: sdk_settings_inspector
+
+67: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify-inspector"
+67: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+67: Test timeout computed to be: 30
+67: {"settings_inspector":"passed","owned_native_panel":true,"read_only_pick":true,"retired_selection":true,"layout_diagnostics":true,"binding_diagnostics":true}
+7/9 Test #67: sdk_settings_inspector .............   Passed    0.12 sec
+test 71
+    Start 71: sdk_settings_warp_platform
+
+71: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\gui_sdk_settings.exe "--verify-platform" "--warp"
+71: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+71: Test timeout computed to be: 90
+71: {"settings_platform":"passed","independent_hwnds":2,"dpi_percent":[100,125,200],"client_extents":[[384,236],[480,295],[768,472]],"drag_drop":"registered_ole_fixture","clipboard":"utf16_fixture","physical_monitor_move":false,"adapter":"Microsoft Basic Render Driver","validation_errors":null}
+8/9 Test #71: sdk_settings_warp_platform .........   Passed    0.22 sec
+test 98
+    Start 98: core_inspector_contracts
+
+98: Test command: D:\source\GraphicsUI\out\p11-13-settings-host-release-01\examples\headless\gui_core_inspector.exe "--verify"
+98: Working Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+98: Test timeout computed to be: 60
+98: {"component_inspector":"passed","live_settings":true,"remount_generation_changed":true,"hidden_selection":true,"wrong_thread_rejected":true,"interactive_commands":true}
+9/9 Test #98: core_inspector_contracts ...........   Passed    0.02 sec
+
+The following tests passed:
+	core_application_host_contracts
+	application_host_win32_contracts
+	sdk_settings_warp_viewport
+	sdk_settings_warp_text_edit
+	sdk_settings_warp_ime
+	sdk_settings_accessibility
+	sdk_settings_inspector
+	sdk_settings_warp_platform
+	core_inspector_contracts
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =   2.85 sec

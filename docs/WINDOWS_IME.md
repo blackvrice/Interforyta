@@ -4,6 +4,8 @@
 
 후보 목록이 열리거나 DPI가 바뀌면 DirectWrite 캐럿의 논리 사각형을 클라이언트 픽셀로 변환한다. 조합 창의 기본 표시는 비활성화하고 OS 후보 목록에는 캐럿을 가리지 않는 사각형을 전달한다. 포인터를 누르거나 포커스가 떠나면 조합을 취소한다. 이미 종료한 세션의 결과는 거부한다. 종료 메시지 직후 큐에 확정 결과가 있는 순서는 같은 세션에 한해 처리한다. [Win32 IME 표시 제어](https://learn.microsoft.com/en-us/windows/win32/intl/wm-ime-setcontext) · [후보창 배치](https://learn.microsoft.com/en-us/windows/win32/api/imm/nf-imm-immsetcandidatewindow) · [한국어 IME 메시지 순서 관측](https://chromium.googlesource.com/chromium/src/+/636e4e8cc471856b0a2aa1fe992b0ceddcbd4ca6/ui/base/ime/input_method_win_imm32.cc)
 
+**2026-11-29 P11-13 후속:** 실제 Settings 제품의 IMM32 GCS_COMPSTR/CURSORPOS/RESULTSTR를 공통 Host의 UTF-8 composition token 계약에 연결했다. 결합 결과+새 preedit에서 token 갱신 및 stale 거부, 원래 undo/픽셀/candidate geometry의 WARP/GTX validation-on 회귀를 확인했다. [제품 연동](P11_WIN32_SETTINGS_HOST.md). 아래 초기 실행 증거와 실제 IME 미완료 조건은 유지한다.
+
 ## 검증 범위
 
 숨긴 창의 제품 메시지 경로에 한국어·일본어·중국어 데이터를 주입했다. 조합 미리보기, UTF-16 커서, 확정 1회와 실행 취소, 종료 뒤 큐에 있는 결과, 잘못된 문자열과 포커스·선택 변경 뒤의 결과 거부를 검사했다. DPI 100%·125%·200%의 후보창 사각형과 D3D12 화면 밖 픽셀을 비교했다. 숨긴 창의 IMM 컨텍스트에 입력한 후보창 사각형도 같은 값으로 읽혔다. [자동 실행 원자료](../benchmarks/results/phase7/2026-11-25/windows-imm32-bridge-01/summary.json)

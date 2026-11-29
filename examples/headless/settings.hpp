@@ -2,6 +2,7 @@
 
 #include "example.hpp"
 
+#include <graphics-ui/core/application_host.hpp>
 #include <graphics-ui/core/controls.hpp>
 #include <graphics-ui/core/state_store.hpp>
 #include <graphics-ui/core/style.hpp>
@@ -101,9 +102,26 @@ inline ThemeDefinition settingsTheme(bool dark) {
 class Settings {
 public:
     Settings()
-        : tree_(checked(ComponentTree::create(), "create settings tree")),
+        : owned_tree_(checked(ComponentTree::create(), "create settings tree")), tree_(owned_tree_.get()),
           store_(checked(StateStore::create(*tree_), "create settings state")),
-          input_(checked(InputDispatcher::create(*tree_), "create settings input")) {
+          owned_input_(checked(InputDispatcher::create(*tree_), "create settings input")), input_(owned_input_.get()) {
+        initialize();
+    }
+
+    // Native hosts own the window tree/dispatcher. The borrowed context must
+    // remain alive through Settings shutdown; the independent headless path
+    // continues to own its original resources.
+    explicit Settings(HostWindowContext context)
+        : tree_(&context.tree), store_(checked(StateStore::create(*tree_), "create hosted settings state")),
+          input_(&context.input) {
+        initialize();
+    }
+
+    Settings(const Settings&) = delete;
+    Settings& operator=(const Settings&) = delete;
+
+private:
+    void initialize() {
         volume_ = checked(store_->define(Integer{50}, [](const StateValue& value) {
             const auto level = std::get<Integer>(value);
             return level >= 0 && level <= 100;
@@ -128,6 +146,7 @@ public:
         }), "bind Ctrl+S");
     }
 
+public:
     void mount(bool include_save) {
         const std::array<ComponentSpec, 10> components{{
             {std::nullopt, 1, key(Control::root)}, {0, 2, key(Control::title)}, {0, 1, key(Control::row)},
@@ -328,13 +347,22 @@ public:
 
     [[nodiscard]] bool pointer(PointerAction action, LayoutPoint point, KeyModifiers modifiers = KeyModifiers::none) {
         const auto hit = frame_.hitTest(point);
+        const bool dismissed = dismissPointerPopup(action, hit);
+        const auto result = checked(input_->dispatchPointer({action, pointer_id, point.x, point.y, PointerButton::primary, modifiers},
+                                                            hit), "dispatch settings pointer");
+        return finishHostInput(result) || dismissed;
+    }
+
+    [[nodiscard]] bool dismissPointerPopup(PointerAction action, std::optional<ComponentHandle> hit) {
         const bool dismissed = action == PointerAction::down && hit != handle(Control::language) &&
             checked(language_combo_->highlighted(), "read open language list").has_value();
         if (dismissed) language_combo_->dismiss();
-        const auto result = checked(input_->dispatchPointer({action, pointer_id, point.x, point.y, PointerButton::primary, modifiers},
-                                                            hit), "dispatch settings pointer");
+        return dismissed;
+    }
+
+    [[nodiscard]] bool finishHostInput(const DispatchResult& result) {
         rethrowInputError();
-        return result.handled || dismissed;
+        return result.handled;
     }
 
     [[nodiscard]] bool click(Control control) {
@@ -346,8 +374,7 @@ public:
 
     [[nodiscard]] bool keyEvent(KeyEvent event) {
         const auto result = checked(input_->dispatchKey(event), "dispatch Settings key");
-        rethrowInputError();
-        return result.handled;
+        return finishHostInput(result);
     }
 
     [[nodiscard]] bool saveWithShortcut() { return keyEvent({KeyAction::down, save_shortcut}); }
@@ -522,10 +549,11 @@ public:
     }
 
     void close() {
-        checked(tree_->close(), "close settings tree");
+        if (owned_tree_) checked(tree_->close(), "close settings tree");
+        else checked(tree_->commit({}), "unmount hosted Settings tree");
         require(!save_watch_.active() && !checked(input_->focus(), "read closed focus") &&
                 !checked(input_->capturedPointer(pointer_id), "read closed capture"), "Tree shutdown retained UI state");
-        checked(input_->close(), "close input");
+        if (owned_input_) checked(input_->close(), "close input");
         checked(store_->close(), "close state");
     }
 
@@ -675,9 +703,11 @@ private:
         }), "bind Settings name");
     }
 
-    std::unique_ptr<ComponentTree> tree_;
+    std::unique_ptr<ComponentTree> owned_tree_;
+    ComponentTree* tree_;
     std::unique_ptr<StateStore> store_;
-    std::unique_ptr<InputDispatcher> input_;
+    std::unique_ptr<InputDispatcher> owned_input_;
+    InputDispatcher* input_;
     std::optional<Button> save_button_;
     std::optional<Toggle> notifications_toggle_, theme_toggle_;
     std::optional<Slider> volume_slider_;

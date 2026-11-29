@@ -1,4 +1,5 @@
 #include "settings_ime.hpp"
+#include "../win32_input.hpp"
 #include "settings_accessibility_verify.hpp"
 #include "settings_frame_profile.hpp"
 #include "settings_inspector.hpp"
@@ -262,49 +263,28 @@ struct SettingsWindowBinding {
     }
 };
 
-std::optional<KeyCode> logicalControlKey(WPARAM key) noexcept {
-    switch (key) {
-    case VK_BACK: return backspace_key;
-    case VK_RETURN: return enter_key;
-    case VK_SPACE: return space_key;
-    case VK_ESCAPE: return escape_key;
-    case VK_HOME: return home_key;
-    case VK_END: return end_key;
-    case VK_LEFT: return left_key;
-    case VK_UP: return up_key;
-    case VK_RIGHT: return right_key;
-    case VK_DOWN: return down_key;
-    case VK_DELETE: return delete_key;
-    case 'A': case 'C': case 'S': case 'V': case 'X': case 'Y': case 'Z': return static_cast<KeyCode>(key);
-    default: return {};
-    }
-}
-
-KeyModifiers keyModifiers() noexcept {
-    auto modifiers = KeyModifiers::none;
-    if (GetKeyState(VK_SHIFT) < 0) modifiers = modifiers | KeyModifiers::shift;
-    if (GetKeyState(VK_CONTROL) < 0) modifiers = modifiers | KeyModifiers::control;
-    if (GetKeyState(VK_MENU) < 0) modifiers = modifiers | KeyModifiers::alt;
-    return modifiers;
-}
 
 struct NameCharacters {
     std::optional<TextInput::EditSession> session;
     wchar_t high_surrogate{};
 
-    bool append(Settings& settings, wchar_t code) {
+    bool append(Settings& settings, ApplicationHost& host, HostWindowHandle window, wchar_t code) {
         const auto current = checked(settings.beginNameInput(), "read Settings name input session");
         if (session != current) {
             session = current;
             high_surrogate = 0;
         }
-        if (!session) return false;
+        if (!session || !checked(host.state(window), "read Settings native focus").focused) {
+            high_surrogate = 0;
+            return false;
+        }
         if (code >= 0xd800 && code <= 0xdbff) {
             high_surrogate = code;
             return false;
         }
         const auto high = std::exchange(high_surrogate, wchar_t{});
-        if (code == L'\b') return apply(settings, {TextEditAction::erase_previous});
+        if (code == L'\b') return settings.finishHostInput(checked(host.key(window, {KeyAction::down, {backspace_key}}),
+            "route Settings character backspace"));
         if (code < 32 || code == 127) return false;
         const bool low = code >= 0xdc00 && code <= 0xdfff;
         if (low && !high) return false;
@@ -313,20 +293,21 @@ struct NameCharacters {
         const auto count = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, low ? encoded : encoded + 1, low ? 2 : 1,
                                                bytes, static_cast<int>(sizeof(bytes)), nullptr, nullptr);
         if (!count) return false;
-        return apply(settings, {TextEditAction::replace_selection, {bytes, static_cast<std::size_t>(count)}});
-    }
-
-    bool apply(Settings& settings, TextEdit edit) const {
-        auto changed = settings.editName(*session, edit);
+        const auto changed = host.commitText(window, {bytes, static_cast<std::size_t>(count)});
         if (!changed && (changed.error() == ErrorCode::invalid_argument || changed.error() == ErrorCode::limit_exceeded ||
                          changed.error() == ErrorCode::stale_handle)) return false;
-        return checked(std::move(changed), "edit Settings name input");
+        checked(changed, "commit Settings host text");
+        return true;
     }
 };
 
 struct WindowInput {
-    explicit WindowInput(Settings& settings) : settings(settings) {}
+    WindowInput(HWND window, Settings& settings, ApplicationHost& host, HostWindowHandle handle)
+        : settings(settings), host(host), handle(handle), native_window(window), ime(host, handle) {}
     Settings& settings;
+    ApplicationHost& host;
+    HostWindowHandle handle;
+    HWND native_window;
     NameCharacters characters;
     NameHitTester hits;
     NameIme ime;
@@ -337,6 +318,8 @@ struct WindowInput {
     std::function<Result<ImeUpdate>(HWND, WPARAM, LPARAM)> read = readIme;
     std::function<void(HWND, RECT, std::uint32_t)> place = placeIme;
     std::function<void(HWND)> cancel_native = cancelIme;
+    std::function<Result<std::string>(HWND)> read_clipboard = readClipboard;
+    std::function<Result<void>(HWND, std::string_view)> write_clipboard = writeClipboard;
     std::function<double(HWND)> scale = [](HWND window) { return GetDpiForWindow(window) / 96.0; };
     double reported_scale{};
     std::function<void()> paint, update_layout, toggle_profile, poll_profile, toggle_theme;
@@ -347,6 +330,62 @@ struct WindowInput {
     bool inspector_click{};
 
     double dpiScale(HWND window) const { return reported_scale > 0 ? reported_scale : scale(window); }
+
+    Result<void> acceptText(const HostTextEvent& event) noexcept {
+        try {
+            const auto result = ime.accept(settings, event);
+            if (event.action == HostTextAction::cancel) {
+                characters.high_surrogate = 0;
+                last_area.reset();
+                candidates = 1;
+                queued_result = false;
+            }
+            return result;
+        } catch (const std::bad_alloc&) {
+            return std::unexpected(ErrorCode::out_of_memory);
+        } catch (...) {
+            failure = std::current_exception();
+            return std::unexpected(ErrorCode::evaluation_failed);
+        }
+    }
+
+    void updateMetrics(HWND window, bool minimized = false) {
+        RECT client{};
+        require(GetClientRect(window, &client), "Read Settings host client extent");
+        const auto dpi = dpiScale(window);
+        const auto width = static_cast<std::uint32_t>(std::max(0L, client.right - client.left));
+        const auto height = static_cast<std::uint32_t>(std::max(0L, client.bottom - client.top));
+        if (minimized || !width || !height) {
+            cancelComposition(window);
+            characters.high_surrogate = 0;
+            selection_drag.reset();
+            inspector_click = false;
+        }
+        const auto previous = checked(host.state(handle), "read previous Settings host metrics");
+        checked(host.setMetrics(handle, {width, height, dpi, minimized || !width || !height}),
+            "update common Settings host metrics");
+        if ((minimized || !width || !height) && GetCapture() == window) ReleaseCapture();
+        // On restore the HWND may have retained OS focus across the SIZE
+        // transition. Do not revive the old component/IME lease.
+        if (previous.metrics.minimized && !minimized && width && height && GetFocus() == window)
+            checked(host.setFocused(handle, true), "restore Settings native focus");
+    }
+
+    void setNativeFocus(HWND window, bool focused) {
+        if (!focused) {
+            cancelComposition(window);
+            inspector_click = false;
+            characters.high_surrogate = 0;
+            selection_drag.reset();
+        }
+        checked(host.setFocused(handle, focused), "update common Settings native focus");
+        if (!focused && GetCapture() == window) ReleaseCapture();
+    }
+
+    void cancelCapture() {
+        selection_drag.reset();
+        checked(host.cancelPointers(handle), "cancel common Settings host capture");
+    }
 
     void refreshAccessibility(HWND window) {
         if (accessibility) accessibility->refresh(settings, dpiScale(window));
@@ -362,7 +401,9 @@ struct WindowInput {
         RECT client{};
         const auto dpi = dpiScale(window);
         if (dpi <= 0 || !ScreenToClient(window, &client_point) || !GetClientRect(window, &client) || !PtInRect(&client, client_point)) return false;
-        const LayoutPoint point{client_point.x / dpi, client_point.y / dpi};
+        const auto logical = host.toLogical(handle, {double(client_point.x), double(client_point.y)});
+        if (!logical) return false;
+        const auto point = *logical;
         return settings.frame().hitTest(point) == settings.handle(Control::username);
     }
 
@@ -377,7 +418,9 @@ struct WindowInput {
         return true;
     }
 
-    void routePointer(HWND window, PointerAction action, LayoutPoint point, KeyModifiers modifiers, double dpi) {
+    void routePointer(HWND window, PointerAction action, LayoutPoint physical, KeyModifiers modifiers) {
+        const auto point = checked(host.toLogical(handle, physical), "convert Settings physical pointer");
+        const auto dpi = checked(host.state(handle), "read Settings host DPI").metrics.dpi_scale;
         if (action == PointerAction::up && std::exchange(inspector_click, false)) return;
         if (action == PointerAction::down && modifiers == KeyModifiers::control && GetCapture() != window &&
             inspector && inspector->visible()) {
@@ -389,7 +432,9 @@ struct WindowInput {
         if (action == PointerAction::down) cancelComposition(window);
         const auto name = settings.handle(Control::username);
         const auto captor = checked(settings.input().capturedPointer(pointer_id), "read previous selection capture");
-        const bool handled = settings.pointer(action, point, modifiers);
+        const bool dismissed = settings.dismissPointerPopup(action, settings.frame().hitTest(point));
+        const bool handled = settings.finishHostInput(checked(host.pointer(handle,
+            {action, pointer_id, physical.x, physical.y, PointerButton::primary, modifiers}), "route common Settings pointer")) || dismissed;
         const auto session = checked(settings.beginNameInput(), "read selection focus");
         if (action == PointerAction::down) {
             const auto captured = checked(settings.input().capturedPointer(pointer_id), "read new selection capture");
@@ -410,13 +455,13 @@ struct WindowInput {
             GetCapture() != window) {
             SetCapture(window);
             if (GetCapture() != window)
-                checked(settings.input().dispatchPointer({PointerAction::cancel, pointer_id}), "cancel uncaptured Settings pointer");
+                cancelCapture();
         }
         if (action == PointerAction::up && GetCapture() == window) ReleaseCapture();
     }
 
     bool routeKey(HWND window, UINT message, WPARAM native_key, LPARAM detail, KeyModifiers modifiers) {
-        const bool down = message == WM_KEYDOWN;
+        const bool down = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
         const bool repeat = down && (detail & (1LL << 30));
         if (native_key == VK_F9 && down && modifiers == KeyModifiers::none && toggle_theme) {
             if (!repeat) toggle_theme();
@@ -440,12 +485,13 @@ struct WindowInput {
         }
         if (native_key == VK_TAB && down && (modifiers == KeyModifiers::none || modifiers == KeyModifiers::shift)) {
             cancelComposition(window);
-            checked(settings.input().moveFocus(modifiers == KeyModifiers::shift ? FocusDirection::backward :
-                FocusDirection::forward), "move Settings focus");
+            (void)settings.finishHostInput(checked(host.key(handle, {KeyAction::down, {keyCode(LogicalKey::tab), modifiers}, repeat}),
+                "route common Settings Tab"));
         } else if (down && native_key == VK_ESCAPE && ime.active()) {
             cancelComposition(window);
-        } else if (const auto key = logicalControlKey(native_key); key && !ime.active()) {
-            if (!settings.keyEvent({down ? KeyAction::down : KeyAction::up, {*key, modifiers}, repeat})) return false;
+        } else if (const auto key = win32LogicalKey(native_key); key && !ime.active()) {
+            if (!settings.finishHostInput(checked(host.key(handle, {down ? KeyAction::down : KeyAction::up,
+                {keyCode(*key), modifiers}, repeat}), "route common Settings key"))) return false;
             if (down) characters.high_surrogate = 0;
         } else return false;
         refreshAccessibility(window);
@@ -453,7 +499,7 @@ struct WindowInput {
         return down;
     }
 
-    void endComposition() noexcept {
+    void endComposition() {
         ime.end();
         characters.high_surrogate = 0;
         last_area.reset();
@@ -486,6 +532,74 @@ struct WindowInput {
     void rethrow() {
         if (const auto error = std::exchange(failure, {})) std::rethrow_exception(error);
     }
+};
+
+// The common session owns the one tree/dispatcher used by Settings. The
+// native HWND, renderer and IMM32 resources remain outside Core.
+class SettingsNativeSession {
+    struct WindowLease {
+        explicit WindowLease(std::shared_ptr<ApplicationHost> shared, HostWindowCallbacks callbacks)
+            : host(shared ? std::move(shared) : std::shared_ptr<ApplicationHost>(checked(ApplicationHost::create(), "create Settings application host"))),
+              handle(checked(host->openWindow({1, 1, 1, false}, std::move(callbacks)), "open Settings host window")) {}
+        ~WindowLease() noexcept { if (open) (void)host->closeWindow(handle); }
+        WindowLease(const WindowLease&) = delete;
+        WindowLease& operator=(const WindowLease&) = delete;
+        Result<void> retire() {
+            if (!std::exchange(open, false)) return {};
+            return host->closeWindow(handle);
+        }
+        std::shared_ptr<ApplicationHost> host;
+        HostWindowHandle handle;
+        bool open = true;
+    };
+
+public:
+    explicit SettingsNativeSession(HWND window, std::shared_ptr<ApplicationHost> shared = {})
+        : lease_(std::move(shared), {
+            [this](LayoutPoint point) { return settings_.frame().hitTest(point); }, {},
+            [this](const HostTextEvent& event) noexcept { return input_.acceptText(event); },
+            [this]() noexcept -> Result<std::string> {
+                try { return input_.read_clipboard(input_.native_window); }
+                catch (const std::bad_alloc&) { return std::unexpected(ErrorCode::out_of_memory); }
+                catch (...) { input_.failure = std::current_exception(); return std::unexpected(ErrorCode::evaluation_failed); }
+            },
+            [this](std::string_view text) noexcept -> Result<void> {
+                try { return input_.write_clipboard(input_.native_window, text); }
+                catch (const std::bad_alloc&) { return std::unexpected(ErrorCode::out_of_memory); }
+                catch (...) { input_.failure = std::current_exception(); return std::unexpected(ErrorCode::evaluation_failed); }
+            }}),
+          settings_(checked(lease_.host->context(lease_.handle), "borrow Settings host context")),
+          input_(window, settings_, *lease_.host, lease_.handle) {
+        input_.updateMetrics(window);
+        // Clipboard editing stays with TextInput, but the native callback is
+        // reached only through the focused common-window lease.
+        settings_.setNameClipboard({{}, [this] { return lease_.host->readClipboard(lease_.handle); },
+            [this](std::string_view value) { return lease_.host->writeClipboard(lease_.handle, value); }});
+    }
+    SettingsNativeSession(const SettingsNativeSession&) = delete;
+    SettingsNativeSession& operator=(const SettingsNativeSession&) = delete;
+    ~SettingsNativeSession() noexcept {
+        // Retire while Settings and WindowInput (the callback targets) are
+        // alive. Explicit close reports failure; destructor is the fallback.
+        if (lease_.open) {
+            try { close(); }
+            catch (...) { (void)lease_.retire(); }
+        }
+    }
+
+    Settings& settings() noexcept { return settings_; }
+    WindowInput& input() noexcept { return input_; }
+    void close() {
+        if (!lease_.open) return;
+        input_.setNativeFocus(input_.native_window, false);
+        settings_.close();
+        checked(lease_.retire(), "retire common Settings host window");
+    }
+
+private:
+    WindowLease lease_;
+    Settings settings_;
+    WindowInput input_;
 };
 
 bool recoverableImeError(ErrorCode error) noexcept {
@@ -539,6 +653,7 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
             input->refreshAccessibility(window);
             break;
         case WM_SIZE:
+            input->updateMetrics(window, key == SIZE_MINIMIZED);
             if (input->update_layout && key != SIZE_MINIMIZED) input->update_layout();
             input->refreshAccessibility(window);
             break;
@@ -565,23 +680,23 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
                 if (dpi <= 0) break;
                 const auto action = message == WM_LBUTTONDOWN ? PointerAction::down :
                     message == WM_LBUTTONUP ? PointerAction::up : PointerAction::move;
-                input->routePointer(window, action, {GET_X_LPARAM(detail) / dpi, GET_Y_LPARAM(detail) / dpi}, keyModifiers(), dpi);
+                input->routePointer(window, action, {double(GET_X_LPARAM(detail)), double(GET_Y_LPARAM(detail))}, nativeKeyModifiers());
                 return 0;
             }
             break;
+        case WM_SETFOCUS:
+            input->setNativeFocus(window, true);
+            input->refreshAccessibility(window);
+            InvalidateRect(window, nullptr, FALSE);
+            break;
         case WM_KILLFOCUS:
-            input->cancelComposition(window);
-            input->inspector_click = false;
-            input->characters.high_surrogate = 0;
-            input->selection_drag.reset();
-            checked(settings.input().setFocus({}), "clear Settings window focus");
-            if (GetCapture() == window) ReleaseCapture();
+            input->setNativeFocus(window, false);
             input->refreshAccessibility(window);
             InvalidateRect(window, nullptr, FALSE);
             break;
         case WM_CAPTURECHANGED:
-            input->selection_drag.reset();
-            checked(settings.input().dispatchPointer({PointerAction::cancel, pointer_id}), "cancel Settings pointer capture");
+        case WM_CANCELMODE:
+            input->cancelCapture();
             break;
         case WM_DPICHANGED:
             if (const auto dpi = HIWORD(key); dpi > 0) input->reported_scale = dpi / 96.0;
@@ -589,6 +704,7 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
                 require(SetWindowPos(window, nullptr, suggested->left, suggested->top, suggested->right - suggested->left,
                     suggested->bottom - suggested->top, SWP_NOACTIVATE | SWP_NOZORDER), "Apply Settings DPI bounds");
             }
+            input->updateMetrics(window, IsIconic(window) != FALSE);
             input->last_area.reset();
             if (input->update_layout) input->update_layout();
             input->position(window);
@@ -648,7 +764,7 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
             // GCS_RESULTSTR is the commit route, including when its native session has already ended.
             return 0;
         case WM_CHAR:
-            if (!input->ime.active() && input->characters.append(settings, static_cast<wchar_t>(key))) {
+            if (!input->ime.active() && input->characters.append(settings, input->host, input->handle, static_cast<wchar_t>(key))) {
                 input->refreshAccessibility(window);
                 InvalidateRect(window, nullptr, FALSE);
             }
@@ -661,16 +777,17 @@ LRESULT CALLBACK handleWindow(HWND window, UINT message, WPARAM key, LPARAM deta
     return DefWindowProcW(window, message, key, detail);
 }
 
-void verifyNameCharacters(Settings& settings) {
+void verifyNameCharacters(Settings& settings, WindowInput& input) {
+    input.setNativeFocus(input.native_window, true);
     settings.editName("");
     NameCharacters characters;
-    require(!characters.append(settings, 0xd83d) && characters.append(settings, 0xde42) &&
-            settings.name() == "\xf0\x9f\x99\x82" && characters.append(settings, L'\b') && settings.name().empty(),
+    require(!characters.append(settings, input.host, input.handle, 0xd83d) && characters.append(settings, input.host, input.handle, 0xde42) &&
+            settings.name() == "\xf0\x9f\x99\x82" && characters.append(settings, input.host, input.handle, L'\b') && settings.name().empty(),
             "Settings host did not commit and remove a complete UTF-16 pair");
-    require(!characters.append(settings, 0xd83d), "Settings host committed an incomplete UTF-16 pair");
+    require(!characters.append(settings, input.host, input.handle, 0xd83d), "Settings host committed an incomplete UTF-16 pair");
     checked(settings.input().setFocus({}), "clear Settings host input focus");
     checked(settings.input().setFocus(settings.handle(Control::username)), "refocus Settings host input");
-    require(!characters.append(settings, 0xde42) && settings.name().empty(), "Settings host reused a stale surrogate");
+    require(!characters.append(settings, input.host, input.handle, 0xde42) && settings.name().empty(), "Settings host reused a stale surrogate");
     settings.editName("Guest");
     checked(settings.input().setFocus({}), "reset Settings host input focus");
 }
@@ -745,8 +862,7 @@ void verifyNameEditing(Settings& settings, sdk::Renderer& renderer, bool validat
               << ",\"adapter\":" << std::quoted(renderer.selection().adapter->name) << "}\n";
 }
 
-void verifyNameIme(HWND window, Settings& settings, sdk::Renderer& renderer, bool validation) {
-    WindowInput input(settings);
+void verifyNameIme(HWND window, Settings& settings, WindowInput& input, sdk::Renderer& renderer, bool validation) {
     SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&input));
     const SettingsWindowBinding binding{window};
     std::optional<ImeUpdate> next;
@@ -771,6 +887,15 @@ void verifyNameIme(HWND window, Settings& settings, sdk::Renderer& renderer, boo
         ++positions;
     };
     input.scale = [&](HWND) { return dpi; };
+    struct RestoreNativeFixture {
+        WindowInput& input;
+        ~RestoreNativeFixture() {
+            input.read = readIme;
+            input.cancel_native = cancelIme;
+            input.place = placeIme;
+            input.scale = [](HWND sender) { return GetDpiForWindow(sender) / 96.0; };
+        }
+    } restore{input};
     const auto send = [&](UINT message, WPARAM wparam = 0, LPARAM lparam = 0) {
         SendMessageW(window, message, wparam, lparam);
         input.rethrow();
@@ -781,12 +906,16 @@ void verifyNameIme(HWND window, Settings& settings, sdk::Renderer& renderer, boo
         require(!next, "Expected IMM payload read was dropped");
     };
     const auto start = [&] {
+        input.updateMetrics(window);
+        send(WM_SETFOCUS);
         settings.editName("AoldZ");
         const auto session = checked(settings.beginNameInput(), "read fixture name session").value();
         checked(settings.selectName(session, {1, 4}), "select fixture composition range");
         settings.render(340);
         send(WM_IME_STARTCOMPOSITION);
-        require(input.ime.active() && !input.ime.preview() && area.has_value(), "Start did not capture the selected range");
+        require(input.ime.token().has_value() && !input.ime.preview() && area.has_value() &&
+                checked(input.host.state(input.handle), "read IME fixture host focus").focused,
+                "Start did not capture the selected range/common host token");
     };
     const auto render = [&](const DisplayList& list) {
         const sdk::OffscreenTarget target{425, 295, sdk::Format::rgba8_unorm, background};
@@ -836,7 +965,11 @@ void verifyNameIme(HWND window, Settings& settings, sdk::Renderer& renderer, boo
         }
         send(WM_CHAR, L'x');
         require(settings.name() == "AoldZ", "Ordinary character was admitted during composition");
+        const auto old_token = *input.ime.token();
         deliver(GCS_RESULTSTR | GCS_COMPSTR, {std::wstring(fixture.result), std::wstring(L"\u3042"), 1});
+        require(input.ime.token() && *input.ime.token() != old_token &&
+                input.host.updateComposition(input.handle, old_token, "stale", {5, 5}) == std::unexpected(ErrorCode::stale_handle),
+                "IMM result did not retire its common token before starting the next preedit");
         const auto expected = "A" + checked(clipboardUtf8(fixture.result), "convert fixture result") + "Z";
         require(settings.name() == expected && input.ime.preview() &&
                 input.ime.preview()->text == expected.substr(0, expected.size() - 1) + "\u3042Z",
@@ -853,15 +986,21 @@ void verifyNameIme(HWND window, Settings& settings, sdk::Renderer& renderer, boo
     start();
     deliver(GCS_COMPSTR | GCS_CURSORPOS, {{}, std::wstring(L"\xd83d\xde42"), 1});
     require(input.ime.preview()->caret == TextSelection{1, 1}, "Composition cursor split a UTF-16 surrogate pair");
+    const auto rejected_token = *input.ime.token();
     deliver(GCS_RESULTSTR, {std::wstring(33, L'a'), {}, {}});
-    require(settings.name() == "AoldZ" && !input.ime.preview(), "Rejected composition escaped the Settings bound");
+    require(settings.name() == "AoldZ" && !input.ime.preview() && input.ime.token() == rejected_token,
+            "Rejected composition escaped the Settings bound or consumed its token");
     deliver(GCS_COMPSTR, {{}, std::wstring(L"\xd83d"), {}});
     require(!input.ime.preview() && settings.name() == "AoldZ", "Ill-formed UTF-16 entered the preview");
     deliver(GCS_COMPSTR, {{}, std::wstring(L"\u4e2d"), {}});
     const auto reads_before_blur = reads;
+    const auto blurred_token = *input.ime.token();
     send(WM_KILLFOCUS);
-    require(!input.ime.preview() && cancels == 1 && !checked(settings.beginNameInput(), "read blurred Settings focus"),
-            "Focus loss did not cancel the active composition");
+    require(!input.ime.preview() && !input.ime.token() && cancels == 1 &&
+            !checked(input.host.state(input.handle), "read blurred host state").focused &&
+            !checked(settings.beginNameInput(), "read blurred Settings focus") &&
+            input.host.commitComposition(input.handle, blurred_token, "stale") == std::unexpected(ErrorCode::stale_handle),
+            "Focus loss did not retire the common composition/focus session");
     checked(settings.input().setFocus(settings.handle(Control::username)), "refocus Settings after IME blur");
     send(WM_IME_COMPOSITION, 0, GCS_RESULTSTR);
     send(WM_IME_ENDCOMPOSITION);
@@ -928,12 +1067,11 @@ void verifyNameIme(HWND window, Settings& settings, sdk::Renderer& renderer, boo
               << ",\"loaded_imm_layouts\":{\"ko\":" << std::boolalpha << loaded(LANG_KOREAN)
               << ",\"ja\":" << loaded(LANG_JAPANESE) << ",\"zh\":" << loaded(LANG_CHINESE) << "},\"native_context\":"
               << (native_context.get() != nullptr) << ",\"native_candidate_geometry_roundtrip\":" << native_candidate
-              << ",\"end_before_result\":true,\"active_ime_verified\":false,\"validation_errors\":"
+              << ",\"end_before_result\":true,\"common_ime_tokens\":true,\"active_ime_verified\":false,\"validation_errors\":"
               << (validation ? "0" : "null") << ",\"adapter\":" << std::quoted(renderer.selection().adapter->name) << "}\n";
 }
 
-void verifyAccessibility(HWND window, Settings& settings, HDESK desktop) {
-    WindowInput input(settings);
+void verifyAccessibility(HWND window, Settings& settings, WindowInput& input, HDESK desktop) {
     input.accessibility.emplace(window);
     SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&input));
     const SettingsWindowBinding binding{window};
@@ -962,8 +1100,7 @@ void verifyAccessibility(HWND window, Settings& settings, HDESK desktop) {
               << "\"native_value_event\":true,\"native_invoke_event\":true,\"retired_provider\":true,\"screen_reader_observed\":false}\n";
 }
 
-void verifyInspector(HWND window, Settings& settings) {
-    WindowInput input(settings);
+void verifyInspector(HWND window, Settings& settings, WindowInput& input) {
     input.managed = true;
     SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&input));
     const SettingsWindowBinding binding{window};
@@ -995,8 +1132,8 @@ void verifyInspector(HWND window, Settings& settings) {
     const auto pickSave = [&] {
         const auto point = settings.point(Control::save);
         const auto dpi = input.dpiScale(window);
-        input.routePointer(window, PointerAction::down, point, KeyModifiers::control, dpi);
-        input.routePointer(window, PointerAction::up, point, KeyModifiers::control, dpi);
+        input.routePointer(window, PointerAction::down, {point.x * dpi, point.y * dpi}, KeyModifiers::control);
+        input.routePointer(window, PointerAction::up, {point.x * dpi, point.y * dpi}, KeyModifiers::control);
     };
     const auto selectionLine = [&](ComponentHandle handle) {
         return L"Selection Save [" + std::to_wstring(handle.generation()) + L"]";
@@ -1056,8 +1193,10 @@ void verifyInspector(HWND window, Settings& settings) {
 
 class SettingsHost {
 public:
-    SettingsHost(const sdk::Options& options, const wchar_t* title, RenderColor viewport_color, bool reuse_layout = false)
-        : window_(createWindow(false, title)), renderer_(native(sdk::Renderer::create(options))), input_(settings_) {
+    SettingsHost(const sdk::Options& options, const wchar_t* title, RenderColor viewport_color, bool reuse_layout = false,
+                 std::shared_ptr<ApplicationHost> application = {})
+        : window_(createWindow(false, title)), session_(window(), std::move(application)),
+          settings_(session_.settings()), renderer_(native(sdk::Renderer::create(options))), input_(session_.input()) {
         settings_.enableLayoutReuse(reuse_layout);
         // The initial HWND chooses its monitor. Preserve the desired logical client size on that monitor.
         const auto dpi = GetDpiForWindow(window());
@@ -1071,6 +1210,7 @@ public:
         require(width && height, "Settings window has an empty initial client extent");
         width_ = width;
         height_ = height;
+        input_.updateMetrics(window());
         native(renderer_->registerFont(1, "Segoe UI"));
         native(renderer_->attachSurface({window(), width_, height_}));
         viewport_ = makeViewport(*renderer_, viewport_color);
@@ -1082,8 +1222,6 @@ public:
         input_.toggle_profile = [this] { toggleProfiler(); };
         input_.poll_profile = [this] { updateGpuProfile(); };
         input_.toggle_theme = [this] { toggleThemeEditor(); };
-        settings_.setNameClipboard({{}, [this] { return readClipboard(window()); },
-            [this](std::string_view value) { return writeClipboard(window(), value); }});
         layout();
         SetWindowLongPtrW(window(), GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&input_));
         binding_.emplace(window());
@@ -1112,9 +1250,8 @@ public:
         input_.cancelComposition(window());
         binding_.reset();
         input_.accessibility.reset();
-        checked(settings_.input().setFocus({}), "Retire Settings window focus");
         native(renderer_->detachSurface());
-        settings_.close();
+        session_.close();
     }
 
     [[nodiscard]] sdk::FrameTicket submitReadback() {
@@ -1256,9 +1393,10 @@ private:
 
     struct PendingProfile { std::uint64_t frame; sdk::FrameTicket ticket; };
     SettingsHwnd window_;
-    Settings settings_;
+    SettingsNativeSession session_;
+    Settings& settings_;
     std::unique_ptr<sdk::Renderer> renderer_;
-    WindowInput input_;
+    WindowInput& input_;
     sdk::ViewportImage viewport_;
     std::optional<SettingsWindowBinding> binding_;
     std::optional<NameDropRegistration> drop_;
@@ -1275,11 +1413,13 @@ private:
 
 class SettingsWindows {
 public:
-    explicit SettingsWindows(sdk::Options options, bool reuse_layout = false) : options_(options), reuse_layout_(reuse_layout) {}
+    explicit SettingsWindows(sdk::Options options, bool reuse_layout = false)
+        : options_(options), reuse_layout_(reuse_layout),
+          application_(checked(ApplicationHost::create(), "create shared Settings application host")) {}
 
     SettingsHost& open(int show_command) {
         const auto title = L"GraphicsUI Settings · " + std::to_wstring(next_window_);
-        auto host = std::make_unique<SettingsHost>(options_, title.c_str(), next_window_ % 2 ? green : orange, reuse_layout_);
+        auto host = std::make_unique<SettingsHost>(options_, title.c_str(), next_window_ % 2 ? green : orange, reuse_layout_, application_);
         host->show(show_command);
         host->input().rethrow();
         windows_.push_back(std::move(host));
@@ -1302,13 +1442,14 @@ public:
         for (const auto& host : windows_)
             if (host->routeThemeEditor(message)) return;
         WindowInput* input{};
-        if ((message.message == WM_KEYDOWN || message.message == WM_KEYUP) && message.hwnd && GetFocus() == message.hwnd) {
+        if ((message.message == WM_KEYDOWN || message.message == WM_KEYUP || message.message == WM_SYSKEYDOWN ||
+             message.message == WM_SYSKEYUP) && message.hwnd && GetFocus() == message.hwnd) {
             const auto host = std::ranges::find_if(windows_, [&](const auto& current) { return current->window() == message.hwnd; });
             if (host != windows_.end()) input = &(*host)->input();
         }
         bool translate = true;
         if (input && !input->close_requested) {
-            const auto modifiers = keyModifiers();
+            const auto modifiers = nativeKeyModifiers();
             if (message.message == WM_KEYDOWN && message.wParam == 'N' && modifiers == KeyModifiers::control && !input->ime.active()) {
                 if (!(message.lParam & (1LL << 30))) {
                     try { open(SW_SHOW); }
@@ -1325,6 +1466,7 @@ public:
 private:
     sdk::Options options_;
     bool reuse_layout_{};
+    std::shared_ptr<ApplicationHost> application_;
     std::vector<std::unique_ptr<SettingsHost>> windows_;
     unsigned next_window_ = 1;
 };
@@ -1656,6 +1798,14 @@ void verifyPlatform(const sdk::Options& options, bool reuse_layout) {
     const auto first_window = first.window(), second_window = second.window();
     const auto adapter = first.renderer().selection().adapter->name;
     require(first_window != second_window && IsWindow(first_window) && IsWindow(second_window), "Separate Settings HWNDs are required");
+    auto& application = first.input().host;
+    const auto first_handle = first.input().handle, second_handle = second.input().handle;
+    const auto first_context = checked(application.context(first_handle), "read first Settings host context");
+    const auto second_context = checked(application.context(second_handle), "read second Settings host context");
+    require(&application == &second.input().host && first_handle != second_handle &&
+            &first_context.tree == &first.settings().tree() && &second_context.tree == &second.settings().tree() &&
+            &first_context.input == &first.settings().input() && &second_context.input == &second.settings().input(),
+            "Settings product did not use one shared ApplicationHost and its independent contexts");
     const auto pixel = [&](const sdk::OffscreenImage& image, double dpi, RenderColor viewport) {
         const auto inset = static_cast<std::uint32_t>(24 * dpi), row = static_cast<std::uint32_t>(150 * dpi);
         require(image.width > inset && image.height > row && image.pixels[std::size_t(row) * image.width + image.width - inset] == viewport &&
@@ -1676,6 +1826,7 @@ void verifyPlatform(const sdk::Options& options, bool reuse_layout) {
     const auto chrome_width = current_outer.right - current_outer.left - current_client.right;
     const auto chrome_height = current_outer.bottom - current_outer.top - current_client.bottom;
     const auto sibling_scale = second.input().dpiScale(second_window);
+    const auto sibling_state = checked(application.state(second_handle), "read sibling host metrics");
     std::vector<std::pair<std::uint32_t, std::uint32_t>> dpi_extents;
     const auto resizeFirst = [&](UINT dpi) {
         // Keep the 200% outer rectangle within small hosted desktops to avoid native track-size limits.
@@ -1694,6 +1845,10 @@ void verifyPlatform(const sdk::Options& options, bool reuse_layout) {
         const auto image = native(first.renderer().finishFrame(first.submitReadback()));
         require(image.width == static_cast<std::uint32_t>(actual_client.right) && image.height == static_cast<std::uint32_t>(actual_client.bottom),
             "DPI resize did not match the native client rectangle");
+        const auto common = checked(application.state(first_handle), "read scaled Settings host metrics");
+        require(common.metrics == HostWindowMetrics{image.width, image.height, dpi / 96.0, false} &&
+                checked(application.state(second_handle), "read sibling host metrics").metrics == sibling_state.metrics,
+                "Native DPI/extent change did not synchronize only the target common window");
         pixel(image, dpi / 96.0, green);
         dpi_extents.emplace_back(image.width, image.height);
     };
@@ -1711,11 +1866,16 @@ void verifyPlatform(const sdk::Options& options, bool reuse_layout) {
     first.input().read = [](HWND, WPARAM, LPARAM) -> Result<ImeUpdate> { return ImeUpdate{{}, L"\ud55c", 1}; };
     SendMessageW(first_window, WM_IME_STARTCOMPOSITION, 0, 0);
     SendMessageW(first_window, WM_IME_COMPOSITION, 0, GCS_COMPSTR);
-    require(first.input().ime.preview() && !second.input().ime.preview(), "Composition started on the wrong window");
+    require(first.input().ime.preview() && first.input().ime.token() && !second.input().ime.preview(),
+        "Composition started on the wrong window or lacked a common token");
+    const auto old_native_token = *first.input().ime.token();
     SetFocus(second_window);
-    require(GetFocus() == second_window && !first.input().ime.preview() &&
-        !checked(first.settings().beginNameInput(), "Read retired window's input session"),
-        "Focus transfer left a name session in the previous window");
+    require(GetFocus() == second_window && !first.input().ime.preview() && !first.input().ime.token() &&
+        !checked(first.settings().beginNameInput(), "Read retired window's input session") &&
+        !checked(application.state(first_handle), "read retired common focus").focused &&
+        checked(application.state(second_handle), "read new common focus").focused &&
+        application.commitComposition(first_handle, old_native_token, "stale") == std::unexpected(ErrorCode::stale_handle),
+        "Focus transfer left a name session/common token in the previous window");
     SendMessageW(first_window, WM_IME_COMPOSITION, 0, GCS_RESULTSTR);
     require(first.settings().name() == "source" && second.settings().name() == "Guest", "A late IME result crossed Windows");
 
@@ -1727,6 +1887,21 @@ void verifyPlatform(const sdk::Options& options, bool reuse_layout) {
     SendMessageW(second_window, WM_CHAR, 0xde42, 0);
     SendMessageW(first_window, WM_CHAR, 0xde42, 0);
     require(first.settings().name().empty() && second.settings().name() == "receiver", "Partial surrogate survived a window transfer");
+    SendMessageW(second_window, WM_IME_STARTCOMPOSITION, 0, 0);
+    second.input().rethrow();
+    const auto minimized_token = second.input().ime.token();
+    require(minimized_token.has_value(), "Minimize fixture did not start common composition");
+    SendMessageW(second_window, WM_SIZE, SIZE_MINIMIZED, 0);
+    second.input().rethrow();
+    const auto minimized = checked(application.state(second_handle), "read minimized common state");
+    require(minimized.metrics.minimized && !minimized.focused && !second.input().ime.token() &&
+            application.commitComposition(second_handle, *minimized_token, "stale") == std::unexpected(ErrorCode::stale_handle),
+            "Minimize did not retire common native focus and composition");
+    SendMessageW(second_window, WM_SIZE, SIZE_RESTORED, 0);
+    second.input().rethrow();
+    require(!checked(application.state(second_handle), "read restored common state").metrics.minimized &&
+            !checked(second.settings().beginNameInput(), "read restored component focus"),
+            "Restore revived a minimized component edit session");
 
     const auto clientPoint = [](SettingsHost& host, Control control) {
         const auto point = host.settings().point(control);
@@ -1790,13 +1965,17 @@ void verifyPlatform(const sdk::Options& options, bool reuse_layout) {
     }
 
     std::wstring fixture_clipboard;
-    first.settings().setNameClipboard({{}, {}, [&](std::string_view value) -> Result<void> {
+    first.input().write_clipboard = [&](HWND sender, std::string_view value) -> Result<void> {
+        require(sender == first_window, "Clipboard write used another native window");
         auto encoded = nameUtf16(value);
         if (!encoded) return std::unexpected(encoded.error());
         fixture_clipboard = std::move(*encoded);
         return {};
-    }});
-    second.settings().setNameClipboard({{}, [&] { return clipboardUtf8(fixture_clipboard); }, {}});
+    };
+    second.input().read_clipboard = [&](HWND sender) -> Result<std::string> {
+        require(sender == second_window, "Clipboard read used another native window");
+        return clipboardUtf8(fixture_clipboard);
+    };
     const auto shortcut = [](SettingsHost& host, WPARAM key) {
         require(host.input().routeKey(host.window(), WM_KEYDOWN, key, 0, KeyModifiers::control), "Run Settings edit shortcut");
     };
@@ -1814,14 +1993,17 @@ void verifyPlatform(const sdk::Options& options, bool reuse_layout) {
     const auto survivor = second.submitReadback();
     SendMessageW(first_window, WM_CLOSE, 0, 0);
     windows.retireClosed();
-    require(!IsWindow(first_window) && IsWindow(second_window) && !windows.empty(), "Closing one Settings window terminated the other");
+    require(!IsWindow(first_window) && IsWindow(second_window) && !windows.empty() &&
+        application.state(first_handle) == std::unexpected(ErrorCode::stale_handle) &&
+        application.state(second_handle).has_value(), "Closing one Settings window retained its common session or terminated the other");
     effect = DROPEFFECT_COPY;
     require(retired_target->DragEnter(mixed.Get(), 0, receiver, &effect) == S_OK && effect == DROPEFFECT_NONE,
         "A retired OLE target accessed its former window");
     pixel(native(second.renderer().finishFrame(survivor)), sibling_scale, orange);
     SendMessageW(second_window, WM_CLOSE, 0, 0);
     windows.retireClosed();
-    require(windows.empty() && !IsWindow(second_window), "Last Settings window did not retire");
+    require(windows.empty() && !IsWindow(second_window) &&
+        application.state(second_handle) == std::unexpected(ErrorCode::stale_handle), "Last common Settings window did not retire");
     std::cout << "{\"settings_platform\":\"passed\",\"independent_hwnds\":2,\"dpi_percent\":[100,125,200],\"client_extents\":[";
     for (std::size_t index = 0; index < dpi_extents.size(); ++index) {
         if (index != 0) std::cout << ',';
@@ -1830,6 +2012,7 @@ void verifyPlatform(const sdk::Options& options, bool reuse_layout) {
     }
     std::cout << "],"
               << "\"drag_drop\":\"registered_ole_fixture\",\"clipboard\":\"utf16_fixture\",\"physical_monitor_move\":false,"
+              << "\"common_application_host\":true,\"common_ime_tokens\":true,\"minimize_restore_protocol\":true,"
               << "\"adapter\":" << std::quoted(adapter) << ",\"validation_errors\":" << (options.validation ? "0" : "null") << "}\n";
 }
 
@@ -1926,20 +2109,22 @@ int main(int argc, char** argv) {
             return EXIT_SUCCESS;
         }
         auto window = createWindow(observe);
-        Settings settings;
+        SettingsNativeSession session(window.get());
+        auto& settings = session.settings();
+        auto& input = session.input();
         settings.enableLayoutReuse(reuse_layout);
         if (desktop) {
-            if (checking_inspector) verifyInspector(window.get(), settings);
-            else verifyAccessibility(window.get(), settings, desktop->current);
-            settings.close();
+            if (checking_inspector) verifyInspector(window.get(), settings, input);
+            else verifyAccessibility(window.get(), settings, input, desktop->current);
+            session.close();
             return EXIT_SUCCESS;
         }
         auto renderer = native(sdk::Renderer::create(options));
         native(renderer->registerFont(1, "Segoe UI"));
         if (checking_edit || checking_ime) {
-            if (checking_ime) verifyNameIme(window.get(), settings, *renderer, validation);
+            if (checking_ime) verifyNameIme(window.get(), settings, input, *renderer, validation);
             else verifyNameEditing(settings, *renderer, validation);
-            settings.close();
+            session.close();
             return EXIT_SUCCESS;
         }
         RECT client{};
@@ -1947,9 +2132,9 @@ int main(int argc, char** argv) {
         const auto width = static_cast<std::uint32_t>(client.right);
         const auto height = static_cast<std::uint32_t>(client.bottom);
         native(renderer->attachSurface({window.get(), width, height}));
-        verifyNameCharacters(settings);
+        verifyNameCharacters(settings, input);
         verify(window.get(), *renderer, settings, observe, recover);
-        settings.close();
+        session.close();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return EXIT_FAILURE;

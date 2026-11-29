@@ -1,0 +1,152 @@
+Start testing: Nov 29 10:28 대한민국 표준시
+----------------------------------------------------------
+7/116 Testing: core_application_host_contracts
+7/116 Test: core_application_host_contracts
+Command: "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/gui_core_application_host_tests.exe"
+Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+"core_application_host_contracts" start time: Nov 29 10:28 대한민국 표준시
+Output:
+----------------------------------------------------------
+application_host_checks=47 window_isolation=pass dpi=pass capture=pass logical_keys=pass text_input=pass ime_tokens=pass clipboard=pass lifecycle=pass
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"core_application_host_contracts" end time: Nov 29 10:28 대한민국 표준시
+"core_application_host_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/116 Testing: application_host_win32_contracts
+8/116 Test: application_host_win32_contracts
+Command: "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/gui_win32_application_host_tests.exe"
+Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+"application_host_win32_contracts" start time: Nov 29 10:28 대한민국 표준시
+Output:
+----------------------------------------------------------
+win32_application_host_checks=25 hidden_hwnds=2 message_protocol=pass dpi=pass key=pass pointer=pass scroll=pass utf16=pass ime_fixture=pass clipboard_fixture=pass lifecycle=pass
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"application_host_win32_contracts" end time: Nov 29 10:28 대한민국 표준시
+"application_host_win32_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+63/116 Testing: sdk_settings_warp_viewport
+63/116 Test: sdk_settings_warp_viewport
+Command: "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/gui_sdk_settings.exe" "--verify" "--warp"
+Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+"sdk_settings_warp_viewport" start time: Nov 29 10:28 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"prepare_submit_cpu_ms":0.529,"present_call_cpu_ms":0.7889,"gpu_pass_ms":1.2192,"gpu_query_wait_cpu_ms":0.4683,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+{"prepare_submit_cpu_ms":0.6698,"present_call_cpu_ms":0.1845,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+{"prepare_submit_cpu_ms":0.5862,"present_call_cpu_ms":0.0878,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+{"prepare_submit_cpu_ms":0.9376,"present_call_cpu_ms":0.0682,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+{"prepare_submit_cpu_ms":0.4759,"present_call_cpu_ms":0.1714,"gpu_pass_ms":null,"gpu_query_wait_cpu_ms":null,"present_to_desktop_observation_ms":null,"readback_bytes":0,"texture_upload_bytes":0,"draw_calls":2}
+{"status":"passed","observed":false,"recovered":false,"adapter":"Microsoft Basic Render Driver","sdk_fingerprint":"f087dfc25690055367ae4df0fbb8d3b9533b348522ce3450e5d20997d0416f5d"}
+<end of output>
+Test time =   0.16 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_settings_warp_viewport" end time: Nov 29 10:28 대한민국 표준시
+"sdk_settings_warp_viewport" time elapsed: 00:00:00
+----------------------------------------------------------
+
+64/116 Testing: sdk_settings_warp_text_edit
+64/116 Test: sdk_settings_warp_text_edit
+Command: "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/gui_sdk_settings.exe" "--verify-text" "--warp"
+Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+"sdk_settings_warp_text_edit" start time: Nov 29 10:28 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"text_editing":"passed","grapheme_hit_probes":145,"changed_pixels":929,"clipboard":"injected_utf16","validation_errors":null,"adapter":"Microsoft Basic Render Driver"}
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_settings_warp_text_edit" end time: Nov 29 10:28 대한민국 표준시
+"sdk_settings_warp_text_edit" time elapsed: 00:00:00
+----------------------------------------------------------
+
+65/116 Testing: sdk_settings_warp_ime
+65/116 Test: sdk_settings_warp_ime
+Command: "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/gui_sdk_settings.exe" "--verify-ime" "--warp"
+Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+"sdk_settings_warp_ime" start time: Nov 29 10:28 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"ime_bridge":"passed","language_fixtures":["ko","ja","zh"],"dpi_scales":[1,1.25,2],"candidate_positions":26,"changed_pixels":235,"loaded_imm_layouts":{"ko":true,"ja":false,"zh":false},"native_context":true,"native_candidate_geometry_roundtrip":true,"end_before_result":true,"active_ime_verified":false,"validation_errors":null,"adapter":"Microsoft Basic Render Driver"}
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_settings_warp_ime" end time: Nov 29 10:28 대한민국 표준시
+"sdk_settings_warp_ime" time elapsed: 00:00:00
+----------------------------------------------------------
+
+66/116 Testing: sdk_settings_accessibility
+66/116 Test: sdk_settings_accessibility
+Command: "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/gui_sdk_settings.exe" "--verify-accessibility"
+Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+"sdk_settings_accessibility" start time: Nov 29 10:28 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"settings_uia":"passed","isolated_desktop":true,"keyboard_focus":true,"native_value_event":true,"native_invoke_event":true,"retired_provider":true,"screen_reader_observed":false}
+<end of output>
+Test time =   2.10 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_settings_accessibility" end time: Nov 29 10:29 대한민국 표준시
+"sdk_settings_accessibility" time elapsed: 00:00:02
+----------------------------------------------------------
+
+67/116 Testing: sdk_settings_inspector
+67/116 Test: sdk_settings_inspector
+Command: "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/gui_sdk_settings.exe" "--verify-inspector"
+Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+"sdk_settings_inspector" start time: Nov 29 10:29 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"settings_inspector":"passed","owned_native_panel":true,"read_only_pick":true,"retired_selection":true,"layout_diagnostics":true,"binding_diagnostics":true}
+<end of output>
+Test time =   0.12 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_settings_inspector" end time: Nov 29 10:29 대한민국 표준시
+"sdk_settings_inspector" time elapsed: 00:00:00
+----------------------------------------------------------
+
+71/116 Testing: sdk_settings_warp_platform
+71/116 Test: sdk_settings_warp_platform
+Command: "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/gui_sdk_settings.exe" "--verify-platform" "--warp"
+Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01
+"sdk_settings_warp_platform" start time: Nov 29 10:29 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"settings_platform":"passed","independent_hwnds":2,"dpi_percent":[100,125,200],"client_extents":[[384,236],[480,295],[768,472]],"drag_drop":"registered_ole_fixture","clipboard":"utf16_fixture","physical_monitor_move":false,"adapter":"Microsoft Basic Render Driver","validation_errors":null}
+<end of output>
+Test time =   0.22 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_settings_warp_platform" end time: Nov 29 10:29 대한민국 표준시
+"sdk_settings_warp_platform" time elapsed: 00:00:00
+----------------------------------------------------------
+
+98/116 Testing: core_inspector_contracts
+98/116 Test: core_inspector_contracts
+Command: "D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless/gui_core_inspector.exe" "--verify"
+Directory: D:/source/GraphicsUI/out/p11-13-settings-host-release-01/examples/headless
+"core_inspector_contracts" start time: Nov 29 10:29 대한민국 표준시
+Output:
+----------------------------------------------------------
+{"component_inspector":"passed","live_settings":true,"remount_generation_changed":true,"hidden_selection":true,"wrong_thread_rejected":true,"interactive_commands":true}
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"core_inspector_contracts" end time: Nov 29 10:29 대한민국 표준시
+"core_inspector_contracts" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 29 10:29 대한민국 표준시
