@@ -22,6 +22,7 @@
 #include <graphics-ui/core/text.hpp>
 #include <graphics-ui/core/text_document.hpp>
 #include <graphics-ui/core/virtual_canvas.hpp>
+#include <graphics-ui/core/workspace_index.hpp>
 
 #include <array>
 #include <fstream>
@@ -133,6 +134,11 @@ int main(int argc, char** argv) {
         if (!ide || !(*ide)->openProject({"ConsumerIDE", "/ide", {}})->allowed) return 1;
         const auto doc_tab = (*ide)->openDocument("main.cpp", "int main() {}");
         if (!doc_tab || !(*ide)->requestExit(false)->allowed) return 1;
+
+        auto ws_idx = WorkspaceIndex::create();
+        if (!ws_idx || !(*ws_idx)->upsertFile("src/a.cpp", "class Foo {};")) return 1;
+        const auto defs = (*ws_idx)->findDefinitions("Foo");
+        if (!defs || defs->symbols.size() != 1) return 1;
     }
 
     {
