@@ -125,7 +125,7 @@ int main(int argc, char** argv) {
             std::move(mounted_doc), DocumentMountTarget{host_tree->get(), host_input->get(), host_store->get(), host_parent, 0});
         if (!mounted_sess || !(*mounted_sess)->isMounted() || !(*mounted_sess)->render({{320.0, 320.0}, {}}) ||
             (*mounted_sess)->activeBreakpointWidth() != 320.0 || !(*mounted_sess)->resolvedBounds("m-label") ||
-            !(*mounted_sess)->focus() || !(*mounted_sess)->scrollOffset("m-root") ||
+            (*mounted_sess)->reloadVersion() != 1 || !(*mounted_sess)->focus() || !(*mounted_sess)->scrollOffset("m-root") ||
             !(*mounted_sess)->unmount() || (*host_tree)->snapshot()->components.size() != 1) return 1;
     }
 

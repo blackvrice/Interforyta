@@ -59,6 +59,16 @@ struct DocumentBindingWrite {
     StateValue value;
 };
 
+/// 버전형 트랜잭션 Hot Reload 성공 결과 요약.
+struct DocumentReloadResult {
+    std::uint64_t applied_version{};
+    std::size_t preserved_node_count{};
+    bool focus_preserved{};
+    bool composition_preserved{};
+
+    bool operator==(const DocumentReloadResult&) const = default;
+};
+
 struct DocumentNode {
     std::string id;
     std::optional<std::size_t> parent;
@@ -186,6 +196,11 @@ public:
     /// 마지막 render()에 적용된 반응형 브레이크포인트 너비 및 Anchor 반영 최종 노드 영역을 조회한다.
     [[nodiscard]] double activeBreakpointWidth() const noexcept;
     [[nodiscard]] Result<LayoutRect> resolvedBounds(std::string_view id) const;
+
+    /// 버전형 트랜잭션 Hot Reload: 오래된 후보(stale)나 유효하지 않은 후보는 직전 정상 프레임·상태·포커스·IME를 보존하고 거부한다.
+    [[nodiscard]] std::uint64_t reloadVersion() const noexcept;
+    [[nodiscard]] Result<DocumentReloadResult> reload(
+        std::uint64_t candidate_version, Document candidate, LayoutConstraints offer = {});
 
     [[nodiscard]] const LayoutFrame& layout() const & noexcept;
     [[nodiscard]] const DisplayList& display() const & noexcept;

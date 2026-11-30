@@ -1066,6 +1066,25 @@
       "status_detail": "완료(portable Core 범위): DocumentRule 브레이크포인트(min_width/max_width), Stack/Flex/Grid 반응형 전환(horizontal/grid_columns), DocumentAnchor(고정/스트레치·resolvedBounds), applyBindings 원자적 롤백 및 invokeCommand/invokeEditCommand 진단 검증. Windows MSVC Release 56/56 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
+      "id": "P14-14",
+      "phase": "P14",
+      "title": "Core DocumentSession 버전형 트랜잭션 Hot Reload portable 계약",
+      "status": "done",
+      "scope": "DocumentSession::reload()/reloadVersion()/DocumentReloadResult로 버전형 후보 스왑, stale 후보 거부, 사전 바인딩 검증 실패 시 직전 정상 프레임·상태 보존 및 invalid→fix 복구, 안정 ID 핸들·포커스·선택·스크롤·IME 조합 토큰 연속성 보존",
+      "prerequisites": [
+        "P14-12",
+        "P14-13",
+        "P8-08"
+      ],
+      "acceptance": "유효 후보 라이브 반영, stale/오류 후보 진단 및 직전 프레임·상태·포커스·IME 보존, 외부 호스트 노드 identity 유지 및 설치 Core 소비자 검증",
+      "tests": "C++ transactional Hot Reload (stale, invalid->fix, IME/focus/scroll/host identity retention) tests, Release/ASan·설치 Core; 다중 파일 감시·네이티브 통합은 P14-06에서 수용",
+      "evidence": [
+        "P14_HOT_RELOAD_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): DocumentSession::reload()/reloadVersion() 구현 및 검증(안정 ID 핸들 identity 유지, 포커스·선택·스크롤·IME 조합 토큰 보존 및 리로드 후 커밋, stale 후보 거부, 오류 후보 롤백 후 invalid->fix 복구, 외부 호스트 C++ 노드 보존). Windows MSVC Release 57/57 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
+    },
+    {
       "id": "P14-02",
       "phase": "P14",
       "title": "Custom component/templates/resources",
@@ -1151,13 +1170,16 @@
       "prerequisites": [
         "P14-04",
         "P14-05",
-        "P8-08"
+        "P8-08",
+        "P14-14"
       ],
       "acceptance": "valid edit live and invalid edit diagnostic preserves prior frame/state",
       "tests": "multi-file stale candidate, invalid→fix, IME/focus/state retention fixture",
-      "evidence": [],
+      "evidence": [
+        "P14_HOT_RELOAD_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "포터블 Core DocumentSession 버전형 트랜잭션 Hot Reload 및 상태·IME·포커스 보존 계약은 P14-14에서 완료. 다중 파일 감시·컴파일러 파이프라인 및 P14-04/P14-05 통합 수용 기준이 남아 planned 유지."
     },
     {
       "id": "P14-07",

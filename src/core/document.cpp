@@ -303,12 +303,17 @@ struct DocumentSession::Impl {
         checked(detail::validateDocument(document));
         prepareRuleOrder();
         owned_tree = checked(ComponentTree::create());
+        mount_namespace_key = 0;
+        stable_key_by_id.clear();
         std::vector<ComponentSpec> topology;
         topology.reserve(document.nodes.size());
         for (std::size_t index = 0; index < document.nodes.size(); ++index) {
             const auto& node = document.nodes[index];
-            topology.push_back({node.parent, static_cast<ComponentType>(node.type) + 1, index + 1});
+            const ComponentKey key = index + 1;
+            stable_key_by_id.emplace(node.id, key);
+            topology.push_back({node.parent, static_cast<ComponentType>(node.type) + 1, key});
         }
+        next_local_key = static_cast<std::uint32_t>(document.nodes.size() + 1);
         checked(owned_tree->commit(topology));
         owned_store = checked(StateStore::create(*owned_tree));
         owned_input = checked(InputDispatcher::create(*owned_tree));
@@ -336,6 +341,8 @@ struct DocumentSession::Impl {
         const std::uint64_t ns_key = target.mount_key != 0
             ? target.mount_key
             : next_mount_namespace.fetch_add(1, std::memory_order_relaxed);
+        mount_namespace_key = ns_key;
+        stable_key_by_id.clear();
 
         if (target.parent) {
             checked(target.tree->resolve(*target.parent));
@@ -349,6 +356,7 @@ struct DocumentSession::Impl {
                 const auto& node = document.nodes[index];
                 const std::size_t mapped_parent = node.parent ? (snapshot_offset + *node.parent) : parent_index;
                 const ComponentKey key = (ns_key << 32) | static_cast<std::uint64_t>(index + 1);
+                stable_key_by_id.emplace(node.id, key);
                 merged_specs.push_back({mapped_parent, static_cast<ComponentType>(node.type) + 1, key});
             }
         } else {
@@ -358,9 +366,11 @@ struct DocumentSession::Impl {
             for (std::size_t index = 0; index < document.nodes.size(); ++index) {
                 const auto& node = document.nodes[index];
                 const ComponentKey key = (ns_key << 32) | static_cast<std::uint64_t>(index + 1);
+                stable_key_by_id.emplace(node.id, key);
                 merged_specs.push_back({node.parent, static_cast<ComponentType>(node.type) + 1, key});
             }
         }
+        next_local_key = static_cast<std::uint32_t>(document.nodes.size() + 1);
 
         tree_ref = target.tree;
         store_ref = target.store;
@@ -714,6 +724,192 @@ struct DocumentSession::Impl {
         return action;
     }
 
+    DocumentReloadResult reloadImpl(std::uint64_t candidate_version, Document candidate, LayoutConstraints offer) {
+        ensureMounted();
+        if (candidate_version <= reload_version) throw Failure{ErrorCode::stale_handle};
+        for (const auto& limit : {offer.width, offer.height})
+            require(nonnegative(limit.minimum) && (!limit.maximum || (nonnegative(*limit.maximum) && *limit.maximum >= limit.minimum)));
+
+        // 1) 사전 검증(Preflight): 트리나 기존 프레임을 건드리기 전에 문서 구조·바인딩·커맨드 계약을 모두 검증한다.
+        checked(detail::validateDocument(candidate));
+        const auto bindings = checked(store_ref->inspectBindings());
+        const auto preflight_field = [&](const std::string& name, StateType type, bool writable) {
+            if (name.empty()) return;
+            const auto field = std::ranges::find(host.fields, name, &DocumentField::name);
+            require(field != host.fields.end());
+            const auto entry = std::ranges::find(bindings.fields, field->field, &StateBindingField::field);
+            require(entry != bindings.fields.end() && entry->type == type && (!writable || !entry->computed));
+        };
+        for (const auto& node : candidate.nodes) {
+            const bool editable = node.type == DocumentKind::text_box ||
+                (node.type == DocumentKind::code_editor && !node.command.empty());
+            preflight_field(node.text_field, StateType::text, editable);
+            preflight_field(node.enabled_field, StateType::boolean, false);
+            if (!node.command.empty()) {
+                const auto cmd = std::ranges::find(host.commands, node.command, &DocumentCommand::name);
+                require(cmd != host.commands.end() && editable == std::holds_alternative<DocumentCommand::Edit>(cmd->handler));
+                if (editable) require(!node.text_field.empty() && cmd->writes == node.text_field);
+            } else if (editable) {
+                require(false);
+            }
+        }
+
+        // 2) 현재 상태 스냅샷(포커스·스크롤·선택·IME 조합·기존 핸들) 캡처
+        const auto prior_snap = checked(tree_ref->snapshot());
+        const auto prior_specs = specsFromSnapshot(prior_snap);
+
+        std::optional<std::string> prev_focused_id;
+        if (const auto cur_focus = input_ref->focus(); cur_focus && cur_focus->has_value()) {
+            const auto it = index_by_generation.find((*cur_focus)->generation());
+            if (it != index_by_generation.end()) prev_focused_id = document.nodes[it->second].id;
+        }
+        std::unordered_map<std::string, DocumentScrollOffset> prev_scrolls;
+        std::unordered_map<std::string, TextSelection> prev_selections;
+        std::unordered_map<std::string, ComponentHandle> prev_handles;
+        for (std::size_t i = 0; i < document.nodes.size(); ++i) {
+            const auto& nid = document.nodes[i].id;
+            prev_scrolls.emplace(nid, scroll_offsets[i]);
+            prev_handles.emplace(nid, controls[i].handle);
+            if (controls[i].editor) prev_selections.emplace(nid, controls[i].editor->selection());
+        }
+        std::optional<ActiveComposition> prev_comp;
+        std::optional<std::string> prev_comp_id;
+        if (isCompositionValid() && active_composition) {
+            prev_comp = active_composition;
+            prev_comp_id = document.nodes[active_composition->node_index].id;
+        }
+
+        // 3) 안정 ID 키 매핑 및 새 토폴로지 구성
+        auto next_keys = stable_key_by_id;
+        std::uint32_t local_key_cursor = next_local_key;
+        auto key_for = [&](const std::string& id) -> ComponentKey {
+            if (const auto it = next_keys.find(id); it != next_keys.end()) return it->second;
+            const ComponentKey allocated = (mount_namespace_key << 32) | static_cast<std::uint64_t>(local_key_cursor++);
+            next_keys.emplace(id, allocated);
+            return allocated;
+        };
+
+        std::vector<ComponentSpec> merged_specs;
+        std::size_t snapshot_offset = 0;
+        if (!external_host || !host_parent) {
+            merged_specs.reserve(candidate.nodes.size());
+            for (const auto& node : candidate.nodes) {
+                merged_specs.push_back({node.parent, static_cast<ComponentType>(node.type) + 1, key_for(node.id)});
+            }
+        } else {
+            merged_specs = specsExcludingSubtree(prior_snap, controls[0].handle);
+            std::optional<std::size_t> parent_idx;
+            std::size_t kept_index = 0;
+            std::unordered_set<std::uint64_t> excluded;
+            excluded.insert(controls[0].handle.generation());
+            for (const auto& info : prior_snap.components) {
+                if (info.parent && excluded.contains(info.parent->generation())) {
+                    excluded.insert(info.handle.generation());
+                }
+            }
+            for (const auto& info : prior_snap.components) {
+                if (excluded.contains(info.handle.generation())) continue;
+                if (info.handle == *host_parent) {
+                    parent_idx = kept_index;
+                    break;
+                }
+                ++kept_index;
+            }
+            if (!parent_idx) throw Failure{ErrorCode::stale_handle};
+            snapshot_offset = merged_specs.size();
+            merged_specs.reserve(snapshot_offset + candidate.nodes.size());
+            for (const auto& node : candidate.nodes) {
+                const std::size_t mapped_parent = node.parent ? (snapshot_offset + *node.parent) : *parent_idx;
+                merged_specs.push_back({mapped_parent, static_cast<ComponentType>(node.type) + 1, key_for(node.id)});
+            }
+        }
+
+        // 4) 백업 후 원자적 커밋 + 렌더. 실패 시 이전 문서·트리·핸들러·프레임을 완전 복구한다.
+        Document backup_doc = std::move(document);
+        auto backup_order = std::move(order);
+        auto backup_mounted = std::move(mounted);
+        auto backup_controls = std::move(controls);
+        auto backup_scrolls = std::move(scroll_offsets);
+        auto backup_index = std::move(index_by_generation);
+        auto backup_comp = std::move(active_composition);
+
+        for (const auto& control : backup_controls) {
+            if (control.handle.generation() != 0 && (control.button || control.editor)) {
+                (void)input_ref->setHandler(control.handle, {});
+            }
+        }
+
+        try {
+            document = std::move(candidate);
+            prepareRuleOrder();
+            checked(tree_ref->commit(merged_specs));
+            bindHostAndControls({}, snapshot_offset);
+            draw(offer);
+        } catch (...) {
+            detachHandlersNoThrow();
+            (void)tree_ref->commit(prior_specs);
+            document = std::move(backup_doc);
+            order = std::move(backup_order);
+            mounted = std::move(backup_mounted);
+            controls = std::move(backup_controls);
+            scroll_offsets = std::move(backup_scrolls);
+            index_by_generation = std::move(backup_index);
+            active_composition = std::move(backup_comp);
+            for (std::size_t i = 0; i < controls.size(); ++i) {
+                if (controls[i].button || controls[i].editor) bind(i);
+            }
+            throw;
+        }
+
+        // 5) 성공 시 안정 키·버전 확정 및 스크롤/포커스/선택/IME 상태 복원
+        stable_key_by_id = std::move(next_keys);
+        next_local_key = local_key_cursor;
+        reload_version = candidate_version;
+
+        std::size_t preserved_nodes = 0;
+        for (std::size_t i = 0; i < document.nodes.size(); ++i) {
+            const auto& nid = document.nodes[i].id;
+            if (const auto it = prev_handles.find(nid); it != prev_handles.end() && it->second == controls[i].handle) {
+                ++preserved_nodes;
+            }
+            if (const auto sit = prev_scrolls.find(nid); sit != prev_scrolls.end()) {
+                scroll_offsets[i] = clampScroll(i, sit->second);
+            }
+        }
+
+        bool focus_preserved = false;
+        if (prev_focused_id) {
+            if (const auto fidx = indexOf(*prev_focused_id);
+                fidx && (controls[*fidx].button || controls[*fidx].editor)) {
+                if (input_ref->setFocus(controls[*fidx].handle).has_value()) {
+                    focus_preserved = true;
+                }
+            }
+        }
+
+        for (std::size_t i = 0; i < document.nodes.size(); ++i) {
+            if (!controls[i].editor) continue;
+            const auto sel_it = prev_selections.find(document.nodes[i].id);
+            if (sel_it == prev_selections.end()) continue;
+            if (const auto sess = controls[i].editor->beginInput(); sess && sess->has_value()) {
+                (void)controls[i].editor->setSelection(**sess, sel_it->second);
+            }
+        }
+
+        bool composition_preserved = false;
+        if (prev_comp && prev_comp_id) {
+            if (const auto cidx = indexOf(*prev_comp_id); cidx && controls[*cidx].editor) {
+                if (const auto sess = controls[*cidx].editor->beginInput(); sess && sess->has_value()) {
+                    active_composition = ActiveComposition{
+                        *cidx, prev_comp->token, **sess, prev_comp->utf8, prev_comp->selection};
+                    composition_preserved = true;
+                }
+            }
+        }
+
+        return DocumentReloadResult{reload_version, preserved_nodes, focus_preserved, composition_preserved};
+    }
+
     const std::thread::id owner = std::this_thread::get_id();
     Document document;
     std::vector<std::size_t> order;
@@ -726,6 +922,10 @@ struct DocumentSession::Impl {
     bool external_host{};
     bool mounted_active{};
     std::optional<ComponentHandle> host_parent;
+    std::uint64_t mount_namespace_key{};
+    std::uint32_t next_local_key{1};
+    std::uint64_t reload_version{1};
+    std::unordered_map<std::string, ComponentKey> stable_key_by_id;
     ComponentSnapshot mounted;
     DocumentHost host;
     std::vector<Control> controls;
@@ -1110,6 +1310,17 @@ Result<LayoutRect> DocumentSession::resolvedBounds(std::string_view id) const {
     if (!index) return std::unexpected(ErrorCode::stale_handle);
     if (*index >= impl_->resolved_bounds.size()) return std::unexpected(ErrorCode::invalid_argument);
     return impl_->resolved_bounds[*index];
+}
+
+std::uint64_t DocumentSession::reloadVersion() const noexcept {
+    return impl_ ? impl_->reload_version : 0;
+}
+
+Result<DocumentReloadResult> DocumentSession::reload(
+    std::uint64_t candidate_version, Document candidate, LayoutConstraints offer) {
+    return impl_->operate([&]() -> Result<DocumentReloadResult> {
+        return impl_->reloadImpl(candidate_version, std::move(candidate), offer);
+    });
 }
 
 const LayoutFrame& DocumentSession::layout() const & noexcept { return impl_->frame; }
