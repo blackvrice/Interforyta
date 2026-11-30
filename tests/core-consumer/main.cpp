@@ -1,5 +1,6 @@
 #include <graphics-ui/core/application_host.hpp>
 #include <graphics-ui/core/code_editor.hpp>
+#include <graphics-ui/core/command_bars.hpp>
 #include <graphics-ui/core/controls.hpp>
 #include <graphics-ui/core/document.hpp>
 #include <graphics-ui/core/document_ir.hpp>
@@ -158,6 +159,18 @@ int main(int argc, char** argv) {
             !(*ed)->foldRange(1, 2) || (*ed)->visibleLineCount() != 2 ||
             (*ed)->replaceAll("line", "L") != std::size_t{3} ||
             !(*ed)->layoutViewport({0, 0, 400, 100}) || (*ed)->document().lineText(0) != std::string("L1!")) return 1;
+
+        auto cmd_reg = CommandRegistry::create();
+        const std::array<ToolbarItemSpec, 1> tb_items{{{1, 64.0, false}}};
+        auto tb = ToolbarModel::create(tb_items);
+        const std::array<StatusSegmentSpec, 1> sb_segs{{{1, "OK", StatusAlignment::left, 40.0, 80.0, 1}}};
+        auto sb = StatusBarModel::create(sb_segs);
+        const std::array<RibbonTabSpec, 1> rb_tabs{{{1, "Home", {{1, "File", {1}, 64.0, 64.0}}}}};
+        auto rb = RibbonModel::create(rb_tabs);
+        if (!cmd_reg || !(*cmd_reg)->registerCommand({1, "Save", std::nullopt, true, false, false}) ||
+            !tb || !(*tb)->arrange({0, 0, 200, 32}, **cmd_reg) ||
+            !sb || !(*sb)->arrange({0, 0, 200, 24}) ||
+            !rb || !(*rb)->arrange({0, 0, 200, 80}, **cmd_reg)) return 1;
     }
 
     auto buffer = ByteBuffer::create(8);

@@ -421,13 +421,33 @@
       "status": "planned",
       "scope": "command bindings, enabled/checked/label/shortcut, overflow responsive",
       "prerequisites": [
-        "P12-01"
+        "P12-01",
+        "P12-19"
       ],
       "acceptance": "세 controls 공개 API, shared command state, 좁은 창 overflow 및 keyboard",
       "tests": "standalone C++ consumer and snapshot, command actions/disabled",
-      "evidence": [],
+      "evidence": [
+        "P12_COMMAND_BARS_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "부분 완료·선행 대기: P12-19에서 OS 독립 Core CommandRegistry/ToolbarModel/StatusBarModel/RibbonModel(공유 커맨드 상태·비활성 거부·좁은 창 overflow/그룹 축소·우선순위 숨김·키보드 탐색 및 설치 C++ 소비자) 검증 완료. P12-01 및 네이티브 렌더링 스냅샷 수용이 남음."
+    },
+    {
+      "id": "P12-19",
+      "phase": "P12",
+      "title": "Core Toolbar/StatusBar/Ribbon & Shared CommandRegistry portable 계약",
+      "status": "done",
+      "scope": "OS 독립 CommandRegistry(enabled/checked/label/shortcut 공유), ToolbarModel(좁은 창 overflow·키보드 탐색), StatusBarModel(좌/우 정렬·우선순위 숨김), RibbonModel(탭 전환·그룹 축소/overflow)",
+      "prerequisites": [
+        "P12-12"
+      ],
+      "acceptance": "세 컨트롤 공개 Core API, 공유 커맨드 상태·비활성 거부, 좁은 창 overflow/축소 및 키보드 탐색, 외부 설치 C++ 소비자 검증",
+      "tests": "command actions/disabled/overflow/keyboard tests, Release/ASan·설치 Core; 네이티브 스냅샷은 P12-02에서 수용",
+      "evidence": [
+        "P12_COMMAND_BARS_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): CommandRegistry(enabled/checked/label/shortcut 공유 및 비활성 거부), ToolbarModel(좁은 창 overflow_commands/overflow_button 및 비활성 건너뛰기 키보드 탐색), StatusBarModel(좌/우 정렬 및 우선순위 숨김/축약), RibbonModel(오른쪽 그룹 축소/overflow 및 탭/단축키 처리) 구현. Windows MSVC Release Core 47/47 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
       "id": "P12-03",
