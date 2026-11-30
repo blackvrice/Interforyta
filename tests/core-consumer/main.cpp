@@ -12,6 +12,7 @@
 #include <graphics-ui/core/overlay.hpp>
 #include <graphics-ui/core/property_grid.hpp>
 #include <graphics-ui/core/render.hpp>
+#include <graphics-ui/core/resources.hpp>
 #include <graphics-ui/core/semantic_tree.hpp>
 #include <graphics-ui/core/splitter_tabs.hpp>
 #include <graphics-ui/core/state_store.hpp>
@@ -89,6 +90,22 @@ int main(int argc, char** argv) {
     const auto text_offsets = textBoundaries("e\xcc\x81");
     if (!text_offsets || text_offsets->scalars != std::vector<std::size_t>{0, 1, 3} ||
         text_offsets->graphemes != std::vector<std::size_t>{0, 3}) return 1;
+
+    {
+        auto res_dict = ResourceDictionary::create();
+        auto tmpl_reg = TemplateRegistry::create();
+        if (!res_dict || !tmpl_reg) return 1;
+        const auto root_scope = (*res_dict)->rootScope();
+        if (!(*res_dict)->setKeyTypeConstraint("accent", ResourceKind::color) ||
+            !(*res_dict)->setResource(root_scope, "accent", RenderColor{20, 120, 220, 255}) ||
+            !(*res_dict)->registerTheme({"dark", {{"accent", RenderColor{80, 180, 255, 255}}}}) ||
+            !(*res_dict)->applyTheme("dark") ||
+            (*res_dict)->resolveColor(root_scope, "accent") != RenderColor{80, 180, 255, 255} ||
+            !(*res_dict)->rollbackTheme() ||
+            (*res_dict)->resolveColor(root_scope, "accent") != RenderColor{20, 120, 220, 255}) return 1;
+        if (!(*tmpl_reg)->registerTemplate((*tmpl_reg)->rootScope(), ControlTemplate{"Card", "Panel", "StackPanel", {}, {}}) ||
+            !(*tmpl_reg)->resolveTemplate((*tmpl_reg)->rootScope(), "Card")) return 1;
+    }
 
     {
         auto text_doc = TextDocument::create("hello\r\n\xed\x95\x9c");
