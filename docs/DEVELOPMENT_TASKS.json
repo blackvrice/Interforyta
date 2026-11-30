@@ -485,13 +485,34 @@
       "scope": "stable-key range/add/remove, sorting/filtering/anchor/hidden selection policy",
       "prerequisites": [
         "P6-05",
-        "P11-11"
+        "P11-11",
+        "P12-13"
       ],
       "acceptance": "100k rows 다중 선택과 재정렬/삭제, focus and atomic selection change",
       "tests": "headless randomized oracle + external consumer; keyboard/scroll trace",
-      "evidence": [],
+      "evidence": [
+        "P12_MULTI_SELECTION_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "부분 완료·선행 대기: P12-13에서 OS 독립 Core MultiSelectionModel(100k 행 재정렬/필터/삭제, 숨김 정책, 원자적 배치·stale 거부, 500스텝 무작위 오라클 및 설치 소비자) 검증 완료. P11-11 및 네이티브 키보드/스크롤 트레이스 수용이 남음."
+    },
+    {
+      "id": "P12-13",
+      "phase": "P12",
+      "title": "Core List/Tree/DataGrid 안정 키 다중 선택 portable 계약",
+      "status": "done",
+      "scope": "OS 독립 MultiSelectionModel(안정 키 범위/토글/배치, 정렬/필터/삭제/숨김 정책, anchor/focus 복구, 키보드 탐색)",
+      "prerequisites": [
+        "P6-05",
+        "P11-12"
+      ],
+      "acceptance": "100k rows 다중 선택·재정렬·필터·삭제, stale revision 거부 및 배치 롤백, 500스텝 무작위 오라클 일치",
+      "tests": "100k scale + headless randomized oracle + installed Core consumer, Release/ASan; 네이티브 트레이스는 P12-06에서 수용",
+      "evidence": [
+        "P12_MULTI_SELECTION_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): MultiSelectionModel(100k 행 범위 선택·역순 재정렬·50k 필터·10k 삭제, preserve_hidden/deselect_hidden 정책, applyBatch stale_handle 거부·롤백, 키보드 탐색 및 500스텝 무작위 오라클 대조) 구현. Windows MSVC Release Core 39/39 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
       "id": "P12-07",
