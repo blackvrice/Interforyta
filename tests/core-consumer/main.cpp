@@ -2,6 +2,7 @@
 #include <graphics-ui/core/controls.hpp>
 #include <graphics-ui/core/document.hpp>
 #include <graphics-ui/core/document_ir.hpp>
+#include <graphics-ui/core/drag_drop.hpp>
 #include <graphics-ui/core/language_service.hpp>
 #include <graphics-ui/core/multi_selection.hpp>
 #include <graphics-ui/core/overlay.hpp>
@@ -112,6 +113,15 @@ int main(int argc, char** argv) {
         const std::array<ListItemKey, 3> keys{1, 2, 3};
         if (!multi_sel || !(*multi_sel)->syncProjection(keys, keys) || !(*multi_sel)->selectSingle(1) ||
             !(*multi_sel)->selectRangeTo(3) || (*multi_sel)->selectedCount() != 3) return 1;
+
+        auto dnd_tree = ComponentTree::create();
+        const std::array<ComponentSpec, 2> dnd_specs{{{std::nullopt, 1, 1, true}, {0, 2, 2, true}}};
+        if (!dnd_tree || (*dnd_tree)->commit(dnd_specs) != 1) return 1;
+        const auto dnd_snap = (*dnd_tree)->snapshot();
+        auto dnd = DragDropManager::create(**dnd_tree);
+        if (!dnd || !(*dnd)->registerTarget({dnd_snap->components[1].handle, {0, 0, 50, 50}, {"text/plain"}, DragOperation::move, 0, {}})) return 1;
+        const auto dnd_id = (*dnd)->beginKeyboardDrag(dnd_snap->components[0].handle, DragPayload{"text/plain", {}}, DragOperation::move, "x");
+        if (!dnd_id || (*dnd)->drop(*dnd_id)->outcome != DragSessionOutcome::committed) return 1;
     }
 
     auto buffer = ByteBuffer::create(8);

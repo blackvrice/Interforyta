@@ -452,13 +452,34 @@
       "scope": "typed payload, hit test, drop/cancel, visual session, keyboard alternative",
       "prerequisites": [
         "P11-11",
-        "P4-04"
+        "P4-04",
+        "P12-14"
       ],
       "acceptance": "source/target generation, payload type reject, cross-panel move/copy/cancel",
       "tests": "headless stale/invalid targets, move/drag interaction replay",
-      "evidence": [],
+      "evidence": [
+        "P12_DRAG_DROP_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "부분 완료·선행 대기: P12-14에서 OS 독립 Core DragDropManager(타입 페이로드 협상, 세대 검증, cross-panel move/copy/cancel, 키보드 대체 경로, 시각 리플레이 및 설치 소비자) 검증 완료. P11-11 및 네이티브 OS 드래그 앤 드롭 연동이 남음."
+    },
+    {
+      "id": "P12-14",
+      "phase": "P12",
+      "title": "Core 범용 Drag & Drop 세션 및 Payload 협상 portable 계약",
+      "status": "done",
+      "scope": "OS 독립 DragDropManager(typed payload, z-order hit test, move/copy/cancel, source/target 세대 검증, 키보드 대체 경로, 시각 프리뷰 DisplayList)",
+      "prerequisites": [
+        "P11-12",
+        "P4-04"
+      ],
+      "acceptance": "source/target 세대 무효화·MIME 거부·cross-panel move/copy/cancel·키보드 대체·MockRenderer 리플레이 및 설치 소비자 검증",
+      "tests": "headless stale/invalid targets, pointer/keyboard drag replay, Release/ASan·설치 Core; 네이티브 OS 드롭은 P12-04에서 수용",
+      "evidence": [
+        "P12_DRAG_DROP_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): DragDropManager(typed payload MIME 협상, z-order 히트 테스트, Ctrl copy/move, source/target 언마운트 자동 취소·거부, 키보드 대체 순환/커밋/취소, buildDisplayList 리플레이) 구현. Windows MSVC Release Core 40/40 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
       "id": "P12-05",
