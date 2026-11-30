@@ -5,7 +5,9 @@
 #include <graphics-ui/core/render.hpp>
 #include <graphics-ui/core/state_store.hpp>
 #include <graphics-ui/core/style.hpp>
+#include <graphics-ui/core/syntax.hpp>
 #include <graphics-ui/core/text.hpp>
+#include <graphics-ui/core/text_document.hpp>
 
 #include <array>
 #include <fstream>
@@ -75,6 +77,24 @@ int main(int argc, char** argv) {
     const auto text_offsets = textBoundaries("e\xcc\x81");
     if (!text_offsets || text_offsets->scalars != std::vector<std::size_t>{0, 1, 3} ||
         text_offsets->graphemes != std::vector<std::size_t>{0, 3}) return 1;
+
+    {
+        auto text_doc = TextDocument::create("hello\r\n\xed\x95\x9c");
+        if (!text_doc || (*text_doc)->revision() != 0 || (*text_doc)->lineCount() != 2) return 1;
+        const auto snap0 = (*text_doc)->snapshot();
+        if (!snap0 || !snap0->valid() || snap0->revision() != 0) return 1;
+        const auto edited = (*text_doc)->applyEdit(0, TextDocumentEdit{5, 5, "!"});
+        if (!edited || edited->revision != 1 || (*text_doc)->lineText(0) != std::string("hello!")) return 1;
+        if ((*text_doc)->applyEdit(0, TextDocumentEdit{0, 0, "x"}) != std::unexpected(ErrorCode::stale_handle)) return 1;
+        if (snap0->fullText() != std::string("hello\r\n\xed\x95\x9c")) return 1;
+        if (!(*text_doc)->undo(1) || (*text_doc)->fullText() != std::string("hello\r\n\xed\x95\x9c")) return 1;
+
+        auto syntax = SyntaxHighlighter::create(SyntaxLanguage::cpp);
+        if (!syntax || !(*syntax)->sync(**text_doc)) return 1;
+        const auto spans = (*syntax)->lineSpans((*text_doc)->revision(), 0);
+        if (!spans || !validateSyntaxLineSpans(**text_doc, *spans)) return 1;
+        if ((*syntax)->lineSpans((*text_doc)->revision() + 1, 0) != std::unexpected(ErrorCode::stale_handle)) return 1;
+    }
 
     auto buffer = ByteBuffer::create(8);
     if (!buffer || buffer->bytes().size() != 8 || buffer->bytes().front() != std::byte{0}) return 1;

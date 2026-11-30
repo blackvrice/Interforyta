@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-29",
-  "focus": "P13-02",
+  "as_of": "2026-11-30",
+  "focus": "P13-07",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -580,16 +580,18 @@
       "id": "P13-02",
       "phase": "P13",
       "title": "버전형 TextDocument/line index",
-      "status": "planned",
+      "status": "done",
       "scope": "선정 구조, UTF-8 grapheme/line index, snapshot·edits·undo groups",
       "prerequisites": [
         "P13-01"
       ],
       "acceptance": "random edits match reference, stale revision reject, rollback, bounded history",
       "tests": "property-based Unicode edit/index tests, memory accounting",
-      "evidence": [],
+      "evidence": [
+        "P13_TEXT_DOCUMENT.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "착수 가능: P13-01 72/72 정확성/성능 평가에서 coalescing-vector Piece Table을 제품 후보로 선정. 신규 TextDocument version, UTF-8 grapheme/line index, transactional edits/snapshot, revision/rollback 및 bounded grouped undo는 이 ID에서 구현·검증한다. 장기 descriptor/add-storage scaling은 측정 후 정책 결정."
+      "status_detail": "완료(Core TextDocument/line index): 병합 벡터 Piece Table + 불변 청크 기반 TextDocument 및 O(1) 공유 불변 TextDocumentSnapshot, CRLF/LF/CR 증분 행 인덱스, 행 단위 UTF-8 스칼라/확장 그래핌 경계·좌표 변환, expected_revision stale 거부, 다중 편집 원자성 및 OOM 주입 롤백, 중첩/병합 Undo 그룹 및 max_undo_groups·max_history_bytes 상한 축출, compact(), PMR 메모리 계측 구현. Windows MSVC Release Core 35/35 + 설치 Core 소비자 1/1, Linux GCC 13.3 O2 2/2 + 설치 Core 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과(3 seeds×500 랜덤 Unicode 차등 퍼징 및 PMR live bytes 0 확인)."
     },
     {
       "id": "P13-03",
@@ -627,16 +629,20 @@
       "id": "P13-05",
       "phase": "P13",
       "title": "Syntax parsing 후보/색상 spans",
-      "status": "planned",
+      "status": "done",
       "scope": "Tree-sitter 및 직접 lexical 후보 비교; incremental dirty lines; language-neutral spans",
       "prerequisites": [
         "P13-02"
       ],
       "acceptance": "동일 C++/GXML/GCSS corpus, partial edits correctness/time/memory and selected license",
       "tests": "parse benchmark incremental/reference/error cases, stale syntax span rejected",
-      "evidence": [],
+      "evidence": [
+        "P13_SYNTAX_PARSING.md",
+        "../benchmarks/results/phase13/2026-11-30/syntax-parsing-comparison-01/windows-benchmark.json",
+        "../benchmarks/results/phase13/2026-11-30/syntax-parsing-comparison-01/linux-benchmark.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "완료(Core 증분 SyntaxHighlighter 채택 및 Tree-sitter 실측 비교): 언어 중립 SyntaxTokenKind 14종·행 상대 SyntaxSpan·증분 dirty line 상태 머신(C++/GXML/GCSS)·stale_handle 거부·오류 복구·PMR 계측 구현. 동일 C++/GXML/GCSS 코퍼스에서 Tree-sitter v0.25.9(MIT)와 Windows MSVC/Linux GCC 양 플랫폼 실측 비교 결과 direct_lexical이 초기 파싱 6~59배, 국소 증분 편집 1500배 이상 빠르고 정적 메모리 2.1~9.5배 적어 Core 기본 채택(MIT, 외부 의존성 0). Windows MSVC Release Core 36/36 + 설치 소비자 1/1, Linux GCC O2 3/3 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 3/3 통과."
     },
     {
       "id": "P13-06",

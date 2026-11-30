@@ -5,6 +5,7 @@ include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 option(GUI_BUILD_CORE_EXAMPLES "Build the headless GraphicsUI Core examples" OFF)
 option(GUI_BUILD_DOCUMENT_BUFFER_STUDY "Build independent large-document buffer comparison" OFF)
+option(GUI_BUILD_SYNTAX_STUDY "Build optional Tree-sitter vs direct lexical syntax benchmark" OFF)
 option(GUI_BUILD_NATIVE_TEXT_EXAMPLE "Build the GTK4 or AppKit Settings text input example" OFF)
 option(GUI_BUILD_X11_HOST "Build the optional Linux X11 Application Host" OFF)
 option(GUI_TEST_X11_EXTERNAL_XIM "Test external XIM callback protocol using xcb-imdkit" OFF)
@@ -87,9 +88,39 @@ if(GUI_BUILD_DOCUMENT_BUFFER_STUDY)
     set_tests_properties(document_buffer_contracts PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE)
   endif()
 endif()
+if(GUI_BUILD_SYNTAX_STUDY)
+  enable_language(C)
+  set(gui_ts_root "${CMAKE_CURRENT_SOURCE_DIR}/.deps/tree-sitter")
+  if(NOT EXISTS "${gui_ts_root}/tree-sitter/lib/src/lib.c")
+    message(FATAL_ERROR "GUI_BUILD_SYNTAX_STUDY requires pinned Tree-sitter sources under .deps/tree-sitter/")
+  endif()
+  add_library(gui_treesitter_study STATIC
+    "${gui_ts_root}/tree-sitter/lib/src/lib.c"
+    "${gui_ts_root}/tree-sitter-cpp/src/parser.c"
+    "${gui_ts_root}/tree-sitter-cpp/src/scanner.c"
+    "${gui_ts_root}/tree-sitter-css/src/parser.c"
+    "${gui_ts_root}/tree-sitter-css/src/scanner.c"
+    "${gui_ts_root}/tree-sitter-xml/xml/src/parser.c"
+    "${gui_ts_root}/tree-sitter-xml/xml/src/scanner.c")
+  target_include_directories(gui_treesitter_study PUBLIC
+    "${gui_ts_root}/tree-sitter/lib/include"
+    PRIVATE
+    "${gui_ts_root}/tree-sitter/lib/src"
+    "${gui_ts_root}/tree-sitter-cpp/src"
+    "${gui_ts_root}/tree-sitter-css/src"
+    "${gui_ts_root}/tree-sitter-xml/xml/src")
+  if(MSVC)
+    target_compile_options(gui_treesitter_study PRIVATE /W0)
+  else()
+    target_compile_options(gui_treesitter_study PRIVATE -w)
+  endif()
+  add_executable(gui_syntax_benchmark prototypes/syntax-benchmark/benchmark.cpp)
+  target_link_libraries(gui_syntax_benchmark PRIVATE GraphicsUI::Core gui_treesitter_study)
+  set_target_properties(gui_syntax_benchmark PROPERTIES CXX_EXTENSIONS OFF)
+endif()
 add_library(GraphicsUICore STATIC src/core/byte_buffer.cpp src/core/component_tree.cpp src/core/state_store.cpp
   src/core/input_dispatcher.cpp src/core/application_host.cpp src/core/layout.cpp src/core/render.cpp src/core/style.cpp src/core/controls.cpp
-  src/core/scroll.cpp src/core/data_views.cpp src/core/animation.cpp src/core/text.cpp src/core/text_input.cpp src/core/inspection.cpp
+  src/core/scroll.cpp src/core/data_views.cpp src/core/animation.cpp src/core/text.cpp src/core/text_document.cpp src/core/syntax.cpp src/core/text_input.cpp src/core/inspection.cpp
   src/core/document.cpp src/core/document_ir.cpp src/core/docking.cpp)
 add_library(GraphicsUI::Core ALIAS GraphicsUICore)
 set_target_properties(GraphicsUICore PROPERTIES EXPORT_NAME Core CXX_EXTENSIONS OFF)
@@ -204,6 +235,14 @@ if(BUILD_TESTING)
   target_link_libraries(gui_core_text_tests PRIVATE GraphicsUI::Core)
   add_test(NAME core_text_contracts COMMAND gui_core_text_tests
     "${PROJECT_SOURCE_DIR}/third_party/unicode/17.0.0/GraphemeBreakTest.txt")
+  add_executable(gui_core_text_document_tests tests/core_text_document_tests.cpp)
+  target_link_libraries(gui_core_text_document_tests PRIVATE GraphicsUI::Core)
+  add_test(NAME core_text_document_contracts COMMAND gui_core_text_document_tests)
+  set_tests_properties(core_text_document_contracts PROPERTIES TIMEOUT 60)
+  add_executable(gui_core_syntax_tests tests/core_syntax_tests.cpp)
+  target_link_libraries(gui_core_syntax_tests PRIVATE GraphicsUI::Core)
+  add_test(NAME core_syntax_contracts COMMAND gui_core_syntax_tests)
+  set_tests_properties(core_syntax_contracts PROPERTIES TIMEOUT 60)
   if(WIN32)
     # The diagnostic baseline uses local Windows font families and runs on demand.
     add_executable(gui_win32_text_probe EXCLUDE_FROM_ALL tests/win32_text_probe.cpp)
