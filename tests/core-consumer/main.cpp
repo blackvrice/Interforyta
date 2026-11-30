@@ -2,6 +2,7 @@
 #include <graphics-ui/core/controls.hpp>
 #include <graphics-ui/core/document.hpp>
 #include <graphics-ui/core/document_ir.hpp>
+#include <graphics-ui/core/language_service.hpp>
 #include <graphics-ui/core/render.hpp>
 #include <graphics-ui/core/state_store.hpp>
 #include <graphics-ui/core/style.hpp>
@@ -94,6 +95,10 @@ int main(int argc, char** argv) {
         const auto spans = (*syntax)->lineSpans((*text_doc)->revision(), 0);
         if (!spans || !validateSyntaxLineSpans(**text_doc, *spans)) return 1;
         if ((*syntax)->lineSpans((*text_doc)->revision() + 1, 0) != std::unexpected(ErrorCode::stale_handle)) return 1;
+
+        auto lsp = LspClientSession::create();
+        if (!lsp || !(*lsp)->initialize("file:///workspace")) return 1;
+        if (utf8ByteToLspPosition(**text_doc, 7) != LspPosition{1, 0}) return 1;
     }
 
     auto buffer = ByteBuffer::create(8);
