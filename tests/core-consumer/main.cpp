@@ -123,8 +123,9 @@ int main(int argc, char** argv) {
         mlabel.text = "Mounted";
         auto mounted_sess = DocumentSession::mount(
             std::move(mounted_doc), DocumentMountTarget{host_tree->get(), host_input->get(), host_store->get(), host_parent, 0});
-        if (!mounted_sess || !(*mounted_sess)->isMounted() || !(*mounted_sess)->render() || !(*mounted_sess)->unmount() ||
-            (*host_tree)->snapshot()->components.size() != 1) return 1;
+        if (!mounted_sess || !(*mounted_sess)->isMounted() || !(*mounted_sess)->render() ||
+            !(*mounted_sess)->focus() || !(*mounted_sess)->scrollOffset("m-root") ||
+            !(*mounted_sess)->unmount() || (*host_tree)->snapshot()->components.size() != 1) return 1;
     }
 
     {

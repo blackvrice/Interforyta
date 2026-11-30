@@ -70,6 +70,27 @@ struct DocumentCommand {
 struct DocumentHost {
     std::vector<DocumentField> fields;
     std::vector<DocumentCommand> commands;
+    /// 선택적 호스트 클립보드 콜백. 설정 시 Copy/Cut/Paste 편집 동작이 실제 호스트 클립보드와 연동된다.
+    std::function<Result<std::string>()> read_clipboard;
+    std::function<Result<void>(std::string_view)> write_clipboard;
+};
+
+/// 문서 노드의 2D 스크롤 오프셋(논리 좌표).
+struct DocumentScrollOffset {
+    double x{};
+    double y{};
+
+    bool operator==(const DocumentScrollOffset&) const = default;
+};
+
+/// 진행 중인 IME 조합(preedit) 스냅샷. 모델 및 Undo 히스토리와 격리된다.
+struct DocumentCompositionState {
+    std::string target_id;
+    std::uint64_t token{};
+    std::string utf8;
+    TextSelection selection;
+
+    bool operator==(const DocumentCompositionState&) const = default;
 };
 
 /// 외부 호스트(ComponentTree/InputDispatcher/StateStore)에 DocumentSession을 마운트하기 위한 대상 정보.
@@ -109,6 +130,28 @@ public:
     [[nodiscard]] Result<DispatchResult> key(KeyEvent event);
     [[nodiscard]] Result<bool> editText(std::string_view id, TextEdit edit);
     [[nodiscard]] Result<std::optional<ComponentHandle>> find(std::string_view id) const noexcept;
+
+    /// 현재 포커스된 컴포넌트 핸들·문서 ID 조회 및 포커스 설정/순환 이동.
+    [[nodiscard]] Result<std::optional<ComponentHandle>> focus() const noexcept;
+    [[nodiscard]] Result<std::optional<std::string>> focusedId() const;
+    [[nodiscard]] Result<void> setFocus(std::optional<std::string_view> id);
+    [[nodiscard]] Result<std::optional<ComponentHandle>> moveFocus(FocusDirection direction);
+
+    /// 편집 가능 컨트롤의 캐럿/선택 범위 조회 및 설정(UTF-8 확장 그래핌 경계 검증).
+    [[nodiscard]] Result<TextSelection> selection(std::string_view id) const;
+    [[nodiscard]] Result<bool> setSelection(std::string_view id, TextSelection selection);
+
+    /// 포커스 연동 IME 조합(preedit) 세션. 포커스 변경·언마운트 시 토큰이 자동 무효화된다.
+    [[nodiscard]] Result<std::uint64_t> beginComposition(std::string_view id);
+    [[nodiscard]] Result<void> updateComposition(std::uint64_t token, std::string_view utf8, TextSelection selection);
+    [[nodiscard]] Result<bool> commitComposition(std::uint64_t token, std::string_view utf8);
+    [[nodiscard]] Result<void> cancelComposition(std::uint64_t token);
+    [[nodiscard]] Result<std::optional<DocumentCompositionState>> composition() const;
+
+    /// 포인터 위치 기준 휠 스크롤 및 노드별 스크롤 오프셋 조회/설정(콘텐츠 범위 클램프).
+    [[nodiscard]] Result<DocumentScrollOffset> scroll(LayoutPoint point, double delta_x, double delta_y);
+    [[nodiscard]] Result<DocumentScrollOffset> scrollOffset(std::string_view id) const;
+    [[nodiscard]] Result<DocumentScrollOffset> setScrollOffset(std::string_view id, DocumentScrollOffset offset);
 
     [[nodiscard]] const LayoutFrame& layout() const & noexcept;
     [[nodiscard]] const DisplayList& display() const & noexcept;

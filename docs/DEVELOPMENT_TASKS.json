@@ -1029,6 +1029,24 @@
       "status_detail": "완료(portable Core 범위): DocumentMountTarget·DocumentSession::mount()/unmount() 구현 및 검증(ApplicationHost/C++ Builder 혼합 마운트·기존 핸들 identity 보존·중첩 마운트 및 상위 언마운트 시 하위 stale_handle 무효화·실패 시 스냅샷 원자적 롤백·포커스/캡처 해제·wrong_thread 거부·독립 모드 하위 호환). Windows MSVC Release 54/54 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
+      "id": "P14-12",
+      "phase": "P14",
+      "title": "Core DocumentSession 입력·포커스·IME·클립보드·스크롤 포터빌리티 계약",
+      "status": "done",
+      "scope": "DocumentHost 실제 클립보드 콜백(read_clipboard/write_clipboard), focus/focusedId/setFocus/moveFocus, UTF-8 그래핌 경계 selection/setSelection, 모델·Undo 격리 IME preedit 조합 및 포커스 변경 stale 가드, 뷰포트/콘텐츠 클램프 scroll/scrollOffset/setScrollOffset 및 독립 ↔ 외부 호스트 parity",
+      "prerequisites": [
+        "P14-11",
+        "P13-09"
+      ],
+      "acceptance": "실제 클립보드 콜백 연동·paste/scroll/focus·stale edit/composition guard·독립 vs 외부 호스트 입력 parity 및 설치 Core 소비자 검증",
+      "tests": "C++ DocumentSession portable input & parity tests, Release/ASan·설치 Core; 네이티브 혼합 호스트 예제는 P14-04에서 수용",
+      "evidence": [
+        "P14_DOCUMENT_INPUT_PORTABILITY_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): DocumentHost 클립보드 콜백, focus/focusedId/setFocus/moveFocus, UTF-8 그래핌 selection/setSelection, 격리 IME 조합 및 포커스 변경 stale_handle 가드, 콘텐츠 클램프 scroll/scrollOffset/setScrollOffset 및 독립 ↔ 외부 호스트 parity 검증. Windows MSVC Release 55/55 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
+    },
+    {
       "id": "P14-02",
       "phase": "P14",
       "title": "Custom component/templates/resources",
@@ -1074,13 +1092,16 @@
       "scope": "focus query/moveFocus, caret/selection/IME preedit, actual clipboard, wheel/scroll",
       "prerequisites": [
         "P14-03",
-        "P13-03"
+        "P13-03",
+        "P14-12"
       ],
       "acceptance": "host actual callbacks nonempty, paste/scroll/focus and stale edit guard, C++/GXML parity",
       "tests": "input fixture and standalone native mixed host example",
-      "evidence": [],
+      "evidence": [
+        "P14_DOCUMENT_INPUT_PORTABILITY_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "포터블 Core DocumentSession 입력·포커스·IME·클립보드·스크롤 및 parity 계약은 P14-12에서 완료. 네이티브 혼합 호스트 예제 및 P13-03/P14-03 통합 수용 기준이 남아 planned 유지."
     },
     {
       "id": "P14-05",

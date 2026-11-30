@@ -1,4 +1,5 @@
 #include <graphics-ui/core/document.hpp>
+#include <graphics-ui/core/text.hpp>
 
 #include "document_validation.hpp"
 
@@ -242,6 +243,7 @@ struct DocumentSession::Impl {
         };
 
         controls.resize(document.nodes.size());
+        scroll_offsets.assign(document.nodes.size(), {});
         index_by_generation.clear();
         index_by_generation.reserve(controls.size());
         mounted.components.clear();
@@ -409,6 +411,7 @@ struct DocumentSession::Impl {
         }
 
         mounted_active = false;
+        active_composition.reset();
         detachHandlersNoThrow();
 
         if (external_host && tree_ref != nullptr && !controls.empty()) {
@@ -432,9 +435,76 @@ struct DocumentSession::Impl {
     }
 
     TextEditCallbacks callbacks(const Control& control) const {
-        return {[command = control.command](std::string_view proposal) {
-            return guarded([&] { return std::get<DocumentCommand::Edit>(command->handler)(proposal); });
-        }, {}, {}};
+        return {
+            [command = control.command](std::string_view proposal) {
+                return guarded([&] { return std::get<DocumentCommand::Edit>(command->handler)(proposal); });
+            },
+            host.read_clipboard,
+            host.write_clipboard,
+        };
+    }
+
+    struct ActiveComposition {
+        std::size_t node_index{};
+        std::uint64_t token{};
+        TextInput::EditSession edit_session;
+        std::string utf8;
+        TextSelection selection;
+    };
+
+    bool isCompositionValid() const noexcept {
+        if (!active_composition) return false;
+        const auto& comp = *active_composition;
+        if (comp.node_index >= controls.size() || !controls[comp.node_index].editor) return false;
+        const auto current_session = controls[comp.node_index].editor->beginInput();
+        if (!current_session || !current_session->has_value()) return false;
+        return **current_session == comp.edit_session;
+    }
+
+    bool isDescendantOf(std::size_t candidate, std::size_t ancestor) const noexcept {
+        auto cursor = document.nodes[candidate].parent;
+        while (cursor) {
+            if (*cursor == ancestor) return true;
+            cursor = document.nodes[*cursor].parent;
+        }
+        return false;
+    }
+
+    DocumentScrollOffset maxScrollFor(std::size_t container_index) const noexcept {
+        if (frame.boxes().empty() || container_index >= controls.size()) return {};
+        const auto target_handle = controls[container_index].handle;
+        const LayoutRect* viewport = nullptr;
+        for (const auto& box : frame.boxes()) {
+            if (box.component == target_handle) {
+                viewport = &box.bounds;
+                break;
+            }
+        }
+        if (viewport == nullptr) return {};
+        double max_right = viewport->x + viewport->width;
+        double max_bottom = viewport->y + viewport->height;
+        for (const auto& box : frame.boxes()) {
+            const auto it = index_by_generation.find(box.component.generation());
+            if (it == index_by_generation.end()) continue;
+            if (!isDescendantOf(it->second, container_index)) continue;
+            max_right = std::max(max_right, box.bounds.x + box.bounds.width);
+            max_bottom = std::max(max_bottom, box.bounds.y + box.bounds.height);
+        }
+        return {
+            std::max(0.0, (max_right - viewport->x) - viewport->width),
+            std::max(0.0, (max_bottom - viewport->y) - viewport->height),
+        };
+    }
+
+    DocumentScrollOffset clampScroll(std::size_t index, DocumentScrollOffset requested) const noexcept {
+        if (frame.boxes().empty()) {
+            return {std::max(0.0, requested.x), std::max(0.0, requested.y)};
+        }
+        const auto max_offset = maxScrollFor(index);
+        return {
+            std::clamp(requested.x, 0.0, max_offset.x),
+            std::clamp(requested.y, 0.0, max_offset.y),
+        };
     }
 
     void bind(std::size_t index) {
@@ -601,7 +671,10 @@ struct DocumentSession::Impl {
     ComponentSnapshot mounted;
     DocumentHost host;
     std::vector<Control> controls;
+    std::vector<DocumentScrollOffset> scroll_offsets;
     std::unordered_map<std::uint64_t, std::size_t> index_by_generation;
+    std::optional<ActiveComposition> active_composition;
+    std::uint64_t next_composition_token{1};
     LayoutFrame frame;
     DisplayList display;
     std::optional<LayoutPoint> pointer_at;
@@ -700,6 +773,221 @@ Result<std::optional<ComponentHandle>> DocumentSession::find(std::string_view id
     if (!isMounted()) return std::unexpected(ErrorCode::stale_handle);
     const auto index = impl_->indexOf(id);
     return index ? std::optional(impl_->controls[*index].handle) : std::nullopt;
+}
+
+Result<std::optional<ComponentHandle>> DocumentSession::focus() const noexcept {
+    if (impl_->owner != std::this_thread::get_id()) return std::unexpected(ErrorCode::wrong_thread);
+    if (!isMounted()) return std::unexpected(ErrorCode::stale_handle);
+    return impl_->input_ref->focus();
+}
+
+Result<std::optional<std::string>> DocumentSession::focusedId() const {
+    if (impl_->owner != std::this_thread::get_id()) return std::unexpected(ErrorCode::wrong_thread);
+    if (!isMounted()) return std::unexpected(ErrorCode::stale_handle);
+    const auto current = impl_->input_ref->focus();
+    if (!current) return std::unexpected(current.error());
+    if (!current->has_value()) return std::optional<std::string>{};
+    const auto it = impl_->index_by_generation.find((*current)->generation());
+    if (it == impl_->index_by_generation.end()) return std::optional<std::string>{};
+    return std::optional<std::string>{impl_->document.nodes[it->second].id};
+}
+
+Result<void> DocumentSession::setFocus(std::optional<std::string_view> id) {
+    return impl_->operate([&]() -> Result<void> {
+        impl_->ensureMounted();
+        impl_->synchronize();
+        if (!id.has_value()) {
+            checked(impl_->input_ref->setFocus(std::nullopt));
+            if (!impl_->isCompositionValid()) impl_->active_composition.reset();
+            return {};
+        }
+        const auto index = impl_->indexOf(*id);
+        if (!index) return std::unexpected(ErrorCode::stale_handle);
+        checked(impl_->input_ref->setFocus(impl_->controls[*index].handle));
+        if (!impl_->isCompositionValid()) impl_->active_composition.reset();
+        return {};
+    });
+}
+
+Result<std::optional<ComponentHandle>> DocumentSession::moveFocus(FocusDirection direction) {
+    return impl_->operate([&]() -> Result<std::optional<ComponentHandle>> {
+        impl_->ensureMounted();
+        impl_->synchronize();
+        const auto moved = checked(impl_->input_ref->moveFocus(direction));
+        if (!impl_->isCompositionValid()) impl_->active_composition.reset();
+        return moved;
+    });
+}
+
+Result<TextSelection> DocumentSession::selection(std::string_view id) const {
+    if (impl_->owner != std::this_thread::get_id()) return std::unexpected(ErrorCode::wrong_thread);
+    if (!isMounted()) return std::unexpected(ErrorCode::stale_handle);
+    const auto index = impl_->indexOf(id);
+    if (!index) return std::unexpected(ErrorCode::stale_handle);
+    const auto& control = impl_->controls[*index];
+    if (!control.editor) return std::unexpected(ErrorCode::invalid_argument);
+    return control.editor->selection();
+}
+
+Result<bool> DocumentSession::setSelection(std::string_view id, TextSelection sel) {
+    return impl_->operate([&]() -> Result<bool> {
+        impl_->ensureMounted();
+        const auto index = impl_->indexOf(id);
+        if (!index) return std::unexpected(ErrorCode::stale_handle);
+        const auto& control = impl_->controls[*index];
+        require(bool(control.editor));
+        impl_->synchronize();
+        const auto session = checked(control.editor->beginInput());
+        if (!session) return std::unexpected(ErrorCode::stale_handle);
+        return control.editor->setSelection(*session, sel);
+    });
+}
+
+Result<std::uint64_t> DocumentSession::beginComposition(std::string_view id) {
+    return impl_->operate([&]() -> Result<std::uint64_t> {
+        impl_->ensureMounted();
+        if (impl_->active_composition && !impl_->isCompositionValid()) {
+            impl_->active_composition.reset();
+        }
+        if (impl_->active_composition) return std::unexpected(ErrorCode::busy);
+        const auto index = impl_->indexOf(id);
+        if (!index) return std::unexpected(ErrorCode::stale_handle);
+        const auto& control = impl_->controls[*index];
+        require(bool(control.editor));
+        impl_->synchronize();
+        const auto session = checked(control.editor->beginInput());
+        if (!session) return std::unexpected(ErrorCode::stale_handle);
+        const std::uint64_t token = impl_->next_composition_token++;
+        impl_->active_composition = Impl::ActiveComposition{*index, token, *session, {}, {0, 0}};
+        return token;
+    });
+}
+
+Result<void> DocumentSession::updateComposition(std::uint64_t token, std::string_view utf8, TextSelection sel) {
+    return impl_->operate([&]() -> Result<void> {
+        impl_->ensureMounted();
+        if (!impl_->active_composition || impl_->active_composition->token != token) {
+            return std::unexpected(ErrorCode::stale_handle);
+        }
+        if (!impl_->isCompositionValid()) {
+            impl_->active_composition.reset();
+            return std::unexpected(ErrorCode::stale_handle);
+        }
+        const auto bounds = textBoundaries(utf8);
+        if (!bounds) return std::unexpected(bounds.error());
+        const auto& graphemes = bounds->graphemes;
+        if (std::ranges::find(graphemes, sel.anchor) == graphemes.end() ||
+            std::ranges::find(graphemes, sel.caret) == graphemes.end()) {
+            return std::unexpected(ErrorCode::invalid_argument);
+        }
+        impl_->active_composition->utf8.assign(utf8);
+        impl_->active_composition->selection = sel;
+        return {};
+    });
+}
+
+Result<bool> DocumentSession::commitComposition(std::uint64_t token, std::string_view utf8) {
+    return impl_->operate([&]() -> Result<bool> {
+        impl_->ensureMounted();
+        if (!impl_->active_composition || impl_->active_composition->token != token) {
+            return std::unexpected(ErrorCode::stale_handle);
+        }
+        if (!impl_->isCompositionValid()) {
+            impl_->active_composition.reset();
+            return std::unexpected(ErrorCode::stale_handle);
+        }
+        const auto comp = *impl_->active_composition;
+        const auto& control = impl_->controls[comp.node_index];
+        impl_->synchronize();
+        const auto changed = checked(control.editor->edit(
+            comp.edit_session,
+            TextEdit{TextEditAction::replace_selection, utf8},
+            impl_->callbacks(control)));
+        impl_->active_composition.reset();
+        return changed;
+    });
+}
+
+Result<void> DocumentSession::cancelComposition(std::uint64_t token) {
+    return impl_->operate([&]() -> Result<void> {
+        impl_->ensureMounted();
+        if (!impl_->active_composition || impl_->active_composition->token != token) {
+            return std::unexpected(ErrorCode::stale_handle);
+        }
+        impl_->active_composition.reset();
+        return {};
+    });
+}
+
+Result<std::optional<DocumentCompositionState>> DocumentSession::composition() const {
+    if (impl_->owner != std::this_thread::get_id()) return std::unexpected(ErrorCode::wrong_thread);
+    if (!isMounted()) return std::unexpected(ErrorCode::stale_handle);
+    if (!impl_->active_composition || !impl_->isCompositionValid()) {
+        return std::optional<DocumentCompositionState>{};
+    }
+    const auto& comp = *impl_->active_composition;
+    return DocumentCompositionState{
+        impl_->document.nodes[comp.node_index].id,
+        comp.token,
+        comp.utf8,
+        comp.selection,
+    };
+}
+
+Result<DocumentScrollOffset> DocumentSession::scroll(LayoutPoint point, double delta_x, double delta_y) {
+    return impl_->operate([&]() -> Result<DocumentScrollOffset> {
+        impl_->ensureMounted();
+        require(std::isfinite(point.x) && std::isfinite(point.y) && std::isfinite(delta_x) && std::isfinite(delta_y));
+        require(!impl_->frame.boxes().empty());
+        const auto hit = impl_->frame.hitTest(point);
+        std::size_t target_index = 0;
+        if (hit) {
+            const auto it = impl_->index_by_generation.find(hit->generation());
+            if (it != impl_->index_by_generation.end()) {
+                std::size_t cursor = it->second;
+                target_index = cursor;
+                // 스크롤 가능한(콘텐츠 > 뷰포트) 가장 가까운 컨테이너를 찾는다.
+                while (true) {
+                    const auto max_off = impl_->maxScrollFor(cursor);
+                    if (max_off.x > 0.0 || max_off.y > 0.0) {
+                        target_index = cursor;
+                        break;
+                    }
+                    if (!impl_->document.nodes[cursor].parent) {
+                        target_index = cursor;
+                        break;
+                    }
+                    cursor = *impl_->document.nodes[cursor].parent;
+                }
+            }
+        }
+        auto current = impl_->scroll_offsets[target_index];
+        current.x += delta_x;
+        current.y += delta_y;
+        const auto clamped = impl_->clampScroll(target_index, current);
+        impl_->scroll_offsets[target_index] = clamped;
+        return clamped;
+    });
+}
+
+Result<DocumentScrollOffset> DocumentSession::scrollOffset(std::string_view id) const {
+    if (impl_->owner != std::this_thread::get_id()) return std::unexpected(ErrorCode::wrong_thread);
+    if (!isMounted()) return std::unexpected(ErrorCode::stale_handle);
+    const auto index = impl_->indexOf(id);
+    if (!index) return std::unexpected(ErrorCode::stale_handle);
+    return impl_->scroll_offsets[*index];
+}
+
+Result<DocumentScrollOffset> DocumentSession::setScrollOffset(std::string_view id, DocumentScrollOffset offset) {
+    return impl_->operate([&]() -> Result<DocumentScrollOffset> {
+        impl_->ensureMounted();
+        require(std::isfinite(offset.x) && std::isfinite(offset.y));
+        const auto index = impl_->indexOf(id);
+        if (!index) return std::unexpected(ErrorCode::stale_handle);
+        const auto clamped = impl_->clampScroll(*index, offset);
+        impl_->scroll_offsets[*index] = clamped;
+        return clamped;
+    });
 }
 
 const LayoutFrame& DocumentSession::layout() const & noexcept { return impl_->frame; }
