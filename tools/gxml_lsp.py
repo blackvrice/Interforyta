@@ -95,13 +95,16 @@ class Server:
             if method == "shutdown":
                 self.state, result = "shutdown", None
             elif method in ("textDocument/completion", "textDocument/hover", "textDocument/definition",
-                            "graphicsUI/documentIr", "graphicsUI/designSnapshot", "graphicsUI/designPatch"):
+                            "graphicsUI/documentIr", "graphicsUI/sourceMap",
+                            "graphicsUI/designSnapshot", "graphicsUI/designPatch"):
                 path = document_path(params["textDocument"]["uri"])
                 if method == "graphicsUI/designPatch":
                     self.refresh()
                 analysis = self.workspace.analysis_for(path)
                 if method == "graphicsUI/documentIr":
                     result = analysis.ir() if analysis else None
+                elif method == "graphicsUI/sourceMap":
+                    result = analysis.source_map() if analysis else None
                 elif method == "graphicsUI/designSnapshot":
                     result = gxml_designer.snapshot(analysis)
                 elif method == "graphicsUI/designPatch":

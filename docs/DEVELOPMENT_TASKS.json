@@ -1103,6 +1103,24 @@
       "status_detail": "완료(portable compiler/cache 범위): tools/gxmlc.py --depfile 및 --source-map 구현, clean→no-op(mtime 불변)·style-only(Hybrid topology 불변)·구조 변경·결정성·손상 캐시 복구 검증. Windows CTest 58/58, Linux Docker 4/4 통과."
     },
     {
+      "id": "P14-16",
+      "phase": "P14",
+      "title": "GXML/GCSS 언어 서버(LSP) UTF-16 위치·확장 스키마·버전형 소스맵 통합 portable 계약",
+      "status": "done",
+      "scope": "Analysis.source_map() 및 gxml_lsp.py graphicsUI/sourceMap RPC 추가, 실제 stdio LSP에서 UTF-16 서로게이트 페어 위치·P12 확장 컨트롤 자동완성/호버/정의 이동/진단·버전 증가/오류 복구/stale 무시 및 gxmlc --source-map topologyHash 일치 검증",
+      "prerequisites": [
+        "P14-15",
+        "P13-07"
+      ],
+      "acceptance": "VS Code 호환 UTF-16 위치·진단·자동완성·정의 이동, IDE 비의존 graphicsUI/sourceMap RPC, 버전형 편집 및 stale 버전 무시 검증",
+      "tests": "Real gxml_lsp.py stdio subprocess UTF-16, extended controls, source-map & versioning tests on Windows & Linux; 실제 IDE 버퍼 트랜스크립트는 P14-08에서 수용",
+      "evidence": [
+        "P14_LSP_SOURCEMAP_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable LSP/sourceMap 범위): Analysis.source_map() 및 gxml_lsp.py graphicsUI/sourceMap RPC 구현, 실제 stdio 프로세스에서 UTF-16 서로게이트 페어 정의/호버·P12 확장 컨트롤 자동완성·topologyHash 일치·오류→복구·stale 버전 무시 검증. Windows CTest 59/59, Linux Docker 4/4 통과."
+    },
+    {
       "id": "P14-02",
       "phase": "P14",
       "title": "Custom component/templates/resources",
@@ -1226,13 +1244,16 @@
       "scope": "shared schema and source positions, language server versioning, IDE-independent API",
       "prerequisites": [
         "P14-07",
-        "P13-07"
+        "P13-07",
+        "P14-16"
       ],
       "acceptance": "GXML/GCSS UTF-16 location/diagnostic/completion/definition, VS Code compatibility",
       "tests": "existing gxml LSP/Designer tests and actual editor buffer transcripts",
-      "evidence": [],
+      "evidence": [
+        "P14_LSP_SOURCEMAP_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "포터블 gxml_lsp.py UTF-16 위치·P12 확장 컨트롤·버전형 graphicsUI/sourceMap 통합 계약은 P14-16에서 완료. 실제 IDE 에디터 버퍼 트랜스크립트 및 P14-07 통합 수용 기준이 남아 planned 유지."
     },
     {
       "id": "P15-01",

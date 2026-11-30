@@ -217,6 +217,59 @@ class Analysis:
                            "uses": [self.markup.byte_location(span) for span in node.use_spans]} for node in document.nodes],
                 "rules": [self.style.byte_location(rule.span) for rule in document.rules]}
 
+    def source_map(self):
+        """버전형 에디터 버퍼 기준 IDE 비의존 UTF-16 소스맵 및 토폴로지 해시를 반환한다."""
+        if self.document is None or self.markup is None:
+            return None
+        document = self.document
+        topo_hex = gxml_ir.topology_hash(document.nodes).hex()
+        return {
+            "format": 1,
+            "schemaVersion": schema.VERSION,
+            "topologyHash": topo_hex,
+            "versions": {
+                "markup": self.markup.version,
+                "style": self.style.version if self.style else None,
+                "model": self.model_source.version if self.model_source else None,
+            },
+            "sources": [
+                {
+                    "role": role,
+                    "uri": source.uri,
+                    "file": source.path.name,
+                    "version": source.version,
+                    "sha256": sha256(source.raw).hexdigest(),
+                    "bytes": len(source.raw),
+                }
+                for role, source in self.inputs()
+            ],
+            "nodes": [
+                {
+                    "id": node.id,
+                    "kind": node.kind,
+                    "span": list(node.span),
+                    "location": self.markup.byte_location(node.span),
+                }
+                for node in document.nodes
+            ],
+            "rules": [
+                {
+                    "index": idx,
+                    "span": list(rule.span),
+                    "location": self.style.byte_location(rule.span) if self.style else None,
+                }
+                for idx, rule in enumerate(document.rules)
+            ],
+            "resources": [
+                {
+                    "id": res_id,
+                    "span": list(document.resource_spans[res_id]),
+                    "location": self.markup.byte_location(document.resource_spans[res_id]),
+                }
+                for res_id in sorted(document.resource_spans)
+            ],
+        }
+
 
 class Workspace:
     def __init__(self):

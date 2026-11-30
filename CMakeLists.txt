@@ -262,6 +262,9 @@ if(BUILD_TESTING)
   add_test(NAME gxml_incremental_aot_contracts
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_p14_15_incremental_aot.py")
   set_tests_properties(gxml_incremental_aot_contracts PROPERTIES TIMEOUT 60)
+  add_test(NAME gxml_lsp_sourcemap_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_p14_16_lsp_sourcemap_integration.py")
+  set_tests_properties(gxml_lsp_sourcemap_contracts PROPERTIES TIMEOUT 60)
   add_executable(gui_core_document_mount_tests tests/core_document_mount_tests.cpp)
   target_link_libraries(gui_core_document_mount_tests PRIVATE GraphicsUI::Core)
   add_test(NAME core_document_mount_contracts COMMAND gui_core_document_mount_tests)
