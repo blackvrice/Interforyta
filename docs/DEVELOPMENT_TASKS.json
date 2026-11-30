@@ -787,13 +787,33 @@
       "status": "planned",
       "scope": "multi-caret selections, search/replace all, indentation and undo/redo/fold",
       "prerequisites": [
-        "P13-03"
+        "P13-03",
+        "P13-10"
       ],
       "acceptance": "overlap deterministic, folded ranges/line index stable, atomic undo/redo",
       "tests": "multi-edit/search fixtures, random edit differential tests",
-      "evidence": [],
+      "evidence": [
+        "P13_CODE_EDITOR_ADVANCED_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "부분 완료·선행 대기: P13-10에서 OS·GPU 독립 Core CodeEditorModel 확장(다중 커서 결정적 겹침 병합·원자적 다중 편집/Undo/Redo·findAll/replaceAll·indent/outdent·foldRange/시각↔문서 행 매핑 안정화·300스텝 무작위 불변식 테스트 및 설치 소비자) 검증 완료. P13-03 네이티브 에디터 뷰 통합 수용이 남음."
+    },
+    {
+      "id": "P13-10",
+      "phase": "P13",
+      "title": "Core 다중 커서/검색/치환/들여쓰기/접기 portable 계약",
+      "status": "done",
+      "scope": "OS·GPU 독립 CodeEditorModel 확장(다중 커서 결정적 겹침 병합, applyEdits 원자적 다중 편집·Undo/Redo, findAll/replaceAll, indent/outdent, foldRange·reconcileFolds·시각↔문서 행 매핑 및 뷰포트 스킵)",
+      "prerequisites": [
+        "P13-09"
+      ],
+      "acceptance": "겹침 결정적 병합, 접기 구간 및 행 인덱스 편집 후 안정성, 원자적 Undo/Redo, 300스텝 무작위 차등 불변식 및 설치 Core 소비자 검증",
+      "tests": "multi-edit/search/indent/fold fixtures + 300-step random differential invariants, Release/ASan·설치 Core; 네이티브 뷰 통합은 P13-04에서 수용",
+      "evidence": [
+        "P13_CODE_EDITOR_ADVANCED_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): CodeEditorModel에 다중 커서 결정적 병합·원자적 insertText/backspace/deleteForward/Undo/Redo·findAll/replaceAll(대소문자/whole_word)·indentSelectedLines/outdentSelectedLines·foldRange/unfoldAt/reconcileFolds(반열림 행 편집 시프트)·시각↔문서 행 역함수 매핑 및 300스텝 무작위 불변식 테스트 구현. Windows MSVC Release Core 46/46 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
       "id": "P13-05",

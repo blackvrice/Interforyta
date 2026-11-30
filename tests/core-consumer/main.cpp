@@ -153,9 +153,11 @@ int main(int argc, char** argv) {
             !(*vc)->upsertItem({1, {0, 0, 50, 50}, 0, {10, 20, 30, 255}, true}) ||
             !(*vc)->buildClippedCommands({0, 0, 200, 100}, 0.0)) return 1;
 
-        auto ed = CodeEditorModel::create("line1\nline2");
+        auto ed = CodeEditorModel::create("line1\nline2\nline3");
         if (!ed || !(*ed)->moveCaret(CodeEditorMove::line_end) || !(*ed)->insertText("!") ||
-            !(*ed)->layoutViewport({0, 0, 400, 100}) || (*ed)->document().lineText(0) != std::string("line1!")) return 1;
+            !(*ed)->foldRange(1, 2) || (*ed)->visibleLineCount() != 2 ||
+            (*ed)->replaceAll("line", "L") != std::size_t{3} ||
+            !(*ed)->layoutViewport({0, 0, 400, 100}) || (*ed)->document().lineText(0) != std::string("L1!")) return 1;
     }
 
     auto buffer = ByteBuffer::create(8);
