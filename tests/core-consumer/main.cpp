@@ -1,4 +1,5 @@
 #include <graphics-ui/core/application_host.hpp>
+#include <graphics-ui/core/build_pipeline.hpp>
 #include <graphics-ui/core/code_editor.hpp>
 #include <graphics-ui/core/command_bars.hpp>
 #include <graphics-ui/core/controls.hpp>
@@ -139,6 +140,16 @@ int main(int argc, char** argv) {
         if (!ws_idx || !(*ws_idx)->upsertFile("src/a.cpp", "class Foo {};")) return 1;
         const auto defs = (*ws_idx)->findDefinitions("Foo");
         if (!defs || defs->symbols.size() != 1) return 1;
+
+        auto bp = BuildPipelineModel::create();
+        BuildPreset preset;
+        preset.name = "rel";
+        preset.display_name = "Release";
+        preset.generator = "Ninja";
+        preset.binary_dir = "out/rel";
+        preset.build_type = "Release";
+        preset.enable_aot = true;
+        if (!bp || !(*bp)->loadPresets({std::move(preset)}) || (*bp)->state() != BuildRunState::idle) return 1;
     }
 
     {

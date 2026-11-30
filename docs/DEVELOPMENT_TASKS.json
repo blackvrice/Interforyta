@@ -1338,13 +1338,16 @@
       "scope": "CMake Presets/File API, configure/build/execute, cancel and Output/Error List",
       "prerequisites": [
         "P15-02",
-        "P14-07"
+        "P14-07",
+        "P15-13"
       ],
       "acceptance": "actual sample debug/release and AOT build/run, failures structured; no auto execution on open",
       "tests": "clean generated project configure/build/run, compiler error source map and cancel",
-      "evidence": [],
+      "evidence": [
+        "P15_BUILD_PIPELINE_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "선행 portable Core 빌드/진단/소스맵 모델(P15-13) 완료. 실제 cmake configure/build/AOT/샘플 프로세스 실행 및 IDE Output/Error List 패널 UI 통합은 미구현·미검증."
     },
     {
       "id": "P15-06",
@@ -1467,6 +1470,24 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(portable Core 범위): WorkspaceIndex 및 WorkspaceCancelToken 구현 및 검증(제외 경로 선언·버전 태깅 검색·stale_handle 변경 경합 거부·취소 안전 원자 치환·C++/GXML/GCSS 심볼 및 정의 조회·wrong_thread 거부). Windows MSVC Release 61/61 + 설치 소비자 1/1, Linux GCC O2 1/1 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 1/1 통과."
+    },
+    {
+      "id": "P15-13",
+      "phase": "P15",
+      "title": "Core 빌드 구성·CMake Presets·AOT·실행 파이프라인 및 구조화 진단/소스맵 portable 계약",
+      "status": "done",
+      "scope": "GraphicsUI::Core BuildPipelineModel로 프리셋 로드(자동 실행 금지), 명시적 configure/aot_compile/build/run 실행·출력 스트리밍·취소 상태 머신, MSVC/GCC/Clang/GXML 구조화 진단 파서 및 생성물->GXML/GCSS 소스맵 역매핑 구현",
+      "prerequisites": [
+        "P15-11",
+        "P14-15"
+      ],
+      "acceptance": "프리셋 로드 시 자동 실행 금지, busy/stale_handle/wrong_thread 거부, 취소 전이 및 exit_code 종료, MSVC/GCC/Clang/GXML 진단 파싱 및 소스맵 역매핑, 설치 Core 소비자 검증",
+      "tests": "C++ BuildPipelineModel state/parser/sourcemap/cancel/stale tests, Windows Release 62/62 및 설치 Core 1/1 (Linux Docker는 로컬 Docker Desktop 500 오류로 미실행); 실제 OS 프로세스 실행·IDE UI 통합은 P15-05에서 수용",
+      "evidence": [
+        "P15_BUILD_PIPELINE_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): BuildPipelineModel 구현 및 검증(프리셋 로드 시 자동 실행 금지·명시적 실행/출력 스트리밍/취소/종료 상태 머신·busy/stale_handle/wrong_thread 거부·MSVC/GCC/Clang/GXML 진단 파싱·생성물->GXML/GCSS 소스맵 역매핑). Windows MSVC Release 62/62 + 설치 소비자 1/1 통과(Linux Docker GCC는 Docker Desktop 엔진 500 오류로 미실행)."
     },
     {
       "id": "P16-01",
