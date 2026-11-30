@@ -2,6 +2,7 @@
 #include <graphics-ui/core/code_editor.hpp>
 #include <graphics-ui/core/command_bars.hpp>
 #include <graphics-ui/core/controls.hpp>
+#include <graphics-ui/core/dialog_tooltip.hpp>
 #include <graphics-ui/core/document.hpp>
 #include <graphics-ui/core/document_ir.hpp>
 #include <graphics-ui/core/drag_drop.hpp>
@@ -171,6 +172,12 @@ int main(int argc, char** argv) {
             !tb || !(*tb)->arrange({0, 0, 200, 32}, **cmd_reg) ||
             !sb || !(*sb)->arrange({0, 0, 200, 24}) ||
             !rb || !(*rb)->arrange({0, 0, 200, 80}, **cmd_reg)) return 1;
+
+        auto dlg = DialogManager::create();
+        auto tip = TooltipController::create();
+        if (!dlg || !(*dlg)->openDialog({"Confirm", DialogModality::modal, {240, 120}}) || !(*dlg)->hasActiveModal() ||
+            !tip || !(*tip)->hoverEnter({1, "Hint", {10, 10, 40, 20}, {80, 24}, 0, 0}, 0) ||
+            (*tip)->state() != TooltipState::visible || (*tip)->isInteractive()) return 1;
     }
 
     auto buffer = ByteBuffer::create(8);

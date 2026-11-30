@@ -456,13 +456,33 @@
       "status": "planned",
       "scope": "dialog result/cancel, modality, tooltip delay and anchor placement",
       "prerequisites": [
-        "P12-01"
+        "P12-01",
+        "P12-20"
       ],
       "acceptance": "입력 차단·Esc·focus restore, tooltip noninteractive, callback 수명",
       "tests": "nested overlays, time-driven tooltip and actual native host dialog",
-      "evidence": [],
+      "evidence": [
+        "P12_DIALOG_TOOLTIP_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "부분 완료·선행 대기: P12-20에서 OS 독립 Core DialogManager(중첩 모달/모델리스·입력 차단·Esc·포커스 복원·재진입 안전 콜백 수명) 및 TooltipController(시간 기반 show/hide delay·non-interactive 불변식·앵커 반전/클램프 배치) 검증 완료. P12-01 및 실제 네이티브 호스트 다이얼로그 수용이 남음."
+    },
+    {
+      "id": "P12-20",
+      "phase": "P12",
+      "title": "Core Modal/Dialog/Tooltip portable 계약",
+      "status": "done",
+      "scope": "OS 독립 DialogManager(중첩 모달/모델리스, result/cancel, 입력 차단, Esc, focus restore, 재진입 안전 콜백 수명) 및 TooltipController(시간 기반 show/hide delay, non-interactive 불변식, 앵커 반전/클램프)",
+      "prerequisites": [
+        "P12-12"
+      ],
+      "acceptance": "모달 입력 차단·Esc·focus restore·재진입 콜백 안전성·시간 기반 noninteractive tooltip 및 설치 Core 소비자 검증",
+      "tests": "nested modal dialog + time-driven tooltip tests, Release/ASan·설치 Core; 실제 네이티브 호스트 다이얼로그는 P12-03에서 수용",
+      "evidence": [
+        "P12_DIALOG_TOOLTIP_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): DialogManager(중첩 모달 입력 차단, Esc/backdrop 닫기, 마지막 다이얼로그 종료 시 ComponentHandle 포커스 복원, stale_handle 거부, 콜백 내부 openDialog 재진입 안전성) 및 TooltipController(show/hide delay 상태 머신, non-interactive 불변식, 하단 초과 시 상단 반전 및 뷰포트 클램프) 구현. Windows MSVC Release Core 48/48 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
       "id": "P12-04",
