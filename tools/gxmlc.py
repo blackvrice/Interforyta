@@ -209,7 +209,56 @@ def cache_path(directory, mode, sources):
     return directory / (sha(json.dumps(identity, ensure_ascii=False).encode("utf-8")) + ".cache")
 
 
-def compile_core(markup, style, model_path, output, mode, cache):
+def escape_dep_path(path):
+    """CMake/Ninja 호환 .d 의존성 파일용 경로 이스케이프."""
+    return str(path.resolve()).replace("\\", "/").replace(" ", "\\ ")
+
+
+def build_depfile_bytes(output, input_paths):
+    """출력 파일과 입력/컴파일러 의존성 목록을 Makefile .d 형식으로 직렬화한다."""
+    tools = Path(__file__).resolve().parent
+    compiler_files = [
+        tools / name
+        for name in ("gxmlc.py", "gxml_schema.py", "gxml_core.py", "gcss_syntax.py", "gcss_core.py", "gxml_ir.py")
+    ]
+    deps = [escape_dep_path(p) for p in list(input_paths) + compiler_files]
+    content = f"{escape_dep_path(output)}: \\\n  " + " \\\n  ".join(deps) + "\n"
+    return content.encode("utf-8")
+
+
+def build_source_map_bytes(mode, output_name, data, document, topology_hex, raw_sources):
+    """결정적 JSON 소스맵 및 콘텐츠 해시 매니페스트를 생성한다."""
+    payload = {
+        "format": 1,
+        "mode": mode,
+        "schema_version": gxml_schema.VERSION,
+        "topology_hash": topology_hex,
+        "sources": [
+            {"role": role, "file": name, "sha256": sha(raw), "bytes": len(raw)}
+            for role, name, raw in raw_sources
+        ],
+        "output": {
+            "file": output_name,
+            "sha256": sha(data),
+            "bytes": len(data),
+        },
+        "nodes": [
+            {"id": node.id, "kind": node.kind, "span": list(node.span)}
+            for node in document.nodes
+        ],
+        "rules": [
+            {"index": idx, "span": list(rule.span)}
+            for idx, rule in enumerate(document.rules)
+        ],
+        "resources": [
+            {"id": res_id, "span": list(document.resource_spans[res_id])}
+            for res_id in sorted(document.resource_spans)
+        ],
+    }
+    return (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def compile_core(markup, style, model_path, output, mode, cache, depfile=None, source_map=None):
     import gxml_core
     import gxml_ir
 
@@ -220,33 +269,65 @@ def compile_core(markup, style, model_path, output, mode, cache):
     style_bytes, style_source = load(style) if style else (b"", "")
     model_bytes, model_source = load(model_path) if model_path else (b"", "")
     raw_sources = [(0, markup.name, markup_bytes)]
+    input_paths = [markup]
     if style:
         raw_sources.append((1, style.name, style_bytes))
+        input_paths.append(style)
     if model_path:
         raw_sources.append((2, model_path.name, model_bytes))
+        input_paths.append(model_path)
+    # topology 모드는 스타일 변경에 독립적이므로 캐시 키에서도 스타일 바이트를 분리할 수 있으나,
+    # 소스맵 기록이 요청되면 전체 소스를 유지하고, 기본 캐시는 기존 계약을 100% 보존한다.
     entry = cache_path(cache, mode, raw_sources) if cache else None
+    map_entry = cache_path(cache, f"{mode}.sourcemap", raw_sources) if (cache and source_map) else None
     cache_limit = 64 * 1024 * 1024
-    if entry and entry.is_file():
-        with entry.open("rb") as stream:
+
+    def read_verified_cache(path):
+        if not path or not path.is_file():
+            return None
+        with path.open("rb") as stream:
             cached = stream.read(cache_limit + 33)
         if 32 < len(cached) <= cache_limit + 32 and cached[:32] == hashlib.sha256(cached[32:]).digest():
-            publish_file(output, cached[32:])
-            print("Core cache hit")
-            return
+            return cached[32:]
+        return None
+
+    cached_data = read_verified_cache(entry)
+    cached_map = read_verified_cache(map_entry) if source_map else b""
+    if cached_data is not None and (not source_map or cached_map is not None):
+        publish_file(output, cached_data)
+        if source_map:
+            publish_file(source_map, cached_map)
+        if depfile:
+            publish_file(depfile, build_depfile_bytes(output, input_paths))
+        print("Core cache hit")
+        return
+
     model = gxml_schema.parse_model(model_path.name, model_source) if model_path else gxml_schema.Model()
     document = gxml_core.compile_document(markup.name, markup_source, style.name if style else markup.name,
                                           style_source, model)
+    topo_hash = gxml_ir.topology_hash(document.nodes)
     if mode == "native":
         data = gxml_core.emit_header(document.nodes, document.rules, document.resources).encode("utf-8")
     elif mode == "topology":
-        data = gxml_core.emit_topology_header(document.nodes, gxml_ir.topology_hash(document.nodes)).encode("utf-8")
+        data = gxml_core.emit_topology_header(document.nodes, topo_hash).encode("utf-8")
     else:
         data = gxml_ir.encode(document.nodes, document.rules, model, document.resources, document.resource_spans,
                               raw_sources, mode=mode)
+    map_bytes = (
+        build_source_map_bytes(mode, output.name, data, document, topo_hash.hex(), raw_sources)
+        if source_map
+        else None
+    )
     if entry and len(data) <= cache_limit:
         publish_file(entry, hashlib.sha256(data).digest() + data)
+        if map_entry and map_bytes is not None and len(map_bytes) <= cache_limit:
+            publish_file(map_entry, hashlib.sha256(map_bytes).digest() + map_bytes)
         print("Core cache miss")
     publish_file(output, data)
+    if source_map and map_bytes is not None:
+        publish_file(source_map, map_bytes)
+    if depfile:
+        publish_file(depfile, build_depfile_bytes(output, input_paths))
 
 
 def main():
@@ -265,11 +346,13 @@ def main():
     for option in ("markup", "style", "codegen", "output", "model"):
         parser.add_argument(f"--{option}", type=Path)
     parser.add_argument("--cache-dir", type=Path, help="Reuse compiled results from a trusted local build cache")
+    parser.add_argument("--depfile", type=Path, help="Write a CMake/Ninja compatible .d dependency file")
+    parser.add_argument("--source-map", type=Path, help="Write a deterministic JSON source map and content hash manifest")
     args = parser.parse_args()
     native = args.style, args.codegen, args.output
     try:
-        if args.cache_dir and not args.deployment:
-            parser.error("--cache-dir requires a Core compilation mode")
+        if (args.cache_dir or args.depfile or args.source_map) and not args.deployment:
+            parser.error("--cache-dir, --depfile, and --source-map require a Core compilation mode")
         if args.describe_schema:
             if args.markup or args.model or any(native):
                 parser.error("--describe-schema takes no input or output paths")
@@ -285,7 +368,8 @@ def main():
         elif args.deployment:
             if not args.markup or not args.output or args.codegen:
                 parser.error("Core compilation requires --markup and --output, with optional --style and --model")
-            compile_core(args.markup, args.style, args.model, args.output, args.deployment, args.cache_dir)
+            compile_core(args.markup, args.style, args.model, args.output, args.deployment,
+                         args.cache_dir, args.depfile, args.source_map)
         else:
             if not args.markup or not all(native) or args.model:
                 parser.error("Native compilation requires --markup, --style, --codegen and --output")
