@@ -543,13 +543,34 @@
       "scope": "typed properties, validators, multi selection mixed value, undo/redo",
       "prerequisites": [
         "P12-06",
-        "P6-03"
+        "P6-03",
+        "P12-15"
       ],
       "acceptance": "invalid write keeps last state; atomic multi-update and undo, public APIs",
       "tests": "typed model fixture and native inspector sample",
-      "evidence": [],
+      "evidence": [
+        "P12_PROPERTY_GRID_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "부분 완료·선행 대기: P12-15에서 OS 독립 Core PropertyGridModel(타입 스키마·검증기·다중 객체 mixed value·원자적 다중 쓰기 롤백·Undo/Redo 및 설치 소비자) 검증 완료. P12-06 및 네이티브 인스펙터 샘플 수용이 남음."
+    },
+    {
+      "id": "P12-15",
+      "phase": "P12",
+      "title": "Core PropertyGrid·편집 트랜잭션 및 다중 객체 mixed value portable 계약",
+      "status": "done",
+      "scope": "OS 독립 PropertyGridModel(5종 타입 스키마·검증기·read_only·다중 선택 mixed value·원자적 다중 쓰기 롤백·stale 거부·bounded Undo/Redo)",
+      "prerequisites": [
+        "P12-13",
+        "P6-03"
+      ],
+      "acceptance": "잘못된 쓰기 시 이전 상태 보존, 다중 쓰기 원자적 커밋·롤백 및 혼합 값 개별 복원 Undo/Redo, 설치 Core 소비자 검증",
+      "tests": "typed model fixture, validator/rollback/mixed-value undo tests, Release/ASan·설치 Core; 네이티브 샘플은 P12-07에서 수용",
+      "evidence": [
+        "P12_PROPERTY_GRID_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): PropertyGridModel(5종 타입·범위/UTF-8/커스텀 검증기·read_only·카테고리 필터·다중 객체 mixed value·applyWrites 원자 롤백·stale_handle 거부·개별 값 복원 Undo/Redo·max_undo_entries 축출) 구현. Windows MSVC Release Core 41/41 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
       "id": "P12-08",

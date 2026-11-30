@@ -6,6 +6,7 @@
 #include <graphics-ui/core/language_service.hpp>
 #include <graphics-ui/core/multi_selection.hpp>
 #include <graphics-ui/core/overlay.hpp>
+#include <graphics-ui/core/property_grid.hpp>
 #include <graphics-ui/core/render.hpp>
 #include <graphics-ui/core/state_store.hpp>
 #include <graphics-ui/core/style.hpp>
@@ -122,6 +123,13 @@ int main(int argc, char** argv) {
         if (!dnd || !(*dnd)->registerTarget({dnd_snap->components[1].handle, {0, 0, 50, 50}, {"text/plain"}, DragOperation::move, 0, {}})) return 1;
         const auto dnd_id = (*dnd)->beginKeyboardDrag(dnd_snap->components[0].handle, DragPayload{"text/plain", {}}, DragOperation::move, "x");
         if (!dnd_id || (*dnd)->drop(*dnd_id)->outcome != DragSessionOutcome::committed) return 1;
+
+        const std::array<PropertySchema, 1> pg_schema{{{"title", "Title", "General", PropertyValueKind::text, false, std::nullopt, std::nullopt, 64, {}}}};
+        auto pg = PropertyGridModel::create(pg_schema);
+        if (!pg || !(*pg)->upsertTarget({1, {{"title", std::string("A")}}}) ||
+            !(*pg)->setSelectedTargets(std::array<PropertyTargetId, 1>{1}) ||
+            (*pg)->applyWrite(0, {"title", std::string("B")}) != 1 ||
+            (*pg)->undo(1) != 2 || (*pg)->readTargetProperty(1, "title") != PropertyValue{std::string("A")}) return 1;
     }
 
     auto buffer = ByteBuffer::create(8);
