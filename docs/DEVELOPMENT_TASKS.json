@@ -580,13 +580,34 @@
       "scope": "resizable panes, keyboard navigation, tab selection/order/close/dirty",
       "prerequisites": [
         "P12-01",
-        "P9-01"
+        "P9-01",
+        "P12-16"
       ],
       "acceptance": "constraint, focus, close refusal, stable identity and persistence",
       "tests": "headless constraints/pointer keyboard + native resize screenshots",
-      "evidence": [],
+      "evidence": [
+        "P12_SPLITTER_TABS_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "부분 완료·선행 대기: P12-16에서 OS 독립 Core SplitterModel/TabControlModel(min/max·collapsible 분배, 드래그·키보드 리사이즈, 안정 TabId·pinned/reorder·닫기 거부 guard·Ctrl+Tab/Ctrl+W 탐색·버전형 바이너리 저장/복원 및 설치 소비자) 검증 완료. P12-01 및 네이티브 리사이즈 스크린샷 수용이 남음."
+    },
+    {
+      "id": "P12-16",
+      "phase": "P12",
+      "title": "Core Splitter/TabControl portable 계약",
+      "status": "done",
+      "scope": "OS 독립 SplitterModel(가로/세로 min/max/collapsible 분배, 드래그·키보드 리사이즈, 버전형 스냅샷) 및 TabControlModel(안정 TabId, pinned/reorder, dirty·닫기 거부 guard, 키보드 탐색, 버전형 스냅샷)",
+      "prerequisites": [
+        "P12-12",
+        "P9-01"
+      ],
+      "acceptance": "제약 분배·드래그/키보드 리사이즈·닫기 거부·안정 ID·손상 스냅샷 거부 시 상태 불변 및 설치 Core 소비자 검증",
+      "tests": "headless constraints/pointer/keyboard/persistence tests, Release/ASan·설치 Core; 네이티브 리사이즈 스크린샷은 P12-08에서 수용",
+      "evidence": [
+        "P12_SPLITTER_TABS_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): SplitterModel(가로/세로 water-filling min/max 분배, collapsible, dragHandle/handleKey, GSPL v1 저장/복원·손상 거부) 및 TabControlModel(안정 TabId, pinned 선행 배치/reorder clamp, closable/CloseGuard 거부, Ctrl+Tab/Ctrl+Shift+Tab/Ctrl+W 탐색, GTAB v1 저장/복원·손상 거부) 구현. Windows MSVC Release Core 42/42 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
       "id": "P12-09",

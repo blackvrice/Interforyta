@@ -8,6 +8,7 @@
 #include <graphics-ui/core/overlay.hpp>
 #include <graphics-ui/core/property_grid.hpp>
 #include <graphics-ui/core/render.hpp>
+#include <graphics-ui/core/splitter_tabs.hpp>
 #include <graphics-ui/core/state_store.hpp>
 #include <graphics-ui/core/style.hpp>
 #include <graphics-ui/core/syntax.hpp>
@@ -130,6 +131,13 @@ int main(int argc, char** argv) {
             !(*pg)->setSelectedTargets(std::array<PropertyTargetId, 1>{1}) ||
             (*pg)->applyWrite(0, {"title", std::string("B")}) != 1 ||
             (*pg)->undo(1) != 2 || (*pg)->readTargetProperty(1, "title") != PropertyValue{std::string("A")}) return 1;
+
+        const std::array<SplitterPaneSpec, 2> panes{{{1, 1.0, 40.0, std::nullopt, true, false}, {2, 1.0, 40.0, std::nullopt, false, false}}};
+        auto splitter = SplitterModel::create(SplitterOrientation::horizontal, panes, 6.0);
+        if (!splitter || !(*splitter)->arrange({0, 0, 206, 100}) || !(*splitter)->setCollapsed(1, true)) return 1;
+        auto tab_ctrl = TabControlModel::create();
+        if (!tab_ctrl || !(*tab_ctrl)->addTab({1, "main.cpp", true, false, false}, true) ||
+            (*tab_ctrl)->activeTab() != std::optional<TabId>{1}) return 1;
     }
 
     auto buffer = ByteBuffer::create(8);

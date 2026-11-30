@@ -120,7 +120,7 @@ if(GUI_BUILD_SYNTAX_STUDY)
 endif()
 add_library(GraphicsUICore STATIC src/core/byte_buffer.cpp src/core/component_tree.cpp src/core/state_store.cpp
   src/core/input_dispatcher.cpp src/core/application_host.cpp src/core/layout.cpp src/core/render.cpp src/core/style.cpp src/core/controls.cpp
-  src/core/overlay.cpp src/core/drag_drop.cpp src/core/property_grid.cpp src/core/scroll.cpp src/core/data_views.cpp src/core/multi_selection.cpp src/core/animation.cpp src/core/text.cpp src/core/text_document.cpp src/core/syntax.cpp src/core/language_service.cpp src/core/text_input.cpp src/core/inspection.cpp
+  src/core/overlay.cpp src/core/drag_drop.cpp src/core/property_grid.cpp src/core/splitter_tabs.cpp src/core/scroll.cpp src/core/data_views.cpp src/core/multi_selection.cpp src/core/animation.cpp src/core/text.cpp src/core/text_document.cpp src/core/syntax.cpp src/core/language_service.cpp src/core/text_input.cpp src/core/inspection.cpp
   src/core/document.cpp src/core/document_ir.cpp src/core/docking.cpp)
 add_library(GraphicsUI::Core ALIAS GraphicsUICore)
 set_target_properties(GraphicsUICore PROPERTIES EXPORT_NAME Core CXX_EXTENSIONS OFF)
@@ -236,6 +236,10 @@ if(BUILD_TESTING)
   target_link_libraries(gui_core_property_grid_tests PRIVATE GraphicsUI::Core)
   add_test(NAME core_property_grid_contracts COMMAND gui_core_property_grid_tests)
   set_tests_properties(core_property_grid_contracts PROPERTIES TIMEOUT 60)
+  add_executable(gui_core_splitter_tabs_tests tests/core_splitter_tabs_tests.cpp)
+  target_link_libraries(gui_core_splitter_tabs_tests PRIVATE GraphicsUI::Core)
+  add_test(NAME core_splitter_tabs_contracts COMMAND gui_core_splitter_tabs_tests)
+  set_tests_properties(core_splitter_tabs_contracts PROPERTIES TIMEOUT 60)
   add_executable(gui_core_scroll_tests tests/core_scroll_tests.cpp)
   target_link_libraries(gui_core_scroll_tests PRIVATE GraphicsUI::Core)
   add_test(NAME core_scroll_contracts COMMAND gui_core_scroll_tests)
