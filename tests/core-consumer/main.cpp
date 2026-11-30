@@ -105,6 +105,26 @@ int main(int argc, char** argv) {
             (*res_dict)->resolveColor(root_scope, "accent") != RenderColor{20, 120, 220, 255}) return 1;
         if (!(*tmpl_reg)->registerTemplate((*tmpl_reg)->rootScope(), ControlTemplate{"Card", "Panel", "StackPanel", {}, {}}) ||
             !(*tmpl_reg)->resolveTemplate((*tmpl_reg)->rootScope(), "Card")) return 1;
+
+        auto host_tree = ComponentTree::create();
+        if (!host_tree || !(*host_tree)->commit(std::array<ComponentSpec, 1>{{{std::nullopt, 50, 1}}})) return 1;
+        const auto host_parent = (*host_tree)->snapshot()->components.front().handle;
+        auto host_store = StateStore::create(**host_tree);
+        auto host_input = InputDispatcher::create(**host_tree);
+        if (!host_store || !host_input) return 1;
+        Document mounted_doc;
+        auto& mroot = mounted_doc.nodes.emplace_back();
+        mroot.id = "m-root";
+        mroot.type = DocumentKind::window;
+        auto& mlabel = mounted_doc.nodes.emplace_back();
+        mlabel.id = "m-label";
+        mlabel.parent = 0;
+        mlabel.type = DocumentKind::text_block;
+        mlabel.text = "Mounted";
+        auto mounted_sess = DocumentSession::mount(
+            std::move(mounted_doc), DocumentMountTarget{host_tree->get(), host_input->get(), host_store->get(), host_parent, 0});
+        if (!mounted_sess || !(*mounted_sess)->isMounted() || !(*mounted_sess)->render() || !(*mounted_sess)->unmount() ||
+            (*host_tree)->snapshot()->components.size() != 1) return 1;
     }
 
     {

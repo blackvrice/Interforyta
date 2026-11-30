@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <numeric>
 #include <stdexcept>
@@ -13,6 +14,53 @@
 
 namespace graphics_ui::core {
 namespace {
+std::atomic<std::uint64_t> next_mount_namespace{1};
+
+std::vector<ComponentSpec> specsFromSnapshot(const ComponentSnapshot& snapshot) {
+    std::vector<ComponentSpec> specs;
+    specs.reserve(snapshot.components.size());
+    std::unordered_map<std::uint64_t, std::size_t> index_by_gen;
+    index_by_gen.reserve(snapshot.components.size());
+    for (std::size_t index = 0; index < snapshot.components.size(); ++index) {
+        const auto& info = snapshot.components[index];
+        index_by_gen.emplace(info.handle.generation(), index);
+        std::optional<std::size_t> parent_index;
+        if (info.parent) {
+            const auto it = index_by_gen.find(info.parent->generation());
+            if (it != index_by_gen.end()) parent_index = it->second;
+        }
+        specs.push_back({parent_index, info.type, info.key, info.visible});
+    }
+    return specs;
+}
+
+std::vector<ComponentSpec> specsExcludingSubtree(const ComponentSnapshot& snapshot, ComponentHandle subtree_root) {
+    std::unordered_set<std::uint64_t> excluded;
+    excluded.insert(subtree_root.generation());
+    for (const auto& info : snapshot.components) {
+        if (info.parent && excluded.contains(info.parent->generation())) {
+            excluded.insert(info.handle.generation());
+        }
+    }
+
+    std::vector<ComponentSpec> remaining;
+    remaining.reserve(snapshot.components.size());
+    std::unordered_map<std::uint64_t, std::size_t> new_index_by_gen;
+    new_index_by_gen.reserve(snapshot.components.size());
+    for (const auto& info : snapshot.components) {
+        if (excluded.contains(info.handle.generation())) continue;
+        std::optional<std::size_t> parent_index;
+        if (info.parent) {
+            const auto it = new_index_by_gen.find(info.parent->generation());
+            if (it != new_index_by_gen.end()) parent_index = it->second;
+        }
+        const std::size_t new_idx = remaining.size();
+        new_index_by_gen.emplace(info.handle.generation(), new_idx);
+        remaining.push_back({parent_index, info.type, info.key, info.visible});
+    }
+    return remaining;
+}
+
 struct Failure { ErrorCode code; };
 
 template<class T>
@@ -164,31 +212,21 @@ struct DocumentSession::Impl {
 
     explicit Impl(Document input_document) : document(std::move(input_document)) {}
 
-    void mount(const Setup& setup) {
-        checked(detail::validateDocument(document));
-        tree = checked(ComponentTree::create());
-        std::vector<ComponentSpec> topology;
-        topology.reserve(document.nodes.size());
-        for (std::size_t index = 0; index < document.nodes.size(); ++index) {
-            const auto& node = document.nodes[index];
-            topology.push_back({node.parent, static_cast<ComponentType>(node.type) + 1, index + 1});
-        }
+    void prepareRuleOrder() {
         order.resize(document.rules.size());
         std::iota(order.begin(), order.end(), std::size_t{});
         std::stable_sort(order.begin(), order.end(), [&](std::size_t left, std::size_t right) {
             return specificity(document.rules[left]) < specificity(document.rules[right]);
         });
+    }
 
-        checked(tree->commit(topology));
-        mounted = checked(tree->snapshot());
-        store = checked(StateStore::create(*tree));
-        input = checked(InputDispatcher::create(*tree));
-        if (setup) host = checked(setup(*store));
-        const auto bindings = checked(store->inspectBindings());
+    void bindHostAndControls(const Setup& setup, std::size_t snapshot_offset) {
+        if (setup) host = checked(setup(*store_ref));
+        const auto bindings = checked(store_ref->inspectBindings());
         std::unordered_set<std::string_view> field_names, commands;
         for (const auto& field : host.fields) {
             require(!field.name.empty() && field_names.insert(field.name).second);
-            checked(store->read(field.field));
+            checked(store_ref->read(field.field));
         }
         for (const auto& command : host.commands)
             require(!command.name.empty() && commands.insert(command.name).second &&
@@ -202,12 +240,25 @@ struct DocumentSession::Impl {
             require(entry != bindings.fields.end() && entry->type == type && (!writable || !entry->computed));
             return field->field;
         };
+
         controls.resize(document.nodes.size());
+        index_by_generation.clear();
         index_by_generation.reserve(controls.size());
+        mounted.components.clear();
+        mounted.components.reserve(controls.size());
+
+        const auto full_snap = checked(tree_ref->snapshot());
+        mounted.revision = full_snap.revision;
+        require(snapshot_offset + controls.size() <= full_snap.components.size());
+
         for (std::size_t index = 0; index < controls.size(); ++index) {
             const auto& node = document.nodes[index];
             auto& control = controls[index];
-            control.handle = mounted.components[index].handle;
+            auto info = full_snap.components[snapshot_offset + index];
+            if (index == 0) info.parent = std::nullopt;
+            mounted.components.push_back(info);
+
+            control.handle = info.handle;
             index_by_generation.emplace(control.handle.generation(), index);
             const bool editable = node.type == DocumentKind::text_box ||
                 (node.type == DocumentKind::code_editor && !node.command.empty());
@@ -220,14 +271,164 @@ struct DocumentSession::Impl {
             }
             if (editable) {
                 require(control.text && control.command && control.command->writes == node.text_field);
-                control.editor = std::make_unique<TextInput>(*input, control.handle);
+                control.editor = std::make_unique<TextInput>(*input_ref, control.handle);
             }
             if (node.type == DocumentKind::button || node.type == DocumentKind::menu_item) {
-                control.button = std::make_unique<Button>(*input, control.handle);
+                control.button = std::make_unique<Button>(*input_ref, control.handle);
             }
             if (control.button || control.editor) bind(index);
         }
         synchronize();
+        mounted_active = true;
+    }
+
+    void mountStandalone(const Setup& setup) {
+        checked(detail::validateDocument(document));
+        prepareRuleOrder();
+        owned_tree = checked(ComponentTree::create());
+        std::vector<ComponentSpec> topology;
+        topology.reserve(document.nodes.size());
+        for (std::size_t index = 0; index < document.nodes.size(); ++index) {
+            const auto& node = document.nodes[index];
+            topology.push_back({node.parent, static_cast<ComponentType>(node.type) + 1, index + 1});
+        }
+        checked(owned_tree->commit(topology));
+        owned_store = checked(StateStore::create(*owned_tree));
+        owned_input = checked(InputDispatcher::create(*owned_tree));
+        tree_ref = owned_tree.get();
+        store_ref = owned_store.get();
+        input_ref = owned_input.get();
+        external_host = false;
+        bindHostAndControls(setup, 0);
+    }
+
+    void mountExternal(const DocumentMountTarget& target, const Setup& setup) {
+        require(target.tree != nullptr && target.input != nullptr && target.store != nullptr);
+        checked(detail::validateDocument(document));
+        prepareRuleOrder();
+
+        // 호스트 스레드·스냅샷·타깃 부모 유효성을 사전 검증한다.
+        const auto prior_snapshot = checked(target.tree->snapshot());
+        checked(target.input->focus());
+        checked(target.store->inspectBindings());
+
+        std::vector<ComponentSpec> previous_specs = specsFromSnapshot(prior_snapshot);
+        std::vector<ComponentSpec> merged_specs = previous_specs;
+        std::size_t snapshot_offset = 0;
+
+        const std::uint64_t ns_key = target.mount_key != 0
+            ? target.mount_key
+            : next_mount_namespace.fetch_add(1, std::memory_order_relaxed);
+
+        if (target.parent) {
+            checked(target.tree->resolve(*target.parent));
+            const auto parent_it = std::ranges::find(
+                prior_snapshot.components, *target.parent, &ComponentInfo::handle);
+            if (parent_it == prior_snapshot.components.end()) throw Failure{ErrorCode::stale_handle};
+            const std::size_t parent_index = static_cast<std::size_t>(parent_it - prior_snapshot.components.begin());
+            snapshot_offset = merged_specs.size();
+            merged_specs.reserve(snapshot_offset + document.nodes.size());
+            for (std::size_t index = 0; index < document.nodes.size(); ++index) {
+                const auto& node = document.nodes[index];
+                const std::size_t mapped_parent = node.parent ? (snapshot_offset + *node.parent) : parent_index;
+                const ComponentKey key = (ns_key << 32) | static_cast<std::uint64_t>(index + 1);
+                merged_specs.push_back({mapped_parent, static_cast<ComponentType>(node.type) + 1, key});
+            }
+        } else {
+            // 루트 직접 마운트는 비어 있는 호스트 트리에서만 허용하여 기존 호스트 노드를 덮어쓰지 않는다.
+            require(prior_snapshot.components.empty());
+            merged_specs.reserve(document.nodes.size());
+            for (std::size_t index = 0; index < document.nodes.size(); ++index) {
+                const auto& node = document.nodes[index];
+                const ComponentKey key = (ns_key << 32) | static_cast<std::uint64_t>(index + 1);
+                merged_specs.push_back({node.parent, static_cast<ComponentType>(node.type) + 1, key});
+            }
+        }
+
+        tree_ref = target.tree;
+        store_ref = target.store;
+        input_ref = target.input;
+        external_host = true;
+        host_parent = target.parent;
+
+        checked(tree_ref->commit(merged_specs));
+        try {
+            bindHostAndControls(setup, snapshot_offset);
+        } catch (...) {
+            // 실패 시 등록했던 핸들러를 제거하고 호스트 트리를 이전 스냅샷으로 원자적으로 롤백한다.
+            for (const auto& control : controls) {
+                if (control.handle.generation() != 0 && (control.button || control.editor)) {
+                    (void)input_ref->setHandler(control.handle, {});
+                }
+            }
+            controls.clear();
+            index_by_generation.clear();
+            (void)tree_ref->commit(previous_specs);
+            mounted_active = false;
+            throw;
+        }
+    }
+
+    void ensureMounted() {
+        if (!mounted_active) throw Failure{ErrorCode::stale_handle};
+        if (external_host) {
+            if (controls.empty()) throw Failure{ErrorCode::stale_handle};
+            const auto resolved = tree_ref->resolve(controls[0].handle);
+            if (!resolved) {
+                mounted_active = false;
+                throw Failure{resolved.error()};
+            }
+            if (host_parent) {
+                const auto parent_ok = tree_ref->resolve(*host_parent);
+                if (!parent_ok) {
+                    mounted_active = false;
+                    throw Failure{parent_ok.error()};
+                }
+            }
+            const auto latest = checked(tree_ref->snapshot());
+            mounted.revision = latest.revision;
+        }
+    }
+
+    void detachHandlersNoThrow() noexcept {
+        if (!input_ref) return;
+        for (const auto& control : controls) {
+            if (control.handle.generation() != 0 && (control.button || control.editor)) {
+                (void)input_ref->setHandler(control.handle, {});
+            }
+        }
+    }
+
+    Result<void> performUnmount(bool from_destructor) noexcept {
+        if (!from_destructor) {
+            if (owner != std::this_thread::get_id()) return std::unexpected(ErrorCode::wrong_thread);
+            if (busy) return std::unexpected(ErrorCode::busy);
+            if (!mounted_active) return std::unexpected(ErrorCode::stale_handle);
+        } else {
+            if (!mounted_active || owner != std::this_thread::get_id()) return {};
+        }
+
+        mounted_active = false;
+        detachHandlersNoThrow();
+
+        if (external_host && tree_ref != nullptr && !controls.empty()) {
+            const auto snap = tree_ref->snapshot();
+            if (snap) {
+                const auto root_handle = controls[0].handle;
+                const bool still_present = std::ranges::any_of(
+                    snap->components, [&](const ComponentInfo& info) { return info.handle == root_handle; });
+                if (still_present) {
+                    try {
+                        const auto remaining = specsExcludingSubtree(*snap, root_handle);
+                        (void)tree_ref->commit(remaining);
+                    } catch (...) {
+                    }
+                }
+            }
+        } else if (!external_host && owned_tree) {
+            (void)owned_tree->close();
+        }
+        return {};
     }
 
     TextEditCallbacks callbacks(const Control& control) const {
@@ -238,7 +439,7 @@ struct DocumentSession::Impl {
 
     void bind(std::size_t index) {
         auto& control = controls[index];
-        checked(input->setHandler(control.handle, [this, index](const RoutedEvent& event) noexcept {
+        checked(input_ref->setHandler(control.handle, [this, index](const RoutedEvent& event) noexcept {
             auto& receiver = controls[index];
             auto result = guarded([&]() -> Result<EventReply> {
                 if (receiver.editor) return receiver.editor->handle(event, callbacks(receiver));
@@ -255,14 +456,14 @@ struct DocumentSession::Impl {
         for (std::size_t index = 0; index < controls.size(); ++index) {
             auto& control = controls[index];
             if (!control.button && !control.editor) continue;
-            const bool enabled = control.enabled_field ? std::get<bool>(checked(store->read(*control.enabled_field))) :
+            const bool enabled = control.enabled_field ? std::get<bool>(checked(store_ref->read(*control.enabled_field))) :
                 document.nodes[index].enabled;
             if (control.enabled != enabled) {
                 checked(control.button ? control.button->setEnabled(enabled) : control.editor->setEnabled(enabled));
                 control.enabled = enabled;
             }
             if (control.editor) {
-                auto value = std::get<std::string>(checked(store->read(*control.text)));
+                auto value = std::get<std::string>(checked(store_ref->read(*control.text)));
                 if (value != control.editor->text()) checked(control.editor->setText(value));
             }
         }
@@ -350,7 +551,7 @@ struct DocumentSession::Impl {
             std::size_t used{};
             if (style.fill.alpha)
                 draws[index][used++] = FillRect{{0, 0, bounds.width, bounds.height}, style.fill};
-            auto text = control.text ? std::get<std::string>(checked(store->read(*control.text))) : document.nodes[index].text;
+            auto text = control.text ? std::get<std::string>(checked(store_ref->read(*control.text))) : document.nodes[index].text;
             if (!text.empty()) {
                 const LayoutRect content{style.padding.left, style.padding.top,
                     std::max(0.0, bounds.width - style.padding.left - style.padding.right),
@@ -388,9 +589,15 @@ struct DocumentSession::Impl {
     const std::thread::id owner = std::this_thread::get_id();
     Document document;
     std::vector<std::size_t> order;
-    std::unique_ptr<ComponentTree> tree;
-    std::unique_ptr<StateStore> store;
-    std::unique_ptr<InputDispatcher> input;
+    std::unique_ptr<ComponentTree> owned_tree;
+    std::unique_ptr<StateStore> owned_store;
+    std::unique_ptr<InputDispatcher> owned_input;
+    ComponentTree* tree_ref{};
+    StateStore* store_ref{};
+    InputDispatcher* input_ref{};
+    bool external_host{};
+    bool mounted_active{};
+    std::optional<ComponentHandle> host_parent;
     ComponentSnapshot mounted;
     DocumentHost host;
     std::vector<Control> controls;
@@ -403,18 +610,48 @@ struct DocumentSession::Impl {
 };
 
 DocumentSession::DocumentSession(std::unique_ptr<Impl> impl) noexcept : impl_(std::move(impl)) {}
-DocumentSession::~DocumentSession() noexcept = default;
+DocumentSession::~DocumentSession() noexcept {
+    if (impl_) (void)impl_->performUnmount(true);
+}
 
 Result<std::unique_ptr<DocumentSession>> DocumentSession::create(Document document, Setup setup) {
     return guarded([&]() -> Result<std::unique_ptr<DocumentSession>> {
         auto impl = std::make_unique<Impl>(std::move(document));
-        impl->mount(setup);
+        impl->mountStandalone(setup);
         return std::unique_ptr<DocumentSession>(new DocumentSession(std::move(impl)));
     });
 }
 
+Result<std::unique_ptr<DocumentSession>> DocumentSession::mount(
+    Document document, DocumentMountTarget target, Setup setup) {
+    return guarded([&]() -> Result<std::unique_ptr<DocumentSession>> {
+        auto impl = std::make_unique<Impl>(std::move(document));
+        impl->mountExternal(target, setup);
+        return std::unique_ptr<DocumentSession>(new DocumentSession(std::move(impl)));
+    });
+}
+
+Result<void> DocumentSession::unmount() noexcept {
+    return impl_->performUnmount(false);
+}
+
+bool DocumentSession::isMounted() const noexcept {
+    if (!impl_ || !impl_->mounted_active) return false;
+    if (impl_->external_host && impl_->tree_ref != nullptr && !impl_->controls.empty() &&
+        impl_->owner == std::this_thread::get_id()) {
+        return impl_->tree_ref->resolve(impl_->controls[0].handle).has_value();
+    }
+    return impl_->mounted_active;
+}
+
+bool DocumentSession::isExternalHost() const noexcept { return impl_ && impl_->external_host; }
+std::optional<ComponentHandle> DocumentSession::hostParent() const noexcept {
+    return impl_ ? impl_->host_parent : std::nullopt;
+}
+
 Result<void> DocumentSession::render(LayoutConstraints offer) {
     return impl_->operate([&]() -> Result<void> {
+        impl_->ensureMounted();
         for (const auto& limit : {offer.width, offer.height})
             require(nonnegative(limit.minimum) && (!limit.maximum || (nonnegative(*limit.maximum) && *limit.maximum >= limit.minimum)));
         impl_->draw(offer);
@@ -424,11 +661,12 @@ Result<void> DocumentSession::render(LayoutConstraints offer) {
 
 Result<DispatchResult> DocumentSession::pointer(PointerEvent event) {
     return impl_->operate([&]() -> Result<DispatchResult> {
+        impl_->ensureMounted();
         require(!impl_->frame.boxes().empty());
         impl_->synchronize();
         impl_->input_error.reset();
         const LayoutPoint point{event.x, event.y};
-        const auto action = impl_->delivered(impl_->input->dispatchPointer(event, impl_->frame.hitTest(point)));
+        const auto action = impl_->delivered(impl_->input_ref->dispatchPointer(event, impl_->frame.hitTest(point)));
         impl_->pointer_at = event.action == PointerAction::cancel ? std::nullopt : std::optional(point);
         return action;
     });
@@ -436,14 +674,16 @@ Result<DispatchResult> DocumentSession::pointer(PointerEvent event) {
 
 Result<DispatchResult> DocumentSession::key(KeyEvent event) {
     return impl_->operate([&]() -> Result<DispatchResult> {
+        impl_->ensureMounted();
         impl_->synchronize();
         impl_->input_error.reset();
-        return impl_->delivered(impl_->input->dispatchKey(event));
+        return impl_->delivered(impl_->input_ref->dispatchKey(event));
     });
 }
 
 Result<bool> DocumentSession::editText(std::string_view id, TextEdit edit) {
     return impl_->operate([&]() -> Result<bool> {
+        impl_->ensureMounted();
         const auto index = impl_->indexOf(id);
         if (!index) return std::unexpected(ErrorCode::stale_handle);
         const auto& control = impl_->controls[*index];
@@ -457,6 +697,7 @@ Result<bool> DocumentSession::editText(std::string_view id, TextEdit edit) {
 
 Result<std::optional<ComponentHandle>> DocumentSession::find(std::string_view id) const noexcept {
     if (impl_->owner != std::this_thread::get_id()) return std::unexpected(ErrorCode::wrong_thread);
+    if (!isMounted()) return std::unexpected(ErrorCode::stale_handle);
     const auto index = impl_->indexOf(id);
     return index ? std::optional(impl_->controls[*index].handle) : std::nullopt;
 }

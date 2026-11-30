@@ -72,15 +72,36 @@ struct DocumentHost {
     std::vector<DocumentCommand> commands;
 };
 
+/// 외부 호스트(ComponentTree/InputDispatcher/StateStore)에 DocumentSession을 마운트하기 위한 대상 정보.
+/// 지정된 호스트 객체들은 세션이 언마운트/소멸될 때까지 유효해야 하며 동일 UI 스레드에서 소유되어야 한다.
+struct DocumentMountTarget {
+    ComponentTree* tree{};
+    InputDispatcher* input{};
+    StateStore* store{};
+    /// 선택적 호스트 부모 핸들. 지정 시 해당 노드 아래 서브트리로 혼합 마운트하고, 비어 있으면 루트로 마운트한다.
+    std::optional<ComponentHandle> parent;
+    /// 혼합/중첩 마운트 시 ComponentKey 충돌을 방지하기 위한 네임스페이스 키(0이면 자동 할당).
+    std::uint64_t mount_key{};
+};
+
 class DocumentSession {
 public:
     using Setup = std::function<Result<DocumentHost>(StateStore&)>;
 
     // The session, its controls, and callbacks belong to the creating UI thread.
     [[nodiscard]] static Result<std::unique_ptr<DocumentSession>> create(Document document, Setup setup = {});
+    /// 외부 호스트 트리·입력 디스패처·상태 저장소에 문서를 마운트한다. 실패 시 호스트 트리와 핸들러를 이전 상태로 롤백한다.
+    [[nodiscard]] static Result<std::unique_ptr<DocumentSession>> mount(
+        Document document, DocumentMountTarget target, Setup setup = {});
     DocumentSession(const DocumentSession&) = delete;
     DocumentSession& operator=(const DocumentSession&) = delete;
     ~DocumentSession() noexcept;
+
+    /// 마운트된 세션을 언마운트하고 호스트 트리·입력 핸들러에서 세션 노드를 제거한다.
+    [[nodiscard]] Result<void> unmount() noexcept;
+    [[nodiscard]] bool isMounted() const noexcept;
+    [[nodiscard]] bool isExternalHost() const noexcept;
+    [[nodiscard]] std::optional<ComponentHandle> hostParent() const noexcept;
 
     // A failed render keeps the previous layout and display list available.
     [[nodiscard]] Result<void> render(LayoutConstraints offer = {});

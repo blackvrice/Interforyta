@@ -1010,6 +1010,25 @@
       "status_detail": "완료(portable Core/GXML/GCSS 범위): GraphicsUI::Core ResourceDictionary·TemplateRegistry 구현(계층 스코프 오버라이드·타입 제약·별칭/템플릿 순환 검출·실패 테마 원자적 롤백 및 세대 보존·stale_handle/wrong_thread 거부)과 GXML Component/Template/Use/Resource + GCSS :root 테마 오버라이드 및 부정 진단(E_CYCLE/E_GCSS/E_REFERENCE/E_RESOURCE) 계약 검증. Windows MSVC Release 53/53 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
+      "id": "P14-11",
+      "phase": "P14",
+      "title": "Core DocumentSession 외부 호스트 마운트 및 혼합 C++/GXML 트리 수명 계약",
+      "status": "done",
+      "scope": "DocumentMountTarget 및 DocumentSession::mount()/unmount()로 외부 호스트 ComponentTree/InputDispatcher/StateStore 혼합 마운트, 중첩 마운트, 동일 트리 identity 보존, 실패 롤백, 언마운트 시 포커스·포인터 캡처 정리 및 기존 독립 모드 하위 호환",
+      "prerequisites": [
+        "P14-09",
+        "P11-12",
+        "P4-09"
+      ],
+      "acceptance": "동일 tree identity·UI 스레드 수명·중첩 마운트·미존재/stale 타깃 거부·실패 마운트 스냅샷 롤백·언마운트 포커스/캡처 해제 및 설치 Core 소비자 검증",
+      "tests": "C++ mixed C++/GXML ApplicationHost mount, nested mounts, rollback/negative tests, Release/ASan·설치 Core; 네이티브 호스트 통합은 P14-03에서 수용",
+      "evidence": [
+        "P14_DOCUMENT_HOST_MOUNT_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): DocumentMountTarget·DocumentSession::mount()/unmount() 구현 및 검증(ApplicationHost/C++ Builder 혼합 마운트·기존 핸들 identity 보존·중첩 마운트 및 상위 언마운트 시 하위 stale_handle 무효화·실패 시 스냅샷 원자적 롤백·포커스/캡처 해제·wrong_thread 거부·독립 모드 하위 호환). Windows MSVC Release 54/54 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
+    },
+    {
       "id": "P14-02",
       "phase": "P14",
       "title": "Custom component/templates/resources",
@@ -1036,13 +1055,16 @@
       "prerequisites": [
         "P14-01",
         "P11-11",
-        "P4-09"
+        "P4-09",
+        "P14-11"
       ],
       "acceptance": "동일 tree identity·UI thread lifecycle, unmount/capture/snapshot rollback",
       "tests": "mixed C++/GXML host tests, nested mounts/missing target/old session",
-      "evidence": [],
+      "evidence": [
+        "P14_DOCUMENT_HOST_MOUNT_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "포터블 Core DocumentSession 외부 호스트 마운트/언마운트·롤백 계약은 P14-11에서 완료. P11-11 네이티브 호스트 및 P14-01 통합 수용 기준이 남아 planned 유지."
     },
     {
       "id": "P14-04",
