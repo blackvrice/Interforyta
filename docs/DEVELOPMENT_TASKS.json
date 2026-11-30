@@ -385,13 +385,34 @@
       "scope": "MenuBar/MenuItem/ContextMenu/Popup, route priority and keyboard/focus stack",
       "prerequisites": [
         "P11-11",
-        "P6-03"
+        "P6-03",
+        "P12-12"
       ],
       "acceptance": "outside click·Esc·submenu·shortcuts·focus restore와 topmost 일관",
       "tests": "headless input sequence, clipped nested menu pixel oracle",
-      "evidence": [],
+      "evidence": [
+        "P12_OVERLAY_MENU_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "부분 완료·선행 대기: P12-12에서 OS 독립 Core OverlayManager/MenuBar/ContextMenu/Submenu·단축키·포커스 복원·MockRenderer 리플레이 검증 완료. P11-11 및 네이티브 클립 중첩 메뉴 픽셀 오라클 수용이 남음."
+    },
+    {
+      "id": "P12-12",
+      "phase": "P12",
+      "title": "Core Overlay/Popup·MenuBar·ContextMenu portable 계약",
+      "status": "done",
+      "scope": "OS 독립 OverlayManager/MenuBar/ContextMenu/Submenu/Popup 스택, 배치 반전·클램프, topmost 라우팅·키보드·단축키·포커스 복원 및 RenderCommand 리플레이",
+      "prerequisites": [
+        "P11-12",
+        "P6-03"
+      ],
+      "acceptance": "Core에 OS 의존성 없음, outside click·Esc 계층 닫기·submenu·활성 단축키·modal 차단·focus restore·topmost painter order 검증",
+      "tests": "headless input sequence, MockRenderer clipped nested menu replay, Release/ASan·설치 Core 소비자; 네이티브 픽셀 오라클은 P12-01에서 수용",
+      "evidence": [
+        "P12_OVERLAY_MENU_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): OverlayManager, computeOverlayBounds(뷰포트 반전/클램프), MenuBar/ContextMenu/Submenu/Modal 스택, outside click·Esc 계층 닫기·비활성 항목 건너뛰기·단축키·stale OverlayId 거부·focus restore·buildDisplayList topmost 클립 리플레이 구현. Windows MSVC Release Core 38/38 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
       "id": "P12-02",

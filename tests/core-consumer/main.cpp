@@ -3,6 +3,7 @@
 #include <graphics-ui/core/document.hpp>
 #include <graphics-ui/core/document_ir.hpp>
 #include <graphics-ui/core/language_service.hpp>
+#include <graphics-ui/core/overlay.hpp>
 #include <graphics-ui/core/render.hpp>
 #include <graphics-ui/core/state_store.hpp>
 #include <graphics-ui/core/style.hpp>
@@ -99,6 +100,12 @@ int main(int argc, char** argv) {
         auto lsp = LspClientSession::create();
         if (!lsp || !(*lsp)->initialize("file:///workspace")) return 1;
         if (utf8ByteToLspPosition(**text_doc, 7) != LspPosition{1, 0}) return 1;
+
+        auto overlay = OverlayManager::create();
+        const std::array<MenuItem, 1> menu_items{{MenuItem{7, "Run", MenuItemKind::action, true, false, std::nullopt, {}}}};
+        if (!overlay || !(*overlay)->openContextMenu({10, 10}, {200, 200}, menu_items) || (*overlay)->depth() != 1) return 1;
+        const auto act = (*overlay)->handleKey(KeyAction::down, KeyChord{keyCode(LogicalKey::enter), KeyModifiers::none}, {200, 200});
+        if (!act || act->activated_command_id != std::uint32_t{7} || (*overlay)->hasOpenOverlays()) return 1;
     }
 
     auto buffer = ByteBuffer::create(8);
