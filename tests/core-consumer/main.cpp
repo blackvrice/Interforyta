@@ -15,6 +15,7 @@
 #include <graphics-ui/core/syntax.hpp>
 #include <graphics-ui/core/text.hpp>
 #include <graphics-ui/core/text_document.hpp>
+#include <graphics-ui/core/virtual_canvas.hpp>
 
 #include <array>
 #include <fstream>
@@ -145,6 +146,11 @@ int main(int argc, char** argv) {
             !(*graph)->addNode({1, "A", {0, 0, 100, 50}, {{1, GraphPortDirection::output, "f", {100, 25}, 0}}}) ||
             !(*graph)->addNode({2, "B", {160, 0, 100, 50}, {{1, GraphPortDirection::input, "f", {0, 25}, 0}}}) ||
             !(*graph)->addEdge({1, 1, 1, 2, 1}) || (*graph)->edgeCount() != 1) return 1;
+
+        auto vc = VirtualCanvasModel::create(256.0);
+        if (!vc || !(*vc)->setRowCount(1000, 20.0) || !(*vc)->realizeRows({0, 0, 200, 100}, 2) ||
+            !(*vc)->upsertItem({1, {0, 0, 50, 50}, 0, {10, 20, 30, 255}, true}) ||
+            !(*vc)->buildClippedCommands({0, 0, 200, 100}, 0.0)) return 1;
     }
 
     auto buffer = ByteBuffer::create(8);
