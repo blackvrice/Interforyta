@@ -50,16 +50,27 @@ bool valid(const DocumentStyle& style) noexcept {
 LayoutKind layoutKind(const DocumentNode& node) noexcept {
     switch (node.type) {
     case DocumentKind::window:
-    case DocumentKind::panel: return LayoutKind::column;
-    case DocumentKind::stack_panel: return node.horizontal ? LayoutKind::row : LayoutKind::column;
+    case DocumentKind::panel:
+    case DocumentKind::dialog:
+    case DocumentKind::tab_control:
+    case DocumentKind::tab_item:
+    case DocumentKind::property_grid:
+    case DocumentKind::node_graph:
+    case DocumentKind::virtual_canvas: return LayoutKind::column;
+    case DocumentKind::stack_panel:
+    case DocumentKind::menu_bar:
+    case DocumentKind::toolbar:
+    case DocumentKind::status_bar:
+    case DocumentKind::ribbon: return node.horizontal ? LayoutKind::row : LayoutKind::column;
     case DocumentKind::grid: return LayoutKind::grid;
-    case DocumentKind::flex_panel: return node.horizontal ? LayoutKind::flex_row : LayoutKind::flex_column;
+    case DocumentKind::flex_panel:
+    case DocumentKind::splitter: return node.horizontal ? LayoutKind::flex_row : LayoutKind::flex_column;
     default: return LayoutKind::leaf;
     }
 }
 
 bool validType(DocumentKind kind) noexcept {
-    return kind >= DocumentKind::window && kind <= DocumentKind::button;
+    return kind >= DocumentKind::window && kind <= DocumentKind::code_editor;
 }
 
 void combine(DocumentStyle& selected, const DocumentStyle& patch) {
@@ -117,9 +128,14 @@ Result<void> detail::validateDocument(const Document& document) {
             require((node.type == DocumentKind::window) == (index == 0) && node.parent.has_value() == (index != 0));
             if (node.parent) require(*node.parent < index && layoutKind(document.nodes[*node.parent]) != LayoutKind::leaf);
             require(node.type != DocumentKind::grid || node.columns > 0);
-            const bool input_node = node.type == DocumentKind::text_box || node.type == DocumentKind::button;
+            const bool input_node =
+                node.type == DocumentKind::text_box || node.type == DocumentKind::button ||
+                node.type == DocumentKind::menu_item || node.type == DocumentKind::code_editor;
             require(input_node || (node.command.empty() && node.enabled_field.empty() && node.enabled));
-            if (layoutKind(node) != LayoutKind::leaf) require(node.text.empty() && node.text_field.empty());
+            const bool titled_container = node.type == DocumentKind::dialog || node.type == DocumentKind::tab_item;
+            if (layoutKind(node) != LayoutKind::leaf && !titled_container) {
+                require(node.text.empty() && node.text_field.empty());
+            }
         }
         for (const auto& rule : document.rules) {
             require(valid(rule.style) && !rule.selector.empty() && rule.selector.size() <= max_selector_parts);
@@ -193,7 +209,8 @@ struct DocumentSession::Impl {
             auto& control = controls[index];
             control.handle = mounted.components[index].handle;
             index_by_generation.emplace(control.handle.generation(), index);
-            const bool editable = node.type == DocumentKind::text_box;
+            const bool editable = node.type == DocumentKind::text_box ||
+                (node.type == DocumentKind::code_editor && !node.command.empty());
             control.text = resolve(node.text_field, StateType::text, editable);
             control.enabled_field = resolve(node.enabled_field, StateType::boolean, false);
             if (!node.command.empty()) {
@@ -205,7 +222,9 @@ struct DocumentSession::Impl {
                 require(control.text && control.command && control.command->writes == node.text_field);
                 control.editor = std::make_unique<TextInput>(*input, control.handle);
             }
-            if (node.type == DocumentKind::button) control.button = std::make_unique<Button>(*input, control.handle);
+            if (node.type == DocumentKind::button || node.type == DocumentKind::menu_item) {
+                control.button = std::make_unique<Button>(*input, control.handle);
+            }
             if (control.button || control.editor) bind(index);
         }
         synchronize();

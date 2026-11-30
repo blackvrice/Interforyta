@@ -5,7 +5,11 @@
 
 namespace graphics_ui::core {
 
-enum class DocumentKind { window, panel, stack_panel, grid, flex_panel, text_block, text_box, button };
+enum class DocumentKind {
+    window, panel, stack_panel, grid, flex_panel, text_block, text_box, button,
+    menu_bar, menu_item, toolbar, status_bar, ribbon, dialog, splitter,
+    tab_control, tab_item, property_grid, node_graph, virtual_canvas, code_editor,
+};
 enum class DocumentRelation { none, child, descendant };
 enum class DocumentState { none, disabled, focus, hover, pressed };
 

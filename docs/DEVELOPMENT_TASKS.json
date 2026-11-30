@@ -962,13 +962,35 @@
       "prerequisites": [
         "P12-11",
         "P4-08",
-        "P4-09"
+        "P4-09",
+        "P14-09"
       ],
       "acceptance": "공유 등록부·지원 범위·기존 문서 호환, 동일 state/display",
       "tests": "schema corpus + invalid properties and direct C++ vs compiled frames",
-      "evidence": [],
+      "evidence": [
+        "P14_GXML_SCHEMA_EXTENSION.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "부분 완료·선행 대기: P14-09에서 P12 확장 컨트롤 13종(MenuBar~CodeEditor) GXML/GCSS/IR 스키마 등록(기존 0~7 호환 보존), 부정 속성 거부, C++ DocumentSession ↔ 컴파일 IR parity 및 설치 Core 소비자 검증 완료. P12-11 네이티브 컨트롤 갤러리 통합 수용이 남음."
+    },
+    {
+      "id": "P14-09",
+      "phase": "P14",
+      "title": "Core GXML/GCSS 확장 컨트롤 스키마·IR·C++ parity portable 계약",
+      "status": "done",
+      "scope": "P12 확장 컨트롤 13종(MenuBar/MenuItem/Toolbar/StatusBar/Ribbon/Dialog/Splitter/TabControl/TabItem/PropertyGrid/NodeGraph/VirtualCanvas/CodeEditor)의 GXML/GCSS/IR 등록·기존 0~7 하위 호환 보존·부정 속성 거부·C++ DocumentSession parity",
+      "prerequisites": [
+        "P12-21",
+        "P4-08",
+        "P4-09"
+      ],
+      "acceptance": "공유 스키마 등록·기존 IR 호환·부정 속성/바인딩 거부·C++ 직접 구성과 컴파일 IR parity 및 설치 Core 소비자 검증",
+      "tests": "Python schema/IR negative tests + C++ compiled IR parity/DocumentSession edit tests, Release/ASan·설치 Core; 네이티브 갤러리 통합은 P14-01에서 수용",
+      "evidence": [
+        "P14_GXML_SCHEMA_EXTENSION.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core/GXML/GCSS/IR 범위): P12 확장 컨트롤 13종을 gxml_schema/gcss_core/gxml_core/gxml_ir 및 Core DocumentKind/DocumentSession/document_ir에 하위 호환 확장(기존 0~7 인덱스 보존), 부정 속성·바인딩 거부 및 C++ DocumentSession ↔ 컴파일 .guir parity·CodeEditor 편집 계약 검증. Windows MSVC Release 51/51 + 설치 소비자 1/1, Linux GCC O2 3/3 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
       "id": "P14-02",

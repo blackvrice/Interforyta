@@ -184,6 +184,13 @@ int main(int argc, char** argv) {
         if (!sem || !(*sem)->upsertNode({1, std::nullopt, std::nullopt, SemanticRole::window, "App"}) ||
             !(*sem)->upsertNode({2, 1, std::nullopt, SemanticRole::button, "Run", "", "", {0, 0, 60, 24}, SemanticState::enabled, SemanticAction::focus | SemanticAction::invoke}) ||
             (*sem)->navigateFocus(true) != std::optional<SemanticNodeId>{2}) return 1;
+
+        Document ext_doc;
+        ext_doc.nodes.push_back({"root", std::nullopt, DocumentKind::window, {}, {}, false, 1, {}, "", "", "", "", true});
+        ext_doc.nodes.push_back({"tb", 0, DocumentKind::toolbar, {}, {}, true, 1, {}, "", "", "", "", true});
+        ext_doc.nodes.push_back({"ed", 0, DocumentKind::code_editor, {}, {}, false, 1, {}, "code", "", "", "", true});
+        auto ext_session = DocumentSession::create(std::move(ext_doc));
+        if (!ext_session || !(*ext_session)->render()) return 1;
     }
 
     auto buffer = ByteBuffer::create(8);

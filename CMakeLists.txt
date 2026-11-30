@@ -240,6 +240,18 @@ if(BUILD_TESTING)
   target_link_libraries(gui_core_semantic_tree_tests PRIVATE GraphicsUI::Core)
   add_test(NAME core_semantic_tree_contracts COMMAND gui_core_semantic_tree_tests)
   set_tests_properties(core_semantic_tree_contracts PROPERTIES TIMEOUT 60)
+  set(p14_09_ir_file "${CMAKE_CURRENT_BINARY_DIR}/generated/p14_09_extended.guir")
+  add_custom_command(OUTPUT "${p14_09_ir_file}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_p14_09_gxml_schema_extension.py" --emit-ir "${p14_09_ir_file}"
+    DEPENDS tests/test_p14_09_gxml_schema_extension.py tools/gxml_schema.py tools/gcss_core.py tools/gxml_core.py tools/gxml_ir.py
+    VERBATIM)
+  add_executable(gui_core_document_schema_tests tests/core_document_schema_tests.cpp "${p14_09_ir_file}")
+  target_link_libraries(gui_core_document_schema_tests PRIVATE GraphicsUI::Core)
+  add_test(NAME core_document_schema_contracts COMMAND gui_core_document_schema_tests "${p14_09_ir_file}")
+  set_tests_properties(core_document_schema_contracts PROPERTIES TIMEOUT 60)
+  add_test(NAME gxml_schema_extension_contracts
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_p14_09_gxml_schema_extension.py")
+  set_tests_properties(gxml_schema_extension_contracts PROPERTIES TIMEOUT 60)
   add_executable(gui_core_drag_drop_tests tests/core_drag_drop_tests.cpp)
   target_link_libraries(gui_core_drag_drop_tests PRIVATE GraphicsUI::Core)
   add_test(NAME core_drag_drop_contracts COMMAND gui_core_drag_drop_tests)
