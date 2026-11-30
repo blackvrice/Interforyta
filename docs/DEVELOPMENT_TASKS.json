@@ -750,13 +750,35 @@
       "prerequisites": [
         "P13-02",
         "P12-10",
-        "P11-11"
+        "P11-11",
+        "P13-09"
       ],
       "acceptance": "대량 문서 visible-only layout, selection/paste/IME contract and focus",
       "tests": "100MiB buffer, edit/caret pixel/clip tests, external consumer",
-      "evidence": [],
+      "evidence": [
+        "P13_CODE_EDITOR_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "부분 완료·선행 대기: P13-09에서 OS·GPU 독립 Core CodeEditorModel(그래핌 캐럿/선택·클립보드·Undo/Redo·격리된 IME 조합 세션·포커스 상실 자동 취소·100MiB 버퍼 visible+overscan 전용 레이아웃·MockRenderer 클리핑 리플레이 및 설치 소비자) 검증 완료. P11-11/P12-10 및 실제 GPU 픽셀 테스트 수용이 남음."
+    },
+    {
+      "id": "P13-09",
+      "phase": "P13",
+      "title": "Core 다중 줄 CodeEditor 모델 portable 계약",
+      "status": "done",
+      "scope": "OS·GPU 독립 CodeEditorModel(TextDocument 기반 그래핌 캐럿/선택, preferred column, 클립보드, Undo/Redo, 격리 IME 조합·포커스 계약, 100MiB 버퍼 visible+overscan 레이아웃 및 MockRenderer 클리핑)",
+      "prerequisites": [
+        "P13-02",
+        "P12-18",
+        "P11-12"
+      ],
+      "acceptance": "100MiB 대량 문서 visible-only layout, 그래핌 선택/복사/붙여넣기/IME 격리·포커스 계약 및 외부 설치 Core 소비자 검증",
+      "tests": "100MiB buffer visible-only + MockRenderer clip + IME/focus/clipboard/undo tests, Release/ASan·설치 Core; GPU 픽셀은 P13-03에서 수용",
+      "evidence": [
+        "P13_CODE_EDITOR_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): CodeEditorModel(TextDocument 기반 UTF-8 그래핌 경계 검증·preferred_column 상하 이동·copy/cut/paste·Undo/Redo·포커스 연동 격리 IME 조합 및 stale_handle 거부·100MiB(1,048,576행) 버퍼 28행 visible+overscan 전용 레이아웃·buildClippedCommands MockRenderer 클리핑) 구현. Windows MSVC Release Core 45/45 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
       "id": "P13-04",

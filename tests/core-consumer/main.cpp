@@ -1,4 +1,5 @@
 #include <graphics-ui/core/application_host.hpp>
+#include <graphics-ui/core/code_editor.hpp>
 #include <graphics-ui/core/controls.hpp>
 #include <graphics-ui/core/document.hpp>
 #include <graphics-ui/core/document_ir.hpp>
@@ -151,6 +152,10 @@ int main(int argc, char** argv) {
         if (!vc || !(*vc)->setRowCount(1000, 20.0) || !(*vc)->realizeRows({0, 0, 200, 100}, 2) ||
             !(*vc)->upsertItem({1, {0, 0, 50, 50}, 0, {10, 20, 30, 255}, true}) ||
             !(*vc)->buildClippedCommands({0, 0, 200, 100}, 0.0)) return 1;
+
+        auto ed = CodeEditorModel::create("line1\nline2");
+        if (!ed || !(*ed)->moveCaret(CodeEditorMove::line_end) || !(*ed)->insertText("!") ||
+            !(*ed)->layoutViewport({0, 0, 400, 100}) || (*ed)->document().lineText(0) != std::string("line1!")) return 1;
     }
 
     auto buffer = ByteBuffer::create(8);
