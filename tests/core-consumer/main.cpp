@@ -12,6 +12,7 @@
 #include <graphics-ui/core/overlay.hpp>
 #include <graphics-ui/core/property_grid.hpp>
 #include <graphics-ui/core/render.hpp>
+#include <graphics-ui/core/semantic_tree.hpp>
 #include <graphics-ui/core/splitter_tabs.hpp>
 #include <graphics-ui/core/state_store.hpp>
 #include <graphics-ui/core/style.hpp>
@@ -178,6 +179,11 @@ int main(int argc, char** argv) {
         if (!dlg || !(*dlg)->openDialog({"Confirm", DialogModality::modal, {240, 120}}) || !(*dlg)->hasActiveModal() ||
             !tip || !(*tip)->hoverEnter({1, "Hint", {10, 10, 40, 20}, {80, 24}, 0, 0}, 0) ||
             (*tip)->state() != TooltipState::visible || (*tip)->isInteractive()) return 1;
+
+        auto sem = SemanticTree::create();
+        if (!sem || !(*sem)->upsertNode({1, std::nullopt, std::nullopt, SemanticRole::window, "App"}) ||
+            !(*sem)->upsertNode({2, 1, std::nullopt, SemanticRole::button, "Run", "", "", {0, 0, 60, 24}, SemanticState::enabled, SemanticAction::focus | SemanticAction::invoke}) ||
+            (*sem)->navigateFocus(true) != std::optional<SemanticNodeId>{2}) return 1;
     }
 
     auto buffer = ByteBuffer::create(8);
