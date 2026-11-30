@@ -618,13 +618,35 @@
       "prerequisites": [
         "P12-04",
         "P6-05",
-        "P9-05"
+        "P9-05",
+        "P12-17"
       ],
       "acceptance": "10k nodes/19,800 edges baseline 보존, 외부 앱에서 domain-independent API",
       "tests": "same graph workload and external CMake consumer, invalid dangling ports",
-      "evidence": [],
+      "evidence": [
+        "P12_NODE_GRAPH_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "부분 완료·선행 대기: P12-17에서 도메인·OS 독립 Core NodeGraphModel(포트/엣지 정합성·dangling 거부·공간 해시 10k/19,800 뷰포트 컬링·줌/팬·노드/포트 히트·다중 선택/이동·GNGR v1 저장/복원 및 설치 CMake 소비자) 검증 완료. P12-04 및 게임 에디터 뷰 통합 수용이 남음."
+    },
+    {
+      "id": "P12-17",
+      "phase": "P12",
+      "title": "Core NodeGraph 공개 라이브러리 portable 계약",
+      "status": "done",
+      "scope": "도메인·OS 독립 NodeGraphModel(포트 방향/타입/연결 한도·dangling 거부·노드 삭제 시 엣지 정리·공간 해시 10k/19,800 컬링·줌/팬·노드/포트 히트·다중 선택/이동·GNGR v1 스냅샷)",
+      "prerequisites": [
+        "P12-14",
+        "P6-05",
+        "P9-05"
+      ],
+      "acceptance": "10k nodes/19,800 edges baseline 보존, invalid dangling ports 거부, 외부 설치 Core 소비자 검증",
+      "tests": "10k/19,800 scale workload, dangling port/edge negative tests, Release/ASan·설치 CMake consumer; 네이티브 뷰 통합은 P12-09에서 수용",
+      "evidence": [
+        "P12_NODE_GRAPH_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): NodeGraphModel(포트 방향/타입/max_connections 검증, dangling node/port stale_handle 거부, 노드 삭제 시 연결 엣지 원자 정리, 공간 해시 그리드 기반 10,000노드/19,800엣지 뷰포트 컬링, zoomAt 고정점 불변, 노드/포트 히트, 다중 선택/이동, GNGR v1 저장/복원·손상 거부) 구현. Windows MSVC Release Core 43/43 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
       "id": "P12-10",

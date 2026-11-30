@@ -5,6 +5,7 @@
 #include <graphics-ui/core/drag_drop.hpp>
 #include <graphics-ui/core/language_service.hpp>
 #include <graphics-ui/core/multi_selection.hpp>
+#include <graphics-ui/core/node_graph.hpp>
 #include <graphics-ui/core/overlay.hpp>
 #include <graphics-ui/core/property_grid.hpp>
 #include <graphics-ui/core/render.hpp>
@@ -138,6 +139,12 @@ int main(int argc, char** argv) {
         auto tab_ctrl = TabControlModel::create();
         if (!tab_ctrl || !(*tab_ctrl)->addTab({1, "main.cpp", true, false, false}, true) ||
             (*tab_ctrl)->activeTab() != std::optional<TabId>{1}) return 1;
+
+        auto graph = NodeGraphModel::create(256.0);
+        if (!graph ||
+            !(*graph)->addNode({1, "A", {0, 0, 100, 50}, {{1, GraphPortDirection::output, "f", {100, 25}, 0}}}) ||
+            !(*graph)->addNode({2, "B", {160, 0, 100, 50}, {{1, GraphPortDirection::input, "f", {0, 25}, 0}}}) ||
+            !(*graph)->addEdge({1, 1, 1, 2, 1}) || (*graph)->edgeCount() != 1) return 1;
     }
 
     auto buffer = ByteBuffer::create(8);
