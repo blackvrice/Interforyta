@@ -22,16 +22,41 @@ struct DocumentSelectorPart {
     DocumentRelation relation = DocumentRelation::none; // Relation to the preceding part.
 };
 
+/// 부모 콘텐츠 영역을 기준으로 한 앵커 오프셋(선택적 엣지 고정 및 스트레치).
+struct DocumentAnchor {
+    std::optional<double> left;
+    std::optional<double> top;
+    std::optional<double> right;
+    std::optional<double> bottom;
+
+    bool operator==(const DocumentAnchor&) const = default;
+};
+
 struct DocumentStyle {
     std::optional<double> width, height, gap, font_size;
     std::optional<LayoutInsets> padding;
     std::optional<RenderColor> color, background;
     std::optional<FontId> font;
+    /// 반응형 브레이크포인트에서 StackPanel/FlexPanel/Splitter 방향을 전환할 때 사용한다.
+    std::optional<bool> horizontal;
+    /// 반응형 브레이크포인트에서 Grid 열 수를 전환할 때 사용한다(1 이상).
+    std::optional<std::uint32_t> grid_columns;
+    /// 부모 콘텐츠 영역 기준 앵커 배치.
+    std::optional<DocumentAnchor> anchor;
 };
 
 struct DocumentRule {
     std::vector<DocumentSelectorPart> selector;
     DocumentStyle style;
+    /// 선택적 반응형 뷰포트 너비 조건(inclusive). 미지정 시 모든 너비에 적용된다.
+    std::optional<double> min_width;
+    std::optional<double> max_width;
+};
+
+/// 이름으로 지정하는 타입 안전 바인딩 쓰기 항목.
+struct DocumentBindingWrite {
+    std::string field_name;
+    StateValue value;
 };
 
 struct DocumentNode {
@@ -152,6 +177,15 @@ public:
     [[nodiscard]] Result<DocumentScrollOffset> scroll(LayoutPoint point, double delta_x, double delta_y);
     [[nodiscard]] Result<DocumentScrollOffset> scrollOffset(std::string_view id) const;
     [[nodiscard]] Result<DocumentScrollOffset> setScrollOffset(std::string_view id, DocumentScrollOffset offset);
+
+    /// 타입 바인딩 배치 원자적 적용(유효하지 않은 필드/타입/읽기전용/검증 실패 시 전체 롤백).
+    [[nodiscard]] Result<std::uint64_t> applyBindings(std::span<const DocumentBindingWrite> writes);
+    /// 등록된 커맨드를 이름으로 직접 실행한다(미존재 또는 시그니처 불일치 시 invalid_argument).
+    [[nodiscard]] Result<void> invokeCommand(std::string_view command_name);
+    [[nodiscard]] Result<void> invokeEditCommand(std::string_view command_name, std::string_view proposal);
+    /// 마지막 render()에 적용된 반응형 브레이크포인트 너비 및 Anchor 반영 최종 노드 영역을 조회한다.
+    [[nodiscard]] double activeBreakpointWidth() const noexcept;
+    [[nodiscard]] Result<LayoutRect> resolvedBounds(std::string_view id) const;
 
     [[nodiscard]] const LayoutFrame& layout() const & noexcept;
     [[nodiscard]] const DisplayList& display() const & noexcept;

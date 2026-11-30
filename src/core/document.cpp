@@ -89,6 +89,11 @@ bool valid(const DocumentStyle& style) noexcept {
     for (const auto value : {style.width, style.height, style.gap, style.font_size})
         if (value && !nonnegative(*value)) return false;
     if ((style.font && !*style.font) || (style.font_size && !*style.font_size)) return false;
+    if (style.grid_columns && *style.grid_columns == 0) return false;
+    if (style.anchor) {
+        for (const auto edge : {style.anchor->left, style.anchor->top, style.anchor->right, style.anchor->bottom})
+            if (edge && !std::isfinite(*edge)) return false;
+    }
     if (style.padding) {
         const auto& pad = *style.padding;
         return nonnegative(pad.left) && nonnegative(pad.right) && nonnegative(pad.top) && nonnegative(pad.bottom);
@@ -96,8 +101,8 @@ bool valid(const DocumentStyle& style) noexcept {
     return true;
 }
 
-LayoutKind layoutKind(const DocumentNode& node) noexcept {
-    switch (node.type) {
+LayoutKind layoutKindFor(DocumentKind type, bool horizontal) noexcept {
+    switch (type) {
     case DocumentKind::window:
     case DocumentKind::panel:
     case DocumentKind::dialog:
@@ -110,12 +115,16 @@ LayoutKind layoutKind(const DocumentNode& node) noexcept {
     case DocumentKind::menu_bar:
     case DocumentKind::toolbar:
     case DocumentKind::status_bar:
-    case DocumentKind::ribbon: return node.horizontal ? LayoutKind::row : LayoutKind::column;
+    case DocumentKind::ribbon: return horizontal ? LayoutKind::row : LayoutKind::column;
     case DocumentKind::grid: return LayoutKind::grid;
     case DocumentKind::flex_panel:
-    case DocumentKind::splitter: return node.horizontal ? LayoutKind::flex_row : LayoutKind::flex_column;
+    case DocumentKind::splitter: return horizontal ? LayoutKind::flex_row : LayoutKind::flex_column;
     default: return LayoutKind::leaf;
     }
+}
+
+LayoutKind layoutKind(const DocumentNode& node) noexcept {
+    return layoutKindFor(node.type, node.horizontal);
 }
 
 bool validType(DocumentKind kind) noexcept {
@@ -132,6 +141,9 @@ void combine(DocumentStyle& selected, const DocumentStyle& patch) {
     copy(selected.background, patch.background);
     copy(selected.font, patch.font);
     copy(selected.font_size, patch.font_size);
+    copy(selected.horizontal, patch.horizontal);
+    copy(selected.grid_columns, patch.grid_columns);
+    copy(selected.anchor, patch.anchor);
 }
 
 std::array<std::size_t, 3> specificity(const DocumentRule& rule) {
@@ -188,6 +200,9 @@ Result<void> detail::validateDocument(const Document& document) {
         }
         for (const auto& rule : document.rules) {
             require(valid(rule.style) && !rule.selector.empty() && rule.selector.size() <= max_selector_parts);
+            if (rule.min_width) require(nonnegative(*rule.min_width));
+            if (rule.max_width) require(nonnegative(*rule.max_width));
+            if (rule.min_width && rule.max_width) require(*rule.min_width <= *rule.max_width);
             for (std::size_t index = 0; index < rule.selector.size(); ++index) {
                 const auto& part = rule.selector[index];
                 require(!part.type || validType(*part.type));
@@ -539,7 +554,7 @@ struct DocumentSession::Impl {
         }
     }
 
-    std::vector<DocumentStyle> cascade() const {
+    std::vector<DocumentStyle> cascade(double viewport_width) const {
         const auto count = document.nodes.size();
         std::vector<DocumentStyle> selected;
         std::vector<ControlVisualState> visual;
@@ -556,6 +571,8 @@ struct DocumentSession::Impl {
         std::vector<char> previous(count), current(count), ancestors(count);
         for (const auto index : order) {
             const auto& rule = document.rules[index];
+            if (rule.min_width && viewport_width < *rule.min_width) continue;
+            if (rule.max_width && viewport_width > *rule.max_width) continue;
             for (const auto& part : rule.selector) {
                 for (std::size_t node = 0; node < count; ++node) {
                     const auto parent = document.nodes[node].parent;
@@ -575,7 +592,12 @@ struct DocumentSession::Impl {
 
     void draw(LayoutConstraints offer) {
         synchronize();
-        const auto styled = cascade();
+        double viewport_width = 0.0;
+        if (offer.width.maximum) viewport_width = *offer.width.maximum;
+        else if (!document.nodes.empty() && document.nodes[0].style.width) viewport_width = *document.nodes[0].style.width;
+        else viewport_width = offer.width.minimum;
+
+        const auto styled = cascade(viewport_width);
         const auto count = controls.size();
         std::vector<LayoutNode> layout;
         std::vector<StyleProperties> styles;
@@ -596,8 +618,8 @@ struct DocumentSession::Impl {
             style.padding = patch.padding.value_or(LayoutInsets{});
             style.gap = patch.gap.value_or(0);
             LayoutStyle box;
-            box.kind = layoutKind(node);
-            box.grid_columns = node.columns;
+            box.kind = layoutKindFor(node.type, patch.horizontal.value_or(node.horizontal));
+            box.grid_columns = patch.grid_columns.value_or(node.columns);
             box.preferred_width = patch.width;
             box.preferred_height = patch.height;
             box.padding = style.padding;
@@ -610,13 +632,47 @@ struct DocumentSession::Impl {
             layout.push_back({controls[index].handle, box, {}, {}});
         }
         auto positioned = checked(arrangeLayout(checked(measureLayout(mounted, layout, offer))));
+        std::vector<LayoutRect> next_bounds(count);
+        for (const auto& item : positioned.boxes()) {
+            const auto index = index_by_generation.at(item.component.generation());
+            next_bounds[index] = item.bounds;
+        }
+        // Anchor 배치가 지정된 자식 노드는 부모 콘텐츠 영역을 기준으로 최종 좌표를 해석한다.
+        for (std::size_t index = 1; index < count; ++index) {
+            const auto& anchor = styled[index].anchor;
+            const auto parent = document.nodes[index].parent;
+            if (!anchor || !parent) continue;
+            const auto& pbounds = next_bounds[*parent];
+            const auto& ppad = styles[*parent].padding;
+            const double cx = pbounds.x + ppad.left;
+            const double cy = pbounds.y + ppad.top;
+            const double cw = std::max(0.0, pbounds.width - ppad.left - ppad.right);
+            const double ch = std::max(0.0, pbounds.height - ppad.top - ppad.bottom);
+            auto& rect = next_bounds[index];
+            if (anchor->left && anchor->right) {
+                rect.x = cx + *anchor->left;
+                rect.width = std::max(0.0, cw - *anchor->left - *anchor->right);
+            } else if (anchor->left) {
+                rect.x = cx + *anchor->left;
+            } else if (anchor->right) {
+                rect.x = cx + cw - *anchor->right - rect.width;
+            }
+            if (anchor->top && anchor->bottom) {
+                rect.y = cy + *anchor->top;
+                rect.height = std::max(0.0, ch - *anchor->top - *anchor->bottom);
+            } else if (anchor->top) {
+                rect.y = cy + *anchor->top;
+            } else if (anchor->bottom) {
+                rect.y = cy + ch - *anchor->bottom - rect.height;
+            }
+        }
         std::vector<std::array<DrawCommand, 2>> draws(count);
         std::vector<RenderNode> paint;
         paint.reserve(count);
         for (const auto& item : positioned.boxes()) {
             const auto index = index_by_generation.at(item.component.generation());
             const auto& style = styles[index];
-            const auto& bounds = item.bounds;
+            const auto& bounds = next_bounds[index];
             const auto& control = controls[index];
             std::size_t used{};
             if (style.fill.alpha)
@@ -633,6 +689,8 @@ struct DocumentSession::Impl {
         auto recorded = checked(buildDisplayList(positioned, paint));
         frame = std::move(positioned);
         display = std::move(recorded);
+        resolved_bounds = std::move(next_bounds);
+        last_breakpoint_width = viewport_width;
     }
 
     template<class Function>
@@ -677,6 +735,8 @@ struct DocumentSession::Impl {
     std::uint64_t next_composition_token{1};
     LayoutFrame frame;
     DisplayList display;
+    std::vector<LayoutRect> resolved_bounds;
+    double last_breakpoint_width{};
     std::optional<LayoutPoint> pointer_at;
     std::optional<ErrorCode> input_error;
     bool busy{};
@@ -988,6 +1048,68 @@ Result<DocumentScrollOffset> DocumentSession::setScrollOffset(std::string_view i
         impl_->scroll_offsets[*index] = clamped;
         return clamped;
     });
+}
+
+Result<std::uint64_t> DocumentSession::applyBindings(std::span<const DocumentBindingWrite> writes) {
+    return impl_->operate([&]() -> Result<std::uint64_t> {
+        impl_->ensureMounted();
+        const auto bindings = checked(impl_->store_ref->inspectBindings());
+        std::vector<StateWrite> state_writes;
+        state_writes.reserve(writes.size());
+        std::unordered_set<std::string_view> seen;
+        for (const auto& w : writes) {
+            require(!w.field_name.empty() && seen.insert(w.field_name).second);
+            const auto field_it = std::ranges::find(impl_->host.fields, w.field_name, &DocumentField::name);
+            require(field_it != impl_->host.fields.end());
+            const auto entry_it = std::ranges::find(bindings.fields, field_it->field, &StateBindingField::field);
+            require(entry_it != bindings.fields.end() && !entry_it->computed);
+            state_writes.push_back({field_it->field, w.value});
+        }
+        const auto rev = checked(impl_->store_ref->transact(state_writes));
+        impl_->synchronize();
+        return rev;
+    });
+}
+
+Result<void> DocumentSession::invokeCommand(std::string_view command_name) {
+    return impl_->operate([&]() -> Result<void> {
+        impl_->ensureMounted();
+        require(!command_name.empty());
+        const auto it = std::ranges::find(impl_->host.commands, command_name, &DocumentCommand::name);
+        require(it != impl_->host.commands.end());
+        const auto* fn = std::get_if<DocumentCommand::Invoke>(&it->handler);
+        require(fn != nullptr && bool(*fn));
+        checked((*fn)());
+        impl_->synchronize();
+        return {};
+    });
+}
+
+Result<void> DocumentSession::invokeEditCommand(std::string_view command_name, std::string_view proposal) {
+    return impl_->operate([&]() -> Result<void> {
+        impl_->ensureMounted();
+        require(!command_name.empty());
+        const auto it = std::ranges::find(impl_->host.commands, command_name, &DocumentCommand::name);
+        require(it != impl_->host.commands.end());
+        const auto* fn = std::get_if<DocumentCommand::Edit>(&it->handler);
+        require(fn != nullptr && bool(*fn));
+        checked((*fn)(proposal));
+        impl_->synchronize();
+        return {};
+    });
+}
+
+double DocumentSession::activeBreakpointWidth() const noexcept {
+    return impl_ ? impl_->last_breakpoint_width : 0.0;
+}
+
+Result<LayoutRect> DocumentSession::resolvedBounds(std::string_view id) const {
+    if (impl_->owner != std::this_thread::get_id()) return std::unexpected(ErrorCode::wrong_thread);
+    if (!isMounted()) return std::unexpected(ErrorCode::stale_handle);
+    const auto index = impl_->indexOf(id);
+    if (!index) return std::unexpected(ErrorCode::stale_handle);
+    if (*index >= impl_->resolved_bounds.size()) return std::unexpected(ErrorCode::invalid_argument);
+    return impl_->resolved_bounds[*index];
 }
 
 const LayoutFrame& DocumentSession::layout() const & noexcept { return impl_->frame; }

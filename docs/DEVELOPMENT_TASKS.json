@@ -1047,6 +1047,25 @@
       "status_detail": "완료(portable Core 범위): DocumentHost 클립보드 콜백, focus/focusedId/setFocus/moveFocus, UTF-8 그래핌 selection/setSelection, 격리 IME 조합 및 포커스 변경 stale_handle 가드, 콘텐츠 클램프 scroll/scrollOffset/setScrollOffset 및 독립 ↔ 외부 호스트 parity 검증. Windows MSVC Release 55/55 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
+      "id": "P14-13",
+      "phase": "P14",
+      "title": "Core 바인딩/커맨드 맵·반응형 브레이크포인트 및 Anchor 레이아웃 확장 portable 계약",
+      "status": "done",
+      "scope": "DocumentRule min_width/max_width 브레이크포인트, DocumentStyle horizontal/grid_columns/DocumentAnchor(엣지 고정·스트레치·resolvedBounds), applyBindings 타입/computed/validator 실패 원자적 롤백, invokeCommand/invokeEditCommand 진단",
+      "prerequisites": [
+        "P14-10",
+        "P14-11",
+        "P6-01"
+      ],
+      "acceptance": "잘못된 바인딩 롤백, 미존재/시그니처 불일치 커맨드 거부, Flex/Grid/Stack 반응형 브레이크포인트 전환 및 Anchor 배치, 설치 Core 소비자 검증",
+      "tests": "C++ responsive breakpoint, Anchor, typed binding rollback & command map tests, Release/ASan·설치 Core; GCSS/네이티브 대조는 P14-05에서 수용",
+      "evidence": [
+        "P14_RESPONSIVE_BINDING_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): DocumentRule 브레이크포인트(min_width/max_width), Stack/Flex/Grid 반응형 전환(horizontal/grid_columns), DocumentAnchor(고정/스트레치·resolvedBounds), applyBindings 원자적 롤백 및 invokeCommand/invokeEditCommand 진단 검증. Windows MSVC Release 56/56 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
+    },
+    {
       "id": "P14-02",
       "phase": "P14",
       "title": "Custom component/templates/resources",
@@ -1112,13 +1131,16 @@
       "prerequisites": [
         "P14-02",
         "P14-03",
-        "P6-01"
+        "P6-01",
+        "P14-13"
       ],
       "acceptance": "invalid binding rollback, cycle/unknown command diagnostics, actual supported Flex/Grid/Stack/Anchor",
       "tests": "same model and direct C++/GXML responsive layouts",
-      "evidence": [],
+      "evidence": [
+        "P14_RESPONSIVE_BINDING_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "포터블 Core 반응형 브레이크포인트·Anchor·바인딩 롤백·커맨드 맵 계약은 P14-13에서 완료. GCSS 문법 통합 및 P14-02/P14-03 네이티브 반응형 대조 수용 기준이 남아 planned 유지."
     },
     {
       "id": "P14-06",
