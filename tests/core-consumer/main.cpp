@@ -6,6 +6,7 @@
 #include <graphics-ui/core/document.hpp>
 #include <graphics-ui/core/document_ir.hpp>
 #include <graphics-ui/core/drag_drop.hpp>
+#include <graphics-ui/core/ide_workspace.hpp>
 #include <graphics-ui/core/language_service.hpp>
 #include <graphics-ui/core/multi_selection.hpp>
 #include <graphics-ui/core/node_graph.hpp>
@@ -127,6 +128,11 @@ int main(int argc, char** argv) {
             (*mounted_sess)->activeBreakpointWidth() != 320.0 || !(*mounted_sess)->resolvedBounds("m-label") ||
             (*mounted_sess)->reloadVersion() != 1 || !(*mounted_sess)->focus() || !(*mounted_sess)->scrollOffset("m-root") ||
             !(*mounted_sess)->unmount() || (*host_tree)->snapshot()->components.size() != 1) return 1;
+
+        auto ide = IdeWorkspaceShell::create();
+        if (!ide || !(*ide)->openProject({"ConsumerIDE", "/ide", {}})->allowed) return 1;
+        const auto doc_tab = (*ide)->openDocument("main.cpp", "int main() {}");
+        if (!doc_tab || !(*ide)->requestExit(false)->allowed) return 1;
     }
 
     {
