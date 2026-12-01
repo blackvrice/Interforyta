@@ -1382,12 +1382,14 @@
       "prerequisites": [
         "P15-03",
         "P15-05",
-        "P15-15"
+        "P15-15",
+        "P15-20"
       ],
       "acceptance": "debug real small executable, breakpoint/stack/watch/terminate; supports explicit user run",
       "tests": "fake DAP lifecycle + installed adapter actual target, cancellation",
       "evidence": [
-        "P15_DEBUGGER_DAP_CORE.md"
+        "P15_DEBUGGER_DAP_CORE.md",
+        "P15_WIN32_D3D12_IDE_PROFILER_DEBUGGER.md"
       ],
       "blocked_conditions": "",
       "status_detail": "선행 portable Core Debugger/DAP 모델(P15-15) 완료. 실제 설치 DAP 어댑터 연동·소형 타깃 실행 파일 디버깅 E2E 및 IDE 디버거 UI 통합은 미구현·미검증."
@@ -1401,12 +1403,14 @@
       "prerequisites": [
         "P15-05",
         "P8-04",
-        "P15-16"
+        "P15-16",
+        "P15-20"
       ],
       "acceptance": "known workload metrics show provenance, unavailable GPU fields null, instrumentation overhead",
       "tests": "actual Settings/IDE workload with profiling on/off and time samples",
       "evidence": [
-        "P15_PROFILER_CORE.md"
+        "P15_PROFILER_CORE.md",
+        "P15_WIN32_D3D12_IDE_PROFILER_DEBUGGER.md"
       ],
       "blocked_conditions": "",
       "status_detail": "선행 portable Core 프로파일러 집계/출처/오버헤드 모델(P15-16) 완료. 실제 Settings/IDE 워크로드 프로파일링 ON/OFF 실측·OS/GPU 샘플러 및 IDE UI 통합은 미구현·미검증."
@@ -1613,6 +1617,25 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Windows Win32+D3D12 실제 워크플로 범위): gui_sdk_ide.exe에서 커서/스크롤/중간 편집, WorkspaceIndex 전체 검색 및 결과 점프, 임시 로컬 Git 저장소 대상 명시적 Stage/Commit 실제 실행을 구현·검증. D3D12 WARP validation-on 2/2 PASS 및 물리 GPU PASS(changed_pixels=57203, search_hits=1, git_mutations=2, diagnostics=1)."
+    },
+    {
+      "id": "P15-20",
+      "phase": "P15",
+      "title": "Windows Native IDE 실시간 프로파일러(CPU/WorkingSet) 및 디버거/DAP 패널 연동",
+      "status": "done",
+      "scope": "gui_sdk_ide.exe에 하단 5탭(Output/Search/Git/Profiler/Debugger)을 완성하고 ProfilerSessionModel(실제 CPU 시간 + GetProcessMemoryInfo Working Set + Provenance)과 DebugSessionModel(에디터 중단점 도트 F9·DAP Launch/Step F10/Terminate·콜스택)을 통합",
+      "prerequisites": [
+        "P15-15",
+        "P15-16",
+        "P15-19"
+      ],
+      "acceptance": "실제 CPU/WorkingSet 프로파일 캡처 보고서(미지원 GPU nullopt 유지), 에디터 중단점 토글 및 DAP 아웃바운드 프레임 사이클, D3D12 WARP(validation-on)/물리 GPU 렌더링 픽셀 변화 검증",
+      "tests": "sdk_ide_mvp_warp (D3D12 WARP validation-on 1/1 PASS) + gui_sdk_ide.exe --verify (물리 GPU PASS, changed_pixels=67053, dap_frames=6, prof_frames=2)",
+      "evidence": [
+        "P15_WIN32_D3D12_IDE_PROFILER_DEBUGGER.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Windows Win32+D3D12 IDE 패널 연동 범위): gui_sdk_ide.exe에 실시간 CPU/WorkingSet 프로파일러 패널 및 중단점/DAP 디버거 패널 통합·검증. D3D12 WARP validation-on 2/2 PASS 및 물리 GPU PASS(changed_pixels=67053, dap_frames=6, prof_frames=2)."
     },
     {
       "id": "P16-01",

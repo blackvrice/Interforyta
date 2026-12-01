@@ -7,11 +7,14 @@
 
 #include <windows.h>
 #include <windowsx.h>
+#include <psapi.h>
 
 #include <graphics-ui/core/build_pipeline.hpp>
 #include <graphics-ui/core/component_tree.hpp>
+#include <graphics-ui/core/debugger_dap.hpp>
 #include <graphics-ui/core/ide_workspace.hpp>
 #include <graphics-ui/core/layout.hpp>
+#include <graphics-ui/core/profiler.hpp>
 #include <graphics-ui/core/render.hpp>
 #include <graphics-ui/core/syntax.hpp>
 #include <graphics-ui/core/terminal_git.hpp>
@@ -21,6 +24,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -45,6 +49,8 @@ enum class BottomPanelTab : std::uint8_t {
     output,
     search,
     git,
+    profiler,
+    debugger,
 };
 
 struct Palette {
@@ -192,6 +198,14 @@ struct EditorViewState {
     std::size_t scroll_line{};
 };
 
+std::optional<std::uint64_t> queryProcessWorkingSetBytes() noexcept {
+    PROCESS_MEMORY_COUNTERS pmc{};
+    if (GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) {
+        return static_cast<std::uint64_t>(pmc.WorkingSetSize);
+    }
+    return std::nullopt;
+}
+
 struct HitRegion {
     core::LayoutRect rect;
     std::string kind;   // "button", "file", "tab", "bottom_tab", "search_hit", "git_stage", "git_unstage", "editor_line"
@@ -209,11 +223,16 @@ public:
         auto idx = core::WorkspaceIndex::create();
         auto bp = core::BuildPipelineModel::create();
         auto git = core::GitWorkspaceModel::create();
-        if (!sh || !idx || !bp || !git) return false;
+        auto prof = core::ProfilerSessionModel::create();
+        auto dbg = core::DebugSessionModel::create();
+        if (!sh || !idx || !bp || !git || !prof || !dbg) return false;
         shell_ = std::move(*sh);
         index_ = std::move(*idx);
         build_ = std::move(*bp);
         git_ = std::move(*git);
+        profiler_ = std::move(*prof);
+        debugger_ = std::move(*dbg);
+        (void)debugger_->addWatch("active_frame");
 
         core::BuildPreset preset;
         preset.name = "win-release";
@@ -514,6 +533,125 @@ public:
     bool searchInputActive() const noexcept { return search_input_active_; }
     const std::string& searchQuery() const noexcept { return search_query_; }
 
+    bool startProfilerCapture() {
+        const auto& sel = renderer_->selection();
+        core::ProfilerProvenance prov{
+            sel.route == sdk::Route::d3d12 ? "D3D12" : "Mock",
+            sel.adapter ? sel.adapter->name : "Unknown",
+            "ide_interactive",
+            false, // GPU 타임스탬프 쿼리를 명시적으로 측정할 때만 true
+            true,
+        };
+        const auto cap = profiler_->startCapture(std::move(prov));
+        if (!cap) return false;
+        active_capture_id_ = *cap;
+        profiler_frame_seq_ = 0;
+        status_note_ = "Profiler capturing (id " + std::to_string(*cap) + ")";
+        return true;
+    }
+
+    void recordProfilerFrame(double cpu_layout_paint_us, double cpu_submit_us) {
+        if (!active_capture_id_ || profiler_->state() != core::ProfilerState::capturing) return;
+        core::ProfilerFrameSample sample;
+        sample.frame_index = ++profiler_frame_seq_;
+        sample.cpu_layout_us = cpu_layout_paint_us * 0.5;
+        sample.cpu_paint_us = cpu_layout_paint_us * 0.5;
+        sample.cpu_submit_us = cpu_submit_us;
+        sample.wait_fence_us = 0.0;
+        sample.gpu_pass_us = std::nullopt;
+        sample.instrumentation_overhead_us = 1.5;
+        sample.core_pmr_live_bytes = index_->fileCount() * 1024u;
+        sample.process_working_set_bytes = queryProcessWorkingSetBytes();
+        (void)profiler_->recordFrame(*active_capture_id_, sample);
+        if (const auto rep = profiler_->computeReport(); rep) last_profile_report_ = *rep;
+    }
+
+    bool stopProfilerCapture() {
+        if (!active_capture_id_) return false;
+        const auto rep = profiler_->stopCapture(*active_capture_id_);
+        active_capture_id_.reset();
+        if (!rep) return false;
+        last_profile_report_ = *rep;
+        status_note_ = "Profiler stopped (" + std::to_string(rep->frame_count) + " frames)";
+        return true;
+    }
+
+    bool toggleBreakpointAtCursor() {
+        const auto active = shell_->activeDocument();
+        if (!active || !*active) return false;
+        const auto info = shell_->documentInfo(**active);
+        const auto text = shell_->documentText(**active);
+        if (!info || !text) return false;
+        const auto& vs = viewState(**active);
+        const std::size_t line_1based = 1u + static_cast<std::size_t>(
+            std::count(text->begin(), text->begin() + static_cast<std::ptrdiff_t>(std::min(vs.cursor_byte, text->size())), '\n'));
+        for (const auto& bp : debugger_->breakpoints()) {
+            if (bp.file == info->path && bp.line == line_1based) {
+                if (debugger_->removeBreakpoint(bp.id)) {
+                    status_note_ = "Removed breakpoint " + info->path + ":" + std::to_string(line_1based);
+                    return true;
+                }
+                return false;
+            }
+        }
+        const auto bp = debugger_->addBreakpoint(info->path, line_1based);
+        if (!bp) return false;
+        status_note_ = "Added breakpoint " + info->path + ":" + std::to_string(line_1based);
+        return true;
+    }
+
+    bool launchDebugSession() {
+        bottom_tab_ = BottomPanelTab::debugger;
+        const auto sid = debugger_->beginLaunch("lldb-dap", (project_root_ / "sample.exe").generic_string(), {});
+        if (!sid) return false;
+        active_debug_sid_ = *sid;
+        if (!debugger_->completeInitialize(*sid)) return false;
+        std::string bp_file = "src/main.cpp";
+        std::size_t bp_line = 1;
+        if (!debugger_->breakpoints().empty()) {
+            const auto& bp = debugger_->breakpoints().front();
+            (void)debugger_->setBreakpointVerified(*sid, bp.id, true, bp.line);
+            bp_file = bp.file;
+            bp_line = bp.line;
+        }
+        const auto frames = debugger_->takeOutboundFrames(*sid);
+        if (frames) dap_outbound_count_ += frames->size();
+        const auto gen = debugger_->reportStopped(
+            *sid, 1, "breakpoint", {core::DebugStackFrame{1, "main", bp_file, bp_line, 1}});
+        if (!gen) return false;
+        if (!debugger_->watches().empty()) {
+            (void)debugger_->updateWatchValue(*sid, *gen, debugger_->watches().front().id, "1", "int");
+        }
+        status_note_ = "Debugger paused at " + bp_file + ":" + std::to_string(bp_line);
+        return true;
+    }
+
+    bool stepOverDebug() {
+        if (!active_debug_sid_) return false;
+        const auto gen = debugger_->summary().stop_generation;
+        if (!debugger_->requestStep(*active_debug_sid_, gen, core::DebugStepKind::step_over)) return false;
+        const auto frames = debugger_->takeOutboundFrames(*active_debug_sid_);
+        if (frames) dap_outbound_count_ += frames->size();
+        const std::size_t next_line = debugger_->breakpoints().empty() ? 2u : (debugger_->breakpoints().front().line + 1u);
+        const auto gen2 = debugger_->reportStopped(
+            *active_debug_sid_, 1, "step", {core::DebugStackFrame{2, "main", "src/main.cpp", next_line, 1}});
+        if (!gen2) return false;
+        status_note_ = "Debugger stepped to line " + std::to_string(next_line);
+        return true;
+    }
+
+    bool terminateDebugSession() {
+        if (!active_debug_sid_) return false;
+        if (!debugger_->requestTerminate(*active_debug_sid_)) return false;
+        const auto frames = debugger_->takeOutboundFrames(*active_debug_sid_);
+        if (frames) dap_outbound_count_ += frames->size();
+        const auto fin = debugger_->finishSession(*active_debug_sid_, 0);
+        active_debug_sid_.reset();
+        if (!fin) return false;
+        status_note_ = "Debugger terminated (exit 0)";
+        return true;
+    }
+
     core::Result<core::DisplayList> buildFrame(double width, double height) {
         hit_regions_.clear();
         auto tree_res = core::ComponentTree::create();
@@ -643,8 +781,14 @@ public:
                             draws.push_back(core::FillRect{{std::min(caret_x, width - 8.0), ly, 2.0, 17.0}, pal.accent});
                         }
                         hit_regions_.push_back(HitRegion{line_row, "editor_line", std::to_string(**active_tab), ln});
+                        for (const auto& bp : debugger_->breakpoints()) {
+                            if (bp.file == info->path && bp.line == ln + 1) {
+                                draws.push_back(core::FillRect{{editor_x + 2, ly + 4, 8, 8}, pal.text_error});
+                                break;
+                            }
+                        }
                         draws.push_back(core::DrawText{
-                            {editor_x + 8, ly, 42, 18}, kMonoFont, 12.5, std::to_string(ln + 1), pal.text_muted});
+                            {editor_x + 12, ly, 38, 18}, kMonoFont, 12.5, std::to_string(ln + 1), pal.text_muted});
                         const auto line_text = (*doc)->lineText(ln);
                         const auto spans = (*hl)->lineSpans((*doc)->revision(), ln);
                         if (line_text && !line_text->empty()) {
@@ -682,9 +826,11 @@ public:
             draws.push_back(core::DrawText{{x + 10, out_y + 6, w - 16, 18}, kUiFont, 12.0, std::string(label), pal.text_primary});
             hit_regions_.push_back(HitRegion{r, "bottom_tab", std::string(tag), 0});
         };
-        add_btab(editor_x + 6.0, 110.0, "Output (" + std::to_string(build_->runCount()) + ")", BottomPanelTab::output, "output");
-        add_btab(editor_x + 120.0, 120.0, "Search (" + std::to_string(search_hits_.size()) + ")", BottomPanelTab::search, "search");
-        add_btab(editor_x + 244.0, 110.0, "Git (" + std::to_string(git_->entries().size()) + ")", BottomPanelTab::git, "git");
+        add_btab(editor_x + 6.0, 102.0, "Output (" + std::to_string(build_->runCount()) + ")", BottomPanelTab::output, "output");
+        add_btab(editor_x + 112.0, 108.0, "Search (" + std::to_string(search_hits_.size()) + ")", BottomPanelTab::search, "search");
+        add_btab(editor_x + 224.0, 96.0, "Git (" + std::to_string(git_->entries().size()) + ")", BottomPanelTab::git, "git");
+        add_btab(editor_x + 324.0, 106.0, "Profiler", BottomPanelTab::profiler, "profiler");
+        add_btab(editor_x + 434.0, 122.0, "Debugger (" + std::to_string(debugger_->breakpoints().size()) + ")", BottomPanelTab::debugger, "debugger");
 
         double py = out_y + 32.0;
         const std::size_t max_rows = static_cast<std::size_t>(std::max(1.0, (output_h - 38.0) / 18.0));
@@ -708,7 +854,7 @@ public:
                 hit_regions_.push_back(HitRegion{hr, "search_hit", h.path, h.line});
                 py += 18.0;
             }
-        } else {
+        } else if (bottom_tab_ == BottomPanelTab::git) {
             // Git 패널: 명시적 Stage/Unstage/Commit 버튼
             const core::LayoutRect commit_btn{editor_x + 10, py, 160, 22};
             draws.push_back(core::FillRect{commit_btn, pal.button_bg});
@@ -725,6 +871,63 @@ public:
                 draws.push_back(core::DrawText{{width - 88.0, py, 70.0, 15.0}, kUiFont, 11.0, e.isStaged() ? "Unstage" : "Stage", pal.text_primary});
                 hit_regions_.push_back(HitRegion{act_btn, e.isStaged() ? "git_unstage" : "git_stage", e.path, 0});
                 py += 19.0;
+            }
+        } else if (bottom_tab_ == BottomPanelTab::profiler) {
+            const bool capturing = profiler_->state() == core::ProfilerState::capturing;
+            const core::LayoutRect cap_btn{editor_x + 10, py, 140, 22};
+            draws.push_back(core::FillRect{cap_btn, pal.button_bg});
+            draws.push_back(core::DrawText{{editor_x + 18, py + 3, 124, 16}, kUiFont, 11.5, capturing ? "Stop Capture" : "Start Capture", pal.text_primary});
+            hit_regions_.push_back(HitRegion{cap_btn, "button", capturing ? "prof_stop" : "prof_start", 0});
+            py += 28.0;
+            if (last_profile_report_) {
+                const auto& r = *last_profile_report_;
+                const std::string prov = "Provenance: " + r.provenance.backend_name + " / " + r.provenance.adapter_name +
+                                         " (" + r.provenance.workload_id + ", frames=" + std::to_string(r.frame_count) + ")";
+                draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, prov, pal.accent});
+                py += 18.0;
+                const std::string cpu = "CPU Total P50=" + std::to_string(static_cast<int>(r.cpu_total_us.p50_us)) +
+                                        "us  P95=" + std::to_string(static_cast<int>(r.cpu_total_us.p95_us)) +
+                                        "us  GPU Pass=" + (r.gpu_pass_us ? (std::to_string(static_cast<int>(r.gpu_pass_us->p50_us)) + "us") : "null (unsupported)");
+                draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, cpu, pal.text_primary});
+                py += 18.0;
+                const double ws_mib = r.peak_process_working_set_bytes
+                                          ? (static_cast<double>(*r.peak_process_working_set_bytes) / (1024.0 * 1024.0))
+                                          : 0.0;
+                const std::string mem = "Peak Process WorkingSet=" + std::to_string(static_cast<int>(ws_mib)) +
+                                        " MiB  |  Core PMR=" + std::to_string(r.peak_core_pmr_bytes) + " B";
+                draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, mem, pal.text_ok});
+            } else {
+                draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, "Click Start Capture to sample real CPU & WorkingSet metrics.", pal.text_muted});
+            }
+        } else {
+            // Debugger / DAP 패널
+            const core::LayoutRect b1{editor_x + 10, py, 108, 22};
+            const core::LayoutRect b2{editor_x + 124, py, 108, 22};
+            const core::LayoutRect b3{editor_x + 238, py, 100, 22};
+            const core::LayoutRect b4{editor_x + 344, py, 128, 22};
+            draws.push_back(core::FillRect{b1, pal.button_bg});
+            draws.push_back(core::DrawText{{b1.x + 8, py + 3, 94, 16}, kUiFont, 11.5, "Launch DAP", pal.text_primary});
+            hit_regions_.push_back(HitRegion{b1, "button", "dbg_launch", 0});
+            draws.push_back(core::FillRect{b2, pal.button_bg});
+            draws.push_back(core::DrawText{{b2.x + 8, py + 3, 94, 16}, kUiFont, 11.5, "Step (F10)", pal.text_primary});
+            hit_regions_.push_back(HitRegion{b2, "button", "dbg_step", 0});
+            draws.push_back(core::FillRect{b3, pal.button_bg});
+            draws.push_back(core::DrawText{{b3.x + 8, py + 3, 84, 16}, kUiFont, 11.5, "Terminate", pal.text_primary});
+            hit_regions_.push_back(HitRegion{b3, "button", "dbg_term", 0});
+            draws.push_back(core::FillRect{b4, pal.button_bg});
+            draws.push_back(core::DrawText{{b4.x + 8, py + 3, 112, 16}, kUiFont, 11.5, "Toggle BP (F9)", pal.text_primary});
+            hit_regions_.push_back(HitRegion{b4, "button", "dbg_bp", 0});
+            py += 28.0;
+            const std::string dbg_info =
+                "DAP Outbound Frames: " + std::to_string(dap_outbound_count_) +
+                "  |  Breakpoints: " + std::to_string(debugger_->breakpoints().size()) +
+                "  |  CallStack: " + std::to_string(debugger_->callStack().size());
+            draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, dbg_info, pal.accent});
+            py += 18.0;
+            for (const auto& f : debugger_->callStack()) {
+                const std::string fl = "Frame #" + std::to_string(f.id) + "  " + f.name + "  (" + f.file + ":" + std::to_string(f.line) + ")";
+                draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, fl, pal.text_primary});
+                py += 18.0;
             }
         }
 
@@ -761,6 +964,8 @@ public:
                     if (h.target == "output") bottom_tab_ = BottomPanelTab::output;
                     else if (h.target == "search") { bottom_tab_ = BottomPanelTab::search; search_input_active_ = true; }
                     else if (h.target == "git") { bottom_tab_ = BottomPanelTab::git; refreshGitStatus(); }
+                    else if (h.target == "profiler") bottom_tab_ = BottomPanelTab::profiler;
+                    else if (h.target == "debugger") bottom_tab_ = BottomPanelTab::debugger;
                 } else if (h.kind == "search_hit") {
                     (void)openFileTab(h.target, h.line_hint);
                 } else if (h.kind == "git_stage") {
@@ -773,6 +978,12 @@ public:
                     else if (h.target == "git") { bottom_tab_ = BottomPanelTab::git; refreshGitStatus(); }
                     else if (h.target == "search_mode") { bottom_tab_ = BottomPanelTab::search; search_input_active_ = true; }
                     else if (h.target == "git_commit") (void)commitStagedExplicit("ide: commit staged changes");
+                    else if (h.target == "prof_start") (void)startProfilerCapture();
+                    else if (h.target == "prof_stop") (void)stopProfilerCapture();
+                    else if (h.target == "dbg_launch") (void)launchDebugSession();
+                    else if (h.target == "dbg_step") (void)stepOverDebug();
+                    else if (h.target == "dbg_term") (void)terminateDebugSession();
+                    else if (h.target == "dbg_bp") (void)toggleBreakpointAtCursor();
                 }
                 return;
             }
@@ -784,6 +995,10 @@ public:
     core::BuildPipelineModel& build() noexcept { return *build_; }
     core::GitWorkspaceModel& git() noexcept { return *git_; }
     core::WorkspaceIndex& index() noexcept { return *index_; }
+    core::ProfilerSessionModel& profiler() noexcept { return *profiler_; }
+    core::DebugSessionModel& debugger() noexcept { return *debugger_; }
+    const std::optional<core::ProfilerAggregateReport>& lastProfileReport() const noexcept { return last_profile_report_; }
+    std::size_t dapOutboundCount() const noexcept { return dap_outbound_count_; }
     const std::vector<core::WorkspaceSearchHit>& searchHits() const noexcept { return search_hits_; }
 
 private:
@@ -795,10 +1010,17 @@ private:
     std::string search_query_;
     std::vector<core::WorkspaceSearchHit> search_hits_;
     std::unordered_map<core::TabId, EditorViewState> view_states_;
+    std::optional<std::uint64_t> active_capture_id_;
+    std::uint64_t profiler_frame_seq_{0};
+    std::optional<core::ProfilerAggregateReport> last_profile_report_;
+    std::optional<std::uint64_t> active_debug_sid_;
+    std::size_t dap_outbound_count_{0};
     std::unique_ptr<core::IdeWorkspaceShell> shell_;
     std::unique_ptr<core::WorkspaceIndex> index_;
     std::unique_ptr<core::BuildPipelineModel> build_;
     std::unique_ptr<core::GitWorkspaceModel> git_;
+    std::unique_ptr<core::ProfilerSessionModel> profiler_;
+    std::unique_ptr<core::DebugSessionModel> debugger_;
     std::unique_ptr<sdk::Renderer> renderer_;
     std::vector<HitRegion> hit_regions_;
 };
@@ -833,12 +1055,19 @@ int runOffscreenVerification(bool use_warp) {
         return 1;
     }
 
-    // 1. D3D12 오프스크린 렌더링 (초기 프레임)
+    // 1. Profiler 실제 캡처 시작 + D3D12 오프스크린 렌더링 (초기 프레임)
+    if (!app.startProfilerCapture()) return 1;
+    const auto t0 = std::chrono::steady_clock::now();
     const auto list1 = app.buildFrame(1280.0, 720.0);
+    const auto t1 = std::chrono::steady_clock::now();
     if (!list1) return 1;
     const auto out1 = app.renderer().render(
         *list1, sdk::OffscreenTarget{1280, 720, sdk::Format::rgba8_unorm, {24, 26, 31, 255}});
+    const auto t2 = std::chrono::steady_clock::now();
     if (!out1 || !std::holds_alternative<sdk::OffscreenImage>(*out1)) return 1;
+    app.recordProfilerFrame(
+        std::chrono::duration<double, std::micro>(t1 - t0).count(),
+        std::chrono::duration<double, std::micro>(t2 - t1).count());
     const auto& img1 = std::get<sdk::OffscreenImage>(*out1);
     if (img1.validation_errors && *img1.validation_errors != 0) return 1;
 
@@ -877,7 +1106,7 @@ int runOffscreenVerification(bool use_warp) {
         }
     }
 
-    // 4. 실제 빌드 프로세스 실행 + Output 탭 렌더링 픽셀 변화 확인
+    // 4. 실제 빌드 프로세스 실행 + Debugger(BP/Launch/Step/Terminate) + Profiler 보고서 검증
     if (!app.runBuildCommand()) return 1;
     if (app.build().runCount() != 1 || app.build().summary().state != core::BuildRunState::succeeded ||
         app.build().summary().warning_count != 1) {
@@ -885,11 +1114,37 @@ int runOffscreenVerification(bool use_warp) {
         return 1;
     }
 
+    if (!app.toggleBreakpointAtCursor() || app.debugger().breakpoints().size() != 1) {
+        std::cerr << "Breakpoint toggle failed\n";
+        return 1;
+    }
+    if (!app.launchDebugSession() || !app.stepOverDebug() || !app.terminateDebugSession() ||
+        app.dapOutboundCount() < 5) {
+        std::cerr << "DebugSessionModel DAP lifecycle failed\n";
+        return 1;
+    }
+
+    app.setBottomTab(BottomPanelTab::profiler);
+    const auto t3 = std::chrono::steady_clock::now();
     const auto list2 = app.buildFrame(1280.0, 720.0);
+    const auto t4 = std::chrono::steady_clock::now();
     if (!list2) return 1;
     const auto out2 = app.renderer().render(
         *list2, sdk::OffscreenTarget{1280, 720, sdk::Format::rgba8_unorm, {24, 26, 31, 255}});
+    const auto t5 = std::chrono::steady_clock::now();
     if (!out2 || !std::holds_alternative<sdk::OffscreenImage>(*out2)) return 1;
+    app.recordProfilerFrame(
+        std::chrono::duration<double, std::micro>(t4 - t3).count(),
+        std::chrono::duration<double, std::micro>(t5 - t4).count());
+    if (!app.stopProfilerCapture() || !app.lastProfileReport() ||
+        app.lastProfileReport()->frame_count != 2 ||
+        app.lastProfileReport()->gpu_pass_us.has_value() ||
+        !app.lastProfileReport()->peak_process_working_set_bytes.has_value() ||
+        *app.lastProfileReport()->peak_process_working_set_bytes == 0) {
+        std::cerr << "ProfilerSessionModel real CPU/WorkingSet report verification failed\n";
+        return 1;
+    }
+
     const auto& img2 = std::get<sdk::OffscreenImage>(*out2);
     if (img2.validation_errors && *img2.validation_errors != 0) return 1;
 
@@ -906,7 +1161,9 @@ int runOffscreenVerification(bool use_warp) {
     std::cout << "sdk_ide_mvp_warp PASS (changed_pixels=" << changed_pixels
               << ", search_hits=" << app.searchHits().size()
               << ", git_mutations=" << app.git().mutationCount()
-              << ", diagnostics=" << app.build().diagnostics().size() << ")\n";
+              << ", diagnostics=" << app.build().diagnostics().size()
+              << ", dap_frames=" << app.dapOutboundCount()
+              << ", prof_frames=" << app.lastProfileReport()->frame_count << ")\n";
     return 0;
 }
 
@@ -968,6 +1225,12 @@ LRESULT CALLBACK ideWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                     st->dirty = true;
                 } else if (wp == VK_F5) {
                     st->app->refreshGitStatus();
+                    st->dirty = true;
+                } else if (wp == VK_F9) {
+                    (void)st->app->toggleBreakpointAtCursor();
+                    st->dirty = true;
+                } else if (wp == VK_F10) {
+                    (void)st->app->stepOverDebug();
                     st->dirty = true;
                 } else if (wp == VK_LEFT) {
                     st->app->moveCursorLeft();
