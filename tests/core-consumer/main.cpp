@@ -13,6 +13,7 @@
 #include <graphics-ui/core/multi_selection.hpp>
 #include <graphics-ui/core/node_graph.hpp>
 #include <graphics-ui/core/overlay.hpp>
+#include <graphics-ui/core/package_catalog.hpp>
 #include <graphics-ui/core/profiler.hpp>
 #include <graphics-ui/core/property_grid.hpp>
 #include <graphics-ui/core/render.hpp>
@@ -171,6 +172,12 @@ int main(int argc, char** argv) {
         if (!cap || !(*prof)->recordFrame(*cap, ProfilerFrameSample{1, 10.0, 20.0, 5.0, 2.0, std::nullopt, std::nullopt, 512, std::nullopt, std::nullopt})) return 1;
         const auto prep = (*prof)->stopCapture(*cap);
         if (!prep || prep->gpu_pass_us.has_value() || prep->frame_count != 1) return 1;
+
+        auto pkg = PackageCatalogModel::create();
+        PackageManifest m{"tpl.smoke", "Smoke", {0, 1, 0}, PackageKind::project_template, {0, 0, 1}, std::nullopt, false, {}, {{"main.cpp", "// {{PROJECT_NAME}}"}}};
+        if (!pkg || !(*pkg)->discoverPackage(std::move(m), PackageTrustState::trusted_offline)) return 1;
+        const auto gen = (*pkg)->instantiateOfflineTemplate("tpl.smoke", "Demo");
+        if (!gen || gen->size() != 1 || (*gen)[0].content != "// Demo") return 1;
     }
 
     {

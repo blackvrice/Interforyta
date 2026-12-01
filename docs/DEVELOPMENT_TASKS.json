@@ -1413,13 +1413,16 @@
       "scope": "manifest, compatibility, package discovery, trust/installation and project templates",
       "prerequisites": [
         "P15-05",
-        "P14-08"
+        "P14-08",
+        "P15-17"
       ],
       "acceptance": "offline template creation, explicit extension activation and version failure, no implicit native code",
       "tests": "disposable profile package fixtures and external generated project build",
-      "evidence": [],
+      "evidence": [
+        "P15_PACKAGE_CATALOG_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "선행 portable Core 패키지 카탈로그/신뢰/템플릿 모델(P15-17) 완료. 실제 디스크 프로필 패키지 픽스처·외부 생성 프로젝트 빌드 및 IDE UI 통합은 미구현·미검증."
     },
     {
       "id": "P15-10",
@@ -1548,6 +1551,24 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(portable Core 범위): ProfilerSessionModel 구현 및 검증(ProfilerProvenance 명시·미지원 GPU/OFF 오버헤드 주입 거부·CPU/Wait/GPU P50/P95/P99/Max 및 PMR/WorkingSet/GPU 메모리 분리 집계·compareOverhead 동일 workload 검증·음수/NaN/stale_handle/wrong_thread 거부). Windows MSVC Release 65/65 + 설치 소비자 1/1 통과(Linux Docker GCC는 Docker Desktop 미실행으로 미실행)."
+    },
+    {
+      "id": "P15-17",
+      "phase": "P15",
+      "title": "Core 패키지 매니페스트·호환성·신뢰/활성화·오프라인 프로젝트 템플릿 카탈로그 portable 계약",
+      "status": "done",
+      "scope": "GraphicsUI::Core PackageCatalogModel로 SemVer 호환성, 발견 시 자동 활성화 금지, 네이티브 코드 암묵적 신뢰 차단 및 명시적 활성화, 순환 의존성 검출, 경로 순회 차단 오프라인 프로젝트 템플릿 생성 구현",
+      "prerequisites": [
+        "P15-13",
+        "P14-16"
+      ],
+      "acceptance": "오프라인 템플릿 생성 및 경로 순회 차단, 명시적 확장 활성화 및 버전 불일치 실패, 암묵적 네이티브 코드 차단, 순환/활성 의존성 보호, 설치 Core 소비자 검증",
+      "tests": "C++ PackageCatalogModel semver/trust/native-gate/compat/cycle/template tests, Windows Release 66/66 및 설치 Core 1/1 (Linux Docker는 Docker Desktop 미실행으로 미실행); 실제 디스크 프로필·외부 프로젝트 빌드·IDE UI 통합은 P15-09에서 수용",
+      "evidence": [
+        "P15_PACKAGE_CATALOG_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): parseSemVer 및 PackageCatalogModel 구현 및 검증(발견 시 자동 활성화 금지·contains_native_code 암묵적 신뢰 차단·명시적 opt-in 신뢰·SemVer 호환성 실패·dependency_cycle 검출·활성 의존성 busy 보호·경로 순회 차단 및 {{PROJECT_NAME}} 오프라인 템플릿 생성·wrong_thread 거부). Windows MSVC Release 66/66 + 설치 소비자 1/1 통과(Linux Docker GCC는 Docker Desktop 미실행으로 미실행)."
     },
     {
       "id": "P16-01",
