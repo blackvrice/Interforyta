@@ -4,6 +4,7 @@
 #include <graphics-ui/core/command_bars.hpp>
 #include <graphics-ui/core/controls.hpp>
 #include <graphics-ui/core/debugger_dap.hpp>
+#include <graphics-ui/core/designer_engine.hpp>
 #include <graphics-ui/core/dialog_tooltip.hpp>
 #include <graphics-ui/core/document.hpp>
 #include <graphics-ui/core/document_ir.hpp>
@@ -178,6 +179,11 @@ int main(int argc, char** argv) {
         if (!pkg || !(*pkg)->discoverPackage(std::move(m), PackageTrustState::trusted_offline)) return 1;
         const auto gen = (*pkg)->instantiateOfflineTemplate("tpl.smoke", "Demo");
         if (!gen || gen->size() != 1 || (*gen)[0].content != "// Demo") return 1;
+
+        auto dsg = DesignerEngine::create();
+        const auto drev = dsg ? (*dsg)->loadDocument("<Column id=\"r\"><Button id=\"b\" text=\"A\"/></Column>", "#b { color: #111; }") : std::unexpected(ErrorCode::out_of_memory);
+        const auto dtx = drev ? (*dsg)->setAttribute(*drev, "b", "text", "B") : std::unexpected(ErrorCode::invalid_argument);
+        if (!dtx || (*dsg)->gxmlSource().find("text=\"B\"") == std::string::npos) return 1;
     }
 
     {
