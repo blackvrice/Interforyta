@@ -9,6 +9,7 @@
 #include <graphics-ui/core/document.hpp>
 #include <graphics-ui/core/document_ir.hpp>
 #include <graphics-ui/core/drag_drop.hpp>
+#include <graphics-ui/core/game_runtime.hpp>
 #include <graphics-ui/core/ide_workspace.hpp>
 #include <graphics-ui/core/language_service.hpp>
 #include <graphics-ui/core/multi_selection.hpp>
@@ -184,6 +185,11 @@ int main(int argc, char** argv) {
         const auto drev = dsg ? (*dsg)->loadDocument("<Column id=\"r\"><Button id=\"b\" text=\"A\"/></Column>", "#b { color: #111; }") : std::unexpected(ErrorCode::out_of_memory);
         const auto dtx = drev ? (*dsg)->setAttribute(*drev, "b", "text", "B") : std::unexpected(ErrorCode::invalid_argument);
         if (!dtx || (*dsg)->gxmlSource().find("text=\"B\"") == std::string::npos) return 1;
+
+        auto gr = GameRuntimeHost::create();
+        HudDocumentSpec hdoc;
+        hdoc.widgets.push_back(HudWidgetSpec{"hp", "ProgressBar", "HP", std::nullopt, 0, HudAnchor::top_left, 8, 8, 120, 24});
+        if (!gr || !(*gr)->mountDocument(std::move(hdoc)) || !(*gr)->resolveLayout(HudViewportSpec{})) return 1;
     }
 
     {

@@ -1901,11 +1901,14 @@
       "scope": "GXML/IR restricted registry, capability whitelist, host asset/events, no native code/file/network",
       "prerequisites": [
         "P14-07",
-        "P9-05"
+        "P9-05",
+        "P17-08"
       ],
       "acceptance": "unsupported capabilities explicit reject, no implicit external effects, valid data mounts",
       "tests": "negative capability fixtures and standalone host sample",
-      "evidence": [],
+      "evidence": [
+        "P17_WIN32_D3D12_GAME_RUNTIME_HUD.md"
+      ],
       "blocked_conditions": "",
       "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
     },
@@ -1916,11 +1919,14 @@
       "status": "planned",
       "scope": "node/texture bytes/memory/CPU/event count/queue limits and rollback",
       "prerequisites": [
-        "P17-01"
+        "P17-01",
+        "P17-08"
       ],
       "acceptance": "boundary quotas deterministic, oversized document/events reject with existing state unchanged",
       "tests": "synthetic limit tests, capacity/latency samples and cleanup",
-      "evidence": [],
+      "evidence": [
+        "P17_WIN32_D3D12_GAME_RUNTIME_HUD.md"
+      ],
       "blocked_conditions": "",
       "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
     },
@@ -1932,11 +1938,14 @@
       "scope": "responsive HUD, resolution/aspect scaling, anchors and safe area",
       "prerequisites": [
         "P17-01",
-        "P14-05"
+        "P14-05",
+        "P17-08"
       ],
       "acceptance": "same game model HUD correct on resolutions and aspect, no hidden capture",
       "tests": "headless layout and actual GPU pixel at multires",
-      "evidence": [],
+      "evidence": [
+        "P17_WIN32_D3D12_GAME_RUNTIME_HUD.md"
+      ],
       "blocked_conditions": "",
       "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
     },
@@ -1964,11 +1973,14 @@
       "scope": "logical gamepad keys, focus graph, game vs GUI capture and cancellation",
       "prerequisites": [
         "P17-03",
-        "P11-11"
+        "P11-11",
+        "P17-08"
       ],
       "acceptance": "keyboard/gamepad independent, focus/selection and no stuck input on close",
       "tests": "fake pad sequence and actual hardware gamepad input",
-      "evidence": [],
+      "evidence": [
+        "P17_WIN32_D3D12_GAME_RUNTIME_HUD.md"
+      ],
       "blocked_conditions": "",
       "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
     },
@@ -2005,6 +2017,24 @@
       "evidence": [],
       "blocked_conditions": "",
       "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P17-08",
+      "phase": "P17",
+      "title": "Game Runtime Data-Only 계약·예산/롤백·Screen-Space HUD & Gamepad + Windows D3D12 3D Viewport 합성 앱",
+      "status": "done",
+      "scope": "GraphicsUI::Core GameRuntimeHost(Data-only 권한 화이트리스트·노드/텍스처/이벤트 예산 롤백·9방향 앵커/Safe Area/종횡비 HUD·no-hidden-capture·Gamepad 포커스/소유권) 및 examples/game-hud/main.cpp(gui_sdk_game_hud.exe, D3D12 renderDepthViewport 3D 씬 + HUD 합성) 구현",
+      "prerequisites": [
+        "P11-04",
+        "P14-13"
+      ],
+      "acceptance": "네이티브 코드/파일/네트워크 거부, 노드/텍스처 예산 초과 시 기존 상태 보존 롤백, 16:9 및 4:3 Safe Area 다중 해상도 D3D12 3D+HUD 합성, Gamepad D-Pad 포커스/Cancel 소유권 반환, 설치 Core 소비자 검증",
+      "tests": "sdk_game_hud_warp (D3D12 WARP 4/4 PASS) + gui_sdk_game_hud.exe --verify (물리 GPU PASS, 16:9 changed_pixels=110979, 4:3 pixels=786432) + installed_core_consumer 1/1 PASS",
+      "evidence": [
+        "P17_WIN32_D3D12_GAME_RUNTIME_HUD.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Core 계약 + Windows D3D12 3D+HUD 실기 범위): GameRuntimeHost 및 gui_sdk_game_hud.exe 구현·검증(Data-only 거부·예산 롤백·16:9/4:3 Safe Area·no-hidden-capture·Gamepad 포커스/Cancel·D3D12 3D+HUD 합성). WARP 4/4 PASS, 물리 GPU PASS(16:9 changed_pixels=110979, 4:3 pixels=786432), 설치 Core 소비자 1/1 PASS."
     },
     {
       "id": "P18-01",

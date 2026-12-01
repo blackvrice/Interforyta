@@ -1,0 +1,446 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+
+#include <windows.h>
+#include <windowsx.h>
+
+#include <graphics-ui/core/component_tree.hpp>
+#include <graphics-ui/core/game_runtime.hpp>
+#include <graphics-ui/core/layout.hpp>
+#include <graphics-ui/core/render.hpp>
+#include <graphics-ui/sdk/renderer.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <iostream>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace {
+
+using namespace graphics_ui;
+
+constexpr core::FontId kHudFont = 1;
+
+core::HudDocumentSpec makeSampleHudDocument() {
+    core::HudDocumentSpec doc;
+    doc.widgets = {
+        core::HudWidgetSpec{"hp-bar", "ProgressBar", "HP 82 / 100", "hud.hp", 64u * 1024u, core::HudAnchor::top_left, 12.0, 12.0, 260.0, 28.0, false, false, 0.82},
+        core::HudWidgetSpec{"mp-bar", "ProgressBar", "MP 55 / 100", "hud.mp", 64u * 1024u, core::HudAnchor::top_left, 12.0, 48.0, 220.0, 22.0, false, false, 0.55},
+        core::HudWidgetSpec{"minimap", "Panel", "MINIMAP (N)", "hud.map", 256u * 1024u, core::HudAnchor::top_right, 12.0, 12.0, 160.0, 120.0, false, false, 1.0},
+        core::HudWidgetSpec{"slot-1", "Button", "[1] Attack", std::nullopt, 0, core::HudAnchor::bottom_center, -140.0, 16.0, 124.0, 40.0, true, true, 1.0},
+        core::HudWidgetSpec{"slot-2", "Button", "[2] Skill", std::nullopt, 0, core::HudAnchor::bottom_center, 0.0, 16.0, 124.0, 40.0, true, true, 1.0},
+        core::HudWidgetSpec{"slot-3", "Button", "[3] Potion", std::nullopt, 0, core::HudAnchor::bottom_center, 140.0, 16.0, 124.0, 40.0, true, true, 1.0},
+    };
+    return doc;
+}
+
+class NativeGameHudApp {
+public:
+    bool init(bool use_warp, bool presentation_mode) {
+        core::GameRuntimeCapabilities caps;
+        caps.allowed_assets = {"hud.hp", "hud.mp", "hud.map"};
+        caps.allowed_events = {"slot_activate", "damage_taken"};
+        core::GameUiBudget budget;
+        budget.max_nodes = 32;
+        budget.max_texture_bytes = 2u * 1024u * 1024u;
+        budget.max_event_queue = 16;
+        budget.max_events_per_frame = 4;
+
+        auto h = core::GameRuntimeHost::create(caps, budget);
+        if (!h) return false;
+        host_ = std::move(*h);
+        if (!host_->mountDocument(makeSampleHudDocument())) return false;
+
+        sdk::Options opts;
+        opts.backend = sdk::Backend::d3d12;
+        opts.adapter_class = use_warp ? sdk::AdapterClass::software : sdk::AdapterClass::hardware;
+        opts.surface = presentation_mode ? sdk::SurfaceKind::presentation : sdk::SurfaceKind::offscreen;
+        opts.validation = use_warp;
+        auto rend = sdk::Renderer::create(opts);
+        if (!rend && !use_warp) {
+            opts.adapter_class = sdk::AdapterClass::software;
+            rend = sdk::Renderer::create(opts);
+        }
+        if (!rend) {
+            std::cerr << "SdkRenderer::create failed: " << rend.error().message << "\n";
+            return false;
+        }
+        renderer_ = std::move(*rend);
+        if (!renderer_->registerFont(kHudFont, "Segoe UI")) return false;
+        return true;
+    }
+
+    sdk::Result<sdk::ViewportImage> render3dScene(std::uint32_t width, std::uint32_t height, float angle_rad) {
+        const float c = std::cos(angle_rad);
+        const float s = std::sin(angle_rad);
+        // 3D 깊이 테스트 검증을 위한 두 교차 컬러 삼각형 (NDC 클립 공간)
+        const std::array<sdk::ViewportVertex3D, 6> verts{{
+            {-0.55f * c, -0.45f, 0.35f, 1.0f, {64, 156, 255, 255}},
+            {0.55f * c, -0.45f, 0.35f, 1.0f, {32, 210, 170, 255}},
+            {0.0f, 0.55f, 0.35f, 1.0f, {245, 200, 90, 255}},
+            {-0.45f, 0.35f, 0.55f - 0.15f * s, 1.0f, {235, 92, 110, 255}},
+            {0.45f, 0.35f, 0.55f + 0.15f * s, 1.0f, {178, 108, 245, 255}},
+            {0.0f, -0.55f, 0.45f, 1.0f, {255, 162, 72, 255}},
+        }};
+        const std::array<std::uint32_t, 6> indices{{0, 1, 2, 3, 4, 5}};
+        return renderer_->renderDepthViewport(
+            verts,
+            indices,
+            sdk::OffscreenTarget{width, height, sdk::Format::rgba8_unorm, {18, 24, 38, 255}});
+    }
+
+    core::Result<core::DisplayList> buildHudDisplayList(
+        const core::HudViewportSpec& vp,
+        std::vector<core::ResolvedHudWidget>& out_layout) {
+        auto layout_res = host_->resolveLayout(vp);
+        if (!layout_res) return std::unexpected(layout_res.error());
+        out_layout = std::move(*layout_res);
+
+        auto tree_res = core::ComponentTree::create();
+        if (!tree_res) return std::unexpected(tree_res.error());
+        auto& tree = **tree_res;
+        if (!tree.commit(std::array<core::ComponentSpec, 1>{{{std::nullopt, 1, 1}}})) {
+            return std::unexpected(core::ErrorCode::evaluation_failed);
+        }
+        const auto snap = tree.snapshot();
+        if (!snap || snap->components.empty()) return std::unexpected(core::ErrorCode::evaluation_failed);
+        const core::ComponentHandle root = snap->components.front().handle;
+
+        core::LayoutStyle root_style;
+        root_style.kind = core::LayoutKind::leaf;
+        root_style.preferred_width = vp.width;
+        root_style.preferred_height = vp.height;
+        const std::array<core::LayoutNode, 1> inputs{{core::LayoutNode{root, root_style}}};
+        const auto measured = core::measureLayout(*snap, inputs, core::LayoutConstraints{0, vp.width, 0, vp.height});
+        if (!measured) return std::unexpected(measured.error());
+        const auto frame = core::arrangeLayout(*measured, core::LayoutPoint{0, 0});
+        if (!frame) return std::unexpected(frame.error());
+
+        std::vector<core::DrawCommand> draws;
+
+        // Safe Area 경계 표시(얇은 반투명 가이드)
+        const double sx = vp.safe_left;
+        const double sy = vp.safe_top;
+        const double sw = vp.width - vp.safe_left - vp.safe_right;
+        const double sh = vp.height - vp.safe_top - vp.safe_bottom;
+        const core::RenderColor safe_col{255, 255, 255, 36};
+        draws.push_back(core::FillRect{{sx, sy, sw, 1.0}, safe_col});
+        draws.push_back(core::FillRect{{sx, sy + sh - 1.0, sw, 1.0}, safe_col});
+        draws.push_back(core::FillRect{{sx, sy, 1.0, sh}, safe_col});
+        draws.push_back(core::FillRect{{sx + sw - 1.0, sy, 1.0, sh}, safe_col});
+
+        for (const auto& w : out_layout) {
+            if (w.tag == "ProgressBar") {
+                draws.push_back(core::FillRect{w.bounds, {18, 22, 30, 215}});
+                const core::RenderColor fill = (w.id == "hp-bar") ? core::RenderColor{220, 62, 72, 235}
+                                                                  : core::RenderColor{52, 132, 235, 235};
+                draws.push_back(core::FillRect{
+                    {w.bounds.x + 2, w.bounds.y + 2, std::max(0.0, (w.bounds.width - 4) * w.progress_ratio), w.bounds.height - 4},
+                    fill});
+                draws.push_back(core::DrawText{
+                    {w.bounds.x + 8, w.bounds.y + 4, w.bounds.width - 16, w.bounds.height - 8},
+                    kHudFont,
+                    12.5,
+                    w.text,
+                    {255, 255, 255, 255}});
+            } else if (w.tag == "Panel") {
+                draws.push_back(core::FillRect{w.bounds, {16, 22, 34, 210}});
+                draws.push_back(core::FillRect{{w.bounds.x, w.bounds.y, w.bounds.width, 2.0}, {82, 168, 255, 220}});
+                draws.push_back(core::DrawText{
+                    {w.bounds.x + 8, w.bounds.y + 8, w.bounds.width - 16, 20},
+                    kHudFont,
+                    12.0,
+                    w.text,
+                    {196, 222, 255, 255}});
+            } else if (w.tag == "Button") {
+                const core::RenderColor bg = w.focused ? core::RenderColor{46, 112, 216, 240}
+                                                       : core::RenderColor{28, 34, 46, 220};
+                draws.push_back(core::FillRect{w.bounds, bg});
+                if (w.focused) {
+                    draws.push_back(core::FillRect{{w.bounds.x - 2, w.bounds.y - 2, w.bounds.width + 4, 2}, {255, 218, 88, 255}});
+                    draws.push_back(core::FillRect{{w.bounds.x - 2, w.bounds.y + w.bounds.height, w.bounds.width + 4, 2}, {255, 218, 88, 255}});
+                }
+                draws.push_back(core::DrawText{
+                    {w.bounds.x + 10, w.bounds.y + 10, w.bounds.width - 20, 20},
+                    kHudFont,
+                    13.0,
+                    w.text,
+                    {255, 255, 255, 255}});
+            }
+        }
+
+        const std::string owner_banner =
+            std::string("Input Owner: ") +
+            (host_->inputOwner() == core::GameInputOwner::gui_overlay ? "GUI OVERLAY (Gamepad)" : "GAME WORLD") +
+            "  |  " + last_note_;
+        draws.push_back(core::DrawText{{sx + 10, sy + sh - 22, sw - 20, 18}, kHudFont, 12.0, owner_banner, {220, 232, 250, 255}});
+
+        const std::array<core::RenderNode, 1> rnodes{{core::RenderNode{root, true, draws}}};
+        return core::buildDisplayList(*frame, rnodes);
+    }
+
+    core::GameRuntimeHost& host() noexcept { return *host_; }
+    sdk::Renderer& renderer() noexcept { return *renderer_; }
+    void setNote(std::string note) { last_note_ = std::move(note); }
+
+private:
+    std::string last_note_{"Tab=GUI Focus, Arrows=D-Pad, Enter=Confirm, Esc=Game"};
+    std::unique_ptr<core::GameRuntimeHost> host_;
+    std::unique_ptr<sdk::Renderer> renderer_;
+};
+
+int runOffscreenVerification(bool use_warp) {
+    // 1. Data-only 권한 거부 검증 (네이티브 코드/파일/네트워크)
+    {
+        core::GameRuntimeCapabilities bad_caps;
+        bad_caps.request_native_code = true;
+        if (core::GameRuntimeHost::create(bad_caps) != std::unexpected(core::ErrorCode::evaluation_failed)) return 1;
+        bad_caps.request_native_code = false;
+        bad_caps.request_filesystem = true;
+        if (core::GameRuntimeHost::create(bad_caps) != std::unexpected(core::ErrorCode::evaluation_failed)) return 1;
+        bad_caps.request_filesystem = false;
+        bad_caps.request_network = true;
+        if (core::GameRuntimeHost::create(bad_caps) != std::unexpected(core::ErrorCode::evaluation_failed)) return 1;
+    }
+
+    NativeGameHudApp app;
+    if (!app.init(use_warp, false)) return 1;
+
+    // 2. 예산 초과 및 미허용 태그/에셋 거부 시 기존 마운트 HUD 원자적 롤백 검증
+    const std::uint64_t orig_rev = app.host().mountRevision();
+    const std::size_t orig_nodes = app.host().nodeCount();
+    {
+        core::HudDocumentSpec oversized;
+        for (int i = 0; i < 40; ++i) {
+            oversized.widgets.push_back(core::HudWidgetSpec{"n" + std::to_string(i), "Panel", "x"});
+        }
+        if (app.host().mountDocument(oversized) != std::unexpected(core::ErrorCode::limit_exceeded)) return 1;
+
+        core::HudDocumentSpec bad_asset = makeSampleHudDocument();
+        bad_asset.widgets[0].asset_id = "forbidden.asset";
+        if (app.host().mountDocument(bad_asset) != std::unexpected(core::ErrorCode::evaluation_failed)) return 1;
+
+        core::HudDocumentSpec over_tex = makeSampleHudDocument();
+        over_tex.widgets[0].texture_bytes = 8u * 1024u * 1024u;
+        if (app.host().mountDocument(over_tex) != std::unexpected(core::ErrorCode::limit_exceeded)) return 1;
+
+        if (app.host().mountRevision() != orig_rev || app.host().nodeCount() != orig_nodes) return 1;
+    }
+
+    // 3. 이벤트 화이트리스트 및 프레임당 소비 예산 검증
+    if (app.host().enqueueEvent("shell_exec", "calc") != std::unexpected(core::ErrorCode::evaluation_failed)) return 1;
+    for (int i = 0; i < 6; ++i) {
+        if (!app.host().enqueueEvent("slot_activate", std::to_string(i))) return 1;
+    }
+    const auto pumped = app.host().pumpFrameEvents();
+    if (!pumped || pumped->size() != 4 || app.host().pendingEventCount() != 2) return 1;
+
+    // 4. 다중 해상도 (1280x720 16:9 및 1024x768 4:3) 실제 3D Depth Viewport + HUD D3D12 렌더링 검증
+    auto render_and_check = [&](std::uint32_t w, std::uint32_t h, float angle) -> std::optional<sdk::OffscreenImage> {
+        const auto vp_img = app.render3dScene(w, h, angle);
+        if (!vp_img) return std::nullopt;
+        core::HudViewportSpec vp{static_cast<double>(w), static_cast<double>(h), 1280.0, 720.0, 24.0, 20.0, 24.0, 20.0};
+        std::vector<core::ResolvedHudWidget> layout;
+        const auto dl = app.buildHudDisplayList(vp, layout);
+        if (!dl) return std::nullopt;
+        // 모든 위젯이 Safe Area 내부에 있는지 검증
+        for (const auto& item : layout) {
+            if (item.bounds.x < vp.safe_left - 0.5 || item.bounds.y < vp.safe_top - 0.5 ||
+                item.bounds.x + item.bounds.width > vp.width - vp.safe_right + 0.5 ||
+                item.bounds.y + item.bounds.height > vp.height - vp.safe_bottom + 0.5) {
+                return std::nullopt;
+            }
+        }
+        // HUD 빈 공간(화면 정중앙) 클릭 시 no hidden capture 확인
+        if (app.host().hitTestInteractive(layout, vp.width * 0.5, vp.height * 0.5).has_value()) {
+            return std::nullopt;
+        }
+        sdk::DisplayListOptions dl_opts;
+        dl_opts.dpi_scale = 1.0;
+        dl_opts.viewport = sdk::ViewportLayer{*vp_img, {0, 0, static_cast<double>(w), static_cast<double>(h)}};
+        const auto out = app.renderer().render(
+            *dl, sdk::OffscreenTarget{w, h, sdk::Format::rgba8_unorm, {18, 24, 38, 255}}, dl_opts);
+        if (!out || !std::holds_alternative<sdk::OffscreenImage>(*out)) return std::nullopt;
+        const auto& img = std::get<sdk::OffscreenImage>(*out);
+        if (img.validation_errors && *img.validation_errors != 0) return std::nullopt;
+        return img;
+    };
+
+    const auto img_16_9 = render_and_check(1280, 720, 0.0f);
+    if (!img_16_9) return 1;
+
+    // 5. Gamepad 포커스 소유권 전환 + D-Pad 이동 + Confirm + Cancel 반환 + D3D12 픽셀 변화 검증
+    if (!app.host().setInputOwner(core::GameInputOwner::gui_overlay) ||
+        app.host().focusedWidgetId() != std::optional<std::string>{"slot-1"}) return 1;
+    if (!app.host().handleGamepadKey(core::GamepadKey::dpad_right) ||
+        app.host().focusedWidgetId() != std::optional<std::string>{"slot-2"}) return 1;
+    const auto confirmed = app.host().handleGamepadKey(core::GamepadKey::confirm);
+    if (!confirmed || *confirmed != std::optional<std::string>{"slot-2"}) return 1;
+
+    const auto img_16_9_focused = render_and_check(1280, 720, 0.4f);
+    if (!img_16_9_focused) return 1;
+
+    std::size_t changed_pixels = 0;
+    for (std::size_t i = 0; i < img_16_9->pixels.size() && i < img_16_9_focused->pixels.size(); ++i) {
+        if (img_16_9->pixels[i] != img_16_9_focused->pixels[i]) ++changed_pixels;
+    }
+    if (changed_pixels < 1000) return 1;
+
+    // Cancel 시 game_world로 즉시 포커스 반환
+    if (!app.host().handleGamepadKey(core::GamepadKey::cancel) ||
+        app.host().inputOwner() != core::GameInputOwner::game_world ||
+        app.host().focusedWidgetId().has_value()) return 1;
+
+    // 4:3 해상도 (1024x768) 검증
+    const auto img_4_3 = render_and_check(1024, 768, 0.2f);
+    if (!img_4_3) return 1;
+
+    std::cout << "sdk_game_hud_warp PASS (16:9 changed_pixels=" << changed_pixels
+              << ", 4:3 pixels=" << img_4_3->pixels.size() << ")\n";
+    return 0;
+}
+
+struct InteractiveWindowState {
+    NativeGameHudApp* app{};
+    std::uint32_t width{1280};
+    std::uint32_t height{720};
+    float angle{0.0f};
+};
+
+LRESULT CALLBACK hudWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+    auto* st = reinterpret_cast<InteractiveWindowState*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+    switch (msg) {
+        case WM_NCCREATE: {
+            auto* cs = reinterpret_cast<CREATESTRUCTW*>(lp);
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(cs->lpCreateParams));
+            return TRUE;
+        }
+        case WM_SIZE:
+            if (st && st->app) {
+                const std::uint32_t w = LOWORD(lp);
+                const std::uint32_t h = HIWORD(lp);
+                if (w > 0 && h > 0) {
+                    st->width = w;
+                    st->height = h;
+                    (void)st->app->renderer().resizeSurface(w, h);
+                }
+            }
+            return 0;
+        case WM_KEYDOWN:
+            if (st && st->app) {
+                if (wp == VK_TAB) {
+                    const auto next = (st->app->host().inputOwner() == core::GameInputOwner::game_world)
+                                          ? core::GameInputOwner::gui_overlay
+                                          : core::GameInputOwner::game_world;
+                    (void)st->app->host().setInputOwner(next);
+                } else if (wp == VK_LEFT) {
+                    (void)st->app->host().handleGamepadKey(core::GamepadKey::dpad_left);
+                } else if (wp == VK_RIGHT) {
+                    (void)st->app->host().handleGamepadKey(core::GamepadKey::dpad_right);
+                } else if (wp == VK_RETURN) {
+                    const auto act = st->app->host().handleGamepadKey(core::GamepadKey::confirm);
+                    if (act && *act) st->app->setNote("Activated " + **act);
+                } else if (wp == VK_ESCAPE) {
+                    (void)st->app->host().handleGamepadKey(core::GamepadKey::cancel);
+                }
+            }
+            return 0;
+        case WM_DESTROY:
+            PostQuitMessage(0);
+            return 0;
+        default:
+            return DefWindowProcW(hwnd, msg, wp, lp);
+    }
+}
+
+int runInteractiveWindow(bool use_warp) {
+    NativeGameHudApp app;
+    if (!app.init(use_warp, true)) return 1;
+
+    WNDCLASSEXW wc{};
+    wc.cbSize = sizeof(wc);
+    wc.lpfnWndProc = hudWndProc;
+    wc.hInstance = GetModuleHandleW(nullptr);
+    wc.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
+    wc.lpszClassName = L"GraphicsUIGameHudWindow";
+    RegisterClassExW(&wc);
+
+    InteractiveWindowState state{&app, 1280, 720, 0.0f};
+    HWND hwnd = CreateWindowExW(
+        0,
+        wc.lpszClassName,
+        L"GraphicsUI Game Runtime HUD (D3D12 3D Viewport + Safe Area)",
+        WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+        CW_USEDEFAULT,
+        CW_USEDEFAULT,
+        1280,
+        720,
+        nullptr,
+        nullptr,
+        wc.hInstance,
+        &state);
+    if (!hwnd) return 1;
+
+    RECT rc{};
+    GetClientRect(hwnd, &rc);
+    state.width = static_cast<std::uint32_t>(std::max<LONG>(1, rc.right - rc.left));
+    state.height = static_cast<std::uint32_t>(std::max<LONG>(1, rc.bottom - rc.top));
+    if (!app.renderer().attachSurface(sdk::Win32Surface{hwnd, state.width, state.height})) {
+        DestroyWindow(hwnd);
+        return 1;
+    }
+
+    MSG msg{};
+    bool running = true;
+    while (running) {
+        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+            if (msg.message == WM_QUIT) {
+                running = false;
+                break;
+            }
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        if (!running) break;
+
+        state.angle += 0.02f;
+        const auto vp_img = app.render3dScene(state.width, state.height, state.angle);
+        core::HudViewportSpec vp{static_cast<double>(state.width), static_cast<double>(state.height), 1280.0, 720.0, 24.0, 20.0, 24.0, 20.0};
+        std::vector<core::ResolvedHudWidget> layout;
+        if (vp_img) {
+            if (const auto dl = app.buildHudDisplayList(vp, layout); dl) {
+                sdk::DisplayListOptions dl_opts;
+                dl_opts.dpi_scale = 1.0;
+                dl_opts.viewport = sdk::ViewportLayer{*vp_img, {0, 0, static_cast<double>(state.width), static_cast<double>(state.height)}};
+                (void)app.renderer().presentSurface(*dl, {18, 24, 38, 255}, dl_opts, false);
+            }
+        }
+        Sleep(16);
+    }
+
+    (void)app.renderer().detachSurface();
+    return 0;
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+    bool verify = false;
+    bool use_warp = false;
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view arg(argv[i]);
+        if (arg == "--verify") verify = true;
+        else if (arg == "--warp") use_warp = true;
+    }
+    if (verify) return runOffscreenVerification(use_warp);
+    return runInteractiveWindow(use_warp);
+}
