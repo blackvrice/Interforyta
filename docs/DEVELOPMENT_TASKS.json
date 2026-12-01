@@ -1623,13 +1623,16 @@
         "P16-01",
         "P12-07",
         "P12-10",
-        "P11-04"
+        "P11-04",
+        "P16-11"
       ],
       "acceptance": "actual native independent sample select/edit/preview, source IDs correct and last good retained",
       "tests": "native sample screenshot, headless source/selection oracle",
-      "evidence": [],
+      "evidence": [
+        "P16_WIN32_D3D12_DESIGNER_MVP.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "선행 Windows Win32+D3D12 실제 실행 Visual Designer MVP(P16-11) 완료. 3 OS(Linux/macOS) 네이티브 캔버스 및 전체 IR 프리뷰 수용은 미완료."
     },
     {
       "id": "P16-03",
@@ -1762,6 +1765,24 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(portable Core 범위): IDE 비의존 DesignerEngine 구현 및 검증(GXML/GCSS 최소 바이트 패치·주석/들여쓰기 보존·UTF-8 경계 및 태그 균형/외부 validator 실패 원자적 롤백·stale_handle·Undo/Redo·wrong_thread 거부). Windows MSVC Release 67/67 + 설치 소비자 1/1 통과(Linux Docker GCC는 Docker Desktop 미실행으로 미실행)."
+    },
+    {
+      "id": "P16-11",
+      "phase": "P16",
+      "title": "Windows Native Visual Designer MVP (Win32 + D3D12 SdkRenderer + DesignerEngine 실시간 프리뷰/소스 분할)",
+      "status": "done",
+      "scope": "examples/designer/main.cpp(gui_sdk_designer.exe)로 IDE 비의존 DesignerEngine·SyntaxHighlighter를 실제 Win32 창, D3D12 SdkRenderer/DirectWrite, Component Tree, Live Preview Canvas(선택 기즈모), Property/GCSS Inspector, Toolbox 삽입, Undo/Redo, 디스크 .gxml/.gcss 저장 및 Live Split View에 통합",
+      "prerequisites": [
+        "P11-04",
+        "P16-10"
+      ],
+      "acceptance": "실제 Win32+D3D12 Visual Designer 실행 파일 빌드, 주석 보존 GXML/GCSS 최소 패치 디스크 저장, Toolbox 삽입 및 Undo/Redo, D3D12 WARP(validation-on)/물리 GPU 오프스크린 픽셀 변화 검증",
+      "tests": "sdk_designer_mvp_warp (D3D12 WARP validation-on 1/1 PASS) + gui_sdk_designer.exe --verify (물리 GPU PASS, changed_pixels=25087, nodes=4); 드래그/리사이즈·3 OS 수용은 원본 P16-02~P16-09에서 수용",
+      "evidence": [
+        "P16_WIN32_D3D12_DESIGNER_MVP.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Windows Win32+D3D12 MVP 범위): gui_sdk_designer.exe 구현 및 검증(Component Tree·Live Preview Canvas·선택 기즈모·Inspector·Toolbox 삽입·Undo/Redo·실제 디스크 주석 보존 최소 패치 저장·Live GXML/GCSS Split View). D3D12 WARP validation-on 2/2 PASS 및 물리 GPU PASS(changed_pixels=25087, nodes=4)."
     },
     {
       "id": "P17-01",
