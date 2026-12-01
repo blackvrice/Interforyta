@@ -1394,13 +1394,16 @@
       "scope": "P8-04 profiling and process CPU/memory, wait/GPU timestamp distinction",
       "prerequisites": [
         "P15-05",
-        "P8-04"
+        "P8-04",
+        "P15-16"
       ],
       "acceptance": "known workload metrics show provenance, unavailable GPU fields null, instrumentation overhead",
       "tests": "actual Settings/IDE workload with profiling on/off and time samples",
-      "evidence": [],
+      "evidence": [
+        "P15_PROFILER_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "선행 portable Core 프로파일러 집계/출처/오버헤드 모델(P15-16) 완료. 실제 Settings/IDE 워크로드 프로파일링 ON/OFF 실측·OS/GPU 샘플러 및 IDE UI 통합은 미구현·미검증."
     },
     {
       "id": "P15-09",
@@ -1528,6 +1531,23 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(portable Core 범위): DapFrameDecoder 및 DebugSessionModel 구현 및 검증(1바이트 분할 프레이밍·상한/헤더 오류 거부·launched_owned/attached_external terminate/disconnect 분기·중단점/콜스택/워치 stop_generation 세대 검증 및 requestStep 후 지연 워치 stale_handle 거부·wrong_thread 거부). Windows MSVC Release 64/64 + 설치 소비자 1/1 통과(Linux Docker GCC는 Docker Desktop 미실행으로 미실행)."
+    },
+    {
+      "id": "P15-16",
+      "phase": "P15",
+      "title": "Core CPU/Wait/GPU/Memory 프로파일러 세션·출처·백분위수·오버헤드 portable 계약",
+      "status": "done",
+      "scope": "GraphicsUI::Core ProfilerSessionModel로 출처(Provenance) 명시, 미지원 GPU 필드 nullopt 강제, CPU/Wait/GPU 백분위수 및 메모리 종류 분리 집계, OFF 대비 ON 계측 오버헤드 비교 구현",
+      "prerequisites": [
+        "P15-13"
+      ],
+      "acceptance": "출처(Provenance) 표시, 미지원 GPU 타임스탬프/메모리 nullopt 유지 및 가짜 주입 거부, CPU/Wait/GPU/Memory 분리 집계, OFF vs ON 오버헤드 비교, 설치 Core 소비자 검증",
+      "tests": "C++ ProfilerSessionModel provenance/null-gpu/percentiles/overhead/negative tests, Windows Release 65/65 및 설치 Core 1/1 (Linux Docker는 Docker Desktop 미실행으로 미실행); 실제 Settings/IDE 워크로드 ON/OFF 실측·IDE UI 통합은 P15-08에서 수용",
+      "evidence": [
+        "P15_PROFILER_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): ProfilerSessionModel 구현 및 검증(ProfilerProvenance 명시·미지원 GPU/OFF 오버헤드 주입 거부·CPU/Wait/GPU P50/P95/P99/Max 및 PMR/WorkingSet/GPU 메모리 분리 집계·compareOverhead 동일 workload 검증·음수/NaN/stale_handle/wrong_thread 거부). Windows MSVC Release 65/65 + 설치 소비자 1/1 통과(Linux Docker GCC는 Docker Desktop 미실행으로 미실행)."
     },
     {
       "id": "P16-01",

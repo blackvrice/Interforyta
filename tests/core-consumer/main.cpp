@@ -13,6 +13,7 @@
 #include <graphics-ui/core/multi_selection.hpp>
 #include <graphics-ui/core/node_graph.hpp>
 #include <graphics-ui/core/overlay.hpp>
+#include <graphics-ui/core/profiler.hpp>
 #include <graphics-ui/core/property_grid.hpp>
 #include <graphics-ui/core/render.hpp>
 #include <graphics-ui/core/resources.hpp>
@@ -164,6 +165,12 @@ int main(int argc, char** argv) {
         auto dbg = DebugSessionModel::create();
         const auto dsid = dbg ? (*dbg)->beginLaunch("lldb-dap", "app.exe") : std::unexpected(ErrorCode::out_of_memory);
         if (!dsid || !(*dbg)->completeInitialize(*dsid) || !(*dbg)->requestTerminate(*dsid) || !(*dbg)->finishSession(*dsid, 0)) return 1;
+
+        auto prof = ProfilerSessionModel::create();
+        const auto cap = prof ? (*prof)->startCapture(ProfilerProvenance{"Headless", "CPU", "smoke", false, false}) : std::unexpected(ErrorCode::out_of_memory);
+        if (!cap || !(*prof)->recordFrame(*cap, ProfilerFrameSample{1, 10.0, 20.0, 5.0, 2.0, std::nullopt, std::nullopt, 512, std::nullopt, std::nullopt})) return 1;
+        const auto prep = (*prof)->stopCapture(*cap);
+        if (!prep || prep->gpu_pass_us.has_value() || prep->frame_count != 1) return 1;
     }
 
     {
