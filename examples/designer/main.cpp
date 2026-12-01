@@ -7,6 +7,7 @@
 
 #include <windows.h>
 #include <windowsx.h>
+#include <psapi.h>
 
 #include <graphics-ui/core/component_tree.hpp>
 #include <graphics-ui/core/designer_engine.hpp>
@@ -18,10 +19,12 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <memory>
 #include <optional>
@@ -254,9 +257,11 @@ public:
         }
 
         sdk::Options opts;
+        (void)presentation_mode;
         opts.backend = sdk::Backend::d3d12;
         opts.adapter_class = use_warp ? sdk::AdapterClass::software : sdk::AdapterClass::hardware;
-        opts.surface = presentation_mode ? sdk::SurfaceKind::presentation : sdk::SurfaceKind::offscreen;
+        // SdkRenderer는 offscreen 옵션으로 생성한 뒤 attachSurface()로 Win32 SwapChain을 연결한다.
+        opts.surface = sdk::SurfaceKind::offscreen;
         opts.validation = use_warp;
         auto rend = sdk::Renderer::create(opts);
         if (!rend && !use_warp) {
@@ -917,6 +922,17 @@ LRESULT CALLBACK designerWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 }
             }
             return 0;
+        case WM_PAINT:
+            ValidateRect(hwnd, nullptr);
+            if (st) st->dirty = true;
+            return 0;
+        case WM_TIMER:
+            if (wp == 1) {
+                KillTimer(hwnd, 1);
+                PostQuitMessage(0);
+                return 0;
+            }
+            return DefWindowProcW(hwnd, msg, wp, lp);
         case WM_DESTROY:
             PostQuitMessage(0);
             return 0;
@@ -925,9 +941,38 @@ LRESULT CALLBACK designerWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     }
 }
 
-int runInteractiveWindow(bool use_warp, const fs::path& gxml_p, const fs::path& gcss_p) {
+double queryProcessCpuMs() {
+    FILETIME create_ft{}, exit_ft{}, kernel_ft{}, user_ft{};
+    if (!GetProcessTimes(GetCurrentProcess(), &create_ft, &exit_ft, &kernel_ft, &user_ft)) {
+        return 0.0;
+    }
+    ULARGE_INTEGER k{}, u{};
+    k.LowPart = kernel_ft.dwLowDateTime;
+    k.HighPart = kernel_ft.dwHighDateTime;
+    u.LowPart = user_ft.dwLowDateTime;
+    u.HighPart = user_ft.dwHighDateTime;
+    return static_cast<double>(k.QuadPart + u.QuadPart) / 10000.0;
+}
+
+std::uint64_t queryWorkingSetBytes() {
+    PROCESS_MEMORY_COUNTERS pmc{};
+    if (!GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) {
+        return 0;
+    }
+    return static_cast<std::uint64_t>(pmc.WorkingSetSize);
+}
+
+int runInteractiveWindow(
+    bool use_warp,
+    const fs::path& gxml_p,
+    const fs::path& gcss_p,
+    std::uint32_t bench_idle_ms,
+    bool legacy_poll_loop) {
+    using Clock = std::chrono::steady_clock;
+    const auto t0 = Clock::now();
     NativeDesignerApp app;
     if (!app.init(use_warp, true, gxml_p, gcss_p)) return 1;
+    const auto t_init = Clock::now();
 
     WNDCLASSEXW wc{};
     wc.cbSize = sizeof(wc);
@@ -938,11 +983,13 @@ int runInteractiveWindow(bool use_warp, const fs::path& gxml_p, const fs::path& 
     RegisterClassExW(&wc);
 
     InteractiveWindowState state{&app, 1280, 720, true};
+    // 벤치마크 모드에서는 전경 창을 띄우지 않는 숨김 HWND로 격리 실행한다.
+    const DWORD style = (bench_idle_ms > 0) ? WS_OVERLAPPEDWINDOW : (WS_OVERLAPPEDWINDOW | WS_VISIBLE);
     HWND hwnd = CreateWindowExW(
         0,
         wc.lpszClassName,
         L"GraphicsUI Visual Designer (D3D12)",
-        WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+        style,
         CW_USEDEFAULT,
         CW_USEDEFAULT,
         1280,
@@ -961,30 +1008,103 @@ int runInteractiveWindow(bool use_warp, const fs::path& gxml_p, const fs::path& 
         DestroyWindow(hwnd);
         return 1;
     }
+    const auto t_surface = Clock::now();
+
+    auto presentFrame = [&]() -> bool {
+        if (const auto dl = app.buildFrame(static_cast<double>(state.width), static_cast<double>(state.height)); dl) {
+            return static_cast<bool>(app.renderer().presentSurface(*dl, {22, 24, 29, 255}, {1.0}, false));
+        }
+        return false;
+    };
+
+    if (!presentFrame()) {
+        (void)app.renderer().detachSurface();
+        DestroyWindow(hwnd);
+        return 1;
+    }
+    state.dirty = false;
+    const auto t_first_present = Clock::now();
+
+    const double idle_cpu_start = queryProcessCpuMs();
+    std::uint64_t idle_presents = 0;
+    std::uint64_t loop_wakeups = 0;
+    if (bench_idle_ms > 0) {
+        SetTimer(hwnd, 1, bench_idle_ms, nullptr);
+    }
 
     MSG msg{};
     bool running = true;
-    while (running) {
-        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
-            if (msg.message == WM_QUIT) {
-                running = false;
-                break;
+    if (legacy_poll_loop) {
+        // P18-11 Before 대조군: 기존 PeekMessageW + Sleep(8) 주기적 폴링 루프.
+        while (running) {
+            ++loop_wakeups;
+            while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+                if (msg.message == WM_QUIT) {
+                    running = false;
+                    break;
+                }
+                TranslateMessage(&msg);
+                DispatchMessageW(&msg);
             }
+            if (!running) break;
+
+            if (state.dirty) {
+                if (presentFrame()) ++idle_presents;
+                state.dirty = false;
+            }
+            Sleep(8);
+        }
+    } else {
+        // P18-11 After 최적화: GetMessageW 기반 완전 이벤트 구동 루프 (유휴 시 커널 대기, 0 busy-poll).
+        while (running) {
+            const BOOL gm = GetMessageW(&msg, nullptr, 0, 0);
+            if (gm <= 0) break;
+            ++loop_wakeups;
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
-        }
-        if (!running) break;
 
-        if (state.dirty) {
-            if (const auto dl = app.buildFrame(static_cast<double>(state.width), static_cast<double>(state.height)); dl) {
-                (void)app.renderer().presentSurface(*dl, {22, 24, 29, 255}, {1.0}, false);
+            while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+                if (msg.message == WM_QUIT) {
+                    running = false;
+                    break;
+                }
+                ++loop_wakeups;
+                TranslateMessage(&msg);
+                DispatchMessageW(&msg);
             }
-            state.dirty = false;
+            if (!running) break;
+
+            if (state.dirty) {
+                if (presentFrame()) ++idle_presents;
+                state.dirty = false;
+            }
         }
-        Sleep(8);
     }
 
+    const auto t_end = Clock::now();
+    const double idle_cpu_ms = std::max(0.0, queryProcessCpuMs() - idle_cpu_start);
+    const std::uint64_t working_set_bytes = queryWorkingSetBytes();
+
     (void)app.renderer().detachSurface();
+    DestroyWindow(hwnd);
+
+    if (bench_idle_ms > 0) {
+        const auto ms = [](Clock::time_point a, Clock::time_point b) {
+            return std::chrono::duration<double, std::milli>(b - a).count();
+        };
+        std::cout << std::fixed << std::setprecision(3)
+                  << "STARTUP_IDLE_BENCH PASS app=designer mode=" << (legacy_poll_loop ? "legacy_poll" : "event_driven")
+                  << " backend=" << (use_warp ? "warp" : "hardware")
+                  << " app_init_ms=" << ms(t0, t_init)
+                  << " window_surface_ms=" << ms(t_init, t_surface)
+                  << " first_present_ms=" << ms(t_surface, t_first_present)
+                  << " startup_total_ms=" << ms(t0, t_first_present)
+                  << " idle_wall_ms=" << ms(t_first_present, t_end)
+                  << " idle_cpu_ms=" << idle_cpu_ms
+                  << " idle_presents=" << idle_presents
+                  << " loop_wakeups=" << loop_wakeups
+                  << " working_set_bytes=" << working_set_bytes << "\n";
+    }
     return 0;
 }
 
@@ -1050,6 +1170,8 @@ int main(int argc, char** argv) {
     bool verify = false;
     bool verify_file = false;
     bool use_warp = false;
+    bool legacy_poll_loop = false;
+    std::uint32_t bench_idle_ms = 0;
     fs::path gxml_path;
     fs::path gcss_path;
 
@@ -1058,11 +1180,14 @@ int main(int argc, char** argv) {
         if (arg == "--verify") verify = true;
         else if (arg == "--verify-file") verify_file = true;
         else if (arg == "--warp") use_warp = true;
-        else if (gxml_path.empty()) gxml_path = fs::path(std::string(arg));
+        else if (arg == "--legacy-poll-loop") legacy_poll_loop = true;
+        else if (arg == "--bench-idle-ms" && i + 1 < argc) {
+            bench_idle_ms = static_cast<std::uint32_t>(std::stoul(argv[++i]));
+        } else if (gxml_path.empty()) gxml_path = fs::path(std::string(arg));
         else if (gcss_path.empty()) gcss_path = fs::path(std::string(arg));
     }
 
     if (verify_file) return runFileVerification(use_warp, gxml_path, gcss_path);
     if (verify) return runOffscreenVerification(use_warp);
-    return runInteractiveWindow(use_warp, gxml_path, gcss_path);
+    return runInteractiveWindow(use_warp, gxml_path, gcss_path, bench_idle_ms, legacy_poll_loop);
 }

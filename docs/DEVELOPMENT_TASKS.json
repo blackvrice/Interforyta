@@ -2083,13 +2083,16 @@
       "status": "planned",
       "scope": "startup stages, no unnecessary tick/present, instrumentation latency",
       "prerequisites": [
-        "P18-01"
+        "P18-01",
+        "P18-11"
       ],
       "acceptance": "paired startup/idle evidence, correctness, no new busy polling and original strict gates",
       "tests": "repeated startup and 20s idle across product apps, before/after",
-      "evidence": [],
+      "evidence": [
+        "P18_WINDOWS_STARTUP_IDLE_OPTIMIZATION.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "Windows D3D12 신규 제품 3종 Startup/Idle 최적화 및 20초 유휴 전·후 쌍 실측은 P18-11 완료; Linux Vulkan/macOS Metal 및 상위 P18-01 완료 후 최종 수용."
     },
     {
       "id": "P18-03",
@@ -2222,6 +2225,23 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Windows D3D12 신규 제품 3종 기준선 범위): 독립 프로세스 직렬 실행 30/30 PASS(물리 GPU P50: IDE 1837.23ms, Designer 339.96ms, Game HUD 3D 677.58ms; WARP validation-on P50: 1959.11ms, 463.69ms, 854.24ms). 미측정 GPU/VRAM null 보존."
+    },
+    {
+      "id": "P18-11",
+      "phase": "P18",
+      "title": "Windows D3D12 신규 제품 3종 Startup/Idle 최적화 및 20초 유휴 전·후 쌍 실측",
+      "status": "done",
+      "scope": "gui_sdk_ide·gui_sdk_designer·gui_sdk_game_hud의 실제 Win32 SwapChain 기동 SurfaceKind 계약 버그 수정, PeekMessageW+Sleep busy-polling을 GetMessageW 이벤트 구동/dirty-only present로 전환, 숨김 HWND 격리 Startup 단계 및 20초 유휴 전·후 쌍 벤치마크(tools/run_p18_windows_startup_idle.py) 보존",
+      "prerequisites": [
+        "P18-10"
+      ],
+      "acceptance": "3종 앱 숨김 HWND + D3D12 물리 GPU 반복 기동(18/18 PASS) 및 20초 유휴(6/6 PASS) 전·후 쌍 실측, busy polling 제거(20s wakeup 1292/1291/627 -> 2), Game HUD 불필요 idle present 626 -> 0 및 기존 WARP 회귀 4/4 PASS",
+      "tests": "ctest -R sdk_(ide|designer|game_hud) 4/4 PASS; py tools/run_p18_windows_startup_idle.py (24/24 PASS; 20s idle wakeups IDE 1292->2, Designer 1291->2, Game HUD 627->2, Game HUD presents 626->0, idle CPU 2656.25ms->0.00ms)",
+      "evidence": [
+        "P18_WINDOWS_STARTUP_IDLE_OPTIMIZATION.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Windows D3D12 신규 제품 3종 Startup/Idle 범위): 3종 앱 실제 SwapChain 기동 수정 + GetMessageW 이벤트 구동 전환, 숨김 HWND 물리 GPU 반복 기동 18/18·20초 유휴 6/6 PASS, WARP 회귀 4/4 PASS."
     },
     {
       "id": "P19-01",

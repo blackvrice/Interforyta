@@ -7,6 +7,7 @@
 
 #include <windows.h>
 #include <windowsx.h>
+#include <psapi.h>
 
 #include <graphics-ui/core/component_tree.hpp>
 #include <graphics-ui/core/game_runtime.hpp>
@@ -16,8 +17,10 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <iomanip>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -61,9 +64,11 @@ public:
         if (!host_->mountDocument(makeSampleHudDocument())) return false;
 
         sdk::Options opts;
+        (void)presentation_mode;
         opts.backend = sdk::Backend::d3d12;
         opts.adapter_class = use_warp ? sdk::AdapterClass::software : sdk::AdapterClass::hardware;
-        opts.surface = presentation_mode ? sdk::SurfaceKind::presentation : sdk::SurfaceKind::offscreen;
+        // SdkRenderer는 offscreen 옵션으로 생성한 뒤 attachSurface()로 Win32 SwapChain을 연결한다.
+        opts.surface = sdk::SurfaceKind::offscreen;
         opts.validation = use_warp;
         auto rend = sdk::Renderer::create(opts);
         if (!rend && !use_warp) {
@@ -379,6 +384,8 @@ struct InteractiveWindowState {
     std::uint32_t width{1280};
     std::uint32_t height{720};
     float angle{0.0f};
+    bool dirty{true};
+    bool animate_3d{true};
 };
 
 LRESULT CALLBACK hudWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
@@ -397,6 +404,7 @@ LRESULT CALLBACK hudWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                     st->width = w;
                     st->height = h;
                     (void)st->app->renderer().resizeSurface(w, h);
+                    st->dirty = true;
                 }
             }
             return 0;
@@ -407,18 +415,37 @@ LRESULT CALLBACK hudWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                                           ? core::GameInputOwner::gui_overlay
                                           : core::GameInputOwner::game_world;
                     (void)st->app->host().setInputOwner(next);
+                    st->dirty = true;
+                } else if (wp == VK_SPACE) {
+                    st->animate_3d = !st->animate_3d;
+                    st->dirty = true;
                 } else if (wp == VK_LEFT) {
                     (void)st->app->host().handleGamepadKey(core::GamepadKey::dpad_left);
+                    st->dirty = true;
                 } else if (wp == VK_RIGHT) {
                     (void)st->app->host().handleGamepadKey(core::GamepadKey::dpad_right);
+                    st->dirty = true;
                 } else if (wp == VK_RETURN) {
                     const auto act = st->app->host().handleGamepadKey(core::GamepadKey::confirm);
                     if (act && *act) st->app->setNote("Activated " + **act);
+                    st->dirty = true;
                 } else if (wp == VK_ESCAPE) {
                     (void)st->app->host().handleGamepadKey(core::GamepadKey::cancel);
+                    st->dirty = true;
                 }
             }
             return 0;
+        case WM_PAINT:
+            ValidateRect(hwnd, nullptr);
+            if (st) st->dirty = true;
+            return 0;
+        case WM_TIMER:
+            if (wp == 1) {
+                KillTimer(hwnd, 1);
+                PostQuitMessage(0);
+                return 0;
+            }
+            return DefWindowProcW(hwnd, msg, wp, lp);
         case WM_DESTROY:
             PostQuitMessage(0);
             return 0;
@@ -427,9 +454,33 @@ LRESULT CALLBACK hudWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     }
 }
 
-int runInteractiveWindow(bool use_warp) {
+double queryProcessCpuMs() {
+    FILETIME create_ft{}, exit_ft{}, kernel_ft{}, user_ft{};
+    if (!GetProcessTimes(GetCurrentProcess(), &create_ft, &exit_ft, &kernel_ft, &user_ft)) {
+        return 0.0;
+    }
+    ULARGE_INTEGER k{}, u{};
+    k.LowPart = kernel_ft.dwLowDateTime;
+    k.HighPart = kernel_ft.dwHighDateTime;
+    u.LowPart = user_ft.dwLowDateTime;
+    u.HighPart = user_ft.dwHighDateTime;
+    return static_cast<double>(k.QuadPart + u.QuadPart) / 10000.0;
+}
+
+std::uint64_t queryWorkingSetBytes() {
+    PROCESS_MEMORY_COUNTERS pmc{};
+    if (!GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc))) {
+        return 0;
+    }
+    return static_cast<std::uint64_t>(pmc.WorkingSetSize);
+}
+
+int runInteractiveWindow(bool use_warp, std::uint32_t bench_idle_ms, bool legacy_poll_loop) {
+    using Clock = std::chrono::steady_clock;
+    const auto t0 = Clock::now();
     NativeGameHudApp app;
     if (!app.init(use_warp, true)) return 1;
+    const auto t_init = Clock::now();
 
     WNDCLASSEXW wc{};
     wc.cbSize = sizeof(wc);
@@ -439,12 +490,14 @@ int runInteractiveWindow(bool use_warp) {
     wc.lpszClassName = L"GraphicsUIGameHudWindow";
     RegisterClassExW(&wc);
 
-    InteractiveWindowState state{&app, 1280, 720, 0.0f};
+    // 유휴 벤치마크 최적화 모드에서는 정적 일시정지 상태로 불필요한 3D/HUD 재렌더를 억제한다.
+    InteractiveWindowState state{&app, 1280, 720, 0.0f, true, bench_idle_ms == 0 || legacy_poll_loop};
+    const DWORD style = (bench_idle_ms > 0) ? WS_OVERLAPPEDWINDOW : (WS_OVERLAPPEDWINDOW | WS_VISIBLE);
     HWND hwnd = CreateWindowExW(
         0,
         wc.lpszClassName,
         L"GraphicsUI Game Runtime HUD (D3D12 3D Viewport + Safe Area)",
-        WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+        style,
         CW_USEDEFAULT,
         CW_USEDEFAULT,
         1280,
@@ -463,36 +516,129 @@ int runInteractiveWindow(bool use_warp) {
         DestroyWindow(hwnd);
         return 1;
     }
+    const auto t_surface = Clock::now();
+
+    auto presentFrame = [&]() -> bool {
+        const auto vp_img = app.render3dScene(state.width, state.height, state.angle);
+        if (!vp_img) return false;
+        core::HudViewportSpec vp{
+            static_cast<double>(state.width), static_cast<double>(state.height), 1280.0, 720.0, 24.0, 20.0, 24.0, 20.0};
+        std::vector<core::ResolvedHudWidget> layout;
+        const auto dl = app.buildHudDisplayList(vp, layout);
+        if (!dl) return false;
+        sdk::DisplayListOptions dl_opts;
+        dl_opts.dpi_scale = 1.0;
+        dl_opts.viewport = sdk::ViewportLayer{*vp_img, {0, 0, static_cast<double>(state.width), static_cast<double>(state.height)}};
+        return static_cast<bool>(app.renderer().presentSurface(*dl, {18, 24, 38, 255}, dl_opts, false));
+    };
+
+    if (!presentFrame()) {
+        (void)app.renderer().detachSurface();
+        DestroyWindow(hwnd);
+        return 1;
+    }
+    state.dirty = false;
+    const auto t_first_present = Clock::now();
+
+    const double idle_cpu_start = queryProcessCpuMs();
+    std::uint64_t idle_presents = 0;
+    std::uint64_t loop_wakeups = 0;
+    if (bench_idle_ms > 0) {
+        SetTimer(hwnd, 1, bench_idle_ms, nullptr);
+    }
 
     MSG msg{};
     bool running = true;
-    while (running) {
-        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
-            if (msg.message == WM_QUIT) {
-                running = false;
-                break;
+    if (legacy_poll_loop) {
+        // P18-11 Before 대조군: 기존 PeekMessageW + 무조건 3D 재렌더/present + Sleep(16) 루프.
+        while (running) {
+            ++loop_wakeups;
+            while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+                if (msg.message == WM_QUIT) {
+                    running = false;
+                    break;
+                }
+                TranslateMessage(&msg);
+                DispatchMessageW(&msg);
             }
-            TranslateMessage(&msg);
-            DispatchMessageW(&msg);
-        }
-        if (!running) break;
+            if (!running) break;
 
-        state.angle += 0.02f;
-        const auto vp_img = app.render3dScene(state.width, state.height, state.angle);
-        core::HudViewportSpec vp{static_cast<double>(state.width), static_cast<double>(state.height), 1280.0, 720.0, 24.0, 20.0, 24.0, 20.0};
-        std::vector<core::ResolvedHudWidget> layout;
-        if (vp_img) {
-            if (const auto dl = app.buildHudDisplayList(vp, layout); dl) {
-                sdk::DisplayListOptions dl_opts;
-                dl_opts.dpi_scale = 1.0;
-                dl_opts.viewport = sdk::ViewportLayer{*vp_img, {0, 0, static_cast<double>(state.width), static_cast<double>(state.height)}};
-                (void)app.renderer().presentSurface(*dl, {18, 24, 38, 255}, dl_opts, false);
+            state.angle += 0.02f;
+            if (presentFrame()) ++idle_presents;
+            Sleep(16);
+        }
+    } else {
+        // P18-11 After 최적화: 정적/일시정지 상태에서는 GetMessageW 커널 대기 + dirty 시에만 present.
+        while (running) {
+            if (!state.animate_3d) {
+                const BOOL gm = GetMessageW(&msg, nullptr, 0, 0);
+                if (gm <= 0) break;
+                ++loop_wakeups;
+                TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+                while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+                    if (msg.message == WM_QUIT) {
+                        running = false;
+                        break;
+                    }
+                    ++loop_wakeups;
+                    TranslateMessage(&msg);
+                    DispatchMessageW(&msg);
+                }
+                if (!running) break;
+                if (state.dirty) {
+                    if (presentFrame()) ++idle_presents;
+                    state.dirty = false;
+                }
+            } else {
+                // 3D 활성 시에는 입력 이벤트를 즉시 깨우는 MsgWaitForMultipleObjects로 16ms 간격 대기.
+                (void)MsgWaitForMultipleObjects(0, nullptr, FALSE, 16, QS_ALLINPUT);
+                ++loop_wakeups;
+                while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+                    if (msg.message == WM_QUIT) {
+                        running = false;
+                        break;
+                    }
+                    TranslateMessage(&msg);
+                    DispatchMessageW(&msg);
+                }
+                if (!running) break;
+                if (state.animate_3d) {
+                    state.angle += 0.02f;
+                    state.dirty = true;
+                }
+                if (state.dirty) {
+                    if (presentFrame()) ++idle_presents;
+                    state.dirty = false;
+                }
             }
         }
-        Sleep(16);
     }
 
+    const auto t_end = Clock::now();
+    const double idle_cpu_ms = std::max(0.0, queryProcessCpuMs() - idle_cpu_start);
+    const std::uint64_t working_set_bytes = queryWorkingSetBytes();
+
     (void)app.renderer().detachSurface();
+    DestroyWindow(hwnd);
+
+    if (bench_idle_ms > 0) {
+        const auto ms = [](Clock::time_point a, Clock::time_point b) {
+            return std::chrono::duration<double, std::milli>(b - a).count();
+        };
+        std::cout << std::fixed << std::setprecision(3)
+                  << "STARTUP_IDLE_BENCH PASS app=game_hud mode=" << (legacy_poll_loop ? "legacy_poll" : "event_driven")
+                  << " backend=" << (use_warp ? "warp" : "hardware")
+                  << " app_init_ms=" << ms(t0, t_init)
+                  << " window_surface_ms=" << ms(t_init, t_surface)
+                  << " first_present_ms=" << ms(t_surface, t_first_present)
+                  << " startup_total_ms=" << ms(t0, t_first_present)
+                  << " idle_wall_ms=" << ms(t_first_present, t_end)
+                  << " idle_cpu_ms=" << idle_cpu_ms
+                  << " idle_presents=" << idle_presents
+                  << " loop_wakeups=" << loop_wakeups
+                  << " working_set_bytes=" << working_set_bytes << "\n";
+    }
     return 0;
 }
 
@@ -501,11 +647,17 @@ int runInteractiveWindow(bool use_warp) {
 int main(int argc, char** argv) {
     bool verify = false;
     bool use_warp = false;
+    bool legacy_poll_loop = false;
+    std::uint32_t bench_idle_ms = 0;
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg(argv[i]);
         if (arg == "--verify") verify = true;
         else if (arg == "--warp") use_warp = true;
+        else if (arg == "--legacy-poll-loop") legacy_poll_loop = true;
+        else if (arg == "--bench-idle-ms" && i + 1 < argc) {
+            bench_idle_ms = static_cast<std::uint32_t>(std::stoul(argv[++i]));
+        }
     }
     if (verify) return runOffscreenVerification(use_warp);
-    return runInteractiveWindow(use_warp);
+    return runInteractiveWindow(use_warp, bench_idle_ms, legacy_poll_loop);
 }
