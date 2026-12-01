@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "task_id": "P18-13",
+  "parent_task_id": "P18-03",
+  "recorded_at_utc": "2026-12-01T08:39:00.738298+00:00",
+  "git_head": "4f1099c1220da80b906f684331412793be332615",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "build_dir": "out/p15-18-sdk-win",
+    "executable": "D:\\source\\GraphicsUI\\out\\p15-18-sdk-win\\gui_core_incremental_layout_tests.exe"
+  },
+  "all_passed": true,
+  "scenes": [
+    {
+      "scene": "ide_designer_529",
+      "nodes": 529,
+      "parity": "30/30",
+      "remeasured": 3,
+      "full_p50_ms": 0.2403,
+      "full_p95_ms": 0.3547,
+      "hint_p50_ms": 0.1074,
+      "hint_p95_ms": 0.1512,
+      "auto_p50_ms": 0.0678,
+      "auto_p95_ms": 0.1109,
+      "noop_p50_ms": 0.0095,
+      "speedup_hint": 2.2374,
+      "speedup_auto": 3.5442,
+      "speedup_noop": 25.2947
+    },
+    {
+      "scene": "large_tree_4161",
+      "nodes": 4161,
+      "parity": "30/30",
+      "remeasured": 3,
+      "full_p50_ms": 1.8816,
+      "full_p95_ms": 2.9676,
+      "hint_p50_ms": 0.6032,
+      "hint_p95_ms": 1.1939,
+      "auto_p50_ms": 0.8935,
+      "auto_p95_ms": 1.5895,
+      "noop_p50_ms": 0.0952,
+      "speedup_hint": 3.1194,
+      "speedup_auto": 2.1059,
+      "speedup_noop": 19.7647
+    },
+    {
+      "scene": "xlarge_tree_10101",
+      "nodes": 10101,
+      "parity": "20/20",
+      "remeasured": 3,
+      "full_p50_ms": 4.0672,
+      "full_p95_ms": 6.6627,
+      "hint_p50_ms": 1.0163,
+      "hint_p95_ms": 2.1376,
+      "auto_p50_ms": 1.3505,
+      "auto_p95_ms": 3.9827,
+      "noop_p50_ms": 0.6294,
+      "speedup_hint": 4.002,
+      "speedup_auto": 3.0116,
+      "speedup_noop": 6.462
+    }
+  ]
+}

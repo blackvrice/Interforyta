@@ -2101,13 +2101,16 @@
       "status": "planned",
       "scope": "dirty region, cache invalidation, incremental layout and large component trees",
       "prerequisites": [
-        "P18-01"
+        "P18-01",
+        "P18-13"
       ],
       "acceptance": "reference full layout/image equals candidate including invalidation, data-supported adoption",
       "tests": "layout/dirty synthetic + IDE/Designer product edit before/after",
-      "evidence": [],
+      "evidence": [
+        "P18_CORE_INCREMENTAL_LAYOUT_CACHE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "Core LayoutCache::measureIncremental(Dirty-Subtree 캐시, 자동 무효화, 오라클 80/80 PASS 및 대형 트리 2.11x~25.29x 단축)는 P18-13 완료; 상위 P18-01 및 제품 GPU 이미지 비교 완료 후 최종 수용."
     },
     {
       "id": "P18-04",
@@ -2262,6 +2265,23 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Windows GXML/GCSS 증분 AOT/Hot Reload 컴파일러 범위): 상주 --serve-jsonl 워커 Clean 대비 5.59x~38.74x 단축, 출력 동치성 72/72·last-good 보존 18/18·단위/CTest 5/5 PASS."
+    },
+    {
+      "id": "P18-13",
+      "phase": "P18",
+      "title": "Core 증분 레이아웃(Dirty-Subtree Cache) 최적화 및 대형 트리 오라클·벤치마크",
+      "status": "done",
+      "scope": "GraphicsUI::Core LayoutCache::measureIncremental 및 LayoutIncrementalStats 구현(No-op fast-path, dirty 힌트/자동 감지, offer 자손 전파, viewport/visibility/kind/flex 자동 무효화, 오류 롤백), 오라클 회귀 테스트(tests/core_incremental_layout_tests.cpp) 및 대형 트리 벤치마크(tools/run_p18_windows_incremental_layout.py)",
+      "prerequisites": [
+        "P18-10"
+      ],
+      "acceptance": "reference measureLayout == measureIncremental 전체 LayoutBox 일치(무효화·롤백·50회 무작위 편집·벤치마크 오라클 80/80 PASS), Core/SDK WARP/설치 소비자 검증 PASS 및 실측 단축 근거 보존",
+      "tests": "core_layout_contracts + core_incremental_layout_contracts 2/2 PASS; sdk_(ide|designer|game_hud) WARP 4/4 PASS; installed Core consumer 1/1 PASS; run_p18_windows_incremental_layout.py (529/4161/10101 nodes: Hint 2.24x~4.00x, Auto 2.11x~3.54x, No-op 6.46x~25.29x)",
+      "evidence": [
+        "P18_CORE_INCREMENTAL_LAYOUT_CACHE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Core/Windows 증분 레이아웃 범위): LayoutCache::measureIncremental 오라클 80/80 PASS, 대형 트리(10,101 노드) Hint 4.00x·Auto 3.01x·No-op 6.46x 단축, 설치 소비자 1/1·WARP 4/4 PASS."
     },
     {
       "id": "P19-01",
