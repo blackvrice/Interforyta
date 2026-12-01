@@ -178,6 +178,34 @@ public:
             }
         }
 
+        // World-space 3D UI 앵커 투영·오클루전 판정 및 렌더링
+        const std::array<core::WorldUiAnchorSpec, 3> world_anchors{{
+            {"enemy-boss", "BOSS Lv.42 [E]", 0.0, 0.25, 0.25, 160.0, 30.0, true, true},
+            {"hidden-chest", "Hidden Chest", 0.0, 0.0, 0.78, 140.0, 28.0, true, true},
+            {"behind-cam", "Behind Camera", 0.0, 0.0, -0.5, 120.0, 24.0, true, true},
+        }};
+        core::WorldCameraMatrix cam;
+        cam.viewport_width = vp.width;
+        cam.viewport_height = vp.height;
+        const auto world_ui = host_->projectWorldUi(
+            world_anchors,
+            cam,
+            [](double, double) -> std::optional<double> { return 0.40; }); // 3D 피라미드 표면 깊이 0.40
+        if (world_ui) {
+            last_world_ui_ = *world_ui;
+            for (const auto& wi : *world_ui) {
+                if (!wi.visible || wi.occluded) continue;
+                draws.push_back(core::FillRect{wi.screen_bounds, {18, 20, 28, 225}});
+                draws.push_back(core::FillRect{{wi.screen_bounds.x, wi.screen_bounds.y, wi.screen_bounds.width, 2.0}, {244, 112, 103, 255}});
+                draws.push_back(core::DrawText{
+                    {wi.screen_bounds.x + 8, wi.screen_bounds.y + 6, wi.screen_bounds.width - 16, wi.screen_bounds.height - 10},
+                    kHudFont,
+                    12.5,
+                    wi.label,
+                    {255, 240, 220, 255}});
+            }
+        }
+
         const std::string owner_banner =
             std::string("Input Owner: ") +
             (host_->inputOwner() == core::GameInputOwner::gui_overlay ? "GUI OVERLAY (Gamepad)" : "GAME WORLD") +
@@ -190,10 +218,12 @@ public:
 
     core::GameRuntimeHost& host() noexcept { return *host_; }
     sdk::Renderer& renderer() noexcept { return *renderer_; }
+    const std::vector<core::ResolvedWorldUiItem>& lastWorldUi() const noexcept { return last_world_ui_; }
     void setNote(std::string note) { last_note_ = std::move(note); }
 
 private:
     std::string last_note_{"Tab=GUI Focus, Arrows=D-Pad, Enter=Confirm, Esc=Game"};
+    std::vector<core::ResolvedWorldUiItem> last_world_ui_;
     std::unique_ptr<core::GameRuntimeHost> host_;
     std::unique_ptr<sdk::Renderer> renderer_;
 };
@@ -277,6 +307,41 @@ int runOffscreenVerification(bool use_warp) {
 
     const auto img_16_9 = render_and_check(1280, 720, 0.0f);
     if (!img_16_9) return 1;
+
+    // 4.5. World-space 3D UI 투영·오클루전·절두체 컬링·피킹 검증
+    {
+        bool boss_ok = false;
+        bool chest_occluded = false;
+        bool behind_culled = false;
+        core::LayoutRect boss_rect{};
+        for (const auto& wi : app.lastWorldUi()) {
+            if (wi.id == "enemy-boss" && wi.visible && !wi.occluded) {
+                boss_ok = true;
+                boss_rect = wi.screen_bounds;
+            } else if (wi.id == "hidden-chest" && wi.visible && wi.occluded) {
+                chest_occluded = true;
+            } else if (wi.id == "behind-cam" && !wi.visible) {
+                behind_culled = true;
+            }
+        }
+        if (!boss_ok || !chest_occluded || !behind_culled) {
+            std::cerr << "World-space UI projection/occlusion/culling failed\n";
+            return 1;
+        }
+        const auto picked = app.host().hitTestWorldUi(
+            app.lastWorldUi(),
+            boss_rect.x + boss_rect.width * 0.5,
+            boss_rect.y + boss_rect.height * 0.5);
+        if (picked != std::optional<std::string>{"enemy-boss"}) {
+            std::cerr << "World-space UI picking failed\n";
+            return 1;
+        }
+        // 오클루전된 chest 정중앙(640, 360) 클릭 시 피킹되지 않아야 함
+        if (app.host().hitTestWorldUi(app.lastWorldUi(), 640.0, 360.0).has_value()) {
+            std::cerr << "Occluded World-space UI must not be picked\n";
+            return 1;
+        }
+    }
 
     // 5. Gamepad 포커스 소유권 전환 + D-Pad 이동 + Confirm + Cancel 반환 + D3D12 픽셀 변화 검증
     if (!app.host().setInputOwner(core::GameInputOwner::gui_overlay) ||

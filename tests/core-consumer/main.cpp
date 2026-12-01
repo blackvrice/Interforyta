@@ -189,7 +189,9 @@ int main(int argc, char** argv) {
         auto gr = GameRuntimeHost::create();
         HudDocumentSpec hdoc;
         hdoc.widgets.push_back(HudWidgetSpec{"hp", "ProgressBar", "HP", std::nullopt, 0, HudAnchor::top_left, 8, 8, 120, 24});
-        if (!gr || !(*gr)->mountDocument(std::move(hdoc)) || !(*gr)->resolveLayout(HudViewportSpec{})) return 1;
+        const std::array<WorldUiAnchorSpec, 1> wa{{{"npc", "NPC", 0.0, 0.0, 0.25}}};
+        if (!gr || !(*gr)->mountDocument(std::move(hdoc)) || !(*gr)->resolveLayout(HudViewportSpec{}) ||
+            !(*gr)->projectWorldUi(wa, WorldCameraMatrix{})) return 1;
     }
 
     {

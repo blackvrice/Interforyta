@@ -3,10 +3,13 @@
 #include <graphics-ui/core/core.hpp>
 #include <graphics-ui/core/layout.hpp>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -133,6 +136,48 @@ struct GameHostEvent {
     bool operator==(const GameHostEvent&) const = default;
 };
 
+/// 3D 월드 공간 UI 앵커 사양.
+struct WorldUiAnchorSpec {
+    std::string id;
+    std::string label;
+    double world_x{};
+    double world_y{};
+    double world_z{};
+    double width{140.0};
+    double height{28.0};
+    bool depth_test{true};
+    bool interactive{true};
+
+    bool operator==(const WorldUiAnchorSpec&) const = default;
+};
+
+/// 3D 월드 -> 클립 공간 투영 행렬(row-major 4x4, 깊이 범위 [0, 1]).
+struct WorldCameraMatrix {
+    std::array<double, 16> view_proj{
+        1.0, 0.0, 0.0, 0.0,
+        0.0, 1.0, 0.0, 0.0,
+        0.0, 0.0, 1.0, 0.0,
+        0.0, 0.0, 0.0, 1.0,
+    };
+    double viewport_width{1280.0};
+    double viewport_height{720.0};
+
+    bool operator==(const WorldCameraMatrix&) const = default;
+};
+
+/// 화면 공간으로 투영·오클루전 판정된 World-space UI 항목.
+struct ResolvedWorldUiItem {
+    std::string id;
+    std::string label;
+    LayoutRect screen_bounds;
+    double ndc_depth{};
+    bool visible{false};
+    bool occluded{false};
+    bool interactive{false};
+
+    bool operator==(const ResolvedWorldUiItem&) const = default;
+};
+
 /// OS·GPU·IDE 비의존 게임 런타임 UI 호스트 모델.
 /// Data-only 권한 검증, 예산 상한 및 원자적 롤백, 다중 해상도 HUD/Safe Area 배치, 게임패드 포커스 소유권을 제공한다.
 class GameRuntimeHost {
@@ -168,6 +213,19 @@ public:
 
     /// 논리 게임패드 키를 처리한다(cancel은 gui_overlay -> game_world로 즉시 반환).
     [[nodiscard]] Result<std::optional<std::string>> handleGamepadKey(GamepadKey key);
+
+    /// 3D 월드 앵커들을 화면 좌표로 투영하고 선택적 씬 깊이 샘플러로 오클루전을 판정한다.
+    using SceneDepthSampler = std::function<std::optional<double>(double screen_x, double screen_y)>;
+    [[nodiscard]] Result<std::vector<ResolvedWorldUiItem>> projectWorldUi(
+        std::span<const WorldUiAnchorSpec> anchors,
+        const WorldCameraMatrix& camera,
+        const SceneDepthSampler& depth_sampler = {}) const;
+
+    /// 가시·비오클루전 World-space UI 중 가장 가까운(깊이가 작은) 항목을 피킹한다.
+    [[nodiscard]] std::optional<std::string> hitTestWorldUi(
+        const std::vector<ResolvedWorldUiItem>& items,
+        double screen_x,
+        double screen_y) const noexcept;
 
     [[nodiscard]] std::uint64_t mountRevision() const noexcept { return mount_revision_; }
     [[nodiscard]] std::uint64_t usedTextureBytes() const noexcept { return used_texture_bytes_; }

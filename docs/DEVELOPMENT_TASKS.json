@@ -1957,13 +1957,16 @@
       "scope": "world transform/depth/occlusion/picking, zero-copy blended UI",
       "prerequisites": [
         "P17-03",
-        "P11-10"
+        "P11-10",
+        "P17-09"
       ],
       "acceptance": "same-device target integration and depth/reference pixels, lifetime/capture correct",
       "tests": "real D3D12/Vulkan/Metal external scene sample",
-      "evidence": [],
+      "evidence": [
+        "P17_WIN32_D3D12_WORLD_SPACE_UI.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "선행 World-Space 3D 투영/오클루전/피킹 및 Windows D3D12 3D 씬 합성(P17-09) 완료. 외부 게임 엔진 백버퍼 zero-copy 합성 및 3 OS 수용은 미완료."
     },
     {
       "id": "P17-05",
@@ -2035,6 +2038,23 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Core 계약 + Windows D3D12 3D+HUD 실기 범위): GameRuntimeHost 및 gui_sdk_game_hud.exe 구현·검증(Data-only 거부·예산 롤백·16:9/4:3 Safe Area·no-hidden-capture·Gamepad 포커스/Cancel·D3D12 3D+HUD 합성). WARP 4/4 PASS, 물리 GPU PASS(16:9 changed_pixels=110979, 4:3 pixels=786432), 설치 Core 소비자 1/1 PASS."
+    },
+    {
+      "id": "P17-09",
+      "phase": "P17",
+      "title": "World-Space 3D UI 투영·깊이 오클루전·피킹 및 Windows D3D12 3D 씬 합성",
+      "status": "done",
+      "scope": "GameRuntimeHost::projectWorldUi/hitTestWorldUi(4x4 투영·절두체 컬링·깊이 오클루전·페인터 정렬·최전경 피킹) 및 gui_sdk_game_hud.exe D3D12 3D 씬 위 World-Space UI 합성·오클루전/피킹 검증 구현",
+      "prerequisites": [
+        "P17-08"
+      ],
+      "acceptance": "전경 World-Space UI 가시+피킹, 씬 깊이 뒤 오클루전 항목 렌더링/피킹 제외, 카메라 후방 컬링, D3D12 WARP/물리 GPU 합성 및 설치 Core 소비자 검증",
+      "tests": "sdk_game_hud_warp (D3D12 WARP 4/4 PASS) + gui_sdk_game_hud.exe --verify (물리 GPU PASS, 16:9 changed_pixels=108486, 4:3 pixels=786432) + installed_core_consumer 1/1 PASS",
+      "evidence": [
+        "P17_WIN32_D3D12_WORLD_SPACE_UI.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Core 투영/오클루전/피킹 + Windows D3D12 3D 씬 합성 범위): projectWorldUi/hitTestWorldUi 및 gui_sdk_game_hud.exe 통합·검증. WARP 4/4 PASS, 물리 GPU PASS(16:9 changed_pixels=108486, 4:3 pixels=786432), 설치 Core 소비자 1/1 PASS."
     },
     {
       "id": "P18-01",

@@ -311,4 +311,90 @@ Result<std::optional<std::string>> GameRuntimeHost::handleGamepadKey(GamepadKey 
     return std::optional<std::string>{std::nullopt};
 }
 
+Result<std::vector<ResolvedWorldUiItem>> GameRuntimeHost::projectWorldUi(
+    std::span<const WorldUiAnchorSpec> anchors,
+    const WorldCameraMatrix& camera,
+    const SceneDepthSampler& depth_sampler) const {
+    if (const auto own = checkOwner(); !own) return std::unexpected(own.error());
+    if (!std::isfinite(camera.viewport_width) || !std::isfinite(camera.viewport_height) ||
+        camera.viewport_width <= 0.0 || camera.viewport_height <= 0.0) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+
+    const auto& m = camera.view_proj;
+    std::vector<ResolvedWorldUiItem> out;
+    out.reserve(anchors.size());
+    for (const auto& a : anchors) {
+        if (a.id.empty() || !isValidUtf8(a.id) || !isValidUtf8(a.label) ||
+            !std::isfinite(a.width) || !std::isfinite(a.height) || a.width <= 0.0 || a.height <= 0.0) {
+            return std::unexpected(ErrorCode::invalid_argument);
+        }
+
+        const double cx = m[0] * a.world_x + m[1] * a.world_y + m[2] * a.world_z + m[3];
+        const double cy = m[4] * a.world_x + m[5] * a.world_y + m[6] * a.world_z + m[7];
+        const double cz = m[8] * a.world_x + m[9] * a.world_y + m[10] * a.world_z + m[11];
+        const double cw = m[12] * a.world_x + m[13] * a.world_y + m[14] * a.world_z + m[15];
+
+        ResolvedWorldUiItem item;
+        item.id = a.id;
+        item.label = a.label;
+        item.interactive = a.interactive;
+
+        if (!std::isfinite(cw) || cw <= 1e-6) {
+            item.visible = false;
+            out.push_back(std::move(item));
+            continue;
+        }
+
+        const double ndc_x = cx / cw;
+        const double ndc_y = cy / cw;
+        const double ndc_z = cz / cw;
+        if (ndc_x < -1.0 || ndc_x > 1.0 || ndc_y < -1.0 || ndc_y > 1.0 || ndc_z < 0.0 || ndc_z > 1.0) {
+            item.visible = false;
+            out.push_back(std::move(item));
+            continue;
+        }
+
+        const double sx = (ndc_x * 0.5 + 0.5) * camera.viewport_width;
+        const double sy = (0.5 - ndc_y * 0.5) * camera.viewport_height;
+        item.screen_bounds = LayoutRect{sx - a.width * 0.5, sy - a.height * 0.5, a.width, a.height};
+        item.ndc_depth = ndc_z;
+        item.visible = true;
+
+        if (a.depth_test && depth_sampler) {
+            if (const auto scene_depth = depth_sampler(sx, sy); scene_depth && std::isfinite(*scene_depth)) {
+                if (*scene_depth < ndc_z - 1e-4) {
+                    item.occluded = true;
+                }
+            }
+        }
+        out.push_back(std::move(item));
+    }
+
+    // 뒤에서 앞으로(먼 깊이 -> 가까운 깊이) 정렬해 페인터 순서 보장
+    std::stable_sort(out.begin(), out.end(), [](const ResolvedWorldUiItem& a, const ResolvedWorldUiItem& b) {
+        return a.ndc_depth > b.ndc_depth;
+    });
+    return out;
+}
+
+std::optional<std::string> GameRuntimeHost::hitTestWorldUi(
+    const std::vector<ResolvedWorldUiItem>& items,
+    double screen_x,
+    double screen_y) const noexcept {
+    std::optional<std::string> best_id;
+    double best_depth = 2.0;
+    for (const auto& item : items) {
+        if (!item.visible || item.occluded || !item.interactive) continue;
+        if (screen_x >= item.screen_bounds.x && screen_x <= item.screen_bounds.x + item.screen_bounds.width &&
+            screen_y >= item.screen_bounds.y && screen_y <= item.screen_bounds.y + item.screen_bounds.height) {
+            if (item.ndc_depth < best_depth) {
+                best_depth = item.ndc_depth;
+                best_id = item.id;
+            }
+        }
+    }
+    return best_id;
+}
+
 } // namespace graphics_ui::core
