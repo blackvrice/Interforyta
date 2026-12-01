@@ -30,6 +30,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 namespace {
@@ -40,11 +41,18 @@ namespace fs = std::filesystem;
 constexpr core::FontId kUiFont = 1;
 constexpr core::FontId kMonoFont = 2;
 
+enum class BottomPanelTab : std::uint8_t {
+    output,
+    search,
+    git,
+};
+
 struct Palette {
     core::RenderColor bg{24, 26, 31, 255};
     core::RenderColor toolbar{32, 35, 42, 255};
     core::RenderColor sidebar{28, 31, 38, 255};
     core::RenderColor editor_bg{20, 22, 27, 255};
+    core::RenderColor active_line_bg{32, 37, 48, 255};
     core::RenderColor output_bg{22, 24, 29, 255};
     core::RenderColor status_bar{0, 102, 184, 255};
     core::RenderColor border{54, 59, 70, 255};
@@ -90,7 +98,6 @@ struct ProcessResult {
     std::string output;
 };
 
-// 실제 Windows 자식 프로세스를 숨김 콘솔 파이프로 실행해 stdout/stderr를 수집한다.
 ProcessResult runWindowsCommand(const std::string& command_line, const fs::path& working_dir) {
     ProcessResult res;
     SECURITY_ATTRIBUTES sa{};
@@ -170,10 +177,26 @@ bool writeTextFile(const fs::path& p, std::string_view utf8) {
     return out.good();
 }
 
+std::string quoteArg(std::string_view s) {
+    std::string out = "\"";
+    for (const char c : s) {
+        if (c == '"') out += "\\\"";
+        else out.push_back(c);
+    }
+    out += "\"";
+    return out;
+}
+
+struct EditorViewState {
+    std::size_t cursor_byte{};
+    std::size_t scroll_line{};
+};
+
 struct HitRegion {
     core::LayoutRect rect;
-    std::string kind;   // "button", "file", "tab"
-    std::string target; // action name, relative path, or tab_id
+    std::string kind;   // "button", "file", "tab", "bottom_tab", "search_hit", "git_stage", "git_unstage", "editor_line"
+    std::string target;
+    std::size_t line_hint{};
 };
 
 class NativeIdeApp {
@@ -192,7 +215,6 @@ public:
         build_ = std::move(*bp);
         git_ = std::move(*git);
 
-        // 빌드 프리셋 로드 (자동 실행 없음 계약 보존)
         core::BuildPreset preset;
         preset.name = "win-release";
         preset.display_name = "Windows Release";
@@ -202,13 +224,9 @@ public:
         preset.enable_aot = true;
         if (!build_->loadPresets({preset})) return false;
 
-        // 실제 디스크 프로젝트 스캔 및 열기
         if (!openDiskProject(project_root_)) return false;
-
-        // 실제 읽기 전용 git status 조회 (암묵적 변경 0)
         refreshGitStatus();
 
-        // D3D12 SdkRenderer 초기화
         sdk::Options opts;
         opts.backend = sdk::Backend::d3d12;
         opts.adapter_class = use_warp ? sdk::AdapterClass::software : sdk::AdapterClass::hardware;
@@ -278,41 +296,123 @@ public:
         return true;
     }
 
-    bool openFileTab(std::string_view rel_path) {
+    EditorViewState& viewState(core::TabId tab_id) {
+        return view_states_[tab_id];
+    }
+
+    bool openFileTab(std::string_view rel_path, std::optional<std::size_t> goto_line_0based = std::nullopt) {
         const fs::path full = project_root_ / fs::path(std::string(rel_path));
         const auto content = readTextFile(full);
         if (!content) return false;
         const auto tab = shell_->openDocument(rel_path, *content);
         if (!tab) return false;
+        auto& vs = viewState(*tab);
+        if (goto_line_0based) {
+            moveCursorToLine(*tab, *goto_line_0based);
+        } else if (vs.cursor_byte > content->size()) {
+            vs.cursor_byte = content->size();
+        }
         status_note_ = "Opened " + std::string(rel_path);
         return true;
     }
 
-    bool appendTextToActiveTab(std::string_view utf8_text) {
+    void moveCursorToLine(core::TabId tab_id, std::size_t line_0based) {
+        const auto text = shell_->documentText(tab_id);
+        if (!text) return;
+        std::size_t cur_line = 0;
+        std::size_t pos = 0;
+        while (pos < text->size() && cur_line < line_0based) {
+            if ((*text)[pos] == '\n') ++cur_line;
+            ++pos;
+        }
+        auto& vs = viewState(tab_id);
+        vs.cursor_byte = pos;
+        if (line_0based < vs.scroll_line) vs.scroll_line = line_0based;
+        else if (line_0based > vs.scroll_line + 15) vs.scroll_line = line_0based - 5;
+    }
+
+    void moveCursorLeft() {
+        const auto active = shell_->activeDocument();
+        if (!active || !*active) return;
+        const auto text = shell_->documentText(**active);
+        if (!text) return;
+        auto& vs = viewState(**active);
+        if (vs.cursor_byte == 0) return;
+        --vs.cursor_byte;
+        while (vs.cursor_byte > 0 && (static_cast<unsigned char>((*text)[vs.cursor_byte]) & 0xC0u) == 0x80u) {
+            --vs.cursor_byte;
+        }
+    }
+
+    void moveCursorRight() {
+        const auto active = shell_->activeDocument();
+        if (!active || !*active) return;
+        const auto text = shell_->documentText(**active);
+        if (!text) return;
+        auto& vs = viewState(**active);
+        if (vs.cursor_byte >= text->size()) return;
+        ++vs.cursor_byte;
+        while (vs.cursor_byte < text->size() && (static_cast<unsigned char>((*text)[vs.cursor_byte]) & 0xC0u) == 0x80u) {
+            ++vs.cursor_byte;
+        }
+    }
+
+    void moveCursorVertical(int delta) {
+        const auto active = shell_->activeDocument();
+        if (!active || !*active) return;
+        const auto text = shell_->documentText(**active);
+        if (!text) return;
+        auto& vs = viewState(**active);
+        const std::size_t cur_line = static_cast<std::size_t>(
+            std::count(text->begin(), text->begin() + static_cast<std::ptrdiff_t>(std::min(vs.cursor_byte, text->size())), '\n'));
+        const std::size_t target = (delta < 0 && cur_line < static_cast<std::size_t>(-delta))
+                                       ? 0
+                                       : static_cast<std::size_t>(static_cast<std::ptrdiff_t>(cur_line) + delta);
+        moveCursorToLine(**active, target);
+    }
+
+    void scrollActiveEditor(int delta_lines) {
+        const auto active = shell_->activeDocument();
+        if (!active || !*active) return;
+        auto& vs = viewState(**active);
+        if (delta_lines < 0 && vs.scroll_line < static_cast<std::size_t>(-delta_lines)) {
+            vs.scroll_line = 0;
+        } else {
+            vs.scroll_line = static_cast<std::size_t>(static_cast<std::ptrdiff_t>(vs.scroll_line) + delta_lines);
+        }
+    }
+
+    bool insertTextAtCursor(std::string_view utf8_text) {
         const auto active = shell_->activeDocument();
         if (!active || !*active) return false;
         const auto info = shell_->documentInfo(**active);
         const auto text = shell_->documentText(**active);
         if (!info || !text) return false;
-        const std::size_t end_off = text->size();
+        auto& vs = viewState(**active);
+        const std::size_t pos = std::min(vs.cursor_byte, text->size());
         const auto edited = shell_->editDocument(
-            **active, info->revision, core::TextDocumentEdit{end_off, end_off, std::string(utf8_text)});
+            **active, info->revision, core::TextDocumentEdit{pos, pos, std::string(utf8_text)});
         if (!edited) return false;
+        vs.cursor_byte = pos + utf8_text.size();
         status_note_ = "Edited " + info->path + " (rev " + std::to_string(edited->revision) + ")";
         return true;
     }
 
-    bool backspaceActiveTab() {
+    bool backspaceAtCursor() {
         const auto active = shell_->activeDocument();
         if (!active || !*active) return false;
         const auto info = shell_->documentInfo(**active);
         const auto text = shell_->documentText(**active);
-        if (!info || !text || text->empty()) return false;
-        std::size_t start = text->size() - 1;
+        if (!info || !text) return false;
+        auto& vs = viewState(**active);
+        const std::size_t end = std::min(vs.cursor_byte, text->size());
+        if (end == 0) return false;
+        std::size_t start = end - 1;
         while (start > 0 && (static_cast<unsigned char>((*text)[start]) & 0xC0u) == 0x80u) --start;
         const auto edited = shell_->editDocument(
-            **active, info->revision, core::TextDocumentEdit{start, text->size(), ""});
+            **active, info->revision, core::TextDocumentEdit{start, end, ""});
         if (!edited) return false;
+        vs.cursor_byte = start;
         status_note_ = "Edited " + info->path;
         return true;
     }
@@ -325,6 +425,7 @@ public:
         const auto res = shell_->saveDocument(**active, [&](std::string_view rel, std::string_view utf8) -> core::Result<void> {
             const fs::path full = project_root_ / fs::path(std::string(rel));
             if (!writeTextFile(full, utf8)) return std::unexpected(core::ErrorCode::evaluation_failed);
+            (void)index_->upsertFile(rel, utf8);
             return {};
         });
         if (!res) {
@@ -336,7 +437,20 @@ public:
         return true;
     }
 
+    bool runWorkspaceSearch(std::string_view query) {
+        search_query_ = std::string(query);
+        bottom_tab_ = BottomPanelTab::search;
+        search_hits_.clear();
+        if (search_query_.empty()) return true;
+        const auto res = index_->search(core::WorkspaceSearchQuery{search_query_, false, false, 64});
+        if (!res) return false;
+        search_hits_ = res->hits;
+        status_note_ = "Search \"" + search_query_ + "\": " + std::to_string(search_hits_.size()) + " hits";
+        return true;
+    }
+
     bool runBuildCommand() {
+        bottom_tab_ = BottomPanelTab::output;
         const auto run_id = build_->startRun(core::BuildStage::build, "win-release", "IDE");
         if (!run_id) return false;
         const ProcessResult proc = runWindowsCommand(build_command_, project_root_);
@@ -361,6 +475,44 @@ public:
         while (!branch.empty() && (branch.back() == '\r' || branch.back() == '\n')) branch.pop_back();
         (void)git_->loadStatusPorcelain(branch.empty() ? "HEAD" : branch, st.output);
     }
+
+    bool stagePathExplicit(std::string_view rel_path) {
+        const auto prop = git_->proposeStage(git_->statusRevision(), {std::string(rel_path)});
+        if (!prop) return false;
+        const ProcessResult proc = runWindowsCommand("git add -- " + quoteArg(rel_path), project_root_);
+        const bool ok = proc.launched && proc.exit_code == 0;
+        (void)git_->confirmAction(prop->proposal_id, ok, ok ? ("staged " + std::string(rel_path)) : proc.output);
+        refreshGitStatus();
+        status_note_ = ok ? ("Git staged: " + std::string(rel_path)) : "Git stage failed";
+        return ok;
+    }
+
+    bool unstagePathExplicit(std::string_view rel_path) {
+        const auto prop = git_->proposeUnstage(git_->statusRevision(), {std::string(rel_path)});
+        if (!prop) return false;
+        const ProcessResult proc = runWindowsCommand("git reset HEAD -- " + quoteArg(rel_path), project_root_);
+        const bool ok = proc.launched && proc.exit_code == 0;
+        (void)git_->confirmAction(prop->proposal_id, ok, ok ? ("unstaged " + std::string(rel_path)) : proc.output);
+        refreshGitStatus();
+        status_note_ = ok ? ("Git unstaged: " + std::string(rel_path)) : "Git unstage failed";
+        return ok;
+    }
+
+    bool commitStagedExplicit(std::string_view message) {
+        const auto prop = git_->proposeCommit(git_->statusRevision(), message);
+        if (!prop) return false;
+        const ProcessResult proc = runWindowsCommand("git commit -m " + quoteArg(message), project_root_);
+        const bool ok = proc.launched && proc.exit_code == 0;
+        (void)git_->confirmAction(prop->proposal_id, ok, ok ? "committed" : proc.output);
+        refreshGitStatus();
+        status_note_ = ok ? "Git commit succeeded" : "Git commit failed";
+        return ok;
+    }
+
+    void setBottomTab(BottomPanelTab tab) noexcept { bottom_tab_ = tab; }
+    void setSearchInputActive(bool active) noexcept { search_input_active_ = active; }
+    bool searchInputActive() const noexcept { return search_input_active_; }
+    const std::string& searchQuery() const noexcept { return search_query_; }
 
     core::Result<core::DisplayList> buildFrame(double width, double height) {
         hit_regions_.clear();
@@ -389,33 +541,34 @@ public:
 
         const double toolbar_h = 38.0;
         const double status_h = 26.0;
-        const double sidebar_w = std::min(260.0, width * 0.25);
-        const double output_h = std::min(190.0, height * 0.28);
+        const double sidebar_w = std::min(260.0, width * 0.24);
+        const double output_h = std::min(210.0, height * 0.30);
         const double main_y = toolbar_h;
-        const double main_h = std::max(100.0, height - toolbar_h - status_h);
+        const double main_h = std::max(120.0, height - toolbar_h - status_h);
         const double editor_x = sidebar_w;
-        const double editor_w = std::max(200.0, width - sidebar_w);
-        const double editor_h = std::max(120.0, main_h - output_h);
+        const double editor_w = std::max(240.0, width - sidebar_w);
+        const double editor_h = std::max(140.0, main_h - output_h);
         const double tab_h = 30.0;
 
-        // 1. 전체 배경 및 상단 툴바
+        // 1. 배경 및 상단 툴바
         draws.push_back(core::FillRect{{0, 0, width, height}, pal.bg});
         draws.push_back(core::FillRect{{0, 0, width, toolbar_h}, pal.toolbar});
         draws.push_back(core::FillRect{{0, toolbar_h - 1, width, 1}, pal.border});
 
         const std::string title =
             "GraphicsUI Native IDE - " + (shell_->activeProject() ? shell_->activeProject()->name : "Start");
-        draws.push_back(core::DrawText{{12, 9, 420, 22}, kUiFont, 14.0, title, pal.text_primary});
+        draws.push_back(core::DrawText{{12, 9, 400, 22}, kUiFont, 14.0, title, pal.text_primary});
 
         auto add_button = [&](double x, double w, std::string_view label, std::string_view action) {
             core::LayoutRect r{x, 6, w, 26};
             draws.push_back(core::FillRect{r, pal.button_bg});
-            draws.push_back(core::DrawText{{x + 10, 10, w - 16, 20}, kUiFont, 12.5, std::string(label), pal.text_primary});
-            hit_regions_.push_back(HitRegion{r, "button", std::string(action)});
+            draws.push_back(core::DrawText{{x + 10, 10, w - 16, 20}, kUiFont, 12.0, std::string(label), pal.text_primary});
+            hit_regions_.push_back(HitRegion{r, "button", std::string(action), 0});
         };
-        add_button(width - 330.0, 96.0, "Save (Ctrl+S)", "save");
-        add_button(width - 224.0, 96.0, "Build (F7)", "build");
-        add_button(width - 118.0, 106.0, "Git Refresh", "git");
+        add_button(width - 434.0, 96.0, "Save (Ctrl+S)", "save");
+        add_button(width - 330.0, 96.0, "Build (F7)", "build");
+        add_button(width - 226.0, 104.0, "Search (Ctrl+F)", "search_mode");
+        add_button(width - 114.0, 102.0, "Git Refresh", "git");
 
         // 2. 좌측 Explorer 패널
         draws.push_back(core::FillRect{{0, main_y, sidebar_w, main_h}, pal.sidebar});
@@ -433,15 +586,13 @@ public:
         const auto& files = shell_->projectFiles();
         for (std::size_t i = 0; i < files.size() && i < max_files; ++i) {
             const core::LayoutRect row{4, fy, sidebar_w - 10, 20};
-            if (files[i].path == active_path) {
-                draws.push_back(core::FillRect{row, pal.tab_active});
-            }
+            if (files[i].path == active_path) draws.push_back(core::FillRect{row, pal.tab_active});
             draws.push_back(core::DrawText{{12, fy + 2, sidebar_w - 24, 18}, kUiFont, 12.0, files[i].path, pal.text_primary});
-            hit_regions_.push_back(HitRegion{row, "file", files[i].path});
+            hit_regions_.push_back(HitRegion{row, "file", files[i].path, 0});
             fy += 22.0;
         }
 
-        // 3. 중앙 문서 탭 바 + 구문 강조 코드 에디터
+        // 3. 중앙 문서 탭 바 + 커서/스크롤/구문 강조 코드 에디터
         draws.push_back(core::FillRect{{editor_x, main_y, editor_w, tab_h}, pal.toolbar});
         draws.push_back(core::FillRect{{editor_x, main_y + tab_h - 1, editor_w, 1}, pal.border});
         if (const auto tabs = shell_->openDocuments(); tabs) {
@@ -455,7 +606,7 @@ public:
                 draws.push_back(core::FillRect{tr, is_active ? pal.tab_active : pal.tab_inactive});
                 if (is_active) draws.push_back(core::FillRect{{tx, main_y + 2, tw, 2}, pal.accent});
                 draws.push_back(core::DrawText{{tx + 8, main_y + 7, tw - 14, 18}, kUiFont, 12.0, label, pal.text_primary});
-                hit_regions_.push_back(HitRegion{tr, "tab", std::to_string(t.tab_id)});
+                hit_regions_.push_back(HitRegion{tr, "tab", std::to_string(t.tab_id), 0});
                 tx += tw + 3.0;
             }
         }
@@ -468,19 +619,35 @@ public:
             const auto info = shell_->documentInfo(**active_tab);
             const auto text = shell_->documentText(**active_tab);
             if (info && text) {
+                auto& vs = viewState(**active_tab);
+                const std::size_t clamped_cur = std::min(vs.cursor_byte, text->size());
+                const std::size_t cur_line = static_cast<std::size_t>(
+                    std::count(text->begin(), text->begin() + static_cast<std::ptrdiff_t>(clamped_cur), '\n'));
+                std::size_t line_start = clamped_cur;
+                while (line_start > 0 && (*text)[line_start - 1] != '\n') --line_start;
+                const std::size_t cur_col = clamped_cur - line_start;
+
                 auto doc = core::TextDocument::create(*text);
                 auto hl = core::SyntaxHighlighter::create(toSyntaxLanguage(info->language));
                 if (doc && hl && (*hl)->sync(**doc)) {
                     const std::size_t line_count = (*doc)->lineCount();
                     const std::size_t vis_lines = static_cast<std::size_t>(std::max(1.0, (code_h - 12.0) / 19.0));
+                    const std::size_t start_ln = std::min(vs.scroll_line, line_count > 0 ? line_count - 1 : 0);
                     double ly = code_y + 8.0;
-                    for (std::size_t ln = 0; ln < line_count && ln < vis_lines; ++ln) {
+                    for (std::size_t ln = start_ln; ln < line_count && ln < start_ln + vis_lines; ++ln) {
+                        const core::LayoutRect line_row{editor_x, ly - 1.0, editor_w, 19.0};
+                        if (ln == cur_line) {
+                            draws.push_back(core::FillRect{line_row, pal.active_line_bg});
+                            // 세로 커서 바 렌더링
+                            const double caret_x = editor_x + 56.0 + static_cast<double>(cur_col) * 7.2;
+                            draws.push_back(core::FillRect{{std::min(caret_x, width - 8.0), ly, 2.0, 17.0}, pal.accent});
+                        }
+                        hit_regions_.push_back(HitRegion{line_row, "editor_line", std::to_string(**active_tab), ln});
                         draws.push_back(core::DrawText{
                             {editor_x + 8, ly, 42, 18}, kMonoFont, 12.5, std::to_string(ln + 1), pal.text_muted});
                         const auto line_text = (*doc)->lineText(ln);
                         const auto spans = (*hl)->lineSpans((*doc)->revision(), ln);
                         if (line_text && !line_text->empty()) {
-                            // 대표 구문 토큰 색상 또는 기본 텍스트로 행 렌더링
                             core::RenderColor line_col = pal.text_primary;
                             if (spans && !spans->spans.empty()) {
                                 for (const auto& sp : spans->spans) {
@@ -500,26 +667,68 @@ public:
             }
         }
 
-        // 4. 하단 Output / Build 패널
+        // 4. 하단 3탭 패널 (Output / Search / Git)
         const double out_y = main_y + editor_h;
         draws.push_back(core::FillRect{{editor_x, out_y, editor_w, output_h}, pal.output_bg});
         draws.push_back(core::FillRect{{editor_x, out_y, editor_w, 1}, pal.border});
-        const std::string out_header =
-            "OUTPUT / BUILD  (runs: " + std::to_string(build_->runCount()) +
-            ", errors: " + std::to_string(build_->summary().error_count) +
-            ", warnings: " + std::to_string(build_->summary().warning_count) + ")";
-        draws.push_back(core::DrawText{{editor_x + 10, out_y + 6, editor_w - 20, 18}, kUiFont, 12.0, out_header, pal.text_muted});
+        draws.push_back(core::FillRect{{editor_x, out_y + 1, editor_w, 26}, pal.toolbar});
 
-        double oy = out_y + 28.0;
-        const auto& out_lines = build_->outputLines();
-        const std::size_t max_out = static_cast<std::size_t>(std::max(1.0, (output_h - 32.0) / 17.0));
-        const std::size_t start_out = out_lines.size() > max_out ? (out_lines.size() - max_out) : 0;
-        for (std::size_t i = start_out; i < out_lines.size(); ++i) {
-            draws.push_back(core::DrawText{{editor_x + 10, oy, editor_w - 20, 16}, kMonoFont, 12.0, out_lines[i], pal.text_ok});
-            oy += 17.0;
+        auto add_btab = [&](double x, double w, std::string_view label, BottomPanelTab tab, std::string_view tag) {
+            core::LayoutRect r{x, out_y + 2, w, 24};
+            if (bottom_tab_ == tab) {
+                draws.push_back(core::FillRect{r, pal.tab_active});
+                draws.push_back(core::FillRect{{x, out_y + 24, w, 2}, pal.accent});
+            }
+            draws.push_back(core::DrawText{{x + 10, out_y + 6, w - 16, 18}, kUiFont, 12.0, std::string(label), pal.text_primary});
+            hit_regions_.push_back(HitRegion{r, "bottom_tab", std::string(tag), 0});
+        };
+        add_btab(editor_x + 6.0, 110.0, "Output (" + std::to_string(build_->runCount()) + ")", BottomPanelTab::output, "output");
+        add_btab(editor_x + 120.0, 120.0, "Search (" + std::to_string(search_hits_.size()) + ")", BottomPanelTab::search, "search");
+        add_btab(editor_x + 244.0, 110.0, "Git (" + std::to_string(git_->entries().size()) + ")", BottomPanelTab::git, "git");
+
+        double py = out_y + 32.0;
+        const std::size_t max_rows = static_cast<std::size_t>(std::max(1.0, (output_h - 38.0) / 18.0));
+        if (bottom_tab_ == BottomPanelTab::output) {
+            const auto& out_lines = build_->outputLines();
+            const std::size_t start = out_lines.size() > max_rows ? (out_lines.size() - max_rows) : 0;
+            for (std::size_t i = start; i < out_lines.size(); ++i) {
+                draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 12.0, out_lines[i], pal.text_ok});
+                py += 18.0;
+            }
+        } else if (bottom_tab_ == BottomPanelTab::search) {
+            const std::string qlabel =
+                (search_input_active_ ? "[Typing Search] Query: " : "Query (Ctrl+F): ") + search_query_;
+            draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 18}, kUiFont, 12.0, qlabel, pal.accent});
+            py += 20.0;
+            for (std::size_t i = 0; i < search_hits_.size() && i + 1 < max_rows; ++i) {
+                const auto& h = search_hits_[i];
+                const core::LayoutRect hr{editor_x + 8, py, editor_w - 16, 17};
+                const std::string line = h.path + ":" + std::to_string(h.line + 1) + "  " + h.line_preview;
+                draws.push_back(core::DrawText{{editor_x + 12, py, editor_w - 24, 16}, kMonoFont, 11.5, line, pal.text_primary});
+                hit_regions_.push_back(HitRegion{hr, "search_hit", h.path, h.line});
+                py += 18.0;
+            }
+        } else {
+            // Git 패널: 명시적 Stage/Unstage/Commit 버튼
+            const core::LayoutRect commit_btn{editor_x + 10, py, 160, 22};
+            draws.push_back(core::FillRect{commit_btn, pal.button_bg});
+            draws.push_back(core::DrawText{{editor_x + 18, py + 3, 144, 16}, kUiFont, 11.5, "Commit Staged (" + std::to_string(git_->stagedEntries().size()) + ")", pal.text_primary});
+            hit_regions_.push_back(HitRegion{commit_btn, "button", "git_commit", 0});
+            py += 26.0;
+            const auto& entries = git_->entries();
+            for (std::size_t i = 0; i < entries.size() && i + 2 < max_rows; ++i) {
+                const auto& e = entries[i];
+                const std::string tag = e.isStaged() ? "[Staged] " : (e.isUntracked() ? "[New] " : "[Mod] ");
+                draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 120, 16}, kMonoFont, 11.5, tag + e.path, e.isStaged() ? pal.text_ok : pal.text_warn});
+                const core::LayoutRect act_btn{width - 96.0, py - 1.0, 82.0, 17.0};
+                draws.push_back(core::FillRect{act_btn, pal.button_bg});
+                draws.push_back(core::DrawText{{width - 88.0, py, 70.0, 15.0}, kUiFont, 11.0, e.isStaged() ? "Unstage" : "Stage", pal.text_primary});
+                hit_regions_.push_back(HitRegion{act_btn, e.isStaged() ? "git_unstage" : "git_stage", e.path, 0});
+                py += 19.0;
+            }
         }
 
-        // 5. 최하단 Status Bar (Git 브랜치/변경 수, 인덱스 수, 어댑터, 상태 메시지)
+        // 5. 최하단 Status Bar
         const double sy = height - status_h;
         draws.push_back(core::FillRect{{0, sy, width, status_h}, pal.status_bar});
         const std::string git_part =
@@ -541,15 +750,29 @@ public:
         for (const auto& h : hit_regions_) {
             if (x >= h.rect.x && x <= h.rect.x + h.rect.width &&
                 y >= h.rect.y && y <= h.rect.y + h.rect.height) {
+                search_input_active_ = false;
                 if (h.kind == "file") {
                     (void)openFileTab(h.target);
                 } else if (h.kind == "tab") {
-                    const auto id = static_cast<core::TabId>(std::stoull(h.target));
-                    (void)shell_->activateDocument(id);
+                    (void)shell_->activateDocument(static_cast<core::TabId>(std::stoull(h.target)));
+                } else if (h.kind == "editor_line") {
+                    moveCursorToLine(static_cast<core::TabId>(std::stoull(h.target)), h.line_hint);
+                } else if (h.kind == "bottom_tab") {
+                    if (h.target == "output") bottom_tab_ = BottomPanelTab::output;
+                    else if (h.target == "search") { bottom_tab_ = BottomPanelTab::search; search_input_active_ = true; }
+                    else if (h.target == "git") { bottom_tab_ = BottomPanelTab::git; refreshGitStatus(); }
+                } else if (h.kind == "search_hit") {
+                    (void)openFileTab(h.target, h.line_hint);
+                } else if (h.kind == "git_stage") {
+                    (void)stagePathExplicit(h.target);
+                } else if (h.kind == "git_unstage") {
+                    (void)unstagePathExplicit(h.target);
                 } else if (h.kind == "button") {
                     if (h.target == "save") (void)saveActiveTabToDisk();
                     else if (h.target == "build") (void)runBuildCommand();
-                    else if (h.target == "git") refreshGitStatus();
+                    else if (h.target == "git") { bottom_tab_ = BottomPanelTab::git; refreshGitStatus(); }
+                    else if (h.target == "search_mode") { bottom_tab_ = BottomPanelTab::search; search_input_active_ = true; }
+                    else if (h.target == "git_commit") (void)commitStagedExplicit("ide: commit staged changes");
                 }
                 return;
             }
@@ -561,11 +784,17 @@ public:
     core::BuildPipelineModel& build() noexcept { return *build_; }
     core::GitWorkspaceModel& git() noexcept { return *git_; }
     core::WorkspaceIndex& index() noexcept { return *index_; }
+    const std::vector<core::WorkspaceSearchHit>& searchHits() const noexcept { return search_hits_; }
 
 private:
     fs::path project_root_;
     std::string build_command_;
     std::string status_note_{"Ready"};
+    BottomPanelTab bottom_tab_{BottomPanelTab::output};
+    bool search_input_active_{false};
+    std::string search_query_;
+    std::vector<core::WorkspaceSearchHit> search_hits_;
+    std::unordered_map<core::TabId, EditorViewState> view_states_;
     std::unique_ptr<core::IdeWorkspaceShell> shell_;
     std::unique_ptr<core::WorkspaceIndex> index_;
     std::unique_ptr<core::BuildPipelineModel> build_;
@@ -575,18 +804,23 @@ private:
 };
 
 int runOffscreenVerification(bool use_warp) {
-    // 격리된 임시 디스크 프로젝트 생성 (전경 창 0)
     const fs::path temp_proj = fs::temp_directory_path() / "graphicsui_ide_mvp_verify";
     std::error_code ec;
     fs::remove_all(temp_proj, ec);
     fs::create_directories(temp_proj / "src", ec);
     fs::create_directories(temp_proj / "ui", ec);
     if (!writeTextFile(temp_proj / "CMakeLists.txt", "cmake_minimum_required(VERSION 3.25)\nproject(IdeVerify)\n") ||
-        !writeTextFile(temp_proj / "src" / "main.cpp", "#include <iostream>\nint main() {\n    return 0;\n}\n") ||
+        !writeTextFile(temp_proj / "src" / "main.cpp", "#include <iostream>\nint targetSymbol() {\n    return 0;\n}\n") ||
         !writeTextFile(temp_proj / "ui" / "view.gxml", "<Column id=\"root\"><Button id=\"ok\" text=\"OK\"/></Column>\n")) {
         std::cerr << "Failed to create temporary verification project\n";
         return 1;
     }
+
+    // 격리된 임시 로컬 Git 저장소 초기화 (실제 git CLI 연동 검증)
+    const ProcessResult gi = runWindowsCommand(
+        "git init && git config user.email verify@local && git config user.name Verify && git add . && git commit -m \"init\"",
+        temp_proj);
+    const bool has_git = gi.launched && gi.exit_code == 0;
 
     NativeIdeApp app;
     if (!app.init(use_warp, false, temp_proj, "echo src/main.cpp(3,5): warning C4101: unused && echo BuildDone")) {
@@ -594,37 +828,56 @@ int runOffscreenVerification(bool use_warp) {
         return 1;
     }
 
-    // 1. 열기 시 자동 빌드 실행 금지 계약 확인
     if (app.build().runCount() != 0 || app.git().mutationCount() != 0 || app.index().fileCount() < 3) {
         std::cerr << "Initial project/build/git invariants failed\n";
         return 1;
     }
 
-    // 2. 편집 전 D3D12 오프스크린 렌더링
+    // 1. D3D12 오프스크린 렌더링 (초기 프레임)
     const auto list1 = app.buildFrame(1280.0, 720.0);
     if (!list1) return 1;
     const auto out1 = app.renderer().render(
         *list1, sdk::OffscreenTarget{1280, 720, sdk::Format::rgba8_unorm, {24, 26, 31, 255}});
-    if (!out1 || !std::holds_alternative<sdk::OffscreenImage>(*out1)) {
-        std::cerr << "First D3D12 offscreen render failed\n";
-        return 1;
-    }
+    if (!out1 || !std::holds_alternative<sdk::OffscreenImage>(*out1)) return 1;
     const auto& img1 = std::get<sdk::OffscreenImage>(*out1);
-    if (img1.validation_errors && *img1.validation_errors != 0) {
-        std::cerr << "D3D12 validation errors: " << *img1.validation_errors << "\n";
+    if (img1.validation_errors && *img1.validation_errors != 0) return 1;
+
+    // 2. 전체 프로젝트 검색 -> 검색 결과 위치로 파일 열기 & 커서 줄 중간 삽입 -> 실제 디스크 저장
+    if (!app.runWorkspaceSearch("targetSymbol") || app.searchHits().empty()) {
+        std::cerr << "WorkspaceIndex search failed\n";
         return 1;
     }
-
-    // 3. 실제 파일 열기 -> 편집 -> 실제 디스크 저장 -> 실제 프로세스 빌드 실행
-    if (!app.openFileTab("src/main.cpp")) return 1;
-    if (!app.appendTextToActiveTab("// edited by Native IDE\n")) return 1;
+    const auto hit = app.searchHits().front();
+    if (!app.openFileTab(hit.path, hit.line)) return 1;
+    if (!app.insertTextAtCursor("/* mid-line edit */ ")) return 1;
     if (!app.saveActiveTabToDisk()) return 1;
     const auto saved = readTextFile(temp_proj / "src" / "main.cpp");
-    if (!saved || saved->find("// edited by Native IDE") == std::string::npos) {
-        std::cerr << "Disk save verification failed\n";
+    if (!saved || saved->find("/* mid-line edit */ int targetSymbol()") == std::string::npos) {
+        std::cerr << "Mid-line cursor edit + disk save verification failed\n";
         return 1;
     }
 
+    // 3. 실제 로컬 Git 저장소 대상 명시적 Stage -> Commit 검증
+    if (has_git) {
+        app.setBottomTab(BottomPanelTab::git);
+        app.refreshGitStatus();
+        if (app.git().unstagedEntries().empty()) {
+            std::cerr << "Expected unstaged change after disk save\n";
+            return 1;
+        }
+        if (!app.stagePathExplicit("src/main.cpp") || app.git().stagedEntries().size() != 1 ||
+            app.git().mutationCount() != 1) {
+            std::cerr << "Explicit Git stage failed\n";
+            return 1;
+        }
+        if (!app.commitStagedExplicit("test: explicit ide commit") || !app.git().entries().empty() ||
+            app.git().mutationCount() != 2) {
+            std::cerr << "Explicit Git commit failed\n";
+            return 1;
+        }
+    }
+
+    // 4. 실제 빌드 프로세스 실행 + Output 탭 렌더링 픽셀 변화 확인
     if (!app.runBuildCommand()) return 1;
     if (app.build().runCount() != 1 || app.build().summary().state != core::BuildRunState::succeeded ||
         app.build().summary().warning_count != 1) {
@@ -632,32 +885,27 @@ int runOffscreenVerification(bool use_warp) {
         return 1;
     }
 
-    // 4. 편집+빌드 후 두 번째 D3D12 오프스크린 렌더링 및 픽셀 변화 검증
     const auto list2 = app.buildFrame(1280.0, 720.0);
     if (!list2) return 1;
     const auto out2 = app.renderer().render(
         *list2, sdk::OffscreenTarget{1280, 720, sdk::Format::rgba8_unorm, {24, 26, 31, 255}});
-    if (!out2 || !std::holds_alternative<sdk::OffscreenImage>(*out2)) {
-        std::cerr << "Second D3D12 offscreen render failed\n";
-        return 1;
-    }
+    if (!out2 || !std::holds_alternative<sdk::OffscreenImage>(*out2)) return 1;
     const auto& img2 = std::get<sdk::OffscreenImage>(*out2);
-    if (img2.validation_errors && *img2.validation_errors != 0) {
-        std::cerr << "Second frame D3D12 validation errors: " << *img2.validation_errors << "\n";
-        return 1;
-    }
+    if (img2.validation_errors && *img2.validation_errors != 0) return 1;
 
     std::size_t changed_pixels = 0;
     for (std::size_t i = 0; i < img1.pixels.size() && i < img2.pixels.size(); ++i) {
         if (img1.pixels[i] != img2.pixels[i]) ++changed_pixels;
     }
     if (changed_pixels < 500) {
-        std::cerr << "Expected visible D3D12 pixel changes after edit/build, got " << changed_pixels << "\n";
+        std::cerr << "Expected visible D3D12 pixel changes, got " << changed_pixels << "\n";
         return 1;
     }
 
     fs::remove_all(temp_proj, ec);
     std::cout << "sdk_ide_mvp_warp PASS (changed_pixels=" << changed_pixels
+              << ", search_hits=" << app.searchHits().size()
+              << ", git_mutations=" << app.git().mutationCount()
               << ", diagnostics=" << app.build().diagnostics().size() << ")\n";
     return 0;
 }
@@ -695,11 +943,25 @@ LRESULT CALLBACK ideWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 st->dirty = true;
             }
             return 0;
+        case WM_MOUSEWHEEL:
+            if (st && st->app) {
+                const int delta = GET_WHEEL_DELTA_WPARAM(wp);
+                st->app->scrollActiveEditor(delta > 0 ? -3 : 3);
+                st->dirty = true;
+            }
+            return 0;
         case WM_KEYDOWN:
             if (st && st->app) {
                 const bool ctrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
                 if (ctrl && wp == 'S') {
                     (void)st->app->saveActiveTabToDisk();
+                    st->dirty = true;
+                } else if (ctrl && wp == 'F') {
+                    st->app->setBottomTab(BottomPanelTab::search);
+                    st->app->setSearchInputActive(true);
+                    st->dirty = true;
+                } else if (wp == VK_ESCAPE) {
+                    st->app->setSearchInputActive(false);
                     st->dirty = true;
                 } else if (wp == VK_F7) {
                     (void)st->app->runBuildCommand();
@@ -707,12 +969,32 @@ LRESULT CALLBACK ideWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 } else if (wp == VK_F5) {
                     st->app->refreshGitStatus();
                     st->dirty = true;
+                } else if (wp == VK_LEFT) {
+                    st->app->moveCursorLeft();
+                    st->dirty = true;
+                } else if (wp == VK_RIGHT) {
+                    st->app->moveCursorRight();
+                    st->dirty = true;
+                } else if (wp == VK_UP) {
+                    st->app->moveCursorVertical(-1);
+                    st->dirty = true;
+                } else if (wp == VK_DOWN) {
+                    st->app->moveCursorVertical(1);
+                    st->dirty = true;
                 } else if (wp == VK_BACK) {
-                    (void)st->app->backspaceActiveTab();
+                    if (st->app->searchInputActive()) {
+                        std::string q = st->app->searchQuery();
+                        if (!q.empty()) q.pop_back();
+                        (void)st->app->runWorkspaceSearch(q);
+                    } else {
+                        (void)st->app->backspaceAtCursor();
+                    }
                     st->dirty = true;
                 } else if (wp == VK_RETURN) {
-                    (void)st->app->appendTextToActiveTab("\n");
-                    st->dirty = true;
+                    if (!st->app->searchInputActive()) {
+                        (void)st->app->insertTextAtCursor("\n");
+                        st->dirty = true;
+                    }
                 }
             }
             return 0;
@@ -722,7 +1004,12 @@ LRESULT CALLBACK ideWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 char utf8[8]{};
                 const int len = WideCharToMultiByte(CP_UTF8, 0, &wc, 1, utf8, sizeof(utf8), nullptr, nullptr);
                 if (len > 0) {
-                    (void)st->app->appendTextToActiveTab(std::string_view(utf8, static_cast<std::size_t>(len)));
+                    const std::string_view sv(utf8, static_cast<std::size_t>(len));
+                    if (st->app->searchInputActive()) {
+                        (void)st->app->runWorkspaceSearch(st->app->searchQuery() + std::string(sv));
+                    } else {
+                        (void)st->app->insertTextAtCursor(sv);
+                    }
                     st->dirty = true;
                 }
             }

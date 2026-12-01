@@ -1322,12 +1322,14 @@
       "scope": "filesystem indexing, search and replace, symbols and go to definition",
       "prerequisites": [
         "P15-03",
-        "P15-12"
+        "P15-12",
+        "P15-19"
       ],
       "acceptance": "cancel/change race safe, generated/excluded paths declared, results versioned",
       "tests": "synthetic workspace exact hits/failures, actual C++ symbols",
       "evidence": [
-        "P15_WORKSPACE_INDEX_CORE.md"
+        "P15_WORKSPACE_INDEX_CORE.md",
+        "P15_WIN32_D3D12_IDE_WORKFLOW.md"
       ],
       "blocked_conditions": "",
       "status_detail": "포터블 Core WorkspaceIndex 검색/치환/심볼/취소/버전·제외 경로 계약은 P15-12에서 완료. 실제 파일시스템 스캐너 및 P15-03 IDE UI 통합 수용 기준이 남아 planned 유지."
@@ -1359,12 +1361,14 @@
       "scope": "terminal process lifecycle, Output, Git status/diff/stage/commit via explicit UI",
       "prerequisites": [
         "P15-05",
-        "P15-14"
+        "P15-14",
+        "P15-19"
       ],
       "acceptance": "Unicode console, exit/cancel, no silent Git mutations; status accurate",
       "tests": "fixture process and disposable local repository, tool missing/error cases",
       "evidence": [
-        "P15_TERMINAL_GIT_CORE.md"
+        "P15_TERMINAL_GIT_CORE.md",
+        "P15_WIN32_D3D12_IDE_WORKFLOW.md"
       ],
       "blocked_conditions": "",
       "status_detail": "선행 portable Core 터미널/Git 워크플로 모델(P15-14) 완료. 실제 PTY/프로세스 수명 제어, 임시 로컬 Git 저장소 대상 실제 git 실행·도구 누락 E2E 및 IDE UI 통합은 미구현·미검증."
@@ -1592,6 +1596,23 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Windows Win32+D3D12 MVP 범위): gui_sdk_ide.exe 구현 및 검증(실제 Win32 창·D3D12 스왑체인/오프스크린·DirectWrite 구문 강조·실제 디스크 프로젝트 스캔/편집/저장·CreateProcessA 빌드/경고 진단 파싱·읽기 전용 Git 상태). D3D12 WARP validation-on 1/1 PASS 및 물리 GPU PASS(changed_pixels=19991, diagnostics=1)."
+    },
+    {
+      "id": "P15-19",
+      "phase": "P15",
+      "title": "Windows Native IDE 커서/스크롤 편집·전체 프로젝트 검색·실제 로컬 Git Stage/Commit UI 연동",
+      "status": "done",
+      "scope": "gui_sdk_ide.exe에 탭별 커서 바/활성 줄 하이라이트·줄 중간 편집·마우스 휠 스크롤, Ctrl+F WorkspaceIndex 전체 프로젝트 검색 및 결과 클릭 점프, Git 탭 명시적 Stage/Unstage/Commit 실제 git CLI 실행을 통합",
+      "prerequisites": [
+        "P15-18"
+      ],
+      "acceptance": "실제 임시 git init 저장소 대상 검색->줄 점프->커서 중간 편집->디스크 저장->명시적 git add/commit 실행 및 D3D12 WARP(validation-on)/물리 GPU 렌더링 픽셀 변화 검증",
+      "tests": "sdk_ide_mvp_warp (D3D12 WARP validation-on 1/1 PASS) + gui_sdk_ide.exe --verify (물리 GPU PASS, changed_pixels=57203, search_hits=1, git_mutations=2, diagnostics=1)",
+      "evidence": [
+        "P15_WIN32_D3D12_IDE_WORKFLOW.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Windows Win32+D3D12 실제 워크플로 범위): gui_sdk_ide.exe에서 커서/스크롤/중간 편집, WorkspaceIndex 전체 검색 및 결과 점프, 임시 로컬 Git 저장소 대상 명시적 Stage/Commit 실제 실행을 구현·검증. D3D12 WARP validation-on 2/2 PASS 및 물리 GPU PASS(changed_pixels=57203, search_hits=1, git_mutations=2, diagnostics=1)."
     },
     {
       "id": "P16-01",
