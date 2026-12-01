@@ -1,0 +1,191 @@
+{
+  "task_id": "P18-10",
+  "parent_task_id": "P18-01",
+  "timestamp_utc": "2026-12-01T06:05:47.576039+00:00",
+  "git_head": "05845707c1c7e42eadf3f6d58be4916d73d6203f",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "python": "3.14.5",
+    "build_dir": "out/p15-18-sdk-win",
+    "execution_policy": "serial_independent_process_offscreen"
+  },
+  "all_correctness_passed": true,
+  "workloads": [
+    {
+      "workload": "ide_d3d12_hardware",
+      "command": [
+        "D:\\source\\GraphicsUI\\out\\p15-18-sdk-win\\gui_sdk_ide.exe",
+        "--verify"
+      ],
+      "warmup_runs": 1,
+      "measured_runs": 5,
+      "passed_runs": 5,
+      "correctness_pass": true,
+      "process_wall_ms": {
+        "p50": 1837.226,
+        "p95": 1861.622,
+        "p99": 1861.622,
+        "max": 1861.622,
+        "samples": [
+          1861.622,
+          1856.085,
+          1809.923,
+          1837.226,
+          1799.98
+        ]
+      },
+      "gpu_timestamp_ms": null,
+      "vram_dedicated_bytes": null,
+      "sample_stdout": "sdk_ide_mvp_warp PASS (changed_pixels=219977, search_hits=1, git_mutations=2, diagnostics=1, dap_frames=6, prof_frames=2)",
+      "failures": []
+    },
+    {
+      "workload": "ide_d3d12_warp_validation",
+      "command": [
+        "D:\\source\\GraphicsUI\\out\\p15-18-sdk-win\\gui_sdk_ide.exe",
+        "--verify",
+        "--warp"
+      ],
+      "warmup_runs": 1,
+      "measured_runs": 5,
+      "passed_runs": 5,
+      "correctness_pass": true,
+      "process_wall_ms": {
+        "p50": 1959.108,
+        "p95": 2063.669,
+        "p99": 2063.669,
+        "max": 2063.669,
+        "samples": [
+          1909.424,
+          2063.669,
+          1976.82,
+          1902.307,
+          1959.108
+        ]
+      },
+      "gpu_timestamp_ms": null,
+      "vram_dedicated_bytes": null,
+      "sample_stdout": "sdk_ide_mvp_warp PASS (changed_pixels=219814, search_hits=1, git_mutations=2, diagnostics=1, dap_frames=6, prof_frames=2)",
+      "failures": []
+    },
+    {
+      "workload": "designer_start_screen_d3d12_hardware",
+      "command": [
+        "D:\\source\\GraphicsUI\\out\\p15-18-sdk-win\\gui_sdk_designer.exe",
+        "--verify-file",
+        "D:\\source\\GraphicsUI\\examples\\ide\\screens\\start_screen.gxml",
+        "D:\\source\\GraphicsUI\\examples\\ide\\screens\\start_screen.gcss"
+      ],
+      "warmup_runs": 1,
+      "measured_runs": 5,
+      "passed_runs": 5,
+      "correctness_pass": true,
+      "process_wall_ms": {
+        "p50": 339.959,
+        "p95": 363.007,
+        "p99": 363.007,
+        "max": 363.007,
+        "samples": [
+          334.948,
+          347.181,
+          330.252,
+          339.959,
+          363.007
+        ]
+      },
+      "gpu_timestamp_ms": null,
+      "vram_dedicated_bytes": null,
+      "sample_stdout": "sdk_designer_ide_start_screen_warp PASS (nodes=16, changed_pixels=19553)",
+      "failures": []
+    },
+    {
+      "workload": "designer_start_screen_d3d12_warp_validation",
+      "command": [
+        "D:\\source\\GraphicsUI\\out\\p15-18-sdk-win\\gui_sdk_designer.exe",
+        "--verify-file",
+        "D:\\source\\GraphicsUI\\examples\\ide\\screens\\start_screen.gxml",
+        "D:\\source\\GraphicsUI\\examples\\ide\\screens\\start_screen.gcss",
+        "--warp"
+      ],
+      "warmup_runs": 1,
+      "measured_runs": 5,
+      "passed_runs": 5,
+      "correctness_pass": true,
+      "process_wall_ms": {
+        "p50": 463.689,
+        "p95": 469.121,
+        "p99": 469.121,
+        "max": 469.121,
+        "samples": [
+          469.121,
+          454.46,
+          462.873,
+          463.689,
+          466.189
+        ]
+      },
+      "gpu_timestamp_ms": null,
+      "vram_dedicated_bytes": null,
+      "sample_stdout": "sdk_designer_ide_start_screen_warp PASS (nodes=16, changed_pixels=19408)",
+      "failures": []
+    },
+    {
+      "workload": "game_hud_3d_d3d12_hardware",
+      "command": [
+        "D:\\source\\GraphicsUI\\out\\p15-18-sdk-win\\gui_sdk_game_hud.exe",
+        "--verify"
+      ],
+      "warmup_runs": 1,
+      "measured_runs": 5,
+      "passed_runs": 5,
+      "correctness_pass": true,
+      "process_wall_ms": {
+        "p50": 677.575,
+        "p95": 757.741,
+        "p99": 757.741,
+        "max": 757.741,
+        "samples": [
+          662.965,
+          734.926,
+          677.575,
+          757.741,
+          666.938
+        ]
+      },
+      "gpu_timestamp_ms": null,
+      "vram_dedicated_bytes": null,
+      "sample_stdout": "sdk_game_hud_warp PASS (16:9 changed_pixels=108486, 4:3 pixels=786432)",
+      "failures": []
+    },
+    {
+      "workload": "game_hud_3d_d3d12_warp_validation",
+      "command": [
+        "D:\\source\\GraphicsUI\\out\\p15-18-sdk-win\\gui_sdk_game_hud.exe",
+        "--verify",
+        "--warp"
+      ],
+      "warmup_runs": 1,
+      "measured_runs": 5,
+      "passed_runs": 5,
+      "correctness_pass": true,
+      "process_wall_ms": {
+        "p50": 854.237,
+        "p95": 895.023,
+        "p99": 895.023,
+        "max": 895.023,
+        "samples": [
+          823.528,
+          895.023,
+          824.209,
+          884.444,
+          854.237
+        ]
+      },
+      "gpu_timestamp_ms": null,
+      "vram_dedicated_bytes": null,
+      "sample_stdout": "sdk_game_hud_warp PASS (16:9 changed_pixels=108490, 4:3 pixels=786432)",
+      "failures": []
+    }
+  ]
+}

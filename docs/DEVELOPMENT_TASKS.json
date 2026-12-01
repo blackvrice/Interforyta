@@ -2065,13 +2065,16 @@
       "prerequisites": [
         "P15-10",
         "P16-09",
-        "P17-07"
+        "P17-07",
+        "P18-10"
       ],
       "acceptance": "same environment corpus, correctness first, CPU/GPU P50/95/99/1% low latency RAM/VRAM + null policy",
       "tests": "all target workloads repeated independent process; include original P10-01 runs",
-      "evidence": [],
+      "evidence": [
+        "P18_WINDOWS_NEW_PRODUCTS_BASELINE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "선행 Windows D3D12 신규 제품 3종 기준선(P18-10) 확보 완료. 기존 P10-01 통합 재실행·GPU 타임스탬프/VRAM 및 Linux/macOS 다중 플랫폼 기준선은 미완료."
     },
     {
       "id": "P18-02",
@@ -2200,6 +2203,25 @@
       "evidence": [],
       "blocked_conditions": "",
       "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+    },
+    {
+      "id": "P18-10",
+      "phase": "P18",
+      "title": "Windows D3D12 신규 제품 3종 (IDE / Designer / Game HUD) 통합 성능 기준선 실측",
+      "status": "done",
+      "scope": "tools/run_p18_windows_baseline.py로 gui_sdk_ide·gui_sdk_designer·gui_sdk_game_hud를 물리 GPU 및 WARP(validation-on) 독립 프로세스 직렬 반복 실행(warmup 1 + 측정 5회)하여 정확성 및 Wall P50/P95/P99 기준선을 benchmarks/results/phase18/2026-12-01/win-d3d12-baseline-01/에 보존",
+      "prerequisites": [
+        "P15-20",
+        "P16-14",
+        "P17-09"
+      ],
+      "acceptance": "신규 3종 제품 물리 GPU/WARP 독립 프로세스 30/30 정확성 PASS, Wall P50/P95/P99 집계, 미측정 GPU/VRAM null 정책 준수 및 불변 매니페스트 보존",
+      "tests": "py tools/run_p18_windows_baseline.py (36 runs: 6 warmup + 30/30 measured PASS; HW P50: IDE 1837.23ms, Designer 339.96ms, Game HUD 677.58ms)",
+      "evidence": [
+        "P18_WINDOWS_NEW_PRODUCTS_BASELINE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Windows D3D12 신규 제품 3종 기준선 범위): 독립 프로세스 직렬 실행 30/30 PASS(물리 GPU P50: IDE 1837.23ms, Designer 339.96ms, Game HUD 3D 677.58ms; WARP validation-on P50: 1959.11ms, 463.69ms, 854.24ms). 미측정 GPU/VRAM null 보존."
     },
     {
       "id": "P19-01",
