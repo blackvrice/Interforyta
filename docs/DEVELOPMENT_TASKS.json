@@ -2163,13 +2163,16 @@
       "scope": "incremental compile/reload vs clean, source update correctness",
       "prerequisites": [
         "P18-01",
-        "P14-07"
+        "P14-07",
+        "P18-12"
       ],
       "acceptance": "same outputs/cached artifacts, latency and CPU memory, invalid source preserves last good",
       "tests": "repeated code/style/schema change and no-op/clean build",
-      "evidence": [],
+      "evidence": [
+        "P18_WINDOWS_AOT_HOT_RELOAD_COST.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "Windows gxmlc.py 증분 AOT/상주 워커(--serve-jsonl) 최적화 및 Clean/Cached/상주 비교 실측은 P18-12 완료; 상위 P18-01 및 P14-07 런타임 핫 스왑·다중 OS 수용 후 완료."
     },
     {
       "id": "P18-08",
@@ -2242,6 +2245,23 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Windows D3D12 신규 제품 3종 Startup/Idle 범위): 3종 앱 실제 SwapChain 기동 수정 + GetMessageW 이벤트 구동 전환, 숨김 HWND 물리 GPU 반복 기동 18/18·20초 유휴 6/6 PASS, WARP 회귀 4/4 PASS."
+    },
+    {
+      "id": "P18-12",
+      "phase": "P18",
+      "title": "Windows GXML/GCSS 증분 AOT 빌드 및 Hot Reload 비용 최적화·실측",
+      "status": "done",
+      "scope": "tools/gxmlc.py에 (mtime_ns, size) 기반 컴파일러 해시 캐시 및 상주 증분 워커(--serve-jsonl) 추가, Clean CLI·Cached CLI·상주 워커 간 출력 SHA-256 동치성 및 invalid source last-good 보존 검증(tests/test_p18_incremental_aot_hot_reload.py, tools/run_p18_windows_aot_hot_reload.py)",
+      "prerequisites": [
+        "P18-10"
+      ],
+      "acceptance": "Clean/Cached/상주 워커 출력 SHA-256 동치성 72/72 PASS, invalid source last-good(바이트+mtime) 보존 18/18 PASS, 상주 워커 Working Set 계측 및 기존 GXML CTest 4/4 PASS",
+      "tests": "py tests/test_p18_incremental_aot_hot_reload.py 1/1 PASS; ctest -R gxml 4/4 PASS; py tools/run_p18_windows_aot_hot_reload.py (5 scenarios x 15 measured: worker P50 noop 30.67ms 5.59x, style 16.03ms 10.98x, markup 15.30ms 11.31x, schema 16.63ms 10.62x, invalid rollback 4.34ms 38.74x, WS 23.96 MiB)",
+      "evidence": [
+        "P18_WINDOWS_AOT_HOT_RELOAD_COST.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Windows GXML/GCSS 증분 AOT/Hot Reload 컴파일러 범위): 상주 --serve-jsonl 워커 Clean 대비 5.59x~38.74x 단축, 출력 동치성 72/72·last-good 보존 18/18·단위/CTest 5/5 PASS."
     },
     {
       "id": "P19-01",
