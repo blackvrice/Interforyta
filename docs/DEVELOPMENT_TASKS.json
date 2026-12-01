@@ -1375,13 +1375,16 @@
       "scope": "candidate debugger and DAP, breakpoint/watch/call stack, process ownership",
       "prerequisites": [
         "P15-03",
-        "P15-05"
+        "P15-05",
+        "P15-15"
       ],
       "acceptance": "debug real small executable, breakpoint/stack/watch/terminate; supports explicit user run",
       "tests": "fake DAP lifecycle + installed adapter actual target, cancellation",
-      "evidence": [],
+      "evidence": [
+        "P15_DEBUGGER_DAP_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "선행 portable Core Debugger/DAP 모델(P15-15) 완료. 실제 설치 DAP 어댑터 연동·소형 타깃 실행 파일 디버깅 E2E 및 IDE 디버거 UI 통합은 미구현·미검증."
     },
     {
       "id": "P15-08",
@@ -1508,6 +1511,23 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(portable Core 범위): TerminalSessionModel(strict UTF-8 청크 분할·입력 큐·취소/종료 플러시·reportToolMissing·wrong_thread 거부) 및 GitWorkspaceModel(porcelain=v1 원자 파싱·Unified Diff 줄 번호 추적·읽기 시 암묵적 변경 0·명시적 Stage/Unstage/Commit 프로포절·충돌/도구 부재/stale 거부) 구현 및 검증. Windows MSVC Release 63/63 + 설치 소비자 1/1 통과(Linux Docker GCC는 Docker Desktop 미실행으로 미실행)."
+    },
+    {
+      "id": "P15-15",
+      "phase": "P15",
+      "title": "Core Debugger/DAP 프레이밍·중단점·콜스택·워치·프로세스 소유권 portable 계약",
+      "status": "done",
+      "scope": "GraphicsUI::Core DapFrameDecoder 및 DebugSessionModel로 DAP Content-Length 프레이밍, launched_owned/attached_external 프로세스 소유권, 중단점·콜스택·워치·stop_generation 세대 검증 구현",
+      "prerequisites": [
+        "P15-13"
+      ],
+      "acceptance": "DAP 스트리밍 프레이밍 및 오류/상한 거부, launch/attach 소유권 기반 terminate/disconnect 분기, 중단점/콜스택/워치 세대 검증 및 지연 응답 stale_handle 거부, 설치 Core 소비자 검증",
+      "tests": "C++ DapFrameDecoder/DebugSessionModel framing/lifecycle/ownership/watch/stale tests, Windows Release 64/64 및 설치 Core 1/1 (Linux Docker는 Docker Desktop 미실행으로 미실행); 실제 설치 DAP 어댑터·타깃 실행 파일 E2E·IDE UI 통합은 P15-07에서 수용",
+      "evidence": [
+        "P15_DEBUGGER_DAP_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): DapFrameDecoder 및 DebugSessionModel 구현 및 검증(1바이트 분할 프레이밍·상한/헤더 오류 거부·launched_owned/attached_external terminate/disconnect 분기·중단점/콜스택/워치 stop_generation 세대 검증 및 requestStep 후 지연 워치 stale_handle 거부·wrong_thread 거부). Windows MSVC Release 64/64 + 설치 소비자 1/1 통과(Linux Docker GCC는 Docker Desktop 미실행으로 미실행)."
     },
     {
       "id": "P16-01",

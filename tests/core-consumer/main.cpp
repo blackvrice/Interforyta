@@ -3,6 +3,7 @@
 #include <graphics-ui/core/code_editor.hpp>
 #include <graphics-ui/core/command_bars.hpp>
 #include <graphics-ui/core/controls.hpp>
+#include <graphics-ui/core/debugger_dap.hpp>
 #include <graphics-ui/core/dialog_tooltip.hpp>
 #include <graphics-ui/core/document.hpp>
 #include <graphics-ui/core/document_ir.hpp>
@@ -159,6 +160,10 @@ int main(int argc, char** argv) {
         auto git = GitWorkspaceModel::create();
         const auto grev = git ? (*git)->loadStatusPorcelain("main", " M a.cpp\n") : std::unexpected(ErrorCode::out_of_memory);
         if (!grev || (*git)->mutationCount() != 0 || (*git)->unstagedEntries().size() != 1) return 1;
+
+        auto dbg = DebugSessionModel::create();
+        const auto dsid = dbg ? (*dbg)->beginLaunch("lldb-dap", "app.exe") : std::unexpected(ErrorCode::out_of_memory);
+        if (!dsid || !(*dbg)->completeInitialize(*dsid) || !(*dbg)->requestTerminate(*dsid) || !(*dbg)->finishSession(*dsid, 0)) return 1;
     }
 
     {
