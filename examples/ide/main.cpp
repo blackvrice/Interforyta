@@ -12,6 +12,7 @@
 #include <graphics-ui/core/build_pipeline.hpp>
 #include <graphics-ui/core/component_tree.hpp>
 #include <graphics-ui/core/debugger_dap.hpp>
+#include <graphics-ui/core/designer_engine.hpp>
 #include <graphics-ui/core/ide_workspace.hpp>
 #include <graphics-ui/core/layout.hpp>
 #include <graphics-ui/core/profiler.hpp>
@@ -225,13 +226,15 @@ public:
         auto git = core::GitWorkspaceModel::create();
         auto prof = core::ProfilerSessionModel::create();
         auto dbg = core::DebugSessionModel::create();
-        if (!sh || !idx || !bp || !git || !prof || !dbg) return false;
+        auto dsg = core::DesignerEngine::create();
+        if (!sh || !idx || !bp || !git || !prof || !dbg || !dsg) return false;
         shell_ = std::move(*sh);
         index_ = std::move(*idx);
         build_ = std::move(*bp);
         git_ = std::move(*git);
         profiler_ = std::move(*prof);
         debugger_ = std::move(*dbg);
+        designer_ = std::move(*dsg);
         (void)debugger_->addWatch("active_frame");
 
         core::BuildPreset preset;
@@ -652,6 +655,60 @@ public:
         return true;
     }
 
+    bool syncDesignerFromActiveTab() {
+        const auto active = shell_->activeDocument();
+        if (!active || !*active) return false;
+        const auto info = shell_->documentInfo(**active);
+        const auto text = shell_->documentText(**active);
+        if (!info || !text || info->language != core::IdeDocumentLanguage::gxml) return false;
+        if (!designer_->loadDocument(*text, "")) return false;
+        if (!designer_->nodes().empty() && designer_->selectedIds().empty()) {
+            (void)designer_->selectNodes({designer_->nodes().back().id});
+        }
+        return true;
+    }
+
+    void setDesignerSplit(bool enabled) {
+        designer_split_ = enabled;
+        if (enabled) {
+            (void)syncDesignerFromActiveTab();
+            status_note_ = "Designer Split View ON";
+        } else {
+            status_note_ = "Designer Split View OFF";
+        }
+    }
+
+    bool insertDesignerButtonInIde(std::string_view label) {
+        if (!syncDesignerFromActiveTab()) return false;
+        const auto active = shell_->activeDocument();
+        if (!active || !*active) return false;
+        const auto info = shell_->documentInfo(**active);
+        const auto orig = shell_->documentText(**active);
+        if (!info || !orig) return false;
+
+        const auto* root = designer_->findNode("root");
+        if (!root) return false;
+        const std::size_t close_pos = designer_->gxmlSource().rfind("</" + root->tag + ">");
+        if (close_pos == std::string::npos) return false;
+        const std::string new_id = "ide-btn-" + std::to_string(++designer_widget_seq_);
+        const std::string snippet =
+            "  <Button id=\"" + new_id + "\" text=\"" + std::string(label) + "\" />\n";
+        const auto tx = designer_->applyPatches(
+            designer_->revision(),
+            {core::DesignerTextPatch{core::DesignerSourceKind::gxml, close_pos, close_pos, snippet}});
+        if (!tx) return false;
+        (void)designer_->selectNodes({new_id});
+
+        // IDE의 실제 열린 GXML 문서 탭에 동기화(dirty 상태 반영)
+        const auto edited = shell_->editDocument(
+            **active,
+            info->revision,
+            core::TextDocumentEdit{0, orig->size(), designer_->gxmlSource()});
+        if (!edited) return false;
+        status_note_ = "Designer inserted #" + new_id + " -> synced to " + info->path;
+        return true;
+    }
+
     core::Result<core::DisplayList> buildFrame(double width, double height) {
         hit_regions_.clear();
         auto tree_res = core::ComponentTree::create();
@@ -703,6 +760,7 @@ public:
             draws.push_back(core::DrawText{{x + 10, 10, w - 16, 20}, kUiFont, 12.0, std::string(label), pal.text_primary});
             hit_regions_.push_back(HitRegion{r, "button", std::string(action), 0});
         };
+        add_button(width - 556.0, 114.0, designer_split_ ? "Designer: ON" : "Designer Split", "toggle_designer");
         add_button(width - 434.0, 96.0, "Save (Ctrl+S)", "save");
         add_button(width - 330.0, 96.0, "Build (F7)", "build");
         add_button(width - 226.0, 104.0, "Search (Ctrl+F)", "search_mode");
@@ -811,7 +869,36 @@ public:
             }
         }
 
-        // 4. 하단 3탭 패널 (Output / Search / Git)
+        // 3.5. 내장 Visual Designer Split Preview (활성 .gxml 탭과 양방향 동기화)
+        if (designer_split_) {
+            const double dsg_w = std::max(260.0, editor_w * 0.44);
+            const double dsg_x = editor_x + editor_w - dsg_w;
+            draws.push_back(core::FillRect{{dsg_x, code_y, dsg_w, code_h}, {18, 20, 26, 255}});
+            draws.push_back(core::FillRect{{dsg_x, code_y, 1.0, code_h}, pal.border});
+            draws.push_back(core::DrawText{{dsg_x + 10, code_y + 8, dsg_w - 110, 18}, kUiFont, 12.0, "EMBEDDED DESIGNER", pal.accent});
+
+            const core::LayoutRect add_btn_r{dsg_x + dsg_w - 96.0, code_y + 4.0, 86.0, 22.0};
+            draws.push_back(core::FillRect{add_btn_r, pal.button_bg});
+            draws.push_back(core::DrawText{{add_btn_r.x + 10, add_btn_r.y + 3, 70, 16}, kUiFont, 11.5, "+ Button", pal.text_primary});
+            hit_regions_.push_back(HitRegion{add_btn_r, "button", "dsg_add_btn", 0});
+
+            const std::string sel_id = designer_->selectedIds().empty() ? std::string() : designer_->selectedIds().front();
+            double wy = code_y + 36.0;
+            for (const auto& n : designer_->nodes()) {
+                if (n.id == "root") continue;
+                const core::LayoutRect wr{dsg_x + 16.0, wy, std::max(120.0, dsg_w - 32.0), 34.0};
+                draws.push_back(core::FillRect{wr, n.tag == "Button" ? core::RenderColor{37, 99, 235, 255} : core::RenderColor{40, 45, 56, 255}});
+                if (n.id == sel_id) {
+                    draws.push_back(core::FillRect{{wr.x - 2, wr.y - 2, wr.width + 4, 2}, pal.accent});
+                    draws.push_back(core::FillRect{{wr.x - 2, wr.y + wr.height, wr.width + 4, 2}, pal.accent});
+                }
+                draws.push_back(core::DrawText{{wr.x + 10, wr.y + 8, wr.width - 20, 18}, kUiFont, 12.5, "<" + n.tag + "> #" + n.id, {255, 255, 255, 255}});
+                hit_regions_.push_back(HitRegion{wr, "dsg_node", n.id, 0});
+                wy += 44.0;
+            }
+        }
+
+        // 4. 하단 5탭 패널 (Output / Search / Git / Profiler / Debugger)
         const double out_y = main_y + editor_h;
         draws.push_back(core::FillRect{{editor_x, out_y, editor_w, output_h}, pal.output_bg});
         draws.push_back(core::FillRect{{editor_x, out_y, editor_w, 1}, pal.border});
@@ -972,6 +1059,9 @@ public:
                     (void)stagePathExplicit(h.target);
                 } else if (h.kind == "git_unstage") {
                     (void)unstagePathExplicit(h.target);
+                } else if (h.kind == "dsg_node") {
+                    (void)designer_->selectNodes({h.target});
+                    status_note_ = "Designer selected #" + h.target;
                 } else if (h.kind == "button") {
                     if (h.target == "save") (void)saveActiveTabToDisk();
                     else if (h.target == "build") (void)runBuildCommand();
@@ -984,6 +1074,8 @@ public:
                     else if (h.target == "dbg_step") (void)stepOverDebug();
                     else if (h.target == "dbg_term") (void)terminateDebugSession();
                     else if (h.target == "dbg_bp") (void)toggleBreakpointAtCursor();
+                    else if (h.target == "toggle_designer") setDesignerSplit(!designer_split_);
+                    else if (h.target == "dsg_add_btn") (void)insertDesignerButtonInIde("IDE Split Btn");
                 }
                 return;
             }
@@ -997,6 +1089,7 @@ public:
     core::WorkspaceIndex& index() noexcept { return *index_; }
     core::ProfilerSessionModel& profiler() noexcept { return *profiler_; }
     core::DebugSessionModel& debugger() noexcept { return *debugger_; }
+    core::DesignerEngine& designer() noexcept { return *designer_; }
     const std::optional<core::ProfilerAggregateReport>& lastProfileReport() const noexcept { return last_profile_report_; }
     std::size_t dapOutboundCount() const noexcept { return dap_outbound_count_; }
     const std::vector<core::WorkspaceSearchHit>& searchHits() const noexcept { return search_hits_; }
@@ -1007,6 +1100,8 @@ private:
     std::string status_note_{"Ready"};
     BottomPanelTab bottom_tab_{BottomPanelTab::output};
     bool search_input_active_{false};
+    bool designer_split_{false};
+    std::uint64_t designer_widget_seq_{0};
     std::string search_query_;
     std::vector<core::WorkspaceSearchHit> search_hits_;
     std::unordered_map<core::TabId, EditorViewState> view_states_;
@@ -1021,6 +1116,7 @@ private:
     std::unique_ptr<core::GitWorkspaceModel> git_;
     std::unique_ptr<core::ProfilerSessionModel> profiler_;
     std::unique_ptr<core::DebugSessionModel> debugger_;
+    std::unique_ptr<core::DesignerEngine> designer_;
     std::unique_ptr<sdk::Renderer> renderer_;
     std::vector<HitRegion> hit_regions_;
 };
@@ -1121,6 +1217,20 @@ int runOffscreenVerification(bool use_warp) {
     if (!app.launchDebugSession() || !app.stepOverDebug() || !app.terminateDebugSession() ||
         app.dapOutboundCount() < 5) {
         std::cerr << "DebugSessionModel DAP lifecycle failed\n";
+        return 1;
+    }
+
+    // 5. IDE 내부 .gxml 탭 열기 -> Embedded Designer Split -> 위젯 삽입 -> IDE 문서 동기화 & 디스크 저장 검증
+    if (!app.openFileTab("ui/view.gxml")) return 1;
+    app.setDesignerSplit(true);
+    if (!app.insertDesignerButtonInIde("IDE Split Btn") || !app.saveActiveTabToDisk()) {
+        std::cerr << "Embedded Designer split edit & disk save failed\n";
+        return 1;
+    }
+    const auto saved_gxml = readTextFile(temp_proj / "ui" / "view.gxml");
+    if (!saved_gxml || saved_gxml->find("IDE Split Btn") == std::string::npos ||
+        app.designer().nodes().size() < 3) {
+        std::cerr << "Embedded Designer GXML sync verification failed\n";
         return 1;
     }
 

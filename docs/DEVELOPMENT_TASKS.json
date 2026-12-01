@@ -1774,13 +1774,16 @@
       "scope": "selection/zoom/panel state, dirty document and restore, reusable engine public consumer",
       "prerequisites": [
         "P16-07",
-        "P15-10"
+        "P15-10",
+        "P16-13"
       ],
       "acceptance": "restart restore and damaged state handling, independent Designer engine and IDE tab",
       "tests": "external engine consumer build, actual edit/close/reopen workflow",
-      "evidence": [],
+      "evidence": [
+        "P16_WIN32_D3D12_IDE_DESIGNER_SPLIT.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "선행 Windows IDE 내장 Designer Split 연동(P16-13) 완료. 선택/줌/패널 상태 디스크 영속화·독립 공개 소비자 및 3 OS 수용은 미완료."
     },
     {
       "id": "P16-09",
@@ -1850,6 +1853,24 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Windows Win32+D3D12 기즈모/프리뷰 범위): gui_sdk_designer.exe에서 마우스 드래그 이동·우하단 리사이즈·8px 그리드 스냅/정렬 가이드·Desktop/Tablet/Mobile 반응형 프리뷰 및 GCSS 최소 패치 저장을 구현·검증. D3D12 WARP validation-on 2/2 PASS 및 물리 GPU PASS(changed_pixels=215210, nodes=4)."
+    },
+    {
+      "id": "P16-13",
+      "phase": "P16",
+      "title": "Windows Native IDE 내장 Visual Designer Split Preview 및 양방향 GXML 연동",
+      "status": "done",
+      "scope": "gui_sdk_ide.exe 내부에 DesignerEngine을 내장 연동해 Designer Split 토글로 활성 .gxml 탭 우측에 Live Canvas를 렌더링하고 위젯 선택·+ Button 삽입을 IdeWorkspaceShell 문서 버퍼 및 디스크 .gxml에 양방향 동기화",
+      "prerequisites": [
+        "P15-20",
+        "P16-10"
+      ],
+      "acceptance": "IDE 내 .gxml 탭에서 Embedded Designer Split 활성화·위젯 삽입·IDE 문서 버퍼 동기화 및 디스크 저장, D3D12 WARP(validation-on)/물리 GPU 렌더링 픽셀 변화 검증",
+      "tests": "sdk_ide_mvp_warp (D3D12 WARP validation-on 1/1 PASS) + gui_sdk_ide.exe --verify (물리 GPU PASS, changed_pixels=219955, dap_frames=6, prof_frames=2)",
+      "evidence": [
+        "P16_WIN32_D3D12_IDE_DESIGNER_SPLIT.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Windows Win32+D3D12 IDE 내장 Designer 연동 범위): gui_sdk_ide.exe에서 .gxml 탭과 DesignerEngine 양방향 Split Preview·위젯 삽입·디스크 저장을 구현·검증. D3D12 WARP validation-on 2/2 PASS 및 물리 GPU PASS(changed_pixels=219955)."
     },
     {
       "id": "P17-01",
