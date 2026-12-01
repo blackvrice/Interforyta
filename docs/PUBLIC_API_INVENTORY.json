@@ -1,0 +1,2340 @@
+{
+  "schema_version": 1,
+  "package": "GraphicsUI",
+  "target": "GraphicsUI::Core",
+  "namespace": "graphics_ui::core",
+  "version": "0.0.1",
+  "sdk_default_mode": "SNAPSHOT",
+  "header_count": 41,
+  "symbol_count": 428,
+  "dependency_lock": {
+    "keys": [
+      "dear-imgui",
+      "freetype",
+      "graphics-sdk",
+      "linux-pangoft2",
+      "linux-x11-host",
+      "linux-x11-xim-fixture",
+      "qt-quick",
+      "reviewed_on",
+      "rmlui",
+      "schema_version",
+      "slint",
+      "tree-sitter-study"
+    ],
+    "present": true
+  },
+  "third_party_notices": "THIRD_PARTY_NOTICES.md",
+  "headers": [
+    {
+      "header": "graphics-ui/core/animation.hpp",
+      "includes": [
+        "graphics-ui/core/render.hpp",
+        "chrono"
+      ],
+      "symbols": [
+        {
+          "kind": "enum_class",
+          "name": "AnimationEasing"
+        },
+        {
+          "kind": "struct",
+          "name": "AnimationFrame"
+        },
+        {
+          "kind": "using",
+          "name": "AnimationTime"
+        },
+        {
+          "kind": "class",
+          "name": "VisualAnimation"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/application_host.hpp",
+      "includes": [
+        "graphics-ui/core/controls.hpp",
+        "graphics-ui/core/text.hpp",
+        "chrono",
+        "functional",
+        "string",
+        "string_view"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "ApplicationHost"
+        },
+        {
+          "kind": "class",
+          "name": "HostCompositionHandle"
+        },
+        {
+          "kind": "struct",
+          "name": "HostScrollEvent"
+        },
+        {
+          "kind": "enum_class",
+          "name": "HostScrollUnit"
+        },
+        {
+          "kind": "enum_class",
+          "name": "HostTextAction"
+        },
+        {
+          "kind": "struct",
+          "name": "HostTextEvent"
+        },
+        {
+          "kind": "struct",
+          "name": "HostWindowCallbacks"
+        },
+        {
+          "kind": "struct",
+          "name": "HostWindowContext"
+        },
+        {
+          "kind": "class",
+          "name": "HostWindowHandle"
+        },
+        {
+          "kind": "struct",
+          "name": "HostWindowMetrics"
+        },
+        {
+          "kind": "struct",
+          "name": "HostWindowState"
+        },
+        {
+          "kind": "enum_class",
+          "name": "LogicalKey"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/build_pipeline.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "thread",
+        "unordered_map",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "BuildDiagnostic"
+        },
+        {
+          "kind": "enum_class",
+          "name": "BuildDiagnosticSeverity"
+        },
+        {
+          "kind": "class",
+          "name": "BuildPipelineModel"
+        },
+        {
+          "kind": "struct",
+          "name": "BuildPreset"
+        },
+        {
+          "kind": "enum_class",
+          "name": "BuildRunState"
+        },
+        {
+          "kind": "struct",
+          "name": "BuildRunSummary"
+        },
+        {
+          "kind": "struct",
+          "name": "BuildSourceMapEntry"
+        },
+        {
+          "kind": "enum_class",
+          "name": "BuildStage"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/code_editor.hpp",
+      "includes": [
+        "graphics-ui/core/controls.hpp",
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "graphics-ui/core/render.hpp",
+        "graphics-ui/core/text.hpp",
+        "graphics-ui/core/text_document.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "optional",
+        "span",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "CodeEditorCompositionState"
+        },
+        {
+          "kind": "struct",
+          "name": "CodeEditorConfig"
+        },
+        {
+          "kind": "struct",
+          "name": "CodeEditorFoldRange"
+        },
+        {
+          "kind": "class",
+          "name": "CodeEditorModel"
+        },
+        {
+          "kind": "enum_class",
+          "name": "CodeEditorMove"
+        },
+        {
+          "kind": "struct",
+          "name": "CodeEditorSearchOptions"
+        },
+        {
+          "kind": "struct",
+          "name": "CodeEditorSelection"
+        },
+        {
+          "kind": "struct",
+          "name": "CodeEditorViewportFrame"
+        },
+        {
+          "kind": "struct",
+          "name": "CodeEditorVisibleLine"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/command_bars.hpp",
+      "includes": [
+        "graphics-ui/core/application_host.hpp",
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "span",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "CommandBarKeyResult"
+        },
+        {
+          "kind": "using",
+          "name": "CommandId"
+        },
+        {
+          "kind": "class",
+          "name": "CommandRegistry"
+        },
+        {
+          "kind": "struct",
+          "name": "CommandSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "RibbonFrame"
+        },
+        {
+          "kind": "struct",
+          "name": "RibbonGroupLayout"
+        },
+        {
+          "kind": "struct",
+          "name": "RibbonGroupSpec"
+        },
+        {
+          "kind": "class",
+          "name": "RibbonModel"
+        },
+        {
+          "kind": "struct",
+          "name": "RibbonTabSpec"
+        },
+        {
+          "kind": "enum_class",
+          "name": "StatusAlignment"
+        },
+        {
+          "kind": "struct",
+          "name": "StatusBarFrame"
+        },
+        {
+          "kind": "class",
+          "name": "StatusBarModel"
+        },
+        {
+          "kind": "struct",
+          "name": "StatusSegmentLayout"
+        },
+        {
+          "kind": "struct",
+          "name": "StatusSegmentSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "ToolbarFrame"
+        },
+        {
+          "kind": "struct",
+          "name": "ToolbarItemSpec"
+        },
+        {
+          "kind": "class",
+          "name": "ToolbarModel"
+        },
+        {
+          "kind": "struct",
+          "name": "ToolbarVisibleItem"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/component_tree.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "ComponentHandle"
+        },
+        {
+          "kind": "struct",
+          "name": "ComponentInfo"
+        },
+        {
+          "kind": "using",
+          "name": "ComponentKey"
+        },
+        {
+          "kind": "struct",
+          "name": "ComponentSnapshot"
+        },
+        {
+          "kind": "struct",
+          "name": "ComponentSpec"
+        },
+        {
+          "kind": "class",
+          "name": "ComponentTree"
+        },
+        {
+          "kind": "using",
+          "name": "ComponentType"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/controls.hpp",
+      "includes": [
+        "graphics-ui/core/input_dispatcher.hpp",
+        "graphics-ui/core/style.hpp",
+        "functional",
+        "limits"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "Button"
+        },
+        {
+          "kind": "struct",
+          "name": "ButtonInteraction"
+        },
+        {
+          "kind": "class",
+          "name": "ComboBox"
+        },
+        {
+          "kind": "struct",
+          "name": "ComboInteraction"
+        },
+        {
+          "kind": "struct",
+          "name": "ControlVisualState"
+        },
+        {
+          "kind": "class",
+          "name": "Slider"
+        },
+        {
+          "kind": "struct",
+          "name": "SliderInteraction"
+        },
+        {
+          "kind": "struct",
+          "name": "SliderRange"
+        },
+        {
+          "kind": "struct",
+          "name": "TextEdit"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TextEditAction"
+        },
+        {
+          "kind": "struct",
+          "name": "TextEditCallbacks"
+        },
+        {
+          "kind": "class",
+          "name": "TextInput"
+        },
+        {
+          "kind": "struct",
+          "name": "TextSelection"
+        },
+        {
+          "kind": "class",
+          "name": "Toggle"
+        },
+        {
+          "kind": "struct",
+          "name": "ToggleInteraction"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/core.hpp",
+      "includes": [
+        "graphics-ui/core/version.hpp",
+        "cstddef",
+        "expected",
+        "memory_resource",
+        "span"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "ByteBuffer"
+        },
+        {
+          "kind": "enum_class",
+          "name": "ErrorCode"
+        },
+        {
+          "kind": "using",
+          "name": "Result"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/data_views.hpp",
+      "includes": [
+        "graphics-ui/core/scroll.hpp",
+        "string",
+        "string_view",
+        "variant"
+      ],
+      "symbols": [
+        {
+          "kind": "using",
+          "name": "TableCell"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TableCellKind"
+        },
+        {
+          "kind": "struct",
+          "name": "TableCellView"
+        },
+        {
+          "kind": "struct",
+          "name": "TableColumn"
+        },
+        {
+          "kind": "struct",
+          "name": "TableFilter"
+        },
+        {
+          "kind": "struct",
+          "name": "TableQuery"
+        },
+        {
+          "kind": "struct",
+          "name": "TableRow"
+        },
+        {
+          "kind": "struct",
+          "name": "TableSort"
+        },
+        {
+          "kind": "class",
+          "name": "TableView"
+        },
+        {
+          "kind": "struct",
+          "name": "TreeItem"
+        },
+        {
+          "kind": "struct",
+          "name": "TreeRowView"
+        },
+        {
+          "kind": "class",
+          "name": "TreeView"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/debugger_dap.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "thread",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "DapFrameDecoder"
+        },
+        {
+          "kind": "struct",
+          "name": "DebugBreakpoint"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DebugProcessOwnership"
+        },
+        {
+          "kind": "class",
+          "name": "DebugSessionModel"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DebugSessionState"
+        },
+        {
+          "kind": "struct",
+          "name": "DebugSessionSummary"
+        },
+        {
+          "kind": "struct",
+          "name": "DebugStackFrame"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DebugStepKind"
+        },
+        {
+          "kind": "struct",
+          "name": "DebugWatchEntry"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/designer_engine.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "thread",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "DesignerEngine"
+        },
+        {
+          "kind": "struct",
+          "name": "DesignerNodeSpan"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DesignerSourceKind"
+        },
+        {
+          "kind": "struct",
+          "name": "DesignerTextPatch"
+        },
+        {
+          "kind": "struct",
+          "name": "DesignerTransactionResult"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/dialog_tooltip.hpp",
+      "includes": [
+        "graphics-ui/core/application_host.hpp",
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "DialogCloseInfo"
+        },
+        {
+          "kind": "using",
+          "name": "DialogId"
+        },
+        {
+          "kind": "struct",
+          "name": "DialogInputResult"
+        },
+        {
+          "kind": "struct",
+          "name": "DialogLayoutEntry"
+        },
+        {
+          "kind": "class",
+          "name": "DialogManager"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DialogModality"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DialogResultKind"
+        },
+        {
+          "kind": "struct",
+          "name": "DialogSpec"
+        },
+        {
+          "kind": "class",
+          "name": "TooltipController"
+        },
+        {
+          "kind": "struct",
+          "name": "TooltipFrame"
+        },
+        {
+          "kind": "struct",
+          "name": "TooltipSpec"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TooltipState"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/docking.hpp",
+      "includes": [
+        "graphics-ui/core/layout.hpp"
+      ],
+      "symbols": [
+        {
+          "kind": "enum_class",
+          "name": "DockAxis"
+        },
+        {
+          "kind": "struct",
+          "name": "DockDividerBox"
+        },
+        {
+          "kind": "struct",
+          "name": "DockDividerKey"
+        },
+        {
+          "kind": "struct",
+          "name": "DockFloatingBounds"
+        },
+        {
+          "kind": "struct",
+          "name": "DockFloatingPane"
+        },
+        {
+          "kind": "struct",
+          "name": "DockFrame"
+        },
+        {
+          "kind": "struct",
+          "name": "DockGroupBox"
+        },
+        {
+          "kind": "class",
+          "name": "DockLayout"
+        },
+        {
+          "kind": "struct",
+          "name": "DockMetrics"
+        },
+        {
+          "kind": "using",
+          "name": "DockPaneId"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DockSide"
+        },
+        {
+          "kind": "struct",
+          "name": "DockTabBox"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/document.hpp",
+      "includes": [
+        "graphics-ui/core/controls.hpp",
+        "graphics-ui/core/state_store.hpp"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "Document"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentAnchor"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentBindingWrite"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentCommand"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentCompositionState"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentField"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentHost"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DocumentKind"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentMountTarget"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentNode"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DocumentRelation"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentReloadResult"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentRule"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentScrollOffset"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentSelectorPart"
+        },
+        {
+          "kind": "class",
+          "name": "DocumentSession"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DocumentState"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentStyle"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/document_ir.hpp",
+      "includes": [
+        "graphics-ui/core/document.hpp",
+        "array"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "DocumentIr"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentIrCommand"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentIrField"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentIrResource"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentNodeSource"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentSource"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DocumentSourceKind"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentSourceSpan"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentTopology"
+        },
+        {
+          "kind": "struct",
+          "name": "DocumentTopologyNode"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/drag_drop.hpp",
+      "includes": [
+        "graphics-ui/core/application_host.hpp",
+        "graphics-ui/core/component_tree.hpp",
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "graphics-ui/core/render.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "span",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "DragDropManager"
+        },
+        {
+          "kind": "struct",
+          "name": "DragDropResult"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DragOperation"
+        },
+        {
+          "kind": "struct",
+          "name": "DragPayload"
+        },
+        {
+          "kind": "using",
+          "name": "DragSessionId"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DragSessionOutcome"
+        },
+        {
+          "kind": "struct",
+          "name": "DragVisualState"
+        },
+        {
+          "kind": "struct",
+          "name": "DropTargetSpec"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/game_runtime.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "array",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "span",
+        "string",
+        "string_view",
+        "thread",
+        "unordered_set",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "GameHostEvent"
+        },
+        {
+          "kind": "enum_class",
+          "name": "GameInputOwner"
+        },
+        {
+          "kind": "struct",
+          "name": "GameRuntimeCapabilities"
+        },
+        {
+          "kind": "class",
+          "name": "GameRuntimeHost"
+        },
+        {
+          "kind": "struct",
+          "name": "GameUiBudget"
+        },
+        {
+          "kind": "enum_class",
+          "name": "GamepadKey"
+        },
+        {
+          "kind": "enum_class",
+          "name": "HudAnchor"
+        },
+        {
+          "kind": "struct",
+          "name": "HudDocumentSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "HudViewportSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "HudWidgetSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "ResolvedHudWidget"
+        },
+        {
+          "kind": "struct",
+          "name": "ResolvedWorldUiItem"
+        },
+        {
+          "kind": "struct",
+          "name": "WorldCameraMatrix"
+        },
+        {
+          "kind": "struct",
+          "name": "WorldUiAnchorSpec"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/ide_workspace.hpp",
+      "includes": [
+        "graphics-ui/core/command_bars.hpp",
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/docking.hpp",
+        "graphics-ui/core/splitter_tabs.hpp",
+        "graphics-ui/core/text_document.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "thread",
+        "unordered_map",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "IdeCloseDecision"
+        },
+        {
+          "kind": "enum_class",
+          "name": "IdeDocumentLanguage"
+        },
+        {
+          "kind": "struct",
+          "name": "IdeFileEntry"
+        },
+        {
+          "kind": "struct",
+          "name": "IdeOpenDocumentInfo"
+        },
+        {
+          "kind": "struct",
+          "name": "IdeProjectSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "IdeRecentProject"
+        },
+        {
+          "kind": "enum_class",
+          "name": "IdeShellMode"
+        },
+        {
+          "kind": "class",
+          "name": "IdeWorkspaceShell"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/input_dispatcher.hpp",
+      "includes": [
+        "graphics-ui/core/component_tree.hpp",
+        "compare",
+        "variant"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "DispatchResult"
+        },
+        {
+          "kind": "enum_class",
+          "name": "EventPhase"
+        },
+        {
+          "kind": "struct",
+          "name": "EventReply"
+        },
+        {
+          "kind": "enum_class",
+          "name": "FocusDirection"
+        },
+        {
+          "kind": "class",
+          "name": "InputDispatcher"
+        },
+        {
+          "kind": "using",
+          "name": "InputEvent"
+        },
+        {
+          "kind": "enum_class",
+          "name": "KeyAction"
+        },
+        {
+          "kind": "struct",
+          "name": "KeyChord"
+        },
+        {
+          "kind": "using",
+          "name": "KeyCode"
+        },
+        {
+          "kind": "struct",
+          "name": "KeyEvent"
+        },
+        {
+          "kind": "enum_class",
+          "name": "KeyModifiers"
+        },
+        {
+          "kind": "enum_class",
+          "name": "PointerAction"
+        },
+        {
+          "kind": "enum_class",
+          "name": "PointerButton"
+        },
+        {
+          "kind": "struct",
+          "name": "PointerEvent"
+        },
+        {
+          "kind": "using",
+          "name": "PointerId"
+        },
+        {
+          "kind": "struct",
+          "name": "RoutedEvent"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/inspection.hpp",
+      "includes": [
+        "graphics-ui/core/layout.hpp"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "ComponentInspector"
+        },
+        {
+          "kind": "struct",
+          "name": "InspectedComponent"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/language_service.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/text_document.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "optional",
+        "span",
+        "string",
+        "string_view",
+        "variant",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "CompletionItem"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DiagnosticSeverity"
+        },
+        {
+          "kind": "struct",
+          "name": "LanguageDiagnostic"
+        },
+        {
+          "kind": "struct",
+          "name": "LanguageLocation"
+        },
+        {
+          "kind": "class",
+          "name": "LspClientSession"
+        },
+        {
+          "kind": "using",
+          "name": "LspEvent"
+        },
+        {
+          "kind": "class",
+          "name": "LspFrameDecoder"
+        },
+        {
+          "kind": "struct",
+          "name": "LspPosition"
+        },
+        {
+          "kind": "struct",
+          "name": "LspRange"
+        },
+        {
+          "kind": "struct",
+          "name": "LspRequestError"
+        },
+        {
+          "kind": "struct",
+          "name": "LspServerInitialized"
+        },
+        {
+          "kind": "enum_class",
+          "name": "LspSessionState"
+        },
+        {
+          "kind": "struct",
+          "name": "LspSessionStats"
+        },
+        {
+          "kind": "struct",
+          "name": "VersionedCompletionList"
+        },
+        {
+          "kind": "struct",
+          "name": "VersionedDiagnostics"
+        },
+        {
+          "kind": "struct",
+          "name": "VersionedHoverResult"
+        },
+        {
+          "kind": "struct",
+          "name": "VersionedNavigationResult"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/layout.hpp",
+      "includes": [
+        "graphics-ui/core/component_tree.hpp"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "LayoutBox"
+        },
+        {
+          "kind": "class",
+          "name": "LayoutCache"
+        },
+        {
+          "kind": "enum_class",
+          "name": "LayoutCacheDecision"
+        },
+        {
+          "kind": "struct",
+          "name": "LayoutConstraints"
+        },
+        {
+          "kind": "struct",
+          "name": "LayoutDiagnostics"
+        },
+        {
+          "kind": "struct",
+          "name": "LayoutFailure"
+        },
+        {
+          "kind": "enum_class",
+          "name": "LayoutFailureReason"
+        },
+        {
+          "kind": "class",
+          "name": "LayoutFrame"
+        },
+        {
+          "kind": "struct",
+          "name": "LayoutIncrementalStats"
+        },
+        {
+          "kind": "struct",
+          "name": "LayoutInsets"
+        },
+        {
+          "kind": "struct",
+          "name": "LayoutIntrinsicDiagnostic"
+        },
+        {
+          "kind": "enum_class",
+          "name": "LayoutKind"
+        },
+        {
+          "kind": "struct",
+          "name": "LayoutLimits"
+        },
+        {
+          "kind": "class",
+          "name": "LayoutMeasurement"
+        },
+        {
+          "kind": "struct",
+          "name": "LayoutNode"
+        },
+        {
+          "kind": "struct",
+          "name": "LayoutNodeDiagnostic"
+        },
+        {
+          "kind": "struct",
+          "name": "LayoutPoint"
+        },
+        {
+          "kind": "struct",
+          "name": "LayoutRect"
+        },
+        {
+          "kind": "struct",
+          "name": "LayoutSize"
+        },
+        {
+          "kind": "struct",
+          "name": "LayoutStyle"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/multi_selection.hpp",
+      "includes": [
+        "graphics-ui/core/application_host.hpp",
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/data_views.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "optional",
+        "span",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "enum_class",
+          "name": "HiddenSelectionPolicy"
+        },
+        {
+          "kind": "class",
+          "name": "MultiSelectionModel"
+        },
+        {
+          "kind": "struct",
+          "name": "MultiSelectionOptions"
+        },
+        {
+          "kind": "struct",
+          "name": "SelectionDelta"
+        },
+        {
+          "kind": "enum_class",
+          "name": "SelectionDeltaOp"
+        },
+        {
+          "kind": "struct",
+          "name": "SelectionKeyResult"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/node_graph.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "optional",
+        "span",
+        "string",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "using",
+          "name": "GraphEdgeId"
+        },
+        {
+          "kind": "struct",
+          "name": "GraphEdgeSpec"
+        },
+        {
+          "kind": "using",
+          "name": "GraphNodeId"
+        },
+        {
+          "kind": "struct",
+          "name": "GraphNodeSpec"
+        },
+        {
+          "kind": "enum_class",
+          "name": "GraphPortDirection"
+        },
+        {
+          "kind": "struct",
+          "name": "GraphPortHit"
+        },
+        {
+          "kind": "using",
+          "name": "GraphPortId"
+        },
+        {
+          "kind": "struct",
+          "name": "GraphPortSpec"
+        },
+        {
+          "kind": "enum_class",
+          "name": "GraphSelectionMode"
+        },
+        {
+          "kind": "struct",
+          "name": "GraphViewport"
+        },
+        {
+          "kind": "struct",
+          "name": "GraphVisibleEdge"
+        },
+        {
+          "kind": "struct",
+          "name": "GraphVisibleFrame"
+        },
+        {
+          "kind": "struct",
+          "name": "GraphVisibleNode"
+        },
+        {
+          "kind": "class",
+          "name": "NodeGraphModel"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/overlay.hpp",
+      "includes": [
+        "graphics-ui/core/application_host.hpp",
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "graphics-ui/core/render.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "optional",
+        "span",
+        "string",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "MenuBarItem"
+        },
+        {
+          "kind": "struct",
+          "name": "MenuItem"
+        },
+        {
+          "kind": "enum_class",
+          "name": "MenuItemKind"
+        },
+        {
+          "kind": "struct",
+          "name": "MenuMetrics"
+        },
+        {
+          "kind": "struct",
+          "name": "OverlayEventResult"
+        },
+        {
+          "kind": "using",
+          "name": "OverlayId"
+        },
+        {
+          "kind": "enum_class",
+          "name": "OverlayKind"
+        },
+        {
+          "kind": "struct",
+          "name": "OverlayLayerSnapshot"
+        },
+        {
+          "kind": "class",
+          "name": "OverlayManager"
+        },
+        {
+          "kind": "struct",
+          "name": "OverlayPlacement"
+        },
+        {
+          "kind": "struct",
+          "name": "OverlayRenderStyle"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/package_catalog.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "compare",
+        "cstdint",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "thread",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "PackageCatalogModel"
+        },
+        {
+          "kind": "enum_class",
+          "name": "PackageKind"
+        },
+        {
+          "kind": "struct",
+          "name": "PackageManifest"
+        },
+        {
+          "kind": "struct",
+          "name": "PackageRecord"
+        },
+        {
+          "kind": "enum_class",
+          "name": "PackageTrustState"
+        },
+        {
+          "kind": "struct",
+          "name": "SemVer"
+        },
+        {
+          "kind": "struct",
+          "name": "TemplateFileSpec"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/profiler.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "optional",
+        "string",
+        "thread",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "ProfilerAggregateReport"
+        },
+        {
+          "kind": "struct",
+          "name": "ProfilerFrameSample"
+        },
+        {
+          "kind": "struct",
+          "name": "ProfilerOverheadComparison"
+        },
+        {
+          "kind": "struct",
+          "name": "ProfilerPercentiles"
+        },
+        {
+          "kind": "struct",
+          "name": "ProfilerProvenance"
+        },
+        {
+          "kind": "class",
+          "name": "ProfilerSessionModel"
+        },
+        {
+          "kind": "enum_class",
+          "name": "ProfilerState"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/property_grid.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/render.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "span",
+        "string",
+        "string_view",
+        "variant",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "PropertyGridModel"
+        },
+        {
+          "kind": "struct",
+          "name": "PropertyGridOptions"
+        },
+        {
+          "kind": "struct",
+          "name": "PropertyRowView"
+        },
+        {
+          "kind": "struct",
+          "name": "PropertySchema"
+        },
+        {
+          "kind": "struct",
+          "name": "PropertyTargetEntry"
+        },
+        {
+          "kind": "using",
+          "name": "PropertyTargetId"
+        },
+        {
+          "kind": "using",
+          "name": "PropertyValue"
+        },
+        {
+          "kind": "enum_class",
+          "name": "PropertyValueKind"
+        },
+        {
+          "kind": "struct",
+          "name": "PropertyWrite"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/render.hpp",
+      "includes": [
+        "graphics-ui/core/layout.hpp",
+        "string",
+        "variant"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "DisplayList"
+        },
+        {
+          "kind": "using",
+          "name": "DrawCommand"
+        },
+        {
+          "kind": "struct",
+          "name": "DrawImage"
+        },
+        {
+          "kind": "struct",
+          "name": "DrawText"
+        },
+        {
+          "kind": "struct",
+          "name": "DropShadow"
+        },
+        {
+          "kind": "struct",
+          "name": "FillRect"
+        },
+        {
+          "kind": "using",
+          "name": "FontId"
+        },
+        {
+          "kind": "enum_class",
+          "name": "GradientAxis"
+        },
+        {
+          "kind": "struct",
+          "name": "ImageHandle"
+        },
+        {
+          "kind": "struct",
+          "name": "LinearGradient"
+        },
+        {
+          "kind": "class",
+          "name": "MockRenderer"
+        },
+        {
+          "kind": "struct",
+          "name": "PaintTransform"
+        },
+        {
+          "kind": "struct",
+          "name": "PopClip"
+        },
+        {
+          "kind": "struct",
+          "name": "PushClip"
+        },
+        {
+          "kind": "struct",
+          "name": "RecordedDraw"
+        },
+        {
+          "kind": "struct",
+          "name": "RenderColor"
+        },
+        {
+          "kind": "using",
+          "name": "RenderCommand"
+        },
+        {
+          "kind": "struct",
+          "name": "RenderNode"
+        },
+        {
+          "kind": "class",
+          "name": "RenderRecording"
+        },
+        {
+          "kind": "struct",
+          "name": "VisualState"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/resources.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/render.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "thread",
+        "unordered_map",
+        "utility",
+        "variant",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "ControlTemplate"
+        },
+        {
+          "kind": "struct",
+          "name": "FontResource"
+        },
+        {
+          "kind": "struct",
+          "name": "ResourceAlias"
+        },
+        {
+          "kind": "class",
+          "name": "ResourceDictionary"
+        },
+        {
+          "kind": "struct",
+          "name": "ResourceEntry"
+        },
+        {
+          "kind": "enum_class",
+          "name": "ResourceKind"
+        },
+        {
+          "kind": "struct",
+          "name": "ResourceScopeHandle"
+        },
+        {
+          "kind": "using",
+          "name": "ResourceValue"
+        },
+        {
+          "kind": "class",
+          "name": "TemplateRegistry"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeSpec"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/scroll.hpp",
+      "includes": [
+        "graphics-ui/core/layout.hpp",
+        "unordered_map"
+      ],
+      "symbols": [
+        {
+          "kind": "using",
+          "name": "ListItemKey"
+        },
+        {
+          "kind": "struct",
+          "name": "ListRange"
+        },
+        {
+          "kind": "struct",
+          "name": "ListRow"
+        },
+        {
+          "kind": "class",
+          "name": "ListView"
+        },
+        {
+          "kind": "class",
+          "name": "ScrollView"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/semantic_tree.hpp",
+      "includes": [
+        "graphics-ui/core/component_tree.hpp",
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "enum_class",
+          "name": "SemanticAction"
+        },
+        {
+          "kind": "using",
+          "name": "SemanticNodeId"
+        },
+        {
+          "kind": "struct",
+          "name": "SemanticNodeSpec"
+        },
+        {
+          "kind": "enum_class",
+          "name": "SemanticRole"
+        },
+        {
+          "kind": "struct",
+          "name": "SemanticSnapshot"
+        },
+        {
+          "kind": "struct",
+          "name": "SemanticSnapshotNode"
+        },
+        {
+          "kind": "enum_class",
+          "name": "SemanticState"
+        },
+        {
+          "kind": "class",
+          "name": "SemanticTree"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/splitter_tabs.hpp",
+      "includes": [
+        "graphics-ui/core/application_host.hpp",
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "span",
+        "string",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "SplitterFrame"
+        },
+        {
+          "kind": "class",
+          "name": "SplitterModel"
+        },
+        {
+          "kind": "enum_class",
+          "name": "SplitterOrientation"
+        },
+        {
+          "kind": "struct",
+          "name": "SplitterPaneSpec"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TabCloseOutcome"
+        },
+        {
+          "kind": "struct",
+          "name": "TabCloseResult"
+        },
+        {
+          "kind": "class",
+          "name": "TabControlModel"
+        },
+        {
+          "kind": "using",
+          "name": "TabId"
+        },
+        {
+          "kind": "struct",
+          "name": "TabItem"
+        },
+        {
+          "kind": "struct",
+          "name": "TabKeyResult"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/state_store.hpp",
+      "includes": [
+        "graphics-ui/core/component_tree.hpp",
+        "string",
+        "utility",
+        "variant"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "StateBindingField"
+        },
+        {
+          "kind": "struct",
+          "name": "StateBindingSnapshot"
+        },
+        {
+          "kind": "struct",
+          "name": "StateBindingSubscription"
+        },
+        {
+          "kind": "struct",
+          "name": "StateChange"
+        },
+        {
+          "kind": "class",
+          "name": "StateField"
+        },
+        {
+          "kind": "class",
+          "name": "StateReader"
+        },
+        {
+          "kind": "class",
+          "name": "StateSender"
+        },
+        {
+          "kind": "class",
+          "name": "StateStore"
+        },
+        {
+          "kind": "class",
+          "name": "StateSubscription"
+        },
+        {
+          "kind": "enum_class",
+          "name": "StateSubscriptionStatus"
+        },
+        {
+          "kind": "enum_class",
+          "name": "StateType"
+        },
+        {
+          "kind": "using",
+          "name": "StateValue"
+        },
+        {
+          "kind": "struct",
+          "name": "StateWrite"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/style.hpp",
+      "includes": [
+        "graphics-ui/core/render.hpp",
+        "string_view"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "ResolvedStyleNode"
+        },
+        {
+          "kind": "struct",
+          "name": "StyleChange"
+        },
+        {
+          "kind": "class",
+          "name": "StyleEngine"
+        },
+        {
+          "kind": "struct",
+          "name": "StyleError"
+        },
+        {
+          "kind": "enum_class",
+          "name": "StyleErrorCode"
+        },
+        {
+          "kind": "struct",
+          "name": "StyleFont"
+        },
+        {
+          "kind": "class",
+          "name": "StyleFrame"
+        },
+        {
+          "kind": "enum_class",
+          "name": "StyleLayer"
+        },
+        {
+          "kind": "struct",
+          "name": "StyleNode"
+        },
+        {
+          "kind": "struct",
+          "name": "StylePatch"
+        },
+        {
+          "kind": "struct",
+          "name": "StyleProperties"
+        },
+        {
+          "kind": "using",
+          "name": "StyleResult"
+        },
+        {
+          "kind": "struct",
+          "name": "StyleRule"
+        },
+        {
+          "kind": "struct",
+          "name": "StyleTokenRef"
+        },
+        {
+          "kind": "using",
+          "name": "StyleValue"
+        },
+        {
+          "kind": "struct",
+          "name": "StyleWidth"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeDefinition"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeToken"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/syntax.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/text_document.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "memory_resource",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "SyntaxHighlighter"
+        },
+        {
+          "kind": "struct",
+          "name": "SyntaxHighlighterOptions"
+        },
+        {
+          "kind": "enum_class",
+          "name": "SyntaxLanguage"
+        },
+        {
+          "kind": "struct",
+          "name": "SyntaxLineSpans"
+        },
+        {
+          "kind": "struct",
+          "name": "SyntaxMemoryUsage"
+        },
+        {
+          "kind": "struct",
+          "name": "SyntaxSpan"
+        },
+        {
+          "kind": "struct",
+          "name": "SyntaxSyncResult"
+        },
+        {
+          "kind": "enum_class",
+          "name": "SyntaxTokenKind"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/terminal_git.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "thread",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "enum_class",
+          "name": "GitActionKind"
+        },
+        {
+          "kind": "struct",
+          "name": "GitActionProposal"
+        },
+        {
+          "kind": "struct",
+          "name": "GitDiffLine"
+        },
+        {
+          "kind": "enum_class",
+          "name": "GitDiffLineKind"
+        },
+        {
+          "kind": "enum_class",
+          "name": "GitFileCode"
+        },
+        {
+          "kind": "struct",
+          "name": "GitStatusEntry"
+        },
+        {
+          "kind": "class",
+          "name": "GitWorkspaceModel"
+        },
+        {
+          "kind": "struct",
+          "name": "TerminalLine"
+        },
+        {
+          "kind": "class",
+          "name": "TerminalSessionModel"
+        },
+        {
+          "kind": "struct",
+          "name": "TerminalSessionSummary"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TerminalState"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TerminalStream"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/text.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "cstdint",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "TextBoundaries"
+        },
+        {
+          "kind": "struct",
+          "name": "TextFeedbackSpan"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TextFeedbackStyle"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/text_document.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/text.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "memory_resource",
+        "span",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "TextDocument"
+        },
+        {
+          "kind": "struct",
+          "name": "TextDocumentEdit"
+        },
+        {
+          "kind": "struct",
+          "name": "TextDocumentEditOptions"
+        },
+        {
+          "kind": "struct",
+          "name": "TextDocumentEditResult"
+        },
+        {
+          "kind": "struct",
+          "name": "TextDocumentLineRange"
+        },
+        {
+          "kind": "struct",
+          "name": "TextDocumentMemoryUsage"
+        },
+        {
+          "kind": "struct",
+          "name": "TextDocumentOptions"
+        },
+        {
+          "kind": "struct",
+          "name": "TextDocumentPosition"
+        },
+        {
+          "kind": "struct",
+          "name": "TextDocumentRange"
+        },
+        {
+          "kind": "class",
+          "name": "TextDocumentSnapshot"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/virtual_canvas.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "graphics-ui/core/render.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "using",
+          "name": "CanvasItemId"
+        },
+        {
+          "kind": "struct",
+          "name": "CanvasItemSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "CanvasViewport"
+        },
+        {
+          "kind": "struct",
+          "name": "RealizedCanvasItem"
+        },
+        {
+          "kind": "struct",
+          "name": "RealizedRow"
+        },
+        {
+          "kind": "struct",
+          "name": "RowHitResult"
+        },
+        {
+          "kind": "struct",
+          "name": "VirtualCanvasFrame"
+        },
+        {
+          "kind": "class",
+          "name": "VirtualCanvasModel"
+        },
+        {
+          "kind": "struct",
+          "name": "VirtualRowFrame"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/workspace_index.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "atomic",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "thread",
+        "unordered_map",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "WorkspaceCancelToken"
+        },
+        {
+          "kind": "class",
+          "name": "WorkspaceIndex"
+        },
+        {
+          "kind": "struct",
+          "name": "WorkspaceReplaceResult"
+        },
+        {
+          "kind": "struct",
+          "name": "WorkspaceSearchHit"
+        },
+        {
+          "kind": "struct",
+          "name": "WorkspaceSearchQuery"
+        },
+        {
+          "kind": "struct",
+          "name": "WorkspaceSearchResult"
+        },
+        {
+          "kind": "struct",
+          "name": "WorkspaceSymbol"
+        },
+        {
+          "kind": "enum_class",
+          "name": "WorkspaceSymbolKind"
+        },
+        {
+          "kind": "struct",
+          "name": "WorkspaceSymbolResult"
+        }
+      ]
+    }
+  ]
+}

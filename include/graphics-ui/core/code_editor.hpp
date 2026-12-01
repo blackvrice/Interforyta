@@ -67,7 +67,7 @@ struct CodeEditorSearchOptions {
 
 struct CodeEditorFoldRange {
     std::size_t start_line{};
-    std::size_t end_line{}; // inclusive; [start_line + 1, end_line] 숨김
+    std::size_t end_line{}; // inclusive; [start_line + 1, end_line] 숨김.
     bool operator==(const CodeEditorFoldRange&) const = default;
 };
 
@@ -148,7 +148,7 @@ public:
     [[nodiscard]] Result<bool> undo();
     [[nodiscard]] Result<bool> redo();
 
-    // 코드 접기(folding) 및 시각 행 ↔ 문서 행 매핑
+    // 코드 접기(folding) 및 시각 행 ↔ 문서 행 매핑.
     [[nodiscard]] Result<void> foldRange(std::size_t start_line, std::size_t end_line);
     [[nodiscard]] Result<bool> unfoldAt(std::size_t start_line) noexcept;
     void unfoldAll() noexcept;

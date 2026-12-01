@@ -133,7 +133,7 @@ struct StatusSegmentSpec {
     StatusAlignment alignment{StatusAlignment::left};
     double min_width{48.0};
     double preferred_width{120.0};
-    std::int32_t priority{0}; // 높을수록 좁은 창에서 유지
+    std::int32_t priority{0}; // 높을수록 좁은 창에서 유지.
     bool operator==(const StatusSegmentSpec&) const = default;
 };
 
