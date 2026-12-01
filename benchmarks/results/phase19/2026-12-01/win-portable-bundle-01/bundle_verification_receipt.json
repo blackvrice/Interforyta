@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "task_id": "P19-09",
+  "parent_task_ids": [
+    "P19-02",
+    "P19-07"
+  ],
+  "recorded_at_utc": "2026-12-01T10:01:42.949532+00:00",
+  "git_head": "b6e375b7ac3608aff65abe7c23e617e2ffca29b3",
+  "bundle": {
+    "name": "GraphicsUI-0.0.1-win64",
+    "version": "0.0.1",
+    "file_count": 77,
+    "uncompressed_bytes": 44777230,
+    "zip_bytes": 6211897,
+    "zip_sha256": "6768b6698b21cb96c64006ebac4e96f2ca8acf781795b2405017654b8e2367e5"
+  },
+  "clean_verification": {
+    "all_passed": true,
+    "checks": {
+      "manifest_integrity": {
+        "pass": true,
+        "errors": []
+      },
+      "ide_warp": {
+        "pass": true,
+        "returncode": 0,
+        "stdout": "sdk_ide_mvp_warp PASS (changed_pixels=219826, search_hits=1, git_mutations=2, diagnostics=1, dap_frames=6, prof_frames=2)"
+      },
+      "designer_start_screen_warp": {
+        "pass": true,
+        "returncode": 0,
+        "stdout": "sdk_designer_ide_start_screen_warp PASS (nodes=16, changed_pixels=19408)"
+      },
+      "game_hud_warp": {
+        "pass": true,
+        "returncode": 0,
+        "stdout": "sdk_game_hud_warp PASS (16:9 changed_pixels=108490, 4:3 pixels=786432)"
+      },
+      "ide_hardware_swapchain_smoke": {
+        "pass": true,
+        "returncode": 0,
+        "stdout": "STARTUP_IDLE_BENCH PASS app=ide mode=event_driven backend=hardware app_init_ms=689.211 window_surface_ms=9.423 first_present_ms=16.233 startup_total_ms=714.867 idle_wall_ms=252.603 idle_cpu_ms=0.000 idle_presents=0 loop_wakeups=2 working_se"
+      },
+      "offline_gxml_aot_parity": {
+        "pass": true,
+        "returncode": 0
+      },
+      "relocated_sdk_consumer": {
+        "pass": true,
+        "returncode": 0,
+        "stdout_tail": "p/relocated_consumer_build\n    Start 1: core_learning_counter_snapshot_contracts\n1/1 Test #1: core_learning_counter_snapshot_contracts ...   Passed    0.09 sec\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =   0.09 sec"
+      },
+      "tamper_detection_negative": {
+        "pass": true,
+        "detected_errors": [
+          "Size mismatch for README.txt: expected 929, got 937"
+        ]
+      },
+      "uninstall_data_boundary": {
+        "pass": true
+      }
+    }
+  }
+}
