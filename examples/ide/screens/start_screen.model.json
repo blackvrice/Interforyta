@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "fields": {
+    "workspace_status": {"type": "text"},
+    "recent_project_path": {"type": "text"}
+  },
+  "commands": {
+    "open_project": {"argument": null},
+    "new_project": {"argument": null},
+    "open_designer": {"argument": null},
+    "set_recent_path": {"argument": "text", "writes": "recent_project_path"}
+  }
+}

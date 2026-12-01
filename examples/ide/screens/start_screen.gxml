@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- GraphicsUI Native IDE Start & Settings Screen (Self-Authored GXML 0.2) -->
+<Window xmlns="urn:graphics-ui:gxml" id="ide-start" width="960">
+  <Resource id="ide-surface" type="color" value="#181C24"/>
+  <Resource id="ide-accent" type="color" value="#2563EB"/>
+  <Resource id="ide-ink" type="color" value="#E4E8F0"/>
+  <Resource id="ide-font" type="font" value="1"/>
+  <Panel id="main">
+    <StackPanel id="header">
+      <TextBlock id="title" text="GraphicsUI Native IDE"/>
+      <TextBlock id="subtitle" text="{Binding workspace_status}"/>
+    </StackPanel>
+    <Grid id="quick-actions" columns="3">
+      <Button id="open-project" text="Open Project" onClick="open_project"/>
+      <Button id="new-project" text="New Project" onClick="new_project"/>
+      <Button id="open-designer" text="Open Visual Designer" onClick="open_designer"/>
+    </Grid>
+    <StackPanel id="recent-section">
+      <TextBlock id="recent-heading" text="Recent Workspace"/>
+      <TextBox id="recent-path" text="{Binding recent_project_path, Mode=TwoWay}" onChange="set_recent_path"/>
+    </StackPanel>
+  </Panel>
+</Window>

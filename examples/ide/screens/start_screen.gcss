@@ -1,0 +1,41 @@
+/* GraphicsUI Native IDE Start & Settings Screen Styles */
+:root {
+  --surface: resource(ide-surface);
+  --accent: resource(ide-accent);
+  --ink: resource(ide-ink);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-id: resource(ide-font);
+  font-size: 14px;
+}
+Panel#main {
+  padding: 20px 24px;
+  gap: 12px;
+}
+#title {
+  font-size: 20px;
+  color: #F8FAFC;
+}
+#subtitle {
+  color: #94A3B8;
+}
+#open-project {
+  width: 180px;
+  height: 36px;
+  background-color: #2563EB;
+}
+#new-project {
+  width: 180px;
+  height: 36px;
+  background-color: #059669;
+}
+#open-designer {
+  width: 220px;
+  height: 36px;
+  background-color: #334155;
+}
+#recent-path {
+  width: 480px;
+  height: 30px;
+  background-color: #242A36;
+}

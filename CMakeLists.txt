@@ -741,6 +741,10 @@ if(GUI_BUILD_SDK_ADAPTER)
         set_tests_properties(sdk_ide_mvp_warp PROPERTIES RUN_SERIAL TRUE TIMEOUT 90)
         add_test(NAME sdk_designer_mvp_warp COMMAND gui_sdk_designer --verify --warp)
         set_tests_properties(sdk_designer_mvp_warp PROPERTIES RUN_SERIAL TRUE TIMEOUT 90)
+        add_test(NAME sdk_designer_ide_start_screen_warp COMMAND gui_sdk_designer --verify-file
+          "${PROJECT_SOURCE_DIR}/examples/ide/screens/start_screen.gxml"
+          "${PROJECT_SOURCE_DIR}/examples/ide/screens/start_screen.gcss" --warp)
+        set_tests_properties(sdk_designer_ide_start_screen_warp PROPERTIES RUN_SERIAL TRUE TIMEOUT 90)
         set_tests_properties(sdk_settings_warp_viewport PROPERTIES TIMEOUT 90 RUN_SERIAL TRUE)
       endif()
     endif()

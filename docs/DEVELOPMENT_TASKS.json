@@ -1793,13 +1793,16 @@
       "scope": "자체 시작 또는 설정 화면 GXML/GCSS로 만들고 AOT/hot reload, 생산성 검증",
       "prerequisites": [
         "P16-08",
-        "P14-07"
+        "P14-07",
+        "P16-14"
       ],
       "acceptance": "실제 IDE runtime UI에서 제작·수정·build/run/preview cycle, 시간과 실패 기록",
       "tests": "measured edit trace, source diff/reference screenshots and no new runtime dependency",
-      "evidence": [],
+      "evidence": [
+        "P16_IDE_SELF_AUTHORED_SCREEN.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "선행 IDE 자체 시작 화면 GXML/GCSS 제작·AOT IR·D3D12 Designer 검증(P16-14) 완료. 런타임 Hot Reload·생산성 비교 계측 및 3 OS 수용은 미완료."
     },
     {
       "id": "P16-10",
@@ -1871,6 +1874,24 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Windows Win32+D3D12 IDE 내장 Designer 연동 범위): gui_sdk_ide.exe에서 .gxml 탭과 DesignerEngine 양방향 Split Preview·위젯 삽입·디스크 저장을 구현·검증. D3D12 WARP validation-on 2/2 PASS 및 물리 GPU PASS(changed_pixels=219955)."
+    },
+    {
+      "id": "P16-14",
+      "phase": "P16",
+      "title": "IDE 자체 시작/설정 화면 GXML 0.2/GCSS 제작·AOT IR 컴파일·D3D12 Designer 검증",
+      "status": "done",
+      "scope": "examples/ide/screens/start_screen.{gxml,gcss,model.json}을 표준 GXML 0.2로 작성하고 tools/gxmlc.py --validate/--compile-ir/--source-map 및 gui_sdk_designer.exe --verify-file D3D12 WARP/물리 GPU 렌더링·최소 패치 검증",
+      "prerequisites": [
+        "P16-12",
+        "P14-15"
+      ],
+      "acceptance": "IDE 자체 시작 화면 GXML 0.2 스키마 검증 및 .guir/소스맵 AOT 컴파일 통과, gui_sdk_designer.exe D3D12 WARP(validation-on)/물리 GPU 렌더링·최소 패치·주석 보존·Undo/Redo 검증",
+      "tests": "gxmlc.py --validate/--compile-ir PASS + sdk_designer_ide_start_screen_warp (D3D12 WARP 3/3 PASS) + 물리 GPU PASS (nodes=16, changed_pixels=19553)",
+      "evidence": [
+        "P16_IDE_SELF_AUTHORED_SCREEN.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Windows Win32+D3D12+AOT IR 제작 범위): IDE 자체 시작/설정 화면(16노드·4리소스) GXML 0.2/GCSS 제작, gxmlc.py AOT IR(1,342 B)/소스맵(3,258 B) 컴파일, D3D12 WARP 3/3 PASS 및 물리 GPU PASS(nodes=16, changed_pixels=19553)."
     },
     {
       "id": "P17-01",

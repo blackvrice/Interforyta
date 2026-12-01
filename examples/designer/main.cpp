@@ -165,7 +165,7 @@ std::unordered_map<std::string, NodeStyleInfo> parseStylesById(std::string_view 
                     std::string_view v = decl.substr(colon + 1);
                     while (!k.empty() && (k.front() == ' ' || k.front() == '\t' || k.front() == '\r' || k.front() == '\n')) k.remove_prefix(1);
                     while (!k.empty() && (k.back() == ' ' || k.back() == '\t' || k.back() == '\r' || k.back() == '\n')) k.remove_suffix(1);
-                    if (k == "background") info.background = parseHexColor(v);
+                    if (k == "background" || k == "background-color") info.background = parseHexColor(v);
                     else if (k == "left") info.left = parsePx(v);
                     else if (k == "top") info.top = parsePx(v);
                     else if (k == "width") info.width = parsePx(v);
@@ -500,7 +500,11 @@ public:
         bool has_selected_bounds = false;
 
         for (const auto& n : engine_->nodes()) {
-            if (n.id == "root") continue;
+            if (n.id == "root" || n.tag == "Window" || n.tag == "Panel" || n.tag == "StackPanel" ||
+                n.tag == "Grid" || n.tag == "FlexPanel" || n.tag == "Resource" || n.tag == "Component" ||
+                n.tag == "Template") {
+                continue;
+            }
             const std::string_view open_tag(
                 engine_->gxmlSource().data() + n.start_byte,
                 n.open_tag_end_byte - n.start_byte);
@@ -984,10 +988,67 @@ int runInteractiveWindow(bool use_warp, const fs::path& gxml_p, const fs::path& 
     return 0;
 }
 
+int runFileVerification(bool use_warp, const fs::path& gxml_p, const fs::path& gcss_p) {
+    if (gxml_p.empty() || !fs::exists(gxml_p) || gcss_p.empty() || !fs::exists(gcss_p)) {
+        std::cerr << "Input GXML/GCSS file missing\n";
+        return 1;
+    }
+    NativeDesignerApp app;
+    if (!app.init(use_warp, false, gxml_p, gcss_p)) return 1;
+    if (app.engine().nodes().size() < 6) {
+        std::cerr << "Expected self-authored IDE screen nodes >= 6\n";
+        return 1;
+    }
+
+    const auto dl1 = app.buildFrame(1280.0, 720.0);
+    if (!dl1) return 1;
+    const auto out1 = app.renderer().render(
+        *dl1, sdk::OffscreenTarget{1280, 720, sdk::Format::rgba8_unorm, {22, 24, 29, 255}});
+    if (!out1 || !std::holds_alternative<sdk::OffscreenImage>(*out1)) return 1;
+    const auto& img1 = std::get<sdk::OffscreenImage>(*out1);
+    if (img1.validation_errors && *img1.validation_errors != 0) return 1;
+
+    // 원본 파일을 건드리지 않고 메모리 상에서 최소 패치 -> D3D12 재렌더링 -> Undo 라운드트립 검증
+    if (app.engine().findNode("open-project")) {
+        (void)app.engine().selectNodes({"open-project"});
+    }
+    if (!app.setSelectedText("Open Workspace Now") || !app.commitDragMove(app.selectedNodeId(), 32.0, 88.0)) {
+        std::cerr << "In-memory minimal patch failed\n";
+        return 1;
+    }
+    if (app.engine().gxmlSource().find("<!-- GraphicsUI Native IDE Start & Settings Screen") == std::string::npos) {
+        std::cerr << "GXML comment was not preserved\n";
+        return 1;
+    }
+
+    const auto dl2 = app.buildFrame(1280.0, 720.0);
+    if (!dl2) return 1;
+    const auto out2 = app.renderer().render(
+        *dl2, sdk::OffscreenTarget{1280, 720, sdk::Format::rgba8_unorm, {22, 24, 29, 255}});
+    if (!out2 || !std::holds_alternative<sdk::OffscreenImage>(*out2)) return 1;
+    const auto& img2 = std::get<sdk::OffscreenImage>(*out2);
+    if (img2.validation_errors && *img2.validation_errors != 0) return 1;
+
+    std::size_t changed_pixels = 0;
+    for (std::size_t i = 0; i < img1.pixels.size() && i < img2.pixels.size(); ++i) {
+        if (img1.pixels[i] != img2.pixels[i]) ++changed_pixels;
+    }
+    if (changed_pixels < 500) {
+        std::cerr << "Expected visible D3D12 pixel changes, got " << changed_pixels << "\n";
+        return 1;
+    }
+    if (!app.undo() || !app.redo()) return 1;
+
+    std::cout << "sdk_designer_ide_start_screen_warp PASS (nodes=" << app.engine().nodes().size()
+              << ", changed_pixels=" << changed_pixels << ")\n";
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     bool verify = false;
+    bool verify_file = false;
     bool use_warp = false;
     fs::path gxml_path;
     fs::path gcss_path;
@@ -995,11 +1056,13 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg(argv[i]);
         if (arg == "--verify") verify = true;
+        else if (arg == "--verify-file") verify_file = true;
         else if (arg == "--warp") use_warp = true;
         else if (gxml_path.empty()) gxml_path = fs::path(std::string(arg));
         else if (gcss_path.empty()) gcss_path = fs::path(std::string(arg));
     }
 
+    if (verify_file) return runFileVerification(use_warp, gxml_path, gcss_path);
     if (verify) return runOffscreenVerification(use_warp);
     return runInteractiveWindow(use_warp, gxml_path, gcss_path);
 }
