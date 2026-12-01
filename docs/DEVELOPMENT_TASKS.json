@@ -1663,11 +1663,14 @@
       "scope": "grid/snap/alignment, layout-vs-absolute semantics, toolbox drop",
       "prerequisites": [
         "P16-02",
-        "P12-04"
+        "P12-04",
+        "P16-12"
       ],
       "acceptance": "valid Flex/Grid/Stack/Anchor rules only; selection and geometry stable, undoable changes",
       "tests": "drag scenarios across layout/resize/DPI, source diffs and runtime pixel",
-      "evidence": [],
+      "evidence": [
+        "P16_WIN32_D3D12_DESIGNER_GIZMO_PREVIEW.md"
+      ],
       "blocked_conditions": "",
       "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
     },
@@ -1729,11 +1732,14 @@
       "prerequisites": [
         "P16-06",
         "P14-06",
-        "P11-10"
+        "P11-10",
+        "P16-12"
       ],
       "acceptance": "actual host pixels for resolutions/DPI/dark/light and runtime, preview failure keeps last valid",
       "tests": "3 backend capture, actual app process, malformed source/timeout/cancel",
-      "evidence": [],
+      "evidence": [
+        "P16_WIN32_D3D12_DESIGNER_GIZMO_PREVIEW.md"
+      ],
       "blocked_conditions": "",
       "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
     },
@@ -1804,6 +1810,23 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Windows Win32+D3D12 MVP 범위): gui_sdk_designer.exe 구현 및 검증(Component Tree·Live Preview Canvas·선택 기즈모·Inspector·Toolbox 삽입·Undo/Redo·실제 디스크 주석 보존 최소 패치 저장·Live GXML/GCSS Split View). D3D12 WARP validation-on 2/2 PASS 및 물리 GPU PASS(changed_pixels=25087, nodes=4)."
+    },
+    {
+      "id": "P16-12",
+      "phase": "P16",
+      "title": "Windows Native Visual Designer 드래그 이동/리사이즈 기즈모·8px 그리드 스냅·반응형 프리뷰 연동",
+      "status": "done",
+      "scope": "gui_sdk_designer.exe에 마우스 드래그 이동·우하단 핸들 리사이즈(left/top/width/height GCSS 최소 패치)·8px 그리드 스냅/정렬 가이드·반응형 아트보드 프리셋(Desktop/Tablet/Mobile)을 통합",
+      "prerequisites": [
+        "P16-11"
+      ],
+      "acceptance": "8px 그리드 스냅 이동/리사이즈의 주석 보존 GCSS 최소 패치 디스크 저장, 반응형 프리뷰 전환, Undo/Redo, D3D12 WARP(validation-on)/물리 GPU 오프스크린 픽셀 변화 검증",
+      "tests": "sdk_designer_mvp_warp (D3D12 WARP validation-on 1/1 PASS) + gui_sdk_designer.exe --verify (물리 GPU PASS, changed_pixels=215210, nodes=4)",
+      "evidence": [
+        "P16_WIN32_D3D12_DESIGNER_GIZMO_PREVIEW.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Windows Win32+D3D12 기즈모/프리뷰 범위): gui_sdk_designer.exe에서 마우스 드래그 이동·우하단 리사이즈·8px 그리드 스냅/정렬 가이드·Desktop/Tablet/Mobile 반응형 프리뷰 및 GCSS 최소 패치 저장을 구현·검증. D3D12 WARP validation-on 2/2 PASS 및 물리 GPU PASS(changed_pixels=215210, nodes=4)."
     },
     {
       "id": "P17-01",

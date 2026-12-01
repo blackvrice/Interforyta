@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -38,11 +39,19 @@ namespace fs = std::filesystem;
 constexpr core::FontId kUiFont = 1;
 constexpr core::FontId kMonoFont = 2;
 
+enum class PreviewPreset : std::uint8_t {
+    desktop,
+    tablet,
+    mobile,
+};
+
 struct Palette {
     core::RenderColor bg{22, 24, 29, 255};
     core::RenderColor panel{28, 31, 38, 255};
     core::RenderColor toolbar{34, 38, 46, 255};
     core::RenderColor canvas_bg{16, 18, 22, 255};
+    core::RenderColor grid_line{38, 42, 52, 255};
+    core::RenderColor snap_guide{244, 114, 182, 255};
     core::RenderColor border{54, 59, 70, 255};
     core::RenderColor accent{78, 162, 255, 255};
     core::RenderColor button_bg{48, 55, 68, 255};
@@ -78,7 +87,6 @@ bool writeTextFile(const fs::path& p, std::string_view utf8) {
     return out.good();
 }
 
-// 간단한 #RRGGBB 파서
 std::optional<core::RenderColor> parseHexColor(std::string_view s) noexcept {
     while (!s.empty() && (s.front() == ' ' || s.front() == '\t')) s.remove_prefix(1);
     while (!s.empty() && (s.back() == ' ' || s.back() == '\t' || s.back() == ';')) s.remove_suffix(1);
@@ -102,7 +110,18 @@ std::optional<core::RenderColor> parseHexColor(std::string_view s) noexcept {
     };
 }
 
-// 시작 태그 문자열에서 특정 속성 값 추출
+std::optional<double> parsePx(std::string_view s) noexcept {
+    while (!s.empty() && (s.front() == ' ' || s.front() == '\t')) s.remove_prefix(1);
+    while (!s.empty() && (s.back() == ' ' || s.back() == '\t' || s.back() == ';')) s.remove_suffix(1);
+    if (s.ends_with("px")) s.remove_suffix(2);
+    if (s.empty()) return std::nullopt;
+    try {
+        return std::stod(std::string(s));
+    } catch (...) {
+        return std::nullopt;
+    }
+}
+
 std::string extractAttr(std::string_view open_tag, std::string_view name) {
     const std::string needle = std::string(name) + "=\"";
     const std::size_t pos = open_tag.find(needle);
@@ -113,9 +132,16 @@ std::string extractAttr(std::string_view open_tag, std::string_view name) {
     return std::string(open_tag.substr(start, end - start));
 }
 
-// GCSS에서 #id 선택자의 background 색상을 조회
-std::unordered_map<std::string, core::RenderColor> parseBackgroundById(std::string_view gcss) {
-    std::unordered_map<std::string, core::RenderColor> out;
+struct NodeStyleInfo {
+    std::optional<core::RenderColor> background;
+    std::optional<double> left;
+    std::optional<double> top;
+    std::optional<double> width;
+    std::optional<double> height;
+};
+
+std::unordered_map<std::string, NodeStyleInfo> parseStylesById(std::string_view gcss) {
+    std::unordered_map<std::string, NodeStyleInfo> out;
     std::size_t i = 0;
     while (i < gcss.size()) {
         const std::size_t open = gcss.find('{', i);
@@ -126,25 +152,59 @@ std::unordered_map<std::string, core::RenderColor> parseBackgroundById(std::stri
         while (!sel.empty() && (sel.front() == ' ' || sel.front() == '\t' || sel.front() == '\r' || sel.front() == '\n')) sel.remove_prefix(1);
         while (!sel.empty() && (sel.back() == ' ' || sel.back() == '\t' || sel.back() == '\r' || sel.back() == '\n')) sel.remove_suffix(1);
         if (sel.size() > 1 && sel.front() == '#') {
+            NodeStyleInfo info;
             const std::string_view body = gcss.substr(open + 1, close - open - 1);
-            const std::size_t bp = body.find("background:");
-            if (bp != std::string_view::npos) {
-                const std::size_t semi = body.find(';', bp + 11);
-                const std::string_view val = body.substr(bp + 11, (semi == std::string_view::npos ? body.size() : semi) - (bp + 11));
-                if (const auto col = parseHexColor(val); col) {
-                    out[std::string(sel.substr(1))] = *col;
+            std::size_t d = 0;
+            while (d < body.size()) {
+                std::size_t semi = body.find(';', d);
+                if (semi == std::string_view::npos) semi = body.size();
+                const std::string_view decl = body.substr(d, semi - d);
+                const std::size_t colon = decl.find(':');
+                if (colon != std::string_view::npos) {
+                    std::string_view k = decl.substr(0, colon);
+                    std::string_view v = decl.substr(colon + 1);
+                    while (!k.empty() && (k.front() == ' ' || k.front() == '\t' || k.front() == '\r' || k.front() == '\n')) k.remove_prefix(1);
+                    while (!k.empty() && (k.back() == ' ' || k.back() == '\t' || k.back() == '\r' || k.back() == '\n')) k.remove_suffix(1);
+                    if (k == "background") info.background = parseHexColor(v);
+                    else if (k == "left") info.left = parsePx(v);
+                    else if (k == "top") info.top = parsePx(v);
+                    else if (k == "width") info.width = parsePx(v);
+                    else if (k == "height") info.height = parsePx(v);
                 }
+                d = (semi < body.size()) ? (semi + 1) : body.size();
             }
+            out[std::string(sel.substr(1))] = info;
         }
         i = close + 1;
     }
     return out;
 }
 
+double snapValue(double v, bool enabled, double grid = 8.0) noexcept {
+    if (!enabled) return std::round(v);
+    return std::round(v / grid) * grid;
+}
+
+enum class DragMode : std::uint8_t {
+    none,
+    move,
+    resize_br,
+};
+
+struct DragSession {
+    DragMode mode{DragMode::none};
+    std::string node_id;
+    double start_mouse_x{};
+    double start_mouse_y{};
+    core::LayoutRect orig_local_rect;
+    core::LayoutRect current_local_rect;
+};
+
 struct HitRegion {
     core::LayoutRect rect;
-    std::string kind;   // "button", "node", "color"
-    std::string target; // action, node_id, hex
+    std::string kind;   // "button", "node", "canvas_node", "resize_br", "color"
+    std::string target;
+    core::LayoutRect local_rect;
 };
 
 class NativeDesignerApp {
@@ -263,6 +323,43 @@ public:
         return true;
     }
 
+    bool commitDragMove(std::string_view node_id, double raw_x, double raw_y) {
+        const double sx = std::max(0.0, snapValue(raw_x, snap_enabled_));
+        const double sy = std::max(0.0, snapValue(raw_y, snap_enabled_));
+        const std::string sel = "#" + std::string(node_id);
+        const auto tx1 = engine_->setStyleProperty(
+            engine_->revision(), sel, "left", std::to_string(static_cast<int>(sx)) + "px");
+        if (!tx1) return false;
+        const auto tx2 = engine_->setStyleProperty(
+            tx1->new_revision, sel, "top", std::to_string(static_cast<int>(sy)) + "px");
+        if (!tx2) return false;
+        status_note_ = "Moved #" + std::string(node_id) + " to (" + std::to_string(static_cast<int>(sx)) + ", " +
+                       std::to_string(static_cast<int>(sy)) + ")";
+        return true;
+    }
+
+    bool commitResize(std::string_view node_id, double raw_w, double raw_h) {
+        const double sw = std::max(64.0, snapValue(raw_w, snap_enabled_));
+        const double sh = std::max(24.0, snapValue(raw_h, snap_enabled_));
+        const std::string sel = "#" + std::string(node_id);
+        const auto tx1 = engine_->setStyleProperty(
+            engine_->revision(), sel, "width", std::to_string(static_cast<int>(sw)) + "px");
+        if (!tx1) return false;
+        const auto tx2 = engine_->setStyleProperty(
+            tx1->new_revision, sel, "height", std::to_string(static_cast<int>(sh)) + "px");
+        if (!tx2) return false;
+        status_note_ = "Resized #" + std::string(node_id) + " to " + std::to_string(static_cast<int>(sw)) + "x" +
+                       std::to_string(static_cast<int>(sh));
+        return true;
+    }
+
+    void setPreviewPreset(PreviewPreset preset) noexcept {
+        preview_preset_ = preset;
+        status_note_ = (preset == PreviewPreset::desktop) ? "Preview: Desktop"
+                       : (preset == PreviewPreset::tablet) ? "Preview: Tablet (520px)"
+                                                           : "Preview: Mobile (340px)";
+    }
+
     bool undo() {
         const auto res = engine_->undo(engine_->revision());
         if (!res) return false;
@@ -318,14 +415,14 @@ public:
 
         const double toolbar_h = 38.0;
         const double status_h = 26.0;
-        const double left_w = 240.0;
+        const double left_w = 230.0;
         const double right_w = 260.0;
-        const double source_h = std::min(210.0, height * 0.30);
+        const double source_h = std::min(200.0, height * 0.28);
         const double main_y = toolbar_h;
         const double main_h = std::max(160.0, height - toolbar_h - status_h);
         const double canvas_x = left_w;
-        const double canvas_w = std::max(240.0, width - left_w - right_w);
-        const double canvas_h = std::max(140.0, main_h - source_h);
+        const double canvas_w = std::max(260.0, width - left_w - right_w);
+        const double canvas_h = std::max(160.0, main_h - source_h);
         const double right_x = width - right_w;
 
         // 1. 배경 및 상단 툴바
@@ -333,19 +430,24 @@ public:
         draws.push_back(core::FillRect{{0, 0, width, toolbar_h}, pal.toolbar});
         draws.push_back(core::FillRect{{0, toolbar_h - 1, width, 1}, pal.border});
         draws.push_back(core::DrawText{
-            {12, 9, 360, 22}, kUiFont, 14.0, "GraphicsUI Visual Designer (D3D12)", pal.text_primary});
+            {12, 9, 280, 22}, kUiFont, 13.5, "GraphicsUI Visual Designer", pal.text_primary});
 
-        auto add_btn = [&](double x, double w, std::string_view label, std::string_view act) {
+        auto add_btn = [&](double x, double w, std::string_view label, std::string_view act, bool active = false) {
             core::LayoutRect r{x, 6, w, 26};
-            draws.push_back(core::FillRect{r, pal.button_bg});
-            draws.push_back(core::DrawText{{x + 10, 10, w - 16, 20}, kUiFont, 12.0, std::string(label), pal.text_primary});
-            hit_regions_.push_back(HitRegion{r, "button", std::string(act)});
+            draws.push_back(core::FillRect{r, active ? pal.item_selected : pal.button_bg});
+            draws.push_back(core::DrawText{{x + 8, 10, w - 12, 20}, kUiFont, 11.5, std::string(label), pal.text_primary});
+            hit_regions_.push_back(HitRegion{r, "button", std::string(act), {}});
         };
-        add_btn(width - 426.0, 92.0, "+ Button", "add_button");
-        add_btn(width - 326.0, 86.0, "+ Label", "add_label");
-        add_btn(width - 232.0, 70.0, "Undo", "undo");
-        add_btn(width - 154.0, 70.0, "Redo", "redo");
-        add_btn(width - 76.0, 66.0, "Save", "save");
+        add_btn(296.0, 70.0, "Desktop", "preset_desktop", preview_preset_ == PreviewPreset::desktop);
+        add_btn(370.0, 62.0, "Tablet", "preset_tablet", preview_preset_ == PreviewPreset::tablet);
+        add_btn(436.0, 62.0, "Mobile", "preset_mobile", preview_preset_ == PreviewPreset::mobile);
+        add_btn(506.0, 84.0, snap_enabled_ ? "Snap: 8px" : "Snap: Off", "toggle_snap", snap_enabled_);
+
+        add_btn(width - 420.0, 86.0, "+ Button", "add_button");
+        add_btn(width - 328.0, 80.0, "+ Label", "add_label");
+        add_btn(width - 242.0, 64.0, "Undo", "undo");
+        add_btn(width - 172.0, 64.0, "Redo", "redo");
+        add_btn(width - 102.0, 90.0, "Save (Ctrl+S)", "save");
 
         // 2. 좌측 Component Tree 패널
         draws.push_back(core::FillRect{{0, main_y, left_w, main_h}, pal.panel});
@@ -355,63 +457,111 @@ public:
         const std::string sel_id = selectedNodeId();
         double ty = main_y + 32.0;
         for (const auto& n : engine_->nodes()) {
-            const double indent = n.parent_id ? 16.0 : 0.0;
+            const double indent = n.parent_id ? 14.0 : 0.0;
             const core::LayoutRect row{6, ty, left_w - 14, 22};
             if (n.id == sel_id) draws.push_back(core::FillRect{row, pal.item_selected});
-            const std::string label = "<" + n.tag + ">  #" + n.id;
-            draws.push_back(core::DrawText{{12 + indent, ty + 3, left_w - 26 - indent, 18}, kUiFont, 12.0, label, pal.text_primary});
-            hit_regions_.push_back(HitRegion{row, "node", n.id});
+            const std::string label = "<" + n.tag + "> #" + n.id;
+            draws.push_back(core::DrawText{{12 + indent, ty + 3, left_w - 26 - indent, 18}, kUiFont, 11.5, label, pal.text_primary});
+            hit_regions_.push_back(HitRegion{row, "node", n.id, {}});
             ty += 24.0;
         }
 
-        // 3. 중앙 Live Preview Canvas
+        // 3. 중앙 Live Preview Canvas (반응형 아트보드 + 16px 그리드 + 드래그/리사이즈 기즈모)
         draws.push_back(core::FillRect{{canvas_x, main_y, canvas_w, canvas_h}, pal.canvas_bg});
-        draws.push_back(core::DrawText{{canvas_x + 12, main_y + 8, 220, 18}, kUiFont, 12.0, "LIVE PREVIEW CANVAS", pal.text_muted});
 
-        const auto bg_map = parseBackgroundById(engine_->gcssSource());
-        const double art_x = canvas_x + 36.0;
-        const double art_y = main_y + 36.0;
-        const double art_w = std::max(180.0, canvas_w - 72.0);
-        const double art_h = std::max(120.0, canvas_h - 56.0);
-        draws.push_back(core::FillRect{{art_x, art_y, art_w, art_h}, {30, 34, 42, 255}});
-        draws.push_back(core::FillRect{{art_x, art_y, art_w, 2}, pal.border});
+        const double target_art_w =
+            (preview_preset_ == PreviewPreset::mobile) ? 340.0
+            : (preview_preset_ == PreviewPreset::tablet) ? 520.0
+                                                         : (canvas_w - 48.0);
+        const double art_w = std::min(canvas_w - 32.0, std::max(220.0, target_art_w));
+        const double art_h = std::max(120.0, canvas_h - 46.0);
+        const double art_x = canvas_x + (canvas_w - art_w) * 0.5;
+        const double art_y = main_y + 30.0;
+        artboard_rect_ = {art_x, art_y, art_w, art_h};
 
-        double wy = art_y + 20.0;
+        const std::string canvas_hdr =
+            "LIVE CANVAS (" + std::to_string(static_cast<int>(art_w)) + "x" + std::to_string(static_cast<int>(art_h)) + ")";
+        draws.push_back(core::DrawText{{art_x, main_y + 8, art_w, 18}, kUiFont, 11.5, canvas_hdr, pal.text_muted});
+        draws.push_back(core::FillRect{artboard_rect_, {30, 34, 42, 255}});
+
+        // 16px 미세 그리드 표시 (snap 활성화 시)
+        if (snap_enabled_) {
+            for (double gx = art_x + 16.0; gx < art_x + art_w; gx += 16.0) {
+                draws.push_back(core::FillRect{{gx, art_y, 1.0, art_h}, pal.grid_line});
+            }
+            for (double gy = art_y + 16.0; gy < art_y + art_h; gy += 16.0) {
+                draws.push_back(core::FillRect{{art_x, gy, art_w, 1.0}, pal.grid_line});
+            }
+        }
+
+        const auto style_map = parseStylesById(engine_->gcssSource());
+        double auto_y = 20.0;
+        core::LayoutRect selected_local_bounds{};
+        bool has_selected_bounds = false;
+
         for (const auto& n : engine_->nodes()) {
             if (n.id == "root") continue;
             const std::string_view open_tag(
                 engine_->gxmlSource().data() + n.start_byte,
                 n.open_tag_end_byte - n.start_byte);
             const std::string text = extractAttr(open_tag, "text");
-            const double wh = (n.tag == "Button") ? 38.0 : 28.0;
-            const double ww = std::min(art_w - 40.0, (n.tag == "Button") ? 260.0 : art_w - 40.0);
-            const core::LayoutRect wr{art_x + 20.0, wy, ww, wh};
 
-            core::RenderColor fill = (n.tag == "Button") ? core::RenderColor{46, 86, 152, 255}
-                                                         : core::RenderColor{36, 40, 49, 255};
-            if (const auto it = bg_map.find(n.id); it != bg_map.end()) fill = it->second;
+            NodeStyleInfo st;
+            if (const auto it = style_map.find(n.id); it != style_map.end()) st = it->second;
+
+            double lx = st.left.value_or(16.0);
+            double ly = st.top.value_or(auto_y);
+            double lw = st.width.value_or(n.tag == "Button" ? 240.0 : (art_w - 32.0));
+            double lh = st.height.value_or(n.tag == "Button" ? 40.0 : 28.0);
+            lw = std::min(lw, std::max(64.0, art_w - lx - 8.0));
+
+            if (drag_.mode != DragMode::none && drag_.node_id == n.id) {
+                lx = drag_.current_local_rect.x;
+                ly = drag_.current_local_rect.y;
+                lw = drag_.current_local_rect.width;
+                lh = drag_.current_local_rect.height;
+            }
+
+            const core::LayoutRect local_r{lx, ly, lw, lh};
+            const core::LayoutRect wr{art_x + lx, art_y + ly, lw, lh};
+            if (n.id == sel_id) {
+                selected_local_bounds = local_r;
+                has_selected_bounds = true;
+            }
+
+            const core::RenderColor fill =
+                st.background.value_or(n.tag == "Button" ? core::RenderColor{46, 86, 152, 255}
+                                                         : core::RenderColor{36, 40, 49, 255});
             draws.push_back(core::FillRect{wr, fill});
             draws.push_back(core::DrawText{
-                {wr.x + 12.0, wr.y + (wh - 16.0) * 0.5, ww - 24.0, 18.0},
+                {wr.x + 10.0, wr.y + (lh - 16.0) * 0.5, std::max(20.0, lw - 20.0), 18.0},
                 kUiFont,
-                n.tag == "Button" ? 13.5 : 15.0,
+                n.tag == "Button" ? 13.0 : 14.5,
                 text.empty() ? n.id : text,
                 {248, 250, 252, 255}});
 
             if (n.id == sel_id) {
-                // 선택 기즈모 외곽선 + 4개 코너 핸들
                 draws.push_back(core::FillRect{{wr.x - 2, wr.y - 2, wr.width + 4, 2}, pal.accent});
                 draws.push_back(core::FillRect{{wr.x - 2, wr.y + wr.height, wr.width + 4, 2}, pal.accent});
                 draws.push_back(core::FillRect{{wr.x - 2, wr.y - 2, 2, wr.height + 4}, pal.accent});
                 draws.push_back(core::FillRect{{wr.x + wr.width, wr.y - 2, 2, wr.height + 4}, pal.accent});
-                draws.push_back(core::FillRect{{wr.x - 4, wr.y - 4, 6, 6}, {255, 255, 255, 255}});
-                draws.push_back(core::FillRect{{wr.x + wr.width - 2, wr.y - 4, 6, 6}, {255, 255, 255, 255}});
-                draws.push_back(core::FillRect{{wr.x - 4, wr.y + wr.height - 2, 6, 6}, {255, 255, 255, 255}});
-                draws.push_back(core::FillRect{{wr.x + wr.width - 2, wr.y + wr.height - 2, 6, 6}, {255, 255, 255, 255}});
+                // 4개 코너 핸들 (우하단 핸들은 실제 리사이즈 히트 영역)
+                draws.push_back(core::FillRect{{wr.x - 4, wr.y - 4, 7, 7}, {255, 255, 255, 255}});
+                draws.push_back(core::FillRect{{wr.x + wr.width - 3, wr.y - 4, 7, 7}, {255, 255, 255, 255}});
+                draws.push_back(core::FillRect{{wr.x - 4, wr.y + wr.height - 3, 7, 7}, {255, 255, 255, 255}});
+                const core::LayoutRect br_handle{wr.x + wr.width - 5, wr.y + wr.height - 5, 10, 10};
+                draws.push_back(core::FillRect{br_handle, pal.accent});
+                hit_regions_.push_back(HitRegion{br_handle, "resize_br", n.id, local_r});
+
+                // 드래그 중 스냅 정렬 가이드 표시
+                if (drag_.mode != DragMode::none && drag_.node_id == n.id) {
+                    draws.push_back(core::FillRect{{wr.x, art_y, 1.0, art_h}, pal.snap_guide});
+                    draws.push_back(core::FillRect{{art_x, wr.y, art_w, 1.0}, pal.snap_guide});
+                }
             }
 
-            hit_regions_.push_back(HitRegion{wr, "node", n.id});
-            wy += wh + 14.0;
+            hit_regions_.push_back(HitRegion{wr, "canvas_node", n.id, local_r});
+            auto_y += lh + 16.0;
         }
 
         // 4. 우측 Property & GCSS Inspector 패널
@@ -419,15 +569,23 @@ public:
         draws.push_back(core::FillRect{{right_x, main_y, 1, main_h}, pal.border});
         draws.push_back(core::DrawText{{right_x + 12, main_y + 8, right_w - 24, 18}, kUiFont, 12.0, "INSPECTOR", pal.text_muted});
         draws.push_back(core::DrawText{
-            {right_x + 12, main_y + 36, right_w - 24, 18}, kUiFont, 12.5, "Selected: #" + sel_id, pal.text_primary});
+            {right_x + 12, main_y + 34, right_w - 24, 18}, kUiFont, 12.5, "Selected: #" + sel_id, pal.text_primary});
+        if (has_selected_bounds) {
+            const std::string bstr =
+                "Bounds: (" + std::to_string(static_cast<int>(selected_local_bounds.x)) + ", " +
+                std::to_string(static_cast<int>(selected_local_bounds.y)) + ") " +
+                std::to_string(static_cast<int>(selected_local_bounds.width)) + "x" +
+                std::to_string(static_cast<int>(selected_local_bounds.height));
+            draws.push_back(core::DrawText{{right_x + 12, main_y + 56, right_w - 24, 18}, kMonoFont, 11.5, bstr, pal.accent});
+        }
         draws.push_back(core::DrawText{
-            {right_x + 12, main_y + 62, right_w - 24, 18}, kUiFont, 12.0, "Text (type to edit):", pal.text_muted});
-        draws.push_back(core::FillRect{{right_x + 12, main_y + 84, right_w - 24, 28}, pal.canvas_bg});
+            {right_x + 12, main_y + 82, right_w - 24, 18}, kUiFont, 12.0, "Text (type to edit):", pal.text_muted});
+        draws.push_back(core::FillRect{{right_x + 12, main_y + 104, right_w - 24, 28}, pal.canvas_bg});
         draws.push_back(core::DrawText{
-            {right_x + 18, main_y + 90, right_w - 36, 18}, kMonoFont, 12.5, selectedNodeText(), pal.text_primary});
+            {right_x + 18, main_y + 110, right_w - 36, 18}, kMonoFont, 12.5, selectedNodeText(), pal.text_primary});
 
         draws.push_back(core::DrawText{
-            {right_x + 12, main_y + 128, right_w - 24, 18}, kUiFont, 12.0, "GCSS Background Token:", pal.text_muted});
+            {right_x + 12, main_y + 146, right_w - 24, 18}, kUiFont, 12.0, "GCSS Background Token:", pal.text_muted});
         const std::array<std::pair<const char*, core::RenderColor>, 4> swatches{{
             {"#2563eb", {37, 99, 235, 255}},
             {"#059669", {5, 150, 105, 255}},
@@ -436,13 +594,13 @@ public:
         }};
         double sx = right_x + 12.0;
         for (const auto& [hex, col] : swatches) {
-            core::LayoutRect sr{sx, main_y + 152, 50, 26};
+            core::LayoutRect sr{sx, main_y + 170, 50, 26};
             draws.push_back(core::FillRect{sr, col});
-            hit_regions_.push_back(HitRegion{sr, "color", hex});
+            hit_regions_.push_back(HitRegion{sr, "color", hex, {}});
             sx += 58.0;
         }
 
-        // 5. 하단 Design/Source Split View (실시간 GXML + GCSS 구문 강조)
+        // 5. 하단 Live GXML / GCSS Split View
         const double src_y = main_y + canvas_h;
         draws.push_back(core::FillRect{{canvas_x, src_y, canvas_w, source_h}, pal.bg});
         draws.push_back(core::FillRect{{canvas_x, src_y, canvas_w, 1}, pal.border});
@@ -497,10 +655,22 @@ public:
         return core::buildDisplayList(*frame, rnodes);
     }
 
-    void handleClick(double x, double y) {
+    void handleMouseDown(double x, double y) {
+        drag_.mode = DragMode::none;
         for (const auto& h : hit_regions_) {
             if (x >= h.rect.x && x <= h.rect.x + h.rect.width &&
                 y >= h.rect.y && y <= h.rect.y + h.rect.height) {
+                if (h.kind == "resize_br") {
+                    (void)engine_->selectNodes({h.target});
+                    drag_ = DragSession{DragMode::resize_br, h.target, x, y, h.local_rect, h.local_rect};
+                    return;
+                }
+                if (h.kind == "canvas_node") {
+                    (void)engine_->selectNodes({h.target});
+                    drag_ = DragSession{DragMode::move, h.target, x, y, h.local_rect, h.local_rect};
+                    status_note_ = "Selected #" + h.target + " (drag to move)";
+                    return;
+                }
                 if (h.kind == "node") {
                     (void)engine_->selectNodes({h.target});
                     status_note_ = "Selected #" + h.target;
@@ -512,10 +682,49 @@ public:
                     else if (h.target == "undo") (void)undo();
                     else if (h.target == "redo") (void)redo();
                     else if (h.target == "save") (void)saveToDisk();
+                    else if (h.target == "toggle_snap") {
+                        snap_enabled_ = !snap_enabled_;
+                        status_note_ = snap_enabled_ ? "Grid snap 8px ON" : "Grid snap OFF";
+                    } else if (h.target == "preset_desktop") setPreviewPreset(PreviewPreset::desktop);
+                    else if (h.target == "preset_tablet") setPreviewPreset(PreviewPreset::tablet);
+                    else if (h.target == "preset_mobile") setPreviewPreset(PreviewPreset::mobile);
                 }
                 return;
             }
         }
+    }
+
+    bool handleMouseMove(double x, double y) {
+        if (drag_.mode == DragMode::none) return false;
+        const double dx = x - drag_.start_mouse_x;
+        const double dy = y - drag_.start_mouse_y;
+        if (drag_.mode == DragMode::move) {
+            drag_.current_local_rect.x = std::max(0.0, snapValue(drag_.orig_local_rect.x + dx, snap_enabled_));
+            drag_.current_local_rect.y = std::max(0.0, snapValue(drag_.orig_local_rect.y + dy, snap_enabled_));
+        } else if (drag_.mode == DragMode::resize_br) {
+            drag_.current_local_rect.width = std::max(64.0, snapValue(drag_.orig_local_rect.width + dx, snap_enabled_));
+            drag_.current_local_rect.height = std::max(24.0, snapValue(drag_.orig_local_rect.height + dy, snap_enabled_));
+        }
+        return true;
+    }
+
+    bool handleMouseUp() {
+        if (drag_.mode == DragMode::none) return false;
+        const DragSession finished = drag_;
+        drag_.mode = DragMode::none;
+        if (finished.mode == DragMode::move &&
+            (finished.current_local_rect.x != finished.orig_local_rect.x ||
+             finished.current_local_rect.y != finished.orig_local_rect.y)) {
+            (void)commitDragMove(finished.node_id, finished.current_local_rect.x, finished.current_local_rect.y);
+            return true;
+        }
+        if (finished.mode == DragMode::resize_br &&
+            (finished.current_local_rect.width != finished.orig_local_rect.width ||
+             finished.current_local_rect.height != finished.orig_local_rect.height)) {
+            (void)commitResize(finished.node_id, finished.current_local_rect.width, finished.current_local_rect.height);
+            return true;
+        }
+        return true;
     }
 
     sdk::Renderer& renderer() noexcept { return *renderer_; }
@@ -525,6 +734,10 @@ private:
     fs::path gxml_path_;
     fs::path gcss_path_;
     std::uint64_t widget_seq_{0};
+    bool snap_enabled_{true};
+    PreviewPreset preview_preset_{PreviewPreset::desktop};
+    core::LayoutRect artboard_rect_{};
+    DragSession drag_{};
     std::string status_note_{"Ready"};
     std::unique_ptr<core::DesignerEngine> engine_;
     std::unique_ptr<sdk::Renderer> renderer_;
@@ -566,10 +779,13 @@ int runOffscreenVerification(bool use_warp) {
     const auto& img1 = std::get<sdk::OffscreenImage>(*out1);
     if (img1.validation_errors && *img1.validation_errors != 0) return 1;
 
-    // 양방향 최소 패치(속성 + GCSS 색상 + Toolbox 위젯 추가 + 디스크 저장 + 주석 보존)
+    // 8px 그리드 스냅 이동(51->48, 99->96) + 리사이즈(303->304, 52->56) + 반응형 Mobile 전환 + 디스크 저장 검증
     if (!app.setSelectedText("Updated Live")) return 1;
     if (!app.setSelectedBackground("#059669")) return 1;
+    if (!app.commitDragMove("primary-btn", 51.0, 99.0)) return 1;
+    if (!app.commitResize("primary-btn", 303.0, 52.0)) return 1;
     if (!app.addWidgetFromToolbox("Button", "Added From Toolbox")) return 1;
+    app.setPreviewPreset(PreviewPreset::mobile);
     if (!app.saveToDisk()) return 1;
 
     const auto saved_gxml = readTextFile(gxml_p);
@@ -581,8 +797,12 @@ int runOffscreenVerification(bool use_warp) {
         return 1;
     }
     if (!saved_gcss || saved_gcss->find("/* Keep Style Comment */") == std::string::npos ||
-        saved_gcss->find("background: #059669;") == std::string::npos) {
-        std::cerr << "Saved GCSS minimal patch verification failed\n";
+        saved_gcss->find("background: #059669;") == std::string::npos ||
+        saved_gcss->find("left: 48px;") == std::string::npos ||
+        saved_gcss->find("top: 96px;") == std::string::npos ||
+        saved_gcss->find("width: 304px;") == std::string::npos ||
+        saved_gcss->find("height: 56px;") == std::string::npos) {
+        std::cerr << "Saved GCSS snapped move/resize verification failed\n";
         return 1;
     }
 
@@ -603,7 +823,6 @@ int runOffscreenVerification(bool use_warp) {
         return 1;
     }
 
-    // Undo / Redo 확인
     if (!app.undo() || !app.redo()) return 1;
 
     fs::remove_all(temp_dir, ec);
@@ -641,8 +860,22 @@ LRESULT CALLBACK designerWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             return 0;
         case WM_LBUTTONDOWN:
             if (st && st->app) {
-                st->app->handleClick(static_cast<double>(GET_X_LPARAM(lp)), static_cast<double>(GET_Y_LPARAM(lp)));
+                SetCapture(hwnd);
+                st->app->handleMouseDown(static_cast<double>(GET_X_LPARAM(lp)), static_cast<double>(GET_Y_LPARAM(lp)));
                 st->dirty = true;
+            }
+            return 0;
+        case WM_MOUSEMOVE:
+            if (st && st->app) {
+                if (st->app->handleMouseMove(static_cast<double>(GET_X_LPARAM(lp)), static_cast<double>(GET_Y_LPARAM(lp)))) {
+                    st->dirty = true;
+                }
+            }
+            return 0;
+        case WM_LBUTTONUP:
+            if (st && st->app) {
+                ReleaseCapture();
+                if (st->app->handleMouseUp()) st->dirty = true;
             }
             return 0;
         case WM_KEYDOWN:
