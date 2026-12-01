@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-30",
+  "as_of": "2026-12-01",
   "focus": "P11-06",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
@@ -1356,13 +1356,16 @@
       "status": "planned",
       "scope": "terminal process lifecycle, Output, Git status/diff/stage/commit via explicit UI",
       "prerequisites": [
-        "P15-05"
+        "P15-05",
+        "P15-14"
       ],
       "acceptance": "Unicode console, exit/cancel, no silent Git mutations; status accurate",
       "tests": "fixture process and disposable local repository, tool missing/error cases",
-      "evidence": [],
+      "evidence": [
+        "P15_TERMINAL_GIT_CORE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "선행 portable Core 터미널/Git 워크플로 모델(P15-14) 완료. 실제 PTY/프로세스 수명 제어, 임시 로컬 Git 저장소 대상 실제 git 실행·도구 누락 E2E 및 IDE UI 통합은 미구현·미검증."
     },
     {
       "id": "P15-07",
@@ -1488,6 +1491,23 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(portable Core 범위): BuildPipelineModel 구현 및 검증(프리셋 로드 시 자동 실행 금지·명시적 실행/출력 스트리밍/취소/종료 상태 머신·busy/stale_handle/wrong_thread 거부·MSVC/GCC/Clang/GXML 진단 파싱·생성물->GXML/GCSS 소스맵 역매핑). Windows MSVC Release 62/62 + 설치 소비자 1/1 통과(Linux Docker GCC는 Docker Desktop 엔진 500 오류로 미실행)."
+    },
+    {
+      "id": "P15-14",
+      "phase": "P15",
+      "title": "Core Console/Terminal 세션 및 Git 상태·Diff·명시적 Stage/Commit 워크플로 portable 계약",
+      "status": "done",
+      "scope": "GraphicsUI::Core TerminalSessionModel(UTF-8 출력/입력·취소/종료·도구 부재) 및 GitWorkspaceModel(porcelain=v1·Unified Diff·암묵적 변경 금지·명시적 Stage/Unstage/Commit 프로포절) 구현",
+      "prerequisites": [
+        "P15-13"
+      ],
+      "acceptance": "유니코드 콘솔 출력/입력 및 취소/종료, 도구 부재 오류 처리, Git 읽기 시 암묵적 변경 0, 정확한 상태/Diff 파싱, 명시적 Stage/Unstage/Commit 확인 및 충돌/stale 거부, 설치 Core 소비자 검증",
+      "tests": "C++ TerminalSessionModel/GitWorkspaceModel lifecycle/unicode/porcelain/diff/workflow tests, Windows Release 63/63 및 설치 Core 1/1 (Linux Docker는 Docker Desktop 미실행으로 미실행); 실제 PTY/프로세스·로컬 저장소 git E2E·IDE UI 통합은 P15-06에서 수용",
+      "evidence": [
+        "P15_TERMINAL_GIT_CORE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(portable Core 범위): TerminalSessionModel(strict UTF-8 청크 분할·입력 큐·취소/종료 플러시·reportToolMissing·wrong_thread 거부) 및 GitWorkspaceModel(porcelain=v1 원자 파싱·Unified Diff 줄 번호 추적·읽기 시 암묵적 변경 0·명시적 Stage/Unstage/Commit 프로포절·충돌/도구 부재/stale 거부) 구현 및 검증. Windows MSVC Release 63/63 + 설치 소비자 1/1 통과(Linux Docker GCC는 Docker Desktop 미실행으로 미실행)."
     },
     {
       "id": "P16-01",

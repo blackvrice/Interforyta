@@ -20,6 +20,7 @@
 #include <graphics-ui/core/state_store.hpp>
 #include <graphics-ui/core/style.hpp>
 #include <graphics-ui/core/syntax.hpp>
+#include <graphics-ui/core/terminal_git.hpp>
 #include <graphics-ui/core/text.hpp>
 #include <graphics-ui/core/text_document.hpp>
 #include <graphics-ui/core/virtual_canvas.hpp>
@@ -150,6 +151,14 @@ int main(int argc, char** argv) {
         preset.build_type = "Release";
         preset.enable_aot = true;
         if (!bp || !(*bp)->loadPresets({std::move(preset)}) || (*bp)->state() != BuildRunState::idle) return 1;
+
+        auto term = TerminalSessionModel::create();
+        const auto sid = term ? (*term)->startSession("sh", "echo ok") : std::unexpected(ErrorCode::out_of_memory);
+        if (!sid || !(*term)->appendOutput(*sid, TerminalStream::stdout_stream, "ok\n") || !(*term)->finishSession(*sid, 0)) return 1;
+
+        auto git = GitWorkspaceModel::create();
+        const auto grev = git ? (*git)->loadStatusPorcelain("main", " M a.cpp\n") : std::unexpected(ErrorCode::out_of_memory);
+        if (!grev || (*git)->mutationCount() != 0 || (*git)->unstagedEntries().size() != 1) return 1;
     }
 
     {
