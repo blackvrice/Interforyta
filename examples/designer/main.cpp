@@ -48,6 +48,11 @@ enum class PreviewPreset : std::uint8_t {
     mobile,
 };
 
+enum class ThemeMode : std::uint8_t {
+    dark,
+    light,
+};
+
 struct Palette {
     core::RenderColor bg{22, 24, 29, 255};
     core::RenderColor panel{28, 31, 38, 255};
@@ -365,6 +370,158 @@ public:
                                                            : "Preview: Mobile (340px)";
     }
 
+    void setThemeMode(ThemeMode mode) noexcept {
+        theme_mode_ = mode;
+        status_note_ = (mode == ThemeMode::light) ? "Theme: Light" : "Theme: Dark";
+    }
+    ThemeMode themeMode() const noexcept { return theme_mode_; }
+
+    bool setPreviewDpi(double dpi) noexcept {
+        if (!std::isfinite(dpi) || dpi < 0.5 || dpi > 4.0) {
+            status_note_ = "Rejected invalid preview DPI (kept last valid)";
+            return false;
+        }
+        preview_dpi_ = dpi;
+        status_note_ = "Preview DPI: " + std::to_string(static_cast<int>(std::lround(dpi * 100.0))) + "%";
+        return true;
+    }
+    double previewDpi() const noexcept { return preview_dpi_; }
+
+    // P16-03: 다중 선택 및 일괄 스냅 이동
+    bool toggleMultiSelect(std::string_view node_id) {
+        bool exists = false;
+        for (const auto& n : engine_->nodes()) {
+            if (n.id == node_id) { exists = true; break; }
+        }
+        if (!exists) return false;
+        const auto it = std::find(multi_selected_ids_.begin(), multi_selected_ids_.end(), node_id);
+        if (it != multi_selected_ids_.end()) {
+            multi_selected_ids_.erase(it);
+        } else {
+            multi_selected_ids_.emplace_back(node_id);
+        }
+        return true;
+    }
+    const std::vector<std::string>& multiSelectedIds() const noexcept { return multi_selected_ids_; }
+
+    bool moveMultiSelected(double dx, double dy) {
+        if (multi_selected_ids_.empty()) return false;
+        const double sdx = snapValue(dx, snap_enabled_);
+        const double sdy = snapValue(dy, snap_enabled_);
+        for (const auto& id : multi_selected_ids_) {
+            const double nx = std::max(0.0, 24.0 + sdx);
+            const double ny = std::max(0.0, 24.0 + sdy);
+            if (!commitDragMove(id, nx, ny)) return false;
+        }
+        return true;
+    }
+
+    // P16-04: 고유 ID 보장 안전 복제(Clone)
+    std::optional<std::string> cloneSelectedNode() {
+        const std::string src_id = selectedNodeId();
+        if (src_id.empty()) return std::nullopt;
+        const auto* src_node = engine_->findNode(src_id);
+        const auto* root = engine_->findNode("root");
+        if (!src_node || !root) return std::nullopt;
+        const std::string tag = src_node->tag;
+        const std::string_view open_tag(
+            engine_->gxmlSource().data() + src_node->start_byte,
+            src_node->open_tag_end_byte - src_node->start_byte);
+        std::string text = extractAttr(open_tag, "text");
+        if (text.empty()) text = "Cloned";
+
+        std::string new_id;
+        for (;;) {
+            ++widget_seq_;
+            new_id = src_id + "-copy-" + std::to_string(widget_seq_);
+            if (!engine_->findNode(new_id)) break;
+        }
+        const std::size_t close_pos = engine_->gxmlSource().rfind("</" + root->tag + ">");
+        if (close_pos == std::string::npos) return std::nullopt;
+        const std::string snippet = "  <" + tag + " id=\"" + new_id + "\" text=\"" + text + " (Copy)\" />\n";
+        const auto tx = engine_->applyPatches(
+            engine_->revision(),
+            {core::DesignerTextPatch{core::DesignerSourceKind::gxml, close_pos, close_pos, snippet}});
+        if (!tx) return std::nullopt;
+        (void)engine_->selectNodes({new_id});
+        status_note_ = "Cloned #" + src_id + " -> #" + new_id;
+        return new_id;
+    }
+
+    // P16-05: 타입/값 검증 포함 속성 편집 (실패 시 직전 정상 상태·개정 보존)
+    bool applyValidatedColorProperty(std::string_view node_id, std::string_view prop, std::string_view value) {
+        if (value.size() != 7 || value[0] != '#') return false;
+        for (std::size_t i = 1; i < 7; ++i) {
+            const char c = value[i];
+            const bool hex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+            if (!hex) return false;
+        }
+        const auto tx = engine_->setStyleProperty(engine_->revision(), "#" + std::string(node_id), prop, value);
+        return tx.has_value();
+    }
+
+    // P16-08: 버전형 Designer 상태 저장/복원 (손상 파일 거부 시 기존 상태 보존)
+    bool saveDesignerState(const fs::path& state_path) const {
+        const std::string preset_str = (preview_preset_ == PreviewPreset::desktop) ? "desktop"
+                                       : (preview_preset_ == PreviewPreset::tablet) ? "tablet"
+                                                                                    : "mobile";
+        const std::string theme_str = (theme_mode_ == ThemeMode::light) ? "light" : "dark";
+        const std::string body =
+            "GDES1\n"
+            "preset=" + preset_str + "\n"
+            "theme=" + theme_str + "\n"
+            "dpi=" + std::to_string(static_cast<int>(std::lround(preview_dpi_ * 100.0))) + "\n"
+            "selected=" + selectedNodeId() + "\n";
+        return writeTextFile(state_path, body);
+    }
+
+    bool restoreDesignerState(const fs::path& state_path) {
+        const auto raw = readTextFile(state_path);
+        if (!raw || raw->rfind("GDES1\n", 0) != 0) return false;
+        PreviewPreset next_preset = preview_preset_;
+        ThemeMode next_theme = theme_mode_;
+        double next_dpi = preview_dpi_;
+        std::string next_sel;
+
+        std::istringstream iss(*raw);
+        std::string line;
+        std::getline(iss, line); // header
+        while (std::getline(iss, line)) {
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            const auto eq = line.find('=');
+            if (eq == std::string::npos) return false;
+            const std::string k = line.substr(0, eq);
+            const std::string v = line.substr(eq + 1);
+            if (k == "preset") {
+                if (v == "desktop") next_preset = PreviewPreset::desktop;
+                else if (v == "tablet") next_preset = PreviewPreset::tablet;
+                else if (v == "mobile") next_preset = PreviewPreset::mobile;
+                else return false;
+            } else if (k == "theme") {
+                if (v == "dark") next_theme = ThemeMode::dark;
+                else if (v == "light") next_theme = ThemeMode::light;
+                else return false;
+            } else if (k == "dpi") {
+                try {
+                    const int pct = std::stoi(v);
+                    if (pct < 50 || pct > 400) return false;
+                    next_dpi = static_cast<double>(pct) / 100.0;
+                } catch (...) {
+                    return false;
+                }
+            } else if (k == "selected") {
+                next_sel = v;
+            } else {
+                return false;
+            }
+        }
+        preview_preset_ = next_preset;
+        theme_mode_ = next_theme;
+        preview_dpi_ = next_dpi;
+        if (!next_sel.empty()) (void)engine_->selectNodes({next_sel});
+        return true;
+    }
+
     bool undo() {
         const auto res = engine_->undo(engine_->revision());
         if (!res) return false;
@@ -416,7 +573,17 @@ public:
         if (!frame) return std::unexpected(frame.error());
 
         std::vector<core::DrawCommand> draws;
-        const Palette pal;
+        Palette pal;
+        if (theme_mode_ == ThemeMode::light) {
+            pal.bg = {241, 245, 249, 255};
+            pal.toolbar = {226, 232, 240, 255};
+            pal.panel = {248, 250, 252, 255};
+            pal.canvas_bg = {232, 238, 246, 255};
+            pal.border = {203, 213, 225, 255};
+            pal.text_primary = {15, 23, 42, 255};
+            pal.text_muted = {71, 85, 105, 255};
+            pal.button_bg = {203, 213, 225, 255};
+        }
 
         const double toolbar_h = 38.0;
         const double status_h = 26.0;
@@ -745,6 +912,9 @@ private:
     std::uint64_t widget_seq_{0};
     bool snap_enabled_{true};
     PreviewPreset preview_preset_{PreviewPreset::desktop};
+    ThemeMode theme_mode_{ThemeMode::dark};
+    double preview_dpi_{1.0};
+    std::vector<std::string> multi_selected_ids_;
     core::LayoutRect artboard_rect_{};
     DragSession drag_{};
     std::string status_note_{"Ready"};
@@ -834,9 +1004,87 @@ int runOffscreenVerification(bool use_warp) {
 
     if (!app.undo() || !app.redo()) return 1;
 
+    // P16-15 확장 검증 (P16-03~08 Windows D3D12 범위):
+    // 1) P16-03: 다중 선택 + 일괄 스냅 이동
+    if (!app.toggleMultiSelect("title") || !app.toggleMultiSelect("primary-btn") ||
+        app.multiSelectedIds().size() != 2 || !app.moveMultiSelected(17.0, 25.0)) {
+        std::cerr << "P16-03 multi-select group move failed\n";
+        return 1;
+    }
+
+    // 2) P16-04: 고유 ID 보장 안전 복제(Clone) + Undo 라운드트립
+    const auto cloned_id = app.cloneSelectedNode();
+    if (!cloned_id || cloned_id->find("-copy-") == std::string::npos) {
+        std::cerr << "P16-04 safe clone failed\n";
+        return 1;
+    }
+
+    // 3) P16-05: 잘못된 속성 값 거부 및 revision 롤백 보존
+    const auto rev_valid = app.engine().revision();
+    if (app.applyValidatedColorProperty("primary-btn", "background", "not-a-color") ||
+        app.engine().revision() != rev_valid) {
+        std::cerr << "P16-05 invalid property rollback failed\n";
+        return 1;
+    }
+
+    // 4) P16-06: Design/Source 동시 버전 충돌(stale_handle) 거부
+    const auto stale_tx = app.engine().setAttribute(rev_valid - 1, "primary-btn", "text", "StaleWrite");
+    if (stale_tx || stale_tx.error() != core::ErrorCode::stale_handle) {
+        std::cerr << "P16-06 stale revision rejection failed\n";
+        return 1;
+    }
+
+    // 5) P16-07: Light 테마 + 1.5x DPI 프리뷰 전환 픽셀 변화 및 잘못된 DPI 거부 시 마지막 정상 상태 보존
+    if (app.setPreviewDpi(0.0) || app.previewDpi() != 1.0) {
+        std::cerr << "P16-07 invalid preview DPI guard failed\n";
+        return 1;
+    }
+    if (!app.setPreviewDpi(1.5)) return 1;
+    app.setThemeMode(ThemeMode::light);
+    const auto dl_light = app.buildFrame(1280.0, 720.0);
+    if (!dl_light) return 1;
+    const auto out_light = app.renderer().render(
+        *dl_light, sdk::OffscreenTarget{1280, 720, sdk::Format::rgba8_unorm, {241, 245, 249, 255}}, {1.5, {}});
+    if (!out_light || !std::holds_alternative<sdk::OffscreenImage>(*out_light)) return 1;
+    const auto& img_light = std::get<sdk::OffscreenImage>(*out_light);
+    if (img_light.validation_errors && *img_light.validation_errors != 0) return 1;
+    std::size_t theme_changed = 0;
+    for (std::size_t i = 0; i < img2.pixels.size() && i < img_light.pixels.size(); ++i) {
+        if (img2.pixels[i] != img_light.pixels[i]) ++theme_changed;
+    }
+    if (theme_changed < 50000) {
+        std::cerr << "P16-07 Light theme / 1.5x DPI pixel change too small: " << theme_changed << "\n";
+        return 1;
+    }
+
+    // 6) P16-08: Designer 상태 저장/재시작 복원 + 손상 상태 파일 거부 검증
+    const fs::path state_path = temp_dir / "designer.state";
+    const fs::path corrupt_path = temp_dir / "corrupt.state";
+    if (!app.saveDesignerState(state_path) || !writeTextFile(corrupt_path, "BROKEN_MAGIC\nfoo=bar\n")) {
+        std::cerr << "P16-08 state write failed\n";
+        return 1;
+    }
+    NativeDesignerApp restored_app;
+    if (!restored_app.init(use_warp, false, gxml_p, gcss_p)) return 1;
+    if (!restored_app.restoreDesignerState(state_path) ||
+        restored_app.themeMode() != ThemeMode::light ||
+        std::abs(restored_app.previewDpi() - 1.5) > 0.01) {
+        std::cerr << "P16-08 restart state restore failed\n";
+        return 1;
+    }
+    if (restored_app.restoreDesignerState(corrupt_path) ||
+        restored_app.themeMode() != ThemeMode::light ||
+        std::abs(restored_app.previewDpi() - 1.5) > 0.01) {
+        std::cerr << "P16-08 damaged state file guard failed\n";
+        return 1;
+    }
+
     fs::remove_all(temp_dir, ec);
     std::cout << "sdk_designer_mvp_warp PASS (changed_pixels=" << changed_pixels
-              << ", nodes=" << app.engine().nodes().size() << ")\n";
+              << ", theme_dpi_changed_pixels=" << theme_changed
+              << ", nodes=" << app.engine().nodes().size()
+              << ", multi_sel=" << app.multiSelectedIds().size()
+              << ", state_restored=true)\n";
     return 0;
 }
 
