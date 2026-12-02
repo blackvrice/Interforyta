@@ -962,6 +962,25 @@
       "status_detail": "완료(portable Core 범위): CodeEditorModel에 다중 커서 결정적 병합·원자적 insertText/backspace/deleteForward/Undo/Redo·findAll/replaceAll(대소문자/whole_word)·indentSelectedLines/outdentSelectedLines·foldRange/unfoldAt/reconcileFolds(반열림 행 편집 시프트)·시각↔문서 행 역함수 매핑 및 300스텝 무작위 불변식 테스트 구현. Windows MSVC Release Core 46/46 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
+      "id": "P13-11",
+      "phase": "P13",
+      "title": "Windows Win32+D3D12 독립 다중 줄 CodeEditor 통합 (C++/GXML/GCSS·다중 커서·접기·IME·100k)",
+      "status": "done",
+      "scope": "P13-03/P13-04/P13-08의 Windows Win32+D3D12 독립 앱(gui_sdk_code_editor): C++/GXML/GCSS 증분 구문 강조, 비오염 데코레이션, 다중 커서/검색·치환/들여쓰기/접기/원자 Undo, 격리 IME 조합 및 포커스 취소, 100k 행 visible-only 가상화 D3D12 렌더링 검증",
+      "prerequisites": [
+        "P13-05",
+        "P13-09",
+        "P13-10"
+      ],
+      "acceptance": "WARP 및 물리 GPU validation-on에서 3언어 구문 강조·비오염 데코레이션·다중 커서/접기/IME 픽셀 변화·100k 행 유계 실체화 및 종료 자원 0 통과",
+      "tests": "sdk_code_editor_warp CTest, gui_sdk_code_editor --verify --hardware --validation, audit_public_api --check",
+      "evidence": [
+        "P13_11_WIN32_D3D12_CODE_EDITOR.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-02): examples/code-editor/main.cpp(gui_sdk_code_editor.exe)로 C++/GXML/GCSS 독립 다중 줄 에디터 통합. WARP 및 물리 GPU(GTX 1660 SUPER) validation-on 모두 PASS(languages=3, 100k 중 large_100k_realized=37, total_changed_pixels=12,439, native_resources=0), 공개 Core API 감사 0 위반 PASS. 상위 P13-03/04/08은 다중 OS(P11-11/P13-06) 선행 보존으로 planned 유지."
+    },
+    {
       "id": "P13-05",
       "phase": "P13",
       "title": "Syntax parsing 후보/색상 spans",
