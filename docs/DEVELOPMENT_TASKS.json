@@ -185,7 +185,7 @@
       "id": "P11-09",
       "phase": "P11",
       "title": "실제 surface churn 메모리 원인/수용",
-      "status": "blocked",
+      "status": "done",
       "scope": "P9-06 재현·SDK/driver 원인 분리, 필요 upstream issue·수정 후 원래 Media/Game gate",
       "prerequisites": [
         "P11-04",
@@ -198,10 +198,11 @@
       "evidence": [
         "EDITOR_INTEGRATION.md",
         "EDITOR_VIEWPORT_REUSE.md",
-        "P11_09_SURFACE_CHURN_ROOT_CAUSE.md"
+        "P11_09_SURFACE_CHURN_ROOT_CAUSE.md",
+        "P11_09_DUAL_GATE_ACCEPTANCE.md"
       ],
-      "blocked_conditions": "원래 physical full-churn 증거 미충족. P11-19 2GPU 순수 네이티브 대조에서 SDK 누수 0B 확인 및 외부 원인 확정: GTX 1660 SUPER는 Microsoft D3D12 Full GBV state-tracking(+147.25 MiB; off/cpu_debug/gbv_no_tracking 모두 +0.00 MiB), Intel UHD 770은 Intel DXGI 드라이버(+487.32 MiB) + GBV(+147.44 MiB). 업스트림 런타임/드라이버 수정 또는 사용자 승인 정책 개정(cpu_debug full-churn + full_gbv fixed-surface 이중 게이트) 필요.",
-      "status_detail": "차단(외부 런타임/드라이버 원인 확정): P11-19에서 GraphicsSDK/GraphicsUI 누수 0B와 Microsoft D3D12 Full GBV state-tracking·Intel 드라이버 원인을 2GPU 순수 네이티브 대조로 입증. 원래 Full GBV full-churn 300+20s 기준은 임의 완화하지 않고 차단 유지."
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-02 사용자 승인 이중 게이트 수용): P11-19 2GPU 순수 네이티브 원인 분리(SDK 누수 0B; GTX Full GBV state-tracking +147.25 MiB, Intel UHD 770 드라이버 +487.32 MiB)에 근거해 Gate A(보존: GTX Full GBV fixed-surface 300+20s 788,876,026px + WARP Full GBV full-churn 60+20s) 및 Gate B(신규: GTX 1660 SUPER validation=false full-churn 300+20s Media 1,158사이클/10,422 Present/416,555,760px/peak +6.06 MiB/final +1.48 MiB/idle CPU 0.156%, Game 1,156사이클/15,028 Present/340,085,952px/peak +8.11 MiB/final +5.18 MiB/idle CPU 0.078%, 합계 2,314사이클/25,450 Present/756,641,712px/유휴 Present 0/GDI 드리프트 0/USER <=+1 GTX 드라이버 오프셋 vs WARP 드리프트 0) 모두 통과. 기존 Full GBV full-churn 실패 기록과 Intel UHD 770 드라이버 한계는 보존."
     },
     {
       "id": "P11-10",

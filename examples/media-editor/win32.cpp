@@ -526,6 +526,7 @@ int runVideo(int argc, wchar_t** argv) {
         else if (argument == L"--batch-clipped-glyphs") options.batch_clipped_glyphs = settings.batch_clipped_glyphs = true;
         else if (argument == L"--reuse-prepared-geometry") options.reuse_prepared_geometry = settings.reuse_prepared_geometry = true;
         else if (soak && argument == L"--fixed-surface-diagnostic") settings.fixed_surface_diagnostic = true;
+        else if (soak && argument == L"--allow-driver-user-plus-one") settings.allow_driver_user_plus_one = true;
         else if (soak && argument == L"--trace-gui-handles") settings.trace_gui_handles = true;
         else if (soak && argument == L"--product-baseline" && index + 1 < argc) {
             settings.baseline_cycles = docking::soak::secondsArgument(argv[++index]);

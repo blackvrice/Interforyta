@@ -28,12 +28,17 @@ def median(values):
     return sorted(values)[len(values) // 2]
 
 
-def validate(raw, editor, adapter, active, idle, warmup, fixed_surface=False):
+def validate(raw, editor, adapter, active, idle, warmup, fixed_surface=False, dual_gate_release_churn=False):
     rows = [json.loads(line) for line in raw.splitlines() if line.startswith("{")]
     require(len(rows) >= 4, "Missing workload checkpoints")
     summary = rows[-1]
     samples = rows[:-1]
-    require(summary["editor_soak"] == "passed" and summary["editor"] == editor and summary["validation"], "Workload did not pass with validation")
+    if dual_gate_release_churn:
+        require(summary["editor_soak"] == "passed" and summary["editor"] == editor and (not summary["validation"]),
+                "Dual-gate release-churn workload did not pass with validation=false")
+    else:
+        require(summary["editor_soak"] == "passed" and summary["editor"] == editor and summary["validation"],
+                "Workload did not pass with validation")
     require(summary.get("surface_churn", True) is not fixed_surface, "Workload surface scope differs from the requested profile")
     require(summary["adapter"] and ((summary["adapter"] == "Microsoft Basic Render Driver") == (adapter == "warp")), "Unexpected adapter class")
     require(summary["active_seconds"] >= active and summary["idle_seconds"] >= idle and summary["warmup_cycles"] == warmup, "Workload duration is incomplete")
@@ -44,7 +49,14 @@ def validate(raw, editor, adapter, active, idle, warmup, fixed_surface=False):
     for left, right in zip(samples, samples[1:]):
         require(right["seconds"] >= left["seconds"] and right["cycles"] >= left["cycles"] and right["presents"] >= left["presents"], "Nonmonotonic sample sequence")
     for row in samples:
-        require(all(row[key] == baseline[key] for key in ("native_resources", "native_resource_bytes", "gdi", "user", "device_generation")), "Settled native resource drift")
+        if dual_gate_release_churn:
+            require(all(row[key] == baseline[key] for key in ("native_resources", "native_resource_bytes", "gdi", "device_generation")),
+                    "Settled native resource or GDI handle drift")
+            require(baseline["user"] <= row["user"] <= baseline["user"] + 1,
+                    f"USER handle drift exceeded +1 bound: baseline={baseline['user']} observed={row['user']}")
+        else:
+            require(all(row[key] == baseline[key] for key in ("native_resources", "native_resource_bytes", "gdi", "user", "device_generation")),
+                    "Settled native resource drift")
         require(row["logical_pending"] == row["native_pending"] == 0, "Pending GPU work at checkpoint")
     require(active_end["cycles"] == idle_end["cycles"] == summary["cycles"], "Inconsistent cycle count")
     require(active_end["presents"] - baseline["presents"] == summary["active_presents"] > 0, "Active presentation count differs")
@@ -62,16 +74,20 @@ def validate(raw, editor, adapter, active, idle, warmup, fixed_surface=False):
     return summary
 
 
-def collect(executable, folder, editor, adapter, active, idle, warmup, fixed_surface=False):
+def collect(executable, folder, editor, adapter, active, idle, warmup, fixed_surface=False, dual_gate_release_churn=False):
     folder.mkdir()
     command = [str(executable), "--soak-video" if editor == "media" else "--soak-3d", str(folder / "fixture"),
-               "--validation", "--active-seconds", str(active), "--idle-seconds", str(idle), "--warmup", str(warmup)]
+               "--active-seconds", str(active), "--idle-seconds", str(idle), "--warmup", str(warmup)]
+    if not dual_gate_release_churn:
+        command.append("--validation")
+    else:
+        command.append("--allow-driver-user-plus-one")
     if adapter == "warp":
         command.append("--warp")
     if fixed_surface:
         command.append("--fixed-surface-diagnostic")
     identity = runner.sha256(executable)
-    write(folder / "launch.json", {"command": command, "executable_sha256": identity, "active_seconds": active, "idle_seconds": idle, "warmup_cycles": warmup})
+    write(folder / "launch.json", {"command": command, "executable_sha256": identity, "active_seconds": active, "idle_seconds": idle, "warmup_cycles": warmup, "dual_gate_release_churn": dual_gate_release_churn})
     print(f"Start {editor}/{adapter}: {active}s active, {idle}s idle", flush=True)
     start = time.monotonic()
     with (folder / "run.jsonl").open("wb") as log:
@@ -83,13 +99,15 @@ def collect(executable, folder, editor, adapter, active, idle, warmup, fixed_sur
     write(folder / "process.json", {"exit_code": result.returncode, "wall_seconds": time.monotonic() - start})
     require(result.returncode == 0, f"Workload failed: {folder / 'run.jsonl'}")
     require(runner.sha256(executable) == identity, "Executable changed during workload")
-    summary = validate((folder / "run.jsonl").read_text(encoding="utf-8", errors="replace"), editor, adapter, active, idle, warmup, fixed_surface)
+    summary = validate((folder / "run.jsonl").read_text(encoding="utf-8", errors="replace"), editor, adapter, active, idle, warmup, fixed_surface, dual_gate_release_churn)
     write(folder / "summary.json", summary)
     print(json.dumps(summary), flush=True)
     return summary
 
 
 def run(args):
+    if args.fixed_surface_diagnostic and args.dual_gate_release_churn:
+        raise ValueError("--fixed-surface-diagnostic and --dual-gate-release-churn are mutually exclusive")
     output = args.output.resolve()
     executables = {editor: (args.build_dir / "examples" / f"{editor}-editor" / args.config / f"gui_{editor}_editor_win32.exe").resolve(strict=True)
                    for editor in ("media", "game")}
@@ -101,13 +119,16 @@ def run(args):
             continue
         for editor, executable in executables.items():
             tag = f"{editor}-{adapter}"
-            summaries[tag] = collect(executable, output / tag, editor, adapter, seconds, args.idle_seconds, args.warmup, args.fixed_surface_diagnostic)
+            summaries[tag] = collect(executable, output / tag, editor, adapter, seconds, args.idle_seconds, args.warmup, args.fixed_surface_diagnostic, args.dual_gate_release_churn)
         require(summaries[f"media-{adapter}"]["adapter"] == summaries[f"game-{adapter}"]["adapter"], "Adapter changed between editors")
     sdk_ids = {record["sdk_fingerprint"] for record in summaries.values()}
     require(len(sdk_ids) == 1, "SDK fingerprint differs between editors")
     hashes = {path.relative_to(output).as_posix(): runner.sha256(path) for path in sorted(output.rglob("*")) if path.is_file()}
-    write(output / "summary.json", {"status": "diagnostic_passed" if args.fixed_surface_diagnostic else "passed",
-        "surface_churn": not args.fixed_surface_diagnostic, "source_base_commit": runner.git(ROOT, "rev-parse", "HEAD"),
+    status = "diagnostic_passed" if args.fixed_surface_diagnostic else ("dual_gate_churn_passed" if args.dual_gate_release_churn else "passed")
+    write(output / "summary.json", {"status": status,
+        "surface_churn": not args.fixed_surface_diagnostic,
+        "dual_gate_release_churn": args.dual_gate_release_churn,
+        "source_base_commit": runner.git(ROOT, "rev-parse", "HEAD"),
         "os": platform.platform(), "runs_serial": summaries, "artifact_sha256": hashes})
     return 0
 
@@ -130,6 +151,7 @@ def main():
     parser.add_argument("--idle-seconds", type=positive, default=20)
     parser.add_argument("--warmup", type=positive, default=24)
     parser.add_argument("--fixed-surface-diagnostic", action="store_true", help="Exclude resize/detach/re-dock only; not P9-06 acceptance")
+    parser.add_argument("--dual-gate-release-churn", action="store_true", help="P11-09 approved dual-gate: physical GPU full-churn with validation=off paired with Full GBV fixed-surface evidence")
     try:
         return run(parser.parse_args())
     except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as error:

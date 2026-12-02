@@ -22,6 +22,8 @@ struct Settings {
     bool reuse_command_lists{};
     bool batch_clipped_glyphs{}, reuse_prepared_geometry{};
     bool trace_gui_handles{};
+    // P11-09 이중 게이트 전용: 물리 GPU 드라이버의 1회성 USER +1만 허용(GDI 0, +2 이상 즉시 실패).
+    bool allow_driver_user_plus_one{};
 };
 
 inline unsigned secondsArgument(std::wstring_view value) {
@@ -162,10 +164,13 @@ inline void reportGuiWindows(std::string_view context, std::string_view phase, u
     std::cerr << "]}\n";
 }
 
-inline void sameResources(const Sample& baseline, const Sample& after, std::string_view phase = "soak", unsigned cycle = 0) {
+inline void sameResources(const Sample& baseline, const Sample& after, std::string_view phase = "soak", unsigned cycle = 0, bool allow_driver_user_plus_one = false) {
     require(after.gpu.device_generation == baseline.gpu.device_generation && after.gpu.native_resources == baseline.gpu.native_resources &&
         after.gpu.native_resource_bytes == baseline.gpu.native_resource_bytes, "GPU resource baseline changed at a settled checkpoint");
-    if (after.gdi != baseline.gdi || after.user != baseline.user) {
+    const bool user_ok = allow_driver_user_plus_one
+        ? (after.user >= baseline.user && after.user <= baseline.user + 1)
+        : (after.user == baseline.user);
+    if (after.gdi != baseline.gdi || !user_ok) {
         std::cerr << "{\"gui_handle_mismatch\":true,\"phase\":" << std::quoted(phase) << ",\"cycle\":" << cycle
             << ",\"baseline_gdi\":" << baseline.gdi << ",\"baseline_user\":" << baseline.user
             << ",\"observed_gdi\":" << after.gdi << ",\"observed_user\":" << after.user << "}\n";
@@ -317,7 +322,7 @@ void run(std::string_view editor, win32::App& app, Viewport& viewport, Settings 
         if (Clock::now() >= next || Clock::now() >= deadline) {
             const auto observed = sample(app, viewport);
             reportSample(editor, "active", elapsed(start), cycles, observed);
-            sameResources(baseline, observed);
+            sameResources(baseline, observed, "soak", 0, settings.allow_driver_user_plus_one);
             private_samples.push_back(observed.private_bytes);
             require(difference(observed.private_bytes, baseline.private_bytes) <= 64 * mib, "Private memory exceeded the active growth budget");
             next = Clock::now() + interval;
@@ -326,7 +331,7 @@ void run(std::string_view editor, win32::App& app, Viewport& viewport, Settings 
     }
     const auto active = sample(app, viewport);
     const auto active_seconds = elapsed(start);
-    sameResources(baseline, active);
+    sameResources(baseline, active, "active_end", 0, settings.allow_driver_user_plus_one);
     private_samples.push_back(active.private_bytes);
     reportSample(editor, "active_end", active_seconds, cycles, active);
     const auto idle_start = Clock::now();
@@ -334,7 +339,7 @@ void run(std::string_view editor, win32::App& app, Viewport& viewport, Settings 
     const auto idle = sample(app, viewport);
     const auto idle_seconds = elapsed(idle_start);
     reportSample(editor, "idle_end", active_seconds + idle_seconds, cycles, idle);
-    sameResources(baseline, idle);
+    sameResources(baseline, idle, "idle_end", 0, settings.allow_driver_user_plus_one);
     const auto idle_cpu_percent = (idle.cpu_ticks - active.cpu_ticks) / (100'000.0 * idle_seconds);
     const auto peak_growth = difference(*std::ranges::max_element(private_samples), baseline.private_bytes);
     const auto quarter = std::max<std::size_t>(1, private_samples.size() / 4);

@@ -12,9 +12,9 @@
 | 범위 | 전체 | 완료 | 진행중 | 미진행 | 차단 | QA 대기 | 완료율 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 기존 P0~P10 | 105 | 85 | 13 | 7 | 0 | 0 | 81.0% |
-| 신규 P11~P19 | 137 | 63 | 0 | 69 | 5 | 0 | 46.0% |
-| 전체 | 242 | 148 | 13 | 76 | 5 | 0 | 61.2% |
-| P11 | 20 | 12 | 0 | 4 | 4 | 0 | 60.0% |
+| 신규 P11~P19 | 137 | 64 | 0 | 69 | 4 | 0 | 46.7% |
+| 전체 | 242 | 149 | 13 | 76 | 4 | 0 | 61.6% |
+| P11 | 20 | 13 | 0 | 4 | 3 | 0 | 65.0% |
 | P12 | 21 | 10 | 0 | 11 | 0 | 0 | 47.6% |
 | P13 | 10 | 6 | 0 | 4 | 0 | 0 | 60.0% |
 | P14 | 16 | 8 | 0 | 8 | 0 | 0 | 50.0% |
@@ -35,7 +35,6 @@
 | ID | 상태 | 이유 / 필요한 증거 |
 |---|---|---|
 | P11-05 | 차단 | Linux 실제 물리 Vulkan GPU/native desktop 수용 검증: 현재 isolated Docker 환경의 /dev/dri·/dev/dxg 미노출. Linux grayscale native provider/software oracle은 완료했지만 물리 화면·GPU 결과를 대체하지 않는다. Linux 색 글꼴·portable caret/cluster/IME 편집은 P13-06 범위. |
-| P11-09 | 차단 | 원래 physical full-churn 증거 미충족. P11-19 2GPU 순수 네이티브 대조에서 SDK 누수 0B 확인 및 외부 원인 확정: GTX 1660 SUPER는 Microsoft D3D12 Full GBV state-tracking(+147.25 MiB; off/cpu_debug/gbv_no_tracking 모두 +0.00 MiB), Intel UHD 770은 Intel DXGI 드라이버(+487.32 MiB) + GBV(+147.44 MiB). 업스트림 런타임/드라이버 수정 또는 사용자 승인 정책 개정(cpu_debug full-churn + full_gbv fixed-surface 이중 게이트) 필요. |
 | P11-11 | 차단 | Linux X11 inline/XIM spot/supportable feedback 및 Settings 시각 표시 완료. P11-18 순수 no-string XIM wire는 libX11 transport 제약, macOS AppKit integration은 실행 환경 미가용. 실제 시스템 언어 IME/candidate UI·Wayland·physical Linux는 별도 수용. |
 | P11-18 | 차단 | 현재 Ubuntu libX11 1.8.7의 공개 XIM callback에서 no-string wire의 feedback array가 손실되어 deletion과 구별 불가. 공개 API가 정보를 전달하는 libX11/별도 backend 검증 환경 필요. 시스템 패치·비공개 Xlib transport 가로채기는 하지 않음. |
 | P19-04 | 차단 | GitHub 계정 결제/지출 한도 해결 및 실제 CI 재실행이 필요하다. 최종 패키지 선행 조건도 별도 충족해야 한다. |
