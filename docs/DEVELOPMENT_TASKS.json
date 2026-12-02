@@ -416,6 +416,24 @@
       "status_detail": "완료(2026-12-02): Renderer에 SurfaceHandle/SurfaceState 및 다중 surface API(createSurface/resizeSurface/setSurfaceDpi/retireSurfaceFrames/destroySurface/submitSurfaceFrame/presentSurface/presentProfiledSurface) 추가, 기존 단일-surface API 100% 하위 호환 유지. WARP 및 물리 GPU(GTX 1660 SUPER) validation-on 각각 1,695,600 픽셀 일치·active_surfaces=0·native_resources=0 PASS, 전체 SDK WARP 회귀 11/11 PASS, 공개 Core API 감사 0 위반 PASS. 상위 P11-07은 Vulkan/Metal/3 OS Host 선행 보존으로 planned 유지."
     },
     {
+      "id": "P11-21",
+      "phase": "P11",
+      "title": "Windows D3D12 Device Lost / 재연결 · 외부 Host Context 교체 · Asset 재등록",
+      "status": "done",
+      "scope": "P11-08의 Windows D3D12 fault-injection 독립 범위: Renderer::replaceExternalContext 원자 교체, owned 다중 surface 복구, old generation 거부, host device 비파괴, asset 재등록 픽셀 일치",
+      "prerequisites": [
+        "P11-04",
+        "P11-20"
+      ],
+      "acceptance": "WARP fault-injection validation-on에서 owned 다중 surface 복구 및 external host context 교체 후 old generation(stale_frame/stale_image/stale_viewport) 거부, host_dev use_count==1 비파괴, 복구 픽셀 exact 일치 및 종료 자원 0",
+      "tests": "gui_sdk_device_loss_tests --validation, ctest -R ^sdk_adapter_warp_ 12/12, audit_public_api --check",
+      "evidence": [
+        "P11_21_WINDOWS_DEVICE_LOSS.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-02): Renderer::replaceExternalContext(ExternalDeviceContext) 추가(사전 검증·원자 교체·실패 롤백·host device 비파괴·세대 증가) 및 owned 다중 surface 복구 검증. D3D12 WARP validation-on fault injection에서 owned 2창 98,400px + external host context 교체 4,096px 합계 102,496 exact pixels(max delta 0) 및 host_dev1/host_dev2 use_count==1·native_resources==0 PASS, 전체 SDK WARP 회귀 12/12 PASS, 공개 Core API 감사 0 위반 PASS. 상위 P11-08은 Vulkan/Metal 및 실제 물리 loss 선행 보존으로 planned 유지."
+    },
+    {
       "id": "P12-01",
       "phase": "P12",
       "title": "메뉴와 overlay foundation",

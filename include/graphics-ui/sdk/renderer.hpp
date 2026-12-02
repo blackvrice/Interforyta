@@ -346,6 +346,10 @@ public:
     [[nodiscard]] Result<void> discardSurfaceTiming(FrameTicket ticket);
     [[nodiscard]] Result<RendererResourceStatistics> resourceStatistics() const;
     [[nodiscard]] Result<void> recoverDevice();
+    // Replace a host-owned external device context after host-side device loss/recovery.
+    // Releases UI references to the previous host device without destroying host ownership,
+    // invalidates prior-generation tickets/images/viewports, and advances device_generation.
+    [[nodiscard]] Result<void> replaceExternalContext(ExternalDeviceContext context);
     [[nodiscard]] Result<void> removeDeviceForTesting();
 
 private:

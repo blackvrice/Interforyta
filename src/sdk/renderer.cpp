@@ -1957,6 +1957,7 @@ struct Renderer::Impl {
         }
         for (auto& frame : pending) frame.reset();
         surface_timing.reset();
+        image_registry.clear();
         for (auto& [id, entry] : surfaces) {
             auto it = replacement_surfaces.find(id);
             entry.swapchain = (it != replacement_surfaces.end()) ? std::move(it->second) : nullptr;
@@ -1977,6 +1978,73 @@ struct Renderer::Impl {
         pipelines = std::move(replacement);
         owned_device = std::move(recovery_candidate);
         device = owned_device.get();
+        ++device_generation;
+    }
+
+    void replaceExternal(ExternalDeviceContext context) {
+        if (selection.device_ownership != DeviceOwnership::host)
+            throw SdkFailure{{ErrorCode::invalid_state, "External context replacement requires a host-owned renderer"}};
+        if (!context.device || !context.device.use_count() || !context.queue ||
+            (context.submission_owner != SubmissionOwner::host && context.submission_owner != SubmissionOwner::renderer))
+            throw SdkFailure{{ErrorCode::invalid_argument, "Invalid external renderer context"}};
+        if (context.user_data && !context.user_data.use_count())
+            throw SdkFailure{{ErrorCode::invalid_argument, "Callback state requires shared ownership"}};
+        if ((context.submission_owner == SubmissionOwner::host && !context.submit) ||
+            (context.submission_owner == SubmissionOwner::renderer &&
+             (context.submit || context.user_data || context.user_data.use_count())))
+            throw SdkFailure{{ErrorCode::invalid_argument, "Submission callback must match the external submission owner"}};
+        if (device_generation == core::detail::serial_limit)
+            throw SdkFailure{{ErrorCode::limit_exceeded, "Device generation exhausted"}};
+
+        auto& candidate = *context.device;
+        checked(candidate.checkStatus(), "Validate replacement external GraphicsSDK device");
+        if (&candidate.queue() != context.queue)
+            throw SdkFailure{{ErrorCode::wrong_device, "External queue does not belong to the supplied device"}};
+        const auto& caps = candidate.caps();
+        const auto requested = sdkBackend(options.backend);
+        if (caps.backend != requested || caps.adapterId.backend != requested)
+            throw SdkFailure{{ErrorCode::wrong_device, "External device backend does not match the requested renderer"}};
+        const auto kind = caps.softwareAdapter ? AdapterClass::software : AdapterClass::hardware;
+        const AdapterId identity{options.backend, caps.adapterId.value};
+        if (kind != options.adapter_class || (options.exact_adapter && *options.exact_adapter != identity))
+            throw SdkFailure{{ErrorCode::wrong_device, "External device does not match the requested adapter"}};
+        if (options.validation)
+            (void)checked(candidate.validationErrorCount(), "External device validation must be enabled by its host");
+
+        verifyDevice(candidate, {identity, caps.adapterName, kind});
+        auto replacement = createPipelines(candidate, caps, bool(glyph_atlas));
+        auto capabilities = capabilitiesFor(caps, replacement, options);
+        capabilities.surface_frames = false;
+        capabilities.device_recovery = false;
+        capabilities.device_loss_testing = false;
+        capabilities.gpu_pass_timing = false;
+        capabilities.external_images = bool(replacement.viewport);
+        capabilities.external_render_target = capabilities.rgba8_offscreen;
+        capabilities.external_surface_frames = caps.swapChain;
+
+        // Publish replacement atomically after all validation and pipeline creation succeed.
+        for (auto& frame : pending) frame.reset();
+        surface_timing.reset();
+        image_registry.clear();
+        glyph_texture.reset();
+        viewport_cache.clear();
+        composition_cache.reset();
+        upload_pool.clear();
+        command_cache.clear();
+        clearGeometry();
+        depth_viewport_pipeline.reset();
+        bgra_surface_pipelines.reset();
+        uploaded_atlas_revision = 0;
+        cached_frame.reset();
+        selection.adapter = AdapterInfo{identity, caps.adapterName, kind};
+        selection.capabilities = capabilities;
+        selection.route = caps.backend == gfx::Backend::Vulkan ? Route::vulkan : Route::d3d12;
+        selection.submission_owner = context.submission_owner;
+        pipelines = std::move(replacement);
+        external_device = std::move(context.device);
+        device = external_device.get();
+        host_submit = context.submit;
+        host_submit_data = std::move(context.user_data);
         ++device_generation;
     }
 
@@ -2707,6 +2775,14 @@ Result<void> Renderer::recoverDevice() {
     return adapterOperation<void>([&] {
         impl_->requireDevice();
         impl_->rebuildLostDevice();
+        return Result<void>{};
+    });
+}
+
+Result<void> Renderer::replaceExternalContext(ExternalDeviceContext context) {
+    return adapterOperation<void>([&] {
+        impl_->requireDevice();
+        impl_->replaceExternal(std::move(context));
         return Result<void>{};
     });
 }
