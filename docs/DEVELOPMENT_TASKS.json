@@ -398,6 +398,24 @@
       "status_detail": "완료(P11-09 원인 분리 범위): 2GPU x 5모드 순수 네이티브 400회 대조로 SDK 누수 0B, GTX Full GBV state-tracking(+147.25 MiB) 및 Intel DXGI 드라이버(+487.32 MiB) 원인 확증."
     },
     {
+      "id": "P11-20",
+      "phase": "P11",
+      "title": "Windows D3D12 다중 Surface/Swapchain 독립 세션·Zero-Extent·Multi-In-Flight",
+      "status": "done",
+      "scope": "P11-07의 Windows Win32+D3D12 독립 범위: SurfaceHandle/SurfaceState, 창별 독립 resize/DPI/zero-extent suspend/multi in-flight, 오래된 티켓 거부, 종료 후 자원 0",
+      "prerequisites": [
+        "P11-04",
+        "P11-09"
+      ],
+      "acceptance": "WARP·물리 GPU validation-on에서 2+ 창 동시 present/resize/DPI/multi in-flight 독립, 오래된 티켓 stale_frame 및 파괴 핸들 stale_surface 거부, 종료 후 active_surfaces=0·native_resources=0",
+      "tests": "gui_sdk_multi_surface_tests --warp/--hardware --validation, ctest -R ^sdk_adapter_warp_ 11/11, audit_public_api --check",
+      "evidence": [
+        "P11_20_WINDOWS_MULTI_SURFACE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-02): Renderer에 SurfaceHandle/SurfaceState 및 다중 surface API(createSurface/resizeSurface/setSurfaceDpi/retireSurfaceFrames/destroySurface/submitSurfaceFrame/presentSurface/presentProfiledSurface) 추가, 기존 단일-surface API 100% 하위 호환 유지. WARP 및 물리 GPU(GTX 1660 SUPER) validation-on 각각 1,695,600 픽셀 일치·active_surfaces=0·native_resources=0 PASS, 전체 SDK WARP 회귀 11/11 PASS, 공개 Core API 감사 0 위반 PASS. 상위 P11-07은 Vulkan/Metal/3 OS Host 선행 보존으로 planned 유지."
+    },
+    {
       "id": "P12-01",
       "phase": "P12",
       "title": "메뉴와 overlay foundation",

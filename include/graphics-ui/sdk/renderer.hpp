@@ -30,6 +30,7 @@ enum class ErrorCode {
     adapter_not_found, unsupported_target, unsupported_capability, unsupported_command,
     out_of_memory, limit_exceeded, device_lost, timeout, backend_failure,
     stale_frame, queue_full, stale_viewport, submission_declined, stale_image,
+    stale_surface,
 };
 
 struct Error {
@@ -218,6 +219,26 @@ struct Win32Surface {
     std::uint32_t width{}, height{};
 };
 
+class SurfaceHandle {
+public:
+    SurfaceHandle() = default;
+    [[nodiscard]] bool valid() const noexcept { return id_ != 0; }
+    bool operator==(const SurfaceHandle&) const = default;
+
+private:
+    friend class Renderer;
+    SurfaceHandle(std::uint64_t owner, std::uint64_t id) noexcept : owner_(owner), id_(id) {}
+    std::uint64_t owner_{}, id_{};
+};
+
+struct SurfaceState {
+    std::uint32_t width{}, height{};
+    double dpi_scale = 1.0;
+    std::uint64_t session_generation{};
+    bool suspended{};
+    std::size_t pending_frames{};
+};
+
 struct RendererResourceStatistics {
     std::uint64_t device_generation{};
     std::size_t pending_frames{}, pending_surface_frames{};
@@ -229,6 +250,7 @@ struct RendererResourceStatistics {
     std::uint32_t retained_command_lists{};
     std::uint32_t retained_geometry_entries{};
     std::uint64_t retained_geometry_bytes{};
+    std::size_t active_surfaces{};
 };
 
 // Identities are backend scoped and valid for the current adapter topology.
@@ -293,16 +315,32 @@ public:
     // Drain and invalidate only surface tickets, keeping the swapchain and host window attached.
     [[nodiscard]] Result<void> retireSurfaceFrames();
     [[nodiscard]] Result<void> detachSurface();
+    // Multi-surface API: independent per-window swapchain, DPI, zero-extent suspend and in-flight tickets.
+    [[nodiscard]] Result<SurfaceHandle> createSurface(Win32Surface surface, double dpi_scale = 1.0);
+    [[nodiscard]] Result<SurfaceState> surfaceState(SurfaceHandle surface) const;
+    [[nodiscard]] Result<void> resizeSurface(SurfaceHandle surface, std::uint32_t width, std::uint32_t height,
+                                             std::optional<double> dpi_scale = std::nullopt);
+    [[nodiscard]] Result<void> setSurfaceDpi(SurfaceHandle surface, double dpi_scale);
+    [[nodiscard]] Result<void> retireSurfaceFrames(SurfaceHandle surface);
+    [[nodiscard]] Result<void> destroySurface(SurfaceHandle surface);
     // Readback from the current swapchain buffer. Leaves the buffer in Present state.
     [[nodiscard]] Result<FrameTicket> submitSurfaceFrame(const core::DisplayList& list, core::RenderColor clear,
                                                         DisplayListOptions options = {});
+    [[nodiscard]] Result<FrameTicket> submitSurfaceFrame(SurfaceHandle surface, const core::DisplayList& list,
+                                                        core::RenderColor clear, DisplayListOptions options = {});
     // Queue drawing and request presentation without reading back pixels. GPU timing waits for
     // the frame fence when requested and supported. Presentation acceptance does not measure display latency.
     [[nodiscard]] Result<PresentReceipt> presentSurface(const core::DisplayList& list, core::RenderColor clear,
                                                        DisplayListOptions options = {}, bool measure_gpu = false);
+    [[nodiscard]] Result<PresentReceipt> presentSurface(SurfaceHandle surface, const core::DisplayList& list,
+                                                       core::RenderColor clear, DisplayListOptions options = {},
+                                                       bool measure_gpu = false);
     // One GPU sample may be in flight. Profiling never waits for that sample during presentation.
     [[nodiscard]] Result<ProfiledPresentReceipt> presentProfiledSurface(const core::DisplayList& list, core::RenderColor clear,
                                                                       DisplayListOptions options = {}, bool measure_gpu = true);
+    [[nodiscard]] Result<ProfiledPresentReceipt> presentProfiledSurface(SurfaceHandle surface, const core::DisplayList& list,
+                                                                      core::RenderColor clear, DisplayListOptions options = {},
+                                                                      bool measure_gpu = true);
     // An empty value means pending. Reading a completed sample consumes its ticket.
     [[nodiscard]] Result<std::optional<double>> pollSurfaceTiming(FrameTicket ticket);
     [[nodiscard]] Result<void> discardSurfaceTiming(FrameTicket ticket);

@@ -477,6 +477,7 @@ struct PendingFrame {
     bool surface{};
     std::unique_ptr<gfx::CommandList> timestamp_commands;
     gfx::TexturePtr viewport;
+    std::uint64_t surface_id{};
 };
 
 enum class FrameOutput { readback, present, viewport, external_target };
@@ -504,10 +505,15 @@ struct FrameRecording {
 };
 
 struct AttachedSurface {
+    std::uint64_t id{};
+    void* window{};
     gfx::Surface native;
     gfx::SwapChainDesc description;
     std::unique_ptr<gfx::SwapChain> swapchain;
     gfx::Fence presented_fence{};
+    double dpi_scale = 1.0;
+    std::uint64_t session_generation = 1;
+    bool suspended{};
 };
 
 struct QuadUv {
@@ -1298,14 +1304,51 @@ struct Renderer::Impl {
         return planes;
     }
 
-    void requireSurface() const {
+    AttachedSurface& findSurface(std::uint64_t surface_owner, std::uint64_t id, bool require_ready) {
         requireDevice();
-        if (!surface || !surface->swapchain)
+        if (!id)
+            throw SdkFailure{{ErrorCode::invalid_argument, "Empty surface handle"}};
+        if (surface_owner != renderer_id)
+            throw SdkFailure{{ErrorCode::wrong_device, "Surface handle belongs to another renderer"}};
+        const auto it = surfaces.find(id);
+        if (it == surfaces.end())
+            throw SdkFailure{{ErrorCode::stale_surface, "Surface handle was already destroyed or invalidated"}};
+        if (require_ready && (it->second.suspended || !it->second.swapchain))
             throw SdkFailure{{ErrorCode::invalid_state, "A ready swapchain is required"}};
+        return it->second;
     }
 
-    OffscreenTarget surfaceTarget(RenderColor clear) const {
-        return {surface->description.width, surface->description.height, Format::rgba8_unorm, clear};
+    const AttachedSurface& findSurface(std::uint64_t surface_owner, std::uint64_t id) const {
+        requireDevice();
+        if (!id)
+            throw SdkFailure{{ErrorCode::invalid_argument, "Empty surface handle"}};
+        if (surface_owner != renderer_id)
+            throw SdkFailure{{ErrorCode::wrong_device, "Surface handle belongs to another renderer"}};
+        const auto it = surfaces.find(id);
+        if (it == surfaces.end())
+            throw SdkFailure{{ErrorCode::stale_surface, "Surface handle was already destroyed or invalidated"}};
+        return it->second;
+    }
+
+    AttachedSurface& requireLegacySurface(bool require_ready = true) {
+        requireDevice();
+        if (!legacy_surface_id)
+            throw SdkFailure{{ErrorCode::invalid_state, require_ready ? "A ready swapchain is required" : "No surface is attached"}};
+        const auto it = surfaces.find(legacy_surface_id);
+        if (it == surfaces.end())
+            throw SdkFailure{{ErrorCode::invalid_state, "A ready swapchain is required"}};
+        if (require_ready && (it->second.suspended || !it->second.swapchain))
+            throw SdkFailure{{ErrorCode::invalid_state, "A ready swapchain is required"}};
+        return it->second;
+    }
+
+    static OffscreenTarget surfaceTarget(const AttachedSurface& target_surface, RenderColor clear) noexcept {
+        return {target_surface.description.width, target_surface.description.height, Format::rgba8_unorm, clear};
+    }
+
+    static void validateDpiValue(double dpi_scale) {
+        if (!std::isfinite(dpi_scale) || dpi_scale <= 0.0)
+            throw SdkFailure{{ErrorCode::invalid_argument, "DPI scale must be finite and positive"}};
     }
 
     std::optional<OffscreenImage> cachedImage(const core::DisplayList& list, OffscreenTarget target, double dpi_scale) {
@@ -1724,7 +1767,7 @@ struct Renderer::Impl {
     }
 
     PendingFrame recordDisplay(const core::DisplayList& list, OffscreenTarget target, const DisplayListOptions& display,
-                               bool to_surface, FrameOutput output = FrameOutput::readback, bool measure_gpu = false,
+                               AttachedSurface* target_surface, FrameOutput output = FrameOutput::readback, bool measure_gpu = false,
                                ProfiledPresentReceipt* profile = nullptr, gfx::TexturePtr external_target = {},
                                gfx::ResourceState external_final_state = gfx::ResourceState::ShaderRead,
                                gfx::TexturePtr borrowed_backbuffer = {}) {
@@ -1749,34 +1792,38 @@ struct Renderer::Impl {
         }
         const bool borrowed_surface = bool(borrowed_backbuffer);
         auto backbuffer = std::move(borrowed_backbuffer);
-        if (to_surface) {
-            checked(device->checkSurfaceSupport(surface->native), "Check the host window");
-            backbuffer = checked(surface->swapchain->acquire(), "Acquire current swapchain buffer");
+        if (target_surface) {
+            checked(device->checkSurfaceSupport(target_surface->native), "Check the host window");
+            backbuffer = checked(target_surface->swapchain->acquire(), "Acquire current swapchain buffer");
         }
         if (profile) profile->display_prepare_cpu_ms = milliseconds(Clock::now() - begin);
         // An opaque, standalone viewport over an opaque clear does not need the three
         // accumulation targets. Use the exact same snapped geometry and UV expression as
         // the general path, including clipping and letterbox edges.
-        if (geometry->uses_viewport && list.commands().empty() && display.dpi_scale == 1. &&
-            display.viewport->image.state_->opaque && target.clear.alpha == 255) {
-            return recordFrame({std::span(geometry->vertices).first(4), geometry->indices, {}}, target, list.treeRevision(),
+        PendingFrame frame = (geometry->uses_viewport && list.commands().empty() && display.dpi_scale == 1. &&
+            display.viewport->image.state_->opaque && target.clear.alpha == 255)
+            ? recordFrame({std::span(geometry->vertices).first(4), geometry->indices, {}}, target, list.treeRevision(),
                 {geometry->batches, false, false, std::move(backbuffer), std::move(viewport), output, measure_gpu, true,
                  geometry->clipped_glyph_quads, geometry_hit, nullptr, std::move(external_target), external_final_state,
-                 borrowed_surface}, profile);
+                 borrowed_surface}, profile)
+            : recordFrame({geometry->vertices, geometry->indices, {}}, target, list.treeRevision(),
+                {geometry->batches, geometry->source_over, geometry->uses_glyphs, std::move(backbuffer),
+                 geometry->uses_viewport ? std::move(viewport) : nullptr, output, measure_gpu, false,
+                 geometry->clipped_glyph_quads, geometry_hit, geometry->uses_images ? &images : nullptr,
+                 std::move(external_target), external_final_state, borrowed_surface}, profile);
+        if (target_surface) {
+            frame.surface = true;
+            frame.surface_id = target_surface->id;
         }
-        return recordFrame({geometry->vertices, geometry->indices, {}}, target, list.treeRevision(),
-                           {geometry->batches, geometry->source_over, geometry->uses_glyphs, std::move(backbuffer),
-                            geometry->uses_viewport ? std::move(viewport) : nullptr, output, measure_gpu, false,
-                            geometry->clipped_glyph_quads, geometry_hit, geometry->uses_images ? &images : nullptr,
-                            std::move(external_target), external_final_state, borrowed_surface}, profile);
+        return frame;
     }
 
-    PendingFrame queuePresent(const core::DisplayList& list, RenderColor clear, const DisplayListOptions& display,
-                              bool measure_gpu, ProfiledPresentReceipt* profile = nullptr) {
+    PendingFrame queuePresent(AttachedSurface& target_surface, const core::DisplayList& list, RenderColor clear,
+                              const DisplayListOptions& display, bool measure_gpu, ProfiledPresentReceipt* profile = nullptr) {
         validateDpi(display);
-        auto frame = recordDisplay(list, surfaceTarget(clear), display, true, FrameOutput::present,
+        auto frame = recordDisplay(list, surfaceTarget(target_surface, clear), display, &target_surface, FrameOutput::present,
                                    measure_gpu && selection.capabilities.gpu_pass_timing, profile);
-        surface->presented_fence = frame.fence;
+        target_surface.presented_fence = frame.fence;
         return frame;
     }
 
@@ -1806,7 +1853,7 @@ struct Renderer::Impl {
     }
 
     Result<std::uint64_t> enqueue(const core::DisplayList& list, OffscreenTarget target, const DisplayListOptions& display,
-                                  bool to_surface) {
+                                  AttachedSurface* target_surface) {
         if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
         validateDpi(display);
         checked(device->checkStatus(), "Check graphics device before queueing the frame");
@@ -1816,7 +1863,7 @@ struct Renderer::Impl {
         if (last_frame_id == core::detail::serial_limit)
             return std::unexpected(Error{ErrorCode::limit_exceeded, "Frame ticket identity exhausted"});
 
-        auto frame = recordDisplay(list, target, display, to_surface);
+        auto frame = recordDisplay(list, target, display, target_surface);
         frame.id = ++last_frame_id;
         // Slots are allocated with the renderer, so publishing a ticket can't allocate after GPU submit.
         slot->emplace(std::move(frame));
@@ -1848,18 +1895,36 @@ struct Renderer::Impl {
         return *surface_timing;
     }
 
-    void waitSurfaceFrames() {
-        auto latest = surface->presented_fence;
+    void waitSurfaceFrames(AttachedSurface& target_surface) {
+        auto latest = target_surface.presented_fence;
         for (const auto& frame : pending)
-            if (frame && frame->surface && frame->fence.value > latest.value) latest = frame->fence;
+            if (frame && frame->surface && frame->surface_id == target_surface.id && frame->fence.value > latest.value)
+                latest = frame->fence;
+        if (surface_timing && surface_timing->surface_id == target_surface.id && surface_timing->fence.value > latest.value)
+            latest = surface_timing->fence;
         if (latest.value)
             checked(device->queue().wait(latest), "Wait for submitted swapchain buffers");
-        surface->presented_fence = {};
+        target_surface.presented_fence = {};
     }
 
-    void cancelSurfaceFrames() noexcept {
+    void cancelSurfaceFrames(std::uint64_t surface_id) noexcept {
         for (auto& frame : pending)
-            if (frame && frame->surface) frame.reset();
+            if (frame && frame->surface && frame->surface_id == surface_id) frame.reset();
+        if (surface_timing && surface_timing->surface_id == surface_id)
+            surface_timing.reset();
+    }
+
+    bool windowAlreadyAttached(void* window, std::uint64_t ignore_id = 0) const noexcept {
+        for (const auto& [id, entry] : surfaces)
+            if (id != ignore_id && entry.window == window) return true;
+        return false;
+    }
+
+    std::size_t pendingFramesForSurface(std::uint64_t surface_id) const noexcept {
+        std::size_t count = 0;
+        for (const auto& frame : pending)
+            if (frame && frame->surface && frame->surface_id == surface_id) ++count;
+        return count;
     }
 
     void rebuildLostDevice() {
@@ -1881,17 +1946,22 @@ struct Renderer::Impl {
         auto& candidate = *recovery_candidate;
         verifyDevice(candidate, *selection.adapter);
         auto replacement = createPipelines(candidate, candidate.caps(), bool(glyph_atlas));
-        std::unique_ptr<gfx::SwapChain> replacement_surface;
-        if (surface) {
-            checked(candidate.checkSurfaceSupport(surface->native), "Check host window during recovery");
-            replacement_surface = checked(candidate.createSwapChain(surface->native, surface->description),
-                                          "Rebuild swapchain for recovered device");
+        std::unordered_map<std::uint64_t, std::unique_ptr<gfx::SwapChain>> replacement_surfaces;
+        replacement_surfaces.reserve(surfaces.size());
+        for (const auto& [id, entry] : surfaces) {
+            checked(candidate.checkSurfaceSupport(entry.native), "Check host window during recovery");
+            if (!entry.suspended && entry.description.width > 0 && entry.description.height > 0) {
+                replacement_surfaces.emplace(id, checked(candidate.createSwapChain(entry.native, entry.description),
+                                                         "Rebuild swapchain for recovered device"));
+            }
         }
         for (auto& frame : pending) frame.reset();
         surface_timing.reset();
-        if (surface) {
-            surface->swapchain = std::move(replacement_surface);
-            surface->presented_fence = {};
+        for (auto& [id, entry] : surfaces) {
+            auto it = replacement_surfaces.find(id);
+            entry.swapchain = (it != replacement_surfaces.end()) ? std::move(it->second) : nullptr;
+            entry.presented_fence = {};
+            if (entry.session_generation < core::detail::serial_limit) ++entry.session_generation;
         }
         glyph_texture.reset();
         viewport_cache.clear();
@@ -1914,7 +1984,7 @@ struct Renderer::Impl {
     Selection selection;
     std::thread::id owner = std::this_thread::get_id();
     const std::uint64_t renderer_id = core::detail::allocateOwner();
-    std::uint64_t device_generation = 1, last_frame_id{}, last_image_id{};
+    std::uint64_t device_generation = 1, last_frame_id{}, last_image_id{}, last_surface_id{};
     // Device owners are declared before native resources so they outlive the
     // renderer's lists, cache entries and in-flight ticket wrappers.
     std::unique_ptr<gfx::Device> owned_device;
@@ -1940,7 +2010,8 @@ struct Renderer::Impl {
     std::optional<CachedFrame> cached_frame;
     std::array<std::optional<PendingFrame>, 4> pending;
     std::optional<PendingFrame> surface_timing;
-    std::optional<AttachedSurface> surface;
+    std::unordered_map<std::uint64_t, AttachedSurface> surfaces;
+    std::uint64_t legacy_surface_id{};
 };
 
 Renderer::Renderer(std::unique_ptr<Impl> impl) noexcept : impl_(std::move(impl)) {}
@@ -2057,7 +2128,7 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
         validateDpi(options);
         if (options.viewport || (list.containsImages() && impl_->selection.route != Route::mock)) {
             impl_->requireDevice();
-            return impl_->complete(impl_->recordDisplay(list, target, options, false));
+            return impl_->complete(impl_->recordDisplay(list, target, options, nullptr));
         }
         if (auto cached = impl_->cachedImage(list, target, options.dpi_scale)) return std::move(*cached);
 
@@ -2267,7 +2338,7 @@ Result<ExternalFrameReceipt> Renderer::submitExternalFrame(const core::DisplayLi
         const auto desc = validateExternalTexture(target.texture, true);
         validateDpi(options);
         const OffscreenTarget extent{desc.width, desc.height, Format::rgba8_unorm, clear};
-        auto frame = impl_->recordDisplay(list, extent, options, false, FrameOutput::external_target, false,
+        auto frame = impl_->recordDisplay(list, extent, options, nullptr, FrameOutput::external_target, false,
                                           nullptr, target.texture, target.final_state);
         return ExternalFrameReceipt{frame.fence, frame.revision, extent.width, extent.height, frame.statistics};
     });
@@ -2282,7 +2353,7 @@ Result<ExternalFrameReceipt> Renderer::submitExternalSurfaceFrame(const core::Di
         const auto desc = validateExternalTexture(acquired_backbuffer, true, true);
         validateDpi(options);
         const OffscreenTarget extent{desc.width, desc.height, Format::rgba8_unorm, clear};
-        auto frame = impl_->recordDisplay(list, extent, options, false, FrameOutput::present, false, nullptr,
+        auto frame = impl_->recordDisplay(list, extent, options, nullptr, FrameOutput::present, false, nullptr,
                                           {}, gfx::ResourceState::Present, std::move(acquired_backbuffer));
         return ExternalFrameReceipt{frame.fence, frame.revision, extent.width, extent.height, frame.statistics};
     });
@@ -2291,7 +2362,7 @@ Result<ExternalFrameReceipt> Renderer::submitExternalSurfaceFrame(const core::Di
 Result<FrameTicket> Renderer::submitFrame(const core::DisplayList& list, OffscreenTarget target, DisplayListOptions options) {
     return adapterOperation<FrameTicket>([&]() -> Result<FrameTicket> {
         impl_->requireDevice();
-        auto id = impl_->enqueue(list, target, options, false);
+        auto id = impl_->enqueue(list, target, options, nullptr);
         if (!id) return std::unexpected(std::move(id.error()));
         return FrameTicket{impl_->renderer_id, impl_->device_generation, *id};
     });
@@ -2323,35 +2394,81 @@ Result<void> Renderer::discardFrame(FrameTicket ticket, std::chrono::millisecond
     });
 }
 
-Result<void> Renderer::attachSurface(Win32Surface surface) {
-    return adapterOperation<void>([&]() -> Result<void> {
+Result<SurfaceHandle> Renderer::createSurface(Win32Surface surface, double dpi_scale) {
+    return adapterOperation<SurfaceHandle>([&]() -> Result<SurfaceHandle> {
         impl_->requireDevice();
         if (!impl_->selection.capabilities.surface_frames)
             return std::unexpected(Error{ErrorCode::unsupported_capability, "Swapchain buffers are unavailable"});
-        if (impl_->surface)
-            return std::unexpected(Error{ErrorCode::invalid_state, "Detach the current surface first"});
-        validateGpuTarget({surface.width, surface.height});
+        impl_->validateDpiValue(dpi_scale);
+        if (!surface.window)
+            return std::unexpected(Error{ErrorCode::invalid_argument, "A valid Win32 window handle is required"});
+        if (impl_->windowAlreadyAttached(surface.window))
+            return std::unexpected(Error{ErrorCode::invalid_state, "Window is already attached to another surface"});
+        if (impl_->last_surface_id == core::detail::serial_limit)
+            return std::unexpected(Error{ErrorCode::limit_exceeded, "Surface handle identity exhausted"});
         const gfx::Surface native{gfx::SurfaceKind::Win32, surface.window};
-        const gfx::SwapChainDesc description{surface.width, surface.height, 2, false};
         checked(impl_->device->checkSurfaceSupport(native), "Check the supplied Win32 window");
-        auto chain = checked(impl_->device->createSwapChain(native, description), "Create swapchain for the supplied window");
-        impl_->surface.emplace(AttachedSurface{native, description, std::move(chain)});
-        return {};
+        const bool suspended = (surface.width == 0 || surface.height == 0);
+        const gfx::SwapChainDesc description{surface.width, surface.height, 2, false};
+        std::unique_ptr<gfx::SwapChain> chain;
+        if (!suspended) {
+            validateGpuTarget({surface.width, surface.height});
+            chain = checked(impl_->device->createSwapChain(native, description), "Create swapchain for the supplied window");
+        }
+        const auto id = ++impl_->last_surface_id;
+        impl_->surfaces.emplace(id, AttachedSurface{id, surface.window, native, description, std::move(chain), {}, dpi_scale, 1, suspended});
+        return SurfaceHandle{impl_->renderer_id, id};
     });
 }
 
-Result<void> Renderer::resizeSurface(std::uint32_t width, std::uint32_t height) {
+Result<SurfaceState> Renderer::surfaceState(SurfaceHandle surface) const {
+    return adapterOperation<SurfaceState>([&]() -> Result<SurfaceState> {
+        const auto& entry = impl_->findSurface(surface.owner_, surface.id_);
+        return SurfaceState{
+            entry.description.width,
+            entry.description.height,
+            entry.dpi_scale,
+            entry.session_generation,
+            entry.suspended,
+            impl_->pendingFramesForSurface(entry.id),
+        };
+    });
+}
+
+Result<void> Renderer::resizeSurface(SurfaceHandle handle, std::uint32_t width, std::uint32_t height,
+                                     std::optional<double> dpi_scale) {
     return adapterOperation<void>([&]() -> Result<void> {
-        impl_->requireDevice();
-        if (!impl_->surface)
-            return std::unexpected(Error{ErrorCode::invalid_state, "Attach a surface before resizing"});
-        validateGpuTarget({width, height});
-        auto& surface = *impl_->surface;
+        auto& surface = impl_->findSurface(handle.owner_, handle.id_, false);
+        if (dpi_scale) impl_->validateDpiValue(*dpi_scale);
         checked(impl_->device->checkSurfaceSupport(surface.native), "Check the host window before resize");
-        if (surface.swapchain && surface.description.width == width && surface.description.height == height) return {};
-        impl_->waitSurfaceFrames();
-        // The timing command list can still hold a reference to the old backbuffer.
-        impl_->surface_timing.reset();
+        const bool next_suspended = (width == 0 || height == 0);
+        if (!next_suspended) validateGpuTarget({width, height});
+
+        if (next_suspended) {
+            if (dpi_scale) surface.dpi_scale = *dpi_scale;
+            if (surface.suspended && !surface.swapchain && surface.description.width == width &&
+                surface.description.height == height)
+                return {};
+            impl_->waitSurfaceFrames(surface);
+            impl_->command_cache.forgetSurface();
+            surface.swapchain.reset();
+            surface.description.width = width;
+            surface.description.height = height;
+            surface.suspended = true;
+            if (surface.session_generation < core::detail::serial_limit) ++surface.session_generation;
+            impl_->cancelSurfaceFrames(surface.id);
+            return {};
+        }
+
+        if (!surface.suspended && surface.swapchain && surface.description.width == width &&
+            surface.description.height == height) {
+            if (dpi_scale) surface.dpi_scale = *dpi_scale;
+            return {};
+        }
+        impl_->waitSurfaceFrames(surface);
+        // The timing command list for this surface can still hold a reference to the old backbuffer.
+        if (impl_->surface_timing && impl_->surface_timing->surface_id == surface.id)
+            impl_->surface_timing.reset();
         impl_->command_cache.forgetSurface();
         auto requested = surface.description;
         requested.width = width;
@@ -2360,75 +2477,136 @@ Result<void> Renderer::resizeSurface(std::uint32_t width, std::uint32_t height) 
             auto resized = surface.swapchain->resize(width, height);
             if (!resized) {
                 if (resized.error().code != gfx::ErrorCode::DeviceLost && resized.error().code != gfx::ErrorCode::Timeout) {
-                    // A native resize can fail while rebuilding its buffer wrappers. Keep the
-                    // old extent only if it still has a usable buffer of that extent.
                     auto retained = surface.swapchain->acquire();
                     const bool preserved = retained && (*retained)->description().width == surface.description.width &&
                         (*retained)->description().height == surface.description.height;
                     if (retained) retained->reset();
                     if (!preserved) {
                         surface.swapchain.reset();
-                        impl_->cancelSurfaceFrames();
+                        impl_->cancelSurfaceFrames(surface.id);
                     }
                 }
                 return std::unexpected(sdkError("Resize swapchain buffers", resized.error()));
             }
         } else {
             surface.swapchain = checked(impl_->device->createSwapChain(surface.native, requested),
-                                        "Recreate swapchain after a failed resize");
+                                        "Recreate swapchain after suspend or failed resize");
         }
         surface.description = requested;
-        impl_->cancelSurfaceFrames();
+        surface.suspended = false;
+        if (dpi_scale) surface.dpi_scale = *dpi_scale;
+        if (surface.session_generation < core::detail::serial_limit) ++surface.session_generation;
+        impl_->cancelSurfaceFrames(surface.id);
         return {};
+    });
+}
+
+Result<void> Renderer::setSurfaceDpi(SurfaceHandle handle, double dpi_scale) {
+    return adapterOperation<void>([&]() -> Result<void> {
+        auto& surface = impl_->findSurface(handle.owner_, handle.id_, false);
+        impl_->validateDpiValue(dpi_scale);
+        surface.dpi_scale = dpi_scale;
+        return {};
+    });
+}
+
+Result<void> Renderer::retireSurfaceFrames(SurfaceHandle handle) {
+    return adapterOperation<void>([&]() -> Result<void> {
+        auto& surface = impl_->findSurface(handle.owner_, handle.id_, true);
+        impl_->waitSurfaceFrames(surface);
+        // The timing command list for this surface can still hold a reference to the old backbuffer.
+        if (impl_->surface_timing && impl_->surface_timing->surface_id == surface.id)
+            impl_->surface_timing.reset();
+        impl_->command_cache.forgetSurface();
+        impl_->cancelSurfaceFrames(surface.id);
+        if (surface.session_generation < core::detail::serial_limit) ++surface.session_generation;
+        return {};
+    });
+}
+
+Result<void> Renderer::destroySurface(SurfaceHandle handle) {
+    return adapterOperation<void>([&]() -> Result<void> {
+        auto& surface = impl_->findSurface(handle.owner_, handle.id_, false);
+        const auto id = surface.id;
+        try {
+            impl_->waitSurfaceFrames(surface);
+        } catch (const SdkFailure& failure) {
+            if (failure.error.code != ErrorCode::device_lost) throw;
+        }
+        impl_->command_cache.forgetSurface();
+        impl_->cancelSurfaceFrames(id);
+        impl_->surfaces.erase(id);
+        if (impl_->legacy_surface_id == id) impl_->legacy_surface_id = 0;
+        return {};
+    });
+}
+
+Result<void> Renderer::attachSurface(Win32Surface surface) {
+    return adapterOperation<void>([&]() -> Result<void> {
+        impl_->requireDevice();
+        if (!impl_->selection.capabilities.surface_frames)
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "Swapchain buffers are unavailable"});
+        if (impl_->legacy_surface_id)
+            return std::unexpected(Error{ErrorCode::invalid_state, "Detach the current surface first"});
+        validateGpuTarget({surface.width, surface.height});
+        auto created = createSurface(surface, 1.0);
+        if (!created) return std::unexpected(std::move(created.error()));
+        impl_->legacy_surface_id = created->id_;
+        return {};
+    });
+}
+
+Result<void> Renderer::resizeSurface(std::uint32_t width, std::uint32_t height) {
+    return adapterOperation<void>([&]() -> Result<void> {
+        impl_->requireDevice();
+        if (!impl_->legacy_surface_id)
+            return std::unexpected(Error{ErrorCode::invalid_state, "Attach a surface before resizing"});
+        validateGpuTarget({width, height});
+        return resizeSurface(SurfaceHandle{impl_->renderer_id, impl_->legacy_surface_id}, width, height);
     });
 }
 
 Result<void> Renderer::retireSurfaceFrames() {
     return adapterOperation<void>([&]() -> Result<void> {
-        impl_->requireSurface();
-        impl_->waitSurfaceFrames();
-        impl_->surface_timing.reset();
-        impl_->command_cache.forgetSurface();
-        impl_->cancelSurfaceFrames();
-        return {};
+        auto& surface = impl_->requireLegacySurface(true);
+        return retireSurfaceFrames(SurfaceHandle{impl_->renderer_id, surface.id});
     });
 }
 
 Result<void> Renderer::detachSurface() {
     return adapterOperation<void>([&]() -> Result<void> {
         impl_->requireDevice();
-        if (!impl_->surface)
+        if (!impl_->legacy_surface_id)
             return std::unexpected(Error{ErrorCode::invalid_state, "No surface is attached"});
-        try {
-            impl_->waitSurfaceFrames();
-        } catch (const SdkFailure& failure) {
-            if (failure.error.code != ErrorCode::device_lost) throw;
-        }
-        impl_->surface_timing.reset();
-        impl_->command_cache.forgetSurface();
-        impl_->surface.reset();
-        impl_->cancelSurfaceFrames();
-        return {};
+        return destroySurface(SurfaceHandle{impl_->renderer_id, impl_->legacy_surface_id});
     });
 }
 
-Result<FrameTicket> Renderer::submitSurfaceFrame(const core::DisplayList& list, core::RenderColor clear, DisplayListOptions options) {
+Result<FrameTicket> Renderer::submitSurfaceFrame(SurfaceHandle handle, const core::DisplayList& list,
+                                                 core::RenderColor clear, DisplayListOptions options) {
     return adapterOperation<FrameTicket>([&]() -> Result<FrameTicket> {
-        impl_->requireSurface();
-        auto id = impl_->enqueue(list, impl_->surfaceTarget(clear), options, true);
+        auto& surface = impl_->findSurface(handle.owner_, handle.id_, true);
+        auto id = impl_->enqueue(list, Impl::surfaceTarget(surface, clear), options, &surface);
         if (!id) return std::unexpected(std::move(id.error()));
         return FrameTicket{impl_->renderer_id, impl_->device_generation, *id};
     });
 }
 
-Result<PresentReceipt> Renderer::presentSurface(const core::DisplayList& list, core::RenderColor clear,
+Result<FrameTicket> Renderer::submitSurfaceFrame(const core::DisplayList& list, core::RenderColor clear, DisplayListOptions options) {
+    return adapterOperation<FrameTicket>([&]() -> Result<FrameTicket> {
+        auto& surface = impl_->requireLegacySurface(true);
+        return submitSurfaceFrame(SurfaceHandle{impl_->renderer_id, surface.id}, list, clear, options);
+    });
+}
+
+Result<PresentReceipt> Renderer::presentSurface(SurfaceHandle handle, const core::DisplayList& list, core::RenderColor clear,
                                                 DisplayListOptions options, bool measure_gpu) {
     return adapterOperation<PresentReceipt>([&]() -> Result<PresentReceipt> {
         const auto prepare_begin = Clock::now();
-        impl_->requireSurface();
-        auto frame = impl_->queuePresent(list, clear, options, measure_gpu);
+        auto& surface = impl_->findSurface(handle.owner_, handle.id_, true);
+        auto frame = impl_->queuePresent(surface, list, clear, options, measure_gpu);
         const auto present_begin = Clock::now();
-        checked(impl_->surface->swapchain->present(), "Present GraphicsUI backbuffer");
+        checked(surface.swapchain->present(), "Present GraphicsUI backbuffer");
         const auto present_end = Clock::now();
         PresentReceipt receipt{frame.statistics, milliseconds(present_begin - prepare_begin),
                                milliseconds(present_end - present_begin), {}, {}};
@@ -2442,15 +2620,23 @@ Result<PresentReceipt> Renderer::presentSurface(const core::DisplayList& list, c
     });
 }
 
-Result<ProfiledPresentReceipt> Renderer::presentProfiledSurface(const core::DisplayList& list, core::RenderColor clear,
-                                                               DisplayListOptions options, bool measure_gpu) {
+Result<PresentReceipt> Renderer::presentSurface(const core::DisplayList& list, core::RenderColor clear,
+                                                DisplayListOptions options, bool measure_gpu) {
+    return adapterOperation<PresentReceipt>([&]() -> Result<PresentReceipt> {
+        auto& surface = impl_->requireLegacySurface(true);
+        return presentSurface(SurfaceHandle{impl_->renderer_id, surface.id}, list, clear, options, measure_gpu);
+    });
+}
+
+Result<ProfiledPresentReceipt> Renderer::presentProfiledSurface(SurfaceHandle handle, const core::DisplayList& list,
+                                                               core::RenderColor clear, DisplayListOptions options, bool measure_gpu) {
     return adapterOperation<ProfiledPresentReceipt>([&]() -> Result<ProfiledPresentReceipt> {
-        impl_->requireSurface();
+        auto& surface = impl_->findSurface(handle.owner_, handle.id_, true);
         ProfiledPresentReceipt receipt{};
         const bool sample = measure_gpu && !impl_->surface_timing && impl_->last_frame_id < core::detail::serial_limit;
-        auto frame = impl_->queuePresent(list, clear, options, sample, &receipt);
+        auto frame = impl_->queuePresent(surface, list, clear, options, sample, &receipt);
         const auto begin = Clock::now();
-        checked(impl_->surface->swapchain->present(), "Present GraphicsUI backbuffer");
+        checked(surface.swapchain->present(), "Present GraphicsUI backbuffer");
         receipt.present_call_cpu_ms = milliseconds(Clock::now() - begin);
         receipt.statistics = frame.statistics;
         if (frame.timestamp_commands) {
@@ -2459,6 +2645,14 @@ Result<ProfiledPresentReceipt> Renderer::presentProfiledSurface(const core::Disp
             impl_->surface_timing.emplace(std::move(frame));
         }
         return receipt;
+    });
+}
+
+Result<ProfiledPresentReceipt> Renderer::presentProfiledSurface(const core::DisplayList& list, core::RenderColor clear,
+                                                               DisplayListOptions options, bool measure_gpu) {
+    return adapterOperation<ProfiledPresentReceipt>([&]() -> Result<ProfiledPresentReceipt> {
+        auto& surface = impl_->requireLegacySurface(true);
+        return presentProfiledSurface(SurfaceHandle{impl_->renderer_id, surface.id}, list, clear, options, measure_gpu);
     });
 }
 
@@ -2504,6 +2698,7 @@ Result<RendererResourceStatistics> Renderer::resourceStatistics() const {
             ++result.retained_geometry_entries;
             result.retained_geometry_bytes += entry->bytes;
         }
+        result.active_surfaces = impl_->surfaces.size();
         return result;
     });
 }
