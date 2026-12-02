@@ -1720,6 +1720,25 @@
       "status_detail": "완료(Windows Win32+D3D12 IDE 패널 연동 범위): gui_sdk_ide.exe에 실시간 CPU/WorkingSet 프로파일러 패널 및 중단점/DAP 디버거 패널 통합·검증. D3D12 WARP validation-on 2/2 PASS 및 물리 GPU PASS(changed_pixels=67053, dap_frames=6, prof_frames=2)."
     },
     {
+      "id": "P15-21",
+      "phase": "P15",
+      "title": "Windows Native IDE 실제 GXML LSP(gxml_lsp.py) & clangd C++ LSP 연동",
+      "status": "done",
+      "scope": "P15-03의 Windows Win32+D3D12 독립 범위: examples/ide/main.cpp에 LspProcessBridge + Core LspClientSession 통합, 실제 tools/gxml_lsp.py 자동완성/호버/진단 및 실제 clangd 크로스 파일 정의 이동/로컬 오프셋 점프·LSP 하단 패널 연동",
+      "prerequisites": [
+        "P13-07",
+        "P14-16",
+        "P15-20"
+      ],
+      "acceptance": "gui_sdk_ide --verify에서 실제 gxml_lsp.py 자동완성/진단 및 실제 clangd 크로스 파일 정의 이동(helper.hpp) + D3D12 LSP 패널 렌더링(WARP·물리 GPU) 통과",
+      "tests": "sdk_ide_mvp_warp CTest, gui_sdk_ide --verify (물리 GPU), audit_public_api --check",
+      "evidence": [
+        "P15_21_WIN32_D3D12_IDE_LSP.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-02): examples/ide/main.cpp에 Win32 파이프 기반 LspProcessBridge + LspClientSession + BottomPanelTab::lsp 통합. 실제 tools/gxml_lsp.py(자동완성·호버·오류 진단) 및 실제 clangd.exe(src/main.cpp -> src/helper.hpp 크로스 파일 정의 이동·lspPositionToUtf8Byte 점프) E2E 검증: WARP(changed_pixels=220,482) 및 물리 GPU(GTX 1660 SUPER, changed_pixels=220,359) 모두 lsp_completions=1/lsp_defs=1/lsp_diags=1 PASS(stderr 0), 공개 Core API 감사 0 위반 PASS. 상위 P15-03은 다중 OS 선행(P15-02/P13-08/P14-08) 보존으로 planned 유지."
+    },
+    {
       "id": "P16-01",
       "phase": "P16",
       "title": "재사용 Designer engine",

@@ -14,6 +14,7 @@
 #include <graphics-ui/core/debugger_dap.hpp>
 #include <graphics-ui/core/designer_engine.hpp>
 #include <graphics-ui/core/ide_workspace.hpp>
+#include <graphics-ui/core/language_service.hpp>
 #include <graphics-ui/core/layout.hpp>
 #include <graphics-ui/core/profiler.hpp>
 #include <graphics-ui/core/render.hpp>
@@ -54,6 +55,7 @@ enum class BottomPanelTab : std::uint8_t {
     git,
     profiler,
     debugger,
+    lsp,
 };
 
 struct Palette {
@@ -214,6 +216,205 @@ struct HitRegion {
     std::string kind;   // "button", "file", "tab", "bottom_tab", "search_hit", "git_stage", "git_unstage", "editor_line"
     std::string target;
     std::size_t line_hint{};
+};
+
+std::string pathToFileUri(const fs::path& p) {
+    std::error_code ec;
+    const fs::path abs = fs::weakly_canonical(p, ec);
+    std::string s = (ec ? p : abs).generic_string();
+    if (!s.empty() && s[0] != '/') s = "/" + s;
+    std::string out = "file://";
+    for (char c : s) {
+        if (c == ' ') out += "%20";
+        else out.push_back(c);
+    }
+    return out;
+}
+
+std::optional<fs::path> findGxmlLspScript() {
+    std::error_code ec;
+    const std::array<fs::path, 3> bases{
+        fs::current_path(ec),
+        fs::current_path(ec).parent_path(),
+        fs::current_path(ec).parent_path().parent_path(),
+    };
+    for (const auto& base : bases) {
+        if (base.empty()) continue;
+        const fs::path cand = base / "tools" / "gxml_lsp.py";
+        if (fs::is_regular_file(cand, ec)) return cand;
+    }
+    char exe_buf[MAX_PATH]{};
+    if (GetModuleFileNameA(nullptr, exe_buf, MAX_PATH) > 0) {
+        fs::path dir = fs::path(exe_buf).parent_path();
+        for (int i = 0; i < 4 && !dir.empty(); ++i) {
+            const fs::path cand = dir / "tools" / "gxml_lsp.py";
+            if (fs::is_regular_file(cand, ec)) return cand;
+            dir = dir.parent_path();
+        }
+    }
+    return std::nullopt;
+}
+
+std::optional<fs::path> findClangdExecutable() {
+    char found[MAX_PATH]{};
+    if (SearchPathA(nullptr, "clangd.exe", nullptr, MAX_PATH, found, nullptr) > 0) {
+        return fs::path(found);
+    }
+    std::error_code ec;
+    char local_app[MAX_PATH]{};
+    if (GetEnvironmentVariableA("LOCALAPPDATA", local_app, MAX_PATH) > 0) {
+        const fs::path base(local_app);
+        const std::array<fs::path, 2> clion_cands{
+            base / "Programs" / "CLion" / "bin" / "clang" / "win" / "x64" / "bin" / "clangd.exe",
+            base / "Programs" / "CLion" / "bin" / "clang" / "win" / "x64" / "clangd.exe",
+        };
+        for (const auto& c : clion_cands) {
+            if (fs::is_regular_file(c, ec)) return c;
+        }
+    }
+    const fs::path llvm_cand = R"(C:\Program Files\LLVM\bin\clangd.exe)";
+    if (fs::is_regular_file(llvm_cand, ec)) return llvm_cand;
+    return std::nullopt;
+}
+
+// Win32 익명 파이프 기반 실제 외부 LSP 프로세스(gxml_lsp.py / clangd) 브리지
+class LspProcessBridge {
+public:
+    ~LspProcessBridge() { close(); }
+
+    bool start(const std::string& command_line, const fs::path& cwd, std::string_view root_uri) {
+        close();
+        auto sess = core::LspClientSession::create();
+        if (!sess) return false;
+        session_ = std::move(*sess);
+
+        SECURITY_ATTRIBUTES sa{sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
+        HANDLE child_stdin_r = nullptr, child_stdin_w = nullptr;
+        HANDLE child_stdout_r = nullptr, child_stdout_w = nullptr;
+        if (!CreatePipe(&child_stdin_r, &child_stdin_w, &sa, 0) ||
+            !CreatePipe(&child_stdout_r, &child_stdout_w, &sa, 0)) {
+            if (child_stdin_r) CloseHandle(child_stdin_r);
+            if (child_stdin_w) CloseHandle(child_stdin_w);
+            if (child_stdout_r) CloseHandle(child_stdout_r);
+            if (child_stdout_w) CloseHandle(child_stdout_w);
+            return false;
+        }
+        SetHandleInformation(child_stdin_w, HANDLE_FLAG_INHERIT, 0);
+        SetHandleInformation(child_stdout_r, HANDLE_FLAG_INHERIT, 0);
+
+        STARTUPINFOA si{};
+        si.cb = sizeof(STARTUPINFOA);
+        si.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
+        si.wShowWindow = SW_HIDE;
+        si.hStdInput = child_stdin_r;
+        si.hStdOutput = child_stdout_w;
+        si.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+
+        PROCESS_INFORMATION pi{};
+        std::string mutable_cmd = command_line;
+        const std::string cwd_str = cwd.string();
+        const BOOL ok = CreateProcessA(
+            nullptr, mutable_cmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW,
+            nullptr, cwd_str.c_str(), &si, &pi);
+
+        CloseHandle(child_stdin_r);
+        CloseHandle(child_stdout_w);
+        if (!ok) {
+            CloseHandle(child_stdin_w);
+            CloseHandle(child_stdout_r);
+            return false;
+        }
+        CloseHandle(pi.hThread);
+        process_ = pi.hProcess;
+        stdin_w_ = child_stdin_w;
+        stdout_r_ = child_stdout_r;
+
+        if (!session_->initialize(root_uri, "GraphicsUI-NativeIDE")) {
+            close();
+            return false;
+        }
+        if (!flushOutgoing()) {
+            close();
+            return false;
+        }
+        return waitForEvent([&](const core::LspEvent& ev) {
+            if (const auto* init = std::get_if<core::LspServerInitialized>(&ev)) {
+                server_name_ = init->server_name;
+                return true;
+            }
+            return false;
+        }, 5000);
+    }
+
+    bool flushOutgoing() {
+        if (!session_ || !stdin_w_) return false;
+        const std::string data = session_->takeOutgoing();
+        if (data.empty()) return true;
+        std::size_t written_total = 0;
+        while (written_total < data.size()) {
+            DWORD written = 0;
+            if (!WriteFile(stdin_w_, data.data() + written_total,
+                           static_cast<DWORD>(data.size() - written_total), &written, nullptr) || written == 0) {
+                return false;
+            }
+            written_total += written;
+        }
+        return true;
+    }
+
+    template<class Pred>
+    bool waitForEvent(Pred&& predicate, std::uint64_t timeout_ms) {
+        if (!session_ || !stdout_r_) return false;
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
+        std::array<char, 4096> buf{};
+        while (std::chrono::steady_clock::now() < deadline) {
+            DWORD avail = 0;
+            if (!PeekNamedPipe(stdout_r_, nullptr, 0, nullptr, &avail, nullptr)) break;
+            if (avail > 0) {
+                DWORD to_read = std::min<DWORD>(avail, static_cast<DWORD>(buf.size()));
+                DWORD got = 0;
+                if (!ReadFile(stdout_r_, buf.data(), to_read, &got, nullptr) || got == 0) break;
+                auto events = session_->feedIncoming(std::span<const char>(buf.data(), got));
+                if (!events) return false;
+                for (const auto& ev : *events) {
+                    if (predicate(ev)) return true;
+                }
+                if (!flushOutgoing()) return false;
+            } else {
+                Sleep(10);
+            }
+        }
+        return false;
+    }
+
+    void close() {
+        if (session_ && process_) {
+            (void)session_->shutdown();
+            (void)flushOutgoing();
+            (void)session_->exit();
+            (void)flushOutgoing();
+        }
+        if (stdin_w_) { CloseHandle(stdin_w_); stdin_w_ = nullptr; }
+        if (process_) {
+            if (WaitForSingleObject(process_, 800) != WAIT_OBJECT_0) {
+                TerminateProcess(process_, 0);
+            }
+            CloseHandle(process_);
+            process_ = nullptr;
+        }
+        if (stdout_r_) { CloseHandle(stdout_r_); stdout_r_ = nullptr; }
+        session_.reset();
+    }
+
+    core::LspClientSession* session() noexcept { return session_.get(); }
+    const std::string& serverName() const noexcept { return server_name_; }
+
+private:
+    std::unique_ptr<core::LspClientSession> session_;
+    HANDLE process_{nullptr};
+    HANDLE stdin_w_{nullptr};
+    HANDLE stdout_r_{nullptr};
+    std::string server_name_;
 };
 
 class NativeIdeApp {
@@ -922,6 +1123,7 @@ public:
         add_btab(editor_x + 224.0, 96.0, "Git (" + std::to_string(git_->entries().size()) + ")", BottomPanelTab::git, "git");
         add_btab(editor_x + 324.0, 106.0, "Profiler", BottomPanelTab::profiler, "profiler");
         add_btab(editor_x + 434.0, 122.0, "Debugger (" + std::to_string(debugger_->breakpoints().size()) + ")", BottomPanelTab::debugger, "debugger");
+        add_btab(editor_x + 560.0, 120.0, "LSP (" + std::to_string(lsp_diagnostics_.size()) + ")", BottomPanelTab::lsp, "lsp");
 
         double py = out_y + 32.0;
         const std::size_t max_rows = static_cast<std::size_t>(std::max(1.0, (output_h - 38.0) / 18.0));
@@ -990,7 +1192,7 @@ public:
             } else {
                 draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, "Click Start Capture to sample real CPU & WorkingSet metrics.", pal.text_muted});
             }
-        } else {
+        } else if (bottom_tab_ == BottomPanelTab::debugger) {
             // Debugger / DAP 패널
             const core::LayoutRect b1{editor_x + 10, py, 108, 22};
             const core::LayoutRect b2{editor_x + 124, py, 108, 22};
@@ -1018,6 +1220,33 @@ public:
             for (const auto& f : debugger_->callStack()) {
                 const std::string fl = "Frame #" + std::to_string(f.id) + "  " + f.name + "  (" + f.file + ":" + std::to_string(f.line) + ")";
                 draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, fl, pal.text_primary});
+                py += 18.0;
+            }
+        } else {
+            // LSP (GXML LSP + clangd) 패널
+            const std::string hdr =
+                "LSP Servers: " + (lsp_server_summary_.empty() ? "Not queried" : lsp_server_summary_) +
+                "  |  Completions: " + std::to_string(lsp_completions_.size()) +
+                "  |  Defs: " + std::to_string(lsp_definitions_.size()) +
+                "  |  Diags: " + std::to_string(lsp_diagnostics_.size());
+            draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, hdr, pal.accent});
+            py += 18.0;
+            if (!lsp_hover_text_.empty()) {
+                draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, "Hover: " + lsp_hover_text_, pal.text_ok});
+                py += 18.0;
+            }
+            for (std::size_t i = 0; i < lsp_definitions_.size() && i < 2; ++i) {
+                const auto& loc = lsp_definitions_[i];
+                const std::string line = "Def -> " + loc.uri + ":" + std::to_string(loc.range.start.line + 1) +
+                                         ":" + std::to_string(loc.range.start.character + 1);
+                draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, line, pal.text_primary});
+                py += 18.0;
+            }
+            for (std::size_t i = 0; i < lsp_diagnostics_.size() && i < 2; ++i) {
+                const auto& d = lsp_diagnostics_[i];
+                const std::string line = "Diag [" + std::to_string(d.range.start.line + 1) + ":" +
+                                         std::to_string(d.range.start.character + 1) + "] " + d.message;
+                draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, line, pal.text_warn});
                 py += 18.0;
             }
         }
@@ -1057,6 +1286,7 @@ public:
                     else if (h.target == "git") { bottom_tab_ = BottomPanelTab::git; refreshGitStatus(); }
                     else if (h.target == "profiler") bottom_tab_ = BottomPanelTab::profiler;
                     else if (h.target == "debugger") bottom_tab_ = BottomPanelTab::debugger;
+                    else if (h.target == "lsp") bottom_tab_ = BottomPanelTab::lsp;
                 } else if (h.kind == "search_hit") {
                     (void)openFileTab(h.target, h.line_hint);
                 } else if (h.kind == "git_stage") {
@@ -1097,6 +1327,148 @@ public:
     const std::optional<core::ProfilerAggregateReport>& lastProfileReport() const noexcept { return last_profile_report_; }
     std::size_t dapOutboundCount() const noexcept { return dap_outbound_count_; }
     const std::vector<core::WorkspaceSearchHit>& searchHits() const noexcept { return search_hits_; }
+    const std::vector<core::CompletionItem>& lspCompletions() const noexcept { return lsp_completions_; }
+    const std::vector<core::LanguageLocation>& lspDefinitions() const noexcept { return lsp_definitions_; }
+    const std::vector<core::LanguageDiagnostic>& lspDiagnostics() const noexcept { return lsp_diagnostics_; }
+    const std::string& lspHoverText() const noexcept { return lsp_hover_text_; }
+
+    // 실제 tools/gxml_lsp.py 프로세스 연동: 자동완성 + 호버 + 오류 진단 + 정상 복구
+    bool runRealGxmlLspCheck(std::string_view rel_path) {
+        const auto script = findGxmlLspScript();
+        if (!script) return false;
+        const fs::path full_path = project_root_ / fs::path(rel_path);
+        const auto content = readTextFile(full_path);
+        if (!content) return false;
+
+        auto doc = core::TextDocument::create(*content);
+        if (!doc) return false;
+
+        LspProcessBridge bridge;
+        const std::string cmd = "py \"" + script->string() + "\"";
+        const std::string root_uri = pathToFileUri(project_root_);
+        const std::string doc_uri = pathToFileUri(full_path);
+        if (!bridge.start(cmd, project_root_, root_uri)) return false;
+
+        if (!bridge.session()->openDocument(doc_uri, "gxml", **doc) || !bridge.flushOutgoing()) return false;
+
+        // 1) 자동완성 요청 (Button 태그 위치)
+        const std::size_t btn_pos = content->find("Button");
+        const core::LspPosition pos = (btn_pos != std::string::npos)
+            ? core::utf8ByteToLspPosition(**doc, btn_pos).value_or(core::LspPosition{0, 1})
+            : core::LspPosition{0, 1};
+        const auto comp_req = bridge.session()->requestCompletion(doc_uri, (*doc)->revision(), pos);
+        if (!comp_req || !bridge.flushOutgoing()) return false;
+        bool got_comp = bridge.waitForEvent([&](const core::LspEvent& ev) {
+            if (const auto* cl = std::get_if<core::VersionedCompletionList>(&ev)) {
+                if (cl->request_id == *comp_req) {
+                    lsp_completions_ = cl->items;
+                    return true;
+                }
+            }
+            return false;
+        }, 4000);
+        if (!got_comp || lsp_completions_.empty()) return false;
+
+        // 2) 호버 요청
+        const auto hover_req = bridge.session()->requestHover(doc_uri, (*doc)->revision(), pos);
+        if (!hover_req || !bridge.flushOutgoing()) return false;
+        (void)bridge.waitForEvent([&](const core::LspEvent& ev) {
+            if (const auto* hv = std::get_if<core::VersionedHoverResult>(&ev)) {
+                if (hv->request_id == *hover_req) {
+                    lsp_hover_text_ = hv->contents;
+                    return true;
+                }
+            }
+            return false;
+        }, 3000);
+
+        // 3) 의도적 오류 문서 변경 -> 진단 수신 확인
+        const std::string broken_gxml = "<Column id=\"root\"><UnknownWidget foo=\"1\"/></Column>\n";
+        const std::array<core::TextDocumentEdit, 1> edits{{{0, (*doc)->byteLength(), broken_gxml}}};
+        (void)(*doc)->applyEdits((*doc)->revision(), edits);
+        if (!bridge.session()->changeDocument(doc_uri, **doc) || !bridge.flushOutgoing()) return false;
+        bool got_diag = bridge.waitForEvent([&](const core::LspEvent& ev) {
+            if (const auto* dg = std::get_if<core::VersionedDiagnostics>(&ev)) {
+                if (!dg->items.empty()) {
+                    lsp_diagnostics_ = dg->items;
+                    return true;
+                }
+            }
+            return false;
+        }, 4000);
+        if (!got_diag || lsp_diagnostics_.empty()) return false;
+
+        if (!lsp_server_summary_.empty()) lsp_server_summary_ += " + ";
+        lsp_server_summary_ += bridge.serverName().empty() ? "gxml-lsp" : bridge.serverName();
+        bridge.close();
+        return true;
+    }
+
+    // 실제 clangd 프로세스 연동: C++ 크로스 파일 정의 이동 + 호버 (설치 시 필수 검증)
+    bool runRealCppClangdCheck(std::string_view rel_cpp, std::string_view symbol_to_jump, std::string_view expected_target_rel) {
+        const auto clangd = findClangdExecutable();
+        if (!clangd) return false;
+        const fs::path full_cpp = project_root_ / fs::path(rel_cpp);
+        const auto content = readTextFile(full_cpp);
+        if (!content) return false;
+        const std::size_t sym_offset = content->find(symbol_to_jump);
+        if (sym_offset == std::string::npos) return false;
+
+        auto doc = core::TextDocument::create(*content);
+        if (!doc) return false;
+        const auto lsp_pos = core::utf8ByteToLspPosition(**doc, sym_offset);
+        if (!lsp_pos) return false;
+
+        LspProcessBridge bridge;
+        const std::string cmd = "\"" + clangd->string() + "\" --log=error --background-index=false";
+        const std::string root_uri = pathToFileUri(project_root_);
+        const std::string doc_uri = pathToFileUri(full_cpp);
+        if (!bridge.start(cmd, project_root_, root_uri)) return false;
+
+        if (!bridge.session()->openDocument(doc_uri, "cpp", **doc) || !bridge.flushOutgoing()) return false;
+
+        // 크로스 파일 정의 이동 요청
+        const auto def_req = bridge.session()->requestDefinition(doc_uri, (*doc)->revision(), *lsp_pos);
+        if (!def_req || !bridge.flushOutgoing()) return false;
+        bool got_def = bridge.waitForEvent([&](const core::LspEvent& ev) {
+            if (const auto* nav = std::get_if<core::VersionedNavigationResult>(&ev)) {
+                if (nav->request_id == *def_req) {
+                    lsp_definitions_ = nav->locations;
+                    return true;
+                }
+            }
+            return false;
+        }, 6000);
+        if (!got_def || lsp_definitions_.empty()) return false;
+
+        // 정의 위치가 기대 대상 파일(helper.hpp)을 가리키는지 확인 후 IDE 탭으로 실제 이동
+        const std::string target_name = fs::path(expected_target_rel).filename().string();
+        bool matched = false;
+        for (const auto& loc : lsp_definitions_) {
+            if (loc.uri.find(target_name) != std::string::npos) {
+                matched = true;
+                if (openFileTab(std::string(expected_target_rel))) {
+                    if (auto active = shell_->activeDocument(); active && *active) {
+                        view_states_[**active].scroll_line = loc.range.start.line;
+                        if (auto target_text = readTextFile(project_root_ / fs::path(expected_target_rel))) {
+                            if (auto target_doc = core::TextDocument::create(*target_text)) {
+                                if (auto byte_off = core::lspPositionToUtf8Byte(**target_doc, loc.range.start)) {
+                                    view_states_[**active].cursor_byte = *byte_off;
+                                }
+                            }
+                        }
+                    }
+                }
+                break;
+            }
+        }
+        if (!matched) return false;
+
+        if (!lsp_server_summary_.empty()) lsp_server_summary_ += " + ";
+        lsp_server_summary_ += bridge.serverName().empty() ? "clangd" : bridge.serverName();
+        bridge.close();
+        return true;
+    }
 
 private:
     fs::path project_root_;
@@ -1108,6 +1480,11 @@ private:
     std::uint64_t designer_widget_seq_{0};
     std::string search_query_;
     std::vector<core::WorkspaceSearchHit> search_hits_;
+    std::string lsp_server_summary_;
+    std::string lsp_hover_text_;
+    std::vector<core::CompletionItem> lsp_completions_;
+    std::vector<core::LanguageLocation> lsp_definitions_;
+    std::vector<core::LanguageDiagnostic> lsp_diagnostics_;
     std::unordered_map<core::TabId, EditorViewState> view_states_;
     std::optional<std::uint64_t> active_capture_id_;
     std::uint64_t profiler_frame_seq_{0};
@@ -1132,7 +1509,8 @@ int runOffscreenVerification(bool use_warp) {
     fs::create_directories(temp_proj / "src", ec);
     fs::create_directories(temp_proj / "ui", ec);
     if (!writeTextFile(temp_proj / "CMakeLists.txt", "cmake_minimum_required(VERSION 3.25)\nproject(IdeVerify)\n") ||
-        !writeTextFile(temp_proj / "src" / "main.cpp", "#include <iostream>\nint targetSymbol() {\n    return 0;\n}\n") ||
+        !writeTextFile(temp_proj / "src" / "helper.hpp", "#pragma once\ninline int helperValue() { return 42; }\n") ||
+        !writeTextFile(temp_proj / "src" / "main.cpp", "#include \"helper.hpp\"\nint targetSymbol() {\n    return helperValue();\n}\n") ||
         !writeTextFile(temp_proj / "ui" / "view.gxml", "<Column id=\"root\"><Button id=\"ok\" text=\"OK\"/></Column>\n")) {
         std::cerr << "Failed to create temporary verification project\n";
         return 1;
@@ -1238,7 +1616,20 @@ int runOffscreenVerification(bool use_warp) {
         return 1;
     }
 
-    app.setBottomTab(BottomPanelTab::profiler);
+    // 6. 실제 GXML LSP (tools/gxml_lsp.py) + 실제 clangd C++ LSP E2E 검증 (P15-21)
+    if (!app.runRealGxmlLspCheck("ui/view.gxml")) {
+        std::cerr << "Real GXML LSP (tools/gxml_lsp.py) verification failed\n";
+        return 1;
+    }
+    const bool has_clangd = findClangdExecutable().has_value();
+    if (has_clangd) {
+        if (!app.runRealCppClangdCheck("src/main.cpp", "helperValue", "src/helper.hpp")) {
+            std::cerr << "Real clangd C++ cross-file definition verification failed\n";
+            return 1;
+        }
+    }
+
+    app.setBottomTab(BottomPanelTab::lsp);
     const auto t3 = std::chrono::steady_clock::now();
     const auto list2 = app.buildFrame(1280.0, 720.0);
     const auto t4 = std::chrono::steady_clock::now();
@@ -1277,7 +1668,10 @@ int runOffscreenVerification(bool use_warp) {
               << ", git_mutations=" << app.git().mutationCount()
               << ", diagnostics=" << app.build().diagnostics().size()
               << ", dap_frames=" << app.dapOutboundCount()
-              << ", prof_frames=" << app.lastProfileReport()->frame_count << ")\n";
+              << ", prof_frames=" << app.lastProfileReport()->frame_count
+              << ", lsp_completions=" << app.lspCompletions().size()
+              << ", lsp_defs=" << app.lspDefinitions().size()
+              << ", lsp_diags=" << app.lspDiagnostics().size() << ")\n";
     return 0;
 }
 
