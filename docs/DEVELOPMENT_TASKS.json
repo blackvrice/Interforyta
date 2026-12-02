@@ -2400,13 +2400,18 @@
       "scope": "support table, API docs, templates, GXML/GCSS migration, known issues",
       "prerequisites": [
         "P19-01",
-        "P19-03"
+        "P19-03",
+        "P19-11"
       ],
       "acceptance": "clean novice tutorial builds/runs and accurate support/deprecation; offline docs",
       "tests": "fresh project tutorials and source-link/command verification",
-      "evidence": [],
+      "evidence": [
+        "API_REFERENCE.md",
+        "QUICKSTART_TUTORIAL.md",
+        "MIGRATION_AND_SUPPORT.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "오프라인 API 레퍼런스(41헤더/428심볼)·빠른 시작 튜토리얼·마이그레이션/지원 매트릭스 및 클린 튜토리얼 빌드·링크 검증(4/4 PASS)은 P19-11 완료; 상위 P19-01/P19-03 완료 후 최종 수용."
     },
     {
       "id": "P19-07",
@@ -2482,6 +2487,25 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Core/Windows API·ABI·SemVer 정책 및 경계 자동화 범위): 41헤더·428심볼 인벤토리 0 위반, 10개 헤더 25건 CP949 보완, C++ 호환성 프로브 1/1·단위 3/3·설치 소비자 1/1 PASS."
+    },
+    {
+      "id": "P19-11",
+      "phase": "P19",
+      "title": "오프라인 API 레퍼런스 자동 생성, 빠른 시작 튜토리얼·마이그레이션 가이드 및 링크/빌드 검증",
+      "status": "done",
+      "scope": "tools/generate_api_docs.py(docs/PUBLIC_API_INVENTORY.json 기반 docs/API_REFERENCE.md 자동 생성 및 핵심 문서 상대 링크 무결성 검증), docs/QUICKSTART_TUTORIAL.md, docs/MIGRATION_AND_SUPPORT.md 작성 및 tests/test_p19_docs_and_tutorial.py로 튜토리얼 스니펫 추출 클린 CMake 빌드·실행 및 GXML 오프라인 AOT 명령 검증",
+      "prerequisites": [
+        "P19-10"
+      ],
+      "acceptance": "API_REFERENCE.md 동기화 및 4개 핵심 문서 깨진 링크 0건, 깨진 링크 네거티브 거부, 튜토리얼 스니펫 클린 CMake 프로젝트 빌드·실행 PASS 및 오프라인 GXML AOT 명령 PASS",
+      "tests": "py tools/generate_api_docs.py --check PASS (4 docs, 0 broken links); py tests/test_p19_docs_and_tutorial.py 4/4 PASS (clean novice tutorial CMake build/run + GXML AOT)",
+      "evidence": [
+        "API_REFERENCE.md",
+        "QUICKSTART_TUTORIAL.md",
+        "MIGRATION_AND_SUPPORT.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(오프라인 문서·튜토리얼·마이그레이션·링크/빌드 검증 범위): 41헤더·428심볼 API 레퍼런스, 클린 튜토리얼 빌드·실행 및 링크 감사 4/4 PASS."
     }
   ],
   "legacy": [
