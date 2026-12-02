@@ -2768,6 +2768,26 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Windows 사전 릴리스 게이트 범위): 12/12 PASS, 아티팩트 SHA-256 및 외부 차단 7건 보존 리시트 생성."
+    },
+    {
+      "id": "P19-13",
+      "phase": "P19",
+      "title": "Windows 독립 외부 consumer 수용 검증 (P19-03 Windows 범위)",
+      "status": "done",
+      "scope": "리포지토리 밖 임시 디렉터리에 cmake --install --component Core 설치 및 소스 경로 누출 0건 감사 후, Core/Controls/Text/Designer/GameRuntime 5종 독립 진입점을 find_package(GraphicsUI 0.0.1 EXACT)로 clean build/CTest 실행하고 Windows D3D12 SdkRenderer 외부 계약 4종 회귀와 플랫폼 지원/미지원 명시 매니페스트 봉인 검증",
+      "prerequisites": [
+        "P19-09",
+        "P19-10",
+        "P17-10"
+      ],
+      "acceptance": "소스 경로 누출 0건, 5종 독립 진입점 외부 빌드·CTest 5/5 PASS, SdkRenderer D3D12 외부 계약 4/4 PASS, 플랫폼 지원/미지원 명시 매니페스트 무결성 PASS, 상위 P19-03 planned 보존",
+      "tests": "py tools/verify_p19_external_consumers.py --write --check PASS (sha256=98a7ebe99a09, entrypoints=5/5, sdk_external=4/4, source_leaks=0) + tests/test_p19_external_consumers.py 3/3 PASS + audit_public_api.py --check PASS",
+      "evidence": [
+        "P19_13_EXTERNAL_CONSUMERS_ACCEPTANCE.md",
+        "../benchmarks/results/phase19/2026-12-02/win-external-consumers-01/external_consumers_manifest.json"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Windows x64 설치 Core + D3D12 SdkRenderer 독립 외부 소비자 범위): 리포지토리 밖 격리 설치 소스 누출 0건, 5종 진입점(Core/Controls/Text/Designer/GameRuntime) clean build/CTest 5/5 PASS, SdkRenderer 외부 계약 4/4 PASS 및 봉인 매니페스트 PASS. 상위 P19-03은 3-OS 매트릭스 선행 보존으로 planned 유지."
     }
   ],
   "legacy": [

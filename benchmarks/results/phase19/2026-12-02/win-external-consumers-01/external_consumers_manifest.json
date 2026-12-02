@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "task_id": "P19-13",
+  "parent_task": "P19-03",
+  "as_of": "2026-12-02",
+  "platform_scope": "Windows x64 MSVC Release (Installed GraphicsUI::Core 0.0.1 EXACT + Windows D3D12 SdkRenderer)",
+  "relocatable_install_audit": {
+    "installed_outside_repo": true,
+    "source_path_leaks": [],
+    "source_path_leak_count": 0,
+    "find_package": "GraphicsUI 0.0.1 EXACT CONFIG REQUIRED",
+    "leaked_non_core_targets": 0,
+    "core_interface_link_libraries": []
+  },
+  "installed_entrypoints": {
+    "total": 5,
+    "passed": 5,
+    "results": {
+      "entrypoint_core": "1: entrypoint_core PASS (tree_rev=1, draws=1)",
+      "entrypoint_controls": "2: entrypoint_controls PASS (controls=6, virtual_visible=22)",
+      "entrypoint_text": "3: entrypoint_text PASS (lines=4, syntax_spans=4)",
+      "entrypoint_designer": "4: entrypoint_designer PASS (nodes=2, final_rev=4)",
+      "entrypoint_game_runtime": "5: entrypoint_game_runtime PASS (ir_draws=4, owner_restored=true)"
+    }
+  },
+  "sdk_renderer_d3d12_external_verification": {
+    "ctest_regex": "^sdk_adapter_warp_(external_context|external_surface|multi_surface|device_loss)$",
+    "passed_count": 4,
+    "passed_tests": [
+      "1/4 Test #123: sdk_adapter_warp_external_surface ...   Passed    1.00 sec",
+      "2/4 Test #125: sdk_adapter_warp_external_context ...   Passed    1.81 sec",
+      "3/4 Test #133: sdk_adapter_warp_multi_surface ......   Passed    1.04 sec",
+      "4/4 Test #134: sdk_adapter_warp_device_loss ........   Passed    3.58 sec"
+    ],
+    "provider_mode": "GraphicsUI::SdkRenderer (D3D12 WARP validation-on; EXTERNAL SDK provider contract verified in P11-01/P11-02/P11-03/P11-04/P11-20/P11-21)"
+  },
+  "platform_and_dependency_support_actual": {
+    "windows_x64_core_installed": "verified",
+    "windows_x64_d3d12_sdk_renderer": "verified",
+    "linux_vulkan_external_consumer": "unverified_explicit (deferred under parent P19-03 / P11-10)",
+    "macos_metal_external_consumer": "unverified_explicit (deferred under parent P19-03 / P11-06 / P11-10)"
+  },
+  "preserved_parent_scope": {
+    "P19-03": "planned (3-OS clean external consumer matrix across Windows/Linux/macOS & P19-02/P11-10/P17-07 prerequisites)"
+  },
+  "manifest_sha256": "98a7ebe99a094c5fffdcbd54aac967b04aee11ad0f8129389da6f1159cd5b4cb"
+}
