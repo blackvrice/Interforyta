@@ -231,7 +231,7 @@ std::string pathToFileUri(const fs::path& p) {
     return out;
 }
 
-std::optional<fs::path> findGxmlLspScript() {
+std::optional<fs::path> findToolScript(std::string_view tool_filename) {
     std::error_code ec;
     const std::array<fs::path, 3> bases{
         fs::current_path(ec),
@@ -240,20 +240,23 @@ std::optional<fs::path> findGxmlLspScript() {
     };
     for (const auto& base : bases) {
         if (base.empty()) continue;
-        const fs::path cand = base / "tools" / "gxml_lsp.py";
+        const fs::path cand = base / "tools" / fs::path(tool_filename);
         if (fs::is_regular_file(cand, ec)) return cand;
     }
     char exe_buf[MAX_PATH]{};
     if (GetModuleFileNameA(nullptr, exe_buf, MAX_PATH) > 0) {
         fs::path dir = fs::path(exe_buf).parent_path();
         for (int i = 0; i < 4 && !dir.empty(); ++i) {
-            const fs::path cand = dir / "tools" / "gxml_lsp.py";
+            const fs::path cand = dir / "tools" / fs::path(tool_filename);
             if (fs::is_regular_file(cand, ec)) return cand;
             dir = dir.parent_path();
         }
     }
     return std::nullopt;
 }
+
+std::optional<fs::path> findGxmlLspScript() { return findToolScript("gxml_lsp.py"); }
+std::optional<fs::path> findGxmlcScript() { return findToolScript("gxmlc.py"); }
 
 std::optional<fs::path> findClangdExecutable() {
     char found[MAX_PATH]{};
@@ -1128,8 +1131,23 @@ public:
         double py = out_y + 32.0;
         const std::size_t max_rows = static_cast<std::size_t>(std::max(1.0, (output_h - 38.0) / 18.0));
         if (bottom_tab_ == BottomPanelTab::output) {
+            const auto& diags = build_->diagnostics();
+            std::size_t shown = 0;
+            for (const auto& d : diags) {
+                if (shown + 2 >= max_rows) break;
+                const std::string sev = (d.severity == core::BuildDiagnosticSeverity::error) ? "[ERR] " : "[WARN] ";
+                const std::string src = d.mapped_source_file
+                    ? (*d.mapped_source_file + ":" + std::to_string(d.mapped_source_line.value_or(d.line)) + " (mapped)")
+                    : (d.file + ":" + std::to_string(d.line));
+                const std::string line = sev + src + "  " + d.message;
+                draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, line,
+                                               d.severity == core::BuildDiagnosticSeverity::error ? pal.text_warn : pal.accent});
+                py += 18.0;
+                ++shown;
+            }
             const auto& out_lines = build_->outputLines();
-            const std::size_t start = out_lines.size() > max_rows ? (out_lines.size() - max_rows) : 0;
+            const std::size_t rem = max_rows > shown ? (max_rows - shown) : 0;
+            const std::size_t start = out_lines.size() > rem ? (out_lines.size() - rem) : 0;
             for (std::size_t i = start; i < out_lines.size(); ++i) {
                 draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 12.0, out_lines[i], pal.text_ok});
                 py += 18.0;
@@ -1324,6 +1342,97 @@ public:
     core::ProfilerSessionModel& profiler() noexcept { return *profiler_; }
     core::DebugSessionModel& debugger() noexcept { return *debugger_; }
     core::DesignerEngine& designer() noexcept { return *designer_; }
+    // CMakePresets.json에서 프리셋 로드 (자동 실행 금지: idle 유지)
+    bool loadCMakePresetsFromDisk() {
+        const auto text = readTextFile(project_root_ / "CMakePresets.json");
+        if (!text) return false;
+        std::vector<core::BuildPreset> parsed;
+        std::size_t pos = text->find("\"configurePresets\"");
+        if (pos == std::string::npos) return false;
+        while (true) {
+            const std::size_t name_k = text->find("\"name\"", pos);
+            if (name_k == std::string::npos) break;
+            const std::size_t q1 = text->find('"', name_k + 6);
+            if (q1 == std::string::npos) break;
+            const std::size_t q2 = text->find('"', q1 + 1);
+            if (q2 == std::string::npos) break;
+            core::BuildPreset p{};
+            p.name = text->substr(q1 + 1, q2 - q1 - 1);
+            p.display_name = p.name;
+            p.generator = "Visual Studio 17 2022";
+            p.binary_dir = "build/" + p.name;
+            p.build_type = (p.name.find("debug") != std::string::npos) ? "Debug" : "Release";
+            p.enable_aot = true;
+            parsed.push_back(std::move(p));
+            pos = q2 + 1;
+        }
+        if (parsed.empty()) return false;
+        return build_->loadPresets(std::move(parsed)).has_value();
+    }
+
+    // 실제 AOT 컴파일(tools/gxmlc.py --compile-ir --markup ... --style ... --output ... --source-map ...) 실행
+    bool runAotCompile(std::string_view preset_name, std::string_view rel_gxml, std::string_view rel_gcss,
+                       const fs::path& out_ir, const fs::path& out_sourcemap) {
+        const auto gxmlc = findGxmlcScript();
+        if (!gxmlc) return false;
+        const auto run_id = build_->startRun(core::BuildStage::aot_compile, preset_name, rel_gxml);
+        if (!run_id) return false;
+        const fs::path in_gxml = project_root_ / fs::path(rel_gxml);
+        const fs::path in_gcss = project_root_ / fs::path(rel_gcss);
+        const std::string cmd = "py \"" + gxmlc->string() + "\" --compile-ir --markup \"" + in_gxml.string() +
+                                "\" --style \"" + in_gcss.string() +
+                                "\" --output \"" + out_ir.string() + "\" --source-map \"" + out_sourcemap.string() + "\"";
+        const ProcessResult proc = runWindowsCommand(cmd, project_root_);
+        (void)build_->appendOutput(*run_id, proc.output);
+        const auto summary = build_->finishRun(*run_id, proc.exit_code);
+        return summary && summary->state == core::BuildRunState::succeeded;
+    }
+
+    // 실제 CMake Configure / Build / Run 명령 실행 및 구조화 진단 수집
+    std::optional<core::BuildRunSummary> runPipelineCommand(core::BuildStage stage, std::string_view preset_name,
+                                                            std::string_view target_name, const std::string& cmd,
+                                                            std::string* captured_output = nullptr) {
+        bottom_tab_ = BottomPanelTab::output;
+        const auto run_id = build_->startRun(stage, preset_name, target_name);
+        if (!run_id) return std::nullopt;
+        const ProcessResult proc = runWindowsCommand(cmd, project_root_);
+        if (captured_output) *captured_output = proc.output;
+        (void)build_->appendOutput(*run_id, proc.output);
+        const auto summary = build_->finishRun(*run_id, proc.exit_code);
+        if (!summary) return std::nullopt;
+        return *summary;
+    }
+
+    // 실제 실행 중인 Win32 프로세스 취소 검증 (running -> requestCancel -> TerminateProcess -> cancelled)
+    std::optional<core::BuildRunSummary> runCancellableCommand(core::BuildStage stage, std::string_view preset_name,
+                                                               const std::string& cmd, std::uint32_t cancel_after_ms) {
+        bottom_tab_ = BottomPanelTab::output;
+        const auto run_id = build_->startRun(stage, preset_name, "CancelTest");
+        if (!run_id) return std::nullopt;
+
+        STARTUPINFOA si{};
+        si.cb = sizeof(STARTUPINFOA);
+        si.dwFlags = STARTF_USESHOWWINDOW;
+        si.wShowWindow = SW_HIDE;
+        PROCESS_INFORMATION pi{};
+        std::string full_cmd = "cmd.exe /c " + cmd;
+        const std::string cwd = project_root_.string();
+        if (!CreateProcessA(nullptr, full_cmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW,
+                            nullptr, cwd.c_str(), &si, &pi)) {
+            (void)build_->finishRun(*run_id, -1);
+            return std::nullopt;
+        }
+        CloseHandle(pi.hThread);
+        Sleep(cancel_after_ms);
+        (void)build_->requestCancel(*run_id);
+        TerminateProcess(pi.hProcess, 1);
+        WaitForSingleObject(pi.hProcess, 2000);
+        CloseHandle(pi.hProcess);
+        const auto summary = build_->finishRun(*run_id, -1);
+        if (!summary) return std::nullopt;
+        return *summary;
+    }
+
     const std::optional<core::ProfilerAggregateReport>& lastProfileReport() const noexcept { return last_profile_report_; }
     std::size_t dapOutboundCount() const noexcept { return dap_outbound_count_; }
     const std::vector<core::WorkspaceSearchHit>& searchHits() const noexcept { return search_hits_; }
@@ -2097,10 +2206,192 @@ int runInteractiveWindow(
     return 0;
 }
 
+int runBuildAotPipelineVerification(bool use_warp) {
+    const fs::path temp_proj = fs::temp_directory_path() / "graphicsui_ide_build_aot_verify";
+    std::error_code ec;
+    fs::remove_all(temp_proj, ec);
+    fs::create_directories(temp_proj / "src", ec);
+    fs::create_directories(temp_proj / "ui", ec);
+    fs::create_directories(temp_proj / "build", ec);
+
+    const std::string presets_json = R"({
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "win-debug",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/vs"
+    },
+    {
+      "name": "win-release",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/vs"
+    }
+  ]
+})";
+    const std::string cmake_lists = R"(cmake_minimum_required(VERSION 3.25)
+project(IdeSampleApp LANGUAGES CXX)
+add_executable(sample_app src/app.cpp)
+)";
+    const std::string app_cpp_ok = R"(#include <iostream>
+int main() {
+    std::cout << "HELLO_IDE_BUILD_RUN_OK\n";
+    return 0;
+}
+)";
+    const std::string panel_gxml =
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+        "<Window xmlns=\"urn:graphics-ui:gxml\" id=\"panel\" width=\"480\">\n"
+        "  <Panel id=\"main\">\n"
+        "    <Button id=\"run\" text=\"Run\"/>\n"
+        "  </Panel>\n"
+        "</Window>\n";
+    const std::string panel_gcss =
+        ":root { background-color: #181C24; color: #E4E8F0; font-id: 1; font-size: 14px; }\n"
+        "Panel#main { padding: 12px; gap: 8px; }\n";
+
+    if (!writeTextFile(temp_proj / "CMakePresets.json", presets_json) ||
+        !writeTextFile(temp_proj / "CMakeLists.txt", cmake_lists) ||
+        !writeTextFile(temp_proj / "src" / "app.cpp", app_cpp_ok) ||
+        !writeTextFile(temp_proj / "ui" / "panel.gxml", panel_gxml) ||
+        !writeTextFile(temp_proj / "ui" / "panel.gcss", panel_gcss)) {
+        std::cerr << "Failed to create clean sample project\n";
+        return 1;
+    }
+
+    NativeIdeApp app;
+    if (!app.init(use_warp, false, temp_proj, "cmake --version")) {
+        std::cerr << "NativeIdeApp::init failed\n";
+        return 1;
+    }
+    if (!app.loadCMakePresetsFromDisk() || app.build().presets().size() != 2) {
+        std::cerr << "CMakePresets.json load failed\n";
+        return 1;
+    }
+    // 열기 시 자동 실행 금지 검증 (idle 유지, runCount == 0)
+    if (app.build().state() != core::BuildRunState::idle || app.build().runCount() != 0) {
+        std::cerr << "No-auto-execution-on-open violated\n";
+        return 1;
+    }
+
+    // 1. 실제 AOT 컴파일 (tools/gxmlc.py --compile-ir --source-map)
+    const fs::path out_ir = temp_proj / "build" / "panel.guir";
+    const fs::path out_sm = temp_proj / "build" / "panel.sourcemap.json";
+    if (!app.runAotCompile("win-release", "ui/panel.gxml", "ui/panel.gcss", out_ir, out_sm) ||
+        !fs::is_regular_file(out_ir, ec) || !fs::is_regular_file(out_sm, ec)) {
+        std::cerr << "Real AOT compile (gxmlc.py) failed\n";
+        return 1;
+    }
+
+    // 생성 파일 -> 원본 GXML 소스맵 등록 (컴파일 오류 역매핑 검증용: MSVC 절대 경로 + 상대 경로)
+    const std::string abs_app_cpp = (temp_proj / "src" / "app.cpp").generic_string();
+    if (!app.build().registerSourceMap({
+            {"src/app.cpp", 3, "ui/panel.gxml", 1},
+            {abs_app_cpp, 3, "ui/panel.gxml", 1},
+        })) {
+        std::cerr << "registerSourceMap failed\n";
+        return 1;
+    }
+
+    // 2. 실제 CMake Configure (--preset win-debug)
+    const auto cfg = app.runPipelineCommand(core::BuildStage::configure, "win-debug", "configure",
+                                            "cmake --preset win-debug");
+    if (!cfg || cfg->state != core::BuildRunState::succeeded) {
+        std::cerr << "Real CMake configure failed\n";
+        return 1;
+    }
+
+    // 3. 실제 Debug 빌드 + 실행
+    const auto dbg_build = app.runPipelineCommand(core::BuildStage::build, "win-debug", "sample_app",
+                                                  "cmake --build build/vs --config Debug --target sample_app");
+    if (!dbg_build || dbg_build->state != core::BuildRunState::succeeded) {
+        std::cerr << "Real Debug build failed\n";
+        return 1;
+    }
+    std::string dbg_out;
+    const auto dbg_run = app.runPipelineCommand(core::BuildStage::run, "win-debug", "sample_app",
+                                                "build\\vs\\Debug\\sample_app.exe", &dbg_out);
+    if (!dbg_run || dbg_run->state != core::BuildRunState::succeeded ||
+        dbg_out.find("HELLO_IDE_BUILD_RUN_OK") == std::string::npos) {
+        std::cerr << "Real Debug sample execution failed\n";
+        return 1;
+    }
+
+    // 4. 실제 Release 빌드 + 실행
+    const auto rel_build = app.runPipelineCommand(core::BuildStage::build, "win-release", "sample_app",
+                                                  "cmake --build build/vs --config Release --target sample_app");
+    if (!rel_build || rel_build->state != core::BuildRunState::succeeded) {
+        std::cerr << "Real Release build failed\n";
+        return 1;
+    }
+    std::string rel_out;
+    const auto rel_run = app.runPipelineCommand(core::BuildStage::run, "win-release", "sample_app",
+                                                "build\\vs\\Release\\sample_app.exe", &rel_out);
+    if (!rel_run || rel_run->state != core::BuildRunState::succeeded ||
+        rel_out.find("HELLO_IDE_BUILD_RUN_OK") == std::string::npos) {
+        std::cerr << "Real Release sample execution failed\n";
+        return 1;
+    }
+
+    // 5. 실제 MSVC 컴파일 오류 + 소스맵 역매핑 검증 (src/app.cpp:3 -> ui/panel.gxml:1)
+    const std::string app_cpp_err = "#include <iostream>\nint main() {\n    int x = undeclared_symbol_for_p15_22;\n    return x;\n}\n";
+    if (!writeTextFile(temp_proj / "src" / "app.cpp", app_cpp_err)) return 1;
+    const auto err_build = app.runPipelineCommand(core::BuildStage::build, "win-release", "sample_app",
+                                                  "cmake --build build/vs --config Release --target sample_app");
+    if (!err_build || err_build->state != core::BuildRunState::failed || err_build->error_count == 0) {
+        std::cerr << "Expected structured MSVC compile error\n";
+        return 1;
+    }
+    bool mapped_ok = false;
+    for (const auto& d : app.build().diagnostics()) {
+        if (d.severity == core::BuildDiagnosticSeverity::error &&
+            d.mapped_source_file && *d.mapped_source_file == "ui/panel.gxml" &&
+            d.mapped_source_line == 1) {
+            mapped_ok = true;
+            break;
+        }
+    }
+    if (!mapped_ok) {
+        std::cerr << "Compiler error source-map reverse mapping (src/app.cpp:3 -> ui/panel.gxml:1) failed\n";
+        return 1;
+    }
+
+    // Output/Error List 패널 D3D12 렌더링 검증
+    app.setBottomTab(BottomPanelTab::output);
+    const auto list = app.buildFrame(1280.0, 720.0);
+    if (!list) return 1;
+    const auto out_img = app.renderer().render(
+        *list, sdk::OffscreenTarget{1280, 720, sdk::Format::rgba8_unorm, {24, 26, 31, 255}});
+    if (!out_img || !std::holds_alternative<sdk::OffscreenImage>(*out_img)) return 1;
+    const auto& img = std::get<sdk::OffscreenImage>(*out_img);
+    if (img.validation_errors && *img.validation_errors != 0) return 1;
+
+    // 6. 실제 프로세스 취소 검증 (running -> cancelling -> cancelled)
+    const auto cancelled = app.runCancellableCommand(core::BuildStage::run, "win-release",
+                                                     "ping -n 10 127.0.0.1 >nul", 120);
+    if (!cancelled || cancelled->state != core::BuildRunState::cancelled) {
+        std::cerr << "Real process cancellation verification failed\n";
+        return 1;
+    }
+
+    const auto aot_ir_bytes = fs::file_size(out_ir, ec);
+    fs::remove_all(temp_proj, ec);
+    std::cout << "sdk_ide_build_aot_pipeline_warp PASS"
+              << " presets=" << app.build().presets().size()
+              << " runs=" << app.build().runCount()
+              << " aot_ir_bytes=" << aot_ir_bytes
+              << " mapped_error=ui/panel.gxml:1"
+              << " cancelled=true\n";
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     bool verify = false;
+    bool verify_build_pipeline = false;
     bool use_warp = false;
     bool legacy_poll_loop = false;
     std::uint32_t bench_idle_ms = 0;
@@ -2111,6 +2402,7 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg(argv[i]);
         if (arg == "--verify") verify = true;
+        else if (arg == "--verify-build-pipeline") verify_build_pipeline = true;
         else if (arg == "--warp") use_warp = true;
         else if (arg == "--legacy-poll-loop") legacy_poll_loop = true;
         else if (arg == "--bench-idle-ms" && i + 1 < argc) {
@@ -2122,6 +2414,7 @@ int main(int argc, char** argv) {
     }
 
     if (verify) return runOffscreenVerification(use_warp);
+    if (verify_build_pipeline) return runBuildAotPipelineVerification(use_warp);
     if (soak_sec > 0) return runLongRunSoak(use_warp, project_root, build_cmd, soak_sec);
     return runInteractiveWindow(use_warp, project_root, build_cmd, bench_idle_ms, legacy_poll_loop);
 }

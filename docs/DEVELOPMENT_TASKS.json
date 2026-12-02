@@ -1739,6 +1739,24 @@
       "status_detail": "완료(2026-12-02): examples/ide/main.cpp에 Win32 파이프 기반 LspProcessBridge + LspClientSession + BottomPanelTab::lsp 통합. 실제 tools/gxml_lsp.py(자동완성·호버·오류 진단) 및 실제 clangd.exe(src/main.cpp -> src/helper.hpp 크로스 파일 정의 이동·lspPositionToUtf8Byte 점프) E2E 검증: WARP(changed_pixels=220,482) 및 물리 GPU(GTX 1660 SUPER, changed_pixels=220,359) 모두 lsp_completions=1/lsp_defs=1/lsp_diags=1 PASS(stderr 0), 공개 Core API 감사 0 위반 PASS. 상위 P15-03은 다중 OS 선행(P15-02/P13-08/P14-08) 보존으로 planned 유지."
     },
     {
+      "id": "P15-22",
+      "phase": "P15",
+      "title": "Windows Native IDE 실제 CMake Presets · AOT(gxmlc.py) · Debug/Release 빌드·실행·취소 파이프라인",
+      "status": "done",
+      "scope": "P15-05의 Windows Win32+D3D12 독립 범위: CMakePresets.json 로드(자동 실행 금지), 실제 gxmlc.py --compile-ir/--source-map, 실제 VS 2022 CMake configure + Debug/Release 빌드·샘플 실행, MSVC 오류 소스맵 역매핑, 실제 프로세스 취소 및 Output/Error List D3D12 렌더링",
+      "prerequisites": [
+        "P15-13",
+        "P15-21"
+      ],
+      "acceptance": "클린 생성 프로젝트에서 열기 시 자동 실행 0, AOT IR/소스맵 생성, Debug/Release 실제 빌드·실행, 컴파일 오류 소스맵 역매핑(ui/panel.gxml:1), 실제 프로세스 취소 및 WARP/물리 GPU Output 패널 렌더링 통과",
+      "tests": "sdk_ide_build_aot_pipeline_warp CTest, gui_sdk_ide --verify-build-pipeline (물리 GPU), sdk_ide_mvp_warp, audit_public_api --check",
+      "evidence": [
+        "P15_22_WIN32_D3D12_IDE_BUILD_AOT_PIPELINE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-02): examples/ide/main.cpp에 CMakePresets.json 로더·gxmlc.py AOT·실제 CMake configure/Debug/Release build/run·실제 프로세스 취소·Output/Error List 소스맵 역매핑 표시 추가. sdk_ide_build_aot_pipeline_warp CTest(WARP) 및 물리 GPU(GTX 1660 SUPER) 모두 PASS(presets=2, runs=8, aot_ir_bytes=348, mapped_error=ui/panel.gxml:1, cancelled=true), sdk_ide_mvp_warp 회귀 PASS, 공개 Core API 감사 0 위반 PASS. 상위 P15-05는 다중 OS 선행(P15-02/P14-07) 보존으로 planned 유지."
+    },
+    {
       "id": "P16-01",
       "phase": "P16",
       "title": "재사용 Designer engine",

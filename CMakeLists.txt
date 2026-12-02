@@ -758,6 +758,8 @@ if(GUI_BUILD_SDK_ADAPTER)
         set_tests_properties(sdk_common_screens_warp PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
         add_test(NAME sdk_ide_mvp_warp COMMAND gui_sdk_ide --verify --warp)
         set_tests_properties(sdk_ide_mvp_warp PROPERTIES RUN_SERIAL TRUE TIMEOUT 90)
+        add_test(NAME sdk_ide_build_aot_pipeline_warp COMMAND gui_sdk_ide --verify-build-pipeline --warp)
+        set_tests_properties(sdk_ide_build_aot_pipeline_warp PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
         add_test(NAME sdk_designer_mvp_warp COMMAND gui_sdk_designer --verify --warp)
         set_tests_properties(sdk_designer_mvp_warp PROPERTIES RUN_SERIAL TRUE TIMEOUT 90)
         add_test(NAME sdk_designer_ide_start_screen_warp COMMAND gui_sdk_designer --verify-file
