@@ -2486,6 +2486,29 @@
       "status_detail": "완료(Windows D3D12 신규 제품 3종 60초+10초 유휴 Soak 범위): 3/3 PASS(총 1,111프레임, WS 드리프트 +0.53~+1.76 MiB, GDI 4->4, 유휴 wakeup 1회), WARP 회귀 4/4 PASS."
     },
     {
+      "id": "P18-16",
+      "phase": "P18",
+      "title": "Windows D3D12 성능 후보 최종 채택 판정 (P10/P11/P18 봉인 원자료 종합)",
+      "status": "done",
+      "scope": "P18-09의 Windows D3D12 독립 범위: P10-02/P11-09/P18-10~15 8개 봉인 매니페스트 SHA-256 검증, 10개 성능 후보 최종 채택/부분채택/기각유지 판정 매니페스트 및 단위 테스트",
+      "prerequisites": [
+        "P11-09",
+        "P18-10",
+        "P18-11",
+        "P18-12",
+        "P18-13",
+        "P18-14",
+        "P18-15"
+      ],
+      "acceptance": "8개 봉인 매니페스트 실존·해시 일치, 과거 기각 3건(command_list/clipped_glyph/settings_layout) 기각 보존, 미측정 null 정책 및 다중 OS 미완료 경계 명시",
+      "tests": "verify_p18_windows_adoption.py --check, tests/test_p18_windows_adoption.py 3/3",
+      "evidence": [
+        "P18_16_WINDOWS_ADOPTION_DECISION.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-02): tools/verify_p18_windows_adoption.py로 8개 봉인 매니페스트(P10-02/P11-09/P18-10~15) 해시 및 10개 성능 후보 판정(기본채택 3·선택채택 2·부분선택채택 2·기각유지 3)을 benchmarks/results/phase18/2026-12-02/win-adoption-decision-01/adoption_decision_manifest.json에 봉인. --check PASS 및 tests/test_p18_windows_adoption.py 3/3 PASS. 상위 P18-09는 Linux Vulkan / macOS Metal 선행 보존으로 planned 유지."
+    },
+    {
       "id": "P19-01",
       "phase": "P19",
       "title": "공개 API/ABI/SemVer 정책",

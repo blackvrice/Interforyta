@@ -1,0 +1,158 @@
+{
+  "task_id": "P18-16",
+  "parent_task_id": "P18-09",
+  "scope": "windows_d3d12_final_adoption_decision",
+  "overall_decision": "windows_d3d12_adoption_finalized__multi_os_p18_09_deferred",
+  "unmeasured_null_policy": "preserved",
+  "historical_rejections_preserved": true,
+  "sealed_sources": {
+    "p10_02_preparation": {
+      "path": "benchmarks/results/phase10/2026-11-27/preparation-final-01/manifest.json",
+      "sha256": "31b5b2ee251a9b3ce529797a4b6d688e8dbcb0085fa8f3038708639d4a2687fe",
+      "bytes": 807516
+    },
+    "p11_09_dual_gate": {
+      "path": "benchmarks/results/phase11/2026-12-02/p11-09-dual-gate-acceptance-01/summary.json",
+      "sha256": "6cec9dd1a1e19f6e75726ca02570fb305df350130c7e96373a76db6272dc71d3",
+      "bytes": 2961
+    },
+    "p18_10_baseline": {
+      "path": "benchmarks/results/phase18/2026-12-01/win-d3d12-baseline-01/baseline_manifest.json",
+      "sha256": "86bc857e5a7d35b86fb41bed8543e5d0bdec9fd522d22f1da72bcfcf584a4337",
+      "bytes": 5540
+    },
+    "p18_11_startup_idle": {
+      "path": "benchmarks/results/phase18/2026-12-01/win-d3d12-startup-idle-01/startup_idle_manifest.json",
+      "sha256": "c237dfbe774c0c6a746db1d4d4cd592fe5321d0ac830595ce31a615b03a1a9f1",
+      "bytes": 26241
+    },
+    "p18_12_aot_hot_reload": {
+      "path": "benchmarks/results/phase18/2026-12-01/win-aot-hot-reload-01/aot_hot_reload_manifest.json",
+      "sha256": "40eae85dfb4095e69f7eaeb97ad0b63d4c6e80fe4a60f87052aed6b303709359",
+      "bytes": 7811
+    },
+    "p18_13_incremental_layout": {
+      "path": "benchmarks/results/phase18/2026-12-01/win-incremental-layout-01/incremental_layout_manifest.json",
+      "sha256": "042c19c54c608882d5554d618958a18b2c92d3c7d4e19cee1b607d99040466b2",
+      "bytes": 1754
+    },
+    "p18_14_large_doc_dataview": {
+      "path": "benchmarks/results/phase18/2026-12-02/win-large-doc-dataview-01/large_doc_dataview_manifest.json",
+      "sha256": "b08f94dbb01aa23c9ced40603c2ae3aea5568f751150d6a71f90f355f1dac783",
+      "bytes": 1819
+    },
+    "p18_15_soak_60s": {
+      "path": "benchmarks/results/phase18/2026-12-02/win-d3d12-soak-01/soak_manifest.json",
+      "sha256": "3666ec2116bf98905603548feac7aa4ab8804a1825c90a7093abb9194aec09e5",
+      "bytes": 3492
+    }
+  },
+  "candidates": [
+    {
+      "id": "CAND-01-event-driven-startup-idle",
+      "source_task": "P18-11",
+      "title": "Win32 GetMessageW 이벤트 구동 + 유휴 0-present / 0-CPU 최적화 (IDE/Designer/Game HUD)",
+      "decision": "adopt_default",
+      "correctness_gate": "18/18 기동 PASS + 6/6 20초 유휴 PASS + WARP CTest 4/4 PASS",
+      "measured_effect": "20초 유휴 wakeup IDE 1292->2, Designer 1291->2, Game HUD 627->2; Game HUD idle present 626->0, idle CPU 2656.25ms->0.00ms",
+      "evidence_key": "p18_11_startup_idle"
+    },
+    {
+      "id": "CAND-02-gxmlc-incremental-cache-worker",
+      "source_task": "P18-12",
+      "title": "gxmlc.py (mtime_ns,size) 해시 캐시 + --serve-jsonl 상주 증분 워커",
+      "decision": "adopt_default",
+      "correctness_gate": "출력 SHA-256 동치성 72/72 PASS + invalid last-good 보존 18/18 PASS + GXML CTest 4/4 PASS",
+      "measured_effect": "Clean CLI 대비 P50 5.59x(noop)~38.74x(invalid rollback) 단축, 상주 워커 Working Set 23.96 MiB",
+      "evidence_key": "p18_12_aot_hot_reload"
+    },
+    {
+      "id": "CAND-03-core-incremental-layout-cache",
+      "source_task": "P18-13",
+      "title": "GraphicsUI::Core LayoutCache::measureIncremental Dirty-Subtree Cache",
+      "decision": "adopt_opt_in",
+      "correctness_gate": "529/4161/10101 노드 오라클 80/80 PASS + 설치 소비자 1/1 PASS + WARP 4/4 PASS",
+      "measured_effect": "Full measureLayout 대비 P50 Hint 2.24x~4.00x, Auto 2.11x~3.54x, No-op 6.46x~25.29x",
+      "evidence_key": "p18_13_incremental_layout"
+    },
+    {
+      "id": "CAND-04-large-doc-dataview-virtualization",
+      "source_task": "P18-14",
+      "title": "100 MiB TextDocument + 100k 행 MultiSelection/VirtualCanvas 유계 가상화",
+      "decision": "adopt_default",
+      "correctness_gate": "core_large_doc_dataview_contracts PASS (문서 <=38행, 데이터뷰 <=28행 유계 실체화)",
+      "measured_effect": "100 MiB(1,638,401행) 스크롤 P50 6.10us, 100k 행 스크롤 P50 0.60us / 히트 P50 0.10us",
+      "evidence_key": "p18_14_large_doc_dataview"
+    },
+    {
+      "id": "CAND-05-composition-target-reuse",
+      "source_task": "P10-02",
+      "title": "SdkRenderer Options::reuse_composition_targets (Settings)",
+      "decision": "adopt_opt_in",
+      "correctness_gate": "Settings WARP/GTX 8쌍 픽셀 일치 + Release 120/120 + ASan 16/16",
+      "measured_effect": "GTX recording P50 53.50~55.11%, CPU P50 38.07~39.57% 단축 (추가 native 3.19 MiB)",
+      "evidence_key": "p10_02_preparation"
+    },
+    {
+      "id": "CAND-06-upload-buffer-reuse",
+      "source_task": "P10-02",
+      "title": "SdkRenderer Options::reuse_upload_buffers (Settings/Game 채택, Media 보류)",
+      "decision": "adopt_opt_in_partial",
+      "correctness_gate": "Settings/Game 20완료쌍 PASS; Media strict USER gate 실패로 Media 보류 보존",
+      "measured_effect": "Settings GTX upload P50 96.70~96.92%, CPU P50 14.08~16.82% 단축",
+      "evidence_key": "p10_02_preparation"
+    },
+    {
+      "id": "CAND-07-prepared-geometry-reuse",
+      "source_task": "P10-02",
+      "title": "SdkRenderer Options::reuse_prepared_geometry (Settings 전용)",
+      "decision": "adopt_opt_in_partial",
+      "correctness_gate": "Settings 채택 PASS; Game CPU 후퇴로 미채택 보존",
+      "measured_effect": "Settings prepare P50 97.75~98.28%, CPU P50 10.63~13.88% 단축",
+      "evidence_key": "p10_02_preparation"
+    },
+    {
+      "id": "CAND-08-command-list-reuse",
+      "source_task": "P10-02",
+      "title": "SdkRenderer Options::reuse_command_lists",
+      "decision": "rejected",
+      "correctness_gate": "16쌍 실측; Settings popup/WARP 기준 미달 및 Game WARP CPU +23.57% 상한 초과로 기각 유지",
+      "measured_effect": "재실측 없이 채택 금지 (과거 기각 보존)",
+      "evidence_key": "p10_02_preparation"
+    },
+    {
+      "id": "CAND-09-clipped-glyph-batching",
+      "source_task": "P10-02",
+      "title": "SdkRenderer Options::batch_clipped_glyphs",
+      "decision": "rejected",
+      "correctness_gate": "제품 no-op 및 독립 GTX 게이트 미달로 기각 유지",
+      "measured_effect": "재실측 없이 채택 금지 (과거 기각 보존)",
+      "evidence_key": "p10_02_preparation"
+    },
+    {
+      "id": "CAND-10-settings-layout-reuse",
+      "source_task": "P10-02",
+      "title": "Settings Layout Reuse (구 후보)",
+      "decision": "rejected",
+      "correctness_gate": "전체 CPU 기준 미달로 기각 유지 (대체: P18-13 Core Dirty-Subtree Cache 채택)",
+      "measured_effect": "재실측 없이 채택 금지 (과거 기각 보존)",
+      "evidence_key": "p10_02_preparation"
+    }
+  ],
+  "stability_gates": {
+    "p18_15_new_products_60s_soak": {
+      "status": "passed",
+      "evidence_key": "p18_15_soak_60s",
+      "summary": "3종 제품 물리 GPU 60s soak + 10s idle 3/3 PASS (1,111프레임, GDI 4->4, idle wakeup 1회)"
+    },
+    "p11_09_editors_300s_dual_gate_churn": {
+      "status": "dual_gate_churn_passed",
+      "evidence_key": "p11_09_dual_gate",
+      "summary": "GTX 1660 SUPER 300+20s full-churn Media+Game 2/2 PASS (2,314사이클, 25,450 Present, 756,641,712px, Peak +6.06/+8.11 MiB)"
+    }
+  },
+  "external_unmet_for_parent_p18_09": [
+    "Linux 물리 Vulkan GPU 성능 기준선 및 후보 비교 (P11-05 / P18-01~08)",
+    "macOS 물리 Metal GPU 성능 기준선 및 후보 비교 (P11-06 / P18-01~08)"
+  ]
+}
