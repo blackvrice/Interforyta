@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "task_id": "P18-15",
+  "parent_task_id": "P18-08",
+  "recorded_at_utc": "2026-12-02T02:56:43.902981+00:00",
+  "git_head": "542666a1bd8b7b8c599adf14a753e101d5fffcc9",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "build_dir": "out/p15-18-sdk-win",
+    "window_mode": "hidden_hwnd_d3d12_hardware",
+    "soak_sec": 60,
+    "idle_cleanup_sec": 10
+  },
+  "null_policy": "gpu_timestamp_ms and vram_dedicated_bytes are null because GPU timestamp/VRAM counters were not instrumented.",
+  "all_passed": true,
+  "workloads": [
+    {
+      "workload": "ide",
+      "command": [
+        "D:\\source\\GraphicsUI\\out\\p15-18-sdk-win\\gui_sdk_ide.exe",
+        "D:\\source\\GraphicsUI\\examples\\ide\\screens",
+        "--soak-sec",
+        "60"
+      ],
+      "returncode": 0,
+      "pass": true,
+      "metrics": {
+        "app": "ide",
+        "backend": "hardware",
+        "soak_sec": 60,
+        "frames": 697,
+        "frame_p50_ms": 8.81,
+        "frame_p95_ms": 268.301,
+        "frame_p99_ms": 327.098,
+        "frame_max_ms": 379.997,
+        "ws_start_mib": 83.426,
+        "ws_mid_mib": 85.043,
+        "ws_end_mib": 84.984,
+        "ws_after_idle_mib": 84.488,
+        "ws_drift_mib": 1.062,
+        "gdi_start": 4,
+        "gdi_end": 4,
+        "user_start": 5,
+        "user_end": 6,
+        "idle_wakeups": 1
+      },
+      "gpu_timestamp_ms": null,
+      "vram_dedicated_bytes": null,
+      "stderr_tail": ""
+    },
+    {
+      "workload": "designer",
+      "command": [
+        "D:\\source\\GraphicsUI\\out\\p15-18-sdk-win\\gui_sdk_designer.exe",
+        "D:\\source\\GraphicsUI\\examples\\ide\\screens\\start_screen.gxml",
+        "D:\\source\\GraphicsUI\\examples\\ide\\screens\\start_screen.gcss",
+        "--soak-sec",
+        "60"
+      ],
+      "returncode": 0,
+      "pass": true,
+      "metrics": {
+        "app": "designer",
+        "backend": "hardware",
+        "soak_sec": 60,
+        "frames": 193,
+        "frame_p50_ms": 260.048,
+        "frame_p95_ms": 347.392,
+        "frame_p99_ms": 403.982,
+        "frame_max_ms": 404.053,
+        "ws_start_mib": 82.977,
+        "ws_mid_mib": 84.934,
+        "ws_end_mib": 85.258,
+        "ws_after_idle_mib": 84.734,
+        "ws_drift_mib": 1.758,
+        "gdi_start": 4,
+        "gdi_end": 4,
+        "user_start": 5,
+        "user_end": 6,
+        "idle_wakeups": 1
+      },
+      "gpu_timestamp_ms": null,
+      "vram_dedicated_bytes": null,
+      "stderr_tail": ""
+    },
+    {
+      "workload": "game_hud",
+      "command": [
+        "D:\\source\\GraphicsUI\\out\\p15-18-sdk-win\\gui_sdk_game_hud.exe",
+        "--soak-sec",
+        "60"
+      ],
+      "returncode": 0,
+      "pass": true,
+      "metrics": {
+        "app": "game_hud",
+        "backend": "hardware",
+        "soak_sec": 60,
+        "frames": 221,
+        "frame_p50_ms": 311.603,
+        "frame_p95_ms": 515.006,
+        "frame_p99_ms": 598.95,
+        "frame_max_ms": 636.468,
+        "ws_start_mib": 82.746,
+        "ws_mid_mib": 83.312,
+        "ws_end_mib": 83.293,
+        "ws_after_idle_mib": 83.277,
+        "ws_drift_mib": 0.531,
+        "gdi_start": 4,
+        "gdi_end": 4,
+        "user_start": 5,
+        "user_end": 6,
+        "idle_wakeups": 1
+      },
+      "gpu_timestamp_ms": null,
+      "vram_dedicated_bytes": null,
+      "stderr_tail": ""
+    }
+  ]
+}

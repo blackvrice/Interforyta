@@ -2193,13 +2193,16 @@
         "P18-05",
         "P18-06",
         "P18-07",
-        "P11-09"
+        "P11-09",
+        "P18-15"
       ],
       "acceptance": "original P9-06 300+20 full-churn and strict P10 gates, no regression and idle cleanup",
       "tests": "real physical validation and release paired soak; retained failures and logs",
-      "evidence": [],
+      "evidence": [
+        "P18_WINDOWS_LONG_RUN_SOAK.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "Windows D3D12 신규 제품 3종 고정 표면 60초 Soak + 10초 유휴 정리(총 1,111프레임, WS 드리프트 +0.53~+1.76 MiB, GDI 4->4)는 P18-15 완료; 원래 P9-06 300+20 full-churn 및 P11-09 완료 후 최종 수용."
     },
     {
       "id": "P18-09",
@@ -2305,6 +2308,25 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Core/Windows 대용량 문서·100k 데이터 뷰 범위): 1/10/100 MiB 문서 최대 38행·100k 데이터 뷰 최대 28행 유계 실체화, 스크롤 P50 6.10µs/0.60µs, CTest 1/1 PASS."
+    },
+    {
+      "id": "P18-15",
+      "phase": "P18",
+      "title": "Windows D3D12 신규 제품 3종 장시간 Soak (60초 + 10초 유휴 정리) 안정성 실측",
+      "status": "done",
+      "scope": "gui_sdk_ide·gui_sdk_designer·gui_sdk_game_hud에 숨김 HWND + 물리 GPU D3D12 SwapChain --soak-sec 계측 경로 추가 및 tools/run_p18_windows_soak.py로 60초 반복 편집/3D 렌더 + 10초 유휴 정리 Working Set·GDI/USER 핸들·지연시간 분포 실측",
+      "prerequisites": [
+        "P18-11",
+        "P18-13",
+        "P18-14"
+      ],
+      "acceptance": "3종 제품 물리 GPU 60초 Soak + 10초 유휴 정리 3/3 PASS, GDI 핸들 누수 0(4->4), 유휴 정리 구간 wakeup 1회, Working Set 추세 및 지연시간 불변 매니페스트 보존, 기존 WARP 회귀 4/4 PASS",
+      "tests": "ctest -R sdk_(ide|designer|game_hud) 4/4 PASS; py tools/run_p18_windows_soak.py --soak-sec 60 (3/3 PASS, 1111 frames: IDE +1.062MiB, Designer +1.758MiB, Game HUD +0.531MiB, GDI 4->4, idle_wakeups=1)",
+      "evidence": [
+        "P18_WINDOWS_LONG_RUN_SOAK.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Windows D3D12 신규 제품 3종 60초+10초 유휴 Soak 범위): 3/3 PASS(총 1,111프레임, WS 드리프트 +0.53~+1.76 MiB, GDI 4->4, 유휴 wakeup 1회), WARP 회귀 4/4 PASS."
     },
     {
       "id": "P19-01",

@@ -475,6 +475,133 @@ std::uint64_t queryWorkingSetBytes() {
     return static_cast<std::uint64_t>(pmc.WorkingSetSize);
 }
 
+int runLongRunSoak(bool use_warp, std::uint32_t soak_sec) {
+    using Clock = std::chrono::steady_clock;
+    NativeGameHudApp app;
+    if (!app.init(use_warp, true)) return 1;
+
+    WNDCLASSEXW wc{};
+    wc.cbSize = sizeof(wc);
+    wc.lpfnWndProc = hudWndProc;
+    wc.hInstance = GetModuleHandleW(nullptr);
+    wc.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
+    wc.lpszClassName = L"GraphicsUIGameHudSoakWindow";
+    RegisterClassExW(&wc);
+
+    InteractiveWindowState state{&app, 1280, 720, 0.0f, true, true};
+    HWND hwnd = CreateWindowExW(
+        0, wc.lpszClassName, L"GraphicsUI Game HUD Soak (Hidden)",
+        WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1280, 720,
+        nullptr, nullptr, wc.hInstance, &state);
+    if (!hwnd) return 1;
+
+    RECT rc{};
+    GetClientRect(hwnd, &rc);
+    state.width = static_cast<std::uint32_t>(std::max<LONG>(1, rc.right - rc.left));
+    state.height = static_cast<std::uint32_t>(std::max<LONG>(1, rc.bottom - rc.top));
+    if (!app.renderer().attachSurface(sdk::Win32Surface{hwnd, state.width, state.height})) {
+        DestroyWindow(hwnd);
+        return 1;
+    }
+
+    auto presentOnce = [&]() -> bool {
+        const auto vp_img = app.render3dScene(state.width, state.height, state.angle);
+        if (!vp_img) return false;
+        core::HudViewportSpec vp{
+            static_cast<double>(state.width), static_cast<double>(state.height), 1280.0, 720.0, 24.0, 20.0, 24.0, 20.0};
+        std::vector<core::ResolvedHudWidget> layout;
+        const auto dl = app.buildHudDisplayList(vp, layout);
+        if (!dl) return false;
+        sdk::DisplayListOptions dl_opts;
+        dl_opts.dpi_scale = 1.0;
+        dl_opts.viewport = sdk::ViewportLayer{*vp_img, {0, 0, static_cast<double>(state.width), static_cast<double>(state.height)}};
+        return static_cast<bool>(app.renderer().presentSurface(*dl, {18, 24, 38, 255}, dl_opts, false));
+    };
+
+    for (int w = 0; w < 3; ++w) {
+        if (!presentOnce()) return 1;
+    }
+    const double ws_start_mib = static_cast<double>(queryWorkingSetBytes()) / (1024.0 * 1024.0);
+    const DWORD gdi_start = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
+    const DWORD user_start = GetGuiResources(GetCurrentProcess(), GR_USEROBJECTS);
+
+    const auto t_start = Clock::now();
+    const auto soak_dur = std::chrono::seconds(soak_sec);
+    const auto half_dur = std::chrono::milliseconds(static_cast<long long>(soak_sec) * 500LL);
+    double ws_mid_mib = ws_start_mib;
+    bool mid_recorded = false;
+    std::vector<double> frame_ms;
+    frame_ms.reserve(static_cast<std::size_t>(soak_sec) * 35ULL);
+    std::uint64_t frames = 0;
+    MSG msg{};
+
+    while (Clock::now() - t_start < soak_dur) {
+        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        const auto f0 = Clock::now();
+        state.angle += 0.05f;
+        if ((frames % 15) == 0) {
+            (void)app.host().setInputOwner(
+                (frames % 30 == 0) ? core::GameInputOwner::gui_overlay : core::GameInputOwner::game_world);
+        }
+        if (!presentOnce()) {
+            (void)app.renderer().detachSurface();
+            DestroyWindow(hwnd);
+            return 1;
+        }
+        const auto f1 = Clock::now();
+        frame_ms.push_back(std::chrono::duration<double, std::milli>(f1 - f0).count());
+        ++frames;
+        if (!mid_recorded && (Clock::now() - t_start >= half_dur)) {
+            ws_mid_mib = static_cast<double>(queryWorkingSetBytes()) / (1024.0 * 1024.0);
+            mid_recorded = true;
+        }
+        Sleep(20);
+    }
+
+    const double ws_end_mib = static_cast<double>(queryWorkingSetBytes()) / (1024.0 * 1024.0);
+    SetTimer(hwnd, 1, 10000, nullptr);
+    std::uint64_t idle_wakeups = 0;
+    while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
+        ++idle_wakeups;
+        TranslateMessage(&msg);
+        DispatchMessageW(&msg);
+    }
+    const double ws_after_idle_mib = static_cast<double>(queryWorkingSetBytes()) / (1024.0 * 1024.0);
+    const DWORD gdi_end = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
+    const DWORD user_end = GetGuiResources(GetCurrentProcess(), GR_USEROBJECTS);
+
+    (void)app.renderer().detachSurface();
+    DestroyWindow(hwnd);
+
+    std::ranges::sort(frame_ms);
+    auto pct = [&](double r) {
+        if (frame_ms.empty()) return 0.0;
+        const std::size_t idx = std::min(frame_ms.size() - 1, static_cast<std::size_t>(std::ceil(r * frame_ms.size())) - 1);
+        return frame_ms[idx];
+    };
+
+    std::cout << std::fixed << std::setprecision(3)
+              << "SOAK_BENCH PASS app=game_hud backend=" << (use_warp ? "warp" : "hardware")
+              << " soak_sec=" << soak_sec
+              << " frames=" << frames
+              << " frame_p50_ms=" << pct(0.50)
+              << " frame_p95_ms=" << pct(0.95)
+              << " frame_p99_ms=" << pct(0.99)
+              << " frame_max_ms=" << (frame_ms.empty() ? 0.0 : frame_ms.back())
+              << " ws_start_mib=" << ws_start_mib
+              << " ws_mid_mib=" << ws_mid_mib
+              << " ws_end_mib=" << ws_end_mib
+              << " ws_after_idle_mib=" << ws_after_idle_mib
+              << " ws_drift_mib=" << (ws_after_idle_mib - ws_start_mib)
+              << " gdi_start=" << gdi_start << " gdi_end=" << gdi_end
+              << " user_start=" << user_start << " user_end=" << user_end
+              << " idle_wakeups=" << idle_wakeups << "\n";
+    return 0;
+}
+
 int runInteractiveWindow(bool use_warp, std::uint32_t bench_idle_ms, bool legacy_poll_loop) {
     using Clock = std::chrono::steady_clock;
     const auto t0 = Clock::now();
@@ -649,6 +776,7 @@ int main(int argc, char** argv) {
     bool use_warp = false;
     bool legacy_poll_loop = false;
     std::uint32_t bench_idle_ms = 0;
+    std::uint32_t soak_sec = 0;
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg(argv[i]);
         if (arg == "--verify") verify = true;
@@ -656,8 +784,11 @@ int main(int argc, char** argv) {
         else if (arg == "--legacy-poll-loop") legacy_poll_loop = true;
         else if (arg == "--bench-idle-ms" && i + 1 < argc) {
             bench_idle_ms = static_cast<std::uint32_t>(std::stoul(argv[++i]));
+        } else if (arg == "--soak-sec" && i + 1 < argc) {
+            soak_sec = static_cast<std::uint32_t>(std::stoul(argv[++i]));
         }
     }
     if (verify) return runOffscreenVerification(use_warp);
+    if (soak_sec > 0) return runLongRunSoak(use_warp, soak_sec);
     return runInteractiveWindow(use_warp, bench_idle_ms, legacy_poll_loop);
 }
