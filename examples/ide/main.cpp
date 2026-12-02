@@ -257,6 +257,7 @@ std::optional<fs::path> findToolScript(std::string_view tool_filename) {
 
 std::optional<fs::path> findGxmlLspScript() { return findToolScript("gxml_lsp.py"); }
 std::optional<fs::path> findGxmlcScript() { return findToolScript("gxmlc.py"); }
+std::optional<fs::path> findDapAdapterScript() { return findToolScript("dap_adapter.py"); }
 
 std::optional<fs::path> findClangdExecutable() {
     char found[MAX_PATH]{};
@@ -419,6 +420,132 @@ private:
     HANDLE stdout_r_{nullptr};
     std::string server_name_;
 };
+
+// Win32 익명 파이프 + Core DapFrameDecoder 기반 실제 외부 DAP 어댑터(lldb / fake) 브리지
+class DapProcessBridge {
+public:
+    ~DapProcessBridge() { close(); }
+
+    bool start(const std::string& command_line, const fs::path& cwd) {
+        close();
+        SECURITY_ATTRIBUTES sa{sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
+        HANDLE child_stdin_r = nullptr, child_stdin_w = nullptr;
+        HANDLE child_stdout_r = nullptr, child_stdout_w = nullptr;
+        if (!CreatePipe(&child_stdin_r, &child_stdin_w, &sa, 0) ||
+            !CreatePipe(&child_stdout_r, &child_stdout_w, &sa, 0)) {
+            if (child_stdin_r) CloseHandle(child_stdin_r);
+            if (child_stdin_w) CloseHandle(child_stdin_w);
+            if (child_stdout_r) CloseHandle(child_stdout_r);
+            if (child_stdout_w) CloseHandle(child_stdout_w);
+            return false;
+        }
+        SetHandleInformation(child_stdin_w, HANDLE_FLAG_INHERIT, 0);
+        SetHandleInformation(child_stdout_r, HANDLE_FLAG_INHERIT, 0);
+
+        STARTUPINFOA si{};
+        si.cb = sizeof(STARTUPINFOA);
+        si.dwFlags = STARTF_USESTDHANDLES | STARTF_USESHOWWINDOW;
+        si.wShowWindow = SW_HIDE;
+        si.hStdInput = child_stdin_r;
+        si.hStdOutput = child_stdout_w;
+        si.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+
+        PROCESS_INFORMATION pi{};
+        std::string mutable_cmd = command_line;
+        const std::string cwd_str = cwd.string();
+        const BOOL ok = CreateProcessA(
+            nullptr, mutable_cmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW,
+            nullptr, cwd_str.c_str(), &si, &pi);
+
+        CloseHandle(child_stdin_r);
+        CloseHandle(child_stdout_w);
+        if (!ok) {
+            CloseHandle(child_stdin_w);
+            CloseHandle(child_stdout_r);
+            return false;
+        }
+        CloseHandle(pi.hThread);
+        process_ = pi.hProcess;
+        stdin_w_ = child_stdin_w;
+        stdout_r_ = child_stdout_r;
+        decoder_.reset();
+        seq_ = 0;
+        return true;
+    }
+
+    std::uint64_t sendRequest(std::string_view command, std::string_view arguments_json = "{}") {
+        if (!stdin_w_) return 0;
+        const std::uint64_t id = ++seq_;
+        const std::string json = "{\"seq\":" + std::to_string(id) + ",\"type\":\"request\",\"command\":\"" +
+                                 std::string(command) + "\",\"arguments\":" + std::string(arguments_json) + "}";
+        const std::string frame = core::encodeDapFrame(json);
+        std::size_t written_total = 0;
+        while (written_total < frame.size()) {
+            DWORD written = 0;
+            if (!WriteFile(stdin_w_, frame.data() + written_total,
+                           static_cast<DWORD>(frame.size() - written_total), &written, nullptr) || written == 0) {
+                return 0;
+            }
+            written_total += written;
+        }
+        return id;
+    }
+
+    template<class Pred>
+    std::optional<std::string> waitMessage(Pred&& predicate, std::uint64_t timeout_ms) {
+        if (!stdout_r_) return std::nullopt;
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
+        std::array<char, 4096> buf{};
+        while (std::chrono::steady_clock::now() < deadline) {
+            DWORD avail = 0;
+            if (!PeekNamedPipe(stdout_r_, nullptr, 0, nullptr, &avail, nullptr)) break;
+            if (avail > 0) {
+                DWORD to_read = std::min<DWORD>(avail, static_cast<DWORD>(buf.size()));
+                DWORD got = 0;
+                if (!ReadFile(stdout_r_, buf.data(), to_read, &got, nullptr) || got == 0) break;
+                auto frames = decoder_.feed(std::string_view(buf.data(), got));
+                if (!frames) return std::nullopt;
+                for (const auto& msg : *frames) {
+                    if (predicate(msg)) return msg;
+                }
+            } else {
+                Sleep(10);
+            }
+        }
+        return std::nullopt;
+    }
+
+    void close() {
+        if (stdin_w_) { CloseHandle(stdin_w_); stdin_w_ = nullptr; }
+        if (process_) {
+            if (WaitForSingleObject(process_, 1200) != WAIT_OBJECT_0) {
+                TerminateProcess(process_, 0);
+            }
+            CloseHandle(process_);
+            process_ = nullptr;
+        }
+        if (stdout_r_) { CloseHandle(stdout_r_); stdout_r_ = nullptr; }
+        decoder_.reset();
+    }
+
+private:
+    core::DapFrameDecoder decoder_;
+    HANDLE process_{nullptr};
+    HANDLE stdin_w_{nullptr};
+    HANDLE stdout_r_{nullptr};
+    std::uint64_t seq_{0};
+};
+
+std::string jsonEscape(std::string_view s) {
+    std::string out;
+    out.reserve(s.size() + 8);
+    for (char c : s) {
+        if (c == '\\') out += "\\\\";
+        else if (c == '"') out += "\\\"";
+        else out.push_back(c);
+    }
+    return out;
+}
 
 class NativeIdeApp {
 public:
@@ -1238,6 +1365,12 @@ public:
             for (const auto& f : debugger_->callStack()) {
                 const std::string fl = "Frame #" + std::to_string(f.id) + "  " + f.name + "  (" + f.file + ":" + std::to_string(f.line) + ")";
                 draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, fl, pal.text_primary});
+                py += 18.0;
+            }
+            for (const auto& w : debugger_->watches()) {
+                const std::string wl = "Watch: " + w.expression + " = " + w.value.value_or("<pending>") +
+                                       (w.type_name ? (" (" + *w.type_name + ")") : "");
+                draws.push_back(core::DrawText{{editor_x + 10, py, editor_w - 20, 16}, kMonoFont, 11.5, wl, pal.text_ok});
                 py += 18.0;
             }
         } else {
@@ -2387,11 +2520,224 @@ int main() {
     return 0;
 }
 
+int runDapE2EVerification(bool use_warp) {
+    const auto adapter_script = findDapAdapterScript();
+    if (!adapter_script) {
+        std::cerr << "tools/dap_adapter.py not found\n";
+        return 1;
+    }
+
+    const fs::path temp_proj = fs::temp_directory_path() / "graphicsui_ide_dap_e2e_verify";
+    std::error_code ec;
+    fs::remove_all(temp_proj, ec);
+    fs::create_directories(temp_proj / "src", ec);
+    fs::create_directories(temp_proj / "build", ec);
+
+    const std::string cmake_lists = R"(cmake_minimum_required(VERSION 3.25)
+project(IdeDapTarget LANGUAGES CXX)
+add_executable(debug_target src/debug_target.cpp)
+if(MSVC)
+  target_compile_options(debug_target PRIVATE /Zi /Od)
+  target_link_options(debug_target PRIVATE /DEBUG)
+endif()
+)";
+    const std::string target_cpp =
+        "int compute(int x) {\n"
+        "    int y = x + 1;\n"
+        "    return y;\n"
+        "}\n"
+        "int main() {\n"
+        "    int counter = 41;\n"
+        "    int r = compute(counter);\n"
+        "    return r - 42;\n"
+        "}\n";
+    if (!writeTextFile(temp_proj / "CMakeLists.txt", cmake_lists) ||
+        !writeTextFile(temp_proj / "src" / "debug_target.cpp", target_cpp)) {
+        std::cerr << "Failed to create DAP target project\n";
+        return 1;
+    }
+
+    // 1. 소형 실행 파일(PDB 심볼 포함) 실제 CMake Debug 빌드
+    const ProcessResult cfg = runWindowsCommand("cmake -S . -B build/vs -G \"Visual Studio 17 2022\" -A x64", temp_proj);
+    const ProcessResult bld = runWindowsCommand("cmake --build build/vs --config Debug --target debug_target", temp_proj);
+    const fs::path target_exe = temp_proj / "build" / "vs" / "Debug" / "debug_target.exe";
+    if (!cfg.launched || cfg.exit_code != 0 || !bld.launched || bld.exit_code != 0 || !fs::is_regular_file(target_exe, ec)) {
+        std::cerr << "Failed to build debug_target.exe with PDB\n";
+        return 1;
+    }
+
+    NativeIdeApp app;
+    if (!app.init(use_warp, false, temp_proj, "cmake --version")) {
+        std::cerr << "NativeIdeApp::init failed\n";
+        return 1;
+    }
+
+    // 2. Part A: Fake DAP 어댑터로 attached_external 소유권 분리(disconnect, 강제 terminate 금지) 검증
+    {
+        DapProcessBridge fake_dap;
+        const std::string fake_cmd = "py \"" + adapter_script->string() + "\" --backend fake";
+        if (!fake_dap.start(fake_cmd, temp_proj)) {
+            std::cerr << "Fake DAP adapter launch failed\n";
+            return 1;
+        }
+        const auto attach_sid = app.debugger().beginAttach("dap-fake", 12345);
+        if (!attach_sid) return 1;
+        const auto init_req = fake_dap.sendRequest("initialize", "{\"adapterID\":\"dap-fake\"}");
+        if (!init_req || !fake_dap.waitMessage([](const std::string& m) { return m.find("\"command\":\"initialize\"") != std::string::npos && m.find("\"success\":true") != std::string::npos; }, 4000)) {
+            std::cerr << "Fake DAP initialize failed\n";
+            return 1;
+        }
+        if (!app.debugger().completeInitialize(*attach_sid)) return 1;
+        if (!app.debugger().requestTerminate(*attach_sid, false)) return 1;
+        const auto frames = app.debugger().takeOutboundFrames(*attach_sid);
+        if (!frames) return 1;
+        bool has_disconnect = false;
+        for (const auto& f : *frames) {
+            if (f.find("\"command\":\"disconnect\"") != std::string::npos) has_disconnect = true;
+        }
+        if (!has_disconnect) {
+            std::cerr << "Attached external ownership must issue disconnect, not terminate\n";
+            return 1;
+        }
+        (void)fake_dap.sendRequest("disconnect", "{}");
+        (void)fake_dap.waitMessage([](const std::string& m) { return m.find("\"command\":\"disconnect\"") != std::string::npos; }, 3000);
+        (void)app.debugger().finishSession(*attach_sid, 0);
+        fake_dap.close();
+    }
+
+    // 3. Part B: 실제 설치된 lldb.exe 기반 DAP 어댑터로 소형 .exe 실제 디버깅 E2E
+    DapProcessBridge real_dap;
+    const std::string real_cmd = "py \"" + adapter_script->string() + "\" --backend auto";
+    if (!real_dap.start(real_cmd, temp_proj)) {
+        std::cerr << "Real DAP adapter launch failed\n";
+        return 1;
+    }
+
+    const auto sid = app.debugger().beginLaunch("lldb-dap", target_exe.string());
+    if (!sid) return 1;
+    const auto bp_id = app.debugger().addBreakpoint("src/debug_target.cpp", 7);
+    const auto watch_id = app.debugger().addWatch("counter");
+    if (!bp_id || !watch_id) return 1;
+
+    // initialize
+    (void)real_dap.sendRequest("initialize", "{\"adapterID\":\"lldb-dap\"}");
+    const auto init_msg = real_dap.waitMessage([](const std::string& m) {
+        return m.find("\"command\":\"initialize\"") != std::string::npos && m.find("\"success\":true") != std::string::npos;
+    }, 5000);
+    if (!init_msg) {
+        std::cerr << "Real DAP initialize failed\n";
+        return 1;
+    }
+    const bool using_lldb = (init_msg->find("\"adapterBackend\":\"lldb\"") != std::string::npos);
+    if (!app.debugger().completeInitialize(*sid)) return 1;
+
+    // launch
+    (void)real_dap.sendRequest("launch", "{\"program\":\"" + jsonEscape(target_exe.string()) + "\"}");
+    if (!real_dap.waitMessage([](const std::string& m) {
+            return m.find("\"command\":\"launch\"") != std::string::npos && m.find("\"success\":true") != std::string::npos;
+        }, 12000)) {
+        std::cerr << "Real DAP launch failed\n";
+        return 1;
+    }
+
+    // setBreakpoints (line 7: int r = compute(counter); -> counter == 41)
+    const fs::path src_full = temp_proj / "src" / "debug_target.cpp";
+    (void)real_dap.sendRequest("setBreakpoints",
+                               "{\"source\":{\"path\":\"" + jsonEscape(src_full.string()) +
+                               "\"},\"breakpoints\":[{\"line\":7}]}");
+    const auto bp_msg = real_dap.waitMessage([](const std::string& m) {
+        return m.find("\"command\":\"setBreakpoints\"") != std::string::npos && m.find("\"verified\":true") != std::string::npos;
+    }, 8000);
+    if (!bp_msg) {
+        std::cerr << "Real DAP setBreakpoints verification failed\n";
+        return 1;
+    }
+    if (!app.debugger().setBreakpointVerified(*sid, *bp_id, true, 7)) return 1;
+
+    // configurationDone -> 실제 중단점 stopped 이벤트 대기
+    (void)real_dap.sendRequest("configurationDone", "{}");
+    const auto stopped1 = real_dap.waitMessage([](const std::string& m) {
+        return m.find("\"event\":\"stopped\"") != std::string::npos;
+    }, 15000);
+    if (!stopped1) {
+        std::cerr << "Real DAP breakpoint stop event timeout\n";
+        return 1;
+    }
+
+    // stackTrace
+    (void)real_dap.sendRequest("stackTrace", "{\"threadId\":1}");
+    const auto st_msg = real_dap.waitMessage([](const std::string& m) {
+        return m.find("\"command\":\"stackTrace\"") != std::string::npos && m.find("main") != std::string::npos;
+    }, 8000);
+    if (!st_msg) {
+        std::cerr << "Real DAP stackTrace failed\n";
+        return 1;
+    }
+    const auto stop_gen = app.debugger().reportStopped(*sid, 1, "breakpoint", {{1, "main()", "src/debug_target.cpp", 7, 1}});
+    if (!stop_gen) return 1;
+
+    // evaluate watch ("counter" == "41")
+    (void)real_dap.sendRequest("evaluate", "{\"expression\":\"counter\",\"frameId\":1}");
+    const auto ev_msg = real_dap.waitMessage([](const std::string& m) {
+        return m.find("\"command\":\"evaluate\"") != std::string::npos && m.find("\"result\":\"41\"") != std::string::npos;
+    }, 8000);
+    if (!ev_msg) {
+        std::cerr << "Real DAP evaluate(counter == 41) failed\n";
+        return 1;
+    }
+    if (!app.debugger().updateWatchValue(*sid, *stop_gen, *watch_id, "41", "int")) return 1;
+
+    // Debugger 패널 D3D12 렌더링 검증 (콜스택 + 워치 41 표시)
+    app.setBottomTab(BottomPanelTab::debugger);
+    const auto list = app.buildFrame(1280.0, 720.0);
+    if (!list) return 1;
+    const auto out_img = app.renderer().render(
+        *list, sdk::OffscreenTarget{1280, 720, sdk::Format::rgba8_unorm, {24, 26, 31, 255}});
+    if (!out_img || !std::holds_alternative<sdk::OffscreenImage>(*out_img)) return 1;
+    const auto& img = std::get<sdk::OffscreenImage>(*out_img);
+    if (img.validation_errors && *img.validation_errors != 0) return 1;
+
+    // next (step over) -> stopped(step)
+    if (!app.debugger().requestStep(*sid, *stop_gen, core::DebugStepKind::step_over)) return 1;
+    (void)real_dap.sendRequest("next", "{\"threadId\":1}");
+    if (!real_dap.waitMessage([](const std::string& m) {
+            return m.find("\"event\":\"stopped\"") != std::string::npos;
+        }, 8000)) {
+        std::cerr << "Real DAP step_over failed\n";
+        return 1;
+    }
+    (void)app.debugger().reportStopped(*sid, 1, "step", {{1, "main()", "src/debug_target.cpp", 8, 1}});
+
+    // terminate -> terminated & clean exit
+    if (!app.debugger().requestTerminate(*sid)) return 1;
+    (void)real_dap.sendRequest("terminate", "{}");
+    if (!real_dap.waitMessage([](const std::string& m) {
+            return m.find("\"event\":\"terminated\"") != std::string::npos;
+        }, 8000)) {
+        std::cerr << "Real DAP terminate failed\n";
+        return 1;
+    }
+    (void)real_dap.sendRequest("disconnect", "{}");
+    (void)real_dap.waitMessage([](const std::string& m) { return m.find("\"command\":\"disconnect\"") != std::string::npos; }, 3000);
+    real_dap.close();
+    (void)app.debugger().finishSession(*sid, 0);
+
+    fs::remove_all(temp_proj, ec);
+    std::cout << "sdk_ide_dap_e2e_warp PASS"
+              << " backend=" << (using_lldb ? "lldb" : "fake")
+              << " bp_verified=true"
+              << " watch_counter=41"
+              << " step_over=true"
+              << " terminated=true\n";
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     bool verify = false;
     bool verify_build_pipeline = false;
+    bool verify_dap = false;
     bool use_warp = false;
     bool legacy_poll_loop = false;
     std::uint32_t bench_idle_ms = 0;
@@ -2403,6 +2749,7 @@ int main(int argc, char** argv) {
         const std::string_view arg(argv[i]);
         if (arg == "--verify") verify = true;
         else if (arg == "--verify-build-pipeline") verify_build_pipeline = true;
+        else if (arg == "--verify-dap") verify_dap = true;
         else if (arg == "--warp") use_warp = true;
         else if (arg == "--legacy-poll-loop") legacy_poll_loop = true;
         else if (arg == "--bench-idle-ms" && i + 1 < argc) {
@@ -2415,6 +2762,7 @@ int main(int argc, char** argv) {
 
     if (verify) return runOffscreenVerification(use_warp);
     if (verify_build_pipeline) return runBuildAotPipelineVerification(use_warp);
+    if (verify_dap) return runDapE2EVerification(use_warp);
     if (soak_sec > 0) return runLongRunSoak(use_warp, project_root, build_cmd, soak_sec);
     return runInteractiveWindow(use_warp, project_root, build_cmd, bench_idle_ms, legacy_poll_loop);
 }

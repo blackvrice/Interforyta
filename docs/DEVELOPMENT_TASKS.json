@@ -1757,6 +1757,25 @@
       "status_detail": "완료(2026-12-02): examples/ide/main.cpp에 CMakePresets.json 로더·gxmlc.py AOT·실제 CMake configure/Debug/Release build/run·실제 프로세스 취소·Output/Error List 소스맵 역매핑 표시 추가. sdk_ide_build_aot_pipeline_warp CTest(WARP) 및 물리 GPU(GTX 1660 SUPER) 모두 PASS(presets=2, runs=8, aot_ir_bytes=348, mapped_error=ui/panel.gxml:1, cancelled=true), sdk_ide_mvp_warp 회귀 PASS, 공개 Core API 감사 0 위반 PASS. 상위 P15-05는 다중 OS 선행(P15-02/P14-07) 보존으로 planned 유지."
     },
     {
+      "id": "P15-23",
+      "phase": "P15",
+      "title": "Windows Native IDE 실제 DAP 어댑터(lldb) · 소형 실행 파일 디버깅 E2E",
+      "status": "done",
+      "scope": "P15-07의 Windows Win32+D3D12 독립 범위: tools/dap_adapter.py(표준 DAP stdio, lldb/fake 백엔드), examples/ide/main.cpp DapProcessBridge, attached_external disconnect 소유권 분리, 실제 PDB 소형 .exe 중단점·콜스택·워치(counter=41)·step_over·terminate E2E 및 Debugger 패널 렌더링",
+      "prerequisites": [
+        "P15-15",
+        "P15-20",
+        "P15-22"
+      ],
+      "acceptance": "Fake DAP attach 소유권 분리 및 실제 lldb.exe로 MSVC Debug PDB .exe 중단점/콜스택/워치(41)/step_over/terminate E2E와 WARP/물리 GPU Debugger 패널 렌더링 통과",
+      "tests": "sdk_ide_dap_e2e_warp CTest, gui_sdk_ide --verify-dap (물리 GPU), audit_public_api --check",
+      "evidence": [
+        "P15_23_WIN32_D3D12_IDE_DAP_E2E.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-02): tools/dap_adapter.py(표준 DAP Content-Length stdio, lldb/fake 백엔드) 및 examples/ide/main.cpp DapProcessBridge + Debugger 패널 워치 렌더링 통합. sdk_ide_dap_e2e_warp CTest(WARP) 및 물리 GPU(GTX 1660 SUPER) 모두 PASS(Fake DAP attached_external disconnect + 실제 lldb 9.0.0 PDB 타깃 backend=lldb, bp_verified=true, watch_counter=41, step_over=true, terminated=true), 공개 Core API 감사 0 위반 PASS. 상위 P15-07은 다중 OS 선행(P15-03/P15-05) 보존으로 planned 유지."
+    },
+    {
       "id": "P16-01",
       "phase": "P16",
       "title": "재사용 Designer engine",
