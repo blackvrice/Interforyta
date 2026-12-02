@@ -826,6 +826,32 @@
       "status_detail": "완료(portable Core 범위): SemanticTree(25종 SemanticRole, SemanticState/SemanticAction 비트마스크, 순환/stale_handle 거부, removeNode 서브트리 원자 삭제, navigateFocus 깊이 우선 순환 및 모달 포커스 트랩, performAction 비활성/미지원/모달 외부 거부, formatSnapshotText 결정적 스냅샷) 구현. Windows MSVC Release Core 49/49 + 설치 소비자 1/1, Linux GCC O2 2/2 + 설치 소비자 1/1, Linux ASan+UBSan+LSan 2/2 통과."
     },
     {
+      "id": "P12-22",
+      "phase": "P12",
+      "title": "Windows Win32+D3D12 확장 컨트롤 갤러리 통합 (P12 10종 컨트롤)",
+      "status": "done",
+      "scope": "P12-01~P12-11의 Windows Win32+D3D12 독립 통합 앱(gui_sdk_controls_gallery): Overlay/MenuBar, CommandBars, Dialog/Tooltip, DragDrop, MultiSelection, PropertyGrid, Splitter/TabControl, NodeGraph, VirtualCanvas(100k), SemanticTree 통합 렌더링·입력·픽셀 검증",
+      "prerequisites": [
+        "P12-12",
+        "P12-13",
+        "P12-14",
+        "P12-15",
+        "P12-16",
+        "P12-17",
+        "P12-18",
+        "P12-19",
+        "P12-20",
+        "P12-21"
+      ],
+      "acceptance": "WARP 및 물리 GPU validation-on에서 10종 컨트롤 상호작용·100k 행 유계 가상화·모달 포커스 트랩·시맨틱 스냅샷·픽셀 변화 및 종료 자원 0 통과",
+      "tests": "sdk_controls_gallery_warp CTest, gui_sdk_controls_gallery --verify --hardware --validation, audit_public_api --check",
+      "evidence": [
+        "P12_22_WIN32_D3D12_CONTROLS_GALLERY.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-02): examples/controls-gallery/main.cpp(gui_sdk_controls_gallery.exe)에 P12 10종 Core 컨트롤 통합 및 대화형/검증 모드 구현. WARP 및 물리 GPU(GTX 1660 SUPER) validation-on 모두 PASS(controls=10, 100k 중 virtual_rows_realized=27, total_changed_pixels=1,092,269, semantic_nodes=9, native_resources=0), 공개 Core API 감사 0 위반 PASS. 상위 P12-01~P12-11은 3 OS Host(P11-11) 선행 보존으로 planned 유지."
+    },
+    {
       "id": "P13-01",
       "phase": "P13",
       "title": "대용량 문서 자료구조 비교",
