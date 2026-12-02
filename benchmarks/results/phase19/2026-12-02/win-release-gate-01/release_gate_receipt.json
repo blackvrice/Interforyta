@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "task_id": "P19-12",
+  "parent_task_id": "P19-08",
+  "recorded_at_utc": "2026-12-02T03:02:36.996018+00:00",
+  "git_head": "203135a9413cc4344bb5f997acf85a05102b6fa5",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "python": "3.14.5",
+    "build_dir": "out/p15-18-sdk-win"
+  },
+  "windows_gates_passed_count": 12,
+  "windows_gates_total_count": 12,
+  "windows_all_passed": true,
+  "release_decision": "windows_preview_ready_only__3os_ga_blocked_by_external_gates",
+  "bundle_artifact": {
+    "name": "GraphicsUI-0.0.1-win64",
+    "version": "0.0.1",
+    "file_count": 77,
+    "uncompressed_bytes": 44799853,
+    "zip_bytes": 6223395,
+    "zip_sha256": "95ff161994f4c558fd32ea2bdb8f997477fac7aae3904148df2176999f15603f"
+  },
+  "gates": [
+    {
+      "gate": "roadmap_registry_check",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "tools/development_roadmap.py",
+        "--check"
+      ],
+      "pass": true,
+      "returncode": 0,
+      "elapsed_ms": 88.32,
+      "stdout_tail": "registry valid: 105 legacy + 135 expansion tasks",
+      "stderr_tail": ""
+    },
+    {
+      "gate": "roadmap_unit_tests",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "tests/test_development_roadmap.py"
+      ],
+      "pass": true,
+      "returncode": 0,
+      "elapsed_ms": 117.34,
+      "stdout_tail": "",
+      "stderr_tail": "...........\n----------------------------------------------------------------------\nRan 11 tests in 0.029s\n\nOK"
+    },
+    {
+      "gate": "public_api_boundary_audit",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "tools/audit_public_api.py",
+        "--check"
+      ],
+      "pass": true,
+      "returncode": 0,
+      "elapsed_ms": 116.06,
+      "stdout_tail": "[P19-10] Public API audit PASS (version=0.0.1, headers=41, symbols=428, violations=0)",
+      "stderr_tail": ""
+    },
+    {
+      "gate": "public_api_unit_tests",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "tests/test_p19_public_api_audit.py"
+      ],
+      "pass": true,
+      "returncode": 0,
+      "elapsed_ms": 226.8,
+      "stdout_tail": "",
+      "stderr_tail": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.129s\n\nOK"
+    },
+    {
+      "gate": "offline_docs_link_audit",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "tools/generate_api_docs.py",
+        "--check"
+      ],
+      "pass": true,
+      "returncode": 0,
+      "elapsed_ms": 89.32,
+      "stdout_tail": "[P19-11] Offline docs & link audit PASS (4 docs verified, 0 broken links)",
+      "stderr_tail": ""
+    },
+    {
+      "gate": "docs_and_clean_tutorial_tests",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "tests/test_p19_docs_and_tutorial.py"
+      ],
+      "pass": true,
+      "returncode": 0,
+      "elapsed_ms": 4599.19,
+      "stdout_tail": "",
+      "stderr_tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 4.501s\n\nOK"
+    },
+    {
+      "gate": "gxml_incremental_aot_unit",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "tests/test_p18_incremental_aot_hot_reload.py"
+      ],
+      "pass": true,
+      "returncode": 0,
+      "elapsed_ms": 429.61,
+      "stdout_tail": "",
+      "stderr_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.330s\n\nOK"
+    },
+    {
+      "gate": "bundle_manifest_unit",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "tests/test_p19_windows_bundle.py"
+      ],
+      "pass": true,
+      "returncode": 0,
+      "elapsed_ms": 138.82,
+      "stdout_tail": "",
+      "stderr_tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.026s\n\nOK"
+    },
+    {
+      "gate": "core_layout_abi_large_doc_ctests",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+        "--test-dir",
+        "out/p15-18-sdk-win",
+        "-R",
+        "^core_(layout_contracts|incremental_layout_contracts|api_compat_probe|large_doc_dataview_contracts)$",
+        "--output-on-failure"
+      ],
+      "pass": true,
+      "returncode": 0,
+      "elapsed_ms": 250.63,
+      "stdout_tail": "11: core_api_compat_probe\n3/4 Test #11: core_api_compat_probe ...............   Passed    0.01 sec\n    Start 12: core_large_doc_dataview_contracts\n4/4 Test #12: core_large_doc_dataview_contracts ...   Passed    0.06 sec\n\n100% tests passed, 0 tests failed out of 4\n\nTotal Test time (real) =   0.22 sec",
+      "stderr_tail": ""
+    },
+    {
+      "gate": "gxml_ctests",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+        "--test-dir",
+        "out/p15-18-sdk-win",
+        "-R",
+        "gxml",
+        "--output-on-failure"
+      ],
+      "pass": true,
+      "returncode": 0,
+      "elapsed_ms": 4256.98,
+      "stdout_tail": "ml_incremental_aot_contracts\n3/4 Test #25: gxml_incremental_aot_contracts .......   Passed    3.61 sec\n    Start 26: gxml_lsp_sourcemap_contracts\n4/4 Test #26: gxml_lsp_sourcemap_contracts .........   Passed    0.38 sec\n\n100% tests passed, 0 tests failed out of 4\n\nTotal Test time (real) =   4.23 sec",
+      "stderr_tail": ""
+    },
+    {
+      "gate": "sdk_d3d12_3apps_warp_ctests",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\CLion\\bin\\cmake\\win\\x64\\bin\\ctest.exe",
+        "--test-dir",
+        "out/p15-18-sdk-win",
+        "-R",
+        "sdk_(ide|designer|game_hud)",
+        "--output-on-failure"
+      ],
+      "pass": true,
+      "returncode": 0,
+      "elapsed_ms": 4177.91,
+      "stdout_tail": ": sdk_designer_ide_start_screen_warp\n3/4 Test #112: sdk_designer_ide_start_screen_warp ...   Passed    0.54 sec\n    Start 113: sdk_game_hud_warp\n4/4 Test #113: sdk_game_hud_warp ....................   Passed    0.60 sec\n\n100% tests passed, 0 tests failed out of 4\n\nTotal Test time (real) =   4.14 sec",
+      "stderr_tail": ""
+    },
+    {
+      "gate": "portable_bundle_9checks_clean",
+      "command": [
+        "C:\\Users\\black\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+        "tools/package_windows_bundle.py",
+        "--build-dir",
+        "out/p15-18-sdk-win",
+        "--out-dir",
+        "out/p19-12-dist",
+        "--receipt-out",
+        "D:\\source\\GraphicsUI\\benchmarks\\results\\phase19\\2026-12-02\\win-release-gate-01\\bundle_receipt.json",
+        "--verify-clean"
+      ],
+      "pass": true,
+      "returncode": 0,
+      "elapsed_ms": 11818.0,
+      "stdout_tail": "SS\n  - ide_hardware_swapchain_smoke: PASS\n  - offline_gxml_aot_parity: PASS\n  - relocated_sdk_consumer: PASS\n  - tamper_detection_negative: PASS\n  - uninstall_data_boundary: PASS\n[P19-09] Wrote receipt D:\\source\\GraphicsUI\\benchmarks\\results\\phase19\\2026-12-02\\win-release-gate-01\\bundle_receipt.json",
+      "stderr_tail": ""
+    }
+  ],
+  "unmet_cross_platform_or_blocked_gates": [
+    {
+      "id": "P11-05",
+      "status": "blocked",
+      "title": "Vulkan 제품 렌더러",
+      "blocked_conditions": "Linux 실제 물리 Vulkan GPU/native desktop 수용 검증: 현재 isolated Docker 환경의 /dev/dri·/dev/dxg 미노출. Linux grayscale native provider/software oracle은 완료했지만 물리 화면·GPU 결과를 대체하지 않는다. Linux 색 글꼴·portable caret/cluster/IME 편집은 P13-06 범위."
+    },
+    {
+      "id": "P11-06",
+      "status": "planned",
+      "title": "Metal 제품 렌더러",
+      "blocked_conditions": "macOS Metal 실제 물리 장치 필요 (가용성 확인 후 실제 실행)."
+    },
+    {
+      "id": "P11-09",
+      "status": "blocked",
+      "title": "실제 surface churn 메모리 원인/수용",
+      "blocked_conditions": "원래 physical full-churn 증거 미충족. GTX validation-on 및 Intel UHD 770 독립 resize 메모리 증가; GraphicsSDK/driver 분리 조사 및 실제 장치 gate 필요."
+    },
+    {
+      "id": "P11-11",
+      "status": "blocked",
+      "title": "공통 Application Host 기반",
+      "blocked_conditions": "Linux X11 inline/XIM spot/supportable feedback 및 Settings 시각 표시 완료. P11-18 순수 no-string XIM wire는 libX11 transport 제약, macOS AppKit integration은 실행 환경 미가용. 실제 시스템 언어 IME/candidate UI·Wayland·physical Linux는 별도 수용."
+    },
+    {
+      "id": "P11-18",
+      "status": "blocked",
+      "title": "Linux XIM 순수 feedback-only wire 수용",
+      "blocked_conditions": "현재 Ubuntu libX11 1.8.7의 공개 XIM callback에서 no-string wire의 feedback array가 손실되어 deletion과 구별 불가. 공개 API가 정보를 전달하는 libX11/별도 backend 검증 환경 필요. 시스템 패치·비공개 Xlib transport 가로채기는 하지 않음."
+    },
+    {
+      "id": "P19-04",
+      "status": "blocked",
+      "title": "Windows/Linux/macOS CI matrix",
+      "blocked_conditions": "GitHub 계정 결제/지출 한도 해결 및 실제 CI 재실행이 필요하다. 최종 패키지 선행 조건도 별도 충족해야 한다."
+    },
+    {
+      "id": "P19-05",
+      "status": "planned",
+      "title": "물리 GPU·IME·접근성·다중창 실기",
+      "blocked_conditions": "실제 3 OS/물리 GPU, 다중 모니터·IME·스크린리더·사용자 세션 필요; P7 실기 증거 재사용 시 실제 범위 검토."
+    }
+  ]
+}

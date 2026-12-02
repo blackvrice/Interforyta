@@ -2464,13 +2464,16 @@
         "P19-03",
         "P19-05",
         "P19-07",
-        "P18-09"
+        "P18-09",
+        "P19-12"
       ],
       "acceptance": "no unresolved mandatory defects/gates; historical failures retained and explicit release support decision",
       "tests": "complete regression and long-run manifests, release checklist, actual artifact checksum",
-      "evidence": [],
+      "evidence": [
+        "P19_WINDOWS_RELEASE_GATE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "Windows 사전 릴리스 12개 자동 게이트 및 아티팩트 체크섬·판정 리시트(windows_preview_ready_only__3os_ga_blocked_by_external_gates)는 P19-12 완료; 3 OS GA 및 외부 차단 게이트 해소 후 최종 수용."
     },
     {
       "id": "P19-09",
@@ -2528,6 +2531,26 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(오프라인 문서·튜토리얼·마이그레이션·링크/빌드 검증 범위): 41헤더·428심볼 API 레퍼런스, 클린 튜토리얼 빌드·실행 및 링크 감사 4/4 PASS."
+    },
+    {
+      "id": "P19-12",
+      "phase": "P19",
+      "title": "Windows 사전 릴리스 게이트 종합 체크리스트 자동화 및 판정 리시트",
+      "status": "done",
+      "scope": "tools/run_windows_release_gate.py로 12개 Windows 사전 릴리스 게이트(로드맵·공개 API/ABI·오프라인 문서/클린 튜토리얼·GXML·Core/Layout/대용량 CTest·D3D12 WARP 3종·포터블 번들 9종 클린 검증)를 단일 명령으로 직렬 실행하고 실제 아티팩트 체크섬과 미충족 외부 차단 게이트 판정 리시트 보존",
+      "prerequisites": [
+        "P18-15",
+        "P19-09",
+        "P19-10",
+        "P19-11"
+      ],
+      "acceptance": "Windows 자동 게이트 12/12 PASS, 포터블 배포 zip 실제 SHA-256 기록, 외부 미충족/차단 게이트 7건 정직 보존 및 명시적 릴리스 판정 리시트 생성",
+      "tests": "py tools/run_windows_release_gate.py (12/12 PASS, ~26.2s, GraphicsUI-0.0.1-win64.zip 6,223,395B SHA-256 95ff1619..., decision=windows_preview_ready_only__3os_ga_blocked_by_external_gates)",
+      "evidence": [
+        "P19_WINDOWS_RELEASE_GATE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Windows 사전 릴리스 게이트 범위): 12/12 PASS, 아티팩트 SHA-256 및 외부 차단 7건 보존 리시트 생성."
     }
   ],
   "legacy": [
