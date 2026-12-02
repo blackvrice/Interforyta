@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-01",
+  "as_of": "2026-12-02",
   "focus": "P11-06",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
@@ -2150,13 +2150,16 @@
       "scope": "large code edit and trees/data control virtualization, memory and p99 incremental",
       "prerequisites": [
         "P18-01",
-        "P13-08"
+        "P13-08",
+        "P18-14"
       ],
       "acceptance": "reference content/layout and stable selection, latency/memory/visible item count measured",
       "tests": "1/10/100MiB docs, 100k data rows and large component tree paired",
-      "evidence": [],
+      "evidence": [
+        "P18_CORE_LARGE_DOC_DATAVIEW_PERF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "Core 1/10/100 MiB 문서(최대 38행 실체화, 스크롤 P50 6.10µs) 및 100k 행 데이터 뷰(최대 28행 실체화, 스크롤 P50 0.60µs) 실측은 P18-14 완료; 상위 P18-01 및 P13-08 제품 통합 비교 후 최종 수용."
     },
     {
       "id": "P18-07",
@@ -2282,6 +2285,26 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Core/Windows 증분 레이아웃 범위): LayoutCache::measureIncremental 오라클 80/80 PASS, 대형 트리(10,101 노드) Hint 4.00x·Auto 3.01x·No-op 6.46x 단축, 설치 소비자 1/1·WARP 4/4 PASS."
+    },
+    {
+      "id": "P18-14",
+      "phase": "P18",
+      "title": "대용량 문서(1/10/100 MiB) 및 100k 행 데이터 뷰 성능·가상화 실측",
+      "status": "done",
+      "scope": "tests/core_large_doc_dataview_bench.cpp 및 tools/run_p18_windows_large_doc_dataview.py로 1/10/100 MiB UTF-8 문서(TextDocument+CodeEditorModel) 분산 편집/Undo/스크롤/클리핑과 100k 가변 높이 행(VirtualCanvasModel+MultiSelectionModel) 범위 선택/역순 필터/스크롤/히트테스트 성능·유계 실체화·Working Set 실측",
+      "prerequisites": [
+        "P18-10",
+        "P13-09",
+        "P12-13",
+        "P12-18"
+      ],
+      "acceptance": "1/10/100 MiB 문서 및 100k 행 정확성·안정 키 선택·유계 가시 실체화(문서 <=64행, 데이터뷰 <=48행) 검증 PASS, P50/P95/P99 및 Working Set 불변 매니페스트 보존",
+      "tests": "ctest -R core_large_doc_dataview_contracts 1/1 PASS; py tools/run_p18_windows_large_doc_dataview.py (100MiB 1.64M lines: max 38 realized, edit P50 323µs, scroll P50 6.10µs, WS 116.91MiB; 100k rows: max 28 realized, scroll P50 0.60µs, hit P50 0.10µs, WS 18.75MiB)",
+      "evidence": [
+        "P18_CORE_LARGE_DOC_DATAVIEW_PERF.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Core/Windows 대용량 문서·100k 데이터 뷰 범위): 1/10/100 MiB 문서 최대 38행·100k 데이터 뷰 최대 28행 유계 실체화, 스크롤 P50 6.10µs/0.60µs, CTest 1/1 PASS."
     },
     {
       "id": "P19-01",
