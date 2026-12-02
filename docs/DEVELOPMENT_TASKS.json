@@ -190,16 +190,18 @@
       "prerequisites": [
         "P11-04",
         "P5-06",
-        "P9-05"
+        "P9-05",
+        "P11-19"
       ],
       "acceptance": "각 앱 물리 GPU validation-on full-churn 300초+20초 idle; 기존 memory/handle/pixel/idle 기준 모두 통과",
       "tests": "독립 SDK resize 400회 비교, original run_editor_soak strict; GTX/Intel failed receipts 유지",
       "evidence": [
         "EDITOR_INTEGRATION.md",
-        "EDITOR_VIEWPORT_REUSE.md"
+        "EDITOR_VIEWPORT_REUSE.md",
+        "P11_09_SURFACE_CHURN_ROOT_CAUSE.md"
       ],
-      "blocked_conditions": "원래 physical full-churn 증거 미충족. GTX validation-on 및 Intel UHD 770 독립 resize 메모리 증가; GraphicsSDK/driver 분리 조사 및 실제 장치 gate 필요.",
-      "status_detail": "원래 물리 GPU 수용 실패 유지; 독립 원인 분석 가능하나 수용 증거 미충족."
+      "blocked_conditions": "원래 physical full-churn 증거 미충족. P11-19 2GPU 순수 네이티브 대조에서 SDK 누수 0B 확인 및 외부 원인 확정: GTX 1660 SUPER는 Microsoft D3D12 Full GBV state-tracking(+147.25 MiB; off/cpu_debug/gbv_no_tracking 모두 +0.00 MiB), Intel UHD 770은 Intel DXGI 드라이버(+487.32 MiB) + GBV(+147.44 MiB). 업스트림 런타임/드라이버 수정 또는 사용자 승인 정책 개정(cpu_debug full-churn + full_gbv fixed-surface 이중 게이트) 필요.",
+      "status_detail": "차단(외부 런타임/드라이버 원인 확정): P11-19에서 GraphicsSDK/GraphicsUI 누수 0B와 Microsoft D3D12 Full GBV state-tracking·Intel 드라이버 원인을 2GPU 순수 네이티브 대조로 입증. 원래 Full GBV full-churn 300+20s 기준은 임의 완화하지 않고 차단 유지."
     },
     {
       "id": "P11-10",
@@ -376,6 +378,23 @@
       ],
       "blocked_conditions": "현재 Ubuntu libX11 1.8.7의 공개 XIM callback에서 no-string wire의 feedback array가 손실되어 deletion과 구별 불가. 공개 API가 정보를 전달하는 libX11/별도 backend 검증 환경 필요. 시스템 패치·비공개 Xlib transport 가로채기는 하지 않음.",
       "status_detail": "차단: 최초 no-string restyle 실제 실패 1건 보존, 후속은 native callback의 불가능한 caret 조건 안전 취소 및 늦은 commit 거부만 확인(no_string_wire=libx11_limitation_cancelled). P11-17의 same-text restyle 성공과 구별하며 순수 wire 자체는 미수용."
+    },
+    {
+      "id": "P11-19",
+      "phase": "P11",
+      "title": "D3D12 SwapChain Resize 메모리 증가 2GPU 순수 네이티브 원인 분리 확증",
+      "status": "done",
+      "scope": "GraphicsSDK D3D12.cpp DXSwapChain::resize/State::track 코드 감사 및 SDK 미사용 순수 Win32/DXGI/D3D12 ResizeBuffers 400회 2GPU x 5모드 대조 프로브(tools/run_p11_09_resize_isolation.py) 실행으로 SDK vs Microsoft Full GBV vs Intel 드라이버 원인 분리",
+      "prerequisites": [
+        "P11-04"
+      ],
+      "acceptance": "GTX 1660 SUPER 및 Intel UHD 770 2GPU x 5모드(총 10개 독립 프로세스) 순수 네이티브 대조 실측 완료, SDK 누수 0B 및 외부 런타임/드라이버 성분 분해 증거 불변 보존",
+      "tests": "py tools/run_p11_09_resize_isolation.py (10/10 PASS; GTX off/cpu_debug/gbv_no_tracking +0.00MiB vs full_gbv +147.25MiB; Intel off +487.32MiB + full_gbv +634.76MiB)",
+      "evidence": [
+        "P11_09_SURFACE_CHURN_ROOT_CAUSE.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(P11-09 원인 분리 범위): 2GPU x 5모드 순수 네이티브 400회 대조로 SDK 누수 0B, GTX Full GBV state-tracking(+147.25 MiB) 및 Intel DXGI 드라이버(+487.32 MiB) 원인 확증."
     },
     {
       "id": "P12-01",
