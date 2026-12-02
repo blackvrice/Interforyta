@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "task_id": "P17-10",
+  "parent_tasks": [
+    "P17-06",
+    "P17-07"
+  ],
+  "as_of": "2026-12-02",
+  "platform_scope": "Windows x64 Win32 + D3D12 + Installed GraphicsUI::Core 0.0.1 EXACT",
+  "package_audit": {
+    "install_prefix": "out/p17-10-core-install",
+    "libraries": [
+      "GraphicsUICore.lib"
+    ],
+    "core_header_count": 42,
+    "leaked_forbidden_targets": [],
+    "sandbox_specific_api_hits": [],
+    "ide_dependency_count": 0,
+    "sandbox_specific_api_count": 0
+  },
+  "data_ir": {
+    "markup": "tests/game-runtime-consumer/hud.gxml",
+    "style": "tests/game-runtime-consumer/hud.gcss",
+    "ir_bytes": 529,
+    "ir_sha256": "03dacb1158090b4310f721f494a68dfb703fb08ee53b3fdb171d47201d08e516",
+    "compiler": "tools/gxmlc.py --validate --compile-ir"
+  },
+  "external_consumer_verification": {
+    "project": "tests/game-runtime-consumer",
+    "find_package": "GraphicsUI 0.0.1 EXACT CONFIG REQUIRED",
+    "clean_build_passed": true,
+    "ctest_passed": true,
+    "result_line": "1: game_runtime_consumer PASS (ir_draws=4, viewports=3, world_picked=enemy-front, gamepad_owner_restored=true, sandbox_api=0)",
+    "verified_contracts": [
+      "data_ir_mount_and_headless_render",
+      "data_only_capability_whitelist_reject_native_fs_net_and_unauthorized_assets",
+      "budget_limits_and_atomic_rollback_nodes_textures_events",
+      "multi_aspect_safe_area_16_9_4_3_21_9_and_no_hidden_capture",
+      "gamepad_dpad_confirm_cancel_owner_return",
+      "world_space_3d_projection_depth_occlusion_back_cull_and_front_picking"
+    ]
+  },
+  "windows_d3d12_reference_captures": {
+    "executable": "gui_sdk_game_hud.exe",
+    "warp_validation_on": {
+      "command": "gui_sdk_game_hud.exe --verify --warp",
+      "passed": true,
+      "output": "sdk_game_hud_warp PASS (16:9 changed_pixels=108490, 4:3 pixels=786432)"
+    },
+    "physical_gpu_gtx_1660_super": {
+      "command": "gui_sdk_game_hud.exe --verify",
+      "passed": true,
+      "output": "sdk_game_hud_warp PASS (16:9 changed_pixels=108486, 4:3 pixels=786432)"
+    }
+  },
+  "runtime_limits_actual": {
+    "default_max_nodes": 256,
+    "default_max_texture_bytes": 16777216,
+    "default_max_event_queue": 64,
+    "default_max_events_per_frame": 16,
+    "default_max_cpu_budget_us": 2000.0,
+    "consumer_test_budget": {
+      "max_nodes": 8,
+      "max_texture_bytes": 2097152,
+      "max_event_queue": 4,
+      "max_events_per_frame": 2,
+      "max_cpu_budget_us": 1500.0
+    }
+  },
+  "backend_support_actual": {
+    "windows_d3d12_win32": {
+      "status": "verified",
+      "details": "WARP (validation-on) and physical NVIDIA GeForce GTX 1660 SUPER verified for 3D depth viewport + Screen-Space HUD + World-Space UI + Gamepad"
+    },
+    "linux_vulkan_x11_wayland": {
+      "status": "unverified_explicit",
+      "details": "Core GameRuntimeHost is OS-independent, but Linux physical Vulkan/X11/Wayland game consumer acceptance remains deferred under parent P17-06/P17-07"
+    },
+    "macos_metal_appkit": {
+      "status": "unverified_explicit",
+      "details": "Metal renderer (P11-06) and AppKit host (P11-11) are not available on this Windows-only host; explicitly unsupported in this Windows manifest"
+    }
+  },
+  "gcss_profile_policy": {
+    "game_profile": {
+      "supported": [
+        "padding",
+        "gap",
+        "color",
+        "background",
+        "width",
+        "height",
+        "left",
+        "top",
+        "anchor/safe-area via GameRuntimeHost"
+      ],
+      "explicitly_unsupported": [
+        "arbitrary OS window chrome manipulation",
+        "native script execution",
+        "filesystem/network URL fetching",
+        "unbounded GPU blur/filter chains"
+      ]
+    },
+    "native_profile": {
+      "supported": [
+        "Core layout/style tokens",
+        "Light/Dark resource dictionary themes",
+        "DPI logical scaling"
+      ],
+      "explicitly_unsupported": [
+        "OS-specific widget subclassing inside Core public API"
+      ]
+    },
+    "graphics_profile": {
+      "supported": [
+        "3D viewport composition via SdkRenderer",
+        "World-Space 4x4 projection & depth occlusion"
+      ],
+      "explicitly_unsupported": [
+        "Sandbox-specific engine hooks (0 Sandbox APIs in GraphicsUI::Core)"
+      ]
+    }
+  },
+  "preserved_parent_scope": {
+    "P17-06": "planned (multi-OS packaging & selective module distribution across Linux/macOS)",
+    "P17-07": "planned (multi-OS P9-07 acceptance including physical gamepad hardware & P12-11/P13-06 prerequisites)"
+  },
+  "manifest_sha256": "f4bd7ebf4f7c48552f8cfa14e7dd21dc4d8cfbff41c30a06b3730515232cd777"
+}
