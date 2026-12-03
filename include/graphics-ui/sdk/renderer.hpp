@@ -74,6 +74,8 @@ struct Options {
     bool batch_clipped_glyphs{};
     // Retain a bounded exact-display geometry working set (no native image handles).
     bool reuse_prepared_geometry{};
+    // Opt-in GraphicsSDK 0.4.0 thread-safe worker-thread resource creation.
+    bool allow_concurrent_resource_creation{};
 };
 
 struct Capabilities {
@@ -95,6 +97,8 @@ struct Capabilities {
     bool push_constants{};
     bool dynamic_buffer_offsets{};
     bool gpu_texture_copy{};
+    bool stencil_clipping{};
+    bool concurrent_resource_creation{};
 };
 
 struct Selection {
@@ -299,6 +303,12 @@ public:
     [[nodiscard]] Result<OffscreenImage> renderModernRhiBatches(std::span<const ModernRhiBatchItem> batches, OffscreenTarget target);
     // GPU-to-GPU sub-region texture copy using GraphicsSDK 0.3.0 copyTextureToTexture without CPU round-trip.
     [[nodiscard]] Result<OffscreenImage> copyTextureRegionGpu(const ViewportImage& source, OffscreenTarget target, TextureRegionCopy region);
+    // Non-rectangular UI clipping via GraphicsSDK 0.2.0 D24S8 Stencil State + StoreOp::DontCare + PushConstants/DynamicOffsets.
+    [[nodiscard]] Result<OffscreenImage> renderStencilClippedBatches(
+        GeometryView mask_geometry, std::span<const ModernRhiBatchItem> batches, OffscreenTarget target);
+    // Batch-upload multiple RGBA8 textures by creating GPU textures & staging buffers concurrently on worker threads
+    // (requires Options::allow_concurrent_resource_creation == true) and submitting one command list on the UI thread.
+    [[nodiscard]] Result<std::vector<ViewportImage>> uploadViewportBatchConcurrent(std::span<const TextureView> sources);
     // Render host-provided geometry to an immutable image on this renderer's graphics queue.
     // Later frames from this renderer can sample it without a CPU readback or upload.
     [[nodiscard]] Result<ViewportImage> renderViewport(GeometryView geometry, OffscreenTarget target);

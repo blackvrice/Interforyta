@@ -471,6 +471,23 @@
       "status_detail": "완료(2026-12-03, v0.2.0 마일스톤): GraphicsUI 0.2.0 승급 및 Push Constants+Dynamic Buffer Offsets(renderModernRhiBatches), GPU-to-GPU copyTextureToTexture(copyTextureRegionGpu), 확장 StaticSampler 통합 완료. WARP/GTX 49,152px max_delta=0 & 480px exact, GTX Release P50 1.2979ms(vs 1.3306ms), CTest 14/14, 0.2.0 튜토리얼 4/4, API 감사 0 위반 PASS. 다음 마일스톤은 v0.3.0(Stencil 클리핑 & 비동기 리소스 생성)."
     },
     {
+      "id": "P11-24",
+      "phase": "P11",
+      "title": "v0.3.0: GraphicsSDK 0.2.0/0.4.0 Stencil 비사각 클리핑 및 백그라운드 동시 리소스 생성",
+      "status": "done",
+      "scope": "GraphicsUI 0.3.0 버전 승급, SdkRenderer에 D24UNormS8UInt 스텐실 비사각 클리핑 + StoreOp::DontCare(renderStencilClippedBatches), Options::allow_concurrent_resource_creation 및 4워커 스레드 동시 텍스처 생성/일괄 업로드(uploadViewportBatchConcurrent) 구현",
+      "prerequisites": [
+        "P11-23"
+      ],
+      "acceptance": "opt-in 미활성화 시 concurrent upload 거부, WARP(validation-on) 및 물리 GPU GTX 1660 SUPER(validation-on/off)에서 다이아몬드 Stencil 내부/외부 픽셀 정확성 및 4워커×16텍스처 동시 생성 16/16 exact, sdk_adapter_warp_* 15/15 PASS, 0.3.0 설치 튜토리얼 4/4 및 공개 API 감사 0 위반 PASS",
+      "tests": "gui_sdk_v030_advanced_rhi_tests (WARP validation-on, GTX validation-on/off stencil_interior=6385, stencil_exterior=17535, concurrent_textures=16/16) + ctest core_api_compat_probe & sdk_adapter_warp_* 15/15 PASS + test_p19_docs_and_tutorial.py 4/4 PASS + test_p19_public_api_audit.py 3/3 PASS",
+      "evidence": [
+        "V030_ADVANCED_RHI_REPORT.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-03, v0.3.0 마일스톤): GraphicsUI 0.3.0 승급, D24S8 Stencil 비사각 클리핑(StoreOp::DontCare) 및 allowConcurrentResourceCreation 4워커×16텍스처 동시 업로드 통합 완료. WARP/GTX 3/3 PASS, CTest 15/15, 0.3.0 튜토리얼 4/4, API 감사 0 위반 PASS. 다음 마일스톤은 v0.4.0(5종 Windows 제품군 통합 고도화)."
+    },
+    {
       "id": "P12-01",
       "phase": "P12",
       "title": "메뉴와 overlay foundation",

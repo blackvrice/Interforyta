@@ -35,7 +35,7 @@
 #include <fstream>
 
 using namespace graphics_ui::core;
-static_assert(version.major == 0 && version.minor == 2 && version.patch == 0);
+static_assert(version.major == 0 && version.minor == 3 && version.patch == 0);
 
 int main(int argc, char** argv) {
     if (loadDocumentIr({}) != std::unexpected(ErrorCode::invalid_argument)) return 1;

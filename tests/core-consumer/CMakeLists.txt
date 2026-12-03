@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 project(GraphicsUICoreConsumer LANGUAGES CXX)
 
-find_package(GraphicsUI 0.2.0 EXACT CONFIG REQUIRED)
+find_package(GraphicsUI 0.3.0 EXACT CONFIG REQUIRED)
 if(TARGET GraphicsSDK::Core OR TARGET GraphicsUI::Research)
   message(FATAL_ERROR "The Core package exposed an unrelated target")
 endif()

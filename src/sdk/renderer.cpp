@@ -244,7 +244,7 @@ gfx::Color clearColor(RenderColor color) noexcept {
     return {color.red / 255.0f, color.green / 255.0f, color.blue / 255.0f, color.alpha / 255.0f};
 }
 
-struct Pipelines { gfx::PipelinePtr solid, textured, opaque_viewport, accumulate, glyphs, viewport, resolve, image, modern_rhi_rect; };
+struct Pipelines { gfx::PipelinePtr solid, textured, opaque_viewport, accumulate, glyphs, viewport, resolve, image, modern_rhi_rect, stencil_mask, stencil_clipped_rect; };
 struct NativeSurfacePipelines { gfx::PipelinePtr solid, opaque_viewport, resolve; };
 
 gfx::ShaderBinary shaderProgram(gfx::Device& device, std::string_view source, std::string_view entry,
@@ -357,6 +357,57 @@ float4 ModernPS(VertexOutput input) : SV_Target0 { return tint; }
     return checked(device.createGraphicsPipeline(desc), "Create modern RHI PushConstant+DynamicOffset pipeline");
 }
 
+std::pair<gfx::PipelinePtr, gfx::PipelinePtr> createStencilClipPipelines(gfx::Device& device) {
+    if (device.caps().backend != gfx::Backend::D3D12) return {};
+    constexpr std::string_view modern_shader = R"(
+cbuffer BatchRect : register(b0, space0) { float4 rectNdc; };
+cbuffer BatchTint : register(b1, space0) { float4 tint; };
+struct Vertex { float2 unitPos : POSITION; };
+struct VertexOutput { float4 position : SV_Position; };
+VertexOutput ModernVS(Vertex input) {
+    VertexOutput output;
+    float2 ndc = lerp(rectNdc.xy, rectNdc.zw, input.unitPos);
+    output.position = float4(ndc, 0.0, 1.0);
+    return output;
+}
+float4 ModernPS(VertexOutput input) : SV_Target0 { return tint; }
+)";
+    // 1. Stencil mask-write pipeline (color writeMask=0, StencilOp::Replace with ref=1)
+    auto mask_desc = geometryPipelineDescription(device);
+    mask_desc.fragment = checked(gfx::compileHlsl(shader, "SolidPS", gfx::ShaderStage::Fragment), "Compile stencil mask PS");
+    mask_desc.renderTargets = gfx::RenderTargetLayout{{gfx::Format::RGBA8UNorm}, gfx::Format::D24UNormS8UInt};
+    gfx::ColorBlendAttachment no_color_write;
+    no_color_write.writeMask = 0u;
+    mask_desc.blendState.attachments = {no_color_write};
+    mask_desc.depthState.testEnabled = false;
+    mask_desc.depthState.writeEnabled = false;
+    mask_desc.depthState.stencil.enabled = true;
+    mask_desc.depthState.stencil.readMask = 0xFFu;
+    mask_desc.depthState.stencil.writeMask = 0xFFu;
+    mask_desc.depthState.stencil.front = {gfx::StencilOp::Keep, gfx::StencilOp::Keep, gfx::StencilOp::Replace, gfx::CompareOp::Always};
+    mask_desc.depthState.stencil.back = mask_desc.depthState.stencil.front;
+    auto mask_pipe = checked(device.createGraphicsPipeline(mask_desc), "Create D24S8 stencil mask pipeline");
+
+    // 2. Stencil-tested modern RHI PushConstant+DynamicOffset pipeline (CompareOp::Equal)
+    gfx::GraphicsPipelineDesc clip_desc;
+    clip_desc.vertex = checked(gfx::compileHlsl(modern_shader, "ModernVS", gfx::ShaderStage::Vertex), "Compile stencil clipped VS");
+    clip_desc.fragment = checked(gfx::compileHlsl(modern_shader, "ModernPS", gfx::ShaderStage::Fragment), "Compile stencil clipped PS");
+    clip_desc.vertexLayout.buffers = {{0, static_cast<std::uint32_t>(sizeof(float) * 2)}};
+    clip_desc.vertexLayout.attributes = {{"POSITION", 0, gfx::VertexFormat::Float2, 0, 0}};
+    clip_desc.bindingLayout.entries = {{gfx::BindingType::ConstantBuffer, 0, 1, 0, gfx::ShaderVisibility::Vertex, true}};
+    clip_desc.bindingLayout.pushConstants = {16, 1, 0, gfx::ShaderVisibility::All};
+    clip_desc.renderTargets = gfx::RenderTargetLayout{{gfx::Format::RGBA8UNorm}, gfx::Format::D24UNormS8UInt};
+    clip_desc.depthState.testEnabled = false;
+    clip_desc.depthState.writeEnabled = false;
+    clip_desc.depthState.stencil.enabled = true;
+    clip_desc.depthState.stencil.readMask = 0xFFu;
+    clip_desc.depthState.stencil.writeMask = 0x00u;
+    clip_desc.depthState.stencil.front = {gfx::StencilOp::Keep, gfx::StencilOp::Keep, gfx::StencilOp::Keep, gfx::CompareOp::Equal};
+    clip_desc.depthState.stencil.back = clip_desc.depthState.stencil.front;
+    auto clip_pipe = checked(device.createGraphicsPipeline(clip_desc), "Create D24S8 stencil clipped batch pipeline");
+    return {std::move(mask_pipe), std::move(clip_pipe)};
+}
+
 Pipelines createPipelines(gfx::Device& device, const gfx::DeviceCaps& caps, bool supports_text) {
     auto desc = geometryPipelineDescription(device);
     desc.fragment = shaderProgram(device, shader, "SolidPS", gfx::ShaderStage::Fragment, detail::spirv::solid_ps, "Compile solid pixel shader");
@@ -364,6 +415,11 @@ Pipelines createPipelines(gfx::Device& device, const gfx::DeviceCaps& caps, bool
     pipelines.solid = checked(device.createGraphicsPipeline(desc), "Create RGBA8 solid pipeline");
     if (caps.bindingLayouts) {
         pipelines.modern_rhi_rect = createModernRhiRectPipeline(device);
+        if (caps.depthAttachment) {
+            auto [sm, sc] = createStencilClipPipelines(device);
+            pipelines.stencil_mask = std::move(sm);
+            pipelines.stencil_clipped_rect = std::move(sc);
+        }
         desc.fragment = shaderProgram(device, shader, "TexturedPS", gfx::ShaderStage::Fragment, detail::spirv::textured_ps, "Compile textured pixel shader");
         desc.bindingLayout.entries = textureLayout(device.caps().backend, 1);
         desc.bindingLayout.samplers = {{0, 0, gfx::ShaderVisibility::Fragment, gfx::SamplerFilter::Point, gfx::SamplerAddress::Clamp,
@@ -1196,10 +1252,11 @@ void verifyDevice(gfx::Device& device, const AdapterInfo& adapter) {
 Capabilities capabilitiesFor(const gfx::DeviceCaps& caps, const Pipelines& pipelines, const Options& options) noexcept {
     const bool modern_rhi = bool(pipelines.modern_rhi_rect);
     const bool gpu_copy = caps.backend == gfx::Backend::D3D12 || caps.backend == gfx::Backend::Vulkan;
+    const bool stencil_clip = bool(pipelines.stencil_mask && pipelines.stencil_clipped_rect);
     return {true, true, true, bool(pipelines.textured), bool(pipelines.resolve), bool(pipelines.glyphs),
             caps.swapChain, caps.deviceRecovery, options.enable_device_loss_testing && caps.deviceLossInjection,
             bool(pipelines.viewport), caps.timestampQueries, bool(pipelines.viewport) && caps.depthAttachment,
-            false, false, false, modern_rhi, modern_rhi, gpu_copy};
+            false, false, false, modern_rhi, modern_rhi, gpu_copy, stencil_clip, options.allow_concurrent_resource_creation};
 }
 } // namespace
 
@@ -1520,6 +1577,7 @@ struct Renderer::Impl {
         desc.validation = options.validation;
         desc.adapter = exact;
         desc.enableDeviceLossTesting = options.enable_device_loss_testing;
+        desc.allowConcurrentResourceCreation = options.allow_concurrent_resource_creation;
         try {
             auto candidate = checked(gfx::createDevice(desc), "Create exact graphics device");
             auto prepared = prepareDevice(*candidate, std::move(*adapter), DeviceOwnership::renderer);
@@ -2432,6 +2490,252 @@ Result<OffscreenImage> Renderer::copyTextureRegionGpu(const ViewportImage& sourc
         impl_->command_cache.retain(std::move(commands), fence, false, impl_->options.reuse_command_lists);
         const PendingFrame frame{fence, std::move(readback), footprint, target, 0, 0, stats, false, nullptr, nullptr};
         return impl_->complete(frame);
+    });
+}
+
+Result<OffscreenImage> Renderer::renderStencilClippedBatches(
+    GeometryView mask_geometry, std::span<const ModernRhiBatchItem> batches, OffscreenTarget target) {
+    return adapterOperation<OffscreenImage>([&]() -> Result<OffscreenImage> {
+        impl_->requireDevice();
+        if (!impl_->selection.capabilities.stencil_clipping || !impl_->pipelines.stencil_mask ||
+            !impl_->pipelines.stencil_clipped_rect) {
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "D24S8 stencil clipping is unavailable"});
+        }
+        if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
+        if (target.format != Format::rgba8_unorm)
+            return std::unexpected(Error{ErrorCode::unsupported_target, "Stencil clipped target must be RGBA8"});
+        validateGpuTarget(target);
+        if (mask_geometry.vertices.empty() || mask_geometry.indices.empty() || mask_geometry.indices.size() % 3 != 0)
+            return std::unexpected(Error{ErrorCode::invalid_argument, "Stencil mask geometry must contain valid triangles"});
+        if (std::ranges::any_of(mask_geometry.indices, [&](auto idx) { return idx >= mask_geometry.vertices.size(); }))
+            return std::unexpected(Error{ErrorCode::invalid_argument, "Stencil mask triangle index out of range"});
+        if (batches.size() > 4096)
+            return std::unexpected(Error{ErrorCode::limit_exceeded, "Stencil clipped batch count exceeds limit (4096)"});
+        for (const auto& item : batches) {
+            if (!std::isfinite(item.rect.x) || !std::isfinite(item.rect.y) ||
+                !std::isfinite(item.rect.width) || !std::isfinite(item.rect.height) ||
+                item.rect.width < 0.0 || item.rect.height < 0.0) {
+                return std::unexpected(Error{ErrorCode::invalid_argument, "Invalid ModernRhiBatchItem rectangle"});
+            }
+        }
+
+        auto& device = *impl_->device;
+        checked(device.checkStatus(), "Check graphics device");
+        if (impl_->options.reuse_command_lists) impl_->command_cache.prepareCompleted(device);
+
+        auto color = checked(device.createTexture({target.width, target.height, gfx::Format::RGBA8UNorm, true}),
+                             "Create stencil clipped color target");
+        auto depth_stencil = checked(device.createTexture({target.width, target.height, gfx::Format::D24UNormS8UInt, false, true}),
+                                     "Create D24S8 stencil target");
+        const auto footprint = checkedFootprint(*color, target.width, target.height);
+        auto readback = checked(device.createBuffer({footprint.size, gfx::Memory::Readback}),
+                                "Create stencil clipped readback buffer");
+
+        auto lease = impl_->command_cache.acquire(device, impl_->options.reuse_command_lists);
+        auto& commands = lease.commands;
+        UploadBufferPool::Batch uploads(impl_->upload_pool, device, impl_->options.reuse_upload_buffers);
+
+        // Convert mask vertices from pixel coordinates to NDC
+        std::vector<GeometryVertex> mask_ndc;
+        mask_ndc.reserve(mask_geometry.vertices.size());
+        for (const auto& v : mask_geometry.vertices) {
+            if (!std::isfinite(v.x) || !std::isfinite(v.y))
+                return std::unexpected(Error{ErrorCode::invalid_argument, "Non-finite stencil mask vertex"});
+            const auto [nx, ny] = clipPosition(v.x, v.y, target);
+            mask_ndc.push_back({static_cast<float>(nx), static_cast<float>(ny), v.u, v.v, v.color});
+        }
+        auto mask_vb = uploads.stage(std::as_bytes(std::span{mask_ndc}));
+        auto mask_ib = uploads.stage(std::as_bytes(mask_geometry.indices));
+        checked(commands->transition(mask_vb, gfx::ResourceState::VertexBuffer), "Transition stencil mask VB");
+        checked(commands->transition(mask_ib, gfx::ResourceState::IndexBuffer), "Transition stencil mask IB");
+
+        constexpr std::array<float, 12> unit_quad{
+            0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
+            0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f,
+        };
+        gfx::BufferPtr unit_vb;
+        gfx::BufferPtr dynamic_cb;
+        constexpr std::size_t cb_stride = 256;
+        if (!batches.empty()) {
+            unit_vb = uploads.stage(std::as_bytes(std::span{unit_quad}));
+            std::vector<std::byte> cb_bytes(batches.size() * cb_stride, std::byte{0});
+            for (std::size_t i = 0; i < batches.size(); ++i) {
+                const auto& r = batches[i].rect;
+                const auto [x0, y0] = clipPosition(r.x, r.y, target);
+                const auto [x1, y1] = clipPosition(r.x + r.width, r.y + r.height, target);
+                const std::array<float, 4> ndc{
+                    static_cast<float>(x0), static_cast<float>(y0),
+                    static_cast<float>(x1), static_cast<float>(y1),
+                };
+                std::memcpy(cb_bytes.data() + i * cb_stride, ndc.data(), sizeof(ndc));
+            }
+            dynamic_cb = uploads.stage(cb_bytes);
+            checked(commands->transition(unit_vb, gfx::ResourceState::VertexBuffer), "Transition unit quad VB");
+            checked(commands->transition(dynamic_cb, gfx::ResourceState::ConstantBuffer), "Transition dynamic batch CB");
+        }
+
+        checked(commands->transition(color, gfx::ResourceState::RenderTarget), "Transition stencil color target");
+        checked(commands->transition(depth_stencil, gfx::ResourceState::DepthWrite), "Transition D24S8 depth-stencil target");
+
+        gfx::RenderPassDesc pass;
+        gfx::ColorAttachment ca;
+        ca.texture = color;
+        ca.load = gfx::LoadOp::Clear;
+        ca.store = gfx::StoreOp::Store;
+        ca.clear = clearColor(target.clear);
+        pass.colors = {ca};
+        pass.depth.texture = depth_stencil;
+        pass.depth.load = gfx::LoadOp::Clear;
+        pass.depth.store = gfx::StoreOp::DontCare;
+        pass.depth.clear = 1.0f;
+        pass.depth.stencilLoad = gfx::LoadOp::Clear;
+        pass.depth.stencilStore = gfx::StoreOp::DontCare;
+        pass.depth.clearStencil = 0u;
+
+        checked(commands->beginRenderPass(pass), "Begin D24S8 stencil clipped render pass");
+        // Pass 1: Write stencil mask (ref = 1) with color writes disabled
+        checked(commands->setPipeline(impl_->pipelines.stencil_mask), "Set stencil mask pipeline");
+        checked(commands->setStencilReference(1u), "Set stencil mask reference");
+        checked(commands->bindVertexBuffer(0, mask_vb, static_cast<std::uint32_t>(sizeof(GeometryVertex))), "Bind mask VB");
+        checked(commands->bindIndexBuffer(mask_ib, gfx::IndexFormat::UInt32), "Bind mask IB");
+        checked(commands->drawIndexed(static_cast<std::uint32_t>(mask_geometry.indices.size())), "Draw stencil mask polygon");
+
+        // Pass 2: Draw modern RHI batches clipped by stencil == 1
+        if (!batches.empty()) {
+            checked(commands->setPipeline(impl_->pipelines.stencil_clipped_rect), "Set stencil clipped batch pipeline");
+            checked(commands->setStencilReference(1u), "Set stencil test reference");
+            checked(commands->bindVertexBuffer(0, unit_vb, static_cast<std::uint32_t>(sizeof(float) * 2)), "Bind unit quad VB");
+            gfx::ResourceBindings bindings;
+            bindings.constants = {{0, 0, dynamic_cb, 0, cb_stride}};
+            checked(commands->bindResources(bindings), "Bind dynamic batch CB for stencil clip");
+            for (std::size_t i = 0; i < batches.size(); ++i) {
+                const std::array<std::uint32_t, 1> dyn_offset{static_cast<std::uint32_t>(i * cb_stride)};
+                checked(commands->setDynamicOffsets(dyn_offset), "Set dynamic batch offset");
+                const auto c = batches[i].tint;
+                const std::array<float, 4> tint_rgba{c.red / 255.0f, c.green / 255.0f, c.blue / 255.0f, c.alpha / 255.0f};
+                checked(commands->setPushConstants(0, std::as_bytes(std::span{tint_rgba})), "Set stencil batch push constants");
+                checked(commands->draw(6), "Draw stencil clipped quad");
+            }
+        }
+        checked(commands->endRenderPass(), "End D24S8 stencil clipped render pass");
+
+        checked(commands->transition(color, gfx::ResourceState::CopySource), "Transition stencil color for readback");
+        checked(commands->transition(readback, gfx::ResourceState::CopyDestination), "Transition stencil readback");
+        checked(commands->copyTextureToBuffer(color, readback), "Copy stencil color to readback");
+        checked(commands->end(), "Close stencil clipped command list");
+
+        FrameStatistics stats;
+        stats.draw_calls = static_cast<std::uint32_t>(batches.size() + 1);
+        stats.submissions = 1;
+        stats.readback_bytes = footprint.size;
+        const auto fence = impl_->submitCommands(*commands, "Submit stencil clipped batches");
+        uploads.submitted(fence, &stats);
+        impl_->command_cache.submitted(lease.reused, &stats);
+        impl_->command_cache.retain(std::move(commands), fence, false, impl_->options.reuse_command_lists);
+        const PendingFrame frame{fence, std::move(readback), footprint, target, 0, 0, stats, false, nullptr, nullptr};
+        return impl_->complete(frame);
+    });
+}
+
+Result<std::vector<ViewportImage>> Renderer::uploadViewportBatchConcurrent(std::span<const TextureView> sources) {
+    return adapterOperation<std::vector<ViewportImage>>([&]() -> Result<std::vector<ViewportImage>> {
+        impl_->requireDevice();
+        if (!impl_->selection.capabilities.concurrent_resource_creation) {
+            return std::unexpected(Error{ErrorCode::unsupported_capability,
+                "Concurrent resource creation requires Options::allow_concurrent_resource_creation=true"});
+        }
+        if (sources.empty()) return std::vector<ViewportImage>{};
+        if (sources.size() > 64)
+            return std::unexpected(Error{ErrorCode::limit_exceeded, "Concurrent upload batch exceeds limit (64)"});
+        for (const auto& src : sources) {
+            if (auto valid = validateTextureView(src); !valid) return std::unexpected(std::move(valid.error()));
+        }
+
+        auto& device = *impl_->device;
+        checked(device.checkStatus(), "Check graphics device");
+        if (impl_->options.reuse_command_lists) impl_->command_cache.prepareCompleted(device);
+
+        struct StagedTexture {
+            gfx::TexturePtr texture;
+            gfx::BufferPtr staging;
+            std::vector<std::byte> packed;
+            bool opaque{true};
+            std::optional<Error> error;
+        };
+        std::vector<StagedTexture> staged(sources.size());
+
+        // Worker threads concurrently allocate GPU textures + staging buffers via GraphicsSDK 0.4.0 thread-safe Device
+        // and pack row-pitched pixel data in parallel; Buffer::write runs on the owning UI thread.
+        const std::size_t worker_count = std::min<std::size_t>(sources.size(), 4u);
+        std::vector<std::thread> workers;
+        workers.reserve(worker_count);
+        for (std::size_t w = 0; w < worker_count; ++w) {
+            workers.emplace_back([&, w]() {
+                for (std::size_t i = w; i < sources.size(); i += worker_count) {
+                    const auto& src = sources[i];
+                    auto tex_res = device.createTexture({src.width, src.height, gfx::Format::RGBA8UNorm});
+                    if (!tex_res) {
+                        staged[i].error = sdkError("Concurrent createTexture", tex_res.error());
+                        continue;
+                    }
+                    const auto fp = (*tex_res)->footprint();
+                    auto buf_res = device.createBuffer({fp.size, gfx::Memory::Upload});
+                    if (!buf_res) {
+                        staged[i].error = sdkError("Concurrent createBuffer", buf_res.error());
+                        continue;
+                    }
+                    std::vector<std::byte> packed(fp.size, std::byte{0});
+                    bool all_opaque = true;
+                    const std::size_t row_bytes = std::size_t(src.width) * sizeof(RenderColor);
+                    for (std::size_t y = 0; y < src.height; ++y) {
+                        const auto row = src.bytes.subspan(y * src.row_stride_bytes, row_bytes);
+                        std::memcpy(packed.data() + y * fp.rowPitch, row.data(), row_bytes);
+                        if (all_opaque) {
+                            for (std::size_t x = 3; x < row_bytes; x += sizeof(RenderColor)) {
+                                if (row[x] != std::byte{255}) { all_opaque = false; break; }
+                            }
+                        }
+                    }
+                    staged[i].texture = std::move(*tex_res);
+                    staged[i].staging = std::move(*buf_res);
+                    staged[i].packed = std::move(packed);
+                    staged[i].opaque = all_opaque;
+                }
+            });
+        }
+        for (auto& t : workers) t.join();
+        for (const auto& s : staged) {
+            if (s.error) return std::unexpected(*s.error);
+        }
+
+        // Write staging buffers and record/submit all copies on the owning UI thread in a single command list.
+        auto lease = impl_->command_cache.acquire(device, impl_->options.reuse_command_lists);
+        auto& commands = lease.commands;
+        for (const auto& s : staged) {
+            checked(s.staging->write(0, s.packed), "Write concurrent staging buffer");
+            checked(commands->transition(s.staging, gfx::ResourceState::CopySource), "Transition concurrent staging");
+            checked(commands->transition(s.texture, gfx::ResourceState::CopyDestination), "Transition concurrent dest");
+            checked(commands->copyBufferToTexture(s.staging, s.texture), "Copy concurrent texture");
+            checked(commands->transition(s.texture, gfx::ResourceState::ShaderRead), "Publish concurrent texture");
+        }
+        checked(commands->end(), "End concurrent batch upload");
+        const auto fence = impl_->submitCommands(*commands, "Submit concurrent batch upload");
+        impl_->command_cache.submitted(lease.reused);
+        impl_->command_cache.retain(std::move(commands), fence, false, impl_->options.reuse_command_lists);
+
+        std::vector<ViewportImage> result;
+        result.reserve(staged.size());
+        for (auto& s : staged) {
+            auto state = std::make_shared<ViewportImage::State>();
+            state->owner = impl_->renderer_id;
+            state->generation = impl_->device_generation;
+            state->texture = std::move(s.texture);
+            state->opaque = s.opaque;
+            ViewportImage img;
+            img.state_ = std::move(state);
+            result.push_back(std::move(img));
+        }
+        return result;
     });
 }
 

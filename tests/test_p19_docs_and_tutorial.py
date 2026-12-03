@@ -120,7 +120,7 @@ class TestDocsAndTutorial(unittest.TestCase):
             )
             proc = subprocess.run(["cmd", "/c", str(bat)], cwd=root, capture_output=True, text=True, timeout=120)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-            self.assertIn("GraphicsUI 0.2.0 quickstart OK (root=264x64)", proc.stdout)
+            self.assertIn("GraphicsUI 0.3.0 quickstart OK (root=264x64)", proc.stdout)
 
 
 if __name__ == "__main__":
