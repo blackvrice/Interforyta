@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 41,
-  "symbol_count": 428,
+  "header_count": 47,
+  "symbol_count": 464,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -162,6 +162,45 @@
       ]
     },
     {
+      "header": "graphics-ui/core/charts.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "graphics-ui/core/render.hpp",
+        "cstddef",
+        "cstdint",
+        "optional",
+        "string",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "ChartHitEntry"
+        },
+        {
+          "kind": "enum_class",
+          "name": "ChartKind"
+        },
+        {
+          "kind": "struct",
+          "name": "ChartLayout"
+        },
+        {
+          "kind": "struct",
+          "name": "ChartPoint"
+        },
+        {
+          "kind": "struct",
+          "name": "ChartSeries"
+        },
+        {
+          "kind": "struct",
+          "name": "ChartSpec"
+        }
+      ]
+    },
+    {
       "header": "graphics-ui/core/code_editor.hpp",
       "includes": [
         "graphics-ui/core/controls.hpp",
@@ -306,6 +345,52 @@
         {
           "kind": "struct",
           "name": "ToolbarVisibleItem"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/complex_text.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/text.hpp",
+        "cstddef",
+        "cstdint",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "BidiRun"
+        },
+        {
+          "kind": "struct",
+          "name": "ColorGlyphBitmap"
+        },
+        {
+          "kind": "struct",
+          "name": "ComplexTextHit"
+        },
+        {
+          "kind": "struct",
+          "name": "ComplexTextLine"
+        },
+        {
+          "kind": "enum_class",
+          "name": "JoiningForm"
+        },
+        {
+          "kind": "enum_class",
+          "name": "ScriptKind"
+        },
+        {
+          "kind": "struct",
+          "name": "ShapedCluster"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TextDirection"
         }
       ]
     },
@@ -1334,6 +1419,48 @@
       ]
     },
     {
+      "header": "graphics-ui/core/native_file_dialog.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "FileDialogFilter"
+        },
+        {
+          "kind": "enum_class",
+          "name": "FileDialogKind"
+        },
+        {
+          "kind": "class",
+          "name": "NativeFileDialogHost"
+        },
+        {
+          "kind": "struct",
+          "name": "NativeFileDialogResult"
+        },
+        {
+          "kind": "class",
+          "name": "NativeFileDialogService"
+        },
+        {
+          "kind": "struct",
+          "name": "NativeFileDialogSpec"
+        },
+        {
+          "kind": "enum_class",
+          "name": "NativeFileDialogStatus"
+        }
+      ]
+    },
+    {
       "header": "graphics-ui/core/node_graph.hpp",
       "includes": [
         "graphics-ui/core/core.hpp",
@@ -1508,6 +1635,34 @@
         {
           "kind": "struct",
           "name": "TemplateFileSpec"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/pdf_export.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "graphics-ui/core/render.hpp",
+        "cstddef",
+        "cstdint",
+        "span",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "PdfDocumentBuilder"
+        },
+        {
+          "kind": "struct",
+          "name": "PdfPage"
+        },
+        {
+          "kind": "struct",
+          "name": "PdfPageSize"
         }
       ]
     },
@@ -1756,6 +1911,54 @@
         {
           "kind": "struct",
           "name": "ThemeSpec"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/rich_text.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "graphics-ui/core/render.hpp",
+        "cstddef",
+        "cstdint",
+        "optional",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "MarkdownBlock"
+        },
+        {
+          "kind": "enum_class",
+          "name": "MarkdownBlockKind"
+        },
+        {
+          "kind": "struct",
+          "name": "RichTextDocument"
+        },
+        {
+          "kind": "struct",
+          "name": "RichTextLayout"
+        },
+        {
+          "kind": "struct",
+          "name": "RichTextLayoutOptions"
+        },
+        {
+          "kind": "struct",
+          "name": "RichTextLinkRegion"
+        },
+        {
+          "kind": "struct",
+          "name": "RichTextSpan"
+        },
+        {
+          "kind": "enum_class",
+          "name": "RichTextStyleFlags"
         }
       ]
     },
@@ -2279,6 +2482,37 @@
         {
           "kind": "struct",
           "name": "VirtualRowFrame"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/webview_host.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "WebViewBackend"
+        },
+        {
+          "kind": "struct",
+          "name": "WebViewMessage"
+        },
+        {
+          "kind": "struct",
+          "name": "WebViewSecurityPolicy"
+        },
+        {
+          "kind": "class",
+          "name": "WebViewSession"
         }
       ]
     },

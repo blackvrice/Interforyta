@@ -4,7 +4,7 @@
 
 - **패키지 / 타깃:** `GraphicsUI` / `GraphicsUI::Core` (`namespace graphics_ui::core`)
 - **버전:** `1.0.0` (기본 SDK 모드: `SNAPSHOT`)
-- **공개 헤더 수:** `41`개 · **공개 심볼 수:** `428`개
+- **공개 헤더 수:** `47`개 · **공개 심볼 수:** `464`개
 - **관련 문서:** [빠른 시작 튜토리얼](QUICKSTART_TUTORIAL.md) · [지원 매트릭스 및 마이그레이션](MIGRATION_AND_SUPPORT.md) · [API/ABI/SemVer 정책](P19_API_ABI_SEMVER_POLICY.md)
 
 ## 1. Foundation, Tree, State & Resources
@@ -275,3 +275,36 @@
 - **class:** `GitWorkspaceModel`, `TerminalSessionModel`
 - **struct:** `GitActionProposal`, `GitDiffLine`, `GitStatusEntry`, `TerminalLine`, `TerminalSessionSummary`
 - **enum_class:** `GitActionKind`, `GitDiffLineKind`, `GitFileCode`, `TerminalState`, `TerminalStream`
+
+## 6. Additional Public Headers
+
+### [`<graphics-ui/core/charts.hpp>`](../include/graphics-ui/core/charts.hpp) (6 symbols)
+
+- **struct:** `ChartHitEntry`, `ChartLayout`, `ChartPoint`, `ChartSeries`, `ChartSpec`
+- **enum_class:** `ChartKind`
+
+### [`<graphics-ui/core/complex_text.hpp>`](../include/graphics-ui/core/complex_text.hpp) (8 symbols)
+
+- **struct:** `BidiRun`, `ColorGlyphBitmap`, `ComplexTextHit`, `ComplexTextLine`, `ShapedCluster`
+- **enum_class:** `JoiningForm`, `ScriptKind`, `TextDirection`
+
+### [`<graphics-ui/core/native_file_dialog.hpp>`](../include/graphics-ui/core/native_file_dialog.hpp) (7 symbols)
+
+- **class:** `NativeFileDialogHost`, `NativeFileDialogService`
+- **struct:** `FileDialogFilter`, `NativeFileDialogResult`, `NativeFileDialogSpec`
+- **enum_class:** `FileDialogKind`, `NativeFileDialogStatus`
+
+### [`<graphics-ui/core/pdf_export.hpp>`](../include/graphics-ui/core/pdf_export.hpp) (3 symbols)
+
+- **class:** `PdfDocumentBuilder`
+- **struct:** `PdfPage`, `PdfPageSize`
+
+### [`<graphics-ui/core/rich_text.hpp>`](../include/graphics-ui/core/rich_text.hpp) (8 symbols)
+
+- **struct:** `MarkdownBlock`, `RichTextDocument`, `RichTextLayout`, `RichTextLayoutOptions`, `RichTextLinkRegion`, `RichTextSpan`
+- **enum_class:** `MarkdownBlockKind`, `RichTextStyleFlags`
+
+### [`<graphics-ui/core/webview_host.hpp>`](../include/graphics-ui/core/webview_host.hpp) (4 symbols)
+
+- **class:** `WebViewBackend`, `WebViewSession`
+- **struct:** `WebViewMessage`, `WebViewSecurityPolicy`

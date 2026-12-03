@@ -2900,6 +2900,23 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(2026-12-03, v1.0.0 Windows GA 정식 릴리스): GraphicsUI 1.0.0 (GUI_API_FREEZE_STAGE=1.0.0-ga-windows, GraphicsSDK 0.5.0). 공개 API 감사 0 위반, 1.0.0 설치 튜토리얼 4/4, Core+SDK WARP 15/15, 5종 제품 WARP 6/6·물리 GPU GTX 1660 SUPER 5/5, GraphicsUI-1.0.0-win64.zip(84 files, 7,504,190B) 격리 9/9 검증 및 GA 매니페스트 봉인 PASS. 크로스 플랫폼 Linux(v1.1.0)·macOS(v1.2.0)는 기존 미충족 ID(P11-06/P11-11/P19-01~08)에 보존."
+    },
+    {
+      "id": "P19-16",
+      "phase": "P19",
+      "title": "복합 스크립트·컬러 이모지, 네이티브 파일 다이얼로그 공통 API 및 범용 앱 부가 기능",
+      "status": "done",
+      "scope": "Core OS-독립 6개 모듈 추가(complex_text: BiDi/RTL/아랍어 연결형/컬러 이모지, native_file_dialog: 공통 파일 다이얼로그 서비스, rich_text: Markdown 파서·레이아웃·링크 히트, charts: Bar/Line/Area/Pie 시각화, pdf_export: 표준 PDF 1.4 및 DisplayList 변환, webview_host: 보안 정책·히스토리·JS 브릿지 계약) + Windows 전용 GraphicsUI::Win32Services(실제 COM IFileOpenDialog/IFileSaveDialog 및 DirectWrite IDWriteFactory2 COLR/CPAL 컬러 이모지 분석)",
+      "prerequisites": [
+        "P19-15"
+      ],
+      "acceptance": "core_desktop_extensions_contracts 및 win32_native_services_contracts PASS, 공개 Core API 감사 0 위반(headers=47, symbols=464), 1.0.0 Core 설치 및 튜토리얼 4/4·공개 API 감사 3/3·기존 Core 회귀 7/7 PASS",
+      "tests": "core_desktop_extensions_contracts PASS + win32_native_services_contracts PASS (COM IFileDialog 3종 S_OK + DirectWrite Segoe UI Emoji 6 layers) + Core CTest 7/7 PASS + test_p19_public_api_audit.py 3/3 PASS (headers=47, symbols=464, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS",
+      "evidence": [
+        "P19_DESKTOP_EXTENSIONS_REPORT.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-03): Core OS-독립 6개 확장 모듈 및 Windows GraphicsUI::Win32Services(COM IFileDialog + DirectWrite COLR/CPAL) 구현·검증 완료. 공개 API 47 headers/464 symbols 경계 위반 0건. Linux/macOS 네이티브 백엔드 및 실제 WebView2 런타임·복합 스크립트 전체 실기는 기존 미충족 ID(P12-03/P13-06/v1.1.0+)에 보존."
     }
   ],
   "legacy": [
