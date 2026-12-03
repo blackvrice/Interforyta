@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "task_id": "P11-25",
+  "version": "0.4.0",
+  "sdk_version": "0.5.0",
+  "as_of": "2026-12-03",
+  "warp_product_ctest": {
+    "passed_count": 7,
+    "passed_tests": [
+      "1/7 Test  #11: core_api_compat_probe ................   Passed    0.35 sec",
+      "2/7 Test #110: sdk_ide_mvp_warp .....................   Passed    7.70 sec",
+      "3/7 Test #113: sdk_designer_mvp_warp ................   Passed    1.30 sec",
+      "4/7 Test #114: sdk_designer_ide_start_screen_warp ...   Passed    1.50 sec",
+      "5/7 Test #115: sdk_game_hud_warp ....................   Passed    1.30 sec",
+      "6/7 Test #116: sdk_controls_gallery_warp ............   Passed    1.79 sec",
+      "7/7 Test #117: sdk_code_editor_warp .................   Passed    1.47 sec"
+    ]
+  },
+  "physical_gpu_product_suite": {
+    "app_count": 5,
+    "results": {
+      "gui_sdk_ide": "sdk_ide_mvp_warp PASS (changed_pixels=220359, search_hits=1, git_mutations=2, diagnostics=1, dap_frames=6, prof_frames=2, lsp_completions=1, lsp_defs=1, lsp_diags=1)",
+      "gui_sdk_designer": "sdk_designer_mvp_warp PASS (changed_pixels=215210, theme_dpi_changed_pixels=905039, nodes=5, multi_sel=2, state_restored=true)",
+      "gui_sdk_game_hud": "sdk_game_hud_warp PASS (16:9 changed_pixels=108486, 4:3 pixels=786432, minimap_stencil_px=5408, concurrent_icons=4)",
+      "gui_sdk_controls_gallery": "gui_sdk_controls_gallery PASS adapter=\"NVIDIA GeForce GTX 1660 SUPER\" validation=false controls=10 modern_rhi_batches=8 virtual_rows_realized=27 total_changed_pixels=1092269 semantic_nodes=9 native_resources=0",
+      "gui_sdk_code_editor": "gui_sdk_code_editor PASS adapter=\"NVIDIA GeForce GTX 1660 SUPER\" validation=false languages=3 large_100k_realized=37 total_changed_pixels=12439 native_resources=0"
+    }
+  },
+  "ide_designer_aot_roundtrip": {
+    "markup": "examples/ide/screens/start_screen.gxml",
+    "style": "examples/ide/screens/start_screen.gcss",
+    "designer_gpu_result": "sdk_designer_ide_start_screen_warp PASS (nodes=16, changed_pixels=19553)",
+    "aot_ir_bytes": 1342,
+    "source_map_bytes": 3258
+  },
+  "manifest_sha256": "27eb7d0431eed8d869f555572f1d165324e6692402df2dcc8262a72d58aae797"
+}

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(GraphicsUI VERSION 0.3.0 LANGUAGES CXX)
+project(GraphicsUI VERSION 0.4.0 LANGUAGES CXX)
 include(CTest)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)

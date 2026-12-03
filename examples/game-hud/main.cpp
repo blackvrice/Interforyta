@@ -70,6 +70,7 @@ public:
         // SdkRenderer는 offscreen 옵션으로 생성한 뒤 attachSurface()로 Win32 SwapChain을 연결한다.
         opts.surface = sdk::SurfaceKind::offscreen;
         opts.validation = use_warp;
+        opts.allow_concurrent_resource_creation = true;
         auto rend = sdk::Renderer::create(opts);
         if (!rend && !use_warp) {
             opts.adapter_class = sdk::AdapterClass::software;
@@ -374,8 +375,43 @@ int runOffscreenVerification(bool use_warp) {
     const auto img_4_3 = render_and_check(1024, 768, 0.2f);
     if (!img_4_3) return 1;
 
+    // 6. v0.4.0 통합: D24S8 Stencil 비사각 미니맵 클리핑 + 4 워커 스레드 HUD 아이콘 동시 업로드
+    std::size_t minimap_stencil_px = 0;
+    {
+        const sdk::OffscreenTarget mm_target{128, 128, sdk::Format::rgba8_unorm, {12, 16, 24, 255}};
+        const std::array<sdk::GeometryVertex, 4> mm_diamond{{
+            {64.0f, 12.0f, 0.0f, 0.0f, {255, 255, 255, 255}},
+            {116.0f, 64.0f, 0.0f, 0.0f, {255, 255, 255, 255}},
+            {64.0f, 116.0f, 0.0f, 0.0f, {255, 255, 255, 255}},
+            {12.0f, 64.0f, 0.0f, 0.0f, {255, 255, 255, 255}},
+        }};
+        const std::array<std::uint32_t, 6> mm_idx{0, 1, 2, 0, 2, 3};
+        const std::array<sdk::ModernRhiBatchItem, 2> mm_batches{{
+            {{0, 0, 128, 128}, {36, 98, 148, 255}},
+            {{56, 56, 16, 16}, {245, 200, 66, 255}},
+        }};
+        const auto mm_img = app.renderer().renderStencilClippedBatches(
+            sdk::GeometryView{mm_diamond, mm_idx}, mm_batches, mm_target);
+        if (!mm_img) return 1;
+        for (const auto& px : mm_img->pixels) {
+            if (px != mm_target.clear) ++minimap_stencil_px;
+        }
+        if (minimap_stencil_px < 4000) return 1;
+
+        std::array<std::vector<core::RenderColor>, 4> icon_bufs;
+        std::vector<sdk::TextureView> icon_views;
+        for (std::size_t i = 0; i < 4; ++i) {
+            icon_bufs[i].assign(16u * 16u, core::RenderColor{static_cast<std::uint8_t>(60 + i * 40), 180, 220, 255});
+            icon_views.push_back({16, 16, sdk::Format::rgba8_unorm, 16u * 4u, std::as_bytes(std::span{icon_bufs[i]})});
+        }
+        auto icons = app.renderer().uploadViewportBatchConcurrent(icon_views);
+        if (!icons || icons->size() != 4) return 1;
+    }
+
     std::cout << "sdk_game_hud_warp PASS (16:9 changed_pixels=" << changed_pixels
-              << ", 4:3 pixels=" << img_4_3->pixels.size() << ")\n";
+              << ", 4:3 pixels=" << img_4_3->pixels.size()
+              << ", minimap_stencil_px=" << minimap_stencil_px
+              << ", concurrent_icons=4)\n";
     return 0;
 }
 

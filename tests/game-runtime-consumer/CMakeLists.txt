@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 project(GraphicsUIGameRuntimeConsumer LANGUAGES CXX)
 
 # 경량 GameRuntime 배포 계약: GraphicsUI::Core만 요구하며 IDE/SDK/Research 의존성 없음
-find_package(GraphicsUI 0.3.0 EXACT CONFIG REQUIRED)
+find_package(GraphicsUI 0.4.0 EXACT CONFIG REQUIRED)
 
 if(TARGET GraphicsSDK::Core OR TARGET GraphicsUI::Research OR TARGET GraphicsUI::SdkRenderer)
   message(FATAL_ERROR "Lightweight GameRuntime Core package exposed an unrelated target")

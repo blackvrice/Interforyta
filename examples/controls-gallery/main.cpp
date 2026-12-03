@@ -627,6 +627,16 @@ void runVerify(sdk::AdapterClass adapter_class, bool validation) {
     // 10. 종료 정리 및 자원 누수 0 확인
     mustSdk(renderer->detachSurface(), "detachSurface");
     mustSdk(renderer->resetGlyphAtlas(), "resetGlyphAtlas");
+    // v0.4.0 통합: Push Constants + Dynamic Buffer Offsets 현대 RHI 배치 경로 검증
+    std::vector<sdk::ModernRhiBatchItem> rhi_batches;
+    for (int i = 0; i < 8; ++i) {
+        rhi_batches.push_back({{8.0 + i * 28.0, 12.0, 22.0, 20.0}, Color{static_cast<std::uint8_t>(60 + i * 24), 140, 230, 255}});
+    }
+    const auto rhi_img = mustSdk(
+        renderer->renderModernRhiBatches(rhi_batches, sdk::OffscreenTarget{256, 48, sdk::Format::rgba8_unorm, Color{18, 22, 29, 255}}),
+        "renderModernRhiBatches");
+    require(rhi_img.pixels.size() == 256u * 48u, "현대 RHI 배치 오프스크린 픽셀 크기 불일치");
+
     const auto final_stats = mustSdk(renderer->resourceStatistics(), "final resourceStatistics");
     require(final_stats.active_surfaces == 0 && final_stats.pending_frames == 0 && final_stats.native_pending_submissions == 0,
             "종료 후 잔여 표면/제출 존재");
@@ -637,6 +647,7 @@ void runVerify(sdk::AdapterClass adapter_class, bool validation) {
               << " adapter=\"" << (sel.adapter ? sel.adapter->name : std::string("unknown")) << "\""
               << " validation=" << (validation ? "true" : "false")
               << " controls=10"
+              << " modern_rhi_batches=" << rhi_batches.size()
               << " virtual_rows_realized=" << rf.rows.size()
               << " total_changed_pixels=" << total_changed
               << " semantic_nodes=" << app.semantic_tree->nodeCount()
