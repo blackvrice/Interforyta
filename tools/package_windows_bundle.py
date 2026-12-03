@@ -18,7 +18,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 GXML_TOOL_FILES = (
     "gxmlc.py",
     "gxml_schema.py",

@@ -50,11 +50,13 @@ namespace {
 
 using namespace graphics_ui::core;
 
-// 1) 정본 CMake 버전(0.4.0) 일치 정적 검증
-static_assert(version.major == 0 && version.minor == 4 && version.patch == 0,
-              "GraphicsUI::Core version mismatch with CMake 0.4.0");
-static_assert(GUI_VERSION_MAJOR == 0 && GUI_VERSION_MINOR == 4 && GUI_VERSION_PATCH == 0,
-              "GraphicsUI::Core version macro mismatch with CMake 0.4.0");
+// 1) 정본 CMake 버전(0.5.0) 및 API Freeze 초안 매크로 정적 검증
+static_assert(version.major == 0 && version.minor == 5 && version.patch == 0,
+              "GraphicsUI::Core version mismatch with CMake 0.5.0");
+static_assert(GUI_VERSION_MAJOR == 0 && GUI_VERSION_MINOR == 5 && GUI_VERSION_PATCH == 0,
+              "GraphicsUI::Core version macro mismatch with CMake 0.5.0");
+static_assert(api_freeze_stage == std::string_view{"0.5.0-freeze-draft"},
+              "GraphicsUI::Core API freeze stage mismatch");
 
 // 2) 핵심 값 타입 ABI 불변식 검증
 static_assert(std::is_trivially_copyable_v<LayoutSize>);

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "task_id": "P19-14",
+  "version": "0.5.0",
+  "api_freeze_stage": "0.5.0-freeze-draft",
+  "sdk_version": "0.5.0",
+  "as_of": "2026-12-03",
+  "public_api_audit": {
+    "passed": true,
+    "summary": "[P19-10] Public API audit PASS (version=0.5.0, headers=41, symbols=428, violations=0)",
+    "os_gpu_boundary_violations": 0
+  },
+  "offline_docs_audit": {
+    "passed": true,
+    "summary": "[P19-11] Offline docs & link audit PASS (4 docs verified, 0 broken links)"
+  },
+  "core_and_sdk_warp_ctest": {
+    "passed_count": 15,
+    "passed_tests": [
+      "1/15 Test  #11: core_api_compat_probe ..................   Passed    0.07 sec",
+      "2/15 Test #123: sdk_adapter_warp_external_surface ......   Passed    1.41 sec",
+      "3/15 Test #124: sdk_adapter_warp_external_images .......   Passed    1.06 sec",
+      "4/15 Test #125: sdk_adapter_warp_external_context ......   Passed    2.26 sec",
+      "5/15 Test #126: sdk_adapter_warp_contracts .............   Passed    0.39 sec",
+      "6/15 Test #127: sdk_adapter_warp_lifetime ..............   Passed    0.60 sec",
+      "7/15 Test #128: sdk_adapter_warp_viewport_reuse ........   Passed    0.47 sec",
+      "8/15 Test #129: sdk_adapter_warp_composition_reuse .....   Passed    0.64 sec",
+      "9/15 Test #130: sdk_adapter_warp_upload_reuse ..........   Passed    0.84 sec",
+      "10/15 Test #131: sdk_adapter_warp_command_reuse .........   Passed    0.68 sec",
+      "11/15 Test #132: sdk_adapter_warp_display_preparation ...   Passed    0.55 sec",
+      "12/15 Test #133: sdk_adapter_warp_multi_surface .........   Passed    1.43 sec",
+      "13/15 Test #134: sdk_adapter_warp_device_loss ...........   Passed    4.47 sec",
+      "14/15 Test #135: sdk_adapter_warp_modern_rhi ............   Passed    1.09 sec",
+      "15/15 Test #136: sdk_adapter_warp_v030_advanced_rhi .....   Passed    1.27 sec"
+    ]
+  },
+  "windows_physical_gpu_soak": {
+    "executable": "gui_sdk_game_hud.exe",
+    "soak_sec": 10,
+    "passed": true,
+    "ws_drift_mib": 3.254,
+    "gdi_delta": 0,
+    "user_delta": 0,
+    "output": "SOAK_BENCH PASS app=game_hud backend=hardware soak_sec=10 frames=247 frame_p50_ms=11.380 frame_p95_ms=19.793 frame_p99_ms=30.480 frame_max_ms=34.494 ws_start_mib=105.129 ws_mid_mib=108.355 ws_end_mib=108.426 ws_after_idle_mib=108.383 ws_drift_mib=3.254 gdi_start=4 gdi_end=4 user_start=5 user_end=5 idle_wakeups=1",
+    "historical_300s_reference": "P11-09 (preserved immutable)"
+  },
+  "cross_platform_extension_boundaries": {
+    "v1_0_0_ga_target": "Windows x64 (Win32 + D3D12)",
+    "v1_1_0_deferred": "Linux (Vulkan + X11/Wayland + PangoFT2/XIM)",
+    "v1_2_0_deferred": "macOS (Metal + AppKit) + 3-OS CI matrix",
+    "core_abi_os_independent": true
+  },
+  "manifest_sha256": "f983f5fcac18cec6841cf3b005872b61c8e82d659d9d8bcf98e0d455d1eaac0d"
+}

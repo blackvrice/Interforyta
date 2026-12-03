@@ -1,6 +1,6 @@
 # GraphicsUI 빠른 시작 튜토리얼 (오프라인)
 
-이 문서는 **GraphicsUI `0.4.0`**을 처음 사용하는 개발자가 외부 네트워크 없이 `GraphicsUI::Core`를 독립 CMake 프로젝트에 연결하고, GXML 0.2/GCSS를 AOT 컴파일하며, Windows D3D12 신규 제품 3종을 실행하는 절차를 안내합니다.
+이 문서는 **GraphicsUI `0.5.0`**을 처음 사용하는 개발자가 외부 네트워크 없이 `GraphicsUI::Core`를 독립 CMake 프로젝트에 연결하고, GXML 0.2/GCSS를 AOT 컴파일하며, Windows D3D12 신규 제품 3종을 실행하는 절차를 안내합니다.
 
 - **전체 API 색인:** [API_REFERENCE.md](API_REFERENCE.md)
 - **지원 매트릭스 및 마이그레이션:** [MIGRATION_AND_SUPPORT.md](MIGRATION_AND_SUPPORT.md)
