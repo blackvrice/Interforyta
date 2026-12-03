@@ -3,7 +3,7 @@
 > **자동 생성 문서:** [PUBLIC_API_INVENTORY.json](PUBLIC_API_INVENTORY.json)에서 `py tools/generate_api_docs.py --write`로 생성됩니다.
 
 - **패키지 / 타깃:** `GraphicsUI` / `GraphicsUI::Core` (`namespace graphics_ui::core`)
-- **버전:** `0.0.1` (기본 SDK 모드: `SNAPSHOT`)
+- **버전:** `0.1.0` (기본 SDK 모드: `SNAPSHOT`)
 - **공개 헤더 수:** `41`개 · **공개 심볼 수:** `428`개
 - **관련 문서:** [빠른 시작 튜토리얼](QUICKSTART_TUTORIAL.md) · [지원 매트릭스 및 마이그레이션](MIGRATION_AND_SUPPORT.md) · [API/ABI/SemVer 정책](P19_API_ABI_SEMVER_POLICY.md)
 

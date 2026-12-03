@@ -17,7 +17,7 @@
 
 using namespace graphics_ui::core;
 
-static_assert(version.major == 0 && version.minor == 0 && version.patch == 1);
+static_assert(version.major == 0 && version.minor == 1 && version.patch == 0);
 
 namespace {
 

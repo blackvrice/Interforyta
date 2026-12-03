@@ -1,4 +1,4 @@
-# Both providers must build against the same supported public SDK version.
+# Both providers must build against the same supported public SDK package version (0.0.1; RHI milestone 0.5.0 via GFX_VERSION_*).
 set(gui_sdk_required_version "0.0.1")
 
 if(GUI_SDK_MODE STREQUAL "EXTERNAL")

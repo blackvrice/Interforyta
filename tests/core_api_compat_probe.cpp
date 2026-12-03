@@ -50,9 +50,11 @@ namespace {
 
 using namespace graphics_ui::core;
 
-// 1) 정본 CMake 버전(0.0.1) 일치 정적 검증
-static_assert(version.major == 0 && version.minor == 0 && version.patch == 1,
-              "GraphicsUI::Core version mismatch with CMake 0.0.1");
+// 1) 정본 CMake 버전(0.1.0) 일치 정적 검증
+static_assert(version.major == 0 && version.minor == 1 && version.patch == 0,
+              "GraphicsUI::Core version mismatch with CMake 0.1.0");
+static_assert(GUI_VERSION_MAJOR == 0 && GUI_VERSION_MINOR == 1 && GUI_VERSION_PATCH == 0,
+              "GraphicsUI::Core version macro mismatch with CMake 0.1.0");
 
 // 2) 핵심 값 타입 ABI 불변식 검증
 static_assert(std::is_trivially_copyable_v<LayoutSize>);

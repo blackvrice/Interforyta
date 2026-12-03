@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 project(GraphicsUIExternalEntrypointsConsumer LANGUAGES CXX)
 
 # 소스 트리 경로 참조 없이 오직 설치된 GraphicsUI::Core 패키지만 소비한다.
-find_package(GraphicsUI 0.0.1 EXACT CONFIG REQUIRED)
+find_package(GraphicsUI 0.1.0 EXACT CONFIG REQUIRED)
 
 if(TARGET GraphicsSDK::Core OR TARGET GraphicsUI::Research OR TARGET GraphicsUI::SdkRenderer)
   message(FATAL_ERROR "Installed GraphicsUI Core package leaked non-Core targets")

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-03",
   "focus": "P11-06",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
@@ -432,6 +432,26 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(2026-12-02): Renderer::replaceExternalContext(ExternalDeviceContext) 추가(사전 검증·원자 교체·실패 롤백·host device 비파괴·세대 증가) 및 owned 다중 surface 복구 검증. D3D12 WARP validation-on fault injection에서 owned 2창 98,400px + external host context 교체 4,096px 합계 102,496 exact pixels(max delta 0) 및 host_dev1/host_dev2 use_count==1·native_resources==0 PASS, 전체 SDK WARP 회귀 12/12 PASS, 공개 Core API 감사 0 위반 PASS. 상위 P11-08은 Vulkan/Metal 및 실제 물리 loss 선행 보존으로 planned 유지."
+    },
+    {
+      "id": "P11-22",
+      "phase": "P11",
+      "title": "v0.1.0: GraphicsSDK 0.5.0 정식 승급 및 GraphicsUI 0.1.0 버전 전환 (방식 A)",
+      "status": "done",
+      "scope": "VERSION_ROADMAP.md 수립(v0.1.0~v1.0.0 Windows GA, v1.1.0+ 크로스 플랫폼), dependencies.lock.json 및 .deps/sdk-stable-verified를 GraphicsSDK 0.5.0(681f0b33)으로 정식 승급, GraphicsUI 0.1.0 버전 및 GUI_VERSION_* 매크로 승급, SdkRenderer GFX_VERSION_MINOR>=5 검증 및 Windows 회귀",
+      "prerequisites": [
+        "P11-20",
+        "P11-21",
+        "P19-10"
+      ],
+      "acceptance": "GraphicsSDK 0.5.0 stable 스냅샷 무결성 PASS, 전체 빌드 0 errors, Core ABI 프로브+SDK WARP 13/13 PASS, 제품 앱 WARP 6/6 및 물리 GPU GTX 1660 SUPER 4/4 PASS, 0.1.0 설치 소비자 튜토리얼 4/4 및 공개 API 감사 0 위반 PASS",
+      "tests": "verify_sdk_snapshot.py PASS (681f0b33, 35 files) + ctest core_api_compat_probe & sdk_adapter_warp_* 13/13 PASS + 제품 앱 WARP 6/6 & 물리 GPU GTX 1660 SUPER 4/4 PASS + test_p19_docs_and_tutorial.py 4/4 PASS + test_p19_public_api_audit.py 3/3 PASS",
+      "evidence": [
+        "V010_SDK050_UPGRADE_REPORT.md",
+        "VERSION_ROADMAP.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-03, v0.1.0 마일스톤): GraphicsSDK 0.5.0(681f0b33) 정식 SNAPSHOT 승급 및 GraphicsUI 0.1.0 버전 전환 완료. WARP 19/19, 물리 GPU GTX 1660 SUPER 4/4, 0.1.0 설치 튜토리얼 4/4, 공개 API 41헤더·428심볼 0 위반 PASS. 다음 마일스톤은 v0.2.0(Push Constants & Dynamic Buffer Offsets 통합)."
     },
     {
       "id": "P12-01",
