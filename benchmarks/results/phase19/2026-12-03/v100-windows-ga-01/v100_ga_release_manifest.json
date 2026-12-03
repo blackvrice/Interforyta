@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "task_id": "P19-15",
+  "version": "1.0.0",
+  "api_freeze_stage": "1.0.0-ga-windows",
+  "sdk_version": "0.5.0",
+  "sdk_commit": "681f0b33a5c4ae866ccc5bf7a89e77639ddccb5d",
+  "as_of": "2026-12-03",
+  "release_decision": "windows_x64_ga_1_0_0_approved__cross_platform_deferred_to_v1_1_0_and_v1_2_0",
+  "official_ga_platforms": [
+    "Windows x64 (Win32 + D3D12, GraphicsSDK 0.5.0)"
+  ],
+  "deferred_cross_platform_roadmap": [
+    "v1.1.0: Linux (Vulkan + X11/Wayland + PangoFT2/XIM)",
+    "v1.2.0: macOS (Metal + AppKit) + 3-OS CI matrix"
+  ],
+  "public_api_audit": {
+    "passed": true,
+    "summary": "[P19-10] Public API audit PASS (version=1.0.0, headers=41, symbols=428, violations=0)",
+    "violations": 0
+  },
+  "offline_docs_audit": {
+    "passed": true,
+    "summary": "[P19-11] Offline docs & link audit PASS (4 docs verified, 0 broken links)"
+  },
+  "core_and_sdk_warp_ctest": {
+    "passed_count": 15,
+    "passed_tests": [
+      "1/15 Test  #11: core_api_compat_probe ..................   Passed    0.36 sec",
+      "2/15 Test #123: sdk_adapter_warp_external_surface ......   Passed    1.10 sec",
+      "3/15 Test #124: sdk_adapter_warp_external_images .......   Passed    1.01 sec",
+      "4/15 Test #125: sdk_adapter_warp_external_context ......   Passed    1.94 sec",
+      "5/15 Test #126: sdk_adapter_warp_contracts .............   Passed    0.31 sec",
+      "6/15 Test #127: sdk_adapter_warp_lifetime ..............   Passed    0.46 sec",
+      "7/15 Test #128: sdk_adapter_warp_viewport_reuse ........   Passed    0.39 sec",
+      "8/15 Test #129: sdk_adapter_warp_composition_reuse .....   Passed    0.55 sec",
+      "9/15 Test #130: sdk_adapter_warp_upload_reuse ..........   Passed    0.45 sec",
+      "10/15 Test #131: sdk_adapter_warp_command_reuse .........   Passed    0.49 sec",
+      "11/15 Test #132: sdk_adapter_warp_display_preparation ...   Passed    0.54 sec",
+      "12/15 Test #133: sdk_adapter_warp_multi_surface .........   Passed    1.02 sec",
+      "13/15 Test #134: sdk_adapter_warp_device_loss ...........   Passed    3.84 sec",
+      "14/15 Test #135: sdk_adapter_warp_modern_rhi ............   Passed    0.97 sec",
+      "15/15 Test #136: sdk_adapter_warp_v030_advanced_rhi .....   Passed    1.17 sec"
+    ]
+  },
+  "product_apps_warp_ctest": {
+    "passed_count": 6,
+    "passed_tests": [
+      "1/6 Test #110: sdk_ide_mvp_warp .....................   Passed    6.58 sec",
+      "2/6 Test #113: sdk_designer_mvp_warp ................   Passed    1.11 sec",
+      "3/6 Test #114: sdk_designer_ide_start_screen_warp ...   Passed    0.99 sec",
+      "4/6 Test #115: sdk_game_hud_warp ....................   Passed    1.18 sec",
+      "5/6 Test #116: sdk_controls_gallery_warp ............   Passed    1.31 sec",
+      "6/6 Test #117: sdk_code_editor_warp .................   Passed    1.18 sec"
+    ]
+  },
+  "physical_gpu_product_suite": {
+    "app_count": 5,
+    "results": {
+      "gui_sdk_ide": "sdk_ide_mvp_warp PASS (changed_pixels=220359, search_hits=1, git_mutations=2, diagnostics=1, dap_frames=6, prof_frames=2, lsp_completions=1, lsp_defs=1, lsp_diags=1)",
+      "gui_sdk_designer": "sdk_designer_mvp_warp PASS (changed_pixels=215210, theme_dpi_changed_pixels=905039, nodes=5, multi_sel=2, state_restored=true)",
+      "gui_sdk_game_hud": "sdk_game_hud_warp PASS (16:9 changed_pixels=108486, 4:3 pixels=786432, minimap_stencil_px=5408, concurrent_icons=4)",
+      "gui_sdk_controls_gallery": "gui_sdk_controls_gallery PASS adapter=\"NVIDIA GeForce GTX 1660 SUPER\" validation=false controls=10 modern_rhi_batches=8 virtual_rows_realized=27 total_changed_pixels=1092269 semantic_nodes=9 native_resources=0",
+      "gui_sdk_code_editor": "gui_sdk_code_editor PASS adapter=\"NVIDIA GeForce GTX 1660 SUPER\" validation=false languages=3 large_100k_realized=37 total_changed_pixels=12439 native_resources=0"
+    }
+  },
+  "portable_bundle_artifact": {
+    "filename": "GraphicsUI-1.0.0-win64.zip",
+    "size_bytes": 7504190,
+    "sha256": "dec588bb16258daf5c44bbb1bb7409864473f8d4c640e9eb542d872be1825019",
+    "clean_verify_passed": true
+  },
+  "manifest_sha256": "08332c0257364d9bb6dd137c2cb18989c7e6cb9fdabcad3f6ddbc68786e1584b"
+}

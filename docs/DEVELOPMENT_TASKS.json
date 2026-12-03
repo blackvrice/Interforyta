@@ -2881,6 +2881,25 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(2026-12-03, v0.5.0 마일스톤): 1.0 API/ABI Freeze 초안(0.5.0-freeze-draft), v1.1.0+ 크로스 플랫폼 확장 경계 감사(0 위반), Core+SDK WARP 15/15, 물리 GPU GTX 1660 SUPER 소크(247 frames, ws_drift=3.254MiB, GDI/USER 0) 및 0.5.0 설치 튜토리얼 4/4 PASS. 다음 마일스톤은 v1.0.0(Windows GA 정식 릴리스)."
+    },
+    {
+      "id": "P19-15",
+      "phase": "P19",
+      "title": "v1.0.0: GraphicsUI 1.0.0 Windows GA 정식 릴리스 및 포터블 배포 번들 봉인",
+      "status": "done",
+      "scope": "GraphicsUI 정본 버전을 1.0.0 및 GUI_API_FREEZE_STAGE(\"1.0.0-ga-windows\")로 승급하고 설치 소비자·문서·공개 API 인벤토리를 1.0.0으로 동기화. 5종 제품 앱과 전체 GXML/LSP/DAP 도구를 포함한 GraphicsUI-1.0.0-win64.zip 포터블 번들 격리 9/9 검증 및 tools/verify_v100_windows_ga_release.py GA 게이트 매니페스트 봉인(Linux v1.1.0·macOS v1.2.0 크로스 플랫폼은 로드맵에 따라 이연)",
+      "prerequisites": [
+        "P19-14"
+      ],
+      "acceptance": "GraphicsUI 1.0.0 Core 설치 튜토리얼 4/4 PASS, 공개 API 감사 0 위반(41 headers, 428 symbols), Core+SDK WARP 15/15 PASS, 5종 제품 WARP 6/6 및 물리 GPU(GTX 1660 SUPER) 5/5 PASS, GraphicsUI-1.0.0-win64.zip 격리 clean 9/9 PASS, v100_ga_release_manifest.json 무결성 검증 PASS",
+      "tests": "py tools/package_windows_bundle.py --verify-clean 9/9 PASS (GraphicsUI-1.0.0-win64.zip, 7,504,190B, sha256=dec588bb16258daf) + py tools/verify_v100_windows_ga_release.py --write --check PASS (sha256=08332c025736, sdk_ctests=15/15, product_warp=6/6, gpu_apps=5/5) + test_p19_docs_and_tutorial.py 4/4 + test_p19_public_api_audit.py 3/3 + test_v100_windows_ga_release.py 2/2 + test_p19_windows_bundle.py 4/4 PASS",
+      "evidence": [
+        "V100_WINDOWS_GA_RELEASE_REPORT.md",
+        "../benchmarks/results/phase19/2026-12-03/v100-windows-ga-01/v100_ga_release_manifest.json",
+        "../benchmarks/results/phase19/2026-12-03/v100-windows-ga-01/bundle_verification_receipt.json"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-03, v1.0.0 Windows GA 정식 릴리스): GraphicsUI 1.0.0 (GUI_API_FREEZE_STAGE=1.0.0-ga-windows, GraphicsSDK 0.5.0). 공개 API 감사 0 위반, 1.0.0 설치 튜토리얼 4/4, Core+SDK WARP 15/15, 5종 제품 WARP 6/6·물리 GPU GTX 1660 SUPER 5/5, GraphicsUI-1.0.0-win64.zip(84 files, 7,504,190B) 격리 9/9 검증 및 GA 매니페스트 봉인 PASS. 크로스 플랫폼 Linux(v1.1.0)·macOS(v1.2.0)는 기존 미충족 ID(P11-06/P11-11/P19-01~08)에 보존."
     }
   ],
   "legacy": [

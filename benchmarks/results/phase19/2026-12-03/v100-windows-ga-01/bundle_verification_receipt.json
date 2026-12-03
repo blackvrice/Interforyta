@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "task_id": "P19-09",
+  "parent_task_ids": [
+    "P19-02",
+    "P19-07"
+  ],
+  "recorded_at_utc": "2026-12-03T05:28:51.355488+00:00",
+  "git_head": "516918ed9e2f31be5409a19755c72fe776b390b2",
+  "bundle": {
+    "name": "GraphicsUI-1.0.0-win64",
+    "version": "1.0.0",
+    "file_count": 84,
+    "uncompressed_bytes": 47726982,
+    "zip_bytes": 7504190,
+    "zip_sha256": "dec588bb16258daf5c44bbb1bb7409864473f8d4c640e9eb542d872be1825019"
+  },
+  "clean_verification": {
+    "all_passed": true,
+    "checks": {
+      "manifest_integrity": {
+        "pass": true,
+        "errors": []
+      },
+      "ide_warp": {
+        "pass": true,
+        "returncode": 0,
+        "stdout": "sdk_ide_mvp_warp PASS (changed_pixels=220482, search_hits=1, git_mutations=2, diagnostics=1, dap_frames=6, prof_frames=2, lsp_completions=1, lsp_defs=1, lsp_diags=1)"
+      },
+      "designer_start_screen_warp": {
+        "pass": true,
+        "returncode": 0,
+        "stdout": "sdk_designer_ide_start_screen_warp PASS (nodes=16, changed_pixels=19408)"
+      },
+      "game_hud_warp": {
+        "pass": true,
+        "returncode": 0,
+        "stdout": "sdk_game_hud_warp PASS (16:9 changed_pixels=108490, 4:3 pixels=786432, minimap_stencil_px=5408, concurrent_icons=4)"
+      },
+      "ide_hardware_swapchain_smoke": {
+        "pass": true,
+        "returncode": 0,
+        "stdout": "STARTUP_IDLE_BENCH PASS app=ide mode=event_driven backend=hardware app_init_ms=1381.664 window_surface_ms=11.344 first_present_ms=22.797 startup_total_ms=1415.804 idle_wall_ms=250.431 idle_cpu_ms=0.000 idle_presents=0 loop_wakeups=2 working"
+      },
+      "offline_gxml_aot_parity": {
+        "pass": true,
+        "returncode": 0
+      },
+      "relocated_sdk_consumer": {
+        "pass": true,
+        "returncode": 0,
+        "stdout_tail": "n_bundle_u39zmqj5/relocated_consumer_build\n    Start 1: core_learning_counter_snapshot_contracts\n1/1 Test #1: core_learning_counter_snapshot_contracts ...   Passed    0.14 sec\n\n100% tests passed out of 1\n\nTotal Test time (real) =   0.16 sec"
+      },
+      "tamper_detection_negative": {
+        "pass": true,
+        "detected_errors": [
+          "Size mismatch for README.txt: expected 929, got 937",
+          "Unexpected unmanifested file: tools/__pycache__/gcss_core.cpython-314.pyc",
+          "Unexpected unmanifested file: tools/__pycache__/gcss_syntax.cpython-314.pyc"
+        ]
+      },
+      "uninstall_data_boundary": {
+        "pass": true
+      }
+    }
+  }
+}

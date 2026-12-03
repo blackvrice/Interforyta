@@ -18,7 +18,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-VERSION = "0.5.0"
+VERSION = "1.0.0"
 GXML_TOOL_FILES = (
     "gxmlc.py",
     "gxml_schema.py",
@@ -26,11 +26,18 @@ GXML_TOOL_FILES = (
     "gcss_syntax.py",
     "gcss_core.py",
     "gxml_ir.py",
+    "gxml_authoring.py",
+    "gxml_designer.py",
+    "gxml_language.py",
+    "gxml_lsp.py",
+    "dap_adapter.py",
 )
 APP_BINARIES = (
     "gui_sdk_ide.exe",
     "gui_sdk_designer.exe",
     "gui_sdk_game_hud.exe",
+    "gui_sdk_controls_gallery.exe",
+    "gui_sdk_code_editor.exe",
 )
 TEMPLATE_FILES = (
     "start_screen.gxml",
