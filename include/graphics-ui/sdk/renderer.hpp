@@ -92,6 +92,9 @@ struct Capabilities {
     bool external_images{};
     bool external_render_target{};
     bool external_surface_frames{};
+    bool push_constants{};
+    bool dynamic_buffer_offsets{};
+    bool gpu_texture_copy{};
 };
 
 struct Selection {
@@ -109,6 +112,19 @@ struct OffscreenTarget {
     Format format = Format::rgba8_unorm;
     core::RenderColor clear{0, 0, 0, 0};
     bool operator==(const OffscreenTarget&) const = default;
+};
+
+struct ModernRhiBatchItem {
+    core::LayoutRect rect{};
+    core::RenderColor tint{255, 255, 255, 255};
+    bool operator==(const ModernRhiBatchItem&) const = default;
+};
+
+struct TextureRegionCopy {
+    std::uint32_t src_x{}, src_y{};
+    std::uint32_t dst_x{}, dst_y{};
+    std::uint32_t width{}, height{};
+    bool operator==(const TextureRegionCopy&) const = default;
 };
 
 class ViewportImage {
@@ -278,6 +294,11 @@ public:
                                                DisplayListOptions options = {});
     // Borrowed triangle-list data is only used during this call. Geometry has no tree revision or Mock output.
     [[nodiscard]] Result<OffscreenImage> renderGeometry(GeometryView geometry, OffscreenTarget target);
+    // Render solid UI batches using GraphicsSDK 0.3.0 Push Constants + 0.5.0 Dynamic Buffer Offsets
+    // with a single descriptor binding and a static unit quad vertex buffer (zero per-batch descriptor realloc).
+    [[nodiscard]] Result<OffscreenImage> renderModernRhiBatches(std::span<const ModernRhiBatchItem> batches, OffscreenTarget target);
+    // GPU-to-GPU sub-region texture copy using GraphicsSDK 0.3.0 copyTextureToTexture without CPU round-trip.
+    [[nodiscard]] Result<OffscreenImage> copyTextureRegionGpu(const ViewportImage& source, OffscreenTarget target, TextureRegionCopy region);
     // Render host-provided geometry to an immutable image on this renderer's graphics queue.
     // Later frames from this renderer can sample it without a CPU readback or upload.
     [[nodiscard]] Result<ViewportImage> renderViewport(GeometryView geometry, OffscreenTarget target);

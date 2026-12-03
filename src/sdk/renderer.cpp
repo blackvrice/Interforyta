@@ -244,7 +244,7 @@ gfx::Color clearColor(RenderColor color) noexcept {
     return {color.red / 255.0f, color.green / 255.0f, color.blue / 255.0f, color.alpha / 255.0f};
 }
 
-struct Pipelines { gfx::PipelinePtr solid, textured, opaque_viewport, accumulate, glyphs, viewport, resolve, image; };
+struct Pipelines { gfx::PipelinePtr solid, textured, opaque_viewport, accumulate, glyphs, viewport, resolve, image, modern_rhi_rect; };
 struct NativeSurfacePipelines { gfx::PipelinePtr solid, opaque_viewport, resolve; };
 
 gfx::ShaderBinary shaderProgram(gfx::Device& device, std::string_view source, std::string_view entry,
@@ -331,15 +331,43 @@ gfx::PipelinePtr createImagePipeline(gfx::Device& device) {
     return checked(device.createGraphicsPipeline(desc), "Create external image composition pipeline");
 }
 
+gfx::PipelinePtr createModernRhiRectPipeline(gfx::Device& device) {
+    if (device.caps().backend != gfx::Backend::D3D12) return {};
+    constexpr std::string_view modern_shader = R"(
+cbuffer BatchRect : register(b0, space0) { float4 rectNdc; };
+cbuffer BatchTint : register(b1, space0) { float4 tint; };
+struct Vertex { float2 unitPos : POSITION; };
+struct VertexOutput { float4 position : SV_Position; };
+VertexOutput ModernVS(Vertex input) {
+    VertexOutput output;
+    float2 ndc = lerp(rectNdc.xy, rectNdc.zw, input.unitPos);
+    output.position = float4(ndc, 0.0, 1.0);
+    return output;
+}
+float4 ModernPS(VertexOutput input) : SV_Target0 { return tint; }
+)";
+    gfx::GraphicsPipelineDesc desc;
+    desc.colorFormat = gfx::Format::RGBA8UNorm;
+    desc.vertex = checked(gfx::compileHlsl(modern_shader, "ModernVS", gfx::ShaderStage::Vertex), "Compile modern RHI vertex shader");
+    desc.fragment = checked(gfx::compileHlsl(modern_shader, "ModernPS", gfx::ShaderStage::Fragment), "Compile modern RHI pixel shader");
+    desc.vertexLayout.buffers = {{0, static_cast<std::uint32_t>(sizeof(float) * 2)}};
+    desc.vertexLayout.attributes = {{"POSITION", 0, gfx::VertexFormat::Float2, 0, 0}};
+    desc.bindingLayout.entries = {{gfx::BindingType::ConstantBuffer, 0, 1, 0, gfx::ShaderVisibility::Vertex, true}};
+    desc.bindingLayout.pushConstants = {16, 1, 0, gfx::ShaderVisibility::All};
+    return checked(device.createGraphicsPipeline(desc), "Create modern RHI PushConstant+DynamicOffset pipeline");
+}
+
 Pipelines createPipelines(gfx::Device& device, const gfx::DeviceCaps& caps, bool supports_text) {
     auto desc = geometryPipelineDescription(device);
     desc.fragment = shaderProgram(device, shader, "SolidPS", gfx::ShaderStage::Fragment, detail::spirv::solid_ps, "Compile solid pixel shader");
     Pipelines pipelines;
     pipelines.solid = checked(device.createGraphicsPipeline(desc), "Create RGBA8 solid pipeline");
     if (caps.bindingLayouts) {
+        pipelines.modern_rhi_rect = createModernRhiRectPipeline(device);
         desc.fragment = shaderProgram(device, shader, "TexturedPS", gfx::ShaderStage::Fragment, detail::spirv::textured_ps, "Compile textured pixel shader");
         desc.bindingLayout.entries = textureLayout(device.caps().backend, 1);
-        desc.bindingLayout.samplers = {{0, 0, gfx::ShaderVisibility::Fragment, gfx::SamplerFilter::Point, gfx::SamplerAddress::Clamp}};
+        desc.bindingLayout.samplers = {{0, 0, gfx::ShaderVisibility::Fragment, gfx::SamplerFilter::Point, gfx::SamplerAddress::Clamp,
+            gfx::SamplerMipFilter::Nearest, 1, gfx::SamplerCompareOp::None, gfx::SamplerBorderColor::TransparentBlack}};
         pipelines.textured = checked(device.createGraphicsPipeline(desc), "Create RGBA8 textured pipeline");
         if (caps.multipleRenderTargets) {
             desc.fragment = shaderProgram(device, shader, "OpaqueViewportPS", gfx::ShaderStage::Fragment, detail::spirv::opaque_viewport_ps, "Compile opaque viewport pixel shader");
@@ -1166,9 +1194,12 @@ void verifyDevice(gfx::Device& device, const AdapterInfo& adapter) {
 }
 
 Capabilities capabilitiesFor(const gfx::DeviceCaps& caps, const Pipelines& pipelines, const Options& options) noexcept {
+    const bool modern_rhi = bool(pipelines.modern_rhi_rect);
+    const bool gpu_copy = caps.backend == gfx::Backend::D3D12 || caps.backend == gfx::Backend::Vulkan;
     return {true, true, true, bool(pipelines.textured), bool(pipelines.resolve), bool(pipelines.glyphs),
             caps.swapChain, caps.deviceRecovery, options.enable_device_loss_testing && caps.deviceLossInjection,
-            bool(pipelines.viewport), caps.timestampQueries, bool(pipelines.viewport) && caps.depthAttachment};
+            bool(pipelines.viewport), caps.timestampQueries, bool(pipelines.viewport) && caps.depthAttachment,
+            false, false, false, modern_rhi, modern_rhi, gpu_copy};
 }
 } // namespace
 
@@ -2237,6 +2268,170 @@ Result<RenderOutput> Renderer::render(const core::DisplayList& list, OffscreenTa
 Result<OffscreenImage> Renderer::renderGeometry(GeometryView geometry, OffscreenTarget target) {
     return adapterOperation<OffscreenImage>([&]() -> Result<OffscreenImage> {
         return impl_->complete(impl_->recordGeometry(geometry, target, FrameOutput::readback));
+    });
+}
+
+Result<OffscreenImage> Renderer::renderModernRhiBatches(std::span<const ModernRhiBatchItem> batches, OffscreenTarget target) {
+    return adapterOperation<OffscreenImage>([&]() -> Result<OffscreenImage> {
+        impl_->requireDevice();
+        if (!impl_->selection.capabilities.push_constants || !impl_->selection.capabilities.dynamic_buffer_offsets ||
+            !impl_->pipelines.modern_rhi_rect) {
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "Modern RHI PushConstant+DynamicOffset path is unavailable"});
+        }
+        if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
+        if (target.format != Format::rgba8_unorm)
+            return std::unexpected(Error{ErrorCode::unsupported_target, "Modern RHI batches target must be RGBA8"});
+        validateGpuTarget(target);
+        if (batches.size() > 4096)
+            return std::unexpected(Error{ErrorCode::limit_exceeded, "Modern RHI batch count exceeds limit (4096)"});
+        for (const auto& item : batches) {
+            if (!std::isfinite(item.rect.x) || !std::isfinite(item.rect.y) ||
+                !std::isfinite(item.rect.width) || !std::isfinite(item.rect.height) ||
+                item.rect.width < 0.0 || item.rect.height < 0.0) {
+                return std::unexpected(Error{ErrorCode::invalid_argument, "Invalid ModernRhiBatchItem rectangle"});
+            }
+        }
+        auto& device = *impl_->device;
+        checked(device.checkStatus(), "Check graphics device");
+        if (impl_->options.reuse_command_lists) impl_->command_cache.prepareCompleted(device);
+
+        auto color = checked(device.createTexture({target.width, target.height, gfx::Format::RGBA8UNorm, true}),
+                             "Create modern RHI offscreen target");
+        const auto footprint = checkedFootprint(*color, target.width, target.height);
+        auto readback = checked(device.createBuffer({footprint.size, gfx::Memory::Readback}),
+                                "Create modern RHI readback buffer");
+
+        auto lease = impl_->command_cache.acquire(device, impl_->options.reuse_command_lists);
+        auto& commands = lease.commands;
+        UploadBufferPool::Batch uploads(impl_->upload_pool, device, impl_->options.reuse_upload_buffers);
+
+        constexpr std::array<float, 12> unit_quad{
+            0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f,
+            0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f,
+        };
+        gfx::BufferPtr unit_vb;
+        gfx::BufferPtr dynamic_cb;
+        constexpr std::size_t cb_stride = 256;
+        if (!batches.empty()) {
+            unit_vb = uploads.stage(std::as_bytes(std::span{unit_quad}));
+            std::vector<std::byte> cb_bytes(batches.size() * cb_stride, std::byte{0});
+            for (std::size_t i = 0; i < batches.size(); ++i) {
+                const auto& r = batches[i].rect;
+                const auto [x0, y0] = clipPosition(r.x, r.y, target);
+                const auto [x1, y1] = clipPosition(r.x + r.width, r.y + r.height, target);
+                const std::array<float, 4> ndc{
+                    static_cast<float>(x0), static_cast<float>(y0),
+                    static_cast<float>(x1), static_cast<float>(y1),
+                };
+                std::memcpy(cb_bytes.data() + i * cb_stride, ndc.data(), sizeof(ndc));
+            }
+            dynamic_cb = uploads.stage(cb_bytes);
+            checked(commands->transition(unit_vb, gfx::ResourceState::VertexBuffer), "Transition unit quad VB");
+            checked(commands->transition(dynamic_cb, gfx::ResourceState::ConstantBuffer), "Transition dynamic batch CB");
+        }
+
+        checked(commands->transition(color, gfx::ResourceState::RenderTarget), "Transition modern RHI target");
+        checked(commands->beginRenderPass(color, clearColor(target.clear)), "Begin modern RHI render pass");
+        if (!batches.empty()) {
+            checked(commands->setPipeline(impl_->pipelines.modern_rhi_rect), "Set modern RHI pipeline");
+            checked(commands->bindVertexBuffer(0, unit_vb, static_cast<std::uint32_t>(sizeof(float) * 2)), "Bind unit quad VB");
+            // Bind descriptor set ONCE for all batches; per-batch updates use only setDynamicOffsets + setPushConstants.
+            gfx::ResourceBindings bindings;
+            bindings.constants = {{0, 0, dynamic_cb, 0, cb_stride}};
+            checked(commands->bindResources(bindings), "Bind dynamic batch constant buffer");
+            for (std::size_t i = 0; i < batches.size(); ++i) {
+                const std::array<std::uint32_t, 1> dyn_offset{static_cast<std::uint32_t>(i * cb_stride)};
+                checked(commands->setDynamicOffsets(dyn_offset), "Set dynamic batch offset");
+                const auto c = batches[i].tint;
+                const std::array<float, 4> tint_rgba{c.red / 255.0f, c.green / 255.0f, c.blue / 255.0f, c.alpha / 255.0f};
+                checked(commands->setPushConstants(0, std::as_bytes(std::span{tint_rgba})), "Set batch tint push constants");
+                checked(commands->draw(6), "Draw modern RHI batch quad");
+            }
+        }
+        checked(commands->endRenderPass(), "End modern RHI render pass");
+        checked(commands->transition(color, gfx::ResourceState::CopySource), "Transition modern RHI target for readback");
+        checked(commands->transition(readback, gfx::ResourceState::CopyDestination), "Transition readback buffer");
+        checked(commands->copyTextureToBuffer(color, readback), "Copy modern RHI target to readback");
+        checked(commands->end(), "Close modern RHI command list");
+
+        FrameStatistics stats;
+        stats.draw_calls = static_cast<std::uint32_t>(batches.size());
+        stats.submissions = 1;
+        stats.readback_bytes = footprint.size;
+        const auto fence = impl_->submitCommands(*commands, "Submit modern RHI batches");
+        uploads.submitted(fence, &stats);
+        impl_->command_cache.submitted(lease.reused, &stats);
+        impl_->command_cache.retain(std::move(commands), fence, false, impl_->options.reuse_command_lists);
+        const PendingFrame frame{fence, std::move(readback), footprint, target, 0, 0, stats, false, nullptr, nullptr};
+        return impl_->complete(frame);
+    });
+}
+
+Result<OffscreenImage> Renderer::copyTextureRegionGpu(const ViewportImage& source, OffscreenTarget target, TextureRegionCopy region) {
+    return adapterOperation<OffscreenImage>([&]() -> Result<OffscreenImage> {
+        impl_->requireDevice();
+        if (!impl_->selection.capabilities.gpu_texture_copy)
+            return std::unexpected(Error{ErrorCode::unsupported_capability, "GPU copyTextureToTexture is unavailable"});
+        if (auto valid = validateTarget(target); !valid) return std::unexpected(std::move(valid.error()));
+        if (target.format != Format::rgba8_unorm)
+            return std::unexpected(Error{ErrorCode::unsupported_target, "GPU copy destination target must be RGBA8"});
+        validateGpuTarget(target);
+        if (!source.state_ || !source.state_->texture || source.state_->owner != impl_->renderer_id ||
+            source.state_->generation != impl_->device_generation) {
+            return std::unexpected(Error{ErrorCode::stale_viewport, "Source ViewportImage is stale or belongs to another renderer"});
+        }
+        const auto& src_desc = source.state_->texture->description();
+        if (region.width == 0 || region.height == 0 ||
+            std::uint64_t{region.src_x} + region.width > src_desc.width ||
+            std::uint64_t{region.src_y} + region.height > src_desc.height ||
+            std::uint64_t{region.dst_x} + region.width > target.width ||
+            std::uint64_t{region.dst_y} + region.height > target.height) {
+            return std::unexpected(Error{ErrorCode::invalid_argument, "TextureRegionCopy is empty or out of bounds"});
+        }
+
+        auto& device = *impl_->device;
+        checked(device.checkStatus(), "Check graphics device");
+        if (impl_->options.reuse_command_lists) impl_->command_cache.prepareCompleted(device);
+
+        auto color = checked(device.createTexture({target.width, target.height, gfx::Format::RGBA8UNorm, true}),
+                             "Create GPU copy destination target");
+        const auto footprint = checkedFootprint(*color, target.width, target.height);
+        auto readback = checked(device.createBuffer({footprint.size, gfx::Memory::Readback}),
+                                "Create GPU copy readback buffer");
+        auto lease = impl_->command_cache.acquire(device, impl_->options.reuse_command_lists);
+        auto& commands = lease.commands;
+
+        // Clear destination via render pass, then execute GPU-to-GPU copyTextureToTexture outside the pass.
+        checked(commands->transition(color, gfx::ResourceState::RenderTarget), "Transition copy dest to RenderTarget");
+        checked(commands->beginRenderPass(color, clearColor(target.clear)), "Clear copy dest target");
+        checked(commands->endRenderPass(), "End copy dest clear pass");
+
+        checked(commands->transition(source.state_->texture, gfx::ResourceState::CopySource), "Transition source viewport to CopySource");
+        checked(commands->transition(color, gfx::ResourceState::CopyDestination), "Transition copy dest to CopyDestination");
+        gfx::TextureToTextureCopyRegion sdk_region;
+        sdk_region.srcX = region.src_x;
+        sdk_region.srcY = region.src_y;
+        sdk_region.dstX = region.dst_x;
+        sdk_region.dstY = region.dst_y;
+        sdk_region.width = region.width;
+        sdk_region.height = region.height;
+        sdk_region.depth = 1;
+        checked(commands->copyTextureToTexture(source.state_->texture, color, sdk_region), "GPU copyTextureToTexture");
+        checked(commands->transition(source.state_->texture, gfx::ResourceState::ShaderRead), "Restore source viewport to ShaderRead");
+
+        checked(commands->transition(color, gfx::ResourceState::CopySource), "Transition copy dest for readback");
+        checked(commands->transition(readback, gfx::ResourceState::CopyDestination), "Transition copy readback buffer");
+        checked(commands->copyTextureToBuffer(color, readback), "Copy destination texture to readback");
+        checked(commands->end(), "Close GPU copy command list");
+
+        FrameStatistics stats;
+        stats.submissions = 1;
+        stats.readback_bytes = footprint.size;
+        const auto fence = impl_->submitCommands(*commands, "Submit GPU texture region copy");
+        impl_->command_cache.submitted(lease.reused, &stats);
+        impl_->command_cache.retain(std::move(commands), fence, false, impl_->options.reuse_command_lists);
+        const PendingFrame frame{fence, std::move(readback), footprint, target, 0, 0, stats, false, nullptr, nullptr};
+        return impl_->complete(frame);
     });
 }
 

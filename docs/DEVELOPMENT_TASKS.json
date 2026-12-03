@@ -454,6 +454,23 @@
       "status_detail": "완료(2026-12-03, v0.1.0 마일스톤): GraphicsSDK 0.5.0(681f0b33) 정식 SNAPSHOT 승급 및 GraphicsUI 0.1.0 버전 전환 완료. WARP 19/19, 물리 GPU GTX 1660 SUPER 4/4, 0.1.0 설치 튜토리얼 4/4, 공개 API 41헤더·428심볼 0 위반 PASS. 다음 마일스톤은 v0.2.0(Push Constants & Dynamic Buffer Offsets 통합)."
     },
     {
+      "id": "P11-23",
+      "phase": "P11",
+      "title": "v0.2.0: GraphicsSDK 0.3.0/0.5.0 현대 RHI 경로 통합 (Push Constants · Dynamic Buffer Offsets · GPU Texture Copy)",
+      "status": "done",
+      "scope": "GraphicsUI 0.2.0 버전 승급, SdkRenderer에 Push Constants(0.3.0)+Dynamic Buffer Offsets(0.5.0) 기반 renderModernRhiBatches(단일 bindResources, 0 디스크립터 재할당), copyTextureToTexture 기반 copyTextureRegionGpu, 확장 StaticSampler 및 Capabilities 노출 구현",
+      "prerequisites": [
+        "P11-22"
+      ],
+      "acceptance": "WARP(validation-on) 및 물리 GPU GTX 1660 SUPER(validation-on/off)에서 49,152픽셀 max_delta==0 동치성, GPU copy 480/480 exact, 부정 입력/stale_viewport 거부, sdk_adapter_warp_* 14/14 PASS, 0.2.0 설치 튜토리얼 4/4 및 공개 API 감사 0 위반 PASS",
+      "tests": "gui_sdk_modern_rhi_tests (WARP validation-on, GTX validation-on/off 49152px max_delta=0, copy_exact=480, GTX Release legacy 1.3306ms vs modern 1.2979ms) + ctest core_api_compat_probe & sdk_adapter_warp_* 14/14 PASS + test_p19_docs_and_tutorial.py 4/4 PASS + test_p19_public_api_audit.py 3/3 PASS",
+      "evidence": [
+        "V020_MODERN_RHI_REPORT.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(2026-12-03, v0.2.0 마일스톤): GraphicsUI 0.2.0 승급 및 Push Constants+Dynamic Buffer Offsets(renderModernRhiBatches), GPU-to-GPU copyTextureToTexture(copyTextureRegionGpu), 확장 StaticSampler 통합 완료. WARP/GTX 49,152px max_delta=0 & 480px exact, GTX Release P50 1.2979ms(vs 1.3306ms), CTest 14/14, 0.2.0 튜토리얼 4/4, API 감사 0 위반 PASS. 다음 마일스톤은 v0.3.0(Stencil 클리핑 & 비동기 리소스 생성)."
+    },
+    {
       "id": "P12-01",
       "phase": "P12",
       "title": "메뉴와 overlay foundation",
