@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P29-07",
+  "focus": "P29-13",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3662,91 +3662,109 @@
       "id": "P29-07",
       "phase": "P29",
       "title": "공식 테마 GCSS/GXML 전환 — 그룹 B (Google Material 2/3/Dynamic/Compact)",
-      "status": "planned",
+      "status": "done",
       "scope": "Material 2/3 Light/Dark/Dynamic/Compact GCSS/GXML 및 Ripple/StateLayer/Tonal Surface 전환",
       "prerequisites": [
         "P29-05"
       ],
       "acceptance": "그룹 B 전 테마 GCSS/GXML 로드·Dynamic 팔레트 주입·동등성 통과",
       "tests": "그룹 B 테마 전환 회귀 CTest",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "THEME_ID_REGISTRY.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "그룹 B 7종(material3.light/dark/dynamic.light/dynamic.dark/compact, material2.light/dark)을 themes/official/ GCSS/GXML 패키지로 전환. 46-token C++ 동등성·WCAG 2.1·validate_themes_tree(57/57)·CTest 2/2 PASS."
     },
     {
       "id": "P29-08",
       "phase": "P29",
       "title": "공식 테마 GCSS/GXML 전환 — 그룹 C (Windows Fluent2/Metro/Aero/Classic)",
-      "status": "planned",
+      "status": "done",
       "scope": "Fluent 2 Light/Dark/Compact, Metro, Aero Glass/Basic, Windows Classic GCSS/GXML 및 Mica/Acrylic/Aero 소재 프리셋 전환",
       "prerequisites": [
         "P29-05"
       ],
       "acceptance": "그룹 C 전 테마 GCSS/GXML 로드·GPU 소재 동등성 통과",
       "tests": "그룹 C 테마 전환 회귀 CTest",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "THEME_ID_REGISTRY.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "그룹 C 7종(fluent2.light/dark/compact, aero.glass/basic, metro.light/dark)을 themes/official/ GCSS/GXML 패키지로 전환. Mica/Acrylic/Aero GPU 소재 토큰 46-token 동등성·WCAG·validate_themes_tree(57/57)·CTest 2/2 PASS."
     },
     {
       "id": "P29-09",
       "phase": "P29",
       "title": "공식 테마 GCSS/GXML 전환 — 그룹 D (macOS Aqua/Modern/Glass)",
-      "status": "planned",
+      "status": "done",
       "scope": "Aqua Classic/Brushed Metal, macOS Modern Light/Dark, macOS Glass Light/Dark GCSS/GXML 전환",
       "prerequisites": [
         "P29-05"
       ],
       "acceptance": "그룹 D 전 테마 GCSS/GXML 로드·GPU 소재 동등성 통과",
       "tests": "그룹 D 테마 전환 회귀 CTest",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "THEME_ID_REGISTRY.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "그룹 D 6종(macos.modern.light/dark, aqua.classic/brushed_metal, macos.glass.light/dark)을 themes/official/ GCSS/GXML 패키지로 전환. Frosted/Liquid Glass/Glossy/Metallic 소재 46-token 동등성·WCAG·validate_themes_tree(57/57)·CTest 2/2 PASS."
     },
     {
       "id": "P29-10",
       "phase": "P29",
       "title": "공식 테마 GCSS/GXML 전환 — 그룹 E (Linux Adwaita/Breeze/GTK Classic/Qt Fusion)",
-      "status": "planned",
+      "status": "done",
       "scope": "GNOME Adwaita Light/Dark, KDE Breeze Light/Dark, GTK Classic, Qt Fusion GCSS/GXML 전환",
       "prerequisites": [
         "P29-05"
       ],
       "acceptance": "그룹 E 전 테마 GCSS/GXML 로드·동등성 통과",
       "tests": "그룹 E 테마 전환 회귀 CTest",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "THEME_ID_REGISTRY.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "그룹 E 6종(adwaita.light/dark, breeze.light/dark, gtk.classic, qt.fusion)을 themes/official/ GCSS/GXML 패키지로 전환. 46-token 동등성·WCAG·validate_themes_tree(57/57)·CTest 2/2 PASS."
     },
     {
       "id": "P29-11",
       "phase": "P29",
       "title": "공식 테마 GCSS/GXML 전환 — 그룹 F (인기 디자인 시스템 Carbon/Ant/Bootstrap/Primer/Shadcn/Nord/Catppuccin/Dracula)",
-      "status": "planned",
+      "status": "done",
       "scope": "IBM Carbon, Ant Design, Bootstrap, GitHub Primer, Shadcn, Nord, Catppuccin, Dracula GCSS/GXML 전환",
       "prerequisites": [
         "P29-05"
       ],
       "acceptance": "그룹 F 전 테마 GCSS/GXML 로드·WCAG 대비·동등성 통과",
       "tests": "그룹 F 테마 전환 회귀 CTest",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "THEME_ID_REGISTRY.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "그룹 F 12종(carbon/ant_design/bootstrap/primer/shadcn/nord/catppuccin.mocha/dracula)을 themes/official/ GCSS/GXML 패키지로 전환. 46-token 동등성·WCAG·validate_themes_tree(57/57)·CTest 2/2 PASS."
     },
     {
       "id": "P29-12",
       "phase": "P29",
       "title": "공식 테마 GCSS/GXML 전환 — 그룹 G (전문 앱 및 접근성·경량 테마)",
-      "status": "planned",
+      "status": "done",
       "scope": "Professional, VS/JetBrains Inspired, Game Editor, Industrial Control, Data Analytics, Compact, Large Text, Reduced Motion, Low Resource, System Adaptive GCSS/GXML 전환",
       "prerequisites": [
         "P29-05"
       ],
       "acceptance": "그룹 G 전 테마 GCSS/GXML 로드·접근성/저사양 폴백 통과",
       "tests": "그룹 G 테마 전환 회귀 CTest",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "THEME_ID_REGISTRY.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "그룹 G 10종(professional.light/dark, visual_studio.dark, jetbrains.dark, game_editor.dark, industrial.control, data_analytics.light, accessibility.large_text/reduced_motion, performance.low_resource)을 themes/official/ GCSS/GXML 패키지로 전환. 46-token 동등성·WCAG·validate_themes_tree(57/57)·CTest 2/2 PASS."
     },
     {
       "id": "P29-13",

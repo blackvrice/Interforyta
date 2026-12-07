@@ -328,8 +328,8 @@ int main() {
                     }
                 }
             }
-            expect(loaded_disk_count >= 9u && matched_cpp_count >= 6u,
-                   "Group A official GCSS/GXML themes loaded from disk with 100% C++ parity");
+            expect(loaded_disk_count == 57u && matched_cpp_count == 50u,
+                   "All 57 official GCSS/GXML themes (Groups A-G) loaded from disk with 50/50 C++ 46-token parity");
         }
     }
 

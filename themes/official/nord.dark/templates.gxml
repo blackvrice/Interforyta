@@ -1,0 +1,26 @@
+<ControlTemplate target="Button">
+  <Panel id="PART_Border" background="{TemplateBinding Background}" border="{TemplateBinding BorderBrush}">
+    <ContentPresenter id="PART_Content" content="{TemplateBinding Label}"/>
+  </Panel>
+</ControlTemplate>
+<ControlTemplate target="TextBox">
+  <Panel id="PART_Border" background="{TemplateBinding Background}" border="{TemplateBinding BorderBrush}">
+    <ContentPresenter id="PART_Content" content="{TemplateBinding Label}"/>
+  </Panel>
+</ControlTemplate>
+<ControlTemplate target="CheckBox">
+  <Panel id="PART_Root" background="{TemplateBinding Background}" border="{TemplateBinding BorderBrush}">
+    <Panel id="PART_CheckIndicator" background="{TemplateBinding Foreground}"/>
+    <ContentPresenter id="PART_Content" content="{TemplateBinding Label}"/>
+  </Panel>
+</ControlTemplate>
+<ControlTemplate target="ProgressBar">
+  <Panel id="PART_Track" background="{TemplateBinding Background}">
+    <Panel id="PART_Indicator" width="{TemplateBinding Progress}" background="{TemplateBinding Foreground}"/>
+  </Panel>
+</ControlTemplate>
+<ControlTemplate target="CardPanel">
+  <Panel id="PART_Root" background="{TemplateBinding Background}" border="{TemplateBinding BorderBrush}">
+    <ItemsPresenter id="PART_Items"/>
+  </Panel>
+</ControlTemplate>
