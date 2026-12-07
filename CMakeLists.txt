@@ -122,7 +122,7 @@ add_library(GraphicsUICore STATIC src/core/byte_buffer.cpp src/core/component_tr
   src/core/input_dispatcher.cpp src/core/application_host.cpp src/core/layout.cpp src/core/render.cpp src/core/style.cpp src/core/controls.cpp
   src/core/overlay.cpp src/core/command_bars.cpp src/core/dialog_tooltip.cpp src/core/semantic_tree.cpp src/core/drag_drop.cpp src/core/property_grid.cpp src/core/splitter_tabs.cpp src/core/node_graph.cpp src/core/virtual_canvas.cpp src/core/scroll.cpp src/core/data_views.cpp src/core/multi_selection.cpp src/core/animation.cpp src/core/text.cpp src/core/text_document.cpp src/core/code_editor.cpp src/core/syntax.cpp src/core/language_service.cpp src/core/text_input.cpp src/core/inspection.cpp
   src/core/document.cpp src/core/document_ir.cpp src/core/docking.cpp src/core/resources.cpp src/core/ide_workspace.cpp src/core/workspace_index.cpp src/core/build_pipeline.cpp src/core/terminal_git.cpp src/core/debugger_dap.cpp src/core/profiler.cpp src/core/package_catalog.cpp src/core/designer_engine.cpp src/core/game_runtime.cpp
-  src/core/complex_text.cpp src/core/native_file_dialog.cpp src/core/unified_dialog.cpp src/core/theme_engine.cpp src/core/control_templates.cpp src/core/official_themes.cpp src/core/theme_package.cpp src/core/theme_designer.cpp src/core/platform_integration.cpp src/core/gxml_advanced.cpp src/core/specialized_controls.cpp src/core/extended_controls.cpp src/core/extended_layouts.cpp src/core/rich_text.cpp src/core/charts.cpp src/core/pdf_export.cpp src/core/webview_host.cpp)
+  src/core/complex_text.cpp src/core/native_file_dialog.cpp src/core/unified_dialog.cpp src/core/theme_engine.cpp src/core/control_templates.cpp src/core/official_themes.cpp src/core/theme_package.cpp src/core/theme_designer.cpp src/core/platform_integration.cpp src/core/gxml_advanced.cpp src/core/specialized_controls.cpp src/core/c_api.cpp src/core/extended_controls.cpp src/core/extended_layouts.cpp src/core/rich_text.cpp src/core/charts.cpp src/core/pdf_export.cpp src/core/webview_host.cpp)
 add_library(GraphicsUI::Core ALIAS GraphicsUICore)
 set_target_properties(GraphicsUICore PROPERTIES EXPORT_NAME Core CXX_EXTENSIONS OFF)
 target_compile_features(GraphicsUICore PUBLIC cxx_std_23)
@@ -963,6 +963,7 @@ set(gui_core_config_dir "${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUI")
 install(TARGETS GraphicsUICore EXPORT GraphicsUITargets
   ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT Core)
 install(DIRECTORY include/graphics-ui/core DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui" COMPONENT Core)
+install(DIRECTORY include/graphics-ui/c_api DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui" COMPONENT Core)
 install(FILES third_party/unicode/17.0.0/license.txt
   DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/GraphicsUI" RENAME UNICODE-LICENSE.txt COMPONENT Core)
 install(FILES "${gui_core_generated_include}/graphics-ui/core/version.hpp"

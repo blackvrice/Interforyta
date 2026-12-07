@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P26-01",
+  "focus": "P26-02",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3223,17 +3223,20 @@
       "id": "P26-01",
       "phase": "P26",
       "title": "독립 크로스 플랫폼 SDK 패키징 및 C ABI 경계 정책 확정",
-      "status": "planned",
+      "status": "done",
       "scope": "Sandbox 독립 Debug/Release, Static/Dynamic 검토, Core/Optional Theme 분리 배포, Windows/Linux/macOS 패키징 및 추후 언어 바인딩용 C ABI 소유권·오류·스레드 안전성 정책 확정",
       "prerequisites": [
         "P24-01",
         "P19-15"
       ],
       "acceptance": "독립 외부 프로젝트 find_package 소비 및 선택 테마 패키징 검증 통과",
-      "tests": "Isolated external consumer & packaging tests",
-      "evidence": [],
+      "tests": "tests/test_p26_sdk_packaging_and_c_abi.py PASS (isolated find_package(GraphicsUI 1.0.0 EXACT CONFIG REQUIRED), P26_EXTERNAL_CONSUMER_PASS abi=1 themes=50 aot_bytes=375) + test_p19_public_api_audit.py 3/3 PASS (headers=58, symbols=577, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS",
+      "evidence": [
+        "SDK_PACKAGING_AND_C_ABI_POLICY.md",
+        "FRAMEWORK_SUPPORT_MATRIX.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료(2026-12-07): SDK 패키징·C ABI 정책 정본 문서(docs/SDK_PACKAGING_AND_C_ABI_POLICY.md)와 순수 C11 호환 C ABI 경계 헤더/구현(include/graphics-ui/c_api/graphics_ui_c.h, src/core/c_api.cpp, GUI_C_ABI_VERSION=1) 구현 및 Core 설치 컴포넌트 포함. 완전 격리된 임시 외부 프로젝트에서 find_package(GraphicsUI 1.0.0 EXACT) 링크·C ABI 50종 공식 테마·선택 테마 .guit AOT(375B) 라운드트립 및 부정 입력 오류 코드 검증 통과."
     },
     {
       "id": "P26-02",
