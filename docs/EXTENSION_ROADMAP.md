@@ -1,7 +1,7 @@
 # GraphicsUI 확장 개발 로드맵 — P11~P35
 
 **자동 생성:** `docs/DEVELOPMENT_TASKS.json` · `tools/development_roadmap.py --write`.
-기준일: 2026-12-07 · [상태 대시보드](DEVELOPMENT_STATUS.md) · [P0~P10 이력](ROADMAP.md)
+기준일: 2026-12-08 · [상태 대시보드](DEVELOPMENT_STATUS.md) · [P0~P10 이력](ROADMAP.md)
 
 설계가 곧 구현 완료는 아니다. 선행 대기와 물리/외부 차단을 구분하며 증거가 없으면 완료하지 않는다.
 `▶`는 실제 진행중 항목에만 붙인다. 다음 우선 항목은 대시보드에서 확인한다.
@@ -328,8 +328,8 @@
 
 | ID | 현재 상태 | 상세 상태/차단 조건 | 범위 | 선행 작업 | 완료 기준 | 테스트 | 증거 |
 |---|---|---|---|---|---|---|---|
-| **P32-00** 기존 P26-02 Core API Smoke 예제 보존 및 Interactive GUI 스위트 분리 | 미진행(착수 가능) | 미진행. | examples/official-suite/ 19종 Core API Smoke(19/19 PASS) 보존 및 examples/interactive-suite/ 실제 대화형 GUI 예제 구조 분리 | P26-02, P27-01 | 기존 19/19 회귀 무손상 및 Core Smoke vs Interactive GUI 명확 분리 | test_p26_official_examples_suite.py 회귀 | 미확보 |
-| **P32-01** 실제 대화형 GUI 예제 스위트 구축 (Native Window/GPU Surface + 사용자 입력) | 미진행(선행 대기) | 미진행. 미완료 선행: P32-00. | Hello World~Industrial Control Dashboard 19종+C ABI 예제를 실제 Native Window/GPU 렌더링 및 마우스/키보드 입력이 동작하는 공개 API 앱으로 구축 | P32-00, P27-02, P27-03, P27-04, P27-06 | 전 대화형 예제 내부 헤더 0건·실제 렌더링 및 입력 시나리오 통과 | Interactive GUI 스위트 자동화 검증 | 미확보 |
+| **P32-00** 기존 P26-02 Core API Smoke 예제 보존 및 Interactive GUI 스위트 분리 | 완료 | 완료. examples/official-suite/ 19종 Core API Smoke(test_p26_official_examples_suite.py 19/19 PASS) 무손상 보존 및 examples/interactive-suite/ 대화형 GUI 스위트 구조(README.md, manifest.json 19종 매핑, 공개 API 전용 interactive_app_shell.hpp, 00_interactive_shell_bootstrap.cpp, 독립 find_package CMakeLists.txt) 분리. tests/test_p32_interactive_suite_separation.py 3/3 PASS(내부/OS/GPU 헤더 0건 감사 및 독립 find_package 빌드·실행 commands=31, semantic=4, inputs=8, theme=material3.light). | examples/official-suite/ 19종 Core API Smoke(19/19 PASS) 보존 및 examples/interactive-suite/ 실제 대화형 GUI 예제 구조 분리 | P26-02, P27-01 | 기존 19/19 회귀 무손상 및 Core Smoke vs Interactive GUI 명확 분리 | test_p26_official_examples_suite.py 회귀 | [AI_HANDOFF.md](AI_HANDOFF.md) |
+| **P32-01** 실제 대화형 GUI 예제 스위트 구축 (Native Window/GPU Surface + 사용자 입력) | 미진행(착수 가능) | 미진행. | Hello World~Industrial Control Dashboard 19종+C ABI 예제를 실제 Native Window/GPU 렌더링 및 마우스/키보드 입력이 동작하는 공개 API 앱으로 구축 | P32-00, P27-02, P27-03, P27-04, P27-06 | 전 대화형 예제 내부 헤더 0건·실제 렌더링 및 입력 시나리오 통과 | Interactive GUI 스위트 자동화 검증 | 미확보 |
 | **P32-02** 실제 대화형 Control Gallery 완성 | 미진행(선행 대기) | 미진행. 미완료 선행: P32-01. | Basic/Selection/Data/Layout/Menu/Dialog/Docking/Editors/Image/Chart/Animation/Material/A11y/Theme/Diagnostics 탭 및 C++/GXML/GCSS 코드 스니펫 | P32-01, P27-04 | 전 컨트롤 실제 조작·상태 전환·테마 반영 검증 통과 | Control Gallery 상호작용 및 GPU 테스트 | 미확보 |
 | **P32-03** 실제 대화형 Theme Gallery 완성 (GCSS/GXML 소스 뷰·Style Inspector·진단) | 미진행(선행 대기) | 미진행. 미완료 선행: P32-01. | 기존 Offscreen Theme Gallery 보존 + 실제 창에서 전 공식 테마·Light/Dark·Accent·Density·Quality·DPI·창별 테마·GCSS 소스 뷰·DrawCall/Layout/Style 시간 진단 | P32-01, P29-14 | 전 공식 테마 동일 컨트롤 조합 실시간 전환 및 진단 출력 통과 | Interactive Theme Gallery GPU 검증 | 미확보 |
 | **P32-04** 전 공식 테마 × 컨트롤 상태별 Screenshot Regression 및 입력 테스트 매트릭스 | 미진행(선행 대기) | 미진행. 미완료 선행: P32-02, P32-03. | 유효 공식 테마 전체 × Normal/Hover/Pressed/Focused/Disabled/Selected/Checked/Error 상태별 렌더링 및 실제 입력 매트릭스 자동 검증 | P32-02, P32-03 | 전 테마×상태 매트릭스 회귀 0 실패 통과 | 테마×컨트롤 상태 매트릭스 자동 테스트 | 미확보 |

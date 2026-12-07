@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-07",
-  "focus": "P32-00",
+  "as_of": "2026-12-08",
+  "focus": "P32-01",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3978,7 +3978,7 @@
       "id": "P32-00",
       "phase": "P32",
       "title": "기존 P26-02 Core API Smoke 예제 보존 및 Interactive GUI 스위트 분리",
-      "status": "planned",
+      "status": "done",
       "scope": "examples/official-suite/ 19종 Core API Smoke(19/19 PASS) 보존 및 examples/interactive-suite/ 실제 대화형 GUI 예제 구조 분리",
       "prerequisites": [
         "P26-02",
@@ -3986,9 +3986,11 @@
       ],
       "acceptance": "기존 19/19 회귀 무손상 및 Core Smoke vs Interactive GUI 명확 분리",
       "tests": "test_p26_official_examples_suite.py 회귀",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. examples/official-suite/ 19종 Core API Smoke(test_p26_official_examples_suite.py 19/19 PASS) 무손상 보존 및 examples/interactive-suite/ 대화형 GUI 스위트 구조(README.md, manifest.json 19종 매핑, 공개 API 전용 interactive_app_shell.hpp, 00_interactive_shell_bootstrap.cpp, 독립 find_package CMakeLists.txt) 분리. tests/test_p32_interactive_suite_separation.py 3/3 PASS(내부/OS/GPU 헤더 0건 감사 및 독립 find_package 빌드·실행 commands=31, semantic=4, inputs=8, theme=material3.light)."
     },
     {
       "id": "P32-01",
