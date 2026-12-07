@@ -37,7 +37,8 @@
 | **Dialogs (Native/Custom/Auto)** | `dialog_tooltip.hpp`, `native_file_dialog.hpp`, `unified_dialog.hpp` (`P20-01`), `win32_native_services.hpp` | **Tested (Win COM + Core)** | Native/Custom/Auto 모드, Capability 조회, 테마 상속, Custom 13종 모델, Win32 COM `IFileDialog` |
 | **Text / Code / Complex Script** | `text.hpp`, `text_document.hpp`, `code_editor.hpp`, `syntax.hpp`, `language_service.hpp`, `complex_text.hpp` | **Tested** | Piece Table 100MiB, 다중 커서/접기, GXML/clangd LSP, BiDi/RTL/아랍어 연결형/DirectWrite COLR/CPAL |
 | **GXML / GCSS / AOT** | `document.hpp`, `document_ir.hpp`, `tools/gxmlc.py`, `tools/gxml_lsp.py` | **Verified** | AOT/IR `.guir`, Hot Reload, C++ 혼합 마운트, LSP |
-| **Designer & IDE** | `designer_engine.hpp`, `ide_workspace.hpp`, `debugger_dap.hpp`, `profiler.hpp` | **Verified (Win)** | 5종 제품 앱 물리 GPU 통과, Theme Designer는 `P24-02` 예정 |
+| **Designer & IDE** | `designer_engine.hpp`, `theme_designer.hpp` (`P24-02`), `ide_workspace.hpp`, `debugger_dap.hpp`, `profiler.hpp` | **Verified (Win)** | 5종 제품 앱 물리 GPU 통과, Theme Designer 양방향 GCSS 동기화 및 AOT 내보내기 완료 |
+| **Platform Integration** | `platform_integration.hpp` (`P20-03`), `win32_native_services.hpp` | **Tested (Win32 + Core)** | `PlatformIntegrationService` Capability 조회·URL 스킴 보안 차단, Win32 실기(`RegGetValueW` 테마/강조색, `SystemParametersInfoW`, `SHGetKnownFolderPath`, `GetUserDefaultLocaleName`, DirectWrite 218개 시스템 폰트, `ShellExecuteW`) |
 | **Desktop Extensions** | `rich_text.hpp`, `charts.hpp`, `pdf_export.hpp`, `webview_host.hpp` | **Tested** | Markdown, Bar/Line/Area/Pie 차트, PDF 1.4, WebView 보안/브릿지 계약 |
 
 ---

@@ -74,8 +74,42 @@ int main() {
         }
     }
 
+    // 5) P20-03: 실제 Windows OS 통합 백엔드(레지스트리 테마/Accent, KnownFolders, Locale, DirectWrite Fonts) 실기 검증.
+    {
+        auto backend = createWin32PlatformIntegrationBackend();
+        PlatformIntegrationService svc(backend);
+        const auto caps = svc.capabilities();
+        expect(caps.standard_paths && caps.system_theme_detection &&
+                   caps.system_locale_detection && caps.system_font_detection,
+               "Win32 platform integration capabilities reported");
+
+        auto home = svc.standardPath(StandardPathKind::home);
+        auto temp = svc.standardPath(StandardPathKind::temp);
+        expect(home && !home.value().empty() && temp && !temp.value().empty(),
+               "Win32 KnownFolders home & temp resolved");
+
+        auto theme = svc.detectSystemTheme();
+        expect(theme && theme.value().os == HostOsKind::windows,
+               "Win32 registry/SPI system theme detected");
+
+        auto locale = svc.detectSystemLocale();
+        expect(locale && locale.value().size() >= 2, "Win32 user locale detected");
+
+        auto fonts = svc.enumerateSystemFonts();
+        expect(fonts && fonts.value().size() >= 10, "Win32 DirectWrite system fonts enumerated");
+
+        // 보안 검증: openUrl은 위험 스킴(javascript:)을 ShellExecuteW 호출 전 Core 계층에서 차단한다.
+        expect(!svc.openUrl("javascript:alert(1)"), "Win32 openUrl blocks dangerous scheme before ShellExecuteW");
+
+        if (theme && locale && fonts) {
+            std::cout << "  [Win32 PlatformIntegration] dark=" << (theme.value().prefer_dark ? "true" : "false")
+                      << " high_contrast=" << (theme.value().high_contrast ? "true" : "false")
+                      << " locale=\"" << locale.value() << "\" fonts=" << fonts.value().size() << "\n";
+        }
+    }
+
     if (g_failures == 0) {
-        std::cout << "win32_native_services_contracts PASS (COM IFileOpenDialog/IFileSaveDialog/FolderPicker + DirectWrite COLR/CPAL ColorEmoji)\n";
+        std::cout << "win32_native_services_contracts PASS (COM IFileDialog + DirectWrite COLR/CPAL + Win32 PlatformIntegration)\n";
         return 0;
     }
     std::cerr << "win32_native_services_contracts FAILED (" << g_failures << " failures)\n";

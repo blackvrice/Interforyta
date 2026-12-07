@@ -2,6 +2,7 @@
 
 #include <graphics-ui/core/complex_text.hpp>
 #include <graphics-ui/core/native_file_dialog.hpp>
+#include <graphics-ui/core/platform_integration.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -48,5 +49,8 @@ struct Win32ColorEmojiAnalysis {
     std::string_view emoji_utf8,
     float em_size = 24.0f,
     std::string_view font_family = "Segoe UI Emoji");
+
+// Windows 실제 OS 통합 백엔드(레지스트리 테마/Accent, KnownFolders, Locale, DirectWrite Fonts, ShellExecute)를 생성한다.
+[[nodiscard]] std::shared_ptr<core::PlatformIntegrationBackend> createWin32PlatformIntegrationBackend();
 
 } // namespace graphics_ui::platform

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P20-03",
+  "focus": "P20-04",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -2983,17 +2983,20 @@
       "id": "P20-03",
       "phase": "P20",
       "title": "OS 시스템 통합 공통 Capability & Platform API",
-      "status": "planned",
+      "status": "done",
       "scope": "System Tray, System Notification, Global Hotkey, File Association, URI Scheme, Open URL/File, Reveal in File Manager, Standard System Paths, System Theme/Accent/Locale/Font Detection 공통 Capability API 및 Windows 우선 구현",
       "prerequisites": [
         "P20-01",
         "P21-01"
       ],
       "acceptance": "Capability 조회 및 Windows 플랫폼 통합 자동화 검증 통과, 미지원 플랫폼 명시적 오류/Fallback 보장",
-      "tests": "Platform integration CTest 및 Win32 non-interactive 프로브",
-      "evidence": [],
+      "tests": "core_platform_integration_contracts PASS + win32_native_services_contracts PASS (COM IFileDialog + DirectWrite COLR/CPAL 6 layers + Win32 PlatformIntegration locale=ko-KR fonts=218) + test_p19_public_api_audit.py 3/3 PASS (headers=56, symbols=541, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS",
+      "evidence": [
+        "FRAMEWORK_SUPPORT_MATRIX.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료(2026-12-07): Core OS-독립 PlatformIntegrationService/PlatformCapabilities(표준 경로·시스템 테마/강조색/로케일/폰트 감지·URL 스킴 보안 차단·알림·전역 단축키·Capability 미지원 명시적 오류) 및 Windows 실기 백엔드(RegGetValueW·SystemParametersInfoW·SHGetKnownFolderPath·GetUserDefaultLocaleName·DirectWrite 시스템 폰트 열거·ShellExecuteW) 구현. core_platform_integration_contracts PASS + win32_native_services_contracts PASS(COM IFileDialog + DirectWrite COLR/CPAL 6 layers + Win32 PlatformIntegration locale=ko-KR fonts=218), 공개 API 감사 3/3 PASS(headers=56, symbols=541, 위반 0), 설치 Core 튜토리얼 4/4 PASS."
     },
     {
       "id": "P20-04",

@@ -4,6 +4,9 @@
 
 #include <windows.h>
 #include <dwrite_2.h>
+#include <knownfolders.h>
+#include <shellapi.h>
+#include <shlobj.h>
 #include <shobjidl.h>
 #include <wrl/client.h>
 
@@ -429,6 +432,176 @@ core::Result<Win32ColorEmojiAnalysis> analyzeWin32ColorEmojiRun(
     }
     analysis.layer_count = static_cast<std::uint32_t>(analysis.layers.size());
     return std::move(analysis);
+}
+
+namespace {
+
+class Win32PlatformIntegrationBackendImpl final : public core::PlatformIntegrationBackend {
+public:
+    core::PlatformCapabilities capabilities() const noexcept override {
+        core::PlatformCapabilities c{};
+        c.clipboard = true;
+        c.os_file_drag_drop = true;
+        c.open_url = true;
+        c.open_file = true;
+        c.reveal_in_file_manager = true;
+        c.standard_paths = true;
+        c.system_theme_detection = true;
+        c.system_locale_detection = true;
+        c.system_font_detection = true;
+        return c;
+    }
+
+    core::Result<std::string> standardPath(core::StandardPathKind kind) const override {
+        if (kind == core::StandardPathKind::temp) {
+            wchar_t buf[MAX_PATH + 2]{};
+            const DWORD len = GetTempPathW(static_cast<DWORD>(MAX_PATH + 1), buf);
+            if (len == 0) return std::unexpected(core::ErrorCode::evaluation_failed);
+            return wideToUtf8(std::wstring_view(buf, len));
+        }
+        KNOWNFOLDERID fid = FOLDERID_Profile;
+        switch (kind) {
+        case core::StandardPathKind::home: fid = FOLDERID_Profile; break;
+        case core::StandardPathKind::config:
+        case core::StandardPathKind::cache: fid = FOLDERID_LocalAppData; break;
+        case core::StandardPathKind::documents: fid = FOLDERID_Documents; break;
+        case core::StandardPathKind::downloads: fid = FOLDERID_Downloads; break;
+        default: break;
+        }
+        PWSTR raw = nullptr;
+        if (FAILED(SHGetKnownFolderPath(fid, 0, nullptr, &raw)) || !raw) {
+            return std::unexpected(core::ErrorCode::evaluation_failed);
+        }
+        auto u8 = wideToUtf8(raw);
+        CoTaskMemFree(raw);
+        return u8;
+    }
+
+    core::Result<core::SystemThemeSnapshot> detectSystemTheme() const override {
+        core::SystemThemeSnapshot snap{};
+        snap.os = core::HostOsKind::windows;
+        snap.dpi_scale = 1.0;
+
+        // AppsUseLightTheme == 0 -> Dark Mode.
+        DWORD light_val = 1;
+        DWORD size = sizeof(light_val);
+        if (RegGetValueW(
+                HKEY_CURRENT_USER,
+                L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+                L"AppsUseLightTheme",
+                RRF_RT_REG_DWORD, nullptr, &light_val, &size) == ERROR_SUCCESS) {
+            snap.prefer_dark = (light_val == 0);
+        }
+
+        // AccentColor (ABGR DWORD).
+        DWORD accent_abgr = 0;
+        DWORD accent_size = sizeof(accent_abgr);
+        if (RegGetValueW(
+                HKEY_CURRENT_USER,
+                L"Software\\Microsoft\\Windows\\DWM",
+                L"AccentColor",
+                RRF_RT_REG_DWORD, nullptr, &accent_abgr, &accent_size) == ERROR_SUCCESS) {
+            snap.system_accent = core::RenderColor{
+                static_cast<std::uint8_t>(accent_abgr & 0xFFu),
+                static_cast<std::uint8_t>((accent_abgr >> 8) & 0xFFu),
+                static_cast<std::uint8_t>((accent_abgr >> 16) & 0xFFu),
+                255u,
+            };
+        }
+
+        HIGHCONTRASTW hc{};
+        hc.cbSize = sizeof(hc);
+        if (SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(hc), &hc, 0)) {
+            snap.high_contrast = (hc.dwFlags & HCF_HIGHCONTRASTON) != 0;
+        }
+
+        BOOL anim_enabled = TRUE;
+        if (SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &anim_enabled, 0)) {
+            snap.reduced_motion = (anim_enabled == FALSE);
+        }
+        return snap;
+    }
+
+    core::Result<std::string> detectSystemLocale() const override {
+        wchar_t buf[LOCALE_NAME_MAX_LENGTH]{};
+        const int len = GetUserDefaultLocaleName(buf, LOCALE_NAME_MAX_LENGTH);
+        if (len <= 1) {
+            return std::unexpected(core::ErrorCode::evaluation_failed);
+        }
+        return wideToUtf8(std::wstring_view(buf, static_cast<std::size_t>(len - 1)));
+    }
+
+    core::Result<std::vector<std::string>> enumerateSystemFonts() const override {
+        ComPtr<IDWriteFactory> factory;
+        if (FAILED(DWriteCreateFactory(
+                DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory),
+                reinterpret_cast<IUnknown**>(factory.GetAddressOf()))) || !factory) {
+            return std::unexpected(core::ErrorCode::evaluation_failed);
+        }
+        ComPtr<IDWriteFontCollection> col;
+        if (FAILED(factory->GetSystemFontCollection(&col, FALSE)) || !col) {
+            return std::unexpected(core::ErrorCode::evaluation_failed);
+        }
+        const UINT32 count = col->GetFontFamilyCount();
+        std::vector<std::string> out;
+        out.reserve(count);
+        for (UINT32 i = 0; i < count; ++i) {
+            ComPtr<IDWriteFontFamily> fam;
+            ComPtr<IDWriteLocalizedStrings> names;
+            if (FAILED(col->GetFontFamily(i, &fam)) || !fam) continue;
+            if (FAILED(fam->GetFamilyNames(&names)) || !names) continue;
+            UINT32 idx = 0;
+            BOOL exists = FALSE;
+            if (FAILED(names->FindLocaleName(L"en-us", &idx, &exists)) || !exists) idx = 0;
+            UINT32 len = 0;
+            if (FAILED(names->GetStringLength(idx, &len)) || len == 0) continue;
+            std::wstring wname(static_cast<std::size_t>(len) + 1, L'\0');
+            if (FAILED(names->GetString(idx, wname.data(), len + 1))) continue;
+            wname.resize(len);
+            auto u8 = wideToUtf8(wname);
+            if (u8) out.push_back(std::move(u8.value()));
+        }
+        return out;
+    }
+
+    core::Result<void> openUrl(std::string_view url) override {
+        auto wurl = utf8ToWide(url);
+        if (!wurl) return std::unexpected(wurl.error());
+        const auto res = reinterpret_cast<std::intptr_t>(
+            ShellExecuteW(nullptr, L"open", wurl.value().c_str(), nullptr, nullptr, SW_SHOWNORMAL));
+        return (res > 32) ? core::Result<void>{} : std::unexpected(core::ErrorCode::evaluation_failed);
+    }
+
+    core::Result<void> openFile(std::string_view path) override {
+        return openUrl(path);
+    }
+
+    core::Result<void> revealInFileManager(std::string_view path) override {
+        auto wpath = utf8ToWide(path);
+        if (!wpath) return std::unexpected(wpath.error());
+        const std::wstring arg = L"/select,\"" + wpath.value() + L"\"";
+        const auto res = reinterpret_cast<std::intptr_t>(
+            ShellExecuteW(nullptr, L"open", L"explorer.exe", arg.c_str(), nullptr, SW_SHOWNORMAL));
+        return (res > 32) ? core::Result<void>{} : std::unexpected(core::ErrorCode::evaluation_failed);
+    }
+
+    core::Result<void> showNotification(const core::SystemNotificationSpec&) override {
+        return std::unexpected(core::ErrorCode::evaluation_failed);
+    }
+
+    core::Result<void> registerGlobalHotkey(std::uint32_t, core::KeyChord) override {
+        return std::unexpected(core::ErrorCode::evaluation_failed);
+    }
+
+    core::Result<void> unregisterGlobalHotkey(std::uint32_t) override {
+        return std::unexpected(core::ErrorCode::evaluation_failed);
+    }
+};
+
+} // namespace
+
+std::shared_ptr<core::PlatformIntegrationBackend> createWin32PlatformIntegrationBackend() {
+    return std::make_shared<Win32PlatformIntegrationBackendImpl>();
 }
 
 } // namespace graphics_ui::platform

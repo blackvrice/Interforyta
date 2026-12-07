@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 55,
-  "symbol_count": 536,
+  "header_count": 56,
+  "symbol_count": 541,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -1877,6 +1877,41 @@
         {
           "kind": "struct",
           "name": "PdfPageSize"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/platform_integration.hpp",
+      "includes": [
+        "graphics-ui/core/application_host.hpp",
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/theme_engine.hpp",
+        "cstdint",
+        "memory",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "PlatformCapabilities"
+        },
+        {
+          "kind": "class",
+          "name": "PlatformIntegrationBackend"
+        },
+        {
+          "kind": "class",
+          "name": "PlatformIntegrationService"
+        },
+        {
+          "kind": "enum_class",
+          "name": "StandardPathKind"
+        },
+        {
+          "kind": "struct",
+          "name": "SystemNotificationSpec"
         }
       ]
     },
