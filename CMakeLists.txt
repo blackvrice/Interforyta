@@ -122,7 +122,7 @@ add_library(GraphicsUICore STATIC src/core/byte_buffer.cpp src/core/component_tr
   src/core/input_dispatcher.cpp src/core/application_host.cpp src/core/layout.cpp src/core/render.cpp src/core/style.cpp src/core/controls.cpp
   src/core/overlay.cpp src/core/command_bars.cpp src/core/dialog_tooltip.cpp src/core/semantic_tree.cpp src/core/drag_drop.cpp src/core/property_grid.cpp src/core/splitter_tabs.cpp src/core/node_graph.cpp src/core/virtual_canvas.cpp src/core/scroll.cpp src/core/data_views.cpp src/core/multi_selection.cpp src/core/animation.cpp src/core/text.cpp src/core/text_document.cpp src/core/code_editor.cpp src/core/syntax.cpp src/core/language_service.cpp src/core/text_input.cpp src/core/inspection.cpp
   src/core/document.cpp src/core/document_ir.cpp src/core/docking.cpp src/core/resources.cpp src/core/ide_workspace.cpp src/core/workspace_index.cpp src/core/build_pipeline.cpp src/core/terminal_git.cpp src/core/debugger_dap.cpp src/core/profiler.cpp src/core/package_catalog.cpp src/core/designer_engine.cpp src/core/game_runtime.cpp
-  src/core/complex_text.cpp src/core/native_file_dialog.cpp src/core/rich_text.cpp src/core/charts.cpp src/core/pdf_export.cpp src/core/webview_host.cpp)
+  src/core/complex_text.cpp src/core/native_file_dialog.cpp src/core/unified_dialog.cpp src/core/theme_engine.cpp src/core/rich_text.cpp src/core/charts.cpp src/core/pdf_export.cpp src/core/webview_host.cpp)
 add_library(GraphicsUI::Core ALIAS GraphicsUICore)
 set_target_properties(GraphicsUICore PROPERTIES EXPORT_NAME Core CXX_EXTENSIONS OFF)
 target_compile_features(GraphicsUICore PUBLIC cxx_std_23)
@@ -262,6 +262,10 @@ if(BUILD_TESTING)
   target_link_libraries(gui_core_desktop_extensions_tests PRIVATE GraphicsUI::Core)
   add_test(NAME core_desktop_extensions_contracts COMMAND gui_core_desktop_extensions_tests)
   set_tests_properties(core_desktop_extensions_contracts PROPERTIES TIMEOUT 60)
+  add_executable(gui_core_theme_and_dialog_tests tests/core_theme_and_dialog_tests.cpp)
+  target_link_libraries(gui_core_theme_and_dialog_tests PRIVATE GraphicsUI::Core)
+  add_test(NAME core_theme_and_dialog_contracts COMMAND gui_core_theme_and_dialog_tests)
+  set_tests_properties(core_theme_and_dialog_contracts PROPERTIES TIMEOUT 60)
   if(WIN32)
     add_executable(gui_win32_native_services_tests tests/win32_native_services_tests.cpp)
     target_link_libraries(gui_win32_native_services_tests PRIVATE GraphicsUI::Win32Services)

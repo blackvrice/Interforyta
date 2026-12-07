@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 47,
-  "symbol_count": 464,
+  "header_count": 49,
+  "symbol_count": 494,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -2430,6 +2430,167 @@
         {
           "kind": "class",
           "name": "TextDocumentSnapshot"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/theme_engine.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "graphics-ui/core/render.hpp",
+        "graphics-ui/core/resources.hpp",
+        "graphics-ui/core/style.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "unordered_map",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "enum_class",
+          "name": "ControlShapeStyle"
+        },
+        {
+          "kind": "enum_class",
+          "name": "EffectQuality"
+        },
+        {
+          "kind": "enum_class",
+          "name": "HostOsKind"
+        },
+        {
+          "kind": "enum_class",
+          "name": "MaterialKind"
+        },
+        {
+          "kind": "struct",
+          "name": "ResolvedControlVisual"
+        },
+        {
+          "kind": "struct",
+          "name": "SystemThemeSnapshot"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeChangeEvent"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeColorPalette"
+        },
+        {
+          "kind": "enum_class",
+          "name": "ThemeControlState"
+        },
+        {
+          "kind": "enum_class",
+          "name": "ThemeDensity"
+        },
+        {
+          "kind": "class",
+          "name": "ThemeManager"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeMaterialSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeMotionSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemePackageManifest"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeProfile"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeShape"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeSpacing"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeTypography"
+        },
+        {
+          "kind": "enum_class",
+          "name": "ThemeVariant"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/unified_dialog.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/dialog_tooltip.hpp",
+        "graphics-ui/core/native_file_dialog.hpp",
+        "graphics-ui/core/render.hpp",
+        "graphics-ui/core/resources.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "using",
+          "name": "CustomDialogExecutor"
+        },
+        {
+          "kind": "struct",
+          "name": "CustomFileBrowserEntry"
+        },
+        {
+          "kind": "class",
+          "name": "CustomFileBrowserModel"
+        },
+        {
+          "kind": "struct",
+          "name": "DialogCapabilities"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DialogFallbackPolicy"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DialogMode"
+        },
+        {
+          "kind": "enum_class",
+          "name": "FileBrowserSortKey"
+        },
+        {
+          "kind": "enum_class",
+          "name": "UnifiedDialogKind"
+        },
+        {
+          "kind": "struct",
+          "name": "UnifiedDialogRequest"
+        },
+        {
+          "kind": "struct",
+          "name": "UnifiedDialogResponse"
+        },
+        {
+          "kind": "class",
+          "name": "UnifiedDialogService"
         }
       ]
     },

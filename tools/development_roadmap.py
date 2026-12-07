@@ -38,8 +38,11 @@ def validate(data):
     if data.get("schema_version") != 1:
         raise ValueError("unsupported registry schema")
     phases = data["phases"]
-    if set(phases) != {f"P{i}" for i in range(11, 20)}:
-        raise ValueError("P11-P19 phases required")
+    required_phases = {f"P{i}" for i in range(11, 20)}
+    if not required_phases.issubset(set(phases)) or any(
+        not re.fullmatch(r"P\d+", p) or int(p[1:]) < 11 for p in phases
+    ):
+        raise ValueError("P11-P19 phases required (optional P20+ allowed)")
     tasks, legacy = data["tasks"], data["legacy"]
     by_id = {}
     for task in legacy + tasks:
