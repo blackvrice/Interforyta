@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P28-06",
+  "focus": "P29-00",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3512,7 +3512,7 @@
       "id": "P28-06",
       "phase": "P28",
       "title": "GXML/GCSS 진단 및 개발 도구(Compiler/Designer/LSP) 공통 메타데이터 통합",
-      "status": "planned",
+      "status": "done",
       "scope": "파일 경로·행·열·오류 코드·메시지·수정 후보·경고/오류 구분을 파서·컴파일러·Designer·LSP에서 단일 공유하고 기존 GXML/GCSS 회귀 검증",
       "prerequisites": [
         "P28-01",
@@ -3520,9 +3520,12 @@
       ],
       "acceptance": "기존 GXML/GCSS 문서 100% 호환 및 통합 진단 출력 통과",
       "tests": "GXML/GCSS 진단 및 LSP 회귀 테스트",
-      "evidence": [],
+      "evidence": [
+        "P27_00_INTEGRATION_AUDIT.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "gxml_diagnostics.hpp/.cpp에 Compiler/Designer/LSP 단일 공유 진단 구조체(GxmlDiagnostic, GxmlDiagnosticReport, toCompilerText, toLspDiagnosticsJson), 파일·행·열·오류코드(GXML001~006/GXML101/GCSS001~004/GCSS101)·수정 후보·경고/오류 구분 분석기(analyzeGxmlGcssWithDiagnostics), 공통 도구 메타데이터(GxmlToolingMetadata::standardControlTags/standardGcssProperties/standardPseudoClasses/standardThemeTokens/exportMetadataJson) 구현 완료. CTest 8/8 PASS(core_gxml_advanced_contracts, core_ui_control_runtime_contracts, core_data_binding_contracts, gxml_schema_extension_contracts, gxml_templates_resources_contracts, gxml_incremental_aot_contracts, gxml_lsp_sourcemap_contracts, sdk_ui_controls_integration_warp), 공개 API 감사 3/3(headers=63, symbols=622, violations=0) 및 설치 Core 4/4 PASS. P28 6/6(100%) 완료."
     },
     {
       "id": "P29-00",

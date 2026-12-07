@@ -2,6 +2,7 @@
 // 및 바이너리 AOT 사전 컴파일 Parity/성능 벤치마크·Hot Reload 계약 테스트.
 
 #include <graphics-ui/core/gxml_advanced.hpp>
+#include <graphics-ui/core/gxml_diagnostics.hpp>
 #include <graphics-ui/core/official_themes.hpp>
 #include <graphics-ui/core/ui_control_runtime.hpp>
 
@@ -556,6 +557,53 @@ Button.cycle {
             expect(static_cast<bool>(r_narrow) && r_narrow->extended.width == 140.0 && !r_narrow->extended.height.has_value(),
                    "@media max-width:768px switched cleanly");
         }
+    }
+
+    // 11) P28-06: 통합 진단(파일·행·열·코드·심각도·수정 후보·Compiler/LSP JSON) 및 공통 도구 메타데이터 검증.
+    {
+        // 11-a) 오류 + 경고 혼합 진단(태그 불일치 GXML001, 중복 id 경고 GXML101, 알 수 없는 GCSS 속성 GCSS003, 빈 규칙 경고 GCSS101).
+        const std::string bad_gxml = "<Panel id=\"dup\">\n  <Button id=\"dup\"></Panel>";
+        const std::string bad_gcss = "Button {}\nPanel { unknown-prop: 10px; }";
+        const auto rep = analyzeGxmlGcssWithDiagnostics("views/main.gxml", bad_gxml, "styles/main.gcss", bad_gcss);
+        expect(rep.hasErrors() && !rep.package.has_value(), "Diagnostics report errors and withhold package");
+        expect(rep.errorCount() >= 2u && rep.warningCount() >= 2u, "Distinguishes errors and warnings");
+        const std::string compiler_txt = rep.toCompilerText();
+        const std::string lsp_json = rep.toLspDiagnosticsJson();
+        expect(compiler_txt.find("views/main.gxml:2:") != std::string::npos &&
+               compiler_txt.find("GXML001") != std::string::npos &&
+               compiler_txt.find("GXML101") != std::string::npos &&
+               compiler_txt.find("GCSS003") != std::string::npos &&
+               compiler_txt.find("GCSS101") != std::string::npos &&
+               compiler_txt.find("suggestion:") != std::string::npos,
+               "Compiler text diagnostic includes file/line/col/code/suggestions");
+        expect(lsp_json.find("\"severity\":1") != std::string::npos &&
+               lsp_json.find("\"severity\":2") != std::string::npos &&
+               lsp_json.find("\"code\":\"GXML001\"") != std::string::npos,
+               "LSP JSON diagnostic includes severity/code/range");
+
+        // 11-b) 순환 변수 진단(GCSS004).
+        const auto cyc_rep = analyzeGxmlGcssWithDiagnostics(
+            "views/ok.gxml", "<Panel id=\"ok\"/>",
+            "styles/cyc.gcss", ":root { --x: var(--y); --y: var(--x); }");
+        expect(cyc_rep.hasErrors() && cyc_rep.toCompilerText().find("GCSS004") != std::string::npos,
+               "Circular CSS variable produces GCSS004 diagnostic");
+
+        // 11-c) 정상 문서 진단 0건 + 패키지 반환.
+        const auto ok_rep = analyzeGxmlGcssWithDiagnostics(
+            "views/ok.gxml", "<Panel id=\"ok\"><Button id=\"go\" text=\"Go\"/></Panel>",
+            "styles/ok.gcss", "Button { color: #ffffff; width: 120px; }");
+        expect(!ok_rep.hasErrors() && ok_rep.warningCount() == 0u && ok_rep.package.has_value(),
+               "Clean GXML/GCSS produces zero diagnostics and valid package");
+
+        // 11-d) Compiler/Designer/LSP 공통 메타데이터 검증.
+        const std::string meta_json = GxmlToolingMetadata::exportMetadataJson();
+        expect(GxmlToolingMetadata::standardControlTags().size() >= 50u &&
+               GxmlToolingMetadata::standardGcssProperties().size() >= 25u &&
+               meta_json.find("\"CodeEditor\"") != std::string::npos &&
+               meta_json.find("\"background-gradient\"") != std::string::npos &&
+               meta_json.find("\"focus-visible\"") != std::string::npos &&
+               meta_json.find("\"accent\"") != std::string::npos,
+               "Shared tooling metadata JSON exports all controls, properties, pseudos, and theme tokens");
     }
 
     if (g_failures == 0) {

@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 62,
-  "symbol_count": 618,
+  "header_count": 63,
+  "symbol_count": 622,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -1483,6 +1483,37 @@
         {
           "kind": "struct",
           "name": "GxmlValueConverter"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/gxml_diagnostics.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/gxml_advanced.hpp",
+        "cstddef",
+        "cstdint",
+        "optional",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "GxmlDiagnostic"
+        },
+        {
+          "kind": "struct",
+          "name": "GxmlDiagnosticReport"
+        },
+        {
+          "kind": "enum_class",
+          "name": "GxmlDiagnosticSeverity"
+        },
+        {
+          "kind": "class",
+          "name": "GxmlToolingMetadata"
         }
       ]
     },
