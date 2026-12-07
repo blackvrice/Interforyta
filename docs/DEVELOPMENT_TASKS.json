@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P24-02",
+  "focus": "P20-03",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3143,16 +3143,19 @@
       "id": "P24-02",
       "phase": "P24",
       "title": "Graphics UI Designer 확장 및 Theme Designer 양방향 동기화",
-      "status": "planned",
+      "status": "done",
       "scope": "Theme Explorer, Color/Typography/Control Style/Material/Shadow/Animation Editor, Light/Dark·DPI·Accessibility Preview, GCSS 양방향 동기화 및 Theme Package Builder",
       "prerequisites": [
         "P24-01"
       ],
       "acceptance": "Designer 내 테마 복제·편집·GCSS 동기화·패키지 내보내기 및 오류 입력 복구 통과",
-      "tests": "Designer & Theme Designer integration tests",
-      "evidence": [],
+      "tests": "core_theme_designer_contracts PASS (clone, visual edit, undo/redo, 2-way GCSS sync, error preservation, package+AOT export) + Core CTest 3/3 PASS + test_p19_public_api_audit.py 3/3 PASS (headers=55, symbols=536, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS",
+      "evidence": [
+        "THEME_SYSTEM_SPEC.md",
+        "FRAMEWORK_SUPPORT_MATRIX.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료(2026-12-07): ThemeDesignerSession(복제·시각편집·Undo/Redo·양방향 GCSS 동기화·오류 입력 시 직전 상태 보존·WCAG 미리보기·패키지/AOT 빌더) 구현 및 검증 완료 (P24 Phase 100% 완료)."
     },
     {
       "id": "P24-03",

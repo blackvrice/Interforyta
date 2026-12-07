@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 54,
-  "symbol_count": 534,
+  "header_count": 55,
+  "symbol_count": 536,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -2644,6 +2644,31 @@
         {
           "kind": "class",
           "name": "TextDocumentSnapshot"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/theme_designer.hpp",
+      "includes": [
+        "graphics-ui/core/control_templates.hpp",
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/theme_engine.hpp",
+        "graphics-ui/core/theme_package.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "enum_class",
+          "name": "ThemeColorSlot"
+        },
+        {
+          "kind": "class",
+          "name": "ThemeDesignerSession"
         }
       ]
     },
