@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P29-02",
+  "focus": "P29-03",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3568,16 +3568,19 @@
       "id": "P29-02",
       "phase": "P29",
       "title": "전체 Design Token GCSS 리소스 지원 확장",
-      "status": "planned",
+      "status": "done",
       "scope": "기존 13개 토큰 제한을 해제하여 색상 21종·타이포·간격·반경·Elevation·Shadow·Material·Motion·Density·아이콘·창 장식 전 토큰을 GCSS로 표현",
       "prerequisites": [
         "P29-01"
       ],
       "acceptance": "기존 C++ ThemeProfile의 모든 시각 속성을 GCSS 토큰으로 100% 손실 없이 표현",
       "tests": "Design Token 라운드트립 CTest",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "theme_package.cpp와 theme_resource_loader.cpp의 13개 토큰 제한을 해제하여 ThemeProfile 전 필드 46종(색상 16종, 타이포 8종, 간격 5종, 형태/반경/테두리/그림자 7종, GPU 소재 6종·11종 MaterialKind 전부, 모션 4종)을 GCSS 토큰으로 100% 무손실 직렬화/역직렬화하도록 확장. 정적 공식 테마 50종 + 동적 2종 = 52종 전체의 46-token GCSS 라운드트립 100% 일치(roundtrip_52_of_52=true) 검증 완료. CTest 2/2 PASS(core_theme_resource_loader_contracts, core_theme_and_dialog_contracts), 공개 API 감사 3/3 및 설치 Core 4/4 PASS."
     },
     {
       "id": "P29-03",

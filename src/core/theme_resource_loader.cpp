@@ -88,9 +88,39 @@ ThemeProfile makeMinimalSafeFallbackTheme(bool dark) {
     return p;
 }
 
+std::string_view shapeStyleName(ControlShapeStyle s) noexcept {
+    switch (s) {
+    case ControlShapeStyle::flat: return "flat";
+    case ControlShapeStyle::elevated: return "elevated";
+    case ControlShapeStyle::glossy: return "glossy";
+    case ControlShapeStyle::rounded: return "rounded";
+    case ControlShapeStyle::translucent: return "translucent";
+    case ControlShapeStyle::classic_bevel: return "classic_bevel";
+    }
+    return "rounded";
+}
+
+std::string_view materialKindName(MaterialKind k) noexcept {
+    switch (k) {
+    case MaterialKind::solid: return "solid";
+    case MaterialKind::gradient: return "gradient";
+    case MaterialKind::acrylic_inspired: return "acrylic_inspired";
+    case MaterialKind::mica_inspired: return "mica_inspired";
+    case MaterialKind::frosted_glass: return "frosted_glass";
+    case MaterialKind::aero_glass: return "aero_glass";
+    case MaterialKind::liquid_glass_inspired: return "liquid_glass_inspired";
+    case MaterialKind::glossy: return "glossy";
+    case MaterialKind::metallic: return "metallic";
+    case MaterialKind::matte: return "matte";
+    case MaterialKind::transparent: return "transparent";
+    }
+    return "solid";
+}
+
 std::string exportThemeProfileToTokensGcss(const ThemeProfile& p) {
     std::ostringstream oss;
     oss << ":root {\n"
+        // 1) 색상 16종.
         << "  --color-background: " << colorToHex(p.colors.background) << ";\n"
         << "  --color-surface: " << colorToHex(p.colors.surface) << ";\n"
         << "  --color-surface-elevated: " << colorToHex(p.colors.surface_elevated) << ";\n"
@@ -107,7 +137,41 @@ std::string exportThemeProfileToTokensGcss(const ThemeProfile& p) {
         << "  --color-error: " << colorToHex(p.colors.error) << ";\n"
         << "  --color-warning: " << colorToHex(p.colors.warning) << ";\n"
         << "  --color-success: " << colorToHex(p.colors.success) << ";\n"
+        // 2) 타이포그래피 8종.
+        << "  --font-ui-family: \"" << p.typography.ui_family << "\";\n"
+        << "  --font-mono-family: \"" << p.typography.mono_family << "\";\n"
+        << "  --font-display-size: " << p.typography.display_size << "px;\n"
+        << "  --font-heading-size: " << p.typography.heading_size << "px;\n"
+        << "  --font-body-size: " << p.typography.body_size << "px;\n"
+        << "  --font-caption-size: " << p.typography.caption_size << "px;\n"
+        << "  --font-regular-weight: " << p.typography.regular_weight << ";\n"
+        << "  --font-bold-weight: " << p.typography.bold_weight << ";\n"
+        // 3) 간격 5종.
+        << "  --spacing-unit: " << p.spacing.unit << "px;\n"
+        << "  --spacing-control-padding-x: " << p.spacing.control_padding_x << "px;\n"
+        << "  --spacing-control-padding-y: " << p.spacing.control_padding_y << "px;\n"
+        << "  --spacing-item-gap: " << p.spacing.item_gap << "px;\n"
+        << "  --spacing-section-gap: " << p.spacing.section_gap << "px;\n"
+        // 4) 형태·모서리·테두리·그림자 7종.
+        << "  --shape-style: " << shapeStyleName(p.shape.control_style) << ";\n"
+        << "  --radius-small: " << p.shape.radius_small << "px;\n"
         << "  --radius-medium: " << p.shape.radius_medium << "px;\n"
+        << "  --radius-large: " << p.shape.radius_large << "px;\n"
+        << "  --border-width: " << p.shape.border_width << "px;\n"
+        << "  --focus-ring-width: " << p.shape.focus_ring_width << "px;\n"
+        << "  --elevation-shadow-radius: " << p.shape.elevation_shadow_radius << "px;\n"
+        // 5) GPU 소재 6종.
+        << "  --material-kind: " << materialKindName(p.surface_material.kind) << ";\n"
+        << "  --material-blur: " << p.surface_material.blur_radius << "px;\n"
+        << "  --material-tint-opacity: " << p.surface_material.tint_opacity << ";\n"
+        << "  --material-noise-opacity: " << p.surface_material.noise_opacity << ";\n"
+        << "  --material-specular-highlight: " << p.surface_material.specular_highlight << ";\n"
+        << "  --material-fallback-color: " << colorToHex(p.surface_material.fallback_color) << ";\n"
+        // 6) 모션 4종.
+        << "  --motion-short-ms: " << p.motion.short_ms << "ms;\n"
+        << "  --motion-medium-ms: " << p.motion.medium_ms << "ms;\n"
+        << "  --motion-long-ms: " << p.motion.long_ms << "ms;\n"
+        << "  --motion-reduced: " << (p.motion.reduced_motion ? "true" : "false") << ";\n"
         << "}\n";
     return oss.str();
 }

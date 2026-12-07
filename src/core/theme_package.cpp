@@ -22,7 +22,7 @@ std::string_view trimWs(std::string_view s) noexcept {
 
 bool parseDouble(std::string_view s, double& out) noexcept {
     s = trimWs(s);
-    if (s.ends_with("px") || s.ends_with("pt")) {
+    if (s.ends_with("px") || s.ends_with("pt") || s.ends_with("ms")) {
         s.remove_suffix(2);
     }
     if (s.empty()) return false;
@@ -31,6 +31,14 @@ bool parseDouble(std::string_view s, double& out) noexcept {
     if (ec != std::errc{} || ptr != s.data() + s.size()) return false;
     out = v;
     return true;
+}
+
+std::string unquoteToken(std::string_view s) {
+    s = trimWs(s);
+    if (s.size() >= 2 && ((s.front() == '"' && s.back() == '"') || (s.front() == '\'' && s.back() == '\''))) {
+        s = s.substr(1, s.size() - 2);
+    }
+    return std::string(s);
 }
 
 std::uint64_t fnv1a64(std::span<const std::uint8_t> bytes) noexcept {
@@ -125,11 +133,23 @@ Result<ThemeProfile> loadThemeFromPackageBundle(
             return {};
         };
 
+        auto applyDouble = [&](double& target, double min_v, double max_v = 1e9) -> Result<void> {
+            double v = 0.0;
+            if (!parseDouble(val, v) || v < min_v || v > max_v) return std::unexpected(ErrorCode::invalid_argument);
+            target = v;
+            return {};
+        };
+
+        // 1) 색상 16종.
         if (key == "--color-background") {
             if (auto r = applyColor(profile.colors.background); !r) return std::unexpected(r.error());
         } else if (key == "--color-surface") {
             if (auto r = applyColor(profile.colors.surface); !r) return std::unexpected(r.error());
             profile.surface_material.fallback_color = profile.colors.surface;
+        } else if (key == "--color-surface-elevated") {
+            if (auto r = applyColor(profile.colors.surface_elevated); !r) return std::unexpected(r.error());
+        } else if (key == "--color-surface-variant") {
+            if (auto r = applyColor(profile.colors.surface_variant); !r) return std::unexpected(r.error());
         } else if (key == "--color-primary") {
             if (auto r = applyColor(profile.colors.primary); !r) return std::unexpected(r.error());
         } else if (key == "--color-on-primary") {
@@ -137,33 +157,59 @@ Result<ThemeProfile> loadThemeFromPackageBundle(
         } else if (key == "--color-accent") {
             if (auto r = applyColor(profile.colors.accent); !r) return std::unexpected(r.error());
             profile.colors.focus_ring = profile.colors.accent;
-        } else if (key == "--color-text-primary") {
-            if (auto r = applyColor(profile.colors.text_primary); !r) return std::unexpected(r.error());
         } else if (key == "--color-border") {
             if (auto r = applyColor(profile.colors.border); !r) return std::unexpected(r.error());
-        } else if (key == "--radius-medium") {
-            double v = 0.0;
-            if (!parseDouble(val, v) || v < 0.0) return std::unexpected(ErrorCode::invalid_argument);
-            profile.shape.radius_medium = v;
+        } else if (key == "--color-divider") {
+            if (auto r = applyColor(profile.colors.divider); !r) return std::unexpected(r.error());
+        } else if (key == "--color-text-primary") {
+            if (auto r = applyColor(profile.colors.text_primary); !r) return std::unexpected(r.error());
+        } else if (key == "--color-text-secondary") {
+            if (auto r = applyColor(profile.colors.text_secondary); !r) return std::unexpected(r.error());
+        } else if (key == "--color-text-disabled") {
+            if (auto r = applyColor(profile.colors.text_disabled); !r) return std::unexpected(r.error());
+        } else if (key == "--color-focus-ring") {
+            if (auto r = applyColor(profile.colors.focus_ring); !r) return std::unexpected(r.error());
+        } else if (key == "--color-error") {
+            if (auto r = applyColor(profile.colors.error); !r) return std::unexpected(r.error());
+        } else if (key == "--color-warning") {
+            if (auto r = applyColor(profile.colors.warning); !r) return std::unexpected(r.error());
+        } else if (key == "--color-success") {
+            if (auto r = applyColor(profile.colors.success); !r) return std::unexpected(r.error());
+        // 2) 타이포그래피 8종.
+        } else if (key == "--font-ui-family") {
+            profile.typography.ui_family = unquoteToken(val);
+            if (profile.typography.ui_family.empty()) return std::unexpected(ErrorCode::invalid_argument);
+        } else if (key == "--font-mono-family") {
+            profile.typography.mono_family = unquoteToken(val);
+            if (profile.typography.mono_family.empty()) return std::unexpected(ErrorCode::invalid_argument);
+        } else if (key == "--font-display-size") {
+            if (auto r = applyDouble(profile.typography.display_size, 1.0); !r) return std::unexpected(r.error());
+        } else if (key == "--font-heading-size") {
+            if (auto r = applyDouble(profile.typography.heading_size, 1.0); !r) return std::unexpected(r.error());
         } else if (key == "--font-body-size") {
+            if (auto r = applyDouble(profile.typography.body_size, 1.0); !r) return std::unexpected(r.error());
+        } else if (key == "--font-caption-size") {
+            if (auto r = applyDouble(profile.typography.caption_size, 1.0); !r) return std::unexpected(r.error());
+        } else if (key == "--font-regular-weight") {
             double v = 0.0;
-            if (!parseDouble(val, v) || v <= 0.0) return std::unexpected(ErrorCode::invalid_argument);
-            profile.typography.body_size = v;
-        } else if (key == "--material-blur") {
+            if (!parseDouble(val, v) || v < 100.0 || v > 900.0) return std::unexpected(ErrorCode::invalid_argument);
+            profile.typography.regular_weight = static_cast<std::uint16_t>(v);
+        } else if (key == "--font-bold-weight") {
             double v = 0.0;
-            if (!parseDouble(val, v) || v < 0.0) return std::unexpected(ErrorCode::invalid_argument);
-            profile.surface_material.blur_radius = v;
-        } else if (key == "--material-tint-opacity") {
-            double v = 0.0;
-            if (!parseDouble(val, v) || v < 0.0 || v > 1.0) return std::unexpected(ErrorCode::invalid_argument);
-            profile.surface_material.tint_opacity = v;
-        } else if (key == "--material-kind") {
-            if (val == "solid") profile.surface_material.kind = MaterialKind::solid;
-            else if (val == "acrylic") profile.surface_material.kind = MaterialKind::acrylic_inspired;
-            else if (val == "mica") profile.surface_material.kind = MaterialKind::mica_inspired;
-            else if (val == "frosted_glass") profile.surface_material.kind = MaterialKind::frosted_glass;
-            else if (val == "glossy") profile.surface_material.kind = MaterialKind::glossy;
-            else return std::unexpected(ErrorCode::invalid_argument);
+            if (!parseDouble(val, v) || v < 100.0 || v > 900.0) return std::unexpected(ErrorCode::invalid_argument);
+            profile.typography.bold_weight = static_cast<std::uint16_t>(v);
+        // 3) 간격 5종.
+        } else if (key == "--spacing-unit") {
+            if (auto r = applyDouble(profile.spacing.unit, 0.0); !r) return std::unexpected(r.error());
+        } else if (key == "--spacing-control-padding-x") {
+            if (auto r = applyDouble(profile.spacing.control_padding_x, 0.0); !r) return std::unexpected(r.error());
+        } else if (key == "--spacing-control-padding-y") {
+            if (auto r = applyDouble(profile.spacing.control_padding_y, 0.0); !r) return std::unexpected(r.error());
+        } else if (key == "--spacing-item-gap") {
+            if (auto r = applyDouble(profile.spacing.item_gap, 0.0); !r) return std::unexpected(r.error());
+        } else if (key == "--spacing-section-gap") {
+            if (auto r = applyDouble(profile.spacing.section_gap, 0.0); !r) return std::unexpected(r.error());
+        // 4) 형태·반경·테두리·그림자 7종.
         } else if (key == "--shape-style") {
             if (val == "flat") profile.shape.control_style = ControlShapeStyle::flat;
             else if (val == "elevated") profile.shape.control_style = ControlShapeStyle::elevated;
@@ -171,6 +217,59 @@ Result<ThemeProfile> loadThemeFromPackageBundle(
             else if (val == "rounded") profile.shape.control_style = ControlShapeStyle::rounded;
             else if (val == "translucent") profile.shape.control_style = ControlShapeStyle::translucent;
             else if (val == "classic_bevel") profile.shape.control_style = ControlShapeStyle::classic_bevel;
+            else return std::unexpected(ErrorCode::invalid_argument);
+        } else if (key == "--radius-small") {
+            if (auto r = applyDouble(profile.shape.radius_small, 0.0); !r) return std::unexpected(r.error());
+        } else if (key == "--radius-medium") {
+            if (auto r = applyDouble(profile.shape.radius_medium, 0.0); !r) return std::unexpected(r.error());
+        } else if (key == "--radius-large") {
+            if (auto r = applyDouble(profile.shape.radius_large, 0.0); !r) return std::unexpected(r.error());
+        } else if (key == "--border-width") {
+            if (auto r = applyDouble(profile.shape.border_width, 0.0); !r) return std::unexpected(r.error());
+        } else if (key == "--focus-ring-width") {
+            if (auto r = applyDouble(profile.shape.focus_ring_width, 0.0); !r) return std::unexpected(r.error());
+        } else if (key == "--elevation-shadow-radius") {
+            if (auto r = applyDouble(profile.shape.elevation_shadow_radius, 0.0); !r) return std::unexpected(r.error());
+        // 5) GPU 소재 6종(11종 MaterialKind 전체 지원).
+        } else if (key == "--material-kind") {
+            if (val == "solid") profile.surface_material.kind = MaterialKind::solid;
+            else if (val == "gradient") profile.surface_material.kind = MaterialKind::gradient;
+            else if (val == "acrylic" || val == "acrylic_inspired") profile.surface_material.kind = MaterialKind::acrylic_inspired;
+            else if (val == "mica" || val == "mica_inspired") profile.surface_material.kind = MaterialKind::mica_inspired;
+            else if (val == "frosted_glass") profile.surface_material.kind = MaterialKind::frosted_glass;
+            else if (val == "aero_glass") profile.surface_material.kind = MaterialKind::aero_glass;
+            else if (val == "liquid_glass" || val == "liquid_glass_inspired") profile.surface_material.kind = MaterialKind::liquid_glass_inspired;
+            else if (val == "glossy") profile.surface_material.kind = MaterialKind::glossy;
+            else if (val == "metallic") profile.surface_material.kind = MaterialKind::metallic;
+            else if (val == "matte") profile.surface_material.kind = MaterialKind::matte;
+            else if (val == "transparent") profile.surface_material.kind = MaterialKind::transparent;
+            else return std::unexpected(ErrorCode::invalid_argument);
+        } else if (key == "--material-blur") {
+            if (auto r = applyDouble(profile.surface_material.blur_radius, 0.0); !r) return std::unexpected(r.error());
+        } else if (key == "--material-tint-opacity") {
+            if (auto r = applyDouble(profile.surface_material.tint_opacity, 0.0, 1.0); !r) return std::unexpected(r.error());
+        } else if (key == "--material-noise-opacity") {
+            if (auto r = applyDouble(profile.surface_material.noise_opacity, 0.0, 1.0); !r) return std::unexpected(r.error());
+        } else if (key == "--material-specular-highlight") {
+            if (auto r = applyDouble(profile.surface_material.specular_highlight, 0.0, 1.0); !r) return std::unexpected(r.error());
+        } else if (key == "--material-fallback-color") {
+            if (auto r = applyColor(profile.surface_material.fallback_color); !r) return std::unexpected(r.error());
+        // 6) 모션 4종.
+        } else if (key == "--motion-short-ms") {
+            double v = 0.0;
+            if (!parseDouble(val, v) || v < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+            profile.motion.short_ms = static_cast<std::uint32_t>(v);
+        } else if (key == "--motion-medium-ms") {
+            double v = 0.0;
+            if (!parseDouble(val, v) || v < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+            profile.motion.medium_ms = static_cast<std::uint32_t>(v);
+        } else if (key == "--motion-long-ms") {
+            double v = 0.0;
+            if (!parseDouble(val, v) || v < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+            profile.motion.long_ms = static_cast<std::uint32_t>(v);
+        } else if (key == "--motion-reduced") {
+            if (val == "true" || val == "1") profile.motion.reduced_motion = true;
+            else if (val == "false" || val == "0") profile.motion.reduced_motion = false;
             else return std::unexpected(ErrorCode::invalid_argument);
         }
     }

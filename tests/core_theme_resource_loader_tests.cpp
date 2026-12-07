@@ -116,8 +116,63 @@ int main() {
     expect(fb.used_safe_fallback && !fb.loaded_from_gcss_gxml && fb.profile.id == "graphics.safe.dark",
            "loadOrFallback safely falls back to minimal safe dark theme");
 
+    // 5) P29-02: 정적 공식 테마 50종 + 동적 2종 = 52종 전체의 46개 Design Token GCSS 무손실 라운드트립 동등성 검증!
+    {
+        auto clean_mgr_u = ThemeManager::create();
+        expect(static_cast<bool>(clean_mgr_u), "Clean ThemeManager created");
+        if (clean_mgr_u) {
+            auto& cmgr = **clean_mgr_u;
+            expect(static_cast<bool>(registerAllOfficialThemes(cmgr)), "All 50 static themes registered");
+            std::vector<ThemeProfile> all_profiles;
+            for (const auto& tid : cmgr.registeredThemeIds()) {
+                auto tp = cmgr.getTheme(tid);
+                if (tp) all_profiles.push_back(*tp);
+            }
+            all_profiles.push_back(makeMaterial3DynamicTheme(RenderColor{22, 163, 74, 255}, false));
+            all_profiles.push_back(makeMaterial3DynamicTheme(RenderColor{22, 163, 74, 255}, true));
+            expect(all_profiles.size() == 52u, "Collected all 52 canonical themes (50 static + 2 dynamic)");
+
+            std::size_t exact_matches = 0;
+            for (const auto& orig : all_profiles) {
+                ThemeResourceDocument doc{};
+                doc.manifest.id = "rt." + orig.id;
+                doc.manifest.version = "1.0.0";
+                doc.manifest.min_graphics_ui_version = "1.0.0";
+                doc.manifest.license = "MIT";
+                doc.manifest.resource_files = {"tokens.gcss"};
+                doc.display_name = orig.display_name;
+                doc.design_language = orig.design_language;
+                doc.variant = orig.variant;
+                doc.tokens_gcss = exportThemeProfileToTokensGcss(orig);
+                doc.manifest.total_bytes = doc.tokens_gcss.size();
+
+                auto reloaded = ThemeResourceLoader::loadFromDocument(doc, cmgr);
+                if (!reloaded) {
+                    std::cerr << "FAIL: GCSS roundtrip failed to load theme " << orig.id << "\n";
+                    ++g_failures;
+                    continue;
+                }
+                const auto& r = reloaded->profile;
+                const bool same =
+                    (r.colors == orig.colors) &&
+                    (r.typography == orig.typography) &&
+                    (r.spacing == orig.spacing) &&
+                    (r.shape == orig.shape) &&
+                    (r.surface_material == orig.surface_material) &&
+                    (r.motion == orig.motion);
+                if (!same) {
+                    std::cerr << "FAIL: GCSS 46-token roundtrip mismatch for theme " << orig.id << "\n";
+                    ++g_failures;
+                } else {
+                    ++exact_matches;
+                }
+            }
+            expect(exact_matches == 52u, "All 52 canonical themes passed 100% lossless 46-token GCSS roundtrip");
+        }
+    }
+
     if (g_failures == 0) {
-        std::cout << "core_theme_resource_loader_contracts PASS (safe_fallback_wcag=true, doc_loader=true, disk_loader=true, manager_compat=true)\n";
+        std::cout << "core_theme_resource_loader_contracts PASS (safe_fallback_wcag=true, doc_loader=true, disk_loader=true, manager_compat=true, roundtrip_52_of_52=true)\n";
         return 0;
     }
     std::cerr << "core_theme_resource_loader_contracts FAILED (" << g_failures << " failures)\n";
