@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P35-05",
+  "focus": "P35-06",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4282,7 +4282,7 @@
       "id": "P35-05",
       "phase": "P35",
       "title": "GCSS/GXML 테마 성능 비교 검증 (C++ vs GCSS Runtime vs GCSS/GXML AOT)",
-      "status": "planned",
+      "status": "done",
       "scope": "동일 하드웨어에서 Startup/Theme Load/Switch/Style/Template/Layout/CPU·GPU Frame/Memory/Binary·Package Size/Hot Reload Latency 비교 및 회귀 수정",
       "prerequisites": [
         "P29-14",
@@ -4291,9 +4291,12 @@
       ],
       "acceptance": "AOT 테마가 기존 C++ 테마 대비 성능 회귀 기준 이내임을 실측 봉인",
       "tests": "테마 파이프라인 3-Way 벤치마크",
-      "evidence": [],
+      "evidence": [
+        "P35_05_THEME_3WAY_BENCHMARK.md",
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료 (Windows D3D12 GTX 1660 SUPER + WARP validation=true 3-Way 실측 봉인). gui_sdk_p35_theme_3way_benchmark (CTest sdk_p35_theme_3way_benchmark_warp 1/1 PASS)에서 C++ Built-in vs GCSS Runtime Disk vs .guit v2 Binary AOT 3-Way 비교 완료. 물리 GPU(GTX 1660 SUPER, 1080p): Load P50 cpp 0.0001ms / gcss 0.3712ms / aot 0.0007ms (GCSS 대비 약 530x 고속), Switch P50 <=0.0001ms, CPU Build(100ctrl) P50 0.1337/0.1242/0.1254ms, 1080p Present Wall P50 3.6084/3.6078/3.2657ms, GPU Timestamp P50 0.7290/0.7287/0.5957ms(회귀 0%), 패키지 크기 4,609B -> 432B (90.6% 절감), Hot Reload P50 0.4247ms. WARP validation=true 오류 0건 및 JSON/MD 증거 봉인 완료."
     },
     {
       "id": "P35-06",
