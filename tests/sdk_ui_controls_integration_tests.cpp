@@ -51,14 +51,12 @@ int main(int argc, char** argv) {
     if (!host_res) return 1;
     auto& host = **host_res;
 
-    // 루트 컨테이너(UniformGrid / Column 혼합 레이아웃).
+    // 루트 컨테이너(뷰포트 크기에 자동 반응).
     UiElementSpec root{};
     root.id = "root";
     root.control_kind = UiControlKind::panel;
     root.layout_mode = UiLayoutMode::flow_column;
     root.focusable = false;
-    root.layout_style.preferred_width = 640.0;
-    root.layout_style.preferred_height = 480.0;
     root.layout_style.gap = 8.0;
     root.layout_style.padding = LayoutInsets{12.0, 12.0, 12.0, 12.0};
     if (!host.createElement(root)) return 2;
@@ -127,9 +125,15 @@ int main(int argc, char** argv) {
 
     auto renderNow = [&](std::uint32_t w, std::uint32_t h) -> std::uint64_t {
         auto dl = host.buildDisplayListForViewport({static_cast<double>(w), static_cast<double>(h)}, 1);
-        if (!dl) return 0;
+        if (!dl) {
+            std::cerr << "  [renderNow] buildDisplayListForViewport failed err=" << static_cast<int>(dl.error()) << "\n";
+            return 0;
+        }
         auto out = renderer.render(*dl, OffscreenTarget{w, h, Format::rgba8_unorm, mgr->activeTheme().colors.background});
-        if (!out) return 0;
+        if (!out) {
+            std::cerr << "  [renderNow] renderer.render failed: " << out.error().message << "\n";
+            return 0;
+        }
         const auto* img = std::get_if<OffscreenImage>(&*out);
         return img ? hashImage(*img) : 0;
     };
@@ -208,11 +212,69 @@ int main(int argc, char** argv) {
         return 6;
     }
 
+    // F) P27-03: 메뉴/팝업 Z-Order, 화면 경계 반전, 외부 클릭, Escape, 키보드 실행, GPU 합성 검증!
+    // 뷰포트 (960, 720)의 우하단 근처에 ContextMenu를 열어 화면 경계 반전/클램프 확인.
+    UiOverlaySurfaceSpec ctx_menu{};
+    ctx_menu.id = "ctx_menu";
+    ctx_menu.kind = UiControlKind::context_menu;
+    ctx_menu.anchor = LayoutRect{900.0, 680.0, 20.0, 20.0};
+    ctx_menu.preferred_size = LayoutSize{180.0, 120.0};
+    ctx_menu.items = {"Cut", "Copy", "Paste"};
+    ctx_menu.modal = true;
+    ctx_menu.dismiss_on_outside_click = true;
+    ctx_menu.dismiss_on_escape = true;
+    auto ov_bounds = host.openOverlay(ctx_menu);
+    if (!ov_bounds || ov_bounds->x + ov_bounds->width > 960.0 || ov_bounds->y + ov_bounds->height > 720.0) {
+        std::cerr << "FAIL: Overlay screen-edge flip/clamp failed\n";
+        return 7;
+    }
+
+    // 오버레이가 열린 상태의 GPU 렌더링 지문이 이전과 달라야 함(최상위 Z-Order 합성 실증!).
+    const auto h_overlay = renderNow(960, 720);
+    if (h_overlay == 0 || h_overlay == h_dpi15) {
+        std::cerr << "FAIL: GPU render did not composite top-level overlay\n";
+        return 7;
+    }
+
+    // 모달 오버레이 밖(10, 10)을 클릭하면 외부 클릭으로 닫히고 이전 포커스("combo")가 복원되어야 함.
+    if (!host.dispatchPointerDown(10.0, 10.0) || !host.openOverlayIds().empty() ||
+        host.focusedElementId() != "combo") {
+        std::cerr << "FAIL: Outside-click dismiss or focus restoration failed\n";
+        return 7;
+    }
+
+    // CommandPalette를 열고 Down -> Enter로 2번째 명령 실행 + 자동 닫기 검증.
+    UiOverlaySurfaceSpec palette{};
+    palette.id = "cmd_palette";
+    palette.kind = UiControlKind::command_palette;
+    palette.anchor = LayoutRect{200.0, 80.0, 300.0, 0.0};
+    palette.preferred_size = LayoutSize{300.0, 140.0};
+    palette.items = {"Build Project", "Switch Theme", "Open Settings"};
+    palette.modal = true;
+    std::string executed_cmd;
+    host.onEvent("cmd_palette", UiEventKind::click, [&](const UiEvent& ev) {
+        if (ev.value && std::holds_alternative<std::string>(*ev.value)) {
+            executed_cmd = std::get<std::string>(*ev.value);
+        }
+    });
+    if (!host.openOverlay(palette)) return 7;
+    if (!host.dispatchKeyDown(40) || !host.dispatchKeyDown(13) ||
+        executed_cmd != "Switch Theme" || !host.openOverlayIds().empty()) {
+        std::cerr << "FAIL: CommandPalette keyboard navigation/execution failed\n";
+        return 7;
+    }
+
+    // Escape(27) 키 닫기 검증.
+    if (!host.openOverlay(ctx_menu) || !host.dispatchKeyDown(27) || !host.openOverlayIds().empty()) {
+        std::cerr << "FAIL: Escape key overlay dismiss failed\n";
+        return 7;
+    }
+
     std::cout << "sdk_ui_controls_integration PASS "
               << "(adapter=" << (use_warp ? "WARP" : "Hardware")
               << ", validation=" << (use_validation ? "true" : "false")
               << ", elements=" << host.elementCount()
               << ", semantic_nodes=" << host.semanticSnapshot().nodes.size()
-              << ", distinct_states=4/4)\n";
+              << ", distinct_states=5/5, overlay_menu_zorder=true)\n";
     return 0;
 }

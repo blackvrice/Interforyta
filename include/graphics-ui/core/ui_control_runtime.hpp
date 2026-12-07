@@ -103,6 +103,34 @@ enum class UiControlKind : std::uint8_t {
     font_picker,
     search_box,
     breadcrumb,
+    menu_bar,
+    context_menu,
+    toolbar,
+    status_bar,
+    ribbon,
+    command_palette,
+    tooltip,
+    popup,
+    flyout,
+    toast,
+    notification_panel,
+    drawer,
+    accordion,
+    wizard,
+    docking_panel,
+};
+
+// 최상위 Z-Order 오버레이(메뉴·팝업·플라이아웃·커맨드 팔레트·토스트·드로어) 스펙이다.
+struct UiOverlaySurfaceSpec {
+    std::string id;
+    UiControlKind kind{UiControlKind::popup};
+    LayoutRect anchor{};
+    LayoutSize preferred_size{200.0, 140.0};
+    std::vector<std::string> items;
+    bool modal{false};
+    bool dismiss_on_outside_click{true};
+    bool dismiss_on_escape{true};
+    bool non_interactive{false};
 };
 
 // 공통 12종 레이아웃 배치 모드다.
@@ -200,7 +228,15 @@ public:
     [[nodiscard]] std::string capturedElementId() const;
     [[nodiscard]] ThemeControlState visualStateOf(std::string_view id) const;
 
-    // 6) Accessibility SemanticTree Snapshot.
+    // 6) Overlay, Menu, Popup, Toast, CommandPalette Z-Order Stack.
+    [[nodiscard]] Result<LayoutRect> openOverlay(UiOverlaySurfaceSpec spec);
+    [[nodiscard]] Result<void> closeOverlay(std::string_view id);
+    [[nodiscard]] bool closeTopOverlay();
+    [[nodiscard]] std::vector<std::string> openOverlayIds() const;
+    [[nodiscard]] std::optional<LayoutRect> overlayBounds(std::string_view id) const;
+    [[nodiscard]] std::optional<std::size_t> overlaySelectedIndex(std::string_view id) const;
+
+    // 7) Accessibility SemanticTree Snapshot.
     [[nodiscard]] SemanticSnapshot semanticSnapshot() const;
 
 private:

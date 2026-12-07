@@ -10,6 +10,7 @@ namespace {
 constexpr KeyCode kBackspaceKey = 8;
 constexpr KeyCode kTabKey = 9;
 constexpr KeyCode kEnterKey = 13;
+constexpr KeyCode kEscapeKey = 27;
 constexpr KeyCode kSpaceKey = 32;
 constexpr KeyCode kLeftKey = 37;
 constexpr KeyCode kUpKey = 38;
@@ -157,6 +158,29 @@ struct BindingEntry {
     BindingMode mode{BindingMode::one_way};
 };
 
+struct OverlayEntry {
+    UiOverlaySurfaceSpec spec;
+    LayoutRect bounds{};
+    std::size_t selected_index{0};
+    std::string previous_focus_id;
+};
+
+LayoutRect computeClampedOverlayBounds(const UiOverlaySurfaceSpec& spec, LayoutSize viewport) noexcept {
+    const double w = std::max(1.0, std::min(spec.preferred_size.width, viewport.width > 0.0 ? viewport.width : spec.preferred_size.width));
+    const double h = std::max(1.0, std::min(spec.preferred_size.height, viewport.height > 0.0 ? viewport.height : spec.preferred_size.height));
+    double x = spec.anchor.x;
+    double y = spec.anchor.y + spec.anchor.height;
+    if (viewport.width > 0.0 && x + w > viewport.width) {
+        // 오른쪽 경계 초과 시 앵커 왼쪽으로 반전 후 클램프.
+        x = std::clamp(spec.anchor.x + spec.anchor.width - w, 0.0, std::max(0.0, viewport.width - w));
+    }
+    if (viewport.height > 0.0 && y + h > viewport.height) {
+        // 아래쪽 경계 초과 시 앵커 위쪽으로 반전 후 클램프.
+        y = std::clamp(spec.anchor.y - h, 0.0, std::max(0.0, viewport.height - h));
+    }
+    return LayoutRect{std::max(0.0, x), std::max(0.0, y), w, h};
+}
+
 } // namespace
 
 PropertyMetadataRegistry::PropertyMetadataRegistry() {
@@ -192,6 +216,7 @@ struct UiControlHost::Impl {
     std::vector<ElementRecord> elements;
     std::unordered_map<std::string, std::size_t> id_index;
     std::vector<BindingEntry> bindings;
+    std::vector<OverlayEntry> overlays;
     std::unordered_map<std::string, std::vector<std::pair<UiEventKind, UiEventHandler>>> handlers;
 
     std::uint64_t next_key{1};
@@ -620,12 +645,53 @@ Result<DisplayList> UiControlHost::buildDisplayListForViewport(LayoutSize viewpo
         draw_storage.push_back(std::move(*draws));
         rnodes.push_back(RenderNode{elem.handle, false, draw_storage.back(), {}});
     }
+    // 활성 오버레이(메뉴·팝업·플라이아웃·토스트·커맨드 팔레트)를 최상위 Z-Order로 마지막에 합성한다.
+    if (!impl_->overlays.empty() && !rnodes.empty()) {
+        auto& last_draws = draw_storage.back();
+        const auto& last_bounds = impl_->elements.back().arranged_bounds;
+        for (const auto& ov : impl_->overlays) {
+            const bool can_use_last =
+                (ov.bounds.x >= last_bounds.x) && (ov.bounds.y >= last_bounds.y);
+            auto& target_draws = can_use_last ? last_draws : draw_storage.front();
+            const LayoutRect local_ov = can_use_last
+                ? LayoutRect{ov.bounds.x - last_bounds.x, ov.bounds.y - last_bounds.y, ov.bounds.width, ov.bounds.height}
+                : ov.bounds;
+            target_draws.push_back(FillRect{local_ov, active.colors.surface_elevated});
+            target_draws.push_back(FillRect{LayoutRect{local_ov.x, local_ov.y, local_ov.width, 3.0}, active.colors.accent});
+            ControlTemplateRenderContext ov_ctx{};
+            ov_ctx.kind = TemplateControlKind::button;
+            ov_ctx.bounds = LayoutRect{local_ov.x + 6.0, local_ov.y + 8.0,
+                                       std::max(1.0, local_ov.width - 12.0), std::min(32.0, std::max(1.0, local_ov.height - 16.0))};
+            ov_ctx.label = ov.spec.items.empty()
+                ? ov.spec.id
+                : ov.spec.items[std::min(ov.selected_index, ov.spec.items.size() - 1u)];
+            ov_ctx.state = ThemeControlState::focused;
+            ov_ctx.font = font_id;
+            auto ov_cmds = impl_->templates->renderControl(
+                active, ov_ctx, "graphics.icons.default", ThemeDensity::comfortable, EffectQuality::high);
+            if (ov_cmds) {
+                target_draws.insert(target_draws.end(), ov_cmds->begin(), ov_cmds->end());
+            }
+        }
+        rnodes.front().draws = draw_storage.front();
+        rnodes.back().draws = draw_storage.back();
+    }
     impl_->render_dirty = false;
     return buildDisplayList(*frame, rnodes);
 }
 
 std::optional<std::string> UiControlHost::hitTest(double x, double y) const {
-    // 역-페인트 순서(가장 나중에 그려진 최상위 요소 우선).
+    // 1) 최상위 Z-Order 오버레이 스택 우선 히트 테스트(non_interactive Tooltip은 통과).
+    for (auto it = impl_->overlays.rbegin(); it != impl_->overlays.rend(); ++it) {
+        if (it->spec.non_interactive) continue;
+        if (containsPoint(it->bounds, x, y)) {
+            return it->spec.id;
+        }
+        if (it->spec.modal) {
+            return std::nullopt;
+        }
+    }
+    // 2) 일반 컨트롤 역-페인트 순서 히트 테스트.
     for (auto it = impl_->elements.rbegin(); it != impl_->elements.rend(); ++it) {
         if (containsPoint(it->arranged_bounds, x, y)) {
             return it->spec.id;
@@ -656,6 +722,34 @@ Result<void> UiControlHost::dispatchPointerMove(double x, double y) {
 }
 
 Result<void> UiControlHost::dispatchPointerDown(double x, double y) {
+    // 최상위 오버레이가 열려 있는 경우 내부 클릭 처리 또는 외부 클릭(Outside Click) 닫기.
+    if (!impl_->overlays.empty()) {
+        auto& top = impl_->overlays.back();
+        if (!top.spec.non_interactive) {
+            if (containsPoint(top.bounds, x, y)) {
+                const std::string ov_id = top.spec.id;
+                std::optional<StateValue> val;
+                if (!top.spec.items.empty()) {
+                    const double row_h = top.bounds.height / static_cast<double>(top.spec.items.size());
+                    const auto idx = std::min<std::size_t>(
+                        top.spec.items.size() - 1u,
+                        static_cast<std::size_t>(std::max(0.0, (y - top.bounds.y) / std::max(1.0, row_h))));
+                    top.selected_index = idx;
+                    val = StateValue{top.spec.items[idx]};
+                }
+                impl_->emit(UiEvent{UiEventKind::click, ov_id, x, y, 0, KeyModifiers::none, val});
+                return {};
+            }
+            if (top.spec.dismiss_on_outside_click) {
+                const bool was_modal = top.spec.modal;
+                (void)closeTopOverlay();
+                if (was_modal) return {};
+            } else if (top.spec.modal) {
+                return {};
+            }
+        }
+    }
+
     const auto hit = hitTest(x, y);
     if (!hit) return {};
     auto* elem = impl_->findElem(*hit);
@@ -715,6 +809,36 @@ Result<void> UiControlHost::dispatchPointerUp(double x, double y) {
 }
 
 Result<void> UiControlHost::dispatchKeyDown(KeyCode key, KeyModifiers modifiers) {
+    // 최상위 오버레이 키보드 처리(Escape 닫기, Down/Up 항목 순환, Enter 실행 후 닫기).
+    if (!impl_->overlays.empty()) {
+        auto& top = impl_->overlays.back();
+        if (!top.spec.non_interactive) {
+            if (key == kEscapeKey && top.spec.dismiss_on_escape) {
+                (void)closeTopOverlay();
+                return {};
+            }
+            if (!top.spec.items.empty() && (key == kDownKey || key == kUpKey)) {
+                if (key == kDownKey) top.selected_index = (top.selected_index + 1u) % top.spec.items.size();
+                else top.selected_index = (top.selected_index == 0u) ? (top.spec.items.size() - 1u) : (top.selected_index - 1u);
+                impl_->render_dirty = true;
+                return {};
+            }
+            if (key == kEnterKey) {
+                const std::string ov_id = top.spec.id;
+                std::optional<StateValue> val;
+                if (top.selected_index < top.spec.items.size()) {
+                    val = StateValue{top.spec.items[top.selected_index]};
+                }
+                (void)closeTopOverlay();
+                impl_->emit(UiEvent{UiEventKind::click, ov_id, 0.0, 0.0, key, modifiers, val});
+                return {};
+            }
+            if (top.spec.modal) {
+                return {};
+            }
+        }
+    }
+
     if (key == kTabKey) {
         const bool forward = (static_cast<unsigned>(modifiers) & static_cast<unsigned>(KeyModifiers::shift)) == 0u;
         auto next = impl_->semantic->navigateFocus(forward);
@@ -832,6 +956,64 @@ std::string UiControlHost::capturedElementId() const {
 ThemeControlState UiControlHost::visualStateOf(std::string_view id) const {
     if (const auto* elem = impl_->findElem(id)) return impl_->computeVisualState(*elem);
     return ThemeControlState::normal;
+}
+
+Result<LayoutRect> UiControlHost::openOverlay(UiOverlaySurfaceSpec spec) {
+    if (spec.id.empty() || spec.preferred_size.width <= 0.0 || spec.preferred_size.height <= 0.0) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+    for (const auto& ov : impl_->overlays) {
+        if (ov.spec.id == spec.id) return std::unexpected(ErrorCode::invalid_argument);
+    }
+    const LayoutRect clamped = computeClampedOverlayBounds(spec, impl_->last_viewport);
+    impl_->overlays.push_back(OverlayEntry{std::move(spec), clamped, 0u, impl_->focused_id});
+    impl_->render_dirty = true;
+    return clamped;
+}
+
+Result<void> UiControlHost::closeOverlay(std::string_view id) {
+    const auto it = std::find_if(impl_->overlays.begin(), impl_->overlays.end(),
+                                 [id](const OverlayEntry& e) { return e.spec.id == id; });
+    if (it == impl_->overlays.end()) return std::unexpected(ErrorCode::stale_handle);
+    const std::string restore_focus = it->previous_focus_id;
+    impl_->overlays.erase(it);
+    if (impl_->overlays.empty() && !restore_focus.empty()) {
+        (void)setFocus(restore_focus);
+    }
+    impl_->render_dirty = true;
+    return {};
+}
+
+bool UiControlHost::closeTopOverlay() {
+    if (impl_->overlays.empty()) return false;
+    const std::string restore_focus = impl_->overlays.back().previous_focus_id;
+    impl_->overlays.pop_back();
+    if (impl_->overlays.empty() && !restore_focus.empty()) {
+        (void)setFocus(restore_focus);
+    }
+    impl_->render_dirty = true;
+    return true;
+}
+
+std::vector<std::string> UiControlHost::openOverlayIds() const {
+    std::vector<std::string> ids;
+    ids.reserve(impl_->overlays.size());
+    for (const auto& ov : impl_->overlays) ids.push_back(ov.spec.id);
+    return ids;
+}
+
+std::optional<LayoutRect> UiControlHost::overlayBounds(std::string_view id) const {
+    for (const auto& ov : impl_->overlays) {
+        if (ov.spec.id == id) return ov.bounds;
+    }
+    return std::nullopt;
+}
+
+std::optional<std::size_t> UiControlHost::overlaySelectedIndex(std::string_view id) const {
+    for (const auto& ov : impl_->overlays) {
+        if (ov.spec.id == id) return ov.selected_index;
+    }
+    return std::nullopt;
 }
 
 SemanticSnapshot UiControlHost::semanticSnapshot() const {
