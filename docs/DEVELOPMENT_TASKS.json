@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P33-04",
+  "focus": "P34-01",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4121,7 +4121,7 @@
       "id": "P33-04",
       "phase": "P33",
       "title": "실제 OS Native Multi-Window 및 Docking 실기 검증",
-      "status": "planned",
+      "status": "done",
       "scope": "탭 드래그->실제 OS Floating Window 생성->창 간 탭 이동->Dock Preview->재도킹->Auto-Hide->멀티 DPI->창별 테마->Device Lost/Recovery 실기 검증",
       "prerequisites": [
         "P33-01",
@@ -4129,9 +4129,11 @@
       ],
       "acceptance": "실제 Win32 다중 HWND/Swapchain 수명·교차 창 드래그·Device Lost 복구 0 누수 통과",
       "tests": "Win32 Multi-Window Docking GPU 실기 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. tests/sdk_win32_multi_window_docking_e2e_tests.cpp(sdk_win32_multi_window_docking_e2e_warp)로 실제 숨김 Win32 다중 HWND(최대 3창 동시) + 독립 D3D12 Swapchain 수명, 탭 드래그->Floating Window 생성, 창별 테마 3종(fluent2.dark/material3.light/nord.dark), 멀티 DPI(1.0/1.5/2.0), Dock Preview, 재도킹 및 즉시 Surface/HWND 파괴, Auto-Hide 오버레이, WARP Device Lost/Recovery(복구 후 다중 창 100% 픽셀 비트 일치) 및 종료 시 leaked_surfaces=0을 검증. WARP 및 물리 GTX 1660 SUPER D3D12 validation=true 양쪽 PASS + sdk_multi_window_docking_warp 회귀 PASS."
     },
     {
       "id": "P34-01",
