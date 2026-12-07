@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P31-01",
+  "focus": "P31-02",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3905,7 +3905,7 @@
       "id": "P31-01",
       "phase": "P31",
       "title": "실제 Graphics UI Designer GUI 편집기 완성",
-      "status": "planned",
+      "status": "done",
       "scope": "Visual Design Surface, Toolbox, Hierarchy/Property/Style/Resource/Event/Binding Inspector, Split View, Drag&Drop·Snap·Multi-Selection·Undo/Redo·Template 편집",
       "prerequisites": [
         "P27-02",
@@ -3913,9 +3913,11 @@
       ],
       "acceptance": "실제 GUI 창에서 시각적 편집->미리보기->Undo/Redo 동작 검증 통과",
       "tests": "Designer GUI 통합 및 GPU 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료 (2026-12-07). ui_designer_gui.hpp/.cpp에 DesignerEngine + UiControlHost + GxmlDiagnostics를 통합한 UiDesignerWorkspace 구현: 15종 Toolbox(Drag&Drop + 8px Grid Snap), Visual Design Surface(선택 바운딩 박스/4코너 리사이즈 핸들), Multi-Selection 일괄 이동/리사이즈, 6대 Inspector(Hierarchy/Property/Style/Resource/Event/Binding), ControlTemplate 편집, Split View(Design/Code/Split) 및 Core 표준 DisplayList 실시간 렌더링. CTest 3/3 PASS(core_ui_designer_gui_contracts: toolbox=15, inspectors=6/6, snap_multi_select=true, split_view=true, undo_redo=true; core_designer_engine_contracts; sdk_ui_controls_integration_warp), 실제 물리 GPU(NVIDIA GeForce GTX 1660 SUPER, D3D12, validation=true)에서 초기->Drag&Drop->Undo(초기 픽셀 100% 복원)->Redo(편집 픽셀 100% 복원) PASS(designer_gpu_undo_redo=true), 공개 API 감사 3/3 PASS(headers=66, symbols=644, violations=0), Core 설치 4/4 PASS."
     },
     {
       "id": "P31-02",

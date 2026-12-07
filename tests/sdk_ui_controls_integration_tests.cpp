@@ -3,6 +3,7 @@
 
 #include <graphics-ui/core/official_themes.hpp>
 #include <graphics-ui/core/theme_resource_loader.hpp>
+#include <graphics-ui/core/ui_designer_gui.hpp>
 #include <graphics-ui/core/ui_control_runtime.hpp>
 #include <graphics-ui/sdk/renderer.hpp>
 
@@ -392,11 +393,46 @@ int main(int argc, char** argv) {
         }
     }
 
+    // I) P31-01: Graphics UI Designer GUI 실제 GPU 렌더링(초기 -> Toolbox Drag&Drop -> Undo 복원 -> Redo 복원).
+    {
+        auto ws_res = UiDesignerWorkspace::create(mgr, tpl);
+        if (!ws_res) return 11;
+        auto& ws = **ws_res;
+        if (!ws.loadDocument(
+                "<Window id=\"dWin\" x=\"16\" y=\"16\" width=\"360\" height=\"220\">"
+                "<Button id=\"dBtn\" label=\"Run\" x=\"24\" y=\"40\" width=\"112\" height=\"36\"/></Window>",
+                "Button { background: #2563eb; color: #ffffff; }")) {
+            return 11;
+        }
+        auto renderWs = [&]() -> std::uint64_t {
+            auto dl = ws.renderDesignerGui(LayoutSize{640.0, 400.0});
+            if (!dl) return 0;
+            auto out = renderer.render(*dl, OffscreenTarget{640, 400, Format::rgba8_unorm, mgr->activeTheme().colors.background});
+            if (!out) return 0;
+            const auto* img = std::get_if<OffscreenImage>(&*out);
+            return img ? hashImage(*img) : 0;
+        };
+        const auto h_init = renderWs();
+        if (!ws.dropToolboxItem("dWin", "TextBox", "dInput", 160.0, 40.0)) return 11;
+        ws.clearSelection();
+        const auto h_drop = renderWs();
+        if (!ws.undo()) return 11;
+        ws.clearSelection();
+        const auto h_undo = renderWs();
+        if (!ws.redo()) return 11;
+        ws.clearSelection();
+        const auto h_redo = renderWs();
+        if (h_init == 0 || h_drop == 0 || h_init == h_drop || h_undo != h_init || h_redo != h_drop) {
+            std::cerr << "FAIL: P31-01 Designer GUI GPU pixel edit/undo/redo mismatch\n";
+            return 11;
+        }
+    }
+
     std::cout << "sdk_ui_controls_integration PASS "
               << "(adapter=" << (use_warp ? "WARP" : "Hardware")
               << ", validation=" << (use_validation ? "true" : "false")
               << ", elements=" << host.elementCount()
               << ", semantic_nodes=" << host.semanticSnapshot().nodes.size()
-              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true, gcss_ctrl_states=4/4, theme_gpu_parity=3/3)\n";
+              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true, gcss_ctrl_states=4/4, theme_gpu_parity=3/3, designer_gpu_undo_redo=true)\n";
     return 0;
 }

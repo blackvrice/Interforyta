@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 65,
-  "symbol_count": 638,
+  "header_count": 66,
+  "symbol_count": 644,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -3375,6 +3375,51 @@
         {
           "kind": "struct",
           "name": "UiOverlaySurfaceSpec"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/ui_designer_gui.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/designer_engine.hpp",
+        "graphics-ui/core/gxml_advanced.hpp",
+        "graphics-ui/core/gxml_diagnostics.hpp",
+        "graphics-ui/core/render.hpp",
+        "graphics-ui/core/ui_control_runtime.hpp",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "unordered_map",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "DesignerHierarchyNode"
+        },
+        {
+          "kind": "struct",
+          "name": "DesignerInspectorSnapshot"
+        },
+        {
+          "kind": "struct",
+          "name": "DesignerSnapConfig"
+        },
+        {
+          "kind": "struct",
+          "name": "DesignerToolboxItem"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DesignerViewMode"
+        },
+        {
+          "kind": "class",
+          "name": "UiDesignerWorkspace"
         }
       ]
     },
