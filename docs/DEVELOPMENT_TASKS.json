@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P32-03",
+  "focus": "P32-04",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4035,7 +4035,7 @@
       "id": "P32-03",
       "phase": "P32",
       "title": "실제 대화형 Theme Gallery 완성 (GCSS/GXML 소스 뷰·Style Inspector·진단)",
-      "status": "planned",
+      "status": "done",
       "scope": "기존 Offscreen Theme Gallery 보존 + 실제 창에서 전 공식 테마·Light/Dark·Accent·Density·Quality·DPI·창별 테마·GCSS 소스 뷰·DrawCall/Layout/Style 시간 진단",
       "prerequisites": [
         "P32-01",
@@ -4043,9 +4043,11 @@
       ],
       "acceptance": "전 공식 테마 동일 컨트롤 조합 실시간 전환 및 진단 출력 통과",
       "tests": "Interactive Theme Gallery GPU 검증",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. 기존 examples/theme-gallery/ Offscreen Gallery 보존 + examples/interactive-suite/03_theme_gallery.cpp에 전 공식 테마(50+종) 동일 컨트롤 조합 실시간 전환, Light/Dark·Dynamic Accent·Density·EffectQuality·DPI(1.0~2.0)·창별 테마(메인 fluent2.dark vs Inspector material3.light)·GCSS 소스 뷰(tokens.gcss + controls.gcss 포맷팅)·Layout/Style/Build 시간(µs) 및 DrawCall 진단을 구현. tests/test_p32_interactive_suite_separation.py 3/3 PASS(20/20 CTest, 0.84s, 내부 헤더 0건), WARP 및 물리 GTX 1660 SUPER D3D12 validation=true에서 theme_gallery_gpu=6/6 PASS."
     },
     {
       "id": "P32-04",

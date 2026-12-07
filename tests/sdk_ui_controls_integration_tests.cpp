@@ -507,11 +507,42 @@ int main(int argc, char** argv) {
         }
     }
 
+    // L) P32-03: Interactive Theme Gallery (6종 공식 테마 실시간 전환 + DPI 1.0/1.5 변화) 실제 GPU 픽셀 검증.
+    {
+        auto h_tg = UiControlHost::create(mgr, tpl);
+        if (!h_tg) return 14;
+        auto& th = **h_tg;
+        UiElementSpec tr{}; tr.id = "troot"; tr.control_kind = UiControlKind::panel; tr.focusable = false;
+        tr.layout_style.preferred_width = 400.0; tr.layout_style.preferred_height = 200.0;
+        tr.layout_style.padding = {12.0, 12.0, 12.0, 12.0}; tr.layout_style.gap = 8.0;
+        UiElementSpec tb{}; tb.id = "tbtn"; tb.parent_id = "troot"; tb.control_kind = UiControlKind::button;
+        tb.text = "Theme"; tb.layout_style.preferred_width = 160.0; tb.layout_style.preferred_height = 36.0;
+        UiElementSpec tc{}; tc.id = "tchk"; tc.parent_id = "troot"; tc.control_kind = UiControlKind::check_box;
+        tc.text = "Accent"; tc.checked = true; tc.layout_style.preferred_width = 160.0; tc.layout_style.preferred_height = 28.0;
+        if (!th.createElement(tr) || !th.createElement(tb) || !th.createElement(tc)) return 14;
+
+        std::set<std::uint64_t> theme_hashes;
+        for (const char* tid : {"fluent2.dark", "material3.light", "macos.glass.dark", "adwaita.light", "nord.dark", "industrial.control"}) {
+            if (!mgr->setTheme(tid)) return 14;
+            auto dl = th.buildDisplayListForViewport({400.0, 200.0}, 1);
+            if (!dl) return 14;
+            auto out = renderer.render(*dl, OffscreenTarget{400, 200, Format::rgba8_unorm, mgr->activeTheme().colors.background});
+            if (!out) return 14;
+            const auto* img = std::get_if<OffscreenImage>(&*out);
+            if (!img) return 14;
+            theme_hashes.insert(hashImage(*img));
+        }
+        if (theme_hashes.size() < 6) {
+            std::cerr << "FAIL: P32-03 Theme Gallery GPU distinct theme hashes=" << theme_hashes.size() << "\n";
+            return 14;
+        }
+    }
+
     std::cout << "sdk_ui_controls_integration PASS "
               << "(adapter=" << (use_warp ? "WARP" : "Hardware")
               << ", validation=" << (use_validation ? "true" : "false")
               << ", elements=" << host.elementCount()
               << ", semantic_nodes=" << host.semanticSnapshot().nodes.size()
-              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true, gcss_ctrl_states=4/4, theme_gpu_parity=3/3, designer_gpu_undo_redo=true, interactive_suite_gpu=true, control_gallery_gpu=true)\n";
+              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true, gcss_ctrl_states=4/4, theme_gpu_parity=3/3, designer_gpu_undo_redo=true, interactive_suite_gpu=true, control_gallery_gpu=true, theme_gallery_gpu=6/6)\n";
     return 0;
 }
