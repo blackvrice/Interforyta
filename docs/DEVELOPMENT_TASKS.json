@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P21-02",
+  "focus": "P22-01",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3033,16 +3033,19 @@
       "id": "P21-02",
       "phase": "P21",
       "title": "분리형 Control Template 및 테마 구성 요소 조합 시스템",
-      "status": "planned",
+      "status": "done",
       "scope": "Design Language × Color Scheme × Control Template × Typography × Icon Pack × Material Pack × Motion Pack 독립 조합, 상속·부분 오버라이드 및 조합 호환성/접근성 대비 자동 검증",
       "prerequisites": [
         "P21-01"
       ],
       "acceptance": "서로 다른 디자인 언어·색상·아이콘 조합 및 대비 검증 테스트 통과",
-      "tests": "Control Template 조합 계약 CTest",
-      "evidence": [],
+      "tests": "core_control_templates_contracts PASS (5 styles + independent composition + WCAG audit + icon pack + template override) + Core CTest 3/3 PASS + test_p19_public_api_audit.py 3/3 PASS (headers=52, symbols=533, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS",
+      "evidence": [
+        "THEME_SYSTEM_SPEC.md",
+        "FRAMEWORK_SUPPORT_MATRIX.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료(2026-12-07): 분리형 ControlTemplateRegistry, ThemeIconPack, composeThemeProfile 독립 조합 및 auditThemeComposition WCAG 대비 자동 검증 완료 (P21 Phase 100% 완료)."
     },
     {
       "id": "P22-01",

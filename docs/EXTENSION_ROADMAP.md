@@ -223,7 +223,7 @@
 | ID | 현재 상태 | 상세 상태/차단 조건 | 범위 | 선행 작업 | 완료 기준 | 테스트 | 증거 |
 |---|---|---|---|---|---|---|---|
 | **P21-01** Theme Engine, Design Tokens, System Adaptive Theme 및 1단계 공식 내장 테마 6종 | 완료 | 완료(2026-12-07): 공통 Theme Engine 및 1단계 6종 공식 테마 구현·검증 완료. | ThemeManager, ThemeProfile, ThemeColorPalette/Typography/Spacing/Shape/Material/Motion 토큰, 11종 ThemeControlState 시각 해석, WCAG 2.1 대비율 검증, EffectQuality Fallback, SystemAdaptiveTheme, 창별 테마 오버라이드, 외부 테마 패키지 보안 검증, Style/Resource 어댑터 및 1단계 6종(Graphics Modern/Classic/High Contrast Light·Dark) | P20-00 | 6종 내장 테마 WCAG AA/AAA 통과, 런타임 전환/창별 오버라이드/소재 품질 강등/외부 패키지 보안 검증 CTest PASS, 공개 API 0 위반 | core_theme_and_dialog_contracts PASS + Core CTest 6/6 PASS + test_p19_public_api_audit.py 3/3 PASS (headers=49, symbols=494, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS | [THEME_SYSTEM_SPEC.md](THEME_SYSTEM_SPEC.md) · [FRAMEWORK_SUPPORT_MATRIX.md](FRAMEWORK_SUPPORT_MATRIX.md) |
-| **P21-02** 분리형 Control Template 및 테마 구성 요소 조합 시스템 | 미진행(착수 가능) | 미진행. | Design Language × Color Scheme × Control Template × Typography × Icon Pack × Material Pack × Motion Pack 독립 조합, 상속·부분 오버라이드 및 조합 호환성/접근성 대비 자동 검증 | P21-01 | 서로 다른 디자인 언어·색상·아이콘 조합 및 대비 검증 테스트 통과 | Control Template 조합 계약 CTest | 미확보 |
+| **P21-02** 분리형 Control Template 및 테마 구성 요소 조합 시스템 | 완료 | 완료(2026-12-07): 분리형 ControlTemplateRegistry, ThemeIconPack, composeThemeProfile 독립 조합 및 auditThemeComposition WCAG 대비 자동 검증 완료 (P21 Phase 100% 완료). | Design Language × Color Scheme × Control Template × Typography × Icon Pack × Material Pack × Motion Pack 독립 조합, 상속·부분 오버라이드 및 조합 호환성/접근성 대비 자동 검증 | P21-01 | 서로 다른 디자인 언어·색상·아이콘 조합 및 대비 검증 테스트 통과 | core_control_templates_contracts PASS (5 styles + independent composition + WCAG audit + icon pack + template override) + Core CTest 3/3 PASS + test_p19_public_api_audit.py 3/3 PASS (headers=52, symbols=533, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS | [THEME_SYSTEM_SPEC.md](THEME_SYSTEM_SPEC.md) · [FRAMEWORK_SUPPORT_MATRIX.md](FRAMEWORK_SUPPORT_MATRIX.md) |
 
 ## P22 — GPU Material & Effect System
 
@@ -235,7 +235,7 @@
 
 | ID | 현재 상태 | 상세 상태/차단 조건 | 범위 | 선행 작업 | 완료 기준 | 테스트 | 증거 |
 |---|---|---|---|---|---|---|---|
-| **P23-01** 2단계 핵심 디자인 시스템 테마 (Material 3, Fluent 2, macOS Modern, Adwaita, Breeze) | 미진행(선행 대기) | 미진행. 미완료 선행: P21-02, P22-01. | Material 3 Light/Dark/Dynamic(Accent 기반 팔레트·Tonal Surface·Elevation), Fluent 2 Light/Dark/Compact, macOS Modern Light/Dark, GNOME Adwaita Light/Dark, KDE Breeze Light/Dark 독립 구현 및 OS 무관 런타임 전환 검증 | P21-02, P22-01 | 각 테마 전 컨트롤 상태·접근성 대비·DPI·스크린샷 회귀·GPU 누수 0 및 라이선스 출처 문서화 통과 | Theme visual regression 및 contrast/leak 자동 검증 | 미확보 |
+| **P23-01** 2단계 핵심 디자인 시스템 테마 (Material 3, Fluent 2, macOS Modern, Adwaita, Breeze) | 미진행(선행 대기) | 미진행. 미완료 선행: P22-01. | Material 3 Light/Dark/Dynamic(Accent 기반 팔레트·Tonal Surface·Elevation), Fluent 2 Light/Dark/Compact, macOS Modern Light/Dark, GNOME Adwaita Light/Dark, KDE Breeze Light/Dark 독립 구현 및 OS 무관 런타임 전환 검증 | P21-02, P22-01 | 각 테마 전 컨트롤 상태·접근성 대비·DPI·스크린샷 회귀·GPU 누수 0 및 라이선스 출처 문서화 통과 | Theme visual regression 및 contrast/leak 자동 검증 | 미확보 |
 | **P23-02** 3단계 GPU 소재 및 추가 OS 스타일 테마 (Aero, Aqua, macOS Glass, Metro, GTK/Qt) | 미진행(선행 대기) | 미진행. 미완료 선행: P23-01. | Aero Glass/Basic, Aqua Classic/Brushed Metal, macOS Glass Light/Dark, Metro Light/Dark, GTK Classic, Qt Fusion 스타일 독립 구현 | P23-01 | GPU 소재 품질별 렌더링·Fallback 및 스크린샷 회귀 통과 | GPU material theme regression | 미확보 |
 | **P23-03** 4단계 인기 디자인 시스템·전문 애플리케이션·접근성 테마 패키지 | 미진행(선행 대기) | 미진행. 미완료 선행: P23-01. | Material 2, IBM Carbon, Ant Design, Bootstrap, GitHub Primer, Shadcn, Nord, Catppuccin, Dracula, Visual Studio/JetBrains Inspired, Game Editor Dark, Industrial Control, Data Analytics, Large Text/Reduced Motion/Low Resource | P23-01 | 선택형 테마 패키지로 분리 빌드·검증 및 접근성 대비 통과 | Optional theme pack validation & contrast suite | 미확보 |
 
@@ -243,7 +243,7 @@
 
 | ID | 현재 상태 | 상세 상태/차단 조건 | 범위 | 선행 작업 | 완료 기준 | 테스트 | 증거 |
 |---|---|---|---|---|---|---|---|
-| **P24-01** 외부 Theme Package 규격·보안 로더·선택 배포 및 AOT 테마 컴파일 | 미진행(선행 대기) | 미진행. 미완료 선행: P21-02, P23-01. | manifest.json + GCSS/GXML/Materials/Icons/LICENSE 패키지 포맷, 경로·크기·셰이더 보안 검증, 선택 설치/제거 및 AOT 테마 리소스 컴파일 | P21-02, P23-01 | 외부 테마 패키지 로드/언로드, 부정 패키지 거부, AOT↔Runtime parity 통과 | Theme package security & AOT parity tests | 미확보 |
+| **P24-01** 외부 Theme Package 규격·보안 로더·선택 배포 및 AOT 테마 컴파일 | 미진행(선행 대기) | 미진행. 미완료 선행: P23-01. | manifest.json + GCSS/GXML/Materials/Icons/LICENSE 패키지 포맷, 경로·크기·셰이더 보안 검증, 선택 설치/제거 및 AOT 테마 리소스 컴파일 | P21-02, P23-01 | 외부 테마 패키지 로드/언로드, 부정 패키지 거부, AOT↔Runtime parity 통과 | Theme package security & AOT parity tests | 미확보 |
 | **P24-02** Graphics UI Designer 확장 및 Theme Designer 양방향 동기화 | 미진행(선행 대기) | 미진행. 미완료 선행: P24-01. | Theme Explorer, Color/Typography/Control Style/Material/Shadow/Animation Editor, Light/Dark·DPI·Accessibility Preview, GCSS 양방향 동기화 및 Theme Package Builder | P24-01 | Designer 내 테마 복제·편집·GCSS 동기화·패키지 내보내기 및 오류 입력 복구 통과 | Designer & Theme Designer integration tests | 미확보 |
 | **P24-03** 공식 Theme Gallery 애플리케이션 및 테마 성능 진단 도구 | 미진행(선행 대기) | 미진행. 미완료 선행: P23-01, P24-01. | 전 공식 테마에서 기본/데이터/레이아웃/메뉴/다이얼로그/Docking/편집기/GPU 소재 비교, 런타임 테마·Accent·Density·Quality·DPI 전환 및 CPU/GPU/Draw Call/메모리 진단 | P23-01, P24-01 | WARP 및 물리 GPU에서 Theme Gallery 전 테마 전환 및 진단 출력 검증 통과 | gui_theme_gallery WARP & physical GPU verification | 미확보 |
 

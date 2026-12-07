@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 51,
-  "symbol_count": 526,
+  "header_count": 52,
+  "symbol_count": 533,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -432,6 +432,53 @@
         {
           "kind": "using",
           "name": "ComponentType"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/control_templates.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "graphics-ui/core/render.hpp",
+        "graphics-ui/core/theme_engine.hpp",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "unordered_map",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "ControlTemplateRegistry"
+        },
+        {
+          "kind": "struct",
+          "name": "ControlTemplateRenderContext"
+        },
+        {
+          "kind": "using",
+          "name": "ControlTemplateRenderer"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TemplateControlKind"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeCompositionAudit"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeCompositionSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeIconPack"
         }
       ]
     },
