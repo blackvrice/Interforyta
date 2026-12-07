@@ -151,16 +151,19 @@
       "id": "P11-06",
       "phase": "P11",
       "title": "Metal 제품 렌더러",
-      "status": "planned",
+      "status": "qa_pending",
       "scope": "동일 display list, glyph/texture, borrowed context 및 Metal target",
       "prerequisites": [
         "P11-03"
       ],
       "acceptance": "실제 Metal 장치에서 동일 oracle, external texture 및 fence 수명·presentation",
       "tests": "macOS Metal physical runtime and API validation; offscreen/onscreen captures",
-      "evidence": [],
-      "blocked_conditions": "macOS Metal 실제 물리 장치 필요 (가용성 확인 후 실제 실행).",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "evidence": [
+        "LINUX_MACOS_VERIFICATION_GUIDE.md",
+        "AI_HANDOFF.md"
+      ],
+      "blocked_conditions": "macOS Metal 실제 물리 장치 필요 (소스 작성 완료, 실기 컴파일·실행 검증 대기).",
+      "status_detail": "소스·MSL 셰이더·테스트·CMake 옵션(GUI_BUILD_MACOS_METAL_RENDERER)·원스톱 검증 스크립트(tools/verify_macos_full.sh) 작성 완료(include/graphics-ui/sdk/metal_renderer.hpp, src/sdk/metal_shaders.hpp, src/sdk/metal_renderer.mm, tests/sdk_macos_metal_renderer_tests.mm). Windows 단독 호스트에서 미컴파일·미실행이므로 macOS 실기에서 bash tools/verify_macos_full.sh 실행 후 완료 판정 예정."
     },
     {
       "id": "P11-07",
@@ -4097,9 +4100,12 @@
       ],
       "acceptance": "Linux 환경에서 Vulkan·X11/Wayland·Portal·IME·AT-SPI 실기 검증 통과",
       "tests": "Linux Native 플랫폼 통합 테스트",
-      "evidence": [],
-      "blocked_conditions": "현재 Windows 단독 호스트 환경으로 Linux 데스크톱/물리 Vulkan GPU 실기 환경 필요.",
-      "status_detail": "미진행."
+      "evidence": [
+        "LINUX_MACOS_VERIFICATION_GUIDE.md",
+        "AI_HANDOFF.md"
+      ],
+      "blocked_conditions": "현재 Windows 단독 호스트 환경으로 Linux 데스크톱/물리 Vulkan GPU 실기 환경 필요 (소스 및 원스톱 검증 스크립트 준비 완료).",
+      "status_detail": "소스·테스트·CMake 옵션(GUI_BUILD_LINUX_SERVICES)·원스톱 검증 스크립트(tools/verify_linux_full.sh) 작성 완료(include/graphics-ui/platform/linux_native_services.hpp, src/platform/linux_native_services.cpp, tests/linux_native_services_tests.cpp). Linux 실기에서 bash tools/verify_linux_full.sh 실행 후 완료 판정 예정."
     },
     {
       "id": "P33-03",
@@ -4113,9 +4119,12 @@
       ],
       "acceptance": "macOS 물리 장치에서 Metal·AppKit·CoreText·Dialog 실기 검증 통과",
       "tests": "macOS Native 플랫폼 통합 테스트",
-      "evidence": [],
-      "blocked_conditions": "현재 Windows 단독 호스트 환경으로 macOS 물리 장치 및 Xcode/Metal SDK 필요.",
-      "status_detail": "미진행."
+      "evidence": [
+        "LINUX_MACOS_VERIFICATION_GUIDE.md",
+        "AI_HANDOFF.md"
+      ],
+      "blocked_conditions": "현재 Windows 단독 호스트 환경으로 macOS 물리 장치 및 Xcode/Metal SDK 필요 (소스 및 원스톱 검증 스크립트 준비 완료).",
+      "status_detail": "소스·테스트·CMake 옵션(GUI_BUILD_MACOS_SERVICES)·원스톱 검증 스크립트(tools/verify_macos_full.sh) 작성 완료(include/graphics-ui/platform/macos_native_services.hpp, src/platform/macos_native_services.mm, tests/macos_native_services_tests.mm). macOS 실기에서 bash tools/verify_macos_full.sh 실행 후 완료 판정 예정."
     },
     {
       "id": "P33-04",
