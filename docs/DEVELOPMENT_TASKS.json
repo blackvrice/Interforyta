@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P35-06",
+  "focus": "P35-07",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4302,7 +4302,7 @@
       "id": "P35-06",
       "phase": "P35",
       "title": "최종 외부 제품 통합 검증 (Desktop/GXML/C ABI/IDE/Game/Industrial/Data/Sandbox 외부 소비)",
-      "status": "planned",
+      "status": "done",
       "scope": "8종 대표 애플리케이션 및 외부 Sandbox 프로젝트가 GraphicsUI 내부 수정·의존성 없이 공개 SDK만으로 빌드·실행 통합됨을 검증",
       "prerequisites": [
         "P32-01",
@@ -4311,9 +4311,12 @@
       ],
       "acceptance": "외부 소비 프로젝트 전종 공개 SDK 독립 통합 통과",
       "tests": "외부 제품 통합 검증 스위트",
-      "evidence": [],
+      "evidence": [
+        "P35_06_EXTERNAL_PRODUCT_INTEGRATION.md",
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료 (설치 공개 SDK 1.0.0 클린 외부 빌드·실행 4/4 OK, 22.288s). tests/test_p35_external_product_integration.py에서 Desktop/GXML/IDE/Game/Industrial/Data 포함 Interactive Suite 20/20(10.821s), 순수 C11 C ABI 소비자(C11_GUI_CONSUMER_PASS, 4.976s), 완전 외부 임시 프로젝트 ExternalSandboxHostConsumer(/W4 /WX, EXTERNAL_SANDBOX_HOST_CONSUMER_PASS, 6.329s), 공개 API 감사(version=1.0.0, headers=67, symbols=655, violations=0) 및 23개 외부 소비자 소스 정적 헤더 경계 감사(금지 헤더 0건) 전수 통과 및 receipt.json 봉인. 로컬 D:\\source\\Sandbox 미존재 사실 투명 기록."
     },
     {
       "id": "P35-07",

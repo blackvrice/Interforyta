@@ -1,0 +1,64 @@
+{
+  "task": "P35-06",
+  "sdk_install_prefix": "D:\\source\\GraphicsUI\\out\\p19-10-install",
+  "local_external_sandbox_repo_present": false,
+  "categories": {
+    "desktop": [
+      "02_control_gallery",
+      "03_theme_gallery",
+      "06_dialog_gallery",
+      "07_multi_window",
+      "12_cpp_app"
+    ],
+    "gxml": [
+      "11_gxml_app",
+      "13_hybrid_app"
+    ],
+    "c_abi": [
+      "c11-consumer",
+      "19_c_abi_theme_pack"
+    ],
+    "ide": [
+      "08_docking",
+      "10_code_editor",
+      "14_designer_app"
+    ],
+    "game": [
+      "15_game_runtime_ui"
+    ],
+    "industrial": [
+      "18_industrial_dashboard"
+    ],
+    "data": [
+      "09_datagrid",
+      "16_image_viewer",
+      "17_data_visualization"
+    ],
+    "sandbox_external_host": [
+      "external_sandbox_host_consumer"
+    ]
+  },
+  "checks": {
+    "public_api_boundary_audit": {
+      "passed": true,
+      "audited_consumer_files": 23,
+      "audit_output": "[P19-10] Public API audit PASS (version=1.0.0, headers=67, symbols=655, violations=0)"
+    },
+    "interactive_suite_20_apps": {
+      "passed": true,
+      "tests_passed": 20,
+      "tests_total": 20,
+      "elapsed_seconds": 10.821
+    },
+    "pure_c11_consumer": {
+      "passed": true,
+      "marker": "C11_GUI_CONSUMER_PASS",
+      "elapsed_seconds": 4.976
+    },
+    "external_sandbox_host_consumer": {
+      "passed": true,
+      "marker": "EXTERNAL_SANDBOX_HOST_CONSUMER_PASS",
+      "elapsed_seconds": 6.329
+    }
+  }
+}
