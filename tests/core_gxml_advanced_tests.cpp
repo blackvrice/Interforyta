@@ -3,10 +3,12 @@
 
 #include <graphics-ui/core/gxml_advanced.hpp>
 #include <graphics-ui/core/official_themes.hpp>
+#include <graphics-ui/core/ui_control_runtime.hpp>
 
 #include <chrono>
 #include <cmath>
 #include <iostream>
+#include <memory>
 #include <string>
 
 using namespace graphics_ui::core;
@@ -176,6 +178,108 @@ int main() {
            "Last-good package preserved on Hot Reload failure");
     expect(static_cast<bool>(reload.applySource(2, gxml, gcss)), "Valid Hot Reload v2 applied");
     expect(reload.currentVersion() == 2 && reload.activePackage() == *runtime_pkg, "Hot Reload v2 active");
+
+    // 7) P28-01: 계층 GXML 파서 통합(중첩 트리/닫는 태그 엄격 검증/XML Escaping/주석/Namespace/Import/UserControl/Attached Property/g:if 서브트리 스킵/UiControlHost 1:1 마운트).
+    {
+        // 7-a) 잘못된 GXML 엄격 거부 검증.
+        expect(!parseGxmlGcssRuntime("<Panel><Button></Panel>", ""), "Mismatched closing tag rejected");
+        expect(!parseGxmlGcssRuntime("<Panel><Button/>", ""), "Unclosed tag rejected");
+        expect(!parseGxmlGcssRuntime("</Panel>", ""), "Orphan closing tag rejected");
+        expect(!parseGxmlGcssRuntime("<Panel id=\"a\" id=\"b\"/>", ""), "Duplicate attribute rejected");
+        expect(!parseGxmlGcssRuntime("<Panel text=\"a &unknown; b\"/>", ""), "Unknown XML entity rejected");
+        expect(!parseGxmlGcssRuntime("<!-- unclosed comment <Panel/>", ""), "Unclosed XML comment rejected");
+
+        // 7-b) 중첩 계층 + XML 선언/주석 + Entity Escaping + Namespace + Import + UserControl + Attached Property + g:if/g:for.
+        const std::string hier_gxml = R"gxml(<?xml version="1.0" encoding="UTF-8"?>
+<!-- P28-01 hierarchical document -->
+<Import src="themes/fluent2.gcss"/>
+<UserControl name="StatusCard">
+  <Panel id="card_box" width="220" height="44">
+    <Button id="card_btn" text="Card: {item}"/>
+  </Panel>
+</UserControl>
+<ui:Panel id="root" xmlns="urn:graphics-ui" xmlns:ui="urn:graphics-ui:controls" orientation="vertical">
+  <Panel id="toolbar" orientation="horizontal" width="460" height="48">
+    <Button id="save_btn" Grid.Row="0" Grid.Column="1">Save &amp; &lt;Export&gt; &#65;</Button>
+    <StatusCard id="status1" g:for="cards"/>
+  </Panel>
+  <Panel id="hidden_branch" g:if="show_secret">
+    <Button id="secret_child" text="Should be skipped"/>
+  </Panel>
+</ui:Panel>
+)gxml";
+
+        auto h_pkg = parseGxmlGcssRuntime(hier_gxml, "");
+        expect(static_cast<bool>(h_pkg), "Hierarchical GXML parses cleanly");
+        if (h_pkg) {
+            expect(h_pkg->namespaces.size() == 2u && h_pkg->namespaces.at("ui") == "urn:graphics-ui:controls",
+                   "Namespaces parsed");
+            expect(h_pkg->imports.size() == 1u && h_pkg->imports[0] == "themes/fluent2.gcss", "Imports parsed");
+            expect(h_pkg->user_controls.contains("StatusCard") && h_pkg->user_controls.at("StatusCard").size() == 2u,
+                   "UserControl definition parsed");
+            // AST 계층 parent_index 검증: root(0) -> toolbar(1) -> save_btn(2).
+            expect(h_pkg->nodes.size() >= 6u && !h_pkg->nodes[0].parent_index.has_value() &&
+                   h_pkg->nodes[0].namespace_prefix == "ui" &&
+                   h_pkg->nodes[1].parent_index == std::optional<std::uint32_t>{0u} &&
+                   h_pkg->nodes[2].parent_index == std::optional<std::uint32_t>{1u},
+                   "Nested AST parent_index accurate");
+            expect(h_pkg->nodes[2].text_template == "Save & <Export> A", "XML entity unescaping in text content");
+            expect(h_pkg->nodes[2].attributes.at("Grid.Row") == "0" &&
+                   h_pkg->nodes[2].attributes.at("Grid.Column") == "1",
+                   "Attached properties preserved");
+
+            // AOT 왕복 무손실 일치 검증.
+            auto h_aot = compileGxmlGcssToAot(hier_gxml, "");
+            expect(static_cast<bool>(h_aot), "Hierarchical GXML AOT compile succeeds");
+            if (h_aot) {
+                auto h_loaded = loadGxmlGcssFromAot(*h_aot);
+                expect(static_cast<bool>(h_loaded) && *h_loaded == *h_pkg,
+                       "Hierarchical AOT roundtrip exact parity");
+            }
+
+            // g:if false 부모 서브트리 스킵 + UserControl g:for 확장 + parent_id 검증.
+            const auto eval_res = evaluateGxmlTemplates(
+                *h_pkg,
+                {{"show_secret", false}},
+                {{"cards", {"CPU", "GPU"}}},
+                ThemeProfile{});
+            expect(static_cast<bool>(eval_res), "Hierarchical evaluateGxmlTemplates succeeds");
+            if (eval_res) {
+                bool found_secret = false;
+                bool found_gpu_card = false;
+                std::string save_btn_parent;
+                for (const auto& en : *eval_res) {
+                    if (en.id == "hidden_branch" || en.id == "secret_child") found_secret = true;
+                    if (en.id == "save_btn") save_btn_parent = en.parent_id;
+                    if (en.resolved_text == "Card: GPU") found_gpu_card = true;
+                }
+                expect(!found_secret, "Parent g:if=false skips entire child subtree");
+                expect(save_btn_parent == "toolbar", "Nested child parent_id matches toolbar");
+                expect(found_gpu_card, "UserControl instantiated inside g:for with {item} substitution");
+            }
+
+            // UiControlHost::mountGxmlPackage 1:1 계층 마운트 + 레이아웃 검증.
+            auto tm = ThemeManager::create();
+            auto tr = ControlTemplateRegistry::create();
+            if (tm && tr) {
+                std::shared_ptr<ThemeManager> tm_s = std::move(*tm);
+                std::shared_ptr<ControlTemplateRegistry> tr_s = std::move(*tr);
+                (void)registerAllOfficialThemes(*tm_s);
+                (void)tm_s->setTheme("fluent2.dark");
+                auto host_res = UiControlHost::create(tm_s, tr_s);
+                expect(static_cast<bool>(host_res), "UiControlHost created for GXML hierarchy mount");
+                if (host_res) {
+                    auto mounted = (*host_res)->mountGxmlPackage(*h_pkg, {{"show_secret", false}}, {{"cards", {"CPU", "GPU"}}});
+                    expect(static_cast<bool>(mounted) && *mounted == 7u, "Mounted 7 hierarchical runtime elements (root+toolbar+save_btn+2x2 UserControl)");
+                    auto laid = (*host_res)->layout(LayoutSize{800.0, 600.0});
+                    expect(static_cast<bool>(laid), "Hierarchical mounted GXML layouts cleanly");
+                    expect((*host_res)->elementBounds("save_btn").has_value() &&
+                           !(*host_res)->elementBounds("secret_child").has_value(),
+                           "Mounted runtime tree matches evaluated hierarchical AST 1:1");
+                }
+            }
+        }
+    }
 
     if (g_failures == 0) {
         std::cout << "core_gxml_advanced_contracts PASS "

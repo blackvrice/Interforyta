@@ -521,26 +521,52 @@ Result<std::size_t> UiControlHost::mountGxmlPackage(
     auto eval = evaluateGxmlTemplates(pkg, bool_flags, repeat_lists, impl_->theme_manager->activeTheme());
     if (!eval) return std::unexpected(eval.error());
 
-    std::string root_id;
+    auto parseAttrDouble = [](const std::unordered_map<std::string, std::string>& attrs,
+                              const char* key) -> std::optional<double> {
+        const auto it = attrs.find(key);
+        if (it == attrs.end() || it->second.empty()) return std::nullopt;
+        try {
+            const double v = std::stod(it->second);
+            return std::isfinite(v) && v > 0.0 ? std::optional<double>{v} : std::nullopt;
+        } catch (...) {
+            return std::nullopt;
+        }
+    };
+
+    std::string fallback_root_id;
     std::size_t created = 0;
     for (const auto& node : *eval) {
         UiElementSpec spec{};
         spec.id = node.id;
-        spec.parent_id = root_id;
+        spec.parent_id = !node.parent_id.empty() ? node.parent_id : fallback_root_id;
         spec.kind = tagToControlKind(node.tag);
         spec.class_name = node.class_name;
         spec.text = node.resolved_text;
-        spec.layout_style.preferred_width = (root_id.empty()) ? 480.0 : 180.0;
-        spec.layout_style.preferred_height = (root_id.empty()) ? 320.0 : 36.0;
-        if (root_id.empty()) {
-            spec.layout_style.kind = LayoutKind::column;
+        const bool is_root = spec.parent_id.empty();
+        const bool is_container = (spec.kind == TemplateControlKind::card_panel);
+        if (auto w = parseAttrDouble(node.attributes, "width")) {
+            spec.layout_style.preferred_width = *w;
+        } else if (!is_root) {
+            spec.layout_style.preferred_width = 180.0;
+        }
+        if (auto h = parseAttrDouble(node.attributes, "height")) {
+            spec.layout_style.preferred_height = *h;
+        } else if (!is_root) {
+            spec.layout_style.preferred_height = 36.0;
+        }
+        if (is_root || is_container) {
+            const auto ori = node.attributes.find("orientation");
+            spec.layout_mode = (ori != node.attributes.end() && ori->second == "horizontal")
+                ? UiLayoutMode::flow_row
+                : UiLayoutMode::flow_column;
+            spec.layout_style.kind = (spec.layout_mode == UiLayoutMode::flow_row) ? LayoutKind::row : LayoutKind::column;
             spec.layout_style.gap = 8.0;
-            spec.layout_style.padding = LayoutInsets{12.0, 12.0, 12.0, 12.0};
-            spec.focusable = false;
+            spec.layout_style.padding = LayoutInsets{8.0, 8.0, 8.0, 8.0};
+            if (is_root) spec.focusable = false;
         }
         auto h = createElement(std::move(spec));
         if (!h) return std::unexpected(h.error());
-        if (root_id.empty()) root_id = node.id;
+        if (fallback_root_id.empty()) fallback_root_id = node.id;
         ++created;
     }
     return created;

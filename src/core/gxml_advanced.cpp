@@ -132,25 +132,211 @@ struct Reader {
     }
 };
 
-Result<std::vector<GxmlTemplateNode>> parseGxmlNodes(std::string_view gxml) {
-    std::vector<GxmlTemplateNode> nodes;
+bool isValidXmlNameStart(char c) noexcept {
+    const auto u = static_cast<unsigned char>(c);
+    return std::isalpha(u) || c == '_';
+}
+
+bool isValidXmlNameChar(char c) noexcept {
+    const auto u = static_cast<unsigned char>(c);
+    return std::isalnum(u) || c == '_' || c == '-' || c == '.' || c == ':';
+}
+
+bool isValidXmlName(std::string_view name) noexcept {
+    if (name.empty() || !isValidXmlNameStart(name.front())) return false;
+    for (char c : name) {
+        if (!isValidXmlNameChar(c)) return false;
+    }
+    return true;
+}
+
+void appendUtf8CodePoint(std::string& out, std::uint32_t cp) {
+    if (cp <= 0x7Fu) {
+        out.push_back(static_cast<char>(cp));
+    } else if (cp <= 0x7FFu) {
+        out.push_back(static_cast<char>(0xC0u | (cp >> 6)));
+        out.push_back(static_cast<char>(0x80u | (cp & 0x3Fu)));
+    } else if (cp <= 0xFFFFu) {
+        out.push_back(static_cast<char>(0xE0u | (cp >> 12)));
+        out.push_back(static_cast<char>(0x80u | ((cp >> 6) & 0x3Fu)));
+        out.push_back(static_cast<char>(0x80u | (cp & 0x3Fu)));
+    } else if (cp <= 0x10FFFFu) {
+        out.push_back(static_cast<char>(0xF0u | (cp >> 18)));
+        out.push_back(static_cast<char>(0x80u | ((cp >> 12) & 0x3Fu)));
+        out.push_back(static_cast<char>(0x80u | ((cp >> 6) & 0x3Fu)));
+        out.push_back(static_cast<char>(0x80u | (cp & 0x3Fu)));
+    }
+}
+
+Result<std::string> unescapeXml(std::string_view raw) {
+    std::string out;
+    out.reserve(raw.size());
     std::size_t i = 0;
+    while (i < raw.size()) {
+        if (raw[i] != '&') {
+            out.push_back(raw[i++]);
+            continue;
+        }
+        const auto semi = raw.find(';', i + 1);
+        if (semi == std::string_view::npos) {
+            return std::unexpected(ErrorCode::invalid_argument);
+        }
+        const std::string_view ent = raw.substr(i + 1, semi - i - 1);
+        if (ent == "lt") out.push_back('<');
+        else if (ent == "gt") out.push_back('>');
+        else if (ent == "amp") out.push_back('&');
+        else if (ent == "quot") out.push_back('"');
+        else if (ent == "apos") out.push_back('\'');
+        else if (ent.starts_with("#x") || ent.starts_with("#X")) {
+            std::uint32_t cp = 0;
+            const auto hex = ent.substr(2);
+            const auto [ptr, ec] = std::from_chars(hex.data(), hex.data() + hex.size(), cp, 16);
+            if (ec != std::errc{} || ptr != hex.data() + hex.size() || cp == 0 || cp > 0x10FFFFu) {
+                return std::unexpected(ErrorCode::invalid_argument);
+            }
+            appendUtf8CodePoint(out, cp);
+        } else if (ent.starts_with("#")) {
+            std::uint32_t cp = 0;
+            const auto dec = ent.substr(1);
+            const auto [ptr, ec] = std::from_chars(dec.data(), dec.data() + dec.size(), cp, 10);
+            if (ec != std::errc{} || ptr != dec.data() + dec.size() || cp == 0 || cp > 0x10FFFFu) {
+                return std::unexpected(ErrorCode::invalid_argument);
+            }
+            appendUtf8CodePoint(out, cp);
+        } else {
+            return std::unexpected(ErrorCode::invalid_argument);
+        }
+        i = semi + 1;
+    }
+    return out;
+}
+
+struct ParsedGxmlDocument {
+    std::vector<GxmlTemplateNode> nodes;
+    std::unordered_map<std::string, std::string> namespaces;
+    std::vector<std::string> imports;
+    std::unordered_map<std::string, std::vector<GxmlTemplateNode>> user_controls;
+};
+
+struct OpenTagFrame {
+    std::string full_tag;
+    std::optional<std::uint32_t> node_index;
+    bool is_user_control_def{false};
+    std::string user_control_name;
+};
+
+Result<ParsedGxmlDocument> parseGxmlHierarchy(std::string_view gxml) {
+    ParsedGxmlDocument doc;
+    std::vector<OpenTagFrame> stack;
+    std::size_t i = 0;
+
+    auto activeNodes = [&]() -> std::vector<GxmlTemplateNode>& {
+        for (auto it = stack.rbegin(); it != stack.rend(); ++it) {
+            if (it->is_user_control_def) {
+                return doc.user_controls[it->user_control_name];
+            }
+        }
+        return doc.nodes;
+    };
+
+    auto activeParentIndex = [&]() -> std::optional<std::uint32_t> {
+        for (auto it = stack.rbegin(); it != stack.rend(); ++it) {
+            if (it->is_user_control_def) return std::nullopt;
+            if (it->node_index) return it->node_index;
+        }
+        return std::nullopt;
+    };
+
     while (i < gxml.size()) {
-        while (i < gxml.size() && std::isspace(static_cast<unsigned char>(gxml[i]))) ++i;
-        if (i >= gxml.size()) break;
-        if (gxml[i] != '<') return std::unexpected(ErrorCode::invalid_argument);
-        ++i;
-        if (i < gxml.size() && gxml[i] == '/') {
-            // 닫는 태그(</Tag>) 건너뛰기.
+        // 태그 사이의 텍스트 콘텐츠 처리.
+        if (gxml[i] != '<') {
+            const auto next_lt = gxml.find('<', i);
+            const std::string_view raw_text = gxml.substr(i, next_lt == std::string_view::npos ? gxml.size() - i : next_lt - i);
+            const std::string_view trimmed = trim(raw_text);
+            if (!trimmed.empty()) {
+                if (stack.empty() || !stack.back().node_index) {
+                    return std::unexpected(ErrorCode::invalid_argument);
+                }
+                auto decoded = unescapeXml(trimmed);
+                if (!decoded) return std::unexpected(decoded.error());
+                auto& target = activeNodes()[*stack.back().node_index];
+                if (target.text_template.empty()) {
+                    target.text_template = std::move(*decoded);
+                }
+            }
+            if (next_lt == std::string_view::npos) break;
+            i = next_lt;
+            continue;
+        }
+
+        // XML 주석 <!-- ... --> 처리.
+        if (gxml.substr(i).starts_with("<!--")) {
+            const auto end_comment = gxml.find("-->", i + 4);
+            if (end_comment == std::string_view::npos) {
+                return std::unexpected(ErrorCode::invalid_argument);
+            }
+            i = end_comment + 3;
+            continue;
+        }
+
+        // XML 선언 <?xml ... ?> 처리.
+        if (gxml.substr(i).starts_with("<?")) {
+            const auto end_pi = gxml.find("?>", i + 2);
+            if (end_pi == std::string_view::npos) {
+                return std::unexpected(ErrorCode::invalid_argument);
+            }
+            i = end_pi + 2;
+            continue;
+        }
+
+        ++i; // '<' 건너뛰기.
+        if (i >= gxml.size()) return std::unexpected(ErrorCode::invalid_argument);
+
+        // 닫는 태그 </Tag> 엄격 스택 매칭 검증.
+        if (gxml[i] == '/') {
+            ++i;
             const auto close = gxml.find('>', i);
             if (close == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
+            const std::string_view closing_tag = trim(gxml.substr(i, close - i));
+            if (closing_tag.empty() || !isValidXmlName(closing_tag) || stack.empty()) {
+                return std::unexpected(ErrorCode::invalid_argument);
+            }
+            if (stack.back().full_tag != closing_tag) {
+                return std::unexpected(ErrorCode::invalid_argument);
+            }
+            stack.pop_back();
             i = close + 1;
             continue;
         }
-        const auto close = gxml.find('>', i);
-        if (close == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
+
+        // 여는 태그 또는 self-closing 태그 끝 '>' 찾기(따옴표 내부 '>' 무시).
+        std::size_t close = std::string_view::npos;
+        bool in_quote = false;
+        char quote_char = '\0';
+        for (std::size_t k = i; k < gxml.size(); ++k) {
+            const char ch = gxml[k];
+            if (in_quote) {
+                if (ch == quote_char) in_quote = false;
+            } else {
+                if (ch == '"' || ch == '\'') {
+                    in_quote = true;
+                    quote_char = ch;
+                } else if (ch == '<') {
+                    return std::unexpected(ErrorCode::invalid_argument);
+                } else if (ch == '>') {
+                    close = k;
+                    break;
+                }
+            }
+        }
+        if (close == std::string_view::npos || in_quote) {
+            return std::unexpected(ErrorCode::invalid_argument);
+        }
+
         std::string_view inside = trim(gxml.substr(i, close - i));
+        bool self_closing = false;
         if (inside.ends_with("/")) {
+            self_closing = true;
             inside.remove_suffix(1);
             inside = trim(inside);
         }
@@ -158,8 +344,13 @@ Result<std::vector<GxmlTemplateNode>> parseGxmlNodes(std::string_view gxml) {
 
         std::size_t sp = 0;
         while (sp < inside.size() && !std::isspace(static_cast<unsigned char>(inside[sp]))) ++sp;
-        GxmlTemplateNode node;
-        node.tag = std::string(inside.substr(0, sp));
+        const std::string_view full_tag = inside.substr(0, sp);
+        if (!isValidXmlName(full_tag)) {
+            return std::unexpected(ErrorCode::invalid_argument);
+        }
+
+        // 속성 파싱(중복 속성 거부 + XML Entity Escaping 해제).
+        std::unordered_map<std::string, std::string> raw_attrs;
         std::size_t p = sp;
         while (p < inside.size()) {
             while (p < inside.size() && std::isspace(static_cast<unsigned char>(inside[p]))) ++p;
@@ -167,27 +358,106 @@ Result<std::vector<GxmlTemplateNode>> parseGxmlNodes(std::string_view gxml) {
             const auto eq = inside.find('=', p);
             if (eq == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
             const auto key = trim(inside.substr(p, eq - p));
+            if (!isValidXmlName(key)) return std::unexpected(ErrorCode::invalid_argument);
             p = eq + 1;
             while (p < inside.size() && std::isspace(static_cast<unsigned char>(inside[p]))) ++p;
-            if (p >= inside.size() || inside[p] != '"') return std::unexpected(ErrorCode::invalid_argument);
-            ++p;
-            const auto end_q = inside.find('"', p);
+            if (p >= inside.size() || (inside[p] != '"' && inside[p] != '\'')) {
+                return std::unexpected(ErrorCode::invalid_argument);
+            }
+            const char q = inside[p++];
+            const auto end_q = inside.find(q, p);
             if (end_q == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
-            const auto val = inside.substr(p, end_q - p);
+            const auto raw_val = inside.substr(p, end_q - p);
             p = end_q + 1;
 
-            if (key == "id") node.id = std::string(val);
-            else if (key == "class") node.class_name = std::string(val);
-            else if (key == "g:if") node.condition_expr = std::string(val);
-            else if (key == "g:for") node.repeat_source = std::string(val);
-            else if (key == "theme") node.theme_resource_ref = std::string(val);
-            else if (key == "text") node.text_template = std::string(val);
+            auto decoded_val = unescapeXml(raw_val);
+            if (!decoded_val) return std::unexpected(decoded_val.error());
+            const std::string key_str(key);
+            if (raw_attrs.contains(key_str)) {
+                return std::unexpected(ErrorCode::invalid_argument);
+            }
+            raw_attrs.emplace(key_str, std::move(*decoded_val));
         }
-        if (node.id.empty()) node.id = node.tag + "_" + std::to_string(nodes.size());
-        nodes.push_back(std::move(node));
+
+        // Namespace 선언(xmlns / xmlns:prefix) 수집.
+        for (auto it = raw_attrs.begin(); it != raw_attrs.end(); ) {
+            if (it->first == "xmlns") {
+                doc.namespaces[""] = it->second;
+                it = raw_attrs.erase(it);
+            } else if (it->first.starts_with("xmlns:")) {
+                doc.namespaces[it->first.substr(6)] = it->second;
+                it = raw_attrs.erase(it);
+            } else {
+                ++it;
+            }
+        }
+
+        // <Import src="..."/> 지시문 처리.
+        if (full_tag == "Import") {
+            const auto src_it = raw_attrs.find("src");
+            if (src_it == raw_attrs.end() || src_it->second.empty()) {
+                return std::unexpected(ErrorCode::invalid_argument);
+            }
+            doc.imports.push_back(src_it->second);
+            if (!self_closing) {
+                stack.push_back(OpenTagFrame{std::string(full_tag), std::nullopt, false, {}});
+            }
+            i = close + 1;
+            continue;
+        }
+
+        // <UserControl name="..."/> 또는 <ControlTemplate target="..."/> 템플릿 정의 처리.
+        if (full_tag == "UserControl" || full_tag == "ControlTemplate") {
+            const std::string key_attr = (full_tag == "UserControl") ? "name" : "target";
+            const auto name_it = raw_attrs.find(key_attr);
+            if (name_it == raw_attrs.end() || name_it->second.empty()) {
+                return std::unexpected(ErrorCode::invalid_argument);
+            }
+            doc.user_controls[name_it->second].clear();
+            if (!self_closing) {
+                stack.push_back(OpenTagFrame{std::string(full_tag), std::nullopt, true, name_it->second});
+            }
+            i = close + 1;
+            continue;
+        }
+
+        GxmlTemplateNode node;
+        if (const auto colon = full_tag.find(':'); colon != std::string_view::npos) {
+            node.namespace_prefix = std::string(full_tag.substr(0, colon));
+            node.tag = std::string(full_tag.substr(colon + 1));
+        } else {
+            node.tag = std::string(full_tag);
+        }
+        node.is_content_property = (node.tag.find('.') != std::string::npos);
+        node.parent_index = activeParentIndex();
+
+        for (auto& [k, v] : raw_attrs) {
+            if (k == "id") node.id = std::move(v);
+            else if (k == "class") node.class_name = std::move(v);
+            else if (k == "g:if") node.condition_expr = std::move(v);
+            else if (k == "g:for") node.repeat_source = std::move(v);
+            else if (k == "theme") node.theme_resource_ref = std::move(v);
+            else if (k == "text") node.text_template = std::move(v);
+            else node.attributes.emplace(k, std::move(v));
+        }
+
+        auto& target_list = activeNodes();
+        if (node.id.empty()) {
+            node.id = node.tag + "_" + std::to_string(target_list.size());
+        }
+        const auto new_idx = static_cast<std::uint32_t>(target_list.size());
+        target_list.push_back(std::move(node));
+        if (!self_closing) {
+            stack.push_back(OpenTagFrame{std::string(full_tag), new_idx, false, {}});
+        }
         i = close + 1;
     }
-    return nodes;
+
+    // 닫히지 않은 태그가 남아 있으면 엄격 거부.
+    if (!stack.empty()) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+    return doc;
 }
 
 Result<void> parseGcss(std::string_view gcss,
@@ -424,13 +694,70 @@ std::string GxmlBindingEngine::lastValidationError(std::string_view node_id) con
 // Runtime Parse & Binary AOT Compiler/Loader
 // ---------------------------------------------------------------------------
 
+namespace {
+
+void writeTemplateNode(Writer& w, const GxmlTemplateNode& n) {
+    w.str(n.id);
+    w.str(n.tag);
+    w.str(n.class_name);
+    w.str(n.condition_expr);
+    w.str(n.repeat_source);
+    w.str(n.theme_resource_ref);
+    w.str(n.text_template);
+    const std::uint8_t has_parent = n.parent_index ? 1u : 0u;
+    w.pod(has_parent);
+    if (n.parent_index) w.pod(*n.parent_index);
+    w.str(n.namespace_prefix);
+    const std::uint8_t is_cp = n.is_content_property ? 1u : 0u;
+    w.pod(is_cp);
+    w.pod(static_cast<std::uint32_t>(n.attributes.size()));
+    for (const auto& [k, v] : n.attributes) {
+        w.str(k);
+        w.str(v);
+    }
+}
+
+bool readTemplateNode(Reader& r, GxmlTemplateNode& n) {
+    if (!r.str(n.id) || !r.str(n.tag) || !r.str(n.class_name) || !r.str(n.condition_expr) ||
+        !r.str(n.repeat_source) || !r.str(n.theme_resource_ref) || !r.str(n.text_template)) {
+        return false;
+    }
+    std::uint8_t has_parent = 0;
+    if (!r.pod(has_parent)) return false;
+    if (has_parent) {
+        std::uint32_t pi = 0;
+        if (!r.pod(pi)) return false;
+        n.parent_index = pi;
+    } else {
+        n.parent_index.reset();
+    }
+    if (!r.str(n.namespace_prefix)) return false;
+    std::uint8_t is_cp = 0;
+    if (!r.pod(is_cp)) return false;
+    n.is_content_property = (is_cp != 0);
+    std::uint32_t attr_count = 0;
+    if (!r.pod(attr_count) || attr_count > kMaxCount) return false;
+    n.attributes.clear();
+    for (std::uint32_t a = 0; a < attr_count; ++a) {
+        std::string k, v;
+        if (!r.str(k) || !r.str(v)) return false;
+        n.attributes.emplace(std::move(k), std::move(v));
+    }
+    return true;
+}
+
+} // namespace
+
 Result<CompiledGxmlPackage> parseGxmlGcssRuntime(std::string_view gxml_text, std::string_view gcss_text) {
-    auto nodes = parseGxmlNodes(gxml_text);
-    if (!nodes) return std::unexpected(nodes.error());
+    auto doc = parseGxmlHierarchy(gxml_text);
+    if (!doc) return std::unexpected(doc.error());
 
     CompiledGxmlPackage pkg;
     pkg.version = 1;
-    pkg.nodes = std::move(nodes.value());
+    pkg.nodes = std::move(doc->nodes);
+    pkg.namespaces = std::move(doc->namespaces);
+    pkg.imports = std::move(doc->imports);
+    pkg.user_controls = std::move(doc->user_controls);
     if (auto css_res = parseGcss(gcss_text, pkg.rules, pkg.keyframes); !css_res) {
         return std::unexpected(css_res.error());
     }
@@ -448,13 +775,7 @@ Result<std::vector<std::byte>> compileGxmlGcssToAot(std::string_view gxml_text, 
 
     w.pod(static_cast<std::uint32_t>(pkg.nodes.size()));
     for (const auto& n : pkg.nodes) {
-        w.str(n.id);
-        w.str(n.tag);
-        w.str(n.class_name);
-        w.str(n.condition_expr);
-        w.str(n.repeat_source);
-        w.str(n.theme_resource_ref);
-        w.str(n.text_template);
+        writeTemplateNode(w, n);
     }
 
     w.pod(static_cast<std::uint32_t>(pkg.rules.size()));
@@ -481,6 +802,25 @@ Result<std::vector<std::byte>> compileGxmlGcssToAot(std::string_view gxml_text, 
         w.pod(static_cast<std::uint32_t>(kf.steps.size()));
         for (const auto& st : kf.steps) {
             w.pod(st);
+        }
+    }
+
+    // Namespace / Import / UserControl 계층 메타데이터 직렬화.
+    w.pod(static_cast<std::uint32_t>(pkg.namespaces.size()));
+    for (const auto& [k, v] : pkg.namespaces) {
+        w.str(k);
+        w.str(v);
+    }
+    w.pod(static_cast<std::uint32_t>(pkg.imports.size()));
+    for (const auto& imp : pkg.imports) {
+        w.str(imp);
+    }
+    w.pod(static_cast<std::uint32_t>(pkg.user_controls.size()));
+    for (const auto& [uc_name, uc_nodes] : pkg.user_controls) {
+        w.str(uc_name);
+        w.pod(static_cast<std::uint32_t>(uc_nodes.size()));
+        for (const auto& un : uc_nodes) {
+            writeTemplateNode(w, un);
         }
     }
 
@@ -512,8 +852,7 @@ Result<CompiledGxmlPackage> loadGxmlGcssFromAot(std::span<const std::byte> aot_b
     if (!r.pod(node_count) || node_count > kMaxCount) return std::unexpected(ErrorCode::invalid_argument);
     pkg.nodes.resize(node_count);
     for (auto& n : pkg.nodes) {
-        if (!r.str(n.id) || !r.str(n.tag) || !r.str(n.class_name) || !r.str(n.condition_expr) ||
-            !r.str(n.repeat_source) || !r.str(n.theme_resource_ref) || !r.str(n.text_template)) {
+        if (!readTemplateNode(r, n)) {
             return std::unexpected(ErrorCode::invalid_argument);
         }
     }
@@ -546,6 +885,36 @@ Result<CompiledGxmlPackage> loadGxmlGcssFromAot(std::span<const std::byte> aot_b
         for (auto& st : kf.steps) {
             if (!r.pod(st)) return std::unexpected(ErrorCode::invalid_argument);
         }
+    }
+
+    std::uint32_t ns_count = 0;
+    if (!r.pod(ns_count) || ns_count > kMaxCount) return std::unexpected(ErrorCode::invalid_argument);
+    for (std::uint32_t n = 0; n < ns_count; ++n) {
+        std::string k, v;
+        if (!r.str(k) || !r.str(v)) return std::unexpected(ErrorCode::invalid_argument);
+        pkg.namespaces.emplace(std::move(k), std::move(v));
+    }
+
+    std::uint32_t imp_count = 0;
+    if (!r.pod(imp_count) || imp_count > kMaxCount) return std::unexpected(ErrorCode::invalid_argument);
+    pkg.imports.resize(imp_count);
+    for (auto& imp : pkg.imports) {
+        if (!r.str(imp)) return std::unexpected(ErrorCode::invalid_argument);
+    }
+
+    std::uint32_t uc_count = 0;
+    if (!r.pod(uc_count) || uc_count > kMaxCount) return std::unexpected(ErrorCode::invalid_argument);
+    for (std::uint32_t u = 0; u < uc_count; ++u) {
+        std::string uc_name;
+        std::uint32_t uc_node_count = 0;
+        if (!r.str(uc_name) || !r.pod(uc_node_count) || uc_node_count > kMaxCount) {
+            return std::unexpected(ErrorCode::invalid_argument);
+        }
+        std::vector<GxmlTemplateNode> uc_nodes(uc_node_count);
+        for (auto& un : uc_nodes) {
+            if (!readTemplateNode(r, un)) return std::unexpected(ErrorCode::invalid_argument);
+        }
+        pkg.user_controls.emplace(std::move(uc_name), std::move(uc_nodes));
     }
 
     if (r.pos != payload.size()) return std::unexpected(ErrorCode::invalid_argument);
@@ -584,36 +953,92 @@ Result<std::vector<GxmlEvaluatedNode>> evaluateGxmlTemplates(
         return negate ? !val : val;
     };
 
-    std::vector<GxmlEvaluatedNode> out;
-    for (const auto& node : pkg.nodes) {
-        if (!evalCondition(node.condition_expr)) continue;
-        const auto theme_color = resolveThemeColor(node.theme_resource_ref);
-        if (!node.repeat_source.empty()) {
-            const auto it = repeat_lists.find(node.repeat_source);
-            if (it == repeat_lists.end()) continue;
-            for (std::size_t idx = 0; idx < it->second.size(); ++idx) {
-                std::string text = node.text_template;
-                if (const auto pos = text.find("{item}"); pos != std::string::npos) {
-                    text.replace(pos, 6, it->second[idx]);
+    // 부모 -> 자식 인덱스 목록 구축.
+    auto evalNodeList = [&](const std::vector<GxmlTemplateNode>& src_nodes,
+                            const std::string& root_parent_id,
+                            const std::string& id_prefix,
+                            const std::string& item_value,
+                            std::vector<GxmlEvaluatedNode>& out,
+                            auto& self_ref) -> void {
+        std::vector<std::vector<std::size_t>> children(src_nodes.size());
+        std::vector<std::size_t> roots;
+        for (std::size_t idx = 0; idx < src_nodes.size(); ++idx) {
+            if (src_nodes[idx].parent_index && *src_nodes[idx].parent_index < src_nodes.size()) {
+                children[*src_nodes[idx].parent_index].push_back(idx);
+            } else {
+                roots.push_back(idx);
+            }
+        }
+
+        auto replaceItem = [](std::string text, std::string_view item) -> std::string {
+            if (item.empty()) return text;
+            std::size_t pos = 0;
+            while ((pos = text.find("{item}", pos)) != std::string::npos) {
+                text.replace(pos, 6, item);
+                pos += item.size();
+            }
+            return text;
+        };
+
+        auto visit = [&](std::size_t idx,
+                         const std::string& parent_id,
+                         const std::string& cur_prefix,
+                         const std::string& cur_item,
+                         auto& visit_ref) -> void {
+            const auto& node = src_nodes[idx];
+            if (!evalCondition(node.condition_expr)) {
+                return; // 부모 g:if가 false이면 서브트리 전체 스킵.
+            }
+            const auto theme_color = resolveThemeColor(node.theme_resource_ref);
+
+            auto emitSingle = [&](const std::string& inst_id,
+                                  const std::string& inst_item,
+                                  const std::string& child_prefix) {
+                // UserControl 템플릿 인스턴스화 지원.
+                if (const auto uc_it = pkg.user_controls.find(node.tag); uc_it != pkg.user_controls.end()) {
+                    self_ref(uc_it->second, parent_id, inst_id + "::", inst_item, out, self_ref);
+                    return;
+                }
+                std::string resolved_text = replaceItem(node.text_template, inst_item);
+                std::unordered_map<std::string, std::string> resolved_attrs;
+                resolved_attrs.reserve(node.attributes.size());
+                for (const auto& [ak, av] : node.attributes) {
+                    resolved_attrs.emplace(ak, replaceItem(av, inst_item));
                 }
                 out.push_back(GxmlEvaluatedNode{
-                    node.id + "#" + std::to_string(idx),
+                    inst_id,
                     node.tag,
                     node.class_name,
-                    std::move(text),
+                    std::move(resolved_text),
                     theme_color,
+                    parent_id,
+                    std::move(resolved_attrs),
                 });
+                for (const std::size_t cidx : children[idx]) {
+                    visit_ref(cidx, inst_id, child_prefix, inst_item, visit_ref);
+                }
+            };
+
+            const std::string base_id = cur_prefix.empty() ? node.id : (cur_prefix + node.id);
+            if (!node.repeat_source.empty()) {
+                const auto it = repeat_lists.find(node.repeat_source);
+                if (it == repeat_lists.end()) return;
+                for (std::size_t r = 0; r < it->second.size(); ++r) {
+                    const std::string inst_id = base_id + "#" + std::to_string(r);
+                    emitSingle(inst_id, it->second[r], inst_id + "/");
+                }
+            } else {
+                emitSingle(base_id, cur_item, cur_prefix);
             }
-        } else {
-            out.push_back(GxmlEvaluatedNode{
-                node.id,
-                node.tag,
-                node.class_name,
-                node.text_template,
-                theme_color,
-            });
+        };
+
+        for (const std::size_t ridx : roots) {
+            visit(ridx, root_parent_id, id_prefix, item_value, visit);
         }
-    }
+    };
+
+    std::vector<GxmlEvaluatedNode> out;
+    evalNodeList(pkg.nodes, "", "", "", out, evalNodeList);
     return out;
 }
 

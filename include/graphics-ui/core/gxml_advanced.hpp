@@ -70,7 +70,7 @@ struct GxmlBindingSpec {
     std::string validator_id;
 };
 
-// GXML 조건부(g:if)·반복(g:for)·동적 테마 리소스(theme:*) 템플릿 요소다.
+// GXML 조건부(g:if)·반복(g:for)·동적 테마 리소스(theme:*) 계층 템플릿 요소다.
 struct GxmlTemplateNode {
     std::string id;
     std::string tag;
@@ -79,16 +79,22 @@ struct GxmlTemplateNode {
     std::string repeat_source;
     std::string theme_resource_ref;
     std::string text_template;
+    std::optional<std::uint32_t> parent_index;
+    std::string namespace_prefix;
+    std::unordered_map<std::string, std::string> attributes;
+    bool is_content_property{false};
     bool operator==(const GxmlTemplateNode&) const = default;
 };
 
-// 런타임 평가 완료된 GXML 요소 인스턴스다.
+// 런타임 평가 완료된 GXML 계층 요소 인스턴스다.
 struct GxmlEvaluatedNode {
     std::string id;
     std::string tag;
     std::string class_name;
     std::string resolved_text;
     std::optional<RenderColor> resolved_theme_color;
+    std::string parent_id;
+    std::unordered_map<std::string, std::string> attributes;
     bool operator==(const GxmlEvaluatedNode&) const = default;
 };
 
@@ -141,6 +147,9 @@ struct CompiledGxmlPackage {
     std::vector<GxmlTemplateNode> nodes;
     std::vector<GcssAdvancedRule> rules;
     std::vector<GcssKeyframes> keyframes;
+    std::unordered_map<std::string, std::string> namespaces;
+    std::vector<std::string> imports;
+    std::unordered_map<std::string, std::vector<GxmlTemplateNode>> user_controls;
     bool operator==(const CompiledGxmlPackage&) const = default;
 };
 
