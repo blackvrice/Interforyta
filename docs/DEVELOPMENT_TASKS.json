@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P34-03",
+  "focus": "P35-00",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4175,16 +4175,18 @@
       "id": "P34-03",
       "phase": "P34",
       "title": "순수 C11 (.c) GUI 소비자 예제 및 외부 SDK 검증",
-      "status": "planned",
+      "status": "done",
       "scope": "C++이 아닌 순수 .c 파일로 애플리케이션·창·컨트롤·이벤트·GXML/GCSS·테마 전환·정상 종료를 수행하는 독립 find_package 소비자 예제 검증",
       "prerequisites": [
         "P34-02"
       ],
       "acceptance": "순수 C11 컴파일러(MSVC /std:c11, GCC/Clang -std=c11) 빌드 및 실행 통과",
       "tests": "순수 C11 소비자 자동화 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. examples/c11-consumer/(README.md, CMakeLists.txt, main.c) 순수 C11(.c, MSVC /std:c11 /W4 /WX, C++ 소스/헤더 0건) 독립 find_package(GraphicsUI 1.0.0 EXACT) GUI 소비자 예제를 구축하고 Application·50종 공식 테마·창·컨트롤·이벤트 콜백·텍스트 입력·GXML/GCSS 마운트·실시간 테마 전환·렌더링·정상 종료를 검증. tests/test_p34_pure_c11_consumer.py 2/2 PASS(C11_GUI_CONSUMER_PASS abi=1, themes=50, main_cmds=38, gxml_cmds=14, active_theme=material3.light). P34 3/3(100%) 완료."
     },
     {
       "id": "P35-00",
