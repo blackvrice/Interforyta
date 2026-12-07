@@ -4,7 +4,7 @@
 
 - **패키지 / 타깃:** `GraphicsUI` / `GraphicsUI::Core` (`namespace graphics_ui::core`)
 - **버전:** `1.0.0` (기본 SDK 모드: `SNAPSHOT`)
-- **공개 헤더 수:** `65`개 · **공개 심볼 수:** `635`개
+- **공개 헤더 수:** `65`개 · **공개 심볼 수:** `638`개
 - **관련 문서:** [빠른 시작 튜토리얼](QUICKSTART_TUTORIAL.md) · [지원 매트릭스 및 마이그레이션](MIGRATION_AND_SUPPORT.md) · [API/ABI/SemVer 정책](P19_API_ABI_SEMVER_POLICY.md)
 
 ## 1. Foundation, Tree, State & Resources
@@ -350,11 +350,11 @@
 - **struct:** `PlatformCapabilities`, `SystemNotificationSpec`
 - **enum_class:** `StandardPathKind`
 
-### [`<graphics-ui/core/resource_compiler.hpp>`](../include/graphics-ui/core/resource_compiler.hpp) (9 symbols)
+### [`<graphics-ui/core/resource_compiler.hpp>`](../include/graphics-ui/core/resource_compiler.hpp) (12 symbols)
 
-- **class:** `ResourceCompiler`, `ResourcePipeline`
+- **class:** `AotFormatMigrator`, `ResourceCompiler`, `ResourcePipeline`, `UnifiedAotRuntimeFactory`
 - **struct:** `CompiledResourceBundle`, `CompiledResourceEntry`, `ResourceCompileOptions`, `ResourceHotReloadReport`, `ResourceSourceEntry`
-- **enum_class:** `ResourceAssetKind`, `ResourceLoadMode`
+- **enum_class:** `AotFormatKind`, `ResourceAssetKind`, `ResourceLoadMode`
 
 ### [`<graphics-ui/core/rich_text.hpp>`](../include/graphics-ui/core/rich_text.hpp) (8 symbols)
 

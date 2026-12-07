@@ -1,4 +1,5 @@
 #include <graphics-ui/core/resource_compiler.hpp>
+#include <graphics-ui/core/theme_resource_loader.hpp>
 
 #include <algorithm>
 #include <array>
@@ -765,6 +766,379 @@ void ResourcePipeline::rebuildLocalizationIndex() {
             }
         }
     }
+}
+
+namespace {
+
+std::string documentKindToTag(DocumentKind k) {
+    switch (k) {
+        case DocumentKind::window: return "Window";
+        case DocumentKind::panel: return "Panel";
+        case DocumentKind::stack_panel: return "StackPanel";
+        case DocumentKind::grid: return "Grid";
+        case DocumentKind::flex_panel: return "FlexPanel";
+        case DocumentKind::text_block: return "Label";
+        case DocumentKind::text_box: return "TextBox";
+        case DocumentKind::button: return "Button";
+        case DocumentKind::menu_bar: return "MenuBar";
+        case DocumentKind::menu_item: return "MenuItem";
+        case DocumentKind::toolbar: return "ToolBar";
+        case DocumentKind::status_bar: return "StatusBar";
+        case DocumentKind::ribbon: return "Ribbon";
+        case DocumentKind::dialog: return "Dialog";
+        case DocumentKind::splitter: return "Splitter";
+        case DocumentKind::tab_control: return "TabControl";
+        case DocumentKind::tab_item: return "TabItem";
+        case DocumentKind::property_grid: return "PropertyGrid";
+        case DocumentKind::node_graph: return "NodeGraph";
+        case DocumentKind::virtual_canvas: return "VirtualCanvas";
+        case DocumentKind::code_editor: return "CodeEditor";
+    }
+    return "Panel";
+}
+
+GcssPseudoState documentStateToPseudo(DocumentState st) noexcept {
+    switch (st) {
+        case DocumentState::none: return GcssPseudoState::none;
+        case DocumentState::disabled: return GcssPseudoState::disabled;
+        case DocumentState::focus: return GcssPseudoState::focus;
+        case DocumentState::hover: return GcssPseudoState::hover;
+        case DocumentState::pressed: return GcssPseudoState::active;
+    }
+    return GcssPseudoState::none;
+}
+
+std::string serializeGxmlPackageToSource(const CompiledGxmlPackage& pkg) {
+    std::ostringstream oss;
+    // 간단한 계층 또는 평탄 GXML 직렬화(parent_index 기반 재귀).
+    auto emitNode = [&](auto&& self, std::size_t idx) -> void {
+        const auto& n = pkg.nodes[idx];
+        oss << "<" << n.tag;
+        if (!n.id.empty()) oss << " id=\"" << n.id << "\"";
+        if (!n.class_name.empty()) {
+            oss << " class=\"" << n.class_name << "\"";
+        }
+        for (const auto& [k, v] : n.attributes) {
+            if (k == "id" || k == "class") continue;
+            oss << " " << k << "=\"" << v << "\"";
+        }
+        std::vector<std::size_t> children;
+        for (std::size_t j = 0; j < pkg.nodes.size(); ++j) {
+            if (pkg.nodes[j].parent_index && *pkg.nodes[j].parent_index == static_cast<std::uint32_t>(idx)) {
+                children.push_back(j);
+            }
+        }
+        if (children.empty() && n.text_template.empty()) {
+            oss << "/>";
+        } else {
+            oss << ">";
+            if (!n.text_template.empty()) oss << n.text_template;
+            for (std::size_t ch : children) {
+                self(self, ch);
+            }
+            oss << "</" << n.tag << ">";
+        }
+    };
+
+    bool emitted_any = false;
+    for (std::size_t i = 0; i < pkg.nodes.size(); ++i) {
+        if (!pkg.nodes[i].parent_index) {
+            emitNode(emitNode, i);
+            emitted_any = true;
+        }
+    }
+    if (!emitted_any) return "<Panel/>";
+    return oss.str();
+}
+
+std::string themeVariantName(ThemeVariant v) {
+    switch (v) {
+        case ThemeVariant::light: return "light";
+        case ThemeVariant::dark: return "dark";
+        case ThemeVariant::high_contrast_dark: return "high_contrast_dark";
+        case ThemeVariant::high_contrast_light: return "high_contrast_light";
+    }
+    return "dark";
+}
+
+} // namespace
+
+AotFormatKind detectAotFormat(std::span<const std::uint8_t> bytes) noexcept {
+    if (bytes.size() >= 8) {
+        const std::string_view sv8(reinterpret_cast<const char*>(bytes.data()), 8);
+        if (sv8 == std::string_view("GUIIR\r\n\x1a", 8)) return AotFormatKind::document_ir_binary;
+        if (sv8 == std::string_view("GUIBC\r\n\x1a", 8)) return AotFormatKind::document_ir_bytecode;
+        if (sv8 == std::string_view("GUIHY\r\n\x1a", 8)) return AotFormatKind::document_ir_hybrid;
+    }
+    if (bytes.size() >= 4) {
+        const std::string_view sv4(reinterpret_cast<const char*>(bytes.data()), 4);
+        if (sv4 == "GUIA") return AotFormatKind::gxml_guia_v1;
+        if (sv4 == "GUIT") return AotFormatKind::theme_guit_v1;
+        if (sv4 == "GURC") return AotFormatKind::resource_bundle_gurc_v1;
+    }
+    return AotFormatKind::unknown;
+}
+
+Result<CompiledGxmlPackage> AotFormatMigrator::convertDocumentIrToGxmlPackage(const DocumentIr& ir) {
+    if (ir.document.nodes.empty()) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+
+    CompiledGxmlPackage pkg{};
+    pkg.version = 1;
+    pkg.nodes.reserve(ir.document.nodes.size());
+
+    for (std::size_t i = 0; i < ir.document.nodes.size(); ++i) {
+        const auto& dn = ir.document.nodes[i];
+        GxmlTemplateNode tn{};
+        tn.tag = documentKindToTag(dn.type);
+        tn.id = dn.id;
+        for (std::size_t ci = 0; ci < dn.classes.size(); ++ci) {
+            if (ci > 0) tn.class_name += " ";
+            tn.class_name += dn.classes[ci];
+        }
+        if (dn.parent && *dn.parent < ir.document.nodes.size()) {
+            tn.parent_index = static_cast<std::uint32_t>(*dn.parent);
+        }
+        if (!dn.text.empty()) {
+            tn.attributes["label"] = dn.text;
+            tn.text_template = dn.text;
+        }
+        if (!dn.enabled) {
+            tn.attributes["disabled"] = "true";
+        }
+        if (!dn.command.empty()) {
+            tn.attributes["command"] = dn.command;
+        }
+        if (dn.horizontal) {
+            tn.attributes["orientation"] = "horizontal";
+        }
+        pkg.nodes.push_back(std::move(tn));
+    }
+
+    std::uint32_t order = 0;
+    for (const auto& dr : ir.document.rules) {
+        if (dr.selector.empty()) continue;
+        const auto& leaf = dr.selector.back();
+        GcssAdvancedRule r{};
+        if (leaf.type) r.tag = documentKindToTag(*leaf.type);
+        r.id = leaf.id;
+        if (!leaf.classes.empty()) r.class_name = leaf.classes.front();
+        r.pseudo = documentStateToPseudo(leaf.state);
+        r.source_order = order++;
+        r.color = dr.style.color;
+        r.background = dr.style.background;
+        if (dr.style.width) r.extended.width = dr.style.width;
+        if (dr.style.height) r.extended.height = dr.style.height;
+        if (dr.style.gap) r.extended.gap = dr.style.gap;
+        if (dr.style.font_size) r.extended.font_size = dr.style.font_size;
+        if (dr.min_width || dr.max_width) {
+            GcssMediaCondition mc{};
+            mc.min_width = dr.min_width;
+            mc.max_width = dr.max_width;
+            r.media = mc;
+        }
+        pkg.rules.push_back(std::move(r));
+    }
+    return pkg;
+}
+
+Result<CompiledResourceBundle> AotFormatMigrator::migrateDocumentIrToGurc(
+    std::span<const std::byte> guir_bytes,
+    std::string_view bundle_id) {
+    const std::span<const std::uint8_t> u8(reinterpret_cast<const std::uint8_t*>(guir_bytes.data()), guir_bytes.size());
+    const AotFormatKind kind = detectAotFormat(u8);
+    Result<DocumentIr> ir = std::unexpected(ErrorCode::invalid_argument);
+    if (kind == AotFormatKind::document_ir_binary) {
+        ir = loadDocumentIr(guir_bytes);
+    } else if (kind == AotFormatKind::document_ir_bytecode) {
+        ir = loadDocumentBytecode(guir_bytes);
+    } else {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+    if (!ir) return std::unexpected(ir.error());
+
+    auto pkg = convertDocumentIrToGxmlPackage(*ir);
+    if (!pkg) return std::unexpected(pkg.error());
+
+    const std::string gxml_src = serializeGxmlPackageToSource(*pkg);
+    std::vector<ResourceSourceEntry> entries;
+    entries.push_back(ResourceSourceEntry{
+        "views/main.gxml",
+        ResourceAssetKind::gxml,
+        std::vector<std::uint8_t>(gxml_src.begin(), gxml_src.end()),
+        ""});
+
+    ResourceCompileOptions opts{};
+    opts.bundle_id = bundle_id.empty() ? "migrated.guir.bundle" : std::string(bundle_id);
+    return ResourceCompiler::compileFromSources(entries, opts);
+}
+
+Result<CompiledResourceBundle> AotFormatMigrator::migrateGuiaToGurc(
+    std::span<const std::byte> guia_bytes,
+    std::string_view bundle_id) {
+    auto pkg = loadGxmlGcssFromAot(guia_bytes);
+    if (!pkg) return std::unexpected(pkg.error());
+
+    const std::string gxml_src = serializeGxmlPackageToSource(*pkg);
+    CompiledResourceBundle bundle{};
+    bundle.format_version = kGurcVersion;
+    bundle.bundle_id = bundle_id.empty() ? "migrated.guia.bundle" : std::string(bundle_id);
+    bundle.loaded_mode = ResourceLoadMode::aot;
+    bundle.revision = 1;
+
+    CompiledResourceEntry e{};
+    e.logical_path = "views/main.gxml";
+    e.kind = ResourceAssetKind::gxml;
+    e.raw_bytes.assign(gxml_src.begin(), gxml_src.end());
+    e.content_hash_fnv64 = ResourceCompiler::computeFnv1a64(e.raw_bytes);
+    e.compiled_payload.resize(guia_bytes.size());
+    for (std::size_t i = 0; i < guia_bytes.size(); ++i) {
+        e.compiled_payload[i] = std::to_integer<std::uint8_t>(guia_bytes[i]);
+    }
+    bundle.index_by_path[e.logical_path] = 0;
+    bundle.entries.push_back(std::move(e));
+    return bundle;
+}
+
+Result<CompiledResourceBundle> AotFormatMigrator::migrateThemeGuitToGurc(
+    std::span<const std::uint8_t> guit_bytes,
+    std::string_view bundle_id) {
+    auto profile = loadThemeFromBinaryAot(guit_bytes);
+    if (!profile) return std::unexpected(profile.error());
+
+    std::ostringstream manifest;
+    manifest << "{\n"
+             << "  \"id\": \"" << profile->id << "\",\n"
+             << "  \"version\": \"1.0.0\",\n"
+             << "  \"min_graphics_ui_version\": \"1.0.0\",\n"
+             << "  \"license\": \"MIT\",\n"
+             << "  \"display_name\": \"" << profile->display_name << "\",\n"
+             << "  \"design_language\": \"" << profile->design_language << "\",\n"
+             << "  \"variant\": \"" << themeVariantName(profile->variant) << "\",\n"
+             << "  \"parent_theme_id\": \"" << profile->parent_theme_id << "\"\n"
+             << "}\n";
+    const std::string manifest_str = manifest.str();
+    const std::string tokens_str = exportThemeProfileToTokensGcss(*profile);
+    const std::string controls_str = defaultCommonControlsGcss();
+    const std::string templates_str = defaultCommonTemplatesGxml();
+
+    auto toVec = [](const std::string& s) {
+        return std::vector<std::uint8_t>(s.begin(), s.end());
+    };
+    std::vector<ResourceSourceEntry> entries = {
+        {"manifest.json", ResourceAssetKind::manifest, toVec(manifest_str), ""},
+        {"tokens.gcss", ResourceAssetKind::gcss, toVec(tokens_str), ""},
+        {"controls.gcss", ResourceAssetKind::gcss, toVec(controls_str), ""},
+        {"templates.gxml", ResourceAssetKind::control_template, toVec(templates_str), ""},
+    };
+
+    ResourceCompileOptions opts{};
+    opts.bundle_id = bundle_id.empty() ? ("theme." + profile->id) : std::string(bundle_id);
+    return ResourceCompiler::compileFromSources(entries, opts);
+}
+
+Result<CompiledGxmlPackage> UnifiedAotRuntimeFactory::loadPackageFromAnyAot(
+    std::span<const std::uint8_t> aot_bytes,
+    std::string_view gxml_logical_path,
+    std::string_view gcss_logical_path) {
+    const AotFormatKind kind = detectAotFormat(aot_bytes);
+    const std::span<const std::byte> bspan(reinterpret_cast<const std::byte*>(aot_bytes.data()), aot_bytes.size());
+
+    switch (kind) {
+        case AotFormatKind::gxml_guia_v1:
+            return loadGxmlGcssFromAot(bspan);
+        case AotFormatKind::resource_bundle_gurc_v1: {
+            ResourcePipeline pipe;
+            if (auto r = pipe.loadAot(aot_bytes); !r) return std::unexpected(r.error());
+            return pipe.instantiateGxmlPackage(gxml_logical_path, gcss_logical_path);
+        }
+        case AotFormatKind::document_ir_binary: {
+            auto ir = loadDocumentIr(bspan);
+            if (!ir) return std::unexpected(ir.error());
+            return AotFormatMigrator::convertDocumentIrToGxmlPackage(*ir);
+        }
+        case AotFormatKind::document_ir_bytecode: {
+            auto ir = loadDocumentBytecode(bspan);
+            if (!ir) return std::unexpected(ir.error());
+            return AotFormatMigrator::convertDocumentIrToGxmlPackage(*ir);
+        }
+        default:
+            return std::unexpected(ErrorCode::invalid_argument);
+    }
+}
+
+Result<std::size_t> UnifiedAotRuntimeFactory::mountIntoHost(
+    UiControlHost& host,
+    const CompiledGxmlPackage& pkg) {
+    static const std::unordered_map<std::string, bool> kEmptyBools;
+    static const std::unordered_map<std::string, std::vector<std::string>> kEmptyLists;
+    return host.mountGxmlPackage(pkg, kEmptyBools, kEmptyLists);
+}
+
+Result<ThemeProfile> UnifiedAotRuntimeFactory::loadThemeFromAnyAot(
+    std::span<const std::uint8_t> aot_bytes,
+    const ThemeManager& base_manager) {
+    const AotFormatKind kind = detectAotFormat(aot_bytes);
+    if (kind == AotFormatKind::theme_guit_v1) {
+        return loadThemeFromBinaryAot(aot_bytes);
+    }
+    if (kind == AotFormatKind::resource_bundle_gurc_v1) {
+        ResourcePipeline pipe;
+        if (auto r = pipe.loadAot(aot_bytes); !r) return std::unexpected(r.error());
+        auto manifest_txt = pipe.getText("manifest.json");
+        auto tokens_txt = pipe.getText("tokens.gcss");
+        if (!manifest_txt || !tokens_txt) {
+            return std::unexpected(ErrorCode::invalid_argument);
+        }
+        auto extractStr = [](std::string_view json, std::string_view key) -> std::string {
+            const std::string pat = "\"" + std::string(key) + "\"";
+            const std::size_t kpos = json.find(pat);
+            if (kpos == std::string_view::npos) return {};
+            const std::size_t colon = json.find(':', kpos + pat.size());
+            if (colon == std::string_view::npos) return {};
+            const std::size_t q1 = json.find('"', colon + 1);
+            if (q1 == std::string_view::npos) return {};
+            const std::size_t q2 = json.find('"', q1 + 1);
+            if (q2 == std::string_view::npos) return {};
+            return std::string(json.substr(q1 + 1, q2 - q1 - 1));
+        };
+
+        ThemeResourceDocument doc{};
+        doc.manifest.id = extractStr(*manifest_txt, "id");
+        doc.manifest.version = extractStr(*manifest_txt, "version");
+        doc.manifest.min_graphics_ui_version = extractStr(*manifest_txt, "min_graphics_ui_version");
+        doc.manifest.license = extractStr(*manifest_txt, "license");
+        doc.manifest.parent_theme_id = extractStr(*manifest_txt, "parent_theme_id");
+        if (doc.manifest.version.empty()) doc.manifest.version = "1.0.0";
+        if (doc.manifest.min_graphics_ui_version.empty()) doc.manifest.min_graphics_ui_version = "1.0.0";
+        if (doc.manifest.license.empty()) doc.manifest.license = "MIT";
+        doc.display_name = extractStr(*manifest_txt, "display_name");
+        doc.design_language = extractStr(*manifest_txt, "design_language");
+        const std::string vs = extractStr(*manifest_txt, "variant");
+        if (vs == "light") doc.variant = ThemeVariant::light;
+        else if (vs == "high_contrast_dark") doc.variant = ThemeVariant::high_contrast_dark;
+        else if (vs == "high_contrast_light") doc.variant = ThemeVariant::high_contrast_light;
+        else doc.variant = ThemeVariant::dark;
+
+        doc.tokens_gcss = std::move(*tokens_txt);
+        doc.manifest.resource_files.push_back("tokens.gcss");
+        doc.manifest.total_bytes += doc.tokens_gcss.size();
+        if (auto ctrl = pipe.getText("controls.gcss")) {
+            doc.controls_gcss = std::move(*ctrl);
+            doc.manifest.resource_files.push_back("controls.gcss");
+            doc.manifest.total_bytes += doc.controls_gcss.size();
+        }
+        if (auto tpl = pipe.getText("templates.gxml")) {
+            doc.templates_gxml = std::move(*tpl);
+            doc.manifest.resource_files.push_back("templates.gxml");
+            doc.manifest.total_bytes += doc.templates_gxml.size();
+        }
+        auto loaded = ThemeResourceLoader::loadFromDocument(doc, base_manager);
+        if (!loaded) return std::unexpected(loaded.error());
+        return loaded->profile;
+    }
+    return std::unexpected(ErrorCode::invalid_argument);
 }
 
 } // namespace graphics_ui::core

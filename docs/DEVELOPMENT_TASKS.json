@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P30-02",
+  "focus": "P30-03",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3834,16 +3834,19 @@
       "id": "P30-02",
       "phase": "P30",
       "title": "기존 AOT 포맷(Document IR/.guir/GUIA/.guit) 통합 및 마이그레이션 정책",
-      "status": "planned",
+      "status": "done",
       "scope": "중복 AOT 구현 정리, 공통 AST/IR 및 Runtime Factory 공유, 기존 포맷 호환/마이그레이션 정책 확정",
       "prerequisites": [
         "P30-01"
       ],
       "acceptance": "Runtime<->AOT 단일 Factory 동등성 및 기존 .guir/.guit 호환 테스트 통과",
       "tests": "AOT 포맷 통합 회귀 CTest",
-      "evidence": [],
+      "evidence": [
+        "AOT_FORMAT_MIGRATION.md",
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료 (2026-12-07). resource_compiler.hpp/.cpp에 AotFormatKind/detectAotFormat()(GUIIR/GUIBC/GUIHY/GUIA/GUIT/GURC 7종 매직 판별), AotFormatMigrator(convertDocumentIrToGxmlPackage, migrateDocumentIrToGurc, migrateGuiaToGurc, migrateThemeGuitToGurc), UnifiedAotRuntimeFactory(loadPackageFromAnyAot, mountIntoHost, loadThemeFromAnyAot)를 구현하고 공식 정책 문서(docs/AOT_FORMAT_MIGRATION.md)를 확정. Runtime/GUIA/GURC 3-way 단일 UiControlHost 마운트 동등성 및 .guit->GURC 테마 마이그레이션·복원 동등성 검증. CTest 4/4 PASS(core_resource_compiler_contracts: aot_migration_factory=true), 공개 API 감사 3/3 PASS(headers=65, symbols=638, violations=0), Core 설치 4/4 PASS."
     },
     {
       "id": "P30-03",

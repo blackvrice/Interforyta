@@ -217,8 +217,111 @@ int main() {
                "Real fluent2.dark External == AOT exact parity");
     }
 
+    // 6) P30-02: AOT 포맷 자동 탐지 7종 + 레거시(.guir/GUIA/.guit) -> GURC 마이그레이션 + 단일 Factory 동등성 검증.
+    {
+        const std::vector<std::uint8_t> magic_guir{'G', 'U', 'I', 'I', 'R', '\r', '\n', 0x1a, 0};
+        const std::vector<std::uint8_t> magic_guibc{'G', 'U', 'I', 'B', 'C', '\r', '\n', 0x1a, 0};
+        const std::vector<std::uint8_t> magic_guihy{'G', 'U', 'I', 'H', 'Y', '\r', '\n', 0x1a, 0};
+        const std::vector<std::uint8_t> magic_guia{'G', 'U', 'I', 'A', 1, 0, 0, 0};
+        const std::vector<std::uint8_t> magic_guit{'G', 'U', 'I', 'T', 1, 0, 0, 0};
+        const std::vector<std::uint8_t> magic_unknown{'X', 'Y', 'Z', 'W'};
+        expect(detectAotFormat(magic_guir) == AotFormatKind::document_ir_binary, "Detect GUIIR magic");
+        expect(detectAotFormat(magic_guibc) == AotFormatKind::document_ir_bytecode, "Detect GUIBC magic");
+        expect(detectAotFormat(magic_guihy) == AotFormatKind::document_ir_hybrid, "Detect GUIHY magic");
+        expect(detectAotFormat(magic_guia) == AotFormatKind::gxml_guia_v1, "Detect GUIA magic");
+        expect(detectAotFormat(magic_guit) == AotFormatKind::theme_guit_v1, "Detect GUIT magic");
+        expect(detectAotFormat(*aot_bytes) == AotFormatKind::resource_bundle_gurc_v1, "Detect GURC magic");
+        expect(detectAotFormat(magic_unknown) == AotFormatKind::unknown, "Detect unknown magic");
+
+        // DocumentIr(.guir 모델) -> CompiledGxmlPackage 변환 및 단일 Factory 마운트.
+        DocumentIr sample_ir{};
+        DocumentNode ir_root{};
+        ir_root.id = "ir-win";
+        ir_root.type = DocumentKind::window;
+        DocumentNode ir_btn{};
+        ir_btn.id = "ir-ok";
+        ir_btn.parent = 0;
+        ir_btn.type = DocumentKind::button;
+        ir_btn.text = "Confirm";
+        sample_ir.document.nodes = {ir_root, ir_btn};
+        auto ir_pkg = AotFormatMigrator::convertDocumentIrToGxmlPackage(sample_ir);
+        expect(static_cast<bool>(ir_pkg) && ir_pkg->nodes.size() == 2u &&
+               ir_pkg->nodes[0].tag == "Window" && ir_pkg->nodes[1].tag == "Button",
+               "Converted legacy DocumentIr to unified CompiledGxmlPackage");
+
+        // GUIA v1 -> GURC v1 마이그레이션 및 UnifiedAotRuntimeFactory 3-way(Runtime/GUIA/GURC) UiControlHost 마운트 동등성.
+        auto guia_bytes = compileGxmlGcssToAot(gxml_src, gcss_src);
+        expect(static_cast<bool>(guia_bytes), "Compiled GUIA v1 bytes");
+        if (guia_bytes) {
+            auto migrated_guia = AotFormatMigrator::migrateGuiaToGurc(*guia_bytes, "migrated.guia.test");
+            expect(static_cast<bool>(migrated_guia), "Migrated GUIA v1 -> GURC v1 bundle");
+            auto migrated_gurc_bytes = migrated_guia ? ResourceCompiler::serializeAot(*migrated_guia)
+                                                     : Result<std::vector<std::uint8_t>>(std::unexpected(ErrorCode::invalid_argument));
+            expect(static_cast<bool>(migrated_gurc_bytes), "Serialized migrated GUIA bundle to GURC v1");
+
+            const std::span<const std::uint8_t> guia_u8(
+                reinterpret_cast<const std::uint8_t*>(guia_bytes->data()), guia_bytes->size());
+            auto rt_pkg = parseGxmlGcssRuntime(gxml_src, gcss_src);
+            auto from_guia = UnifiedAotRuntimeFactory::loadPackageFromAnyAot(guia_u8);
+            auto from_gurc = migrated_gurc_bytes
+                ? UnifiedAotRuntimeFactory::loadPackageFromAnyAot(*migrated_gurc_bytes, "views/main.gxml")
+                : Result<CompiledGxmlPackage>(std::unexpected(ErrorCode::invalid_argument));
+            expect(rt_pkg && from_guia && from_gurc &&
+                   rt_pkg->nodes.size() == from_guia->nodes.size() &&
+                   rt_pkg->nodes.size() == from_gurc->nodes.size(),
+                   "UnifiedAotRuntimeFactory loaded identical package from Runtime, GUIA, and GURC");
+
+            if (rt_pkg && from_guia && from_gurc) {
+                auto tm_res = ThemeManager::create();
+                auto tpl_res = ControlTemplateRegistry::create();
+                if (tm_res && tpl_res) {
+                    std::shared_ptr<ThemeManager> tm = std::move(*tm_res);
+                    std::shared_ptr<ControlTemplateRegistry> tpl = std::move(*tpl_res);
+                    auto host_rt = UiControlHost::create(tm, tpl);
+                    auto host_guia = UiControlHost::create(tm, tpl);
+                    auto host_gurc = UiControlHost::create(tm, tpl);
+                    expect(host_rt && host_guia && host_gurc, "Created UiControlHost instances");
+                    if (host_rt && host_guia && host_gurc) {
+                        auto m_rt = UnifiedAotRuntimeFactory::mountIntoHost(**host_rt, *rt_pkg);
+                        auto m_guia = UnifiedAotRuntimeFactory::mountIntoHost(**host_guia, *from_guia);
+                        auto m_gurc = UnifiedAotRuntimeFactory::mountIntoHost(**host_gurc, *from_gurc);
+                        expect(m_rt && m_guia && m_gurc && *m_rt == *m_guia && *m_rt == *m_gurc && *m_rt >= 3u,
+                               "Single Factory mounted identical control count for Runtime, GUIA, and GURC");
+                    }
+                }
+            }
+        }
+
+        // .guit v1 -> GURC v1 테마 마이그레이션 및 UnifiedAotRuntimeFactory::loadThemeFromAnyAot 동등성.
+        auto base_mgr_res = ThemeManager::create();
+        expect(static_cast<bool>(base_mgr_res), "Created ThemeManager");
+        if (base_mgr_res) {
+            auto& base_mgr = **base_mgr_res;
+            const ThemeProfile orig_theme = base_mgr.getTheme("graphics.modern.dark").value();
+            auto guit_bytes = compileThemeToBinaryAot(orig_theme);
+            expect(static_cast<bool>(guit_bytes), "Compiled .guit v1 theme binary");
+            if (guit_bytes) {
+                auto mig_theme_bundle = AotFormatMigrator::migrateThemeGuitToGurc(*guit_bytes, "theme.migrated.modern.dark");
+                expect(static_cast<bool>(mig_theme_bundle), "Migrated .guit v1 -> GURC v1 theme bundle");
+                auto mig_theme_gurc = mig_theme_bundle ? ResourceCompiler::serializeAot(*mig_theme_bundle)
+                                                       : Result<std::vector<std::uint8_t>>(std::unexpected(ErrorCode::invalid_argument));
+                expect(static_cast<bool>(mig_theme_gurc), "Serialized migrated theme bundle to GURC v1");
+
+                auto th_from_guit = UnifiedAotRuntimeFactory::loadThemeFromAnyAot(*guit_bytes, base_mgr);
+                auto th_from_gurc = mig_theme_gurc
+                    ? UnifiedAotRuntimeFactory::loadThemeFromAnyAot(*mig_theme_gurc, base_mgr)
+                    : Result<ThemeProfile>(std::unexpected(ErrorCode::invalid_argument));
+                expect(th_from_guit && th_from_gurc &&
+                       th_from_guit->colors == orig_theme.colors &&
+                       th_from_gurc->colors == orig_theme.colors &&
+                       th_from_gurc->surface_material == orig_theme.surface_material,
+                       "UnifiedAotRuntimeFactory restored identical ThemeProfile from .guit and migrated GURC");
+            }
+        }
+    }
+
     if (g_failures == 0) {
-        std::cout << "core_resource_compiler_contracts PASS (asset_kinds=10, modes_4_parity=true, hot_reload_rollback=true, gurc_v1_checksum=true)\n";
+        std::cout << "core_resource_compiler_contracts PASS (asset_kinds=10, modes_4_parity=true, hot_reload_rollback=true, gurc_v1_checksum=true, aot_migration_factory=true)\n";
         return 0;
     }
     std::cerr << "core_resource_compiler_contracts FAILED (" << g_failures << " failures)\n";

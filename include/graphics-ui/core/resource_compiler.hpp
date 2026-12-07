@@ -1,7 +1,11 @@
 #pragma once
 
 #include <graphics-ui/core/core.hpp>
+#include <graphics-ui/core/document_ir.hpp>
 #include <graphics-ui/core/gxml_advanced.hpp>
+#include <graphics-ui/core/theme_engine.hpp>
+#include <graphics-ui/core/theme_package.hpp>
+#include <graphics-ui/core/ui_control_runtime.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -173,6 +177,62 @@ private:
     std::unordered_map<std::string, std::unordered_map<std::string, std::string>> localization_tables_;
 
     void rebuildLocalizationIndex();
+};
+
+// 기존 및 신규 AOT 바이너리 포맷 분류다.
+enum class AotFormatKind : std::uint8_t {
+    unknown = 0,
+    document_ir_binary = 1,
+    document_ir_bytecode = 2,
+    document_ir_hybrid = 3,
+    gxml_guia_v1 = 4,
+    theme_guit_v1 = 5,
+    resource_bundle_gurc_v1 = 6,
+};
+
+// 바이트 헤더의 매직 시그니처로 AOT 바이너리 포맷을 자동 판별한다.
+[[nodiscard]] AotFormatKind detectAotFormat(std::span<const std::uint8_t> bytes) noexcept;
+
+// 기존 .guir/GUIA/.guit 포맷을 공통 AST/IR 및 통합 GURC v1으로 변환·호환하는 어댑터다.
+class AotFormatMigrator {
+public:
+    // 기존 DocumentIr(.guir)을 공통 CompiledGxmlPackage AST/규칙으로 변환한다.
+    [[nodiscard]] static Result<CompiledGxmlPackage> convertDocumentIrToGxmlPackage(const DocumentIr& ir);
+
+    // 기존 .guir 또는 GUIBC 바이너리를 검증 후 통합 GURC v1 번들로 마이그레이션한다.
+    [[nodiscard]] static Result<CompiledResourceBundle> migrateDocumentIrToGurc(
+        std::span<const std::byte> guir_bytes,
+        std::string_view bundle_id = "migrated.guir.bundle");
+
+    // 기존 GUIA v1 바이너리를 검증 후 통합 GURC v1 번들로 마이그레이션한다.
+    [[nodiscard]] static Result<CompiledResourceBundle> migrateGuiaToGurc(
+        std::span<const std::byte> guia_bytes,
+        std::string_view bundle_id = "migrated.guia.bundle");
+
+    // 기존 .guit 테마 바이너리를 검증 후 GCSS/GXML 포함 GURC v1 번들로 마이그레이션한다.
+    [[nodiscard]] static Result<CompiledResourceBundle> migrateThemeGuitToGurc(
+        std::span<const std::uint8_t> guit_bytes,
+        std::string_view bundle_id = "migrated.guit.bundle");
+};
+
+// Runtime 텍스트, .guir, GUIA, .guit, GURC를 단일 경로로 로드·마운트하는 통합 Factory다.
+class UnifiedAotRuntimeFactory {
+public:
+    // Runtime GXML/GCSS, GUIA, GURC, .guir 어느 입력이든 단일 CompiledGxmlPackage로 로드한다.
+    [[nodiscard]] static Result<CompiledGxmlPackage> loadPackageFromAnyAot(
+        std::span<const std::uint8_t> aot_bytes,
+        std::string_view gxml_logical_path = "views/main.gxml",
+        std::string_view gcss_logical_path = {});
+
+    // Runtime 텍스트와 AOT 복원 결과를 동일한 단일 Factory 경로로 UiControlHost에 마운트한다.
+    [[nodiscard]] static Result<std::size_t> mountIntoHost(
+        UiControlHost& host,
+        const CompiledGxmlPackage& pkg);
+
+    // .guit 또는 GURC v1 테마 바이너리를 자동 판별하여 동일한 ThemeProfile로 복원한다.
+    [[nodiscard]] static Result<ThemeProfile> loadThemeFromAnyAot(
+        std::span<const std::uint8_t> aot_bytes,
+        const ThemeManager& base_manager);
 };
 
 } // namespace graphics_ui::core

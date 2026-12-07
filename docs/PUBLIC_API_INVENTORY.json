@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
   "header_count": 65,
-  "symbol_count": 635,
+  "symbol_count": 638,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -2359,7 +2359,11 @@
       "header": "graphics-ui/core/resource_compiler.hpp",
       "includes": [
         "graphics-ui/core/core.hpp",
+        "graphics-ui/core/document_ir.hpp",
         "graphics-ui/core/gxml_advanced.hpp",
+        "graphics-ui/core/theme_engine.hpp",
+        "graphics-ui/core/theme_package.hpp",
+        "graphics-ui/core/ui_control_runtime.hpp",
         "cstddef",
         "cstdint",
         "optional",
@@ -2370,6 +2374,14 @@
         "vector"
       ],
       "symbols": [
+        {
+          "kind": "enum_class",
+          "name": "AotFormatKind"
+        },
+        {
+          "kind": "class",
+          "name": "AotFormatMigrator"
+        },
         {
           "kind": "struct",
           "name": "CompiledResourceBundle"
@@ -2405,6 +2417,10 @@
         {
           "kind": "struct",
           "name": "ResourceSourceEntry"
+        },
+        {
+          "kind": "class",
+          "name": "UnifiedAotRuntimeFactory"
         }
       ]
     },
