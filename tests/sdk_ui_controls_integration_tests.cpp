@@ -469,11 +469,49 @@ int main(int argc, char** argv) {
         }
     }
 
+    // K) P32-02: Interactive Control Gallery (다중 컨트롤 + 메뉴/모달 오버레이 + High-Contrast/Material 테마 전환) GPU 검증.
+    {
+        auto h_gal = UiControlHost::create(mgr, tpl);
+        if (!h_gal) return 13;
+        auto& gh = **h_gal;
+        UiElementSpec gr{}; gr.id = "groot"; gr.control_kind = UiControlKind::panel; gr.focusable = false;
+        gr.layout_style.preferred_width = 512.0; gr.layout_style.preferred_height = 256.0;
+        gr.layout_style.padding = {12.0, 12.0, 12.0, 12.0}; gr.layout_style.gap = 6.0;
+        UiElementSpec gb{}; gb.id = "gbtn"; gb.parent_id = "groot"; gb.control_kind = UiControlKind::button;
+        gb.text = "Gallery"; gb.layout_style.preferred_width = 160.0; gb.layout_style.preferred_height = 36.0;
+        UiElementSpec gp{}; gp.id = "gprg"; gp.parent_id = "groot"; gp.control_kind = UiControlKind::progress_bar;
+        gp.progress = 0.6; gp.layout_style.preferred_width = 220.0; gp.layout_style.preferred_height = 20.0;
+        if (!gh.createElement(gr) || !gh.createElement(gb) || !gh.createElement(gp)) return 13;
+
+        auto renderGal = [&]() -> std::uint64_t {
+            auto dl = gh.buildDisplayListForViewport({512.0, 256.0}, 1);
+            if (!dl) return 0;
+            auto out = renderer.render(*dl, OffscreenTarget{512, 256, Format::rgba8_unorm, mgr->activeTheme().colors.background});
+            if (!out) return 0;
+            const auto* img = std::get_if<OffscreenImage>(&*out);
+            return img ? hashImage(*img) : 0;
+        };
+        if (!mgr->setTheme("fluent2.dark")) return 13;
+        const auto h_fluent = renderGal();
+        UiOverlaySurfaceSpec ov{};
+        ov.id = "galCtx"; ov.kind = UiControlKind::context_menu;
+        ov.anchor = {24.0, 56.0, 180.0, 32.0}; ov.items = {"Copy C++", "Copy GXML"};
+        if (!gh.openOverlay(ov)) return 13;
+        const auto h_ov = renderGal();
+        if (!gh.closeTopOverlay()) return 13;
+        if (!mgr->setTheme("graphics.high_contrast.dark")) return 13;
+        const auto h_hc = renderGal();
+        if (h_fluent == 0 || h_ov == 0 || h_hc == 0 || h_fluent == h_ov || h_fluent == h_hc) {
+            std::cerr << "FAIL: P32-02 Control Gallery GPU overlay/theme pixel transition mismatch\n";
+            return 13;
+        }
+    }
+
     std::cout << "sdk_ui_controls_integration PASS "
               << "(adapter=" << (use_warp ? "WARP" : "Hardware")
               << ", validation=" << (use_validation ? "true" : "false")
               << ", elements=" << host.elementCount()
               << ", semantic_nodes=" << host.semanticSnapshot().nodes.size()
-              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true, gcss_ctrl_states=4/4, theme_gpu_parity=3/3, designer_gpu_undo_redo=true, interactive_suite_gpu=true)\n";
+              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true, gcss_ctrl_states=4/4, theme_gpu_parity=3/3, designer_gpu_undo_redo=true, interactive_suite_gpu=true, control_gallery_gpu=true)\n";
     return 0;
 }

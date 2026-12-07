@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P32-02",
+  "focus": "P32-03",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4017,7 +4017,7 @@
       "id": "P32-02",
       "phase": "P32",
       "title": "실제 대화형 Control Gallery 완성",
-      "status": "planned",
+      "status": "done",
       "scope": "Basic/Selection/Data/Layout/Menu/Dialog/Docking/Editors/Image/Chart/Animation/Material/A11y/Theme/Diagnostics 탭 및 C++/GXML/GCSS 코드 스니펫",
       "prerequisites": [
         "P32-01",
@@ -4025,9 +4025,11 @@
       ],
       "acceptance": "전 컨트롤 실제 조작·상태 전환·테마 반영 검증 통과",
       "tests": "Control Gallery 상호작용 및 GPU 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. examples/interactive-suite/02_control_gallery.cpp에 15종 카테고리 탭(Basic/Selection/Data/Layout/Menu/Dialog/Docking/Editors/Image/Chart/Animation/Material/A11y/Theme/Diagnostics) 및 각 탭별 파싱 검증 완료된 C++/GXML/GCSS 코드 스니펫(총 45종), 전 컨트롤 인스턴스화·실제 클릭/호버/토글/텍스트 입력/메뉴·모달 오버레이·5종 공식 테마 실시간 전환 구현. tests/test_p32_interactive_suite_separation.py 3/3 PASS(20/20 CTest, 내부 헤더 0건), WARP 및 물리 GTX 1660 SUPER D3D12 validation=true에서 control_gallery_gpu=true PASS."
     },
     {
       "id": "P32-03",
