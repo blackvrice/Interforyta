@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P26-02",
+  "focus": "P26-03",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3242,7 +3242,7 @@
       "id": "P26-02",
       "phase": "P26",
       "title": "19종 공식 공개 API 예제 프로젝트 스위트 구축",
-      "status": "planned",
+      "status": "done",
       "scope": "Hello World, Control Gallery, Theme Gallery, Material/Effect Gallery, Theme Designer Demo, Native/Custom Dialog Gallery, Multi Window, Docking, DataGrid, CodeEditor, GXML/C++/Hybrid App, Designer, Game Runtime UI, ImageViewer, Data Visualization, Industrial Control Dashboard",
       "prerequisites": [
         "P20-02",
@@ -3250,10 +3250,13 @@
         "P25-02"
       ],
       "acceptance": "19종 예제 모두 내부 헤더 없이 공개 API만으로 빌드·실행 통과",
-      "tests": "19 examples build & smoke verification",
-      "evidence": [],
+      "tests": "tests/test_p26_official_examples_suite.py PASS (public API only header audit 19/19, 0 forbidden includes + isolated find_package(GraphicsUI 1.0.0 EXACT) build & CTest 19/19 PASS in 17.41s)",
+      "evidence": [
+        "SDK_PACKAGING_AND_C_ABI_POLICY.md",
+        "FRAMEWORK_SUPPORT_MATRIX.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료(2026-12-07): examples/official-suite/에 19종 공식 공개 API 예제(01_hello_world ~ 19_c_abi_theme_pack) 및 독립 CMakeLists.txt/README.md 구축. 내부·OS·GPU 헤더 0건 정적 감사 및 설치된 GraphicsUI 1.0.0 find_package 격리 빌드·CTest 19/19(100%) 실행 통과."
     },
     {
       "id": "P26-03",
