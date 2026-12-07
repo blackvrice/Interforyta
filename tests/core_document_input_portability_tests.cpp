@@ -270,11 +270,91 @@ int testNegativeAndThreadGuards() {
     return 0;
 }
 
+const DrawText* findText(const DisplayList& display, std::string_view utf8) {
+    for (const auto& command : display.commands())
+        if (const auto* text = std::get_if<DrawText>(&command); text && text->utf8 == utf8) return text;
+    return nullptr;
+}
+
+// 스크롤 오프셋이 다음 render() 의 배치·DisplayList·hit-test 에 같은 자리로 반영된다.
+int testScrollOffsetMovesLayoutDisplayAndHitTest() {
+    auto session_res = DocumentSession::create(makeInputDocument(), [](StateStore& store) -> Result<DocumentHost> {
+        auto fa = store.define(StateValue{std::string("hello")});
+        auto fb = store.define(StateValue{std::string("world")});
+        if (!fa || !fb) return std::unexpected(ErrorCode::invalid_argument);
+        DocumentHost host;
+        host.fields.push_back({"field_a", *fa});
+        host.fields.push_back({"field_b", *fb});
+        host.commands.push_back({"edit_a", DocumentCommand::Edit{[](std::string_view) -> Result<void> { return {}; }}, "field_a"});
+        host.commands.push_back({"edit_b", DocumentCommand::Edit{[](std::string_view) -> Result<void> { return {}; }}, "field_b"});
+        return host;
+    });
+    CHECK(session_res.has_value());
+    auto& session = **session_res;
+    CHECK(session.render().has_value());
+
+    const auto scroller = session.resolvedBounds("scroller");
+    const auto box_a = session.resolvedBounds("box-a");
+    const auto btn = session.resolvedBounds("act-btn");
+    const auto box_b = session.resolvedBounds("box-b");
+    CHECK(scroller && box_a && btn && box_b);
+    const auto btn_handle = session.find("act-btn");
+    const auto box_a_handle = session.find("box-a");
+    const auto box_b_handle = session.find("box-b");
+    CHECK(btn_handle && *btn_handle && box_a_handle && *box_a_handle && box_b_handle && *box_b_handle);
+    const auto* go_before = findText(session.display(), "Go");
+    const auto* world_before = findText(session.display(), "world");
+    CHECK(go_before != nullptr && world_before != nullptr);
+    const double go_y = go_before->bounds.y;
+    const double world_y = world_before->bounds.y;
+
+    // 오프셋 0: 버튼 위 10 은 box-a.
+    const LayoutPoint probe{scroller->x + 20.0, btn->y - 10.0};
+    CHECK(session.layout().hitTest(probe) == **box_a_handle);
+
+    CHECK(session.setScrollOffset("scroller", {0.0, 50.0}) == DocumentScrollOffset{0.0, 50.0});
+    CHECK(session.render().has_value());
+
+    // 컨테이너는 그대로, 자손 상자만 -50.
+    CHECK(session.resolvedBounds("scroller") == *scroller);
+    CHECK(session.resolvedBounds("box-a")->y == box_a->y - 50.0);
+    CHECK(session.resolvedBounds("act-btn")->y == btn->y - 50.0);
+    CHECK(session.resolvedBounds("box-b")->y == box_b->y - 50.0);
+    // 그리기도 같은 자리.
+    const auto* go_after = findText(session.display(), "Go");
+    const auto* world_after = findText(session.display(), "world");
+    CHECK(go_after != nullptr && go_after->bounds.y == go_y - 50.0);
+    CHECK(world_after != nullptr && world_after->bounds.y == world_y - 50.0);
+    // hit-test 도 같은 자리: 같은 점이 이제 버튼(버튼이 50 올라옴).
+    CHECK(session.layout().hitTest(probe) == **btn_handle);
+    // 뷰포트 밖으로 밀린 부분은 hit-test 에서 잘린다(컨테이너 아래 5).
+    const LayoutPoint below{scroller->x + 20.0, scroller->y + scroller->height + 5.0};
+    const auto below_hit = session.layout().hitTest(below);
+    CHECK(below_hit != std::optional<ComponentHandle>(**btn_handle));
+    CHECK(below_hit != std::optional<ComponentHandle>(**box_b_handle));
+    // 그리기는 컨테이너 경계로 잘린다.
+    bool scroller_clip = false;
+    for (const auto& command : session.display().commands())
+        if (const auto* clip = std::get_if<PushClip>(&command); clip && clip->bounds == *scroller) scroller_clip = true;
+    CHECK(scroller_clip);
+
+    // 범위는 오프셋과 무관하다(content 240 - viewport 100 = 140): 이미 스크롤된 상태에서도 같은 최대값.
+    CHECK(session.setScrollOffset("scroller", {0.0, 1000.0}) == DocumentScrollOffset{0.0, 140.0});
+    CHECK(session.render().has_value());
+    CHECK(session.resolvedBounds("box-b")->y == box_b->y - 140.0);
+    CHECK(session.scroll(probe, 0.0, -200.0) == DocumentScrollOffset{0.0, 0.0});
+    CHECK(session.render().has_value());
+    CHECK(session.resolvedBounds("box-b") == *box_b);
+    CHECK(session.layout().hitTest(probe) == **box_a_handle);
+    return 0;
+}
+
 } // namespace
 
 int main() {
     if (testStandaloneAndExternalHostParity() != 0) return 1;
     if (testNegativeAndThreadGuards() != 0) return 1;
+    if (testScrollOffsetMovesLayoutDisplayAndHitTest() != 0) return 1;
     std::cout << "core_document_input_portability_contracts: PASS\n";
     return 0;
 }

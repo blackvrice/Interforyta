@@ -1,5 +1,6 @@
 #include <graphics-ui/core/language_service.hpp>
 
+#include <clocale>
 #include <iostream>
 #include <span>
 #include <string>
@@ -200,12 +201,61 @@ void testFakeLspTranscriptStaleAndCancellation() {
     CHECK((*session)->exit() == std::unexpected(ErrorCode::closed));
 }
 
+// JSON 수: 부동소수는 로케일과 무관하게 정확히 읽고, RFC 8259 밖의 모양·범위 밖 값은 거부한다.
+// (부동소수 std::from_chars 가 없는 표준 라이브러리에서는 C 로케일 strtod_l 경로 — 같은 판정이어야 한다.)
+void testJsonNumbersAreLocaleIndependentAndStrict() {
+    // 전역 C 로케일의 소수점을 ',' 로 바꿀 수 있으면 바꿔서 확인한다(없으면 기본 로케일로만).
+    const char* current = std::setlocale(LC_NUMERIC, nullptr);
+    const std::string previous_locale = current ? current : "C";
+    for (const char* name : {"de_DE.UTF-8", "de_DE.utf8", "German_Germany.1252", "de-DE"})
+        if (std::setlocale(LC_NUMERIC, name) != nullptr) break;
+
+    auto session = LspClientSession::create();
+    CHECK(session.has_value());
+    CHECK((*session)->initialize("file:///workspace", "GraphicsUI-Test").has_value());
+    (void)(*session)->takeOutgoing();
+    const auto init_reply = encodeLspFrame("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{}}}");
+    CHECK(init_reply.has_value() && (*session)->feedIncoming(*init_reply).has_value());
+    auto doc = TextDocument::create("int main() { return 0; }\n");
+    CHECK(doc.has_value());
+    CHECK((*session)->openDocument("file:///workspace/n.cpp", "cpp", **doc).has_value());
+    (void)(*session)->takeOutgoing();
+
+    const auto floats = encodeLspFrame(
+        "{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":{"
+        "\"uri\":\"file:///workspace/n.cpp\",\"version\":0,\"diagnostics\":["
+        "{\"range\":{\"start\":{\"line\":0.0,\"character\":4.75},\"end\":{\"line\":0E0,\"character\":8.0e0}},"
+        "\"severity\":2.5,\"code\":1.25e1,\"message\":\"m\",\"ratio\":-1.5E-3}]}}");
+    CHECK(floats.has_value());
+    const auto events = (*session)->feedIncoming(*floats);
+    CHECK(events.has_value() && events->size() == 1);
+    if (events && events->size() == 1) {
+        const auto* diags = std::get_if<VersionedDiagnostics>(&events->front());
+        CHECK(diags != nullptr && diags->items.size() == 1);
+        if (diags && diags->items.size() == 1) {
+            const auto& item = diags->items.front();
+            CHECK(item.range == LspRange{{0, 4}, {0, 8}});
+            CHECK(item.severity == DiagnosticSeverity::warning);
+            CHECK(item.code == "12");
+        }
+    }
+
+    for (const char* bad : {"1.", "-", "1e", "1e+", "-.5", "1e999", "-1E400"}) {
+        const auto frame = encodeLspFrame(std::string("{\"jsonrpc\":\"2.0\",\"method\":\"x\",\"params\":{\"n\":") + bad + "}}");
+        CHECK(frame.has_value());
+        CHECK((*session)->feedIncoming(*frame) == std::unexpected(ErrorCode::invalid_argument));
+    }
+
+    std::setlocale(LC_NUMERIC, previous_locale.c_str());
+}
+
 } // namespace
 
 int main() {
     testUtf8Utf16PositionConversion();
     testLspFrameDecoder();
     testFakeLspTranscriptStaleAndCancellation();
+    testJsonNumbersAreLocaleIndependentAndStrict();
 
     if (g_failures != 0) {
         std::cerr << "Total failures: " << g_failures << '\n';

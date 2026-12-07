@@ -492,6 +492,49 @@ void deepAndEmptyTrees() {
     const auto flex = arrangeLayout(measureLayout(snapshot, layout).value()).value();
     check(std::ranges::equal(flex.boxes(), frame.boxes()), "Deep implicit Flex produced different geometry");
 }
+
+// arrangeLayout 의 스크롤 overload: 컨테이너 상자·overflow 는 그대로, 자손만 -offset, hit 영역은 조상으로 잘림.
+void scrollOffsetsMoveDescendantsOnly() {
+    auto tree = ComponentTree::create().value();
+    const std::array<ComponentSpec, 3> specs{{{std::nullopt, 1, 0}, {0, 2, 1}, {0, 2, 2}}};
+    check(tree->commit(specs) == 1, "Scroll fixture could not mount");
+    const auto snapshot = tree->snapshot().value();
+    const auto root = snapshot.components[0].handle;
+    const auto first = snapshot.components[1].handle;
+    const auto second = snapshot.components[2].handle;
+    auto viewport = container(root, LayoutKind::column);
+    viewport.style.preferred_width = 100;
+    viewport.style.preferred_height = 50;
+    const std::array nodes{viewport, leaf(first, {100, 40}), leaf(second, {100, 40})};
+    const auto measured = measureLayout(snapshot, nodes).value();
+
+    const auto plain = arrangeLayout(measured).value();
+    const std::array<LayoutScroll, 1> scroll{{{root, {0, 25}}}};
+    const auto scrolled = arrangeLayout(measured, {}, scroll).value();
+    check(plain.boxes().size() == 3 && scrolled.boxes().size() == 3, "Scroll arrange changed the box count");
+    check(scrolled.boxes()[0] == plain.boxes()[0], "Scroll container box or content overflow moved");
+    check(plain.boxes()[0].overflow.height == 30, "Unscrolled content overflow is wrong");
+    check(scrolled.boxes()[1].bounds.y == plain.boxes()[1].bounds.y - 25 &&
+              scrolled.boxes()[2].bounds.y == plain.boxes()[2].bounds.y - 25,
+        "Scrolled descendants did not move by -offset");
+    check(scrolled.boxes()[1].hit_bounds == LayoutRect{0, 0, 100, 15}, "Scrolled hit bounds escaped the viewport");
+    check(plain.hitTest({10, 20}) == first && scrolled.hitTest({10, 20}) == second,
+        "Hit-test does not follow the scrolled boxes");
+
+    const auto none = arrangeLayout(measured, {}, std::span<const LayoutScroll>{}).value();
+    for (std::size_t index = 0; index < 3; ++index)
+        check(none.boxes()[index] == plain.boxes()[index], "An empty scroll list changed the arrangement");
+
+    const std::array<LayoutScroll, 1> not_finite{{{root, {std::numeric_limits<double>::quiet_NaN(), 0}}}};
+    const std::array<LayoutScroll, 1> foreign{{{ComponentHandle{}, {0, 1}}}};
+    const std::array<LayoutScroll, 2> duplicate{{{root, {0, 1}}, {root, {0, 2}}}};
+    check(arrangeLayout(measured, {}, not_finite) == std::unexpected(ErrorCode::invalid_argument),
+        "A non-finite scroll offset was accepted");
+    check(arrangeLayout(measured, {}, foreign) == std::unexpected(ErrorCode::invalid_argument),
+        "A scroll offset outside the measurement was accepted");
+    check(arrangeLayout(measured, {}, duplicate) == std::unexpected(ErrorCode::invalid_argument),
+        "A duplicate scroll offset was accepted");
+}
 } // namespace
 
 int main() {
@@ -505,6 +548,7 @@ int main() {
         conditionalAndRepeatedNodes();
         invalidInputsAndRetry();
         deepAndEmptyTrees();
+        scrollOffsetsMoveDescendantsOnly();
     } catch (const std::exception& failure) {
         std::cerr << failure.what() << '\n';
         return EXIT_FAILURE;

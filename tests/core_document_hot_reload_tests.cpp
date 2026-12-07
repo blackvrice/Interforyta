@@ -3,6 +3,7 @@
 #include <array>
 #include <iostream>
 #include <thread>
+#include <utility>
 
 using namespace graphics_ui::core;
 
@@ -122,6 +123,11 @@ int testLiveReloadPreservesIdentityFocusImeScrollAndState() {
     CHECK(session.focusedId().has_value() && *session.focusedId() == std::optional<std::string>("input-box"));
     CHECK(session.selection("input-box") == TextSelection{1, 2});
     CHECK(session.scrollOffset("scroller") == DocumentScrollOffset{0.0, 40.0});
+    // 되살린 스크롤이 reload 의 첫 프레임 배치에 바로 반영된다(banner 는 scroller 의 첫 자식).
+    const auto reload_scroller = session.resolvedBounds("scroller");
+    const auto reload_banner = session.resolvedBounds("banner");
+    CHECK(reload_scroller.has_value() && reload_banner.has_value());
+    CHECK(reload_banner->y == reload_scroller->y - 40.0);
 
     const auto comp_after = session.composition();
     CHECK(comp_after.has_value() && comp_after->has_value());
@@ -133,17 +139,25 @@ int testLiveReloadPreservesIdentityFocusImeScrollAndState() {
     CHECK(std::get<std::string>(*store_ptr->read(*draft_field)) == "A\xed\x95\x9c");
 
     // DisplayList에 v2 배너와 새 배지가 반영되었는지 검증
-    MockRenderer mock;
-    CHECK(mock.replay(session.display()).has_value());
-    bool saw_v2 = false;
-    bool saw_badge = false;
-    for (const auto& draw : mock.recording()->draws()) {
-        if (const auto* text = std::get_if<DrawText>(&draw.command)) {
-            if (text->utf8 == "v2") saw_v2 = true;
-            if (text->utf8 == "Live v2") saw_badge = true;
+    const auto visibleTexts = [&]() {
+        std::pair<bool, bool> seen{};
+        MockRenderer mock;
+        if (!mock.replay(session.display()).has_value()) return seen;
+        for (const auto& draw : mock.recording()->draws()) {
+            if (const auto* text = std::get_if<DrawText>(&draw.command)) {
+                if (text->utf8 == "v2") seen.first = true;
+                if (text->utf8 == "Live v2") seen.second = true;
+            }
         }
-    }
-    CHECK(saw_v2 && saw_badge);
+        return seen;
+    };
+    // 되살린 스크롤 40 에서는 30 높이 배너가 뷰포트 위로 밀려 잘리고 배지만 보인다.
+    const auto scrolled_texts = visibleTexts();
+    CHECK(!scrolled_texts.first && scrolled_texts.second);
+    CHECK(session.setScrollOffset("scroller", {0.0, 0.0}) == DocumentScrollOffset{0.0, 0.0});
+    CHECK(session.render().has_value());
+    const auto top_texts = visibleTexts();
+    CHECK(top_texts.first && top_texts.second);
 
     // Stale candidate (<= 2) 거부 및 직전 프레임/버전 보존
     CHECK(session.reload(2, makeReloadDoc("stale", false)) == std::unexpected(ErrorCode::stale_handle));
