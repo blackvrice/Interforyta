@@ -4,7 +4,7 @@
 
 - **패키지 / 타깃:** `GraphicsUI` / `GraphicsUI::Core` (`namespace graphics_ui::core`)
 - **버전:** `1.0.0` (기본 SDK 모드: `SNAPSHOT`)
-- **공개 헤더 수:** `66`개 · **공개 심볼 수:** `647`개
+- **공개 헤더 수:** `66`개 · **공개 심볼 수:** `652`개
 - **관련 문서:** [빠른 시작 튜토리얼](QUICKSTART_TUTORIAL.md) · [지원 매트릭스 및 마이그레이션](MIGRATION_AND_SUPPORT.md) · [API/ABI/SemVer 정책](P19_API_ABI_SEMVER_POLICY.md)
 
 ## 1. Foundation, Tree, State & Resources
@@ -323,10 +323,10 @@
 - **struct:** `CompiledGxmlPackage`, `GcssAdvancedRule`, `GcssAttributeSelector`, `GcssCompoundSelector`, `GcssExtendedProperties`, `GcssKeyframeStep`, `GcssKeyframes`, `GcssMatchContext`, `GcssMatchNode`, `GcssMediaCondition`, `GcssMediaEnvironment`, `GcssResolvedStyle`, `GcssSelectorStep`, `GcssSpecificity`, `GxmlBindingSpec`, `GxmlEvaluatedNode`, `GxmlTemplateNode`, `GxmlValidationRule`, `GxmlValueConverter`
 - **enum_class:** `BindingMode`, `GcssAttrOp`, `GcssCombinator`, `GcssPseudoState`
 
-### [`<graphics-ui/core/gxml_diagnostics.hpp>`](../include/graphics-ui/core/gxml_diagnostics.hpp) (4 symbols)
+### [`<graphics-ui/core/gxml_diagnostics.hpp>`](../include/graphics-ui/core/gxml_diagnostics.hpp) (9 symbols)
 
-- **class:** `GxmlToolingMetadata`
-- **struct:** `GxmlDiagnostic`, `GxmlDiagnosticReport`
+- **class:** `GxmlDevToolsEngine`, `GxmlToolingMetadata`
+- **struct:** `GxmlCompletionItem`, `GxmlDiagnostic`, `GxmlDiagnosticReport`, `GxmlHoverInfo`, `GxmlRenameResult`, `GxmlSourceLocation`
 - **enum_class:** `GxmlDiagnosticSeverity`
 
 ### [`<graphics-ui/core/native_file_dialog.hpp>`](../include/graphics-ui/core/native_file_dialog.hpp) (7 symbols)

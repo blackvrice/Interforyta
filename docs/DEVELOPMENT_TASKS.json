@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P31-04",
+  "focus": "P32-00",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3960,7 +3960,7 @@
       "id": "P31-04",
       "phase": "P31",
       "title": "GXML/GCSS 개발 도구(LSP/Formatter/Rename/Token·Template Part 완성) 통합",
-      "status": "planned",
+      "status": "done",
       "scope": "공통 Property Metadata 기반 LSP 자동완성(Theme Token/Property/Template Part), Hover, Go to Definition, Find References, Formatter, Rename 구현",
       "prerequisites": [
         "P28-06",
@@ -3968,9 +3968,11 @@
       ],
       "acceptance": "LSP 프로토콜 전 기능 및 Formatter 멱등성 테스트 통과",
       "tests": "LSP/Formatter 통합 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. GxmlToolingMetadata(표준 Control Property/Template Part/Theme Token/GCSS 속성/Pseudo-Class 통합 메타데이터) 및 GxmlDevToolsEngine(complete 6종 컨텍스트, hover, goToDefinition, findReferences, 크로스 파일 renameSymbol, 멱등 formatGxml/formatGcss + 주석 보존) 구현. CTest 4/4(core_gxml_dev_tools_contracts 등), Public API 감사(66 headers, 652 symbols, violations=0) 및 Core 설치 소비자 4/4 통과. P31 4/4(100%) 완료."
     },
     {
       "id": "P32-00",
