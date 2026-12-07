@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P35-02",
+  "focus": "P35-03",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4230,7 +4230,7 @@
       "id": "P35-02",
       "phase": "P35",
       "title": "실제 GPU 프레임 성능 측정 (Native Swapchain Present / External Surface / Readback 제외)",
-      "status": "planned",
+      "status": "done",
       "scope": "1080p/4K에서 Native Window Present, External Surface, Offscreen(Readback 유/무) 분리 측정 + GPU Timestamp Query·FPS·1% Low·DrawCall·할당 횟수 계측",
       "prerequisites": [
         "P35-01",
@@ -4238,9 +4238,12 @@
       ],
       "acceptance": "1080p/4K CPU vs 순수 GPU 타임스탬프 분리 실측 및 봉인 보고서 완성",
       "tests": "물리 GPU 1080p/4K Present 벤치마크",
-      "evidence": [],
+      "evidence": [
+        "P35_02_GPU_PRESENT_BENCHMARK.md",
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. tests/sdk_p35_gpu_present_benchmark.cpp(sdk_p35_gpu_present_benchmark_warp)로 물리 GTX 1660 SUPER D3D12 1080p/4K Native Swapchain Present(Readback 제외) vs Offscreen Readback 분리 실측 봉인. 1080p(1,307 cmds -> 2 DrawCalls): 순수 GPU Timestamp P50=0.7699ms, Wall P50=4.3040ms(232.34 FPS, 1% Low 211.90 FPS) vs Offscreen 11.0946ms(2.58x 가속). 4K: 순수 GPU Timestamp P50=2.0194ms, Wall P50=10.0027ms(99.97 FPS, 1% Low 89.11 FPS) vs Offscreen 35.2598ms(3.52x 가속). WARP validation=true 1080p 0 오류·leaked_surfaces=0 통과."
     },
     {
       "id": "P35-03",

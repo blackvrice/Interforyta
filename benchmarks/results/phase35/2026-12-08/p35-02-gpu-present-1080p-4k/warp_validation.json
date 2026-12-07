@@ -1,0 +1,18 @@
+{
+  "task": "P35-02",
+  "adapter": "WARP",
+  "validation": true,
+  "measurement_mode": "native_swapchain_present_no_readback",
+  "gpu_pass_timing_supported": true,
+  "res_1080p": {
+    "width": 1920, "height": 1080,
+    "draw_commands": 1307, "draw_calls": 2,
+    "present_wall_ms": {"p50": 32.4797, "p95": 32.6911, "p99": 32.6911, "avg": 32.3524, "samples": 6},
+    "present_cpu_submit_ms": {"p50": 32.2771, "p95": 32.4810, "p99": 32.4810, "avg": 32.1474, "samples": 6},
+    "present_call_cpu_ms": {"p50": 0.1865, "p95": 0.1962, "p99": 0.1962, "avg": 0.1866, "samples": 6},
+    "gpu_pass_ms": {"p50": 28.3268, "p95": 28.4084, "p99": 28.4084, "avg": 28.0932, "samples": 6},
+    "fps_p50": 30.79, "fps_1pct_low": 30.59,
+    "offscreen_readback_ms": {"p50": 37.2407, "p95": 37.6388, "p99": 37.6388, "avg": 37.2656, "samples": 3}
+  },
+  "res_4k": null
+}

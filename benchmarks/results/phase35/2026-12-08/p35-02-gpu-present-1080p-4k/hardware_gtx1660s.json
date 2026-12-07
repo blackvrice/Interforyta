@@ -1,0 +1,27 @@
+{
+  "task": "P35-02",
+  "adapter": "Hardware",
+  "validation": false,
+  "measurement_mode": "native_swapchain_present_no_readback",
+  "gpu_pass_timing_supported": true,
+  "res_1080p": {
+    "width": 1920, "height": 1080,
+    "draw_commands": 1307, "draw_calls": 2,
+    "present_wall_ms": {"p50": 4.3040, "p95": 4.6493, "p99": 4.7192, "avg": 4.3399, "samples": 40},
+    "present_cpu_submit_ms": {"p50": 3.5005, "p95": 3.8073, "p99": 3.9003, "avg": 3.5258, "samples": 40},
+    "present_call_cpu_ms": {"p50": 0.1026, "p95": 0.1218, "p99": 0.1325, "avg": 0.1059, "samples": 40},
+    "gpu_pass_ms": {"p50": 0.7699, "p95": 0.7744, "p99": 0.7762, "avg": 0.7697, "samples": 40},
+    "fps_p50": 232.34, "fps_1pct_low": 211.90,
+    "offscreen_readback_ms": {"p50": 11.0946, "p95": 12.3479, "p99": 12.3479, "avg": 11.1537, "samples": 10}
+  },
+  "res_4k": {
+    "width": 3840, "height": 2160,
+    "draw_commands": 1307, "draw_calls": 2,
+    "present_wall_ms": {"p50": 10.0027, "p95": 11.1331, "p99": 11.2220, "avg": 10.2766, "samples": 30},
+    "present_cpu_submit_ms": {"p50": 7.9354, "p95": 8.6412, "p99": 8.7317, "avg": 8.0115, "samples": 30},
+    "present_call_cpu_ms": {"p50": 0.1212, "p95": 0.1445, "p99": 0.1673, "avg": 0.1243, "samples": 30},
+    "gpu_pass_ms": {"p50": 2.0194, "p95": 2.4485, "p99": 2.4658, "avg": 2.2105, "samples": 30},
+    "fps_p50": 99.97, "fps_1pct_low": 89.11,
+    "offscreen_readback_ms": {"p50": 35.2598, "p95": 37.6942, "p99": 37.6942, "avg": 35.2618, "samples": 6}
+  }
+}
