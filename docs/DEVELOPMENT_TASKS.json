@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P35-03",
+  "focus": "P11-06",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4249,7 +4249,7 @@
       "id": "P35-03",
       "phase": "P35",
       "title": "실제 Native Window 장시간 안정성(30분+ Soak) 및 리소스 추세 검증",
-      "status": "planned",
+      "status": "done",
       "scope": "실제 Native Window/Swapchain Resize·최소화/복원·다중 창·Docking·DPI·Dialog·테마 전환·Device Lost 반복 + 메모리 추세 기울기/GDI·USER 핸들/GPU Live Resource/Sanitizer 검증",
       "prerequisites": [
         "P35-02",
@@ -4257,9 +4257,12 @@
       ],
       "acceptance": "30분+ 장시간 Soak에서 메모리 증가 기울기·핸들·GPU Live Resource·Validation 오류 기준 통과",
       "tests": "Native Window 장기 Soak 테스트",
-      "evidence": [],
+      "evidence": [
+        "P35_03_NATIVE_WINDOW_SOAK.md",
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료 (물리 GTX 1660 SUPER D3D12 30분 5초[1,805.022s] 본 Soak + WARP validation=true 7회 Device Lost 복구 스모크 통과). gui_sdk_p35_native_window_soak에서 42,320 사이클 / 44,548 Present(Resize 3,847·최소화/복원 3,256·다중창 Docking Floating 2,228·DPI 6,046·Modal Dialog 7,054·테마 전환 8,464회) 수행 후 안정 구간(t>=60s, 183샘플) Private Memory 399.62->214.19MiB(slope -96.78MiB/h, 누수 0), GDI 핸들 6->6(drift 0), USER 핸들 6->6(drift 0), GPU leaked_surfaces=0 통과. WARP validation=true(10s, 7회 Device Lost 복구, 오류 0건) 및 CTest sdk_p35_native_window_soak_warp_smoke 1/1 PASS 봉인."
     },
     {
       "id": "P35-04",

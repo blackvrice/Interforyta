@@ -1,0 +1,49 @@
+{
+  "task": "P35-03",
+  "adapter": "WARP",
+  "validation": true,
+  "requested_duration_sec": 10.0000,
+  "actual_duration_sec": 10.0239,
+  "cycles": 189,
+  "total_presents": 199,
+  "operations": {
+    "resize": 17,
+    "minimize_restore": 15,
+    "dock_float_multi_window": 10,
+    "dpi_switch": 27,
+    "dialog_modal": 32,
+    "theme_switch": 38,
+    "device_recovery": 7
+  },
+  "trend_summary": {
+    "steady_start_sec": 5.5289,
+    "steady_start_private_mib": 151.4727,
+    "final_private_mib": 154.6367,
+    "steady_private_drift_mib": 3.1641,
+    "private_slope_mib_per_hour": 2355.7578,
+    "working_set_slope_mib_per_hour": 3287.9800,
+    "steady_start_gdi": 2,
+    "final_gdi": 2,
+    "gdi_drift": 0,
+    "steady_start_user": 4,
+    "final_user": 4,
+    "user_drift": 0,
+    "leaked_surfaces": 0,
+    "pass_surfaces": true,
+    "pass_handles": true,
+    "pass_memory": true
+  },
+  "samples_count": 10,
+  "samples": [
+    {"t": 0.0000, "cycles": 0, "presents": 0, "priv_mib": 50.1836, "ws_mib": 65.6406, "gdi": 0, "user": 4, "live_surf": 1},
+    {"t": 0.2794, "cycles": 1, "presents": 2, "priv_mib": 93.0195, "ws_mib": 112.5938, "gdi": 0, "user": 4, "live_surf": 1},
+    {"t": 1.6347, "cycles": 26, "presents": 28, "priv_mib": 132.3242, "ws_mib": 150.0273, "gdi": 2, "user": 4, "live_surf": 1},
+    {"t": 2.9310, "cycles": 51, "presents": 54, "priv_mib": 148.5820, "ws_mib": 171.5312, "gdi": 2, "user": 4, "live_surf": 1},
+    {"t": 4.1599, "cycles": 76, "presents": 80, "priv_mib": 150.4219, "ws_mib": 170.9336, "gdi": 2, "user": 4, "live_surf": 1},
+    {"t": 5.5289, "cycles": 101, "presents": 107, "priv_mib": 151.4727, "ws_mib": 172.8828, "gdi": 2, "user": 4, "live_surf": 1},
+    {"t": 6.8928, "cycles": 126, "presents": 133, "priv_mib": 152.4961, "ws_mib": 172.8281, "gdi": 2, "user": 4, "live_surf": 1},
+    {"t": 8.1884, "cycles": 151, "presents": 159, "priv_mib": 152.8438, "ws_mib": 176.1172, "gdi": 2, "user": 4, "live_surf": 1},
+    {"t": 9.4362, "cycles": 176, "presents": 186, "priv_mib": 153.8633, "ws_mib": 174.9961, "gdi": 2, "user": 4, "live_surf": 1},
+    {"t": 10.0239, "cycles": 189, "presents": 199, "priv_mib": 154.6367, "ws_mib": 177.2227, "gdi": 2, "user": 4, "live_surf": 1}
+  ]
+}
