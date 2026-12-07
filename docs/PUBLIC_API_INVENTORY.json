@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 66,
-  "symbol_count": 652,
+  "header_count": 67,
+  "symbol_count": 655,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -2372,6 +2372,27 @@
         {
           "kind": "struct",
           "name": "VisualState"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/render_policy.hpp",
+      "includes": [
+        "cstddef",
+        "cstdint"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "RenderPolicyController"
+        },
+        {
+          "kind": "struct",
+          "name": "RenderPolicyMetrics"
+        },
+        {
+          "kind": "enum_class",
+          "name": "RenderPolicyMode"
         }
       ]
     },

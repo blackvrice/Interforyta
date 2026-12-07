@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P35-03",
+  "focus": "P35-05",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4265,16 +4265,18 @@
       "id": "P35-04",
       "phase": "P35",
       "title": "Idle 및 렌더링 정책(On-Demand / Continuous / Hybrid) 검증",
-      "status": "planned",
+      "status": "done",
       "scope": "데스크톱 On-Demand 유휴 시 불필요 렌더 0, 게임 Continuous 연속 렌더, 애니메이션 종료 후 Idle 복귀 및 Idle CPU/GPU/Present Count 실측",
       "prerequisites": [
         "P35-02"
       ],
       "acceptance": "3종 렌더링 정책 동작 및 Idle Present=0 복귀 실측 통과",
       "tests": "렌더링 정책 및 Idle 계측 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. Core RenderPolicyController(include/graphics-ui/core/render_policy.hpp, src/core/render_policy.cpp)로 On-Demand / Continuous / Hybrid 3종 렌더링 정책 및 Idle Present 카운터를 구현하고, tests/sdk_p35_render_policy_idle_tests.cpp(sdk_p35_render_policy_idle_warp)로 물리 GTX 1660 SUPER 및 WARP validation=true D3D12 실기 검증 통과(On-Demand 유휴 50틱 Present=0, Continuous 12/12, Hybrid 애니메이션 8틱->종료 후 25틱 Idle Present=0 복귀, leaked_surfaces=0). 결과 봉인(benchmarks/results/phase35/2026-12-08/p35-04-render-policy-idle/), Public API 감사 0 위반, Core 설치 소비자 4/4 PASS."
     },
     {
       "id": "P35-05",
