@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P30-05",
+  "focus": "P31-01",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3887,7 +3887,7 @@
       "id": "P30-05",
       "phase": "P30",
       "title": "선택형 테마 배포 (Core 분리 및 미사용 테마 제외 빌드/패키징)",
-      "status": "planned",
+      "status": "done",
       "scope": "최소 안전 테마/기본/선택/전체/사용자 정의/AOT 전용/원본 GCSS 배포 옵션 제공 및 미사용 테마 바이너리 제외 검증",
       "prerequisites": [
         "P30-01",
@@ -3895,9 +3895,11 @@
       ],
       "acceptance": "선택 테마 제외 시 실제 바이너리/패키지 크기 감소 및 독립 외부 소비자 로드 통과",
       "tests": "선택형 테마 패키징 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료 (2026-12-07) — P30 5/5 (100%) 완료. CMakeLists.txt에 Core 컴포넌트와 완전 분리된 Themes 설치 컴포넌트(GUI_THEME_DISTRIBUTION_MODE=MINIMAL|DEFAULT|SELECTED|ALL|CUSTOM)를 추가하고 tools/package_themes.py(minimal/default/selected/all/custom x gcss/aot/both)를 구현. tests/test_p30_selective_theme_packaging.py 2/2 PASS: 실제 패키지 크기 단조 감소(minimal=0B, selected2_gcss=14,821B[57종 대비 94.4% 감소], selected2_aot=22,253B[.gurc 전용/원본 0개], default4=24,031B, all57=267,027B), 미선택 테마 완전 제외, Core 설치 컴포넌트 내 themes 0바이트 분리 확인, 독립 find_package(GraphicsUI) 외부 소비자 C++ 빌드·실행(p30_05_external_consumer PASS: minimal=true, selected_gcss=2, aot_gurc_parity=true). 공개 API 감사 3/3 PASS, 설치 튜토리얼 4/4 PASS."
     },
     {
       "id": "P31-01",

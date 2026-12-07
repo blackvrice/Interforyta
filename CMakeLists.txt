@@ -1012,6 +1012,39 @@ install(FILES examples/headless/learning/CMakeLists.txt examples/headless/learni
   examples/headless/learning/counter.txt examples/headless/learning/README.md
   examples/headless/example.hpp examples/headless/compare_snapshot.cmake
   DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/examples/snapshot" COMPONENT CoreExamples)
+
+# P30-05: 선택형 테마 배포 컴포넌트(Core와 완전 분리, 미사용 테마 설치 제외).
+set(GUI_THEME_DISTRIBUTION_MODE "ALL" CACHE STRING
+  "Theme install distribution mode: MINIMAL, DEFAULT, SELECTED, ALL, CUSTOM")
+set_property(CACHE GUI_THEME_DISTRIBUTION_MODE PROPERTY STRINGS MINIMAL DEFAULT SELECTED ALL CUSTOM)
+set(GUI_SELECTED_THEMES "" CACHE STRING
+  "Semicolon-separated official theme IDs to install when GUI_THEME_DISTRIBUTION_MODE=SELECTED")
+set(GUI_CUSTOM_THEMES_DIR "" CACHE PATH
+  "Custom theme directory to install when GUI_THEME_DISTRIBUTION_MODE=CUSTOM")
+
+if(GUI_THEME_DISTRIBUTION_MODE STREQUAL "ALL")
+  install(DIRECTORY themes/common DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/themes" COMPONENT Themes)
+  install(DIRECTORY themes/official DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/themes" COMPONENT Themes)
+elseif(GUI_THEME_DISTRIBUTION_MODE STREQUAL "DEFAULT")
+  install(DIRECTORY themes/common DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/themes" COMPONENT Themes)
+  foreach(_gui_def_theme IN ITEMS graphics.modern.dark graphics.modern.light graphics.high_contrast.dark graphics.high_contrast.light)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/themes/official/${_gui_def_theme}")
+      install(DIRECTORY "themes/official/${_gui_def_theme}"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/themes/official" COMPONENT Themes)
+    endif()
+  endforeach()
+elseif(GUI_THEME_DISTRIBUTION_MODE STREQUAL "SELECTED")
+  install(DIRECTORY themes/common DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/themes" COMPONENT Themes)
+  foreach(_gui_sel_theme IN LISTS GUI_SELECTED_THEMES)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/themes/official/${_gui_sel_theme}")
+      install(DIRECTORY "themes/official/${_gui_sel_theme}"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/themes/official" COMPONENT Themes)
+    endif()
+  endforeach()
+elseif(GUI_THEME_DISTRIBUTION_MODE STREQUAL "CUSTOM" AND NOT GUI_CUSTOM_THEMES_DIR STREQUAL "")
+  install(DIRECTORY "${GUI_CUSTOM_THEMES_DIR}/"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/themes/custom" COMPONENT Themes)
+endif()
 install(TARGETS GraphicsUIResearch EXPORT GraphicsUIResearchTargets)
 install(DIRECTORY include/graphics-ui/research DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui")
 install(EXPORT GraphicsUIResearchTargets NAMESPACE GraphicsUI:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUIResearch)
