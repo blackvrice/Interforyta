@@ -135,6 +135,28 @@ Result<void> CustomFileBrowserModel::selectIndex(std::size_t visible_index, bool
     return {};
 }
 
+CustomDialogExecutor makeExplicitHeadlessTestDialogExecutor(UnifiedDialogResponse scripted_response) {
+    return [resp = std::move(scripted_response)](
+               const UnifiedDialogRequest& req,
+               std::string_view theme_id,
+               std::uint64_t theme_revision) -> Result<UnifiedDialogResponse> {
+        UnifiedDialogResponse out = resp;
+        out.resolved_mode = DialogMode::custom_only;
+        out.is_headless_test_executor = true;
+        if (out.accepted && !out.cancelled) {
+            out.outcome = DialogOutcome::accepted;
+        } else {
+            out.accepted = false;
+            out.cancelled = true;
+            out.outcome = DialogOutcome::cancelled;
+        }
+        if (out.text_value.empty()) out.text_value = req.initial_text;
+        out.inherited_theme_id = std::string(theme_id);
+        out.inherited_theme_revision = theme_revision;
+        return out;
+    };
+}
+
 UnifiedDialogService::UnifiedDialogService(
     DialogCapabilities native_capabilities,
     std::shared_ptr<NativeFileDialogHost> native_file_host,
@@ -215,8 +237,14 @@ Result<UnifiedDialogResponse> UnifiedDialogService::execute(const UnifiedDialogR
         resp.resolved_mode = DialogMode::native_only;
         resp.cancelled = (file_res.value().status == NativeFileDialogStatus::cancelled);
         resp.accepted = !resp.cancelled;
+        resp.outcome = resp.cancelled ? DialogOutcome::cancelled : DialogOutcome::accepted;
         resp.paths = std::move(file_res.value().paths);
         return resp;
+    }
+
+    if (resolved == DialogMode::native_only) {
+        // 파일 다이얼로그 외 Native 실행기가 연결되지 않은 경우 자동 승인 없이 명시적 오류를 반환한다.
+        return std::unexpected(ErrorCode::evaluation_failed);
     }
 
     if (custom_executor_) {
@@ -226,22 +254,17 @@ Result<UnifiedDialogResponse> UnifiedDialogService::execute(const UnifiedDialogR
         }
         auto out = std::move(custom_res.value());
         out.resolved_mode = DialogMode::custom_only;
+        out.outcome = (out.accepted && !out.cancelled) ? DialogOutcome::accepted : DialogOutcome::cancelled;
+        if (out.outcome != DialogOutcome::accepted) {
+            out.accepted = false;
+        }
         out.inherited_theme_id = theme_id_;
         out.inherited_theme_revision = theme_revision_;
         return out;
     }
 
-    // 기본 결정적 헤드리스 Custom 응답(초기값 보존 + 현재 테마 자동 상속).
-    UnifiedDialogResponse fallback{};
-    fallback.resolved_mode = DialogMode::custom_only;
-    fallback.accepted = true;
-    fallback.cancelled = false;
-    fallback.text_value = request.initial_text;
-    fallback.color_value = request.initial_color;
-    fallback.font_value = request.initial_font;
-    fallback.inherited_theme_id = theme_id_;
-    fallback.inherited_theme_revision = theme_revision_;
-    return fallback;
+    // P27-05: Custom 실행기가 주입되지 않은 상태에서 절대 자동 승인(accepted=true)을 반환하지 않는다.
+    return std::unexpected(ErrorCode::evaluation_failed);
 }
 
 } // namespace graphics_ui::core

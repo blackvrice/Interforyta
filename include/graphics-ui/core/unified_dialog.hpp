@@ -127,11 +127,21 @@ struct UnifiedDialogRequest {
     bool operator==(const UnifiedDialogRequest&) const = default;
 };
 
+// 다이얼로그 실행 결과를 사용자 승인·사용자 취소·실행기 부재·시스템 오류로 명확히 구분한다.
+enum class DialogOutcome : std::uint8_t {
+    accepted = 0,
+    cancelled = 1,
+    executor_unavailable = 2,
+    error = 3,
+};
+
 // 공통 Dialog 응답 결과다.
 struct UnifiedDialogResponse {
     DialogMode resolved_mode{DialogMode::custom_only};
-    bool accepted{};
-    bool cancelled{};
+    DialogOutcome outcome{DialogOutcome::cancelled};
+    bool accepted{false};
+    bool cancelled{false};
+    bool is_headless_test_executor{false};
     std::vector<std::string> paths;
     std::string text_value;
     RenderColor color_value{};
@@ -147,6 +157,9 @@ using CustomDialogExecutor = std::function<Result<UnifiedDialogResponse>(
     std::string_view inherited_theme_id,
     std::uint64_t inherited_theme_revision)>;
 
+// 테스트 전용 명시적 헤드리스 Custom 다이얼로그 실행기를 생성한다.
+[[nodiscard]] CustomDialogExecutor makeExplicitHeadlessTestDialogExecutor(UnifiedDialogResponse scripted_response);
+
 // Native/Custom/Auto 모드 결정, Capability 조회, 테마 자동 상속을 통합 관리하는 공통 Dialog 서비스다.
 class UnifiedDialogService {
 public:
@@ -156,6 +169,7 @@ public:
         CustomDialogExecutor custom_executor = {});
 
     [[nodiscard]] const DialogCapabilities& capabilities() const noexcept { return capabilities_; }
+    [[nodiscard]] bool hasCustomExecutor() const noexcept { return static_cast<bool>(custom_executor_); }
     [[nodiscard]] bool supportsNative(UnifiedDialogKind kind) const noexcept;
     [[nodiscard]] Result<DialogMode> resolveMode(
         UnifiedDialogKind kind,

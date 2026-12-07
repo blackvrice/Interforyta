@@ -136,8 +136,14 @@ def evidence_links(task):
     return " · ".join(f"[{escape(path)}]({path})" for path in task["evidence"])
 
 
+def phase_range_label(data):
+    nums = sorted(int(p[1:]) for p in data["phases"])
+    return f"P{nums[0]}~P{nums[-1]}" if nums else "P11~P19"
+
+
 def expansion(data, by_id):
-    lines = ["# GraphicsUI 확장 개발 로드맵 — P11~P19",
+    span = phase_range_label(data)
+    lines = [f"# GraphicsUI 확장 개발 로드맵 — {span}",
              "", "**자동 생성:** `docs/DEVELOPMENT_TASKS.json` · `tools/development_roadmap.py --write`.",
              f"기준일: {data['as_of']} · [상태 대시보드](DEVELOPMENT_STATUS.md) · [P0~P10 이력](ROADMAP.md)",
              "", "설계가 곧 구현 완료는 아니다. 선행 대기와 물리/외부 차단을 구분하며 증거가 없으면 완료하지 않는다.",
@@ -172,8 +178,9 @@ def summary_counts(tasks):
 
 
 def dashboard(data, by_id):
+    span = phase_range_label(data)
     lines = ["# GraphicsUI 개발 진행 대시보드", "",
-             "**자동 생성:** [상태 정본](DEVELOPMENT_TASKS.json). 역사적 범위는 [P0~P10 상세](ROADMAP_STATUS.md), 신규 실행은 [P11~P19](EXTENSION_ROADMAP.md).",
+             f"**자동 생성:** [상태 정본](DEVELOPMENT_TASKS.json). 역사적 범위는 [P0~P10 상세](ROADMAP_STATUS.md), 신규 실행은 [{span}](EXTENSION_ROADMAP.md).",
              f"기준일: {data['as_of']}", "", "## 현재 작업", "",
              f"- 실제 실행: **{data['active_task'] or '없음'}**",
              f"- 다음 우선: **{data['focus'] or '없음'}**" +
@@ -181,7 +188,7 @@ def dashboard(data, by_id):
              "- 선행 충족은 환경/권한/실기 준비와 별개다. 완료는 해당 ID 범위의 검증을 뜻한다.",
              "", "| 범위 | 전체 | 완료 | 진행중 | 미진행 | 차단 | QA 대기 | 완료율 |",
              "|---|---:|---:|---:|---:|---:|---:|---:|"]
-    for title, tasks in [("기존 P0~P10", data["legacy"]), ("신규 P11~P19", data["tasks"]),
+    for title, tasks in [("기존 P0~P10", data["legacy"]), (f"신규 {span}", data["tasks"]),
                          ("전체", data["legacy"] + data["tasks"])] + [
                          (phase, [t for t in data["tasks"] if t["phase"] == phase]) for phase in data["phases"]]:
         counts = summary_counts(tasks)

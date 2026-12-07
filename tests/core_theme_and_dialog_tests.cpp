@@ -165,24 +165,61 @@ void testUnifiedDialogAndCustomBrowser() {
     open_req.title = "Open Markup";
     auto open_resp = svc.execute(open_req);
     expect(open_resp && open_resp.value().resolved_mode == DialogMode::native_only &&
+               open_resp.value().outcome == DialogOutcome::accepted &&
                open_resp.value().paths.size() == 1,
            "Auto OpenFile uses Native host when supported");
 
-    // Auto 모드에서 미지원 ColorPicker는 Custom으로 자동 폴백 + 현재 테마 상속.
+    // P27-05 긴급 회귀: Custom Executor 없이 실행 시 절대 자동 승인(accepted=true)되지 않고 명시적 오류 반환.
+    UnifiedDialogRequest confirm_req{};
+    confirm_req.kind = UnifiedDialogKind::confirmation;
+    confirm_req.mode = DialogMode::custom_only;
+    confirm_req.title = "Delete Project Files";
+    confirm_req.message = "Are you sure?";
+    bool destructive_action_executed = false;
+    auto no_exec_resp = svc.execute(confirm_req);
+    if (no_exec_resp && no_exec_resp.value().accepted) {
+        destructive_action_executed = true;
+    }
+    expect(!no_exec_resp && !destructive_action_executed,
+           "Missing custom executor fails explicitly and blocks destructive action");
+
     UnifiedDialogRequest color_req{};
     color_req.kind = UnifiedDialogKind::color_picker;
     color_req.mode = DialogMode::auto_select;
     color_req.title = "Pick Accent";
-    auto color_resp = svc.execute(color_req);
+    expect(!svc.execute(color_req),
+           "Unsupported native dialog without custom executor returns explicit error");
+
+    // 명시적 헤드리스 테스트 Executor를 주입한 경우에만 Custom 응답 및 테마 상속 수행.
+    UnifiedDialogResponse scripted_ok{};
+    scripted_ok.accepted = true;
+    scripted_ok.color_value = RenderColor{32, 144, 255, 255};
+    UnifiedDialogService test_svc(
+        caps, mock_file_host, makeExplicitHeadlessTestDialogExecutor(scripted_ok));
+    test_svc.syncThemeContext("graphics.high_contrast.dark", 7);
+    auto color_resp = test_svc.execute(color_req);
     expect(color_resp && color_resp.value().resolved_mode == DialogMode::custom_only &&
+               color_resp.value().outcome == DialogOutcome::accepted &&
+               color_resp.value().is_headless_test_executor &&
                color_resp.value().inherited_theme_id == "graphics.high_contrast.dark" &&
                color_resp.value().inherited_theme_revision == 7,
-           "Unsupported native dialog falls back to Custom and inherits active theme");
+           "Explicit headless test executor returns accepted with inherited theme");
+
+    // 사용자 취소 응답은 오류와 구분되며 후속 작업을 실행하지 않아야 한다.
+    UnifiedDialogResponse scripted_cancel{};
+    scripted_cancel.accepted = false;
+    scripted_cancel.cancelled = true;
+    UnifiedDialogService cancel_svc(
+        caps, mock_file_host, makeExplicitHeadlessTestDialogExecutor(scripted_cancel));
+    auto cancel_resp = cancel_svc.execute(confirm_req);
+    expect(cancel_resp && cancel_resp.value().cancelled && !cancel_resp.value().accepted &&
+               cancel_resp.value().outcome == DialogOutcome::cancelled,
+           "Explicit user cancellation is distinguished from system error");
 
     // NativeOnly + fail_on_unsupported는 명시적 오류 반환.
     color_req.mode = DialogMode::native_only;
     color_req.fallback_policy = DialogFallbackPolicy::fail_on_unsupported;
-    expect(!svc.execute(color_req), "NativeOnly with fail_on_unsupported returns explicit error");
+    expect(!test_svc.execute(color_req), "NativeOnly with fail_on_unsupported returns explicit error");
 }
 
 } // namespace
