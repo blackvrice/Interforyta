@@ -1,6 +1,10 @@
 #include <graphics-ui/core/official_themes.hpp>
+#include <graphics-ui/core/resource_compiler.hpp>
 #include <graphics-ui/core/theme_designer.hpp>
+#include <graphics-ui/core/theme_resource_loader.hpp>
 
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
 
@@ -102,8 +106,70 @@ int main() {
                "Exported binary AOT matches ThemeDesignerSession profile exactly");
     }
 
+    // 6) P31-02: ThemeDesignerGuiWorkspace(Theme Explorer/복제 마법사/Spacing/Controls/Template/DPI/A11y/실제 디스크 저장 및 재로드).
+    {
+        namespace fs = std::filesystem;
+        (void)registerStage3OfficialThemes(mgr);
+        (void)registerStage4OfficialThemes(mgr);
+        const auto explorer = ThemeDesignerGuiWorkspace::listAvailableThemes(mgr);
+        expect(explorer.size() >= 50u, "Theme Explorer lists all 50+ registered themes");
+
+        ThemeDesignerGuiWorkspace gui_ws;
+        expect(static_cast<bool>(gui_ws.cloneFromExplorer(mgr, "fluent2.dark", "custom.studio.dark", "Custom Studio Dark")),
+               "Theme Explorer clone wizard created active session");
+        auto* s = gui_ws.session();
+        expect(s != nullptr, "Active ThemeDesignerSession available");
+        if (s) {
+            expect(static_cast<bool>(s->setColorSlot(ThemeColorSlot::accent, RenderColor{56, 189, 248, 255})),
+                   "Edited accent color slot");
+            ThemeSpacing sp = s->currentProfile().spacing;
+            sp.unit = 6.0;
+            sp.item_gap = 10.0;
+            expect(static_cast<bool>(s->setSpacing(sp)), "Edited spacing tokens");
+            expect(static_cast<bool>(s->setControlsGcss("Button { background: theme(primary); color: theme(on_primary); }\nButton:hover { background: theme(accent); }\n")),
+                   "Edited controls.gcss");
+            expect(static_cast<bool>(s->setTemplatesGxml("<ControlTemplate target=\"Button\"><Panel id=\"PART_Border\"><ContentPresenter content=\"{TemplateBinding Label}\"/></Panel></ControlTemplate>")),
+                   "Edited templates.gxml");
+
+            gui_ws.setPreviewDpiScale(1.5);
+            gui_ws.setPreviewEffectQuality(EffectQuality::low);
+            auto dl = gui_ws.renderThemeDesignerGui(mgr, LayoutSize{960.0, 600.0});
+            expect(dl && !dl->commands().empty(), "Rendered ThemeDesignerGuiWorkspace DisplayList (Explorer + Live Preview + Inspector)");
+
+            // 실제 디스크 디렉터리에 GCSS/GXML 5종 저장 후 ThemeResourceLoader::loadFromDirectory() 재로드 일치 검증.
+            const fs::path out_dir = fs::temp_directory_path() / "gui_p31_02_theme_designer_export";
+            std::error_code ec;
+            fs::remove_all(out_dir, ec);
+            expect(static_cast<bool>(s->saveToDirectory(out_dir.string(), "1.0.0", "MIT", "MIT License")),
+                   "Saved GCSS/GXML theme package to disk directory");
+            auto disk_reloaded = ThemeResourceLoader::loadFromDirectory(out_dir.string(), mgr);
+            expect(static_cast<bool>(disk_reloaded) && disk_reloaded->profile == s->currentProfile(),
+                   "Reloaded GCSS/GXML disk package matches ThemeDesignerSession 46-token profile 100%");
+
+            // 실제 .guit v2 파일 디스크 저장 후 재로드 일치 검증.
+            const fs::path guit_path = out_dir / "custom_studio_dark.guit";
+            expect(static_cast<bool>(s->saveBinaryAotToFile(guit_path.string())),
+                   "Saved .guit v2 binary AOT file to disk");
+            std::ifstream ifs(guit_path, std::ios::binary);
+            std::vector<std::uint8_t> guit_bytes((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
+            auto guit_reloaded = loadThemeFromBinaryAot(guit_bytes);
+            expect(static_cast<bool>(guit_reloaded) && *guit_reloaded == s->currentProfile(),
+                   "Reloaded .guit v2 disk file matches ThemeDesignerSession profile 100%");
+
+            // GURC v1 리소스 번들 빌드 및 UnifiedAotRuntimeFactory 재로드 일치 검증.
+            auto gurc_bytes = s->buildResourceBundleGurc("1.0.0", "MIT");
+            expect(static_cast<bool>(gurc_bytes), "Built GURC v1 theme bundle from ThemeDesignerSession");
+            if (gurc_bytes) {
+                auto from_gurc = UnifiedAotRuntimeFactory::loadThemeFromAnyAot(*gurc_bytes, mgr);
+                expect(static_cast<bool>(from_gurc) && *from_gurc == s->currentProfile(),
+                       "Reloaded GURC v1 bundle matches ThemeDesignerSession profile 100%");
+            }
+            fs::remove_all(out_dir, ec);
+        }
+    }
+
     if (g_failures == 0) {
-        std::cout << "core_theme_designer_contracts PASS (clone, visual edit, undo/redo, 2-way GCSS sync, error preservation, package+AOT export)\n";
+        std::cout << "core_theme_designer_contracts PASS (clone, visual edit, undo/redo, 2-way GCSS sync, error preservation, package+AOT export, gui_workspace_disk_reload=true)\n";
         return 0;
     }
     std::cerr << "core_theme_designer_contracts FAILED (" << g_failures << " failures)\n";

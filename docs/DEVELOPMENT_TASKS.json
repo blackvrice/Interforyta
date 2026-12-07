@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P31-02",
+  "focus": "P31-03",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3923,7 +3923,7 @@
       "id": "P31-02",
       "phase": "P31",
       "title": "실제 Theme Designer GUI 편집기 및 GCSS/GXML 원본 출력",
-      "status": "planned",
+      "status": "done",
       "scope": "Theme Explorer, 복제 마법사, Palette/Typography/Spacing/Control Style/Template/Material/Animation/DPI/A11y 미리보기 및 실제 GCSS/GXML 원본 파일 저장/AOT 빌드",
       "prerequisites": [
         "P31-01",
@@ -3932,9 +3932,11 @@
       ],
       "acceptance": "편집 결과가 실제 GCSS/GXML 원본 및 .guit AOT에 반영되고 재로드 일치 통과",
       "tests": "Theme Designer GUI 통합 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료 (2026-12-07). theme_designer.hpp/.cpp에 ThemeDesignerSession 확장(setSpacing, setControlsGcss, setTemplatesGxml, 46-토큰 무손실 exportTokensGcss, saveToDirectory [manifest.json/tokens.gcss/controls.gcss/templates.gxml/LICENSE 5종 실제 디스크 저장], saveBinaryAotToFile [.guit v2], buildResourceBundleGurc [GURC v1]) 및 ThemeDesignerGuiWorkspace(Theme Explorer 50+종 조회, 복제 마법사, DPI 1.5x/소재 품질/WCAG 라이브 미리보기 DisplayList)를 구현. CTest 4/4 PASS(core_theme_designer_contracts: gui_workspace_disk_reload=true — 디스크 GCSS/GXML 46-토큰 재로드 100% 일치, .guit v2 디스크 파일 재로드 100% 일치, GURC v1 재로드 100% 일치), 공개 API 감사 3/3 PASS(headers=66, symbols=646, violations=0), Core 설치 4/4 PASS."
     },
     {
       "id": "P31-03",

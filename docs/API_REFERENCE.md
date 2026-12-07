@@ -4,7 +4,7 @@
 
 - **패키지 / 타깃:** `GraphicsUI` / `GraphicsUI::Core` (`namespace graphics_ui::core`)
 - **버전:** `1.0.0` (기본 SDK 모드: `SNAPSHOT`)
-- **공개 헤더 수:** `66`개 · **공개 심볼 수:** `644`개
+- **공개 헤더 수:** `66`개 · **공개 심볼 수:** `646`개
 - **관련 문서:** [빠른 시작 튜토리얼](QUICKSTART_TUTORIAL.md) · [지원 매트릭스 및 마이그레이션](MIGRATION_AND_SUPPORT.md) · [API/ABI/SemVer 정책](P19_API_ABI_SEMVER_POLICY.md)
 
 ## 1. Foundation, Tree, State & Resources
@@ -371,9 +371,10 @@
 
 - **class:** `CodeEditorControl`, `GraphViewControl`, `ImageViewerControl`, `PlotViewControl`, `RichTextEditorControl`, `TableEditorControl`
 
-### [`<graphics-ui/core/theme_designer.hpp>`](../include/graphics-ui/core/theme_designer.hpp) (2 symbols)
+### [`<graphics-ui/core/theme_designer.hpp>`](../include/graphics-ui/core/theme_designer.hpp) (4 symbols)
 
-- **class:** `ThemeDesignerSession`
+- **class:** `ThemeDesignerGuiWorkspace`, `ThemeDesignerSession`
+- **struct:** `ThemeExplorerEntry`
 - **enum_class:** `ThemeColorSlot`
 
 ### [`<graphics-ui/core/theme_engine.hpp>`](../include/graphics-ui/core/theme_engine.hpp) (19 symbols)
