@@ -111,6 +111,8 @@ SemanticRole toSemanticRole(const UiElementSpec& spec) noexcept {
     case UiControlKind::password_box:
     case UiControlKind::search_box:
     case UiControlKind::numeric_up_down:
+    case UiControlKind::code_editor:
+    case UiControlKind::rich_text_editor:
         return SemanticRole::text_input;
     case UiControlKind::list_box:
     case UiControlKind::combo_box:
@@ -119,6 +121,7 @@ SemanticRole toSemanticRole(const UiElementSpec& spec) noexcept {
         return SemanticRole::tree;
     case UiControlKind::property_grid:
     case UiControlKind::data_grid:
+    case UiControlKind::table_editor:
         return SemanticRole::property_grid;
     case UiControlKind::tab_control:
         return SemanticRole::tab;
@@ -218,6 +221,7 @@ struct UiControlHost::Impl {
     std::vector<BindingEntry> bindings;
     std::vector<OverlayEntry> overlays;
     std::unordered_map<std::string, std::vector<std::pair<UiEventKind, UiEventHandler>>> handlers;
+    std::unordered_map<std::string, UiCustomDrawCallback> custom_draws;
 
     std::uint64_t next_key{1};
     double dpi_scale{1.0};
@@ -595,9 +599,17 @@ Result<LayoutFrame> UiControlHost::layout(LayoutSize viewport) {
     if (!arranged) return std::unexpected(arranged.error());
 
     const auto boxes = arranged->boxes();
-    for (std::size_t i = 0; i < impl_->elements.size() && i < boxes.size(); ++i) {
-        impl_->elements[i].arranged_bounds = boxes[i].bounds;
-        impl_->syncSemanticNode(impl_->elements[i]);
+    std::unordered_map<std::uint64_t, const LayoutBox*> box_by_gen;
+    box_by_gen.reserve(boxes.size());
+    for (const auto& box : boxes) {
+        box_by_gen[box.component.generation()] = &box;
+    }
+    for (auto& elem : impl_->elements) {
+        if (const auto it = box_by_gen.find(elem.handle.generation());
+            it != box_by_gen.end() && it->second->component == elem.handle) {
+            elem.arranged_bounds = it->second->bounds;
+        }
+        impl_->syncSemanticNode(elem);
     }
     impl_->cached_layout = *arranged;
     impl_->last_viewport = viewport;
@@ -608,6 +620,22 @@ Result<LayoutFrame> UiControlHost::layout(LayoutSize viewport) {
 
 std::uint64_t UiControlHost::layoutPassCount() const noexcept {
     return impl_->layout_passes;
+}
+
+std::optional<LayoutRect> UiControlHost::elementBounds(std::string_view id) const {
+    if (const auto* elem = impl_->findElem(id)) {
+        return elem->arranged_bounds;
+    }
+    return std::nullopt;
+}
+
+void UiControlHost::setCustomDrawCallback(std::string_view element_id, UiCustomDrawCallback callback) {
+    if (callback) {
+        impl_->custom_draws[std::string(element_id)] = std::move(callback);
+    } else {
+        impl_->custom_draws.erase(std::string(element_id));
+    }
+    impl_->render_dirty = true;
 }
 
 Result<DisplayList> UiControlHost::buildDisplayListForViewport(LayoutSize viewport, FontId font_id) {
@@ -621,9 +649,24 @@ Result<DisplayList> UiControlHost::buildDisplayListForViewport(LayoutSize viewpo
     rnodes.reserve(impl_->elements.size());
     for (const auto& elem : impl_->elements) {
         const UiControlKind ck = effectiveControlKind(elem.spec);
+        const LayoutRect local_bounds{0.0, 0.0, elem.arranged_bounds.width, elem.arranged_bounds.height};
+        const ThemeControlState visual_state = impl_->computeVisualState(elem);
+        if (const auto custom_it = impl_->custom_draws.find(elem.spec.id); custom_it != impl_->custom_draws.end()) {
+            std::vector<DrawCommand> custom_cmds;
+            UiCustomDrawContext cctx{};
+            cctx.element_id = elem.spec.id;
+            cctx.local_bounds = local_bounds;
+            cctx.theme = &active;
+            cctx.state = visual_state;
+            cctx.font = font_id;
+            custom_it->second(cctx, custom_cmds);
+            draw_storage.push_back(std::move(custom_cmds));
+            rnodes.push_back(RenderNode{elem.handle, true, draw_storage.back(), {}});
+            continue;
+        }
         ControlTemplateRenderContext ctx{};
         ctx.kind = toTemplateKind(ck, elem.spec.kind);
-        ctx.bounds = LayoutRect{0.0, 0.0, elem.arranged_bounds.width, elem.arranged_bounds.height};
+        ctx.bounds = local_bounds;
         if (ck == UiControlKind::password_box) {
             ctx.label = std::string(elem.spec.text.size(), '*');
         } else if ((ck == UiControlKind::combo_box || ck == UiControlKind::list_box || ck == UiControlKind::tab_control) &&
@@ -635,7 +678,7 @@ Result<DisplayList> UiControlHost::buildDisplayListForViewport(LayoutSize viewpo
             ctx.label = elem.spec.text;
         }
         ctx.icon_key = elem.spec.icon_name;
-        ctx.state = impl_->computeVisualState(elem);
+        ctx.state = visual_state;
         ctx.checked = elem.spec.checked || (ck == UiControlKind::expander && elem.spec.expanded);
         ctx.progress_ratio = elem.spec.progress;
         ctx.font = font_id;
@@ -718,6 +761,9 @@ Result<void> UiControlHost::dispatchPointerMove(double x, double y) {
         }
         impl_->render_dirty = true;
     }
+    if (!target_id.empty()) {
+        impl_->emit(UiEvent{UiEventKind::pointer_move, target_id, x, y, 0, KeyModifiers::none, std::nullopt});
+    }
     return {};
 }
 
@@ -759,6 +805,7 @@ Result<void> UiControlHost::dispatchPointerDown(double x, double y) {
     if (elem->spec.focusable) {
         (void)setFocus(elem->spec.id);
     }
+    impl_->emit(UiEvent{UiEventKind::pointer_down, elem->spec.id, x, y, 0, KeyModifiers::none, std::nullopt});
     impl_->render_dirty = true;
     return {};
 }
@@ -914,8 +961,10 @@ Result<void> UiControlHost::dispatchTextInput(std::string_view utf8_text) {
     if (impl_->focused_id.empty() || utf8_text.empty()) return {};
     auto* elem = impl_->findElem(impl_->focused_id);
     if (!elem || !elem->spec.enabled) return {};
+    impl_->emit(UiEvent{UiEventKind::text_input, elem->spec.id, 0.0, 0.0, 0, KeyModifiers::none, StateValue{std::string(utf8_text)}});
     const UiControlKind ck = effectiveControlKind(elem->spec);
     if (ck != UiControlKind::text_box && ck != UiControlKind::password_box && ck != UiControlKind::search_box) {
+        impl_->render_dirty = true;
         return {};
     }
     elem->spec.text.append(utf8_text);

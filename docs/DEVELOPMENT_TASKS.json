@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P27-04",
+  "focus": "P27-06",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3382,7 +3382,7 @@
       "id": "P27-04",
       "phase": "P27",
       "title": "전문 편집·시각화 컨트롤(CodeEditor/RichText/ImageViewer/TableEditor/PlotView/GraphView) 실제 UI 통합",
-      "status": "planned",
+      "status": "done",
       "scope": "specialized_controls 6종 모델을 실제 GPU 렌더링·키보드/마우스 입력·IME·Clipboard·실시간 갱신 파이프라인과 연결",
       "prerequisites": [
         "P27-01",
@@ -3390,9 +3390,12 @@
       ],
       "acceptance": "전문 컨트롤 GPU 렌더링·실제 사용자 입력·대용량 성능 회귀 통과",
       "tests": "전문 컨트롤 통합 CTest 및 GPU/대용량 테스트",
-      "evidence": [],
+      "evidence": [
+        "P27_00_INTEGRATION_AUDIT.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "specialized_controls 6종 모델(CodeEditor/RichText/ImageViewer/TableEditor/PlotView/GraphView)을 UiControlHost 공통 입력·레이아웃·접근성·커스텀 DisplayList GPU 렌더링 파이프라인에 통합 완료. 아울러 중첩 레이아웃 트리에서 ComponentHandle generation 기반 bounds 매핑 버그를 수정함. WARP 및 물리 GPU(GTX 1660 SUPER) validation=true에서 실제 사용자 입력 전/후 및 테마 전환 4종 상태 렌더링과 대용량(10k줄/100k행/100k점) 0.22~0.34ms 프레임 빌드 검증 완료."
     },
     {
       "id": "P27-06",

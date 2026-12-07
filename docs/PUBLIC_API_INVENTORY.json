@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 59,
-  "symbol_count": 588,
+  "header_count": 60,
+  "symbol_count": 596,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -2475,6 +2475,46 @@
       ]
     },
     {
+      "header": "graphics-ui/core/specialized_ui_controls.hpp",
+      "includes": [
+        "graphics-ui/core/specialized_controls.hpp",
+        "graphics-ui/core/ui_control_runtime.hpp",
+        "cstddef",
+        "cstdint",
+        "optional",
+        "string",
+        "string_view",
+        "utility",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "CodeEditorControl"
+        },
+        {
+          "kind": "class",
+          "name": "GraphViewControl"
+        },
+        {
+          "kind": "class",
+          "name": "ImageViewerControl"
+        },
+        {
+          "kind": "class",
+          "name": "PlotViewControl"
+        },
+        {
+          "kind": "class",
+          "name": "RichTextEditorControl"
+        },
+        {
+          "kind": "class",
+          "name": "TableEditorControl"
+        }
+      ]
+    },
+    {
       "header": "graphics-ui/core/splitter_tabs.hpp",
       "includes": [
         "graphics-ui/core/application_host.hpp",
@@ -3044,6 +3084,14 @@
         {
           "kind": "enum_class",
           "name": "UiControlKind"
+        },
+        {
+          "kind": "using",
+          "name": "UiCustomDrawCallback"
+        },
+        {
+          "kind": "struct",
+          "name": "UiCustomDrawContext"
         },
         {
           "kind": "struct",

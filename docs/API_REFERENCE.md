@@ -4,7 +4,7 @@
 
 - **패키지 / 타깃:** `GraphicsUI` / `GraphicsUI::Core` (`namespace graphics_ui::core`)
 - **버전:** `1.0.0` (기본 SDK 모드: `SNAPSHOT`)
-- **공개 헤더 수:** `59`개 · **공개 심볼 수:** `588`개
+- **공개 헤더 수:** `60`개 · **공개 심볼 수:** `596`개
 - **관련 문서:** [빠른 시작 튜토리얼](QUICKSTART_TUTORIAL.md) · [지원 매트릭스 및 마이그레이션](MIGRATION_AND_SUPPORT.md) · [API/ABI/SemVer 정책](P19_API_ABI_SEMVER_POLICY.md)
 
 ## 1. Foundation, Tree, State & Resources
@@ -344,6 +344,10 @@
 - **struct:** `CodeDiagnosticMarker`, `CompletionCandidate`, `GraphEdge`, `GraphNode`, `MinimapBand`, `MinimapFrame`, `PlotPoint`, `PlotSeries`, `RichTextStyleSpan`, `TableCellCoord`
 - **enum_class:** `DiagnosticSeverity`
 
+### [`<graphics-ui/core/specialized_ui_controls.hpp>`](../include/graphics-ui/core/specialized_ui_controls.hpp) (6 symbols)
+
+- **class:** `CodeEditorControl`, `GraphViewControl`, `ImageViewerControl`, `PlotViewControl`, `RichTextEditorControl`, `TableEditorControl`
+
 ### [`<graphics-ui/core/theme_designer.hpp>`](../include/graphics-ui/core/theme_designer.hpp) (2 symbols)
 
 - **class:** `ThemeDesignerSession`
@@ -359,12 +363,12 @@
 
 - **struct:** `ThemePackageBundle`
 
-### [`<graphics-ui/core/ui_control_runtime.hpp>`](../include/graphics-ui/core/ui_control_runtime.hpp) (10 symbols)
+### [`<graphics-ui/core/ui_control_runtime.hpp>`](../include/graphics-ui/core/ui_control_runtime.hpp) (12 symbols)
 
 - **class:** `PropertyMetadataRegistry`, `UiControlHost`
-- **struct:** `PropertyMetadata`, `UiElementSpec`, `UiEvent`, `UiOverlaySurfaceSpec`
+- **struct:** `PropertyMetadata`, `UiCustomDrawContext`, `UiElementSpec`, `UiEvent`, `UiOverlaySurfaceSpec`
 - **enum_class:** `UiControlKind`, `UiEventKind`, `UiLayoutMode`
-- **using:** `UiEventHandler`
+- **using:** `UiCustomDrawCallback`, `UiEventHandler`
 
 ### [`<graphics-ui/core/unified_dialog.hpp>`](../include/graphics-ui/core/unified_dialog.hpp) (12 symbols)
 

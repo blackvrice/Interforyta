@@ -32,6 +32,9 @@ enum class UiEventKind : std::uint8_t {
     focus_lost = 4,
     value_changed = 5,
     key_down = 6,
+    pointer_down = 7,
+    pointer_move = 8,
+    text_input = 9,
 };
 
 // 공통 UI 이벤트 페이로드다.
@@ -118,7 +121,24 @@ enum class UiControlKind : std::uint8_t {
     accordion,
     wizard,
     docking_panel,
+    code_editor,
+    rich_text_editor,
+    image_viewer,
+    table_editor,
+    plot_view,
+    graph_view,
 };
+
+// 커스텀·전문 컨트롤 렌더링 컨텍스트다.
+struct UiCustomDrawContext {
+    std::string_view element_id;
+    LayoutRect local_bounds{};
+    const ThemeProfile* theme{nullptr};
+    ThemeControlState state{ThemeControlState::normal};
+    FontId font{1};
+};
+
+using UiCustomDrawCallback = std::function<void(const UiCustomDrawContext&, std::vector<DrawCommand>&)>;
 
 // 최상위 Z-Order 오버레이(메뉴·팝업·플라이아웃·커맨드 팔레트·토스트·드로어) 스펙이다.
 struct UiOverlaySurfaceSpec {
@@ -213,6 +233,8 @@ public:
     [[nodiscard]] double dpiScale() const noexcept;
     [[nodiscard]] Result<LayoutFrame> layout(LayoutSize viewport);
     [[nodiscard]] std::uint64_t layoutPassCount() const noexcept;
+    [[nodiscard]] std::optional<LayoutRect> elementBounds(std::string_view id) const;
+    void setCustomDrawCallback(std::string_view element_id, UiCustomDrawCallback callback);
     [[nodiscard]] Result<DisplayList> buildDisplayListForViewport(LayoutSize viewport, FontId font_id = 1);
 
     // 5) Hit Testing, Input Routing, Pointer Capture, Focus, Keyboard/Text Input & Events.

@@ -153,6 +153,8 @@ public:
     void actualSize() noexcept;
     void rotate90(bool clockwise = true) noexcept;
 
+    [[nodiscard]] std::uint32_t imageWidth() const noexcept { return img_w_; }
+    [[nodiscard]] std::uint32_t imageHeight() const noexcept { return img_h_; }
     [[nodiscard]] double zoom() const noexcept { return zoom_; }
     [[nodiscard]] double panX() const noexcept { return pan_x_; }
     [[nodiscard]] double panY() const noexcept { return pan_y_; }
@@ -236,6 +238,7 @@ public:
     void addSeries(PlotSeries series);
     void clearSeries() noexcept { series_.clear(); }
     [[nodiscard]] std::size_t seriesCount() const noexcept { return series_.size(); }
+    [[nodiscard]] const std::vector<PlotSeries>& series() const noexcept { return series_; }
 
     [[nodiscard]] Result<void> setXRange(double x_min, double x_max);
     [[nodiscard]] Result<void> zoomX(double pivot_x, double factor);
@@ -274,6 +277,9 @@ public:
     [[nodiscard]] Result<void> addEdge(GraphEdge edge);
     [[nodiscard]] std::size_t nodeCount() const noexcept { return nodes_.size(); }
     [[nodiscard]] std::size_t edgeCount() const noexcept { return edges_.size(); }
+    [[nodiscard]] const std::vector<GraphNode>& nodes() const noexcept { return nodes_; }
+    [[nodiscard]] const std::vector<GraphEdge>& edges() const noexcept { return edges_; }
+    [[nodiscard]] Result<void> moveNode(std::uint32_t id, double x, double y);
 
     void stepForceLayout(std::uint32_t iterations = 1, double step_scale = 0.05);
     [[nodiscard]] std::vector<std::uint32_t> reachableFrom(std::uint32_t start_id) const;

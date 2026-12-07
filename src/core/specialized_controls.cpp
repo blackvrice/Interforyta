@@ -527,4 +527,17 @@ std::vector<std::uint32_t> GraphViewModel::visibleNodes(LayoutRect viewport) con
     return out;
 }
 
+Result<void> GraphViewModel::moveNode(std::uint32_t id, double x, double y) {
+    if (!std::isfinite(x) || !std::isfinite(y)) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+    auto it = id_to_index_.find(id);
+    if (it == id_to_index_.end()) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+    nodes_[it->second].x = x;
+    nodes_[it->second].y = y;
+    return {};
+}
+
 } // namespace graphics_ui::core
