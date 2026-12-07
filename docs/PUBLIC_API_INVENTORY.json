@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 64,
-  "symbol_count": 626,
+  "header_count": 65,
+  "symbol_count": 635,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -2352,6 +2352,59 @@
         {
           "kind": "struct",
           "name": "VisualState"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/resource_compiler.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/gxml_advanced.hpp",
+        "cstddef",
+        "cstdint",
+        "optional",
+        "span",
+        "string",
+        "string_view",
+        "unordered_map",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "CompiledResourceBundle"
+        },
+        {
+          "kind": "struct",
+          "name": "CompiledResourceEntry"
+        },
+        {
+          "kind": "enum_class",
+          "name": "ResourceAssetKind"
+        },
+        {
+          "kind": "struct",
+          "name": "ResourceCompileOptions"
+        },
+        {
+          "kind": "class",
+          "name": "ResourceCompiler"
+        },
+        {
+          "kind": "struct",
+          "name": "ResourceHotReloadReport"
+        },
+        {
+          "kind": "enum_class",
+          "name": "ResourceLoadMode"
+        },
+        {
+          "kind": "class",
+          "name": "ResourcePipeline"
+        },
+        {
+          "kind": "struct",
+          "name": "ResourceSourceEntry"
         }
       ]
     },

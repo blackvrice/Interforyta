@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P30-01",
+  "focus": "P30-02",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3816,7 +3816,7 @@
       "id": "P30-01",
       "phase": "P30",
       "title": "통합 Resource Compiler 및 리소스 파이프라인 구축",
-      "status": "planned",
+      "status": "done",
       "scope": "GXML/GCSS/Manifest/Template/Font/Icon/Image/Material/Animation/Localization을 Runtime·AOT·Embedded·External 4가지 모드로 처리하는 공통 컴파일러 구축",
       "prerequisites": [
         "P28-01",
@@ -3824,9 +3824,11 @@
       ],
       "acceptance": "4가지 로딩 모드 동등성 및 개발 Hot Reload / 배포 AOT 동작 통과",
       "tests": "Resource Compiler 통합 CTest",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료 (2026-12-07). resource_compiler.hpp/.cpp에 10종 리소스(GXML/GCSS/Manifest/ControlTemplate/Font/Icon/Image/Material/Animation/Localization)를 Runtime/AOT(GURC v1 이식형 Little-Endian + FNV-1a 64bit 체크섬)/Embedded(C++23 constexpr 헤더 생성)/External(디스크 디렉터리 + 원자적 롤백 Hot Reload) 4가지 모드로 처리하는 ResourceCompiler/ResourcePipeline 및 CLI(gui_resource_compiler) 구현. CTest 3/3 PASS(core_resource_compiler_contracts: asset_kinds=10, modes_4_parity=true, hot_reload_rollback=true, gurc_v1_checksum=true), 실제 themes/official/fluent2.dark CLI .gurc/.hpp 생성 PASS, 공개 API 감사 3/3 PASS(headers=65, symbols=635, violations=0), Core 설치 4/4 PASS."
     },
     {
       "id": "P30-02",
