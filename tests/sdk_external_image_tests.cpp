@@ -1,3 +1,4 @@
+#include <graphics-ui/core/game_runtime.hpp>
 #include <graphics-ui/sdk/external_context.hpp>
 
 #include <algorithm>
@@ -143,12 +144,12 @@ std::vector<Color> hostReadback(gfx::Device& device, gfx::TexturePtr texture, bo
 struct Scene {
     core::LayoutFrame frame;
     core::ComponentHandle root;
-    Scene() {
+    explicit Scene(double w = 8.0, double h = 8.0) {
         auto tree = core::ComponentTree::create().value();
         check(tree->commit(std::array{core::ComponentSpec{std::nullopt, 1, 0}}) == 1, "Mount image scene");
         const auto state = tree->snapshot().value();
         root = state.components.front().handle;
-        core::LayoutStyle layout; layout.preferred_width = 8; layout.preferred_height = 8;
+        core::LayoutStyle layout; layout.preferred_width = w; layout.preferred_height = h;
         frame = core::arrangeLayout(core::measureLayout(state, std::array{core::LayoutNode{root, layout, {}}}).value()).value();
     }
     core::DisplayList list(std::span<const core::DrawCommand> draws) const {
@@ -416,6 +417,52 @@ void zeroCopyContracts(const gfx::AdapterInfo& adapter) {
     verify(must(renderer->finishFrame(pending)).pixels, mixed, updated_samples, true);
     take(host->queue().wait(pending_fence));
     must(renderer->unregisterExternalImage(target_handle));
+
+    // P17-14: 외부 게임 엔진 소유 타깃에 World-Space 3D UI 투영·오클루전·피킹 결과를 Zero-Copy 직접 합성 검증
+    {
+        auto game_host = core::GameRuntimeHost::create();
+        check(game_host.has_value(), "GameRuntimeHost::create failed for external game target test");
+        const std::array<core::WorldUiAnchorSpec, 3> world_anchors{{
+            {"enemy-front", "Boss", 0.0, 0.0, 0.25, 24.0, 10.0, true, true},
+            {"enemy-occluded", "Hidden", 0.0, 0.0, 0.85, 24.0, 10.0, true, true},
+            {"enemy-behind", "Behind", 0.0, 0.0, -0.40, 24.0, 10.0, true, true},
+        }};
+        core::WorldCameraMatrix cam{};
+        cam.viewport_width = 64.0;
+        cam.viewport_height = 64.0;
+        const auto projected = (*game_host)->projectWorldUi(
+            world_anchors, cam, [](double, double) -> std::optional<double> { return 0.50; });
+        check(projected.has_value() && projected->size() == 3, "External target World-Space projection failed");
+        check((*game_host)->hitTestWorldUi(*projected, 32.0, 32.0) == std::optional<std::string>{"enemy-front"},
+              "External target World-Space picking mismatch");
+
+        std::vector<core::DrawCommand> world_cmds;
+        for (const auto& wi : *projected) {
+            if (!wi.visible || wi.occluded) continue;
+            world_cmds.push_back(core::FillRect{wi.screen_bounds, yellow});
+        }
+        check(world_cmds.size() == 1, "Only non-occluded visible World-Space UI must be emitted");
+
+        const Scene world_scene(64.0, 64.0);
+        const auto world_dl = world_scene.list(world_cmds);
+
+        auto game_backbuffer = take(host->createTexture({64, 64, gfx::Format::RGBA8UNorm, true}));
+        const auto ext_world_receipt = must(renderer->submitExternalFrame(
+            world_dl, {game_backbuffer, gfx::ResourceState::CopySource}, clear));
+        check(ext_world_receipt.statistics.readback_bytes == 0 &&
+                  ext_world_receipt.statistics.texture_upload_bytes == 0 &&
+                  ext_world_receipt.width == 64 && ext_world_receipt.height == 64,
+              "External World-Space UI frame violated zero-copy contract");
+        take(host->queue().wait(ext_world_receipt.fence));
+        const auto game_pixels = hostReadback(*host, std::move(game_backbuffer));
+        std::size_t yellow_pixels = 0;
+        for (const auto& px : game_pixels) {
+            if (px == yellow) ++yellow_pixels;
+        }
+        check(yellow_pixels >= 200, "External game target did not receive World-Space UI pixels");
+        exact_pixels += yellow_pixels;
+    }
+
     renderer.reset();
     auto last = marker(*host); take(host->queue().wait(last));
     check(take(host->validationErrorCount()) == base_errors, "External image rendering reported SDK validation errors");

@@ -2173,10 +2173,11 @@
       "acceptance": "unsupported capabilities explicit reject, no implicit external effects, valid data mounts",
       "tests": "negative capability fixtures and standalone host sample",
       "evidence": [
-        "P17_WIN32_D3D12_GAME_RUNTIME_HUD.md"
+        "P17_WIN32_D3D12_GAME_RUNTIME_HUD.md",
+        "P17_11_15_GAME_RUNTIME_EXTENSIONS.md"
       ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "Core/IR Restricted Registry·외부 URI 차단·부정 픽스처 5종 구현·검증은 P17-08/P17-11에서 완료. 선행 P14-07 미완료로 planned 유지."
     },
     {
       "id": "P17-02",
@@ -2191,10 +2192,11 @@
       "acceptance": "boundary quotas deterministic, oversized document/events reject with existing state unchanged",
       "tests": "synthetic limit tests, capacity/latency samples and cleanup",
       "evidence": [
-        "P17_WIN32_D3D12_GAME_RUNTIME_HUD.md"
+        "P17_WIN32_D3D12_GAME_RUNTIME_HUD.md",
+        "P17_11_15_GAME_RUNTIME_EXTENSIONS.md"
       ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "Core 노드/텍스처/메모리/CPU/이벤트 예산 계측·롤백 및 1,000회 합성 부하 검증은 P17-08/P17-12에서 완료. 선행 P17-01 보존으로 planned 유지."
     },
     {
       "id": "P17-03",
@@ -2210,10 +2212,11 @@
       "acceptance": "same game model HUD correct on resolutions and aspect, no hidden capture",
       "tests": "headless layout and actual GPU pixel at multires",
       "evidence": [
-        "P17_WIN32_D3D12_GAME_RUNTIME_HUD.md"
+        "P17_WIN32_D3D12_GAME_RUNTIME_HUD.md",
+        "P17_11_15_GAME_RUNTIME_EXTENSIONS.md"
       ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "Core 반응형 규칙·6종 해상도 및 Windows D3D12 16:9/4:3/21:9 픽셀 검증은 P17-08/P17-13에서 완료. 선행 P14-05/P17-01 보존으로 planned 유지."
     },
     {
       "id": "P17-04",
@@ -2229,10 +2232,11 @@
       "acceptance": "same-device target integration and depth/reference pixels, lifetime/capture correct",
       "tests": "real D3D12/Vulkan/Metal external scene sample",
       "evidence": [
-        "P17_WIN32_D3D12_WORLD_SPACE_UI.md"
+        "P17_WIN32_D3D12_WORLD_SPACE_UI.md",
+        "P17_11_15_GAME_RUNTIME_EXTENSIONS.md"
       ],
       "blocked_conditions": "",
-      "status_detail": "선행 World-Space 3D 투영/오클루전/피킹 및 Windows D3D12 3D 씬 합성(P17-09) 완료. 외부 게임 엔진 백버퍼 zero-copy 합성 및 3 OS 수용은 미완료."
+      "status_detail": "Windows D3D12(WARP+GTX 1660 SUPER) 외부 게임 타깃 zero-copy World-Space UI 합성은 P17-09/P17-14에서 완료. Linux 물리 Vulkan·macOS Metal 실기 및 P11-10 선행 보존으로 planned 유지."
     },
     {
       "id": "P17-05",
@@ -2248,10 +2252,11 @@
       "acceptance": "keyboard/gamepad independent, focus/selection and no stuck input on close",
       "tests": "fake pad sequence and actual hardware gamepad input",
       "evidence": [
-        "P17_WIN32_D3D12_GAME_RUNTIME_HUD.md"
+        "P17_WIN32_D3D12_GAME_RUNTIME_HUD.md",
+        "P17_11_15_GAME_RUNTIME_EXTENSIONS.md"
       ],
       "blocked_conditions": "",
-      "status_detail": "신규 범위 미구현·미검증; 선행 및 환경 조건 충족 후 착수."
+      "status_detail": "Core 2D Focus Graph·키보드 독립·Stuck Input 0 및 Windows XInput 동적 브리지는 P17-08/P17-15에서 완료. 물리 게임패드 하드웨어(connected_pads=[]) 실기 및 P11-11 선행 보존으로 planned 유지."
     },
     {
       "id": "P17-06",
@@ -2340,6 +2345,97 @@
       ],
       "blocked_conditions": "",
       "status_detail": "완료(Windows Win32+D3D12 + 설치 Core 독립 소비자 범위): 경량 GameRuntime 설치 감사(IDE/Sandbox 0건), Data IR(529B), 독립 소비자 clean build/CTest(ir_draws=4, 3종 종횡비·World-Space·Gamepad), WARP/GTX D3D12 검증 및 정책 매니페스트 봉인 PASS. 상위 P17-06/07은 멀티 OS 및 물리 패드 선행 보존으로 planned 유지."
+    },
+    {
+      "id": "P17-11",
+      "phase": "P17",
+      "title": "Core GameRuntime Data IR/Document Restricted Registry 및 외부 URI 차단 계약 (P17-01 Core/IR 범위)",
+      "status": "done",
+      "scope": "GameRuntimeHost::mountCoreDocument/mountDocumentIr, allowed_document_kinds/allowed_commands 화이트리스트, 외부 URI/경로 순회 차단 및 부정 capability 픽스처 5종 검증",
+      "prerequisites": [
+        "P17-08",
+        "P17-10"
+      ],
+      "acceptance": "비허용 DocumentKind/외부 URI(http/https/file/..)/미등록 커맨드 명시 거부 및 직전 마운트 상태 100% 보존, .guir Data IR 직접 마운트 PASS",
+      "tests": "game_runtime_consumer PASS (5종 부정 capability fixture 거부 + .guir 마운트) + gui_sdk_game_hud --verify PASS",
+      "evidence": [
+        "P17_11_15_GAME_RUNTIME_EXTENSIONS.md",
+        "../benchmarks/results/phase17/2026-12-08/win-game-runtime-dist-02/game_runtime_manifest.json"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Core/IR + 독립 소비자 + Windows 범위): mountCoreDocument/mountDocumentIr 및 5종 부정 capability 픽스처 거부·롤백 검증 완료. 상위 P17-01은 P14-07 선행 보존으로 planned 유지."
+    },
+    {
+      "id": "P17-12",
+      "phase": "P17",
+      "title": "Core GameRuntime 메모리/CPU 예산 계측·강제 상한 및 1,000회 합성 부하 롤백 검증 (P17-02 Core 범위)",
+      "status": "done",
+      "scope": "GameUiBudget::max_memory_bytes, GameRuntimeBudgetMetrics, checkCpuBudget, steady_clock 기반 마운트/레이아웃 CPU 계측 및 초과 시 원자적 롤백, 1,000회 synthetic latency/cleanup 검증",
+      "prerequisites": [
+        "P17-11"
+      ],
+      "acceptance": "메모리/CPU 예산 초과 시 ErrorCode::limit_exceeded 거부 및 상태 불변, 1,000회 레이아웃 반복 cleanup 및 P95 지연 실측",
+      "tests": "game_runtime_consumer PASS (layout_p95_us=0.3, tight memory/CPU limit rollback) + gui_sdk_game_hud --verify PASS",
+      "evidence": [
+        "P17_11_15_GAME_RUNTIME_EXTENSIONS.md",
+        "../benchmarks/results/phase17/2026-12-08/win-game-runtime-dist-02/game_runtime_manifest.json"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Core 계측/롤백 + 독립 소비자 범위): max_memory_bytes/checkCpuBudget 실측·롤백 및 1,000회 레이아웃 P95 0.3us 검증 완료. 상위 P17-02는 P17-01 선행 보존으로 planned 유지."
+    },
+    {
+      "id": "P17-13",
+      "phase": "P17",
+      "title": "Screen-Space Responsive HUD 규칙·스케일 정책 및 6종 해상도/D3D12 21:9 픽셀 검증 (P17-03 Windows 범위)",
+      "status": "done",
+      "scope": "HudScaleMode(4종) 및 HudResponsiveRule(폭/종횡비 브레이크포인트) 구현, 6종 해상도(16:9/4K/4:3/21:9/9:16) headless 레이아웃 및 D3D12 WARP/GTX 16:9+4:3+21:9 실제 GPU 픽셀 검증",
+      "prerequisites": [
+        "P17-11"
+      ],
+      "acceptance": "동일 HUD 문서로 6종 해상도/종횡비 반응형 배치·no-hidden-capture 통과, D3D12 WARP/GTX 16:9/4:3/21:9 픽셀 검증 PASS",
+      "tests": "gui_sdk_game_hud --verify/--warp PASS (16:9=108486/108490 changed_px, 4:3=786432 px, 21:9=2764800 px) + game_runtime_consumer PASS (viewports=6)",
+      "evidence": [
+        "P17_11_15_GAME_RUNTIME_EXTENSIONS.md",
+        "../benchmarks/results/phase17/2026-12-08/win-game-runtime-dist-02/game_runtime_manifest.json"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Core 반응형 규칙 + Windows D3D12 다중 해상도 GPU 실기 범위): 6종 해상도 반응형 배치 및 D3D12 WARP/GTX 21:9 포함 픽셀 검증 완료. 상위 P17-03은 P14-05/P17-01 선행 보존으로 planned 유지."
+    },
+    {
+      "id": "P17-14",
+      "phase": "P17",
+      "title": "외부 게임 엔진 D3D12 타깃 Zero-Copy World-Space 3D UI 합성 검증 (P17-04 Windows D3D12 범위)",
+      "status": "done",
+      "scope": "Renderer::createExternal + submitExternalFrame 기반 호스트 소유 64x64 D3D12 게임 백버퍼에 GameRuntimeHost::projectWorldUi/hitTestWorldUi 결과 Zero-Copy 직접 합성 및 픽셀/오클루전/수명 검증",
+      "prerequisites": [
+        "P17-09",
+        "P17-13"
+      ],
+      "acceptance": "동일 D3D12 디바이스 외부 타깃 readback_bytes=0/texture_upload_bytes=0, 비오클루전 World-Space UI 픽셀 정확성, WARP/물리 GTX validation 0",
+      "tests": "gui_sdk_external_image_tests --warp & --hardware PASS (checks=1141, exact_pixels=944, max_delta=0, zero_copy=pass, lifetime=pass, validation=pass)",
+      "evidence": [
+        "P17_11_15_GAME_RUNTIME_EXTENSIONS.md"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Windows D3D12 WARP + 물리 GTX 1660 SUPER 외부 타깃 zero-copy 범위): 호스트 소유 타깃 직접 합성 및 픽셀/오클루전/피킹/수명 검증 PASS. 상위 P17-04는 Linux 물리 Vulkan/macOS Metal 및 P11-10 선행 보존으로 planned 유지."
+    },
+    {
+      "id": "P17-15",
+      "phase": "P17",
+      "title": "Gamepad 2D Focus Graph·Keyboard 독립성·Stuck Input 0 및 Windows XInput 브리지 (P17-05 Core+Win32 범위)",
+      "status": "done",
+      "scope": "HudFocusLinks 명시적 링크 + 2D 배치 좌표 공간 포커스 탐색, handleKeyboardNavigation 독립 채널, pressGamepadKey/releaseGamepadKey/setPointerCapture/closeOverlay stuck input 0 보장, Windows XInputGetState 동적 로드 브리지",
+      "prerequisites": [
+        "P17-13"
+      ],
+      "acceptance": "2D 4방향 포커스 탐색, 키보드/게임패드 독립성, 오버레이 닫힘 시 hasStuckInput()==false, XInput API 동적 로드 및 미연결 graceful 처리 PASS",
+      "tests": "game_runtime_consumer PASS (stuck_input=0) + gui_sdk_game_hud --verify/--warp PASS (xinput_api=ok, physical_pad=none)",
+      "evidence": [
+        "P17_11_15_GAME_RUNTIME_EXTENSIONS.md",
+        "../benchmarks/results/phase17/2026-12-08/win-game-runtime-dist-02/game_runtime_manifest.json"
+      ],
+      "blocked_conditions": "",
+      "status_detail": "완료(Core 2D Focus Graph/Stuck Input 0 + Windows XInput API 동적 브리지 범위): fake pad 시퀀스·2D 탐색·키보드 독립·stuck_input=0 및 XInput 프로브 PASS. 상위 P17-05는 물리 게임패드 하드웨어 미연결 및 P11-11 선행 보존으로 planned 유지."
     },
     {
       "id": "P18-01",

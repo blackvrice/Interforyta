@@ -6,7 +6,9 @@
 #include <graphics-ui/core/game_runtime.hpp>
 #include <graphics-ui/core/render.hpp>
 
+#include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <fstream>
@@ -208,7 +210,168 @@ int main(int argc, char** argv) {
         front->screen_bounds.y + front->screen_bounds.height * 0.5);
     if (picked != std::optional<std::string>{"enemy-front"}) return 9;
 
+    // 10. P17-11: Data IR(.guir) 직접 GameRuntimeHost::mountDocumentIr + 부정 capability fixtures 5종 검증
+    {
+        GameRuntimeCapabilities ir_caps;
+        ir_caps.allowed_commands = {"hud.resume"};
+        GameUiBudget ir_budget;
+        ir_budget.max_nodes = 32;
+        ir_budget.max_memory_bytes = 256u * 1024u;
+        ir_budget.max_cpu_budget_us = 10000.0;
+        auto ir_host_res = GameRuntimeHost::create(ir_caps, ir_budget);
+        if (!ir_host_res) return 10;
+        auto& ir_host = **ir_host_res;
+
+        if (ir_path && ir_path[0] != '\0') {
+            std::ifstream f(ir_path, std::ios::binary | std::ios::ate);
+            if (!f) return 10;
+            std::string raw(static_cast<std::size_t>(f.tellg()), '\0');
+            f.seekg(0);
+            if (!f.read(raw.data(), static_cast<std::streamsize>(raw.size()))) return 10;
+            const auto ir_rev = ir_host.mountDocumentIr(std::as_bytes(std::span(raw)));
+            if (!ir_rev || *ir_rev != 1 || ir_host.nodeCount() == 0 || !ir_host.mountedCoreDocument().has_value()) {
+                return 10;
+            }
+        }
+        const auto saved_rev = ir_host.mountRevision();
+        const auto saved_nodes = ir_host.nodeCount();
+
+        // Fixture 1: 비허용 컨트롤 종류(CodeEditor)
+        Document bad_kind;
+        bad_kind.nodes.push_back(DocumentNode{"editor", std::nullopt, DocumentKind::code_editor});
+        if (ir_host.mountCoreDocument(bad_kind) != std::unexpected(ErrorCode::evaluation_failed)) return 10;
+
+        // Fixture 2: 외부 HTTPS URI
+        Document bad_https;
+        DocumentNode n_https;
+        n_https.id = "lbl";
+        n_https.type = DocumentKind::text_block;
+        n_https.text = "https://untrusted.example/hud.png";
+        bad_https.nodes.push_back(std::move(n_https));
+        if (ir_host.mountCoreDocument(bad_https) != std::unexpected(ErrorCode::evaluation_failed)) return 10;
+
+        // Fixture 3: 외부 file:// URI
+        Document bad_file;
+        DocumentNode n_file;
+        n_file.id = "lbl2";
+        n_file.type = DocumentKind::text_block;
+        n_file.text = "file://C:/Windows/win.ini";
+        bad_file.nodes.push_back(std::move(n_file));
+        if (ir_host.mountCoreDocument(bad_file) != std::unexpected(ErrorCode::evaluation_failed)) return 10;
+
+        // Fixture 4: 경로 순회(..)
+        Document bad_trav;
+        DocumentNode n_trav;
+        n_trav.id = "lbl3";
+        n_trav.type = DocumentKind::text_block;
+        n_trav.text = "../secret.cfg";
+        bad_trav.nodes.push_back(std::move(n_trav));
+        if (ir_host.mountCoreDocument(bad_trav) != std::unexpected(ErrorCode::evaluation_failed)) return 10;
+
+        // Fixture 5: 미등록 커맨드
+        Document bad_cmd;
+        DocumentNode n_cmd;
+        n_cmd.id = "btn";
+        n_cmd.type = DocumentKind::button;
+        n_cmd.command = "os.spawn_process";
+        bad_cmd.nodes.push_back(std::move(n_cmd));
+        if (ir_host.mountCoreDocument(bad_cmd) != std::unexpected(ErrorCode::evaluation_failed)) return 10;
+
+        // 5종 부정 픽스처 거부 후 기존 상태 100% 보존 확인
+        if (ir_host.mountRevision() != saved_rev || ir_host.nodeCount() != saved_nodes ||
+            ir_host.metrics().rejected_capability_count < 5) {
+            return 10;
+        }
+    }
+
+    // 11. P17-12: 메모리/CPU 예산 경계 롤백 및 1,000회 synthetic capacity/latency/cleanup 검증
+    double layout_p95_us = 0.0;
+    {
+        GameUiBudget tight_budget = budget;
+        tight_budget.max_memory_bytes = 512u; // 의도적으로 작은 메모리 상한
+        auto mem_host = GameRuntimeHost::create(caps, tight_budget);
+        if (!mem_host) return 11;
+        if ((*mem_host)->mountDocument(valid_doc) != std::unexpected(ErrorCode::limit_exceeded)) return 11;
+        if ((*mem_host)->mountRevision() != 0 || (*mem_host)->nodeCount() != 0) return 11;
+
+        if (host.checkCpuBudget(budget.max_cpu_budget_us + 1.0) != std::unexpected(ErrorCode::limit_exceeded)) return 11;
+        if (!host.checkCpuBudget(budget.max_cpu_budget_us)) return 11;
+
+        std::vector<double> samples_us;
+        samples_us.reserve(1000);
+        for (int i = 0; i < 1000; ++i) {
+            const auto t0 = std::chrono::steady_clock::now();
+            const auto lay = host.resolveLayout(viewports[static_cast<std::size_t>(i % 3)]);
+            if (!lay || lay->size() != 4) return 11;
+            const double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
+            samples_us.push_back(us);
+        }
+        std::sort(samples_us.begin(), samples_us.end());
+        layout_p95_us = samples_us[950];
+    }
+
+    // 12. P17-13: 6종 해상도/종횡비 + HudResponsiveRule + HudScaleMode 검증
+    {
+        HudDocumentSpec resp_doc = valid_doc;
+        resp_doc.responsive_rules.push_back(HudResponsiveRule{
+            "minimap", std::nullopt, 800.0, std::nullopt, std::nullopt, false});
+        if (!host.mountDocument(resp_doc)) return 12;
+
+        const std::array<HudViewportSpec, 6> all_vps{{
+            HudViewportSpec{1280.0, 720.0, 1280.0, 720.0, 24.0, 20.0, 24.0, 20.0, HudScaleMode::fit_min},
+            HudViewportSpec{1920.0, 1080.0, 1280.0, 720.0, 36.0, 24.0, 36.0, 24.0, HudScaleMode::fit_min},
+            HudViewportSpec{3840.0, 2160.0, 1280.0, 720.0, 64.0, 48.0, 64.0, 48.0, HudScaleMode::fit_min},
+            HudViewportSpec{1024.0, 768.0, 1280.0, 720.0, 24.0, 20.0, 24.0, 20.0, HudScaleMode::fit_width},
+            HudViewportSpec{2560.0, 1080.0, 1280.0, 720.0, 48.0, 24.0, 48.0, 24.0, HudScaleMode::fit_height},
+            HudViewportSpec{720.0, 1280.0, 1280.0, 720.0, 16.0, 24.0, 16.0, 24.0, HudScaleMode::fit_min},
+        }};
+        for (std::size_t i = 0; i < all_vps.size(); ++i) {
+            const auto lay = host.resolveLayout(all_vps[i]);
+            if (!lay) return 12;
+            // 720x1280(인덱스 5)에서는 반응형 규칙으로 minimap이 숨겨져 3개만 배치
+            const std::size_t expected_count = (i == 5) ? 3u : 4u;
+            if (lay->size() != expected_count) return 12;
+        }
+    }
+
+    // 13. P17-15: 2D Focus Graph(명시적 링크 + 2D 좌표) + Keyboard 독립성 + closeOverlay Stuck Input 0 검증
+    {
+        HudDocumentSpec grid_doc;
+        grid_doc.widgets = {
+            HudWidgetSpec{"tl", "Button", "TL", std::nullopt, 0, HudAnchor::top_left, 20, 20, 100, 40, true, true, 1.0,
+                          HudFocusLinks{std::nullopt, "bl", std::nullopt, "tr"}},
+            HudWidgetSpec{"tr", "Button", "TR", std::nullopt, 0, HudAnchor::top_left, 180, 20, 100, 40, true, true, 1.0},
+            HudWidgetSpec{"bl", "Button", "BL", std::nullopt, 0, HudAnchor::top_left, 20, 100, 100, 40, true, true, 1.0},
+            HudWidgetSpec{"br", "Button", "BR", std::nullopt, 0, HudAnchor::top_left, 180, 100, 100, 40, true, true, 1.0},
+        };
+        if (!host.mountDocument(grid_doc)) return 13;
+        const auto grid_layout = host.resolveLayout(viewports[0]);
+        if (!grid_layout) return 13;
+
+        if (!host.setInputOwner(GameInputOwner::gui_overlay)) return 13;
+        if (host.focusedWidgetId() != std::optional<std::string>{"tl"}) return 13;
+        // 명시적 link: tl -> tr
+        if (!host.handleGamepadKey(GamepadKey::dpad_right, &*grid_layout) ||
+            host.focusedWidgetId() != std::optional<std::string>{"tr"}) return 13;
+        // 2D 좌표 공간 탐색: tr -> br
+        if (!host.handleGamepadKey(GamepadKey::dpad_down, &*grid_layout) ||
+            host.focusedWidgetId() != std::optional<std::string>{"br"}) return 13;
+        // 키보드 독립 탐색: br -> bl
+        if (!host.handleKeyboardNavigation(GamepadKey::dpad_left, &*grid_layout) ||
+            host.focusedWidgetId() != std::optional<std::string>{"bl"} ||
+            host.lastInputSource() != GameInputSource::mouse_keyboard) return 13;
+        // 눌린 게임패드 키 + 포인터 캡처 상태에서 closeOverlay() -> stuck input 0 보장
+        if (!host.pressGamepadKey(GamepadKey::dpad_up) || !host.setPointerCapture("bl") || !host.hasStuckInput()) {
+            return 13;
+        }
+        if (!host.closeOverlay() || host.hasStuckInput() || host.inputOwner() != GameInputOwner::game_world ||
+            host.pressedGamepadMask() != 0u || host.capturedWidgetId().has_value()) {
+            return 13;
+        }
+    }
+
     std::cout << "game_runtime_consumer PASS (ir_draws=" << ir_draws
-              << ", viewports=3, world_picked=enemy-front, gamepad_owner_restored=true, sandbox_api=0)\n";
+              << ", viewports=6, world_picked=enemy-front, gamepad_owner_restored=true, stuck_input=0"
+              << ", layout_p95_us=" << layout_p95_us << ", sandbox_api=0)\n";
     return 0;
 }

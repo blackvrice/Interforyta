@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
   "header_count": 67,
-  "symbol_count": 656,
+  "symbol_count": 661,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -1289,6 +1289,7 @@
       "header": "graphics-ui/core/game_runtime.hpp",
       "includes": [
         "graphics-ui/core/core.hpp",
+        "graphics-ui/core/document.hpp",
         "graphics-ui/core/layout.hpp",
         "array",
         "cstddef",
@@ -1313,6 +1314,14 @@
           "name": "GameInputOwner"
         },
         {
+          "kind": "enum_class",
+          "name": "GameInputSource"
+        },
+        {
+          "kind": "struct",
+          "name": "GameRuntimeBudgetMetrics"
+        },
+        {
           "kind": "struct",
           "name": "GameRuntimeCapabilities"
         },
@@ -1335,6 +1344,18 @@
         {
           "kind": "struct",
           "name": "HudDocumentSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "HudFocusLinks"
+        },
+        {
+          "kind": "struct",
+          "name": "HudResponsiveRule"
+        },
+        {
+          "kind": "enum_class",
+          "name": "HudScaleMode"
         },
         {
           "kind": "struct",

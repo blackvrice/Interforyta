@@ -33,6 +33,97 @@ using namespace graphics_ui;
 
 constexpr core::FontId kHudFont = 1;
 
+// Windows XInput 동적 로드 브리지(외부 XInput 라이브러리 링크 의존성 없이 런타임 감지).
+struct Win32XInputGamepad {
+    struct State {
+        DWORD packet_number{};
+        WORD buttons{};
+        BYTE left_trigger{};
+        BYTE right_trigger{};
+        SHORT thumb_lx{};
+        SHORT thumb_ly{};
+        SHORT thumb_rx{};
+        SHORT thumb_ry{};
+    };
+    using GetStateFn = DWORD(WINAPI*)(DWORD, State*);
+
+    HMODULE dll{};
+    GetStateFn get_state{};
+    WORD prev_buttons{};
+
+    Win32XInputGamepad() {
+        dll = LoadLibraryA("xinput1_4.dll");
+        if (!dll) dll = LoadLibraryA("xinput9_1_0.dll");
+        if (dll) {
+            get_state = reinterpret_cast<GetStateFn>(GetProcAddress(dll, "XInputGetState"));
+        }
+    }
+    ~Win32XInputGamepad() {
+        if (dll) FreeLibrary(dll);
+    }
+
+    [[nodiscard]] bool available() const noexcept { return get_state != nullptr; }
+
+    [[nodiscard]] bool pollFirstConnected(WORD& out_buttons) const noexcept {
+        if (!get_state) return false;
+        for (DWORD idx = 0; idx < 4; ++idx) {
+            State st{};
+            if (get_state(idx, &st) == ERROR_SUCCESS) {
+                out_buttons = st.buttons;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 연결된 물리 게임패드의 엣지 트리거 입력을 GameRuntimeHost로 전달한다.
+    bool dispatchToHost(core::GameRuntimeHost& host, const std::vector<core::ResolvedHudWidget>* layout_hint) {
+        WORD cur = 0;
+        if (!pollFirstConnected(cur)) {
+            prev_buttons = 0;
+            return false;
+        }
+        const WORD pressed = static_cast<WORD>(cur & ~prev_buttons);
+        const WORD released = static_cast<WORD>(~cur & prev_buttons);
+        prev_buttons = cur;
+
+        constexpr WORD kDpadUp = 0x0001;
+        constexpr WORD kDpadDown = 0x0002;
+        constexpr WORD kDpadLeft = 0x0004;
+        constexpr WORD kDpadRight = 0x0008;
+        constexpr WORD kStart = 0x0010;
+        constexpr WORD kButtonA = 0x1000;
+        constexpr WORD kButtonB = 0x2000;
+
+        bool changed = false;
+        if (pressed & kStart) {
+            const auto next = (host.inputOwner() == core::GameInputOwner::gui_overlay)
+                                  ? core::GameInputOwner::game_world
+                                  : core::GameInputOwner::gui_overlay;
+            (void)host.setInputOwner(next);
+            changed = true;
+        }
+        auto handleEdge = [&](WORD bit, core::GamepadKey key) {
+            if (pressed & bit) {
+                (void)host.pressGamepadKey(key);
+                (void)host.handleGamepadKey(key, layout_hint);
+                changed = true;
+            }
+            if (released & bit) {
+                (void)host.releaseGamepadKey(key);
+                changed = true;
+            }
+        };
+        handleEdge(kDpadUp, core::GamepadKey::dpad_up);
+        handleEdge(kDpadDown, core::GamepadKey::dpad_down);
+        handleEdge(kDpadLeft, core::GamepadKey::dpad_left);
+        handleEdge(kDpadRight, core::GamepadKey::dpad_right);
+        handleEdge(kButtonA, core::GamepadKey::confirm);
+        handleEdge(kButtonB, core::GamepadKey::cancel);
+        return changed;
+    }
+};
+
 core::HudDocumentSpec makeSampleHudDocument() {
     core::HudDocumentSpec doc;
     doc.widgets = {
@@ -43,6 +134,9 @@ core::HudDocumentSpec makeSampleHudDocument() {
         core::HudWidgetSpec{"slot-2", "Button", "[2] Skill", std::nullopt, 0, core::HudAnchor::bottom_center, 0.0, 16.0, 124.0, 40.0, true, true, 1.0},
         core::HudWidgetSpec{"slot-3", "Button", "[3] Potion", std::nullopt, 0, core::HudAnchor::bottom_center, 140.0, 16.0, 124.0, 40.0, true, true, 1.0},
     };
+    // 좁은 세로 화면(폭 <= 800)에서는 미니맵을 컴팩트 크기로 축소하는 반응형 규칙
+    doc.responsive_rules.push_back(core::HudResponsiveRule{
+        "minimap", std::nullopt, 800.0, std::nullopt, std::nullopt, true, core::HudAnchor::top_right, 8.0, 8.0, 112.0, 84.0});
     return doc;
 }
 
@@ -408,8 +502,102 @@ int runOffscreenVerification(bool use_warp) {
         if (!icons || icons->size() != 4) return 1;
     }
 
+    // 7. P17-11~15 확장 계약 검증:
+    // 7a. Core Document restricted registry + 외부 URI 차단 + CPU/메모리 예산 롤백 + 21:9/9:16 반응형 HUD + 2D Focus Graph + Stuck Input 0
+    {
+        core::GameRuntimeCapabilities strict_caps;
+        strict_caps.allowed_commands = {"hud.resume"};
+        core::GameUiBudget strict_budget;
+        strict_budget.max_nodes = 16;
+        strict_budget.max_memory_bytes = 64u * 1024u;
+        strict_budget.max_cpu_budget_us = 5000.0;
+        auto sh = core::GameRuntimeHost::create(strict_caps, strict_budget);
+        if (!sh) return 1;
+        auto& h = **sh;
+
+        // 비허용 DocumentKind::code_editor 거부
+        core::Document bad_kind;
+        bad_kind.nodes.push_back(core::DocumentNode{"ed", std::nullopt, core::DocumentKind::code_editor});
+        if (h.mountCoreDocument(bad_kind) != std::unexpected(core::ErrorCode::evaluation_failed)) return 1;
+
+        // 외부 URI 스킴 거부
+        core::Document bad_uri;
+        core::DocumentNode uri_node;
+        uri_node.id = "lbl";
+        uri_node.type = core::DocumentKind::text_block;
+        uri_node.text = "https://external.invalid/payload";
+        bad_uri.nodes.push_back(std::move(uri_node));
+        if (h.mountCoreDocument(bad_uri) != std::unexpected(core::ErrorCode::evaluation_failed)) return 1;
+
+        // 미허용 커맨드 거부
+        core::Document bad_cmd;
+        core::DocumentNode cmd_node;
+        cmd_node.id = "btn";
+        cmd_node.type = core::DocumentKind::button;
+        cmd_node.command = "os.shell_exec";
+        bad_cmd.nodes.push_back(std::move(cmd_node));
+        if (h.mountCoreDocument(bad_cmd) != std::unexpected(core::ErrorCode::evaluation_failed)) return 1;
+
+        // CPU 예산 초과 명시 거부
+        if (h.checkCpuBudget(strict_budget.max_cpu_budget_us + 10.0) != std::unexpected(core::ErrorCode::limit_exceeded)) return 1;
+
+        // 유효 Core Document 마운트 통과
+        core::Document ok_doc;
+        core::DocumentNode root_n;
+        root_n.id = "root";
+        root_n.type = core::DocumentKind::panel;
+        core::DocumentNode btn_n;
+        btn_n.id = "resume-btn";
+        btn_n.parent = 0;
+        btn_n.type = core::DocumentKind::button;
+        btn_n.text = "Resume";
+        btn_n.command = "hud.resume";
+        ok_doc.nodes.push_back(std::move(root_n));
+        ok_doc.nodes.push_back(std::move(btn_n));
+        if (!h.mountCoreDocument(ok_doc) || h.nodeCount() != 2 || h.estimatedMemoryBytes() == 0) return 1;
+
+        // 2D Focus Graph + Keyboard 독립성 + Overlay 닫힘 시 Stuck Input 0 검증
+        if (!app.host().setInputOwner(core::GameInputOwner::gui_overlay)) return 1;
+        if (!app.host().pressGamepadKey(core::GamepadKey::dpad_right)) return 1;
+        if (!app.host().setPointerCapture("slot-1")) return 1;
+        if (!app.host().hasStuckInput()) return 1;
+        if (!app.host().handleKeyboardNavigation(core::GamepadKey::dpad_right)) return 1;
+        if (app.host().lastInputSource() != core::GameInputSource::mouse_keyboard) return 1;
+        if (!app.host().closeOverlay() || app.host().hasStuckInput() ||
+            app.host().inputOwner() != core::GameInputOwner::game_world ||
+            app.host().pressedGamepadMask() != 0u || app.host().capturedWidgetId().has_value()) {
+            return 1;
+        }
+    }
+
+    // 7b. 21:9 울트라와이드(2560x1080) 실제 D3D12 3D+HUD 렌더링 검증
+    const auto img_21_9 = render_and_check(2560, 1080, 0.3f);
+    if (!img_21_9) return 1;
+
+    // 7c. 9:16 세로(720x1280) 반응형 HUD 규칙(minimap 축소) 검증
+    {
+        core::HudViewportSpec portrait_vp{720.0, 1280.0, 1280.0, 720.0, 16.0, 20.0, 16.0, 20.0};
+        const auto portrait_layout = app.host().resolveLayout(portrait_vp);
+        if (!portrait_layout || portrait_layout->size() != 6) return 1;
+        bool minimap_compacted = false;
+        for (const auto& item : *portrait_layout) {
+            if (item.id == "minimap" && item.bounds.width < 110.0 && item.bounds.height < 80.0) {
+                minimap_compacted = true;
+            }
+        }
+        if (!minimap_compacted) return 1;
+    }
+
+    // 7d. Windows XInput 런타임 프로브 (물리 게임패드 연결 여부는 환경에 따라 0 또는 1+)
+    Win32XInputGamepad xinput;
+    WORD pad_buttons = 0;
+    const bool physical_pad_connected = xinput.pollFirstConnected(pad_buttons);
+
     std::cout << "sdk_game_hud_warp PASS (16:9 changed_pixels=" << changed_pixels
               << ", 4:3 pixels=" << img_4_3->pixels.size()
+              << ", 21:9 pixels=" << img_21_9->pixels.size()
+              << ", xinput_api=" << (xinput.available() ? "ok" : "unavailable")
+              << ", physical_pad=" << (physical_pad_connected ? "connected" : "none")
               << ", minimap_stencil_px=" << minimap_stencil_px
               << ", concurrent_icons=4)\n";
     return 0;
