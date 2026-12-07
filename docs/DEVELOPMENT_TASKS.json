@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P35-01",
+  "focus": "P35-02",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4209,7 +4209,7 @@
       "id": "P35-01",
       "phase": "P35",
       "title": "실제 대규모 UI Component 벤치마크 (1k/10k 실제 Component·Style·Template·Binding·Input)",
-      "status": "planned",
+      "status": "done",
       "scope": "단일 Component FillRect가 아닌 실제 1,000/10,000 Component 트리, 깊은 중첩 Layout, Style/Template/Binding, Input/HitTest, 100k DataGrid/CodeEditor/PlotView 실측",
       "prerequisites": [
         "P35-00",
@@ -4219,9 +4219,12 @@
       ],
       "acceptance": "실제 Component 1k/10k P50/P95/P99 및 부분 갱신 성능 실측 봉인",
       "tests": "실제 대규모 UI Component 벤치마크",
-      "evidence": [],
+      "evidence": [
+        "P35_01_LARGE_UI_COMPONENT_BENCHMARK.md",
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. tests/core_p35_large_ui_benchmark.cpp(core_p35_large_ui_benchmark_contracts)로 실제 1,001 Component(UiControlHost+GCSS+Template, 7,227 cmds) 전체 P50=1.8838ms·Binding P50=1.8805ms·HitTest P50=0.0005ms, 실제 10,111 Component(depth=4, 50,002 cmds) 전체 P50=7.1333ms·LayoutCache::measureIncremental 부분 갱신 P50=0.8827ms(8.08x 가속), 100k DataGrid P50=0.0001ms·100k CodeEditor/Plot P50=0.1546ms를 실측 봉인(benchmarks/results/phase35/2026-12-08/p35-01-large-ui-component/results.json, docs/P35_01_LARGE_UI_COMPONENT_BENCHMARK.md)."
     },
     {
       "id": "P35-02",
