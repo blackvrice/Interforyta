@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P35-00",
+  "focus": "P35-01",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4192,16 +4192,18 @@
       "id": "P35-00",
       "phase": "P35",
       "title": "기존 P26-03 Offscreen 성능 기준선 보존 및 회귀 대조 체계 구축",
-      "status": "planned",
+      "status": "done",
       "scope": "benchmarks/results/phase26/ 원자료 불변 보존 및 신규 제품 벤치마크와 조건별 분리 대조 체계 구축",
       "prerequisites": [
         "P27-00"
       ],
       "acceptance": "기존 P26 원자료 해시 불변 확인 및 회귀 비교 리포트 스크립트 통과",
       "tests": "원자료 무결성 및 비교 스크립트 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. benchmarks/results/phase26/ 원자료 2종(hardware_gtx1660s.json 1033B, warp_validation.json 880B) 불변 보존 및 benchmarks/results/phase35/p26_baseline_seal.json SHA-256 봉인. tools/benchmark_regression_compare.py(--verify-seal, 조건별 분리 대조 --compare, null 미측정 보존) 및 tests/test_p35_baseline_integrity_and_compare.py 4/4 PASS."
     },
     {
       "id": "P35-01",
