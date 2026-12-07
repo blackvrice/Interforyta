@@ -445,6 +445,119 @@ Button.hero {
         }
     }
 
+    // 10) P28-05: 통합 스타일 엔진(Cascade/Specificity/상속/var() 폴백/순환 변수 검출/theme()/Media Query/부분 재계산 캐시/AOT 왕복).
+    {
+        const std::string p28_05_gcss = R"gcss(
+:root {
+    --brand: #2563eb;
+    --btn-bg: var(--brand);
+    --cyc-a: var(--cyc-b);
+    --cyc-b: var(--cyc-a);
+}
+Panel.parent {
+    color: #e2e8f0;
+    font-family: "Inter";
+    font-size: 15px;
+    --scoped-ink: #f59e0b;
+}
+Button.brand {
+    background: var(--btn-bg);
+    color: var(--scoped-ink);
+}
+Button.fallback {
+    background: var(--undefined-token, #10b981);
+    color: theme(accent);
+}
+Button.cycle {
+    color: var(--cyc-a);
+}
+@media (min-width: 1024px) {
+    Button.responsive { width: 320px; }
+}
+@media (max-width: 768px) {
+    Button.responsive { width: 140px; }
+}
+@media (density: compact) {
+    Button.responsive { height: 28px; }
+}
+)gcss";
+        auto s_pkg = parseGxmlGcssRuntime("<Panel/>", p28_05_gcss);
+        expect(static_cast<bool>(s_pkg), "P28-05 style engine GCSS parsed");
+        auto s_aot = compileGxmlGcssToAot("<Panel/>", p28_05_gcss);
+        expect(static_cast<bool>(s_aot), "P28-05 style engine AOT compiled");
+        if (s_pkg && s_aot) {
+            auto s_loaded = loadGxmlGcssFromAot(*s_aot);
+            expect(static_cast<bool>(s_loaded) && *s_loaded == *s_pkg, "P28-05 AOT roundtrip exact parity");
+
+            ThemeProfile th{};
+            th.colors.accent = RenderColor{0x38, 0xbd, 0xf8, 255};
+            GcssStyleEngine engine;
+            engine.setTheme(th);
+            engine.setMediaEnvironment(GcssMediaEnvironment{1280.0, 720.0, true, ThemeDensity::compact, 1.0});
+            engine.setPackage(*s_loaded);
+
+            // 10-a) 부모 상속 + 스코프 변수 + var() 체인 해석.
+            GcssMatchContext p_ctx;
+            p_ctx.target.tag = "Panel";
+            p_ctx.target.classes = {"parent"};
+            auto p_st = engine.resolveNode("parent_panel", p_ctx);
+            expect(static_cast<bool>(p_st), "Parent panel style resolved");
+
+            GcssMatchContext b_ctx;
+            b_ctx.target.tag = "Button";
+            b_ctx.target.classes = {"brand"};
+            auto b_st = engine.resolveNode("brand_btn", b_ctx, p_st ? &(*p_st) : nullptr);
+            expect(static_cast<bool>(b_st) &&
+                   b_st->background == RenderColor{0x25, 0x63, 0xeb, 255} &&
+                   b_st->color == RenderColor{0xf5, 0x9e, 0x0b, 255} &&
+                   b_st->extended.font_family == std::optional<std::string>{"Inter"} &&
+                   b_st->extended.font_size == 15.0,
+                   "var() chain + scoped variable + font inheritance resolved");
+
+            // 10-b) var() 폴백 + theme(accent) 토큰 해석.
+            GcssMatchContext fb_ctx;
+            fb_ctx.target.tag = "Button";
+            fb_ctx.target.classes = {"fallback"};
+            auto fb_st = engine.resolveNode("fallback_btn", fb_ctx);
+            expect(static_cast<bool>(fb_st) &&
+                   fb_st->background == RenderColor{0x10, 0xb9, 0x81, 255} &&
+                   fb_st->color == RenderColor{0x38, 0xbd, 0xf8, 255},
+                   "var() fallback and theme(accent) token resolved");
+
+            // 10-c) 순환 변수 참조 엄격 검출.
+            GcssMatchContext cyc_ctx;
+            cyc_ctx.target.tag = "Button";
+            cyc_ctx.target.classes = {"cycle"};
+            auto cyc_st = engine.resolveNode("cycle_btn", cyc_ctx);
+            expect(!cyc_st && cyc_st.error() == ErrorCode::evaluation_failed,
+                   "Circular CSS variable reference detected and rejected");
+
+            // 10-d) 부분 스타일 재계산 정확성 검증: --brand 변경 시 brand_btn만 무효화, fallback_btn은 캐시 히트.
+            const auto recomputes_before = engine.recomputeCount();
+            engine.setVariableOverride("--brand", "#ef4444");
+            auto fb_again = engine.resolveNode("fallback_btn", fb_ctx);
+            expect(static_cast<bool>(fb_again) && engine.recomputeCount() == recomputes_before,
+                   "Unaffected node served from cache without recompute");
+            auto b_again = engine.resolveNode("brand_btn", b_ctx, p_st ? &(*p_st) : nullptr);
+            expect(static_cast<bool>(b_again) &&
+                   b_again->background == RenderColor{0xef, 0x44, 0x44, 255} &&
+                   engine.recomputeCount() == recomputes_before + 1u,
+                   "Only affected node recomputed on variable override");
+
+            // 10-e) Media Query (@media min-width / max-width / density) 검증.
+            GcssMatchContext r_ctx;
+            r_ctx.target.tag = "Button";
+            r_ctx.target.classes = {"responsive"};
+            auto r_wide = engine.resolveNode("resp_btn", r_ctx);
+            expect(static_cast<bool>(r_wide) && r_wide->extended.width == 320.0 && r_wide->extended.height == 28.0,
+                   "@media min-width:1024px and density:compact matched");
+            engine.setMediaEnvironment(GcssMediaEnvironment{600.0, 800.0, false, ThemeDensity::comfortable, 1.0});
+            auto r_narrow = engine.resolveNode("resp_btn", r_ctx);
+            expect(static_cast<bool>(r_narrow) && r_narrow->extended.width == 140.0 && !r_narrow->extended.height.has_value(),
+                   "@media max-width:768px switched cleanly");
+        }
+    }
+
     if (g_failures == 0) {
         std::cout << "core_gxml_advanced_contracts PASS "
                   << "(aot_bytes=" << aot_bytes->size()

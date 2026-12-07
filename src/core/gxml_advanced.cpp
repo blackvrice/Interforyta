@@ -67,6 +67,7 @@ std::optional<GcssPseudoState> parsePseudo(std::string_view s) noexcept {
     if (s == "last-child") return GcssPseudoState::last_child;
     if (s == "focus-visible") return GcssPseudoState::focus_visible;
     if (s == "error") return GcssPseudoState::error;
+    if (s == "root") return GcssPseudoState::root;
     return std::nullopt;
 }
 
@@ -471,6 +472,78 @@ Result<void> parseGcss(std::string_view gcss,
         while (i < gcss.size() && std::isspace(static_cast<unsigned char>(gcss[i]))) ++i;
         if (i >= gcss.size()) break;
 
+        if (gcss.substr(i).starts_with("@media")) {
+            i += 6;
+            const auto brace_open = gcss.find('{', i);
+            if (brace_open == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
+            const auto cond_text = trim(gcss.substr(i, brace_open - i));
+            if (cond_text.empty()) return std::unexpected(ErrorCode::invalid_argument);
+            i = brace_open + 1;
+            int depth = 1;
+            std::size_t j = i;
+            while (j < gcss.size() && depth > 0) {
+                if (gcss[j] == '{') ++depth;
+                else if (gcss[j] == '}') --depth;
+                ++j;
+            }
+            if (depth != 0) return std::unexpected(ErrorCode::invalid_argument);
+            const std::string_view body = gcss.substr(i, j - i - 1);
+            i = j;
+
+            GcssMediaCondition mc{};
+            std::size_t cp = 0;
+            bool parsed_any_cond = false;
+            while (cp < cond_text.size()) {
+                const auto lp = cond_text.find('(', cp);
+                if (lp == std::string_view::npos) break;
+                const auto rp = cond_text.find(')', lp + 1);
+                if (rp == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
+                const auto clause = trim(cond_text.substr(lp + 1, rp - lp - 1));
+                cp = rp + 1;
+                const auto colon = clause.find(':');
+                if (colon == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
+                const auto mk = trim(clause.substr(0, colon));
+                const auto mv = trim(clause.substr(colon + 1));
+                if (mk == "min-width") {
+                    const auto d = parseDouble(mv);
+                    if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                    mc.min_width = *d;
+                } else if (mk == "max-width") {
+                    const auto d = parseDouble(mv);
+                    if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                    mc.max_width = *d;
+                } else if (mk == "prefers-color-scheme") {
+                    if (mv == "dark") mc.prefers_dark = true;
+                    else if (mv == "light") mc.prefers_dark = false;
+                    else return std::unexpected(ErrorCode::invalid_argument);
+                } else if (mk == "density") {
+                    if (mv == "compact") mc.density = ThemeDensity::compact;
+                    else if (mv == "standard") mc.density = ThemeDensity::standard;
+                    else if (mv == "comfortable") mc.density = ThemeDensity::comfortable;
+                    else return std::unexpected(ErrorCode::invalid_argument);
+                } else {
+                    return std::unexpected(ErrorCode::invalid_argument);
+                }
+                parsed_any_cond = true;
+            }
+            if (!parsed_any_cond) return std::unexpected(ErrorCode::invalid_argument);
+
+            std::vector<GcssAdvancedRule> sub_rules;
+            std::vector<GcssKeyframes> sub_kf;
+            if (auto sub_res = parseGcss(body, sub_rules, sub_kf); !sub_res) {
+                return std::unexpected(sub_res.error());
+            }
+            for (auto& sr : sub_rules) {
+                sr.media = mc;
+                sr.source_order = order++;
+                out_rules.push_back(std::move(sr));
+            }
+            for (auto& skf : sub_kf) {
+                out_keyframes.push_back(std::move(skf));
+            }
+            continue;
+        }
+
         if (gcss.substr(i).starts_with("@keyframes")) {
             i += 10;
             const auto brace_open = gcss.find('{', i);
@@ -553,14 +626,25 @@ Result<void> parseGcss(std::string_view gcss,
             if (colon == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
             const auto pk = trim(decl.substr(0, colon));
             const auto pv = trim(decl.substr(colon + 1));
-            if (pk == "color") {
-                const auto c = parseHexColor(pv);
-                if (!c) return std::unexpected(ErrorCode::invalid_argument);
-                decl_template.color = *c;
+            if (pk.starts_with("--")) {
+                if (pk.size() <= 2 || pv.empty()) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.custom_properties[std::string(pk)] = std::string(pv);
+            } else if (pk == "color") {
+                if (pv.starts_with("var(") || pv.starts_with("theme(")) {
+                    decl_template.color_expr = std::string(pv);
+                } else {
+                    const auto c = parseHexColor(pv);
+                    if (!c) return std::unexpected(ErrorCode::invalid_argument);
+                    decl_template.color = *c;
+                }
             } else if (pk == "background" || pk == "background-color") {
-                const auto c = parseHexColor(pv);
-                if (!c) return std::unexpected(ErrorCode::invalid_argument);
-                decl_template.background = *c;
+                if (pv.starts_with("var(") || pv.starts_with("theme(")) {
+                    decl_template.background_expr = std::string(pv);
+                } else {
+                    const auto c = parseHexColor(pv);
+                    if (!c) return std::unexpected(ErrorCode::invalid_argument);
+                    decl_template.background = *c;
+                }
             } else if (pk == "opacity") {
                 const auto d = parseDouble(pv);
                 if (!d || *d < 0.0 || *d > 1.0) return std::unexpected(ErrorCode::invalid_argument);
@@ -1234,6 +1318,25 @@ Result<std::vector<std::byte>> compileGxmlGcssToAot(std::string_view gxml_text, 
             w.str(step.compound.template_part);
         }
         writeExtendedProps(w, r.extended);
+        w.pod(static_cast<std::uint32_t>(r.custom_properties.size()));
+        for (const auto& [ck, cv] : r.custom_properties) {
+            w.str(ck);
+            w.str(cv);
+        }
+        w.str(r.color_expr);
+        w.str(r.background_expr);
+        const std::uint8_t has_media = r.media ? 1u : 0u;
+        w.pod(has_media);
+        if (r.media) {
+            writeOptDouble(w, r.media->min_width);
+            writeOptDouble(w, r.media->max_width);
+            const std::uint8_t has_pd = r.media->prefers_dark ? 1u : 0u;
+            w.pod(has_pd);
+            if (r.media->prefers_dark) w.pod(static_cast<std::uint8_t>(*r.media->prefers_dark ? 1u : 0u));
+            const std::uint8_t has_dn = r.media->density ? 1u : 0u;
+            w.pod(has_dn);
+            if (r.media->density) w.pod(*r.media->density);
+        }
     }
 
     w.pod(static_cast<std::uint32_t>(pkg.keyframes.size()));
@@ -1337,6 +1440,37 @@ Result<CompiledGxmlPackage> loadGxmlGcssFromAot(std::span<const std::byte> aot_b
             if (!r.str(step.compound.template_part)) return std::unexpected(ErrorCode::invalid_argument);
         }
         if (!readExtendedProps(r, rule.extended)) return std::unexpected(ErrorCode::invalid_argument);
+        std::uint32_t cp_count = 0;
+        if (!r.pod(cp_count) || cp_count > kMaxCount) return std::unexpected(ErrorCode::invalid_argument);
+        for (std::uint32_t c = 0; c < cp_count; ++c) {
+            std::string ck, cv;
+            if (!r.str(ck) || !r.str(cv)) return std::unexpected(ErrorCode::invalid_argument);
+            rule.custom_properties.emplace(std::move(ck), std::move(cv));
+        }
+        if (!r.str(rule.color_expr) || !r.str(rule.background_expr)) return std::unexpected(ErrorCode::invalid_argument);
+        std::uint8_t has_media = 0;
+        if (!r.pod(has_media)) return std::unexpected(ErrorCode::invalid_argument);
+        if (has_media) {
+            GcssMediaCondition mc{};
+            if (!readOptDouble(r, mc.min_width) || !readOptDouble(r, mc.max_width)) {
+                return std::unexpected(ErrorCode::invalid_argument);
+            }
+            std::uint8_t has_pd = 0;
+            if (!r.pod(has_pd)) return std::unexpected(ErrorCode::invalid_argument);
+            if (has_pd) {
+                std::uint8_t pd = 0;
+                if (!r.pod(pd)) return std::unexpected(ErrorCode::invalid_argument);
+                mc.prefers_dark = (pd != 0);
+            }
+            std::uint8_t has_dn = 0;
+            if (!r.pod(has_dn)) return std::unexpected(ErrorCode::invalid_argument);
+            if (has_dn) {
+                ThemeDensity dn{};
+                if (!r.pod(dn)) return std::unexpected(ErrorCode::invalid_argument);
+                mc.density = dn;
+            }
+            rule.media = mc;
+        }
     }
 
     std::uint32_t kf_count = 0;
@@ -1741,6 +1875,262 @@ Result<void> GxmlHotReloadController::applyAot(std::uint64_t version, std::span<
     active_ = std::move(loaded.value());
     version_ = version;
     return {};
+}
+
+// ---------------------------------------------------------------------------
+// P28-05: var() / theme() / Media Query / Inheritance / Partial Recompute Engine
+// ---------------------------------------------------------------------------
+
+namespace {
+
+std::string colorToHex(RenderColor c) {
+    static constexpr char kHex[] = "0123456789abcdef";
+    std::string s = "#000000";
+    s[1] = kHex[(c.red >> 4) & 0xFu];
+    s[2] = kHex[c.red & 0xFu];
+    s[3] = kHex[(c.green >> 4) & 0xFu];
+    s[4] = kHex[c.green & 0xFu];
+    s[5] = kHex[(c.blue >> 4) & 0xFu];
+    s[6] = kHex[c.blue & 0xFu];
+    return s;
+}
+
+std::optional<RenderColor> resolveThemeTokenColor(std::string_view token, const ThemeProfile& theme) noexcept {
+    if (token == "accent") return theme.colors.accent;
+    if (token == "primary") return theme.colors.primary;
+    if (token == "surface") return theme.colors.surface;
+    if (token == "surface_elevated") return theme.colors.surface_elevated;
+    if (token == "background") return theme.colors.background;
+    if (token == "text_primary") return theme.colors.text_primary;
+    if (token == "text_secondary") return theme.colors.text_secondary;
+    if (token == "border") return theme.colors.border;
+    if (token == "error") return theme.colors.error;
+    if (token == "warning") return theme.colors.warning;
+    if (token == "success") return theme.colors.success;
+    return std::nullopt;
+}
+
+Result<std::string> resolveVarRecursive(
+    std::string_view expr,
+    const std::unordered_map<std::string, std::string>& variables,
+    const ThemeProfile& theme,
+    std::vector<std::string>& visiting,
+    std::vector<std::string>* out_deps) {
+
+    expr = trim(expr);
+    if (expr.starts_with("theme(") && expr.ends_with(")")) {
+        const auto tok = trim(expr.substr(6, expr.size() - 7));
+        const auto col = resolveThemeTokenColor(tok, theme);
+        if (!col) return std::unexpected(ErrorCode::invalid_argument);
+        return colorToHex(*col);
+    }
+    if (!expr.starts_with("var(") || !expr.ends_with(")")) {
+        return std::string(expr);
+    }
+
+    const std::string_view inner = trim(expr.substr(4, expr.size() - 5));
+    // 첫 번째 최상위 쉼표 찾기(중첩 var() 내부 쉼표 무시).
+    std::size_t comma = std::string_view::npos;
+    int depth = 0;
+    for (std::size_t i = 0; i < inner.size(); ++i) {
+        if (inner[i] == '(') ++depth;
+        else if (inner[i] == ')') --depth;
+        else if (inner[i] == ',' && depth == 0) {
+            comma = i;
+            break;
+        }
+    }
+
+    const std::string_view var_name_sv = trim(comma == std::string_view::npos ? inner : inner.substr(0, comma));
+    const std::string_view fallback_sv = (comma == std::string_view::npos) ? std::string_view{} : trim(inner.substr(comma + 1));
+    if (!var_name_sv.starts_with("--") || var_name_sv.size() <= 2) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+    const std::string var_name(var_name_sv);
+    if (out_deps && std::find(out_deps->begin(), out_deps->end(), var_name) == out_deps->end()) {
+        out_deps->push_back(var_name);
+    }
+    // 순환 참조 검출.
+    if (std::find(visiting.begin(), visiting.end(), var_name) != visiting.end()) {
+        return std::unexpected(ErrorCode::evaluation_failed);
+    }
+
+    const auto it = variables.find(var_name);
+    if (it == variables.end()) {
+        if (!fallback_sv.empty()) {
+            return resolveVarRecursive(fallback_sv, variables, theme, visiting, out_deps);
+        }
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+
+    visiting.push_back(var_name);
+    auto resolved = resolveVarRecursive(it->second, variables, theme, visiting, out_deps);
+    visiting.pop_back();
+    return resolved;
+}
+
+bool matchesMedia(const std::optional<GcssMediaCondition>& media, const GcssMediaEnvironment& env) noexcept {
+    if (!media) return true;
+    if (media->min_width && env.viewport_width < *media->min_width) return false;
+    if (media->max_width && env.viewport_width > *media->max_width) return false;
+    if (media->prefers_dark && env.is_dark_theme != *media->prefers_dark) return false;
+    if (media->density && env.density != *media->density) return false;
+    return true;
+}
+
+} // namespace
+
+Result<std::string> resolveGcssVariableExpr(
+    std::string_view expr,
+    const std::unordered_map<std::string, std::string>& variables,
+    const ThemeProfile& theme) {
+    std::vector<std::string> visiting;
+    return resolveVarRecursive(expr, variables, theme, visiting, nullptr);
+}
+
+void GcssStyleEngine::setPackage(CompiledGxmlPackage pkg) {
+    pkg_ = std::move(pkg);
+    root_vars_.clear();
+    for (const auto& rule : pkg_.rules) {
+        if (rule.pseudo == GcssPseudoState::root && matchesMedia(rule.media, media_env_)) {
+            for (const auto& [k, v] : rule.custom_properties) {
+                root_vars_[k] = v;
+            }
+        }
+    }
+    invalidateAll();
+}
+
+void GcssStyleEngine::setTheme(ThemeProfile theme) {
+    theme_ = std::move(theme);
+    invalidateAll();
+}
+
+void GcssStyleEngine::setMediaEnvironment(GcssMediaEnvironment env) {
+    media_env_ = env;
+    root_vars_.clear();
+    for (const auto& rule : pkg_.rules) {
+        if (rule.pseudo == GcssPseudoState::root && matchesMedia(rule.media, media_env_)) {
+            for (const auto& [k, v] : rule.custom_properties) {
+                root_vars_[k] = v;
+            }
+        }
+    }
+    invalidateAll();
+}
+
+void GcssStyleEngine::setVariableOverride(std::string name, std::string value) {
+    var_overrides_[name] = std::move(value);
+    (void)invalidateVariable(name);
+}
+
+Result<GcssResolvedStyle> GcssStyleEngine::resolveNode(
+    std::string_view node_id,
+    const GcssMatchContext& ctx,
+    const GcssResolvedStyle* parent_style) {
+
+    const std::string key(node_id);
+    if (const auto cached = cache_.find(key); cached != cache_.end()) {
+        return cached->second;
+    }
+
+    ++recompute_count_;
+    GcssResolvedStyle out;
+    out.color = parent_style ? parent_style->color : theme_.colors.text_primary;
+    out.background = theme_.colors.surface;
+    out.material = theme_.surface_material.kind;
+    if (parent_style) {
+        out.extended.font_family = parent_style->extended.font_family;
+        out.extended.font_size = parent_style->extended.font_size;
+        out.extended.font_weight = parent_style->extended.font_weight;
+        out.scoped_variables = parent_style->scoped_variables;
+    }
+    // :root 변수 + 런타임 오버라이드 병합.
+    for (const auto& [k, v] : root_vars_) {
+        if (!out.scoped_variables.contains(k)) out.scoped_variables[k] = v;
+    }
+    for (const auto& [k, v] : var_overrides_) {
+        out.scoped_variables[k] = v;
+    }
+
+    std::vector<const GcssAdvancedRule*> matched;
+    for (const auto& rule : pkg_.rules) {
+        if (rule.pseudo == GcssPseudoState::root) continue;
+        if (!matchesMedia(rule.media, media_env_)) continue;
+        if (matchesSelectorChain(rule, ctx)) {
+            matched.push_back(&rule);
+        }
+    }
+    std::ranges::sort(matched, [](const GcssAdvancedRule* a, const GcssAdvancedRule* b) {
+        if (a->specificity != b->specificity) return a->specificity < b->specificity;
+        return a->source_order < b->source_order;
+    });
+
+    std::string final_color_expr;
+    std::string final_bg_expr;
+    for (const auto* r : matched) {
+        for (const auto& [vk, vv] : r->custom_properties) {
+            out.scoped_variables[vk] = vv;
+        }
+        if (r->color) { out.color = *r->color; final_color_expr.clear(); out.has_explicit_visual = true; }
+        if (!r->color_expr.empty()) { final_color_expr = r->color_expr; out.has_explicit_visual = true; }
+        if (r->background) { out.background = *r->background; final_bg_expr.clear(); out.has_explicit_visual = true; }
+        if (!r->background_expr.empty()) { final_bg_expr = r->background_expr; out.has_explicit_visual = true; }
+        if (r->opacity) { out.opacity = *r->opacity; out.has_explicit_visual = true; }
+        if (r->material_ref) { out.material = *r->material_ref; out.has_explicit_visual = true; }
+        if (!r->animation_name.empty()) out.animation_name = r->animation_name;
+        const auto& e = r->extended;
+        if (e.width) out.extended.width = e.width;
+        if (e.height) out.extended.height = e.height;
+        if (e.padding) out.extended.padding = e.padding;
+        if (e.gap) out.extended.gap = e.gap;
+        if (e.font_family) out.extended.font_family = e.font_family;
+        if (e.font_size) out.extended.font_size = e.font_size;
+        if (e.font_weight) out.extended.font_weight = e.font_weight;
+        if (e.border_color) out.extended.border_color = e.border_color;
+        if (e.border_width) out.extended.border_width = e.border_width;
+        if (e.border_radius) out.extended.border_radius = e.border_radius;
+    }
+
+    std::vector<std::string> deps;
+    if (!final_color_expr.empty()) {
+        std::vector<std::string> visiting;
+        auto res = resolveVarRecursive(final_color_expr, out.scoped_variables, theme_, visiting, &deps);
+        if (!res) return std::unexpected(res.error());
+        const auto parsed = parseHexColor(*res);
+        if (!parsed) return std::unexpected(ErrorCode::invalid_argument);
+        out.color = *parsed;
+    }
+    if (!final_bg_expr.empty()) {
+        std::vector<std::string> visiting;
+        auto res = resolveVarRecursive(final_bg_expr, out.scoped_variables, theme_, visiting, &deps);
+        if (!res) return std::unexpected(res.error());
+        const auto parsed = parseHexColor(*res);
+        if (!parsed) return std::unexpected(ErrorCode::invalid_argument);
+        out.background = *parsed;
+    }
+
+    node_var_deps_[key] = std::move(deps);
+    cache_[key] = out;
+    return out;
+}
+
+std::size_t GcssStyleEngine::invalidateVariable(std::string_view var_name) {
+    std::size_t invalidated = 0;
+    for (const auto& [nid, deps] : node_var_deps_) {
+        if (std::find(deps.begin(), deps.end(), var_name) != deps.end()) {
+            if (cache_.erase(nid) > 0) ++invalidated;
+        }
+    }
+    return invalidated;
+}
+
+void GcssStyleEngine::invalidateNode(std::string_view node_id) {
+    cache_.erase(std::string(node_id));
+}
+
+void GcssStyleEngine::invalidateAll() {
+    cache_.clear();
 }
 
 } // namespace graphics_ui::core

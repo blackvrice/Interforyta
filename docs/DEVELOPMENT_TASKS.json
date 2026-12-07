@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P28-05",
+  "focus": "P28-06",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3493,7 +3493,7 @@
       "id": "P28-05",
       "phase": "P28",
       "title": "통합 스타일 엔진 (Cascade/Specificity/Inheritance/var()/Theme Token/Media Query)",
-      "status": "planned",
+      "status": "done",
       "scope": "Cascade·Specificity·상속·스코프·var() 폴백·순환 참조 검출·Media Query·Theme/Density Variant 및 영향 컨트롤 부분 재계산 구현",
       "prerequisites": [
         "P28-03",
@@ -3501,9 +3501,12 @@
       ],
       "acceptance": "순환 변수 검출 및 부분 스타일 재계산 정확성·성능 통과",
       "tests": "통합 스타일 엔진 CTest",
-      "evidence": [],
+      "evidence": [
+        "P27_00_INTEGRATION_AUDIT.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "gxml_advanced.hpp/.cpp에 GcssStyleEngine, GcssMediaCondition/GcssMediaEnvironment(@media min-width/max-width/prefers-color-scheme/density), :root 및 스코프 CSS 커스텀 속성(--*), var(--name, fallback) 재귀 해석·순환 참조 엄격 검출(ErrorCode::evaluation_failed), theme(...) 토큰 참조, 부모 스타일/변수 상속, 변수 의존성 기반 영향 노드 부분 재계산 캐시 및 GUIA v1 AOT 무손실 왕복 통합 완료. CTest 4/4 PASS(core_gxml_advanced_contracts 5.58x AOT speedup, core_ui_control_runtime_contracts, core_data_binding_contracts, sdk_ui_controls_integration_warp), 공개 API 감사 3/3(headers=62, symbols=618, violations=0) 및 설치 Core 4/4 PASS."
     },
     {
       "id": "P28-06",

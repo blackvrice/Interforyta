@@ -38,6 +38,26 @@ enum class GcssPseudoState : std::uint8_t {
     last_child = 8,
     focus_visible = 9,
     error = 10,
+    root = 11,
+};
+
+// GCSS @media 조건이다.
+struct GcssMediaCondition {
+    std::optional<double> min_width;
+    std::optional<double> max_width;
+    std::optional<bool> prefers_dark;
+    std::optional<ThemeDensity> density;
+    bool operator==(const GcssMediaCondition&) const = default;
+};
+
+// 런타임 미디어 쿼리 평가 환경이다.
+struct GcssMediaEnvironment {
+    double viewport_width{1280.0};
+    double viewport_height{720.0};
+    bool is_dark_theme{true};
+    ThemeDensity density{ThemeDensity::comfortable};
+    double dpi_scale{1.0};
+    bool operator==(const GcssMediaEnvironment&) const = default;
 };
 
 // GCSS 속성 선택자 연산자다.
@@ -234,6 +254,10 @@ struct GcssAdvancedRule {
     std::string animation_name;
     std::vector<GcssSelectorStep> selector_chain;
     GcssExtendedProperties extended;
+    std::unordered_map<std::string, std::string> custom_properties;
+    std::string color_expr;
+    std::string background_expr;
+    std::optional<GcssMediaCondition> media;
     bool operator==(const GcssAdvancedRule&) const = default;
 };
 
@@ -246,6 +270,7 @@ struct GcssResolvedStyle {
     std::string animation_name;
     bool has_explicit_visual{false};
     GcssExtendedProperties extended;
+    std::unordered_map<std::string, std::string> scoped_variables;
     bool operator==(const GcssResolvedStyle&) const = default;
 };
 
@@ -313,6 +338,45 @@ private:
 
 // 해석된 GCSS 확장 레이아웃 속성을 LayoutStyle에 적용한다.
 void applyGcssStyleToLayout(const GcssResolvedStyle& style, LayoutStyle& layout) noexcept;
+
+// var(--name, fallback) 및 theme(...) 토큰 참조를 순환 검출과 함께 해석한다.
+[[nodiscard]] Result<std::string> resolveGcssVariableExpr(
+    std::string_view expr,
+    const std::unordered_map<std::string, std::string>& variables,
+    const ThemeProfile& theme);
+
+// Cascade/Specificity/상속/var()/Media Query/부분 재계산 캐시를 제공하는 통합 스타일 엔진이다.
+class GcssStyleEngine {
+public:
+    void setPackage(CompiledGxmlPackage pkg);
+    void setTheme(ThemeProfile theme);
+    void setMediaEnvironment(GcssMediaEnvironment env);
+    void setVariableOverride(std::string name, std::string value);
+
+    // 노드 스타일을 상속·변수·미디어 쿼리·캐시와 함께 해석한다.
+    [[nodiscard]] Result<GcssResolvedStyle> resolveNode(
+        std::string_view node_id,
+        const GcssMatchContext& ctx,
+        const GcssResolvedStyle* parent_style = nullptr);
+
+    // 특정 변수 변경 시 영향 받는 노드 캐시만 부분 무효화한다.
+    std::size_t invalidateVariable(std::string_view var_name);
+    void invalidateNode(std::string_view node_id);
+    void invalidateAll();
+
+    [[nodiscard]] std::uint64_t recomputeCount() const noexcept { return recompute_count_; }
+    [[nodiscard]] std::size_t cachedNodeCount() const noexcept { return cache_.size(); }
+
+private:
+    CompiledGxmlPackage pkg_;
+    ThemeProfile theme_{};
+    GcssMediaEnvironment media_env_{};
+    std::unordered_map<std::string, std::string> root_vars_;
+    std::unordered_map<std::string, std::string> var_overrides_;
+    std::unordered_map<std::string, GcssResolvedStyle> cache_;
+    std::unordered_map<std::string, std::vector<std::string>> node_var_deps_;
+    std::uint64_t recompute_count_{0};
+};
 
 // @keyframes 애니메이션의 [0, 1] 진행 시점 보간 상태를 계산한다.
 [[nodiscard]] Result<GcssKeyframeStep> sampleGcssKeyframes(
