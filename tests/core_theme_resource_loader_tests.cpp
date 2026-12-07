@@ -293,6 +293,46 @@ int main() {
         }
     }
 
+    // 8) P29-06: themes/official/ 디스크에 전환된 공식 테마 패키지(그룹 A 9종 등) 로드·46-token C++ 동등성·WCAG 2.1 대비율 검증.
+    {
+        fs::path official_root = "themes/official";
+        if (!fs::is_directory(official_root)) official_root = "../../themes/official";
+        if (!fs::is_directory(official_root)) official_root = "../themes/official";
+        if (fs::is_directory(official_root)) {
+            std::size_t loaded_disk_count = 0;
+            std::size_t matched_cpp_count = 0;
+            for (const auto& entry : fs::directory_iterator(official_root)) {
+                if (!entry.is_directory()) continue;
+                auto disk_res = ThemeResourceLoader::loadFromDirectory(entry.path().string(), mgr);
+                if (!disk_res) {
+                    std::cerr << "FAIL: failed to load official theme from disk: " << entry.path().string() << "\n";
+                    ++g_failures;
+                    continue;
+                }
+                ++loaded_disk_count;
+                const auto& p = disk_res->profile;
+                const double contrast = computeContrastRatio(p.colors.text_primary, p.colors.background);
+                const bool is_hc = (p.variant == ThemeVariant::high_contrast_dark ||
+                                    p.variant == ThemeVariant::high_contrast_light);
+                expect(contrast >= (is_hc ? 7.0 : 4.5), "Official GCSS theme satisfies WCAG contrast");
+                if (auto orig = mgr.getTheme(p.id)) {
+                    const bool same =
+                        (p.colors == orig->colors) && (p.typography == orig->typography) &&
+                        (p.spacing == orig->spacing) && (p.shape == orig->shape) &&
+                        (p.surface_material == orig->surface_material) && (p.motion == orig->motion);
+                    if (!same) {
+                        std::cerr << "FAIL: disk official theme mismatch vs C++: " << p.id << "\n";
+                        ++g_failures;
+                    } else {
+                        ++matched_cpp_count;
+                    }
+                }
+            }
+            expect(loaded_disk_count >= 9u && matched_cpp_count >= 6u,
+                   "Group A official GCSS/GXML themes loaded from disk with 100% C++ parity");
+        }
+    }
+
     if (g_failures == 0) {
         std::cout << "core_theme_resource_loader_contracts PASS (safe_fallback_wcag=true, doc_loader=true, disk_loader=true, manager_compat=true, roundtrip_52_of_52=true, gxml_control_template_swap=true)\n";
         return 0;

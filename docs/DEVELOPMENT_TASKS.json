@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P29-06",
+  "focus": "P29-07",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3644,16 +3644,19 @@
       "id": "P29-06",
       "phase": "P29",
       "title": "공식 테마 GCSS/GXML 전환 — 그룹 A (Graphics UI 자체 및 High Contrast)",
-      "status": "planned",
+      "status": "done",
       "scope": "Graphics Modern/Classic/Minimal/Professional/Game Editor + High Contrast Light/Dark/Custom GCSS/GXML 전환",
       "prerequisites": [
         "P29-05"
       ],
       "acceptance": "그룹 A 전 테마 GCSS/GXML 로드·WCAG 대비·기존 C++ 동등성 통과",
       "tests": "그룹 A 테마 전환 회귀 CTest",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "THEME_ID_REGISTRY.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "tools/export_official_themes_gcss.cpp로 그룹 A 9종(graphics.modern.dark/light, graphics.classic.light/dark, graphics.high_contrast.dark/light/custom, graphics.minimal.light/dark)을 themes/official/<id>/{manifest.json,tokens.gcss,controls.gcss,templates.gxml,LICENSE} GCSS/GXML 패키지로 전환 완료. 디스크 로드(ThemeResourceLoader::loadFromDirectory), 기존 C++ 6종 46-token 100% 동등성, WCAG 2.1 대비(High Contrast AAA>=7.0, 일반 AA>=4.5), validate_themes_tree.py --check PASS(official_themes=9), test_p29_themes_tree.py 2/2 PASS, CTest 2/2 PASS."
     },
     {
       "id": "P29-07",

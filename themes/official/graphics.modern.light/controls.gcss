@@ -1,0 +1,22 @@
+:root {
+    --ctrl-hover-bg: theme(surface_elevated);
+    --ctrl-pressed-bg: theme(accent);
+}
+Window { background: theme(background); color: theme(text_primary); }
+Panel { background: theme(surface); color: theme(text_primary); border-width: 1px; }
+Button { background: theme(surface_elevated); color: theme(text_primary); border-width: 1px; border-radius: 6px; padding: 8px; }
+Button:hover { background: theme(primary); color: theme(text_primary); }
+Button:pressed { background: theme(accent); color: theme(background); opacity: 0.9; }
+Button:focus-visible { border-width: 2px; }
+Button:disabled { background: theme(background); color: theme(text_secondary); opacity: 0.5; }
+TextBox { background: theme(surface); color: theme(text_primary); border-width: 1px; border-radius: 4px; }
+TextBox:focus-visible { border-width: 2px; }
+TextBox:disabled { background: theme(background); opacity: 0.5; }
+CheckBox { background: theme(surface); color: theme(text_primary); border-width: 1px; }
+CheckBox:checked { background: theme(accent); color: theme(background); }
+Slider { background: theme(surface_elevated); color: theme(accent); }
+Slider:hover { background: theme(surface); }
+ComboBox { background: theme(surface_elevated); color: theme(text_primary); border-width: 1px; }
+DataGrid { background: theme(surface); color: theme(text_primary); border-width: 1px; }
+TreeView { background: theme(surface); color: theme(text_primary); border-width: 1px; }
+Dialog { background: theme(surface_elevated); color: theme(text_primary); border-width: 2px; elevation: 6; }
