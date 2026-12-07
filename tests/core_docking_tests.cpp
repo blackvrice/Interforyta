@@ -119,6 +119,60 @@ void testDepthLimit() {
     require(layout->dock(32, 40, DockSide::left) == std::unexpected(ErrorCode::limit_exceeded), "Depth limit not enforced");
     require(layout->save() == syntax, "Depth rejection displaced panes");
 }
+
+void testAutoHideCrossDragAndWindowThemeDpi() {
+    auto layout = std::move(DockLayout::create(std::array<DockPaneId, 4>{101, 102, 103, 104}).value());
+
+    // 1) Auto-Hide 등록/확장/접기/해제 및 부정 입력 검증.
+    require(layout->setAutoHide(103, DockAutoHideEdge::bottom).has_value(), "Set auto-hide on docked pane");
+    require(layout->setAutoHide(104, DockAutoHideEdge::right).has_value(), "Set second auto-hide pane");
+    require(!layout->setAutoHide(999, DockAutoHideEdge::left), "Unknown pane auto-hide rejected");
+    require(layout->expandAutoHide(103).has_value(), "Expand auto-hide pane 103");
+    auto ah = layout->autoHidePanes().value();
+    require(ah.size() == 2 && ah[0].pane == 103 && ah[0].expanded && !ah[1].expanded,
+            "Single expanded auto-hide invariant");
+    require(layout->expandAutoHide(104).has_value(), "Switch expanded auto-hide to 104");
+    ah = layout->autoHidePanes().value();
+    require(!ah[0].expanded && ah[1].expanded, "Expanding another auto-hide collapses previous");
+    require(layout->collapseAutoHide().has_value(), "Collapse auto-hide");
+    ah = layout->autoHidePanes().value();
+    require(!ah[0].expanded && !ah[1].expanded, "All auto-hide collapsed");
+
+    // 2) 교차 창 드래그 세션 (분리 -> 취소 -> 재도킹).
+    const auto drag1 = layout->beginDrag(102);
+    require(drag1.has_value() && drag1->active && drag1->pane == 102, "Begin drag pane 102");
+    require(layout->beginDrag(103) == std::unexpected(ErrorCode::busy), "Concurrent drag rejected");
+    require(layout->completeDragToFloating({100, 120, 420, 320}).has_value(), "Complete drag to floating");
+    require(!layout->dragSession().value().active, "Drag session cleared after floating");
+    // 플로팅 상태 패널에는 Auto-Hide 불가.
+    require(!layout->setAutoHide(102, DockAutoHideEdge::left), "Floating pane auto-hide rejected");
+    // 드래그 취소 시 레이아웃/리비전 불변.
+    const auto before_cancel = layout->arrange({800, 600}).value().revision;
+    require(layout->beginDrag(102).has_value(), "Begin redock drag");
+    require(layout->cancelDrag().has_value(), "Cancel drag");
+    require(layout->arrange({800, 600}).value().revision == before_cancel, "Cancel drag kept revision");
+    // 실제 교차 창 재도킹.
+    require(layout->beginDrag(102).has_value(), "Begin redock drag 2");
+    require(layout->completeDragToDock(101, DockSide::right).has_value(), "Complete drag to dock");
+    require(layout->arrange({800, 600}).value().floating.empty(), "Floating cleared after redock");
+
+    // 3) 창별 테마 오버라이드 및 멀티 모니터 DPI 스케일 검증.
+    require(layout->setWindowThemeOverride(0, "fluent2.dark").has_value(), "Set main window theme");
+    require(layout->setWindowThemeOverride(102, "macos.glass.light").has_value(), "Set floating window theme");
+    require(layout->effectiveWindowTheme(0, "graphics.modern.light").value() == "fluent2.dark", "Main override active");
+    require(layout->effectiveWindowTheme(102, "graphics.modern.light").value() == "macos.glass.light", "Pane override active");
+    require(layout->effectiveWindowTheme(103, "graphics.modern.light").value() == "graphics.modern.light", "Unset pane inherits global");
+    require(layout->setWindowThemeOverride(102, "").has_value(), "Clear pane override");
+    require(layout->effectiveWindowTheme(102, "graphics.modern.light").value() == "graphics.modern.light", "Cleared override falls back");
+
+    require(layout->setWindowDpiScale(0, 1.0).has_value(), "Set main DPI 1.0");
+    require(layout->setWindowDpiScale(102, 1.5).has_value(), "Set pane 102 DPI 1.5");
+    require(layout->setWindowDpiScale(103, 2.0).has_value(), "Set pane 103 DPI 2.0");
+    require(!layout->setWindowDpiScale(103, 0.0), "Zero DPI rejected");
+    require(!layout->setWindowDpiScale(103, 5.0), "Out-of-range DPI rejected");
+    require(layout->windowDpiScale(102).value() == 1.5 && layout->windowDpiScale(104).value() == 1.0,
+            "DPI scale query matches");
+}
 } // namespace
 
 int main() try {
@@ -126,7 +180,8 @@ int main() try {
     testGeometryAndIdentity();
     testCollapseAndBounds();
     testDepthLimit();
-    std::cout << "{\"core_docking\":\"passed\",\"groups\":4,\"archive_boundaries\":true,\"thread_affinity\":true}\n";
+    testAutoHideCrossDragAndWindowThemeDpi();
+    std::cout << "{\"core_docking\":\"passed\",\"groups\":5,\"archive_boundaries\":true,\"thread_affinity\":true,\"auto_hide\":true,\"cross_window_drag\":true,\"per_window_theme_dpi\":true}\n";
     return 0;
 } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';

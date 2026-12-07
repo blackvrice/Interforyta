@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P20-04",
+  "focus": "P25-01",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3002,17 +3002,20 @@
       "id": "P20-04",
       "phase": "P20",
       "title": "다중 창·Docking 교차 창 드래그·Auto Hide 및 창별 테마 실기 검증",
-      "status": "planned",
+      "status": "done",
       "scope": "메인 창 외부 탭 분리/재도킹, Auto Hide, 멀티 모니터 DPI, 창별 테마 오버라이드, 반복 창 생성/제거 시 Swapchain/GPU 리소스 누수 0 검증",
       "prerequisites": [
         "P20-01",
         "P21-01"
       ],
       "acceptance": "다중 창/Docking 반복 생성·리사이즈·테마 전환 GPU 누수 0 및 회귀 통과",
-      "tests": "Multi-window Docking WARP 및 물리 GPU 검증",
-      "evidence": [],
+      "tests": "core_docking_contracts PASS (groups=5, auto_hide/cross_window_drag/per_window_theme_dpi) + sdk_multi_window_docking_warp PASS (WARP validation=true, 10 rounds/40 frames, distinct=4/4, steady_delta=-38.43MiB) + GTX 1660 SUPER Hardware PASS (validation=false -28.55MiB / validation=true -57.81MiB) + test_p19_public_api_audit.py 3/3 PASS (headers=56, symbols=544, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS",
+      "evidence": [
+        "FRAMEWORK_SUPPORT_MATRIX.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료(2026-12-07): DockLayout에 Auto-Hide(setAutoHide/expandAutoHide/collapseAutoHide), 교차 창 드래그 세션(beginDrag/completeDragToFloating/completeDragToDock/cancelDrag), 창별 테마 오버라이드 및 멀티 모니터 DPI 스케일(setWindowThemeOverride/setWindowDpiScale) 추가(기존 v1 저장 포맷 100% 하위 호환). Core 계약 5그룹 PASS, WARP validation-on 10라운드/40프레임 PASS(steady_delta=-38.43MiB), 실제 물리 GPU(GTX 1660 SUPER, D3D12) validation-off(-28.55MiB) 및 validation-on(-57.81MiB) 모두 4개 창별 테마·소재 고유 지문 및 누수 0 검증 완료. P20 100% 완료."
     },
     {
       "id": "P21-01",

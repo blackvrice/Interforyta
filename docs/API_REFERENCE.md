@@ -4,7 +4,7 @@
 
 - **패키지 / 타깃:** `GraphicsUI` / `GraphicsUI::Core` (`namespace graphics_ui::core`)
 - **버전:** `1.0.0` (기본 SDK 모드: `SNAPSHOT`)
-- **공개 헤더 수:** `56`개 · **공개 심볼 수:** `541`개
+- **공개 헤더 수:** `56`개 · **공개 심볼 수:** `544`개
 - **관련 문서:** [빠른 시작 튜토리얼](QUICKSTART_TUTORIAL.md) · [지원 매트릭스 및 마이그레이션](MIGRATION_AND_SUPPORT.md) · [API/ABI/SemVer 정책](P19_API_ABI_SEMVER_POLICY.md)
 
 ## 1. Foundation, Tree, State & Resources
@@ -134,11 +134,11 @@
 - **enum_class:** `DialogModality`, `DialogResultKind`, `TooltipState`
 - **using:** `DialogId`
 
-### [`<graphics-ui/core/docking.hpp>`](../include/graphics-ui/core/docking.hpp) (12 symbols)
+### [`<graphics-ui/core/docking.hpp>`](../include/graphics-ui/core/docking.hpp) (15 symbols)
 
 - **class:** `DockLayout`
-- **struct:** `DockDividerBox`, `DockDividerKey`, `DockFloatingBounds`, `DockFloatingPane`, `DockFrame`, `DockGroupBox`, `DockMetrics`, `DockTabBox`
-- **enum_class:** `DockAxis`, `DockSide`
+- **struct:** `DockAutoHidePane`, `DockDividerBox`, `DockDividerKey`, `DockDragSession`, `DockFloatingBounds`, `DockFloatingPane`, `DockFrame`, `DockGroupBox`, `DockMetrics`, `DockTabBox`
+- **enum_class:** `DockAutoHideEdge`, `DockAxis`, `DockSide`
 - **using:** `DockPaneId`
 
 ### [`<graphics-ui/core/drag_drop.hpp>`](../include/graphics-ui/core/drag_drop.hpp) (8 symbols)

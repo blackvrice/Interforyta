@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
   "header_count": 56,
-  "symbol_count": 541,
+  "symbol_count": 544,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -794,9 +794,19 @@
     {
       "header": "graphics-ui/core/docking.hpp",
       "includes": [
-        "graphics-ui/core/layout.hpp"
+        "graphics-ui/core/layout.hpp",
+        "string",
+        "string_view"
       ],
       "symbols": [
+        {
+          "kind": "enum_class",
+          "name": "DockAutoHideEdge"
+        },
+        {
+          "kind": "struct",
+          "name": "DockAutoHidePane"
+        },
         {
           "kind": "enum_class",
           "name": "DockAxis"
@@ -808,6 +818,10 @@
         {
           "kind": "struct",
           "name": "DockDividerKey"
+        },
+        {
+          "kind": "struct",
+          "name": "DockDragSession"
         },
         {
           "kind": "struct",
