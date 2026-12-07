@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 57,
-  "symbol_count": 559,
+  "header_count": 58,
+  "symbol_count": 577,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -2381,6 +2381,96 @@
         {
           "kind": "class",
           "name": "SemanticTree"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/specialized_controls.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "graphics-ui/core/render.hpp",
+        "cstddef",
+        "cstdint",
+        "optional",
+        "span",
+        "string",
+        "string_view",
+        "unordered_map",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "CodeDiagnosticMarker"
+        },
+        {
+          "kind": "class",
+          "name": "CodeEditorMinimapModel"
+        },
+        {
+          "kind": "struct",
+          "name": "CompletionCandidate"
+        },
+        {
+          "kind": "class",
+          "name": "CompletionPopupModel"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DiagnosticSeverity"
+        },
+        {
+          "kind": "struct",
+          "name": "GraphEdge"
+        },
+        {
+          "kind": "struct",
+          "name": "GraphNode"
+        },
+        {
+          "kind": "class",
+          "name": "GraphViewModel"
+        },
+        {
+          "kind": "class",
+          "name": "ImageViewerModel"
+        },
+        {
+          "kind": "struct",
+          "name": "MinimapBand"
+        },
+        {
+          "kind": "struct",
+          "name": "MinimapFrame"
+        },
+        {
+          "kind": "struct",
+          "name": "PlotPoint"
+        },
+        {
+          "kind": "struct",
+          "name": "PlotSeries"
+        },
+        {
+          "kind": "class",
+          "name": "PlotViewModel"
+        },
+        {
+          "kind": "class",
+          "name": "RichTextEditorModel"
+        },
+        {
+          "kind": "struct",
+          "name": "RichTextStyleSpan"
+        },
+        {
+          "kind": "struct",
+          "name": "TableCellCoord"
+        },
+        {
+          "kind": "class",
+          "name": "TableEditorModel"
         }
       ]
     },

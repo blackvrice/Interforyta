@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P25-02",
+  "focus": "P26-01",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3204,17 +3204,20 @@
       "id": "P25-02",
       "phase": "P25",
       "title": "전문 편집·시각화 확장 컨트롤 (CodeEditor Minimap/Completion, ImageViewer, Plot/GraphView)",
-      "status": "planned",
+      "status": "done",
       "scope": "CodeEditor Minimap·Completion/Diagnostic UI, RichTextEditor, MarkdownViewer, ImageViewer, TableEditor, PlotView/GraphView 선택적 확장 모듈 구성",
       "prerequisites": [
         "P20-02",
         "P21-01"
       ],
       "acceptance": "확장 컨트롤 계약·대용량 성능 테스트 및 공개 API 감사 통과",
-      "tests": "Specialized controls CTest & large-data benchmarks",
-      "evidence": [],
+      "tests": "core_specialized_controls_contracts PASS (minimap_100k_ms=0.026, plot_100k_ms=0.3962, table_rows=100000, plot_downsampled=1024) + test_p19_public_api_audit.py 3/3 PASS (headers=58, symbols=577, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS",
+      "evidence": [
+        "FRAMEWORK_SUPPORT_MATRIX.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료(2026-12-07): specialized_controls.hpp/.cpp에 CodeEditorMinimapModel(100k행 0.026ms 다운샘플링·진단 마커 병합), CompletionPopupModel(LSP 필터/순환/확정), RichTextEditorModel(스팬 경계 추적/Undo/Redo), ImageViewerModel(고정점 줌/fit/회전/픽셀 역변환), TableEditorModel(100k×20 희소 저장/가상화/CSV), PlotViewModel(100k포인트 0.3962ms Min-Max 피크 보존 다운샘플링), GraphViewModel(Force layout/BFS/컬링) 구현 및 공개 API 감사(headers=58, symbols=577, 0 위반) 통과. P25 100% 완료."
     },
     {
       "id": "P26-01",

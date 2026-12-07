@@ -4,7 +4,7 @@
 
 - **패키지 / 타깃:** `GraphicsUI` / `GraphicsUI::Core` (`namespace graphics_ui::core`)
 - **버전:** `1.0.0` (기본 SDK 모드: `SNAPSHOT`)
-- **공개 헤더 수:** `57`개 · **공개 심볼 수:** `559`개
+- **공개 헤더 수:** `58`개 · **공개 심볼 수:** `577`개
 - **관련 문서:** [빠른 시작 튜토리얼](QUICKSTART_TUTORIAL.md) · [지원 매트릭스 및 마이그레이션](MIGRATION_AND_SUPPORT.md) · [API/ABI/SemVer 정책](P19_API_ABI_SEMVER_POLICY.md)
 
 ## 1. Foundation, Tree, State & Resources
@@ -337,6 +337,12 @@
 
 - **struct:** `MarkdownBlock`, `RichTextDocument`, `RichTextLayout`, `RichTextLayoutOptions`, `RichTextLinkRegion`, `RichTextSpan`
 - **enum_class:** `MarkdownBlockKind`, `RichTextStyleFlags`
+
+### [`<graphics-ui/core/specialized_controls.hpp>`](../include/graphics-ui/core/specialized_controls.hpp) (18 symbols)
+
+- **class:** `CodeEditorMinimapModel`, `CompletionPopupModel`, `GraphViewModel`, `ImageViewerModel`, `PlotViewModel`, `RichTextEditorModel`, `TableEditorModel`
+- **struct:** `CodeDiagnosticMarker`, `CompletionCandidate`, `GraphEdge`, `GraphNode`, `MinimapBand`, `MinimapFrame`, `PlotPoint`, `PlotSeries`, `RichTextStyleSpan`, `TableCellCoord`
+- **enum_class:** `DiagnosticSeverity`
 
 ### [`<graphics-ui/core/theme_designer.hpp>`](../include/graphics-ui/core/theme_designer.hpp) (2 symbols)
 
