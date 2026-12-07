@@ -46,10 +46,10 @@
 
 | 분류 | 구현·테스트 완료 (`Tested` / `Verified`) | 추가 확장 예정 (`Planned`) |
 | --- | --- | --- |
-| **기본 컨트롤** | Panel, Label, TextBlock, Button, Toggle/CheckBox, TextBox/TextInput, Slider, ProgressBar, Image | RepeatButton, RadioButton, PasswordBox, NumericUpDown, RangeSlider, Separator, Icon, Hyperlink, Spinner, Expander (`P20-02`) |
-| **선택·데이터 컨트롤** | ListView, TreeView, DataGrid (10만 행 가상화), PropertyGrid (mixed value), TabControl, MultiSelection | ComboBox, ListBox, TreeGrid, DatePicker, TimePicker, Calendar, ColorPicker, FontPicker, SearchBox, AutoCompleteBox, Breadcrumb (`P20-02`) |
-| **레이아웃** | Grid, StackPanel, FlexPanel, DockPanel, ScrollView, Splitter, OverlayPanel, VirtualizingPanel, Anchor | WrapPanel, Canvas/AbsoluteLayout, UniformGrid, SplitView (`P20-02`) |
-| **메뉴·고급 컨트롤** | MenuBar, ContextMenu, ToolBar, StatusBar, Ribbon, Tooltip, Popup, Modal Dialog, DockingPanel | CommandPalette, Flyout, Toast, NotificationPanel, Drawer, Accordion, Wizard (`P20-02`) |
+| **기본 컨트롤** | Panel, Label, TextBlock, Button, Toggle/CheckBox, RadioButton, TextBox/TextInput, PasswordBox, NumericUpDown, Slider, RangeSlider, ProgressBar, Spinner, Expander, Image | RepeatButton, Separator, Icon, Hyperlink (네이티브 템플릿 통합 `P21-02`) |
+| **선택·데이터 컨트롤** | ComboBox, ListView, TreeView, DataGrid (10만 행 가상화), PropertyGrid (mixed value), TabControl, MultiSelection, Date/Time/Calendar, ColorPicker, FontPicker, SearchBox/AutoComplete, Breadcrumb | TreeGrid, ListBox 전용 뷰 통합 (`P25-02`) |
+| **레이아웃** | Grid, StackPanel, WrapPanel, FlexPanel, DockPanel, UniformGrid, SplitView, AbsoluteLayout(+AspectRatio), ScrollView, Splitter, OverlayPanel, VirtualizingPanel, Anchor | GPU 부분 레이아웃 캐시 고도화 (`P26-03`) |
+| **메뉴·고급 컨트롤** | MenuBar, ContextMenu, ToolBar, StatusBar, Ribbon, CommandPalette, Tooltip, Popup, Modal Dialog, Toast/NotificationPanel, Drawer, Accordion, Wizard, DockingPanel | Flyout 네이티브 앵커링 (`P21-02`) |
 | **전문 편집·시각화** | CodeEditor, Markdown(RichText), ZoomableCanvas, NodeGraphEditor, Timeline(Media), Chart(Bar/Line/Area/Pie), PDF Export | CodeEditor Minimap/Completion UI, RichTextEditor, ImageViewer, TableEditor, PlotView, GraphView (`P25-02`) |
 
 ---

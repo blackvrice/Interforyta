@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 49,
-  "symbol_count": 494,
+  "header_count": 51,
+  "symbol_count": 526,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -980,6 +980,164 @@
         {
           "kind": "struct",
           "name": "DropTargetSpec"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/extended_controls.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/render.hpp",
+        "graphics-ui/core/resources.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "optional",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "AccordionModel"
+        },
+        {
+          "kind": "struct",
+          "name": "AccordionSection"
+        },
+        {
+          "kind": "class",
+          "name": "BreadcrumbModel"
+        },
+        {
+          "kind": "struct",
+          "name": "BreadcrumbSegment"
+        },
+        {
+          "kind": "struct",
+          "name": "CalendarDateTime"
+        },
+        {
+          "kind": "class",
+          "name": "CalendarModel"
+        },
+        {
+          "kind": "class",
+          "name": "ComboBoxModel"
+        },
+        {
+          "kind": "class",
+          "name": "CommandPaletteModel"
+        },
+        {
+          "kind": "class",
+          "name": "DrawerModel"
+        },
+        {
+          "kind": "enum_class",
+          "name": "DrawerPlacement"
+        },
+        {
+          "kind": "class",
+          "name": "FontPickerModel"
+        },
+        {
+          "kind": "struct",
+          "name": "HsvColor"
+        },
+        {
+          "kind": "class",
+          "name": "NumericUpDownModel"
+        },
+        {
+          "kind": "struct",
+          "name": "PaletteCommandItem"
+        },
+        {
+          "kind": "class",
+          "name": "PasswordBoxModel"
+        },
+        {
+          "kind": "class",
+          "name": "RadioGroupModel"
+        },
+        {
+          "kind": "struct",
+          "name": "RadioOption"
+        },
+        {
+          "kind": "class",
+          "name": "RangeSliderModel"
+        },
+        {
+          "kind": "class",
+          "name": "SpinnerModel"
+        },
+        {
+          "kind": "struct",
+          "name": "ToastItem"
+        },
+        {
+          "kind": "class",
+          "name": "ToastNotificationManager"
+        },
+        {
+          "kind": "enum_class",
+          "name": "ToastSeverity"
+        },
+        {
+          "kind": "class",
+          "name": "WizardModel"
+        },
+        {
+          "kind": "struct",
+          "name": "WizardStep"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/extended_layouts.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/layout.hpp",
+        "cstddef",
+        "cstdint",
+        "span",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "AbsoluteLayoutItem"
+        },
+        {
+          "kind": "struct",
+          "name": "ExtendedLayoutResult"
+        },
+        {
+          "kind": "enum_class",
+          "name": "SplitViewDisplayMode"
+        },
+        {
+          "kind": "struct",
+          "name": "SplitViewLayoutResult"
+        },
+        {
+          "kind": "struct",
+          "name": "SplitViewOptions"
+        },
+        {
+          "kind": "struct",
+          "name": "UniformGridOptions"
+        },
+        {
+          "kind": "enum_class",
+          "name": "WrapOrientation"
+        },
+        {
+          "kind": "struct",
+          "name": "WrapPanelOptions"
         }
       ]
     },

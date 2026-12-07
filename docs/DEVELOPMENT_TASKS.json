@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P20-02",
+  "focus": "P21-02",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -2965,17 +2965,19 @@
       "id": "P20-02",
       "phase": "P20",
       "title": "범용 기본·선택·레이아웃·알림 컨트롤 확장",
-      "status": "planned",
+      "status": "done",
       "scope": "NumericUpDown, RangeSlider, RadioButton, PasswordBox, Expander, Spinner, ComboBox, DatePicker, TimePicker, Calendar, ColorPicker, FontPicker, SearchBox, AutoCompleteBox, Breadcrumb, WrapPanel, UniformGrid, SplitView, CommandPalette, Flyout, Toast, NotificationPanel, Drawer, Accordion, Wizard 구현",
       "prerequisites": [
         "P20-01",
         "P21-01"
       ],
       "acceptance": "각 컨트롤 Core 상태/키보드/접근성/테마 연동 계약 테스트 및 공개 API 감사 0 위반",
-      "tests": "신규 컨트롤 계약 CTest 스위트 및 공개 API/설치 검증",
-      "evidence": [],
+      "tests": "core_extended_controls_contracts PASS (16 extended controls + 4 extended layouts) + Core CTest 4/4 PASS + test_p19_public_api_audit.py 3/3 PASS (headers=51, symbols=526, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS",
+      "evidence": [
+        "FRAMEWORK_SUPPORT_MATRIX.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행(P20-01/P21-01 완료로 선행 충족, 다음 우선 착수 대상)."
+      "status_detail": "완료(2026-12-07): 16종 확장 컨트롤(extended_controls.hpp/.cpp) 및 4종 확장 레이아웃(extended_layouts.hpp/.cpp) Core 구현·계약 검증·공개 API 감사(51 headers, 526 symbols, 0 위반) 완료."
     },
     {
       "id": "P20-03",
