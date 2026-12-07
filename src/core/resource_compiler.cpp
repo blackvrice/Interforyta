@@ -1,5 +1,6 @@
 #include <graphics-ui/core/resource_compiler.hpp>
 #include <graphics-ui/core/theme_resource_loader.hpp>
+#include "utf8.hpp"
 
 #include <algorithm>
 #include <array>
@@ -72,7 +73,7 @@ bool readU64Le(std::span<const std::uint8_t> buf, std::size_t& off, std::uint64_
 bool readBytes(std::span<const std::uint8_t> buf, std::size_t& off, std::vector<std::uint8_t>& out, std::size_t max_len) {
     std::uint32_t len = 0;
     if (!readU32Le(buf, off, len)) return false;
-    if (len > max_len || off + len > buf.size()) return false;
+    if (len > max_len || len > buf.size() - off) return false;
     out.assign(buf.begin() + static_cast<std::ptrdiff_t>(off),
                buf.begin() + static_cast<std::ptrdiff_t>(off + len));
     off += len;
@@ -82,10 +83,28 @@ bool readBytes(std::span<const std::uint8_t> buf, std::size_t& off, std::vector<
 bool readString(std::span<const std::uint8_t> buf, std::size_t& off, std::string& out, std::size_t max_len) {
     std::uint32_t len = 0;
     if (!readU32Le(buf, off, len)) return false;
-    if (len > max_len || off + len > buf.size()) return false;
-    out.assign(reinterpret_cast<const char*>(buf.data() + off), len);
+    if (len > max_len || len > buf.size() - off) return false;
+    const std::string_view sv(reinterpret_cast<const char*>(buf.data() + off), len);
+    if (!detail::validUtf8(sv)) return false;
+    out.assign(sv);
     off += len;
     return true;
+}
+
+bool containsMaliciousResourcePayload(std::string_view text) {
+    std::string lower;
+    lower.reserve(text.size());
+    for (char ch : text) {
+        lower.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
+    }
+    static constexpr std::string_view kBlocked[] = {
+        "<script", "javascript:", "url(http://", "url(https://", "url(file://",
+        "@shader", "shader-code", "hlsl:", "glsl:", "spirv:", "eval(", "expression(",
+    };
+    for (const auto pat : kBlocked) {
+        if (lower.find(pat) != std::string::npos) return true;
+    }
+    return false;
 }
 
 std::string toLowerAscii(std::string_view s) {
@@ -292,8 +311,14 @@ Result<CompiledResourceBundle> ResourceCompiler::compileFromSources(
                 case ResourceAssetKind::gxml:
                 case ResourceAssetKind::control_template: {
                     const std::string txt = bytesToString(src.raw_bytes);
+                    if (!detail::validUtf8(txt) || containsMaliciousResourcePayload(txt)) {
+                        return std::unexpected(ErrorCode::invalid_argument);
+                    }
                     auto aot = compileGxmlGcssToAot(txt, "");
                     if (!aot) return std::unexpected(aot.error());
+                    if (aot->size() > options.max_entry_bytes) {
+                        return std::unexpected(ErrorCode::limit_exceeded);
+                    }
                     out.compiled_payload.resize(aot->size());
                     for (std::size_t bi = 0; bi < aot->size(); ++bi) {
                         out.compiled_payload[bi] = std::to_integer<std::uint8_t>((*aot)[bi]);
@@ -304,8 +329,14 @@ Result<CompiledResourceBundle> ResourceCompiler::compileFromSources(
                 case ResourceAssetKind::material:
                 case ResourceAssetKind::animation: {
                     const std::string txt = bytesToString(src.raw_bytes);
+                    if (!detail::validUtf8(txt) || containsMaliciousResourcePayload(txt)) {
+                        return std::unexpected(ErrorCode::invalid_argument);
+                    }
                     auto aot = compileGxmlGcssToAot("<Panel/>", txt);
                     if (!aot) return std::unexpected(aot.error());
+                    if (aot->size() > options.max_entry_bytes) {
+                        return std::unexpected(ErrorCode::limit_exceeded);
+                    }
                     out.compiled_payload.resize(aot->size());
                     for (std::size_t bi = 0; bi < aot->size(); ++bi) {
                         out.compiled_payload[bi] = std::to_integer<std::uint8_t>((*aot)[bi]);
@@ -314,6 +345,9 @@ Result<CompiledResourceBundle> ResourceCompiler::compileFromSources(
                 }
                 case ResourceAssetKind::manifest: {
                     const std::string txt = bytesToString(src.raw_bytes);
+                    if (!detail::validUtf8(txt) || containsMaliciousResourcePayload(txt)) {
+                        return std::unexpected(ErrorCode::invalid_argument);
+                    }
                     const std::string_view tv = trimAscii(txt);
                     if (tv.size() < 2 || tv.front() != '{' || tv.back() != '}' ||
                         tv.find("\"id\"") == std::string_view::npos) {
@@ -323,6 +357,10 @@ Result<CompiledResourceBundle> ResourceCompiler::compileFromSources(
                     break;
                 }
                 case ResourceAssetKind::localization: {
+                    const std::string txt = bytesToString(src.raw_bytes);
+                    if (!detail::validUtf8(txt)) {
+                        return std::unexpected(ErrorCode::invalid_argument);
+                    }
                     auto loc = parseLocalizationBytes(src.raw_bytes);
                     if (!loc) return std::unexpected(loc.error());
                     if (out.locale.empty()) {

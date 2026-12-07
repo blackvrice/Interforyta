@@ -1,6 +1,7 @@
 #include <graphics-ui/core/theme_package.hpp>
 
 #include <graphics-ui/core/extended_controls.hpp>
+#include "utf8.hpp"
 
 #include <algorithm>
 #include <array>
@@ -48,9 +49,25 @@ bool parseDouble(std::string_view s, double& out) noexcept {
     if (s.empty()) return false;
     double v = 0.0;
     const auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), v);
-    if (ec != std::errc{} || ptr != s.data() + s.size()) return false;
+    if (ec != std::errc{} || ptr != s.data() + s.size() || !std::isfinite(v)) return false;
     out = v;
     return true;
+}
+
+bool containsMaliciousShaderOrScript(std::string_view text) {
+    std::string lower;
+    lower.reserve(text.size());
+    for (char ch : text) {
+        lower.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(ch))));
+    }
+    static constexpr std::string_view kBlockedPatterns[] = {
+        "<script", "javascript:", "url(http://", "url(https://", "url(file://",
+        "@shader", "shader-code", "hlsl:", "glsl:", "spirv:", "eval(", "expression(",
+    };
+    for (const auto pat : kBlockedPatterns) {
+        if (lower.find(pat) != std::string::npos) return true;
+    }
+    return false;
 }
 
 std::string unquoteToken(std::string_view s) {
@@ -180,7 +197,9 @@ bool readString(std::span<const std::uint8_t> bytes, std::size_t& offset, std::s
     if (!readU32Le(bytes, offset, len) || len > kThemeAotMaxStringBytes || len > bytes.size() - offset) {
         return false;
     }
-    out.assign(reinterpret_cast<const char*>(bytes.data() + offset), len);
+    const std::string_view sv(reinterpret_cast<const char*>(bytes.data() + offset), len);
+    if (!detail::validUtf8(sv)) return false;
+    out.assign(sv);
     offset += len;
     return true;
 }
@@ -211,6 +230,16 @@ Result<ThemeProfile> loadThemeFromPackageBundle(
         return std::unexpected(valid.error());
     }
     if (bundle.license_text.empty() || bundle.display_name.empty()) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+    if (!detail::validUtf8(bundle.manifest.id) ||
+        !detail::validUtf8(bundle.display_name) ||
+        !detail::validUtf8(bundle.design_language) ||
+        !detail::validUtf8(bundle.tokens_gcss) ||
+        !detail::validUtf8(bundle.license_text)) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+    if (containsMaliciousShaderOrScript(bundle.tokens_gcss)) {
         return std::unexpected(ErrorCode::invalid_argument);
     }
 
@@ -551,22 +580,34 @@ Result<ThemeProfile> loadThemeFromBinaryAot(std::span<const std::uint8_t> aot_by
 
         std::size_t foff = 0;
         switch (static_cast<ThemeTlvTag>(raw_tag)) {
-            case ThemeTlvTag::id:
+            case ThemeTlvTag::id: {
                 if (field_len > kThemeAotMaxStringBytes) return std::unexpected(ErrorCode::invalid_argument);
-                p.id.assign(reinterpret_cast<const char*>(fval.data()), fval.size());
+                const std::string_view sv(reinterpret_cast<const char*>(fval.data()), fval.size());
+                if (!detail::validUtf8(sv)) return std::unexpected(ErrorCode::invalid_argument);
+                p.id.assign(sv);
                 break;
-            case ThemeTlvTag::display_name:
+            }
+            case ThemeTlvTag::display_name: {
                 if (field_len > kThemeAotMaxStringBytes) return std::unexpected(ErrorCode::invalid_argument);
-                p.display_name.assign(reinterpret_cast<const char*>(fval.data()), fval.size());
+                const std::string_view sv(reinterpret_cast<const char*>(fval.data()), fval.size());
+                if (!detail::validUtf8(sv)) return std::unexpected(ErrorCode::invalid_argument);
+                p.display_name.assign(sv);
                 break;
-            case ThemeTlvTag::design_language:
+            }
+            case ThemeTlvTag::design_language: {
                 if (field_len > kThemeAotMaxStringBytes) return std::unexpected(ErrorCode::invalid_argument);
-                p.design_language.assign(reinterpret_cast<const char*>(fval.data()), fval.size());
+                const std::string_view sv(reinterpret_cast<const char*>(fval.data()), fval.size());
+                if (!detail::validUtf8(sv)) return std::unexpected(ErrorCode::invalid_argument);
+                p.design_language.assign(sv);
                 break;
-            case ThemeTlvTag::parent_theme_id:
+            }
+            case ThemeTlvTag::parent_theme_id: {
                 if (field_len > kThemeAotMaxStringBytes) return std::unexpected(ErrorCode::invalid_argument);
-                p.parent_theme_id.assign(reinterpret_cast<const char*>(fval.data()), fval.size());
+                const std::string_view sv(reinterpret_cast<const char*>(fval.data()), fval.size());
+                if (!detail::validUtf8(sv)) return std::unexpected(ErrorCode::invalid_argument);
+                p.parent_theme_id.assign(sv);
                 break;
+            }
             case ThemeTlvTag::variant: {
                 std::uint8_t v = 0;
                 if (fval.size() != 1u || !readU8(fval, foff, v) ||

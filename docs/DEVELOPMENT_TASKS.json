@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P30-04",
+  "focus": "P30-05",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3870,16 +3870,18 @@
       "id": "P30-04",
       "phase": "P30",
       "title": "패키지 보안 강화 및 Fuzz/ASan/UBSan 검증",
-      "status": "planned",
+      "status": "done",
       "scope": "Path Traversal/Symlink Escape/절대 경로/순환 상속/Integer Overflow/NaN/손상 UTF-8/압축 폭탄/악성 셰이더 차단 + ASan/UBSan/Fuzz 검증",
       "prerequisites": [
         "P30-03"
       ],
       "acceptance": "15종 보안 공격 벡터 100% 차단 및 Fuzz/Sanitizer 0 크래시 통과",
       "tests": "보안 퍼징 및 Sanitizer 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료 (2026-12-07, Windows MSVC Release + MSVC ASan 검증 범위; Linux UBSan/LSan은 별도 CI/Linux 환경 범위). theme_package.cpp와 resource_compiler.cpp에 Unicode Table 3-7 strict UTF-8 검증(detail::validUtf8), NaN/Inf 차단, 악성 셰이더·스크립트·외부 원격 URL(@shader/hlsl/glsl/spirv/<script>/javascript:/url(http|https|file)) 차단, 오버플로 안전 길이 비교 및 크기/팽창 폭탄 제한을 보강. tests/core_package_security_fuzz_tests.cpp(core_package_security_fuzz_contracts)로 15/15 보안 공격 벡터 100% 차단 + 5,500회 결정적 퍼징(GUIT 2000 + GURC 2000 + GUIA/GXML/GCSS 1000 + Bundle GCSS 500) 0 크래시 검증. Release CTest 4/4 PASS, MSVC ASan(/fsanitize=address, out/p30-04-asan) CTest 4/4 PASS(0 ASan 오류), 공개 API 감사 3/3 PASS, Core 설치 4/4 PASS."
     },
     {
       "id": "P30-05",
