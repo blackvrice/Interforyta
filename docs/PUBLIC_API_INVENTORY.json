@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 63,
-  "symbol_count": 622,
+  "header_count": 64,
+  "symbol_count": 625,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -3200,6 +3200,31 @@
         {
           "kind": "struct",
           "name": "ThemePackageBundle"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/theme_resource_loader.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/gxml_advanced.hpp",
+        "graphics-ui/core/theme_engine.hpp",
+        "graphics-ui/core/theme_package.hpp",
+        "string",
+        "string_view"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "LoadedThemeResource"
+        },
+        {
+          "kind": "struct",
+          "name": "ThemeResourceDocument"
+        },
+        {
+          "kind": "class",
+          "name": "ThemeResourceLoader"
         }
       ]
     },

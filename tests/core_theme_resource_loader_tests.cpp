@@ -1,0 +1,125 @@
+// P29-01: 테마 아키텍처 GCSS/GXML 단일 원본 전환(최소 안전 테마, 문서/디렉터리 리소스 로더, 안전 폴백, ThemeManager 호환) 검증 테스트.
+
+#include <graphics-ui/core/official_themes.hpp>
+#include <graphics-ui/core/theme_resource_loader.hpp>
+
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
+
+using namespace graphics_ui::core;
+
+namespace {
+
+int g_failures = 0;
+
+void expect(bool cond, const char* msg) {
+    if (!cond) {
+        std::cerr << "FAIL: " << msg << "\n";
+        ++g_failures;
+    }
+}
+
+} // namespace
+
+int main() {
+    auto mgr_res = ThemeManager::create();
+    if (!mgr_res) return 1;
+    auto& mgr = **mgr_res;
+    expect(static_cast<bool>(registerAllOfficialThemes(mgr)), "Official themes registered");
+
+    // 1) 최소 안전 테마 WCAG AAA 대비 검증.
+    const auto safe_dark = makeMinimalSafeFallbackTheme(true);
+    const auto safe_light = makeMinimalSafeFallbackTheme(false);
+    expect(computeContrastRatio(safe_dark.colors.text_primary, safe_dark.colors.background) >= 7.0,
+           "Minimal safe dark theme satisfies WCAG AAA contrast");
+    expect(computeContrastRatio(safe_light.colors.text_primary, safe_light.colors.background) >= 7.0,
+           "Minimal safe light theme satisfies WCAG AAA contrast");
+
+    // 2) 기존 공식 테마(fluent2.dark) -> GCSS 단일 원본 내보내기 -> loadFromDocument 재로드 검증.
+    const auto fluent_orig = mgr.getTheme("fluent2.dark");
+    expect(static_cast<bool>(fluent_orig), "Loaded fluent2.dark baseline");
+    if (fluent_orig) {
+        ThemeResourceDocument doc{};
+        doc.manifest.id = "custom.fluent2.gcss";
+        doc.manifest.version = "1.0.0";
+        doc.manifest.min_graphics_ui_version = "1.0.0";
+        doc.manifest.license = "MIT";
+        doc.manifest.parent_theme_id = "graphics.modern.dark";
+        doc.manifest.resource_files = {"tokens.gcss", "controls.gcss", "templates.gxml"};
+        doc.display_name = "Fluent 2 GCSS Source";
+        doc.design_language = "Fluent2";
+        doc.variant = ThemeVariant::dark;
+        doc.tokens_gcss = exportThemeProfileToTokensGcss(*fluent_orig);
+        doc.controls_gcss = "Button:hover { background: #3b82f6; color: #ffffff; }";
+        doc.templates_gxml = "<ControlTemplate target=\"Button\"><Panel id=\"btn_tpl\"/></ControlTemplate>";
+        doc.manifest.total_bytes = doc.tokens_gcss.size() + doc.controls_gcss.size() + doc.templates_gxml.size();
+
+        auto loaded = ThemeResourceLoader::loadFromDocument(doc, mgr);
+        expect(static_cast<bool>(loaded), "Loaded GCSS/GXML theme from document");
+        if (loaded) {
+            expect(loaded->loaded_from_gcss_gxml && !loaded->used_safe_fallback, "Marked as GCSS/GXML loaded");
+            expect(loaded->profile.colors.background == fluent_orig->colors.background &&
+                   loaded->profile.colors.primary == fluent_orig->colors.primary &&
+                   loaded->profile.colors.text_primary == fluent_orig->colors.text_primary,
+                   "GCSS exported/reloaded core colors match baseline");
+            expect(loaded->compiled_rules.user_controls.contains("Button") &&
+                   loaded->compiled_rules.rules.size() == 1u,
+                   "ControlTemplate GXML and controls.gcss compiled together");
+            expect(static_cast<bool>(ThemeResourceLoader::registerIntoManager(mgr, *loaded)),
+                   "Registered GCSS/GXML theme into ThemeManager");
+            expect(static_cast<bool>(mgr.setTheme("custom.fluent2.gcss")) &&
+                   mgr.activeTheme().id == "custom.fluent2.gcss",
+                   "ThemeManager::setTheme works seamlessly with GCSS/GXML theme");
+        }
+    }
+
+    // 3) 실제 파일시스템 디렉터리에서 GCSS/GXML 테마 로드 검증.
+    namespace fs = std::filesystem;
+    const fs::path theme_dir = fs::temp_directory_path() / "graphics_ui_p29_01_theme";
+    std::error_code ec;
+    fs::remove_all(theme_dir, ec);
+    fs::create_directories(theme_dir, ec);
+    {
+        std::ofstream(theme_dir / "manifest.json")
+            << R"({"id":"disk.aurora.dark","version":"1.0.0","min_graphics_ui_version":"1.0.0","license":"MIT","display_name":"Aurora Dark","design_language":"Aurora","variant":"dark"})";
+        std::ofstream(theme_dir / "tokens.gcss")
+            << ":root { --color-background: #0f172a; --color-surface: #1e293b; --color-primary: #38bdf8; --color-text-primary: #f8fafc; }\n";
+        std::ofstream(theme_dir / "controls.gcss")
+            << "Button { color: #f8fafc; background: #0284c7; border-radius: 6px; }\n";
+        std::ofstream(theme_dir / "templates.gxml")
+            << "<ControlTemplate target=\"Button\"><Panel id=\"aurora_btn\"/></ControlTemplate>\n";
+        std::ofstream(theme_dir / "LICENSE") << "MIT License\n";
+    }
+    auto disk_loaded = ThemeResourceLoader::loadFromDirectory(theme_dir.string(), mgr);
+    fs::remove_all(theme_dir, ec);
+    expect(static_cast<bool>(disk_loaded), "Loaded GCSS/GXML theme from real filesystem directory");
+    if (disk_loaded) {
+        expect(disk_loaded->profile.id == "disk.aurora.dark" &&
+               disk_loaded->profile.colors.background == RenderColor{0x0f, 0x17, 0x2a, 255} &&
+               disk_loaded->compiled_rules.rules.size() == 1u,
+               "Disk theme tokens and controls parsed accurately");
+    }
+
+    // 4) 손상된 GCSS/GXML 거부 및 최소 안전 테마 폴백 검증.
+    ThemeResourceDocument broken{};
+    broken.manifest.id = "broken.theme";
+    broken.manifest.version = "1.0.0";
+    broken.manifest.min_graphics_ui_version = "1.0.0";
+    broken.manifest.license = "MIT";
+    broken.display_name = "Broken";
+    broken.tokens_gcss = ":root { --color-background: #101010; }";
+    broken.templates_gxml = "<ControlTemplate target=\"Button\"><Unclosed>";
+    expect(!ThemeResourceLoader::loadFromDocument(broken, mgr), "Broken GXML theme strictly rejected");
+    const auto fb = ThemeResourceLoader::loadOrFallback(broken, mgr, true);
+    expect(fb.used_safe_fallback && !fb.loaded_from_gcss_gxml && fb.profile.id == "graphics.safe.dark",
+           "loadOrFallback safely falls back to minimal safe dark theme");
+
+    if (g_failures == 0) {
+        std::cout << "core_theme_resource_loader_contracts PASS (safe_fallback_wcag=true, doc_loader=true, disk_loader=true, manager_compat=true)\n";
+        return 0;
+    }
+    std::cerr << "core_theme_resource_loader_contracts FAILED (" << g_failures << " failures)\n";
+    return 1;
+}

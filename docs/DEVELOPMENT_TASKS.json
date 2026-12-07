@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P29-01",
+  "focus": "P29-02",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3549,7 +3549,7 @@
       "id": "P29-01",
       "phase": "P29",
       "title": "테마 아키텍처 GCSS/GXML 단일 원본(Source of Truth) 전환",
-      "status": "planned",
+      "status": "done",
       "scope": "C++은 엔진/동적 알고리즘/최소 안전 테마만 유지하고 색상·타이포·간격·컨트롤 스타일·템플릿·소재·모션 프리셋은 GCSS/GXML 리소스로 로딩하도록 전환",
       "prerequisites": [
         "P29-00",
@@ -3557,9 +3557,12 @@
       ],
       "acceptance": "최소 안전 테마 + GCSS/GXML 리소스 로더 경로 및 기존 호환 API 통과",
       "tests": "테마 아키텍처 전환 CTest",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "theme_resource_loader.hpp/.cpp에 GCSS/GXML 단일 원본 로더(ThemeResourceLoader::loadFromDocument/loadFromDirectory/loadOrFallback/registerIntoManager), WCAG AAA 최소 안전 테마(makeMinimalSafeFallbackTheme), ThemeProfile->tokens.gcss 내보내기(exportThemeProfileToTokensGcss)를 구현하고 기존 ThemeManager API 호환 등록 경로를 통합 완료. CTest 2/2 PASS(core_theme_resource_loader_contracts, core_theme_and_dialog_contracts), 공개 API 감사 3/3(headers=64, symbols=625, violations=0) 및 설치 Core 4/4 PASS."
     },
     {
       "id": "P29-02",
