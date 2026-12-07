@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P22-01",
+  "focus": "P23-01",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3051,16 +3051,19 @@
       "id": "P22-01",
       "phase": "P22",
       "title": "GPU Material & Effect 렌더 파이프라인 (Blur, Acrylic/Mica/Glass, Quality Auto)",
-      "status": "planned",
+      "status": "done",
       "scope": "GraphicsUI::SdkRenderer 기반 Kawase/Gaussian Blur, Rounded Clipping, Inner/Ambient Shadow, Gradient/Noise/Specular, Render Target Pooling, Blur Downsampling, Effect Batching, Quality Tier Auto 적응 및 Fallback Material 픽셀 검증",
       "prerequisites": [
         "P21-01"
       ],
       "acceptance": "WARP 및 물리 GPU에서 소재별 픽셀 회귀 및 저사양/Disabled Fallback 성능·가독성 검증 통과",
-      "tests": "SDK GPU Material WARP & 물리 GPU 테스트 및 프레임 타임 비교",
-      "evidence": [],
+      "tests": "sdk_adapter_warp_p22_gpu_material PASS (WARP validation=true, high_p50_ms=3.4652, disabled_p50_ms=1.1227) + GTX 1660 SUPER physical GPU PASS (high_p50_ms=0.6667, disabled_p50_ms=0.6798, acrylic_mid_rgb=(81,90,114), glossy_delta=77) + SDK RHI CTest 3/3 PASS",
+      "evidence": [
+        "FRAMEWORK_SUPPORT_MATRIX.md",
+        "THEME_SYSTEM_SPEC.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료(2026-12-07, Windows D3D12 WARP + 물리 GPU GTX 1660 SUPER): Renderer::renderMaterialPanels (Rounded SDF, 9/13-tap Kawase Blur, Acrylic/Frosted/Glossy, Quality Disabled Fallback) 실기 픽셀·성능 검증 완료 (P22 Phase 100% 완료)."
     },
     {
       "id": "P23-01",

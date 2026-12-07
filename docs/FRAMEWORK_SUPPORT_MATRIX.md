@@ -33,7 +33,7 @@
 | **Rendering / GPU** | `render.hpp`, `sdk/renderer.hpp`, `sdk/external_context.hpp` | **Verified (Win D3D12)** | Push Constants + Dynamic Offsets, Stencil Clipping, Concurrent Upload, 외부 Device/Surface zero-copy |
 | **Styling & Resources** | `style.hpp`, `resources.hpp` | **Tested** | 계층 스코프, 별칭 순환 검출, 원자적 롤백 |
 | **Theme Engine & Tokens** | `theme_engine.hpp` (`P21-01`) | **Tested** | `ThemeManager`, Design Tokens, 1단계 6종 공식 테마, 런타임 전환/상속/오버라이드, `SystemAdaptiveTheme` |
-| **GPU Material & Effects** | `theme_engine.hpp` (메타/품질) + `P22-01` GPU 패스 | **Partial** | Core Material/Quality 계약 완료, GPU Blur/Acrylic/Mica 셰이더 패스 `P22-01` 예정 |
+| **GPU Material & Effects** | `theme_engine.hpp` + `sdk/renderer.hpp` (`renderMaterialPanels`, `P22-01`) | **Verified (Win D3D12)** | Rounded SDF, 9/13-tap Kawase Backdrop Blur, Acrylic/Mica/Frosted/Glossy, Noise/Rim, Quality Auto/Disabled Fallback (WARP & GTX 1660 SUPER 0.67ms 통과) |
 | **Dialogs (Native/Custom/Auto)** | `dialog_tooltip.hpp`, `native_file_dialog.hpp`, `unified_dialog.hpp` (`P20-01`), `win32_native_services.hpp` | **Tested (Win COM + Core)** | Native/Custom/Auto 모드, Capability 조회, 테마 상속, Custom 13종 모델, Win32 COM `IFileDialog` |
 | **Text / Code / Complex Script** | `text.hpp`, `text_document.hpp`, `code_editor.hpp`, `syntax.hpp`, `language_service.hpp`, `complex_text.hpp` | **Tested** | Piece Table 100MiB, 다중 커서/접기, GXML/clangd LSP, BiDi/RTL/아랍어 연결형/DirectWrite COLR/CPAL |
 | **GXML / GCSS / AOT** | `document.hpp`, `document_ir.hpp`, `tools/gxmlc.py`, `tools/gxml_lsp.py` | **Verified** | AOT/IR `.guir`, Hot Reload, C++ 혼합 마운트, LSP |
