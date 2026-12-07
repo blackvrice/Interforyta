@@ -3,7 +3,9 @@
 
 #include <chrono>
 #include <iostream>
+#include <limits>
 #include <string>
+#include <string_view>
 
 namespace {
 
@@ -128,9 +130,94 @@ int main() {
     const double gcss_ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
     const double aot_ms = std::chrono::duration<double, std::milli>(t2 - t1).count();
 
+    // 5) P30-03: 명시적 Little-Endian TLV 헤더, 알 수 없는 미래 필드 forward-skip, 절단/오버플로/NaN/버전 경계 검증.
+    {
+        auto fnv1a64 = [](std::span<const std::uint8_t> bytes) -> std::uint64_t {
+            std::uint64_t h = 14695981039346656037ull;
+            for (const std::uint8_t b : bytes) {
+                h ^= b;
+                h *= 1099511628211ull;
+            }
+            return h;
+        };
+        auto writeChecksum = [&](std::vector<std::uint8_t>& buf) {
+            const std::uint64_t cs = fnv1a64(std::span<const std::uint8_t>(buf.data() + 16, buf.size() - 16));
+            for (int i = 0; i < 8; ++i) {
+                buf[8 + i] = static_cast<std::uint8_t>((cs >> (i * 8)) & 0xFFu);
+            }
+        };
+
+        const auto& aot = aot_res.value();
+        // 명시적 Little-Endian 매직/버전(2)/필드수(12) 검증.
+        expect(aot.size() > 20 &&
+               aot[0] == 'G' && aot[1] == 'U' && aot[2] == 'I' && aot[3] == 'T' &&
+               aot[4] == 2u && aot[5] == 0u && aot[6] == 0u && aot[7] == 0u &&
+               aot[16] == 12u && aot[17] == 0u && aot[18] == 0u && aot[19] == 0u,
+               "Portable Little-Endian GUIT v2 header & 12 TLV fields verified");
+
+        // 알 수 없는 미래 확장 필드(tag 0x0999, 5 bytes "EXTRA") forward-compatible skip 검증.
+        auto with_unknown = aot;
+        with_unknown[16] = 13u; // field_count = 13
+        with_unknown.push_back(0x99u); // tag LE low
+        with_unknown.push_back(0x09u); // tag LE high
+        with_unknown.push_back(5u);    // len LE = 5
+        with_unknown.push_back(0u);
+        with_unknown.push_back(0u);
+        with_unknown.push_back(0u);
+        for (char c : std::string_view("EXTRA")) with_unknown.push_back(static_cast<std::uint8_t>(c));
+        writeChecksum(with_unknown);
+        auto fwd_res = loadThemeFromBinaryAot(with_unknown);
+        expect(static_cast<bool>(fwd_res) && *fwd_res == runtime_theme,
+               "Unknown future TLV field safely skipped with exact ThemeProfile parity");
+
+        // 절단(Truncation) 경계 전수 검증.
+        std::size_t trunc_rejected = 0;
+        const std::size_t trunc_points[] = {0, 4, 8, 15, 16, 19, 25, 64, aot.size() - 1};
+        for (std::size_t cut : trunc_points) {
+            if (!loadThemeFromBinaryAot(std::span<const std::uint8_t>(aot.data(), cut))) {
+                ++trunc_rejected;
+            }
+        }
+        expect(trunc_rejected == 9u, "All 9 truncation boundaries rejected");
+
+        // 정수 오버플로(field_len = 0xFFFFFFFF) 거부 검증.
+        auto overflow_tlv = aot;
+        overflow_tlv[16] = 13u;
+        overflow_tlv.push_back(0x99u);
+        overflow_tlv.push_back(0x09u);
+        overflow_tlv.push_back(0xFFu);
+        overflow_tlv.push_back(0xFFu);
+        overflow_tlv.push_back(0xFFu);
+        overflow_tlv.push_back(0xFFu);
+        writeChecksum(overflow_tlv);
+        expect(!loadThemeFromBinaryAot(overflow_tlv), "Integer overflow field_len=0xFFFFFFFF rejected");
+
+        // 미지원 버전(v1 / v99) 거부 검증.
+        auto old_ver = aot;
+        old_ver[4] = 1u;
+        expect(!loadThemeFromBinaryAot(old_ver), "Unsupported GUIT version 1 rejected");
+        auto future_ver = aot;
+        future_ver[4] = 99u;
+        expect(!loadThemeFromBinaryAot(future_ver), "Unsupported GUIT version 99 rejected");
+
+        // Trailing garbage 거부 검증.
+        auto trailing = aot;
+        trailing.push_back(0xAAu);
+        writeChecksum(trailing);
+        expect(!loadThemeFromBinaryAot(trailing), "Trailing garbage bytes rejected");
+
+        // NaN / Inf 포함 ThemeProfile 직렬화 거부 검증.
+        ThemeProfile nan_profile = runtime_theme;
+        nan_profile.spacing.unit = std::numeric_limits<double>::quiet_NaN();
+        expect(!compileThemeToBinaryAot(nan_profile), "NaN ThemeProfile rejected during AOT compile");
+        ThemeProfile inf_profile = runtime_theme;
+        inf_profile.surface_material.blur_radius = std::numeric_limits<double>::infinity();
+        expect(!compileThemeToBinaryAot(inf_profile), "Inf ThemeProfile rejected during AOT compile");
+    }
+
     if (g_failures == 0) {
         std::cout << "core_theme_package_contracts PASS (security=4/4, aot_bytes=" << aot_res.value().size()
-                  << ", exact_parity=true, 500x_gcss_ms=" << gcss_ms << ", 500x_aot_ms=" << aot_ms << ")\n";
+                  << ", exact_parity=true, portable_le_tlv_v2=true, 500x_gcss_ms=" << gcss_ms << ", 500x_aot_ms=" << aot_ms << ")\n";
         return 0;
     }
     std::cerr << "core_theme_package_contracts FAILED (" << g_failures << " failures)\n";

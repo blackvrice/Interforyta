@@ -3,16 +3,36 @@
 #include <graphics-ui/core/extended_controls.hpp>
 
 #include <algorithm>
+#include <array>
+#include <bit>
 #include <cctype>
 #include <charconv>
+#include <cmath>
 #include <cstring>
 #include <string_view>
 
 namespace graphics_ui::core {
 namespace {
 
-constexpr std::uint32_t kThemeAotMagic = 0x54495547u; // "GUIT" little-endian.
-constexpr std::uint32_t kThemeAotVersion = 1u;
+constexpr std::array<std::uint8_t, 4> kThemeAotMagicBytes{'G', 'U', 'I', 'T'};
+constexpr std::uint32_t kThemeAotVersion = 2u;
+constexpr std::uint32_t kThemeAotMaxFields = 1024u;
+constexpr std::uint32_t kThemeAotMaxStringBytes = 4096u;
+
+enum class ThemeTlvTag : std::uint16_t {
+    id = 0x0001u,
+    display_name = 0x0002u,
+    design_language = 0x0003u,
+    parent_theme_id = 0x0004u,
+    variant = 0x0005u,
+    colors = 0x0006u,
+    typography = 0x0007u,
+    spacing = 0x0008u,
+    shape = 0x0009u,
+    surface_material = 0x000Au,
+    motion = 0x000Bu,
+    built_in = 0x000Cu,
+};
 
 std::string_view trimWs(std::string_view s) noexcept {
     while (!s.empty() && std::isspace(static_cast<unsigned char>(s.front()))) s.remove_prefix(1);
@@ -50,34 +70,133 @@ std::uint64_t fnv1a64(std::span<const std::uint8_t> bytes) noexcept {
     return h;
 }
 
-template<class T>
-void appendPod(std::vector<std::uint8_t>& buf, const T& value) {
-    const auto* raw = reinterpret_cast<const std::uint8_t*>(&value);
-    buf.insert(buf.end(), raw, raw + sizeof(T));
+void appendU8(std::vector<std::uint8_t>& buf, std::uint8_t v) {
+    buf.push_back(v);
+}
+
+void appendU16Le(std::vector<std::uint8_t>& buf, std::uint16_t v) {
+    buf.push_back(static_cast<std::uint8_t>(v & 0xFFu));
+    buf.push_back(static_cast<std::uint8_t>((v >> 8u) & 0xFFu));
+}
+
+void appendU32Le(std::vector<std::uint8_t>& buf, std::uint32_t v) {
+    buf.push_back(static_cast<std::uint8_t>(v & 0xFFu));
+    buf.push_back(static_cast<std::uint8_t>((v >> 8u) & 0xFFu));
+    buf.push_back(static_cast<std::uint8_t>((v >> 16u) & 0xFFu));
+    buf.push_back(static_cast<std::uint8_t>((v >> 24u) & 0xFFu));
+}
+
+void appendU64Le(std::vector<std::uint8_t>& buf, std::uint64_t v) {
+    for (int i = 0; i < 8; ++i) {
+        buf.push_back(static_cast<std::uint8_t>((v >> (i * 8)) & 0xFFu));
+    }
+}
+
+void appendF64Le(std::vector<std::uint8_t>& buf, double v) {
+    appendU64Le(buf, std::bit_cast<std::uint64_t>(v));
+}
+
+void appendColor(std::vector<std::uint8_t>& buf, const RenderColor& c) {
+    buf.push_back(c.red);
+    buf.push_back(c.green);
+    buf.push_back(c.blue);
+    buf.push_back(c.alpha);
 }
 
 void appendString(std::vector<std::uint8_t>& buf, std::string_view str) {
-    const auto len = static_cast<std::uint32_t>(str.size());
-    appendPod(buf, len);
+    appendU32Le(buf, static_cast<std::uint32_t>(str.size()));
     buf.insert(buf.end(), reinterpret_cast<const std::uint8_t*>(str.data()),
                reinterpret_cast<const std::uint8_t*>(str.data()) + str.size());
 }
 
-template<class T>
-bool readPod(std::span<const std::uint8_t> bytes, std::size_t& offset, T& out) noexcept {
-    if (offset + sizeof(T) > bytes.size()) return false;
-    std::memcpy(&out, bytes.data() + offset, sizeof(T));
-    offset += sizeof(T);
+void appendTlvField(std::vector<std::uint8_t>& out, ThemeTlvTag tag, std::span<const std::uint8_t> val) {
+    appendU16Le(out, static_cast<std::uint16_t>(tag));
+    appendU32Le(out, static_cast<std::uint32_t>(val.size()));
+    out.insert(out.end(), val.begin(), val.end());
+}
+
+void appendTlvString(std::vector<std::uint8_t>& out, ThemeTlvTag tag, std::string_view s) {
+    appendU16Le(out, static_cast<std::uint16_t>(tag));
+    appendU32Le(out, static_cast<std::uint32_t>(s.size()));
+    out.insert(out.end(), reinterpret_cast<const std::uint8_t*>(s.data()),
+               reinterpret_cast<const std::uint8_t*>(s.data()) + s.size());
+}
+
+bool readU8(std::span<const std::uint8_t> bytes, std::size_t& offset, std::uint8_t& out) noexcept {
+    if (bytes.size() - offset < 1u) return false;
+    out = bytes[offset++];
+    return true;
+}
+
+bool readU16Le(std::span<const std::uint8_t> bytes, std::size_t& offset, std::uint16_t& out) noexcept {
+    if (bytes.size() - offset < 2u) return false;
+    out = static_cast<std::uint16_t>(bytes[offset]) |
+          static_cast<std::uint16_t>(static_cast<std::uint16_t>(bytes[offset + 1]) << 8u);
+    offset += 2u;
+    return true;
+}
+
+bool readU32Le(std::span<const std::uint8_t> bytes, std::size_t& offset, std::uint32_t& out) noexcept {
+    if (bytes.size() - offset < 4u) return false;
+    out = static_cast<std::uint32_t>(bytes[offset]) |
+          (static_cast<std::uint32_t>(bytes[offset + 1]) << 8u) |
+          (static_cast<std::uint32_t>(bytes[offset + 2]) << 16u) |
+          (static_cast<std::uint32_t>(bytes[offset + 3]) << 24u);
+    offset += 4u;
+    return true;
+}
+
+bool readU64Le(std::span<const std::uint8_t> bytes, std::size_t& offset, std::uint64_t& out) noexcept {
+    if (bytes.size() - offset < 8u) return false;
+    out = 0;
+    for (int i = 0; i < 8; ++i) {
+        out |= (static_cast<std::uint64_t>(bytes[offset + static_cast<std::size_t>(i)]) << (i * 8));
+    }
+    offset += 8u;
+    return true;
+}
+
+bool readFiniteF64Le(std::span<const std::uint8_t> bytes, std::size_t& offset, double& out) noexcept {
+    std::uint64_t bits = 0;
+    if (!readU64Le(bytes, offset, bits)) return false;
+    const double v = std::bit_cast<double>(bits);
+    if (!std::isfinite(v)) return false;
+    out = v;
+    return true;
+}
+
+bool readColor(std::span<const std::uint8_t> bytes, std::size_t& offset, RenderColor& out) noexcept {
+    if (bytes.size() - offset < 4u) return false;
+    out.red = bytes[offset];
+    out.green = bytes[offset + 1];
+    out.blue = bytes[offset + 2];
+    out.alpha = bytes[offset + 3];
+    offset += 4u;
     return true;
 }
 
 bool readString(std::span<const std::uint8_t> bytes, std::size_t& offset, std::string& out) {
     std::uint32_t len = 0;
-    if (!readPod(bytes, offset, len) || len > 4096u || offset + len > bytes.size()) {
+    if (!readU32Le(bytes, offset, len) || len > kThemeAotMaxStringBytes || len > bytes.size() - offset) {
         return false;
     }
     out.assign(reinterpret_cast<const char*>(bytes.data() + offset), len);
     offset += len;
+    return true;
+}
+
+bool isFiniteProfile(const ThemeProfile& p) noexcept {
+    const double vals[] = {
+        p.typography.display_size, p.typography.heading_size, p.typography.body_size, p.typography.caption_size,
+        p.spacing.unit, p.spacing.control_padding_x, p.spacing.control_padding_y, p.spacing.item_gap, p.spacing.section_gap,
+        p.shape.radius_small, p.shape.radius_medium, p.shape.radius_large,
+        p.shape.border_width, p.shape.focus_ring_width, p.shape.elevation_shadow_radius,
+        p.surface_material.blur_radius, p.surface_material.tint_opacity,
+        p.surface_material.noise_opacity, p.surface_material.specular_highlight,
+    };
+    for (double v : vals) {
+        if (!std::isfinite(v)) return false;
+    }
     return true;
 }
 
@@ -280,55 +399,130 @@ Result<ThemeProfile> loadThemeFromPackageBundle(
 }
 
 Result<std::vector<std::uint8_t>> compileThemeToBinaryAot(const ThemeProfile& profile) {
-    if (profile.id.empty() || profile.display_name.empty()) {
+    if (profile.id.empty() || profile.display_name.empty() || !isFiniteProfile(profile)) {
         return std::unexpected(ErrorCode::invalid_argument);
     }
 
     std::vector<std::uint8_t> payload;
     payload.reserve(512);
-    appendString(payload, profile.id);
-    appendString(payload, profile.display_name);
-    appendString(payload, profile.design_language);
-    appendString(payload, profile.parent_theme_id);
-    appendPod(payload, profile.variant);
-    appendPod(payload, profile.colors);
-    appendString(payload, profile.typography.ui_family);
-    appendString(payload, profile.typography.mono_family);
-    appendPod(payload, profile.typography.display_size);
-    appendPod(payload, profile.typography.heading_size);
-    appendPod(payload, profile.typography.body_size);
-    appendPod(payload, profile.typography.caption_size);
-    appendPod(payload, profile.typography.regular_weight);
-    appendPod(payload, profile.typography.bold_weight);
-    appendPod(payload, profile.spacing);
-    appendPod(payload, profile.shape);
-    appendPod(payload, profile.surface_material);
-    appendPod(payload, profile.motion);
-    appendPod(payload, profile.built_in);
+
+    // 12개 표준 TLV 필드(구조체 패딩 0, 명시적 Little-Endian, 고정 크기 정수/IEEE-754).
+    appendU32Le(payload, 12u);
+
+    appendTlvString(payload, ThemeTlvTag::id, profile.id);
+    appendTlvString(payload, ThemeTlvTag::display_name, profile.display_name);
+    appendTlvString(payload, ThemeTlvTag::design_language, profile.design_language);
+    appendTlvString(payload, ThemeTlvTag::parent_theme_id, profile.parent_theme_id);
+
+    {
+        const std::array<std::uint8_t, 1> v{static_cast<std::uint8_t>(profile.variant)};
+        appendTlvField(payload, ThemeTlvTag::variant, v);
+    }
+    {
+        std::vector<std::uint8_t> cbuf;
+        cbuf.reserve(64);
+        appendColor(cbuf, profile.colors.background);
+        appendColor(cbuf, profile.colors.surface);
+        appendColor(cbuf, profile.colors.surface_elevated);
+        appendColor(cbuf, profile.colors.surface_variant);
+        appendColor(cbuf, profile.colors.primary);
+        appendColor(cbuf, profile.colors.on_primary);
+        appendColor(cbuf, profile.colors.accent);
+        appendColor(cbuf, profile.colors.border);
+        appendColor(cbuf, profile.colors.divider);
+        appendColor(cbuf, profile.colors.text_primary);
+        appendColor(cbuf, profile.colors.text_secondary);
+        appendColor(cbuf, profile.colors.text_disabled);
+        appendColor(cbuf, profile.colors.focus_ring);
+        appendColor(cbuf, profile.colors.error);
+        appendColor(cbuf, profile.colors.warning);
+        appendColor(cbuf, profile.colors.success);
+        appendTlvField(payload, ThemeTlvTag::colors, cbuf);
+    }
+    {
+        std::vector<std::uint8_t> tbuf;
+        tbuf.reserve(96);
+        appendString(tbuf, profile.typography.ui_family);
+        appendString(tbuf, profile.typography.mono_family);
+        appendF64Le(tbuf, profile.typography.display_size);
+        appendF64Le(tbuf, profile.typography.heading_size);
+        appendF64Le(tbuf, profile.typography.body_size);
+        appendF64Le(tbuf, profile.typography.caption_size);
+        appendU16Le(tbuf, profile.typography.regular_weight);
+        appendU16Le(tbuf, profile.typography.bold_weight);
+        appendTlvField(payload, ThemeTlvTag::typography, tbuf);
+    }
+    {
+        std::vector<std::uint8_t> sbuf;
+        sbuf.reserve(40);
+        appendF64Le(sbuf, profile.spacing.unit);
+        appendF64Le(sbuf, profile.spacing.control_padding_x);
+        appendF64Le(sbuf, profile.spacing.control_padding_y);
+        appendF64Le(sbuf, profile.spacing.item_gap);
+        appendF64Le(sbuf, profile.spacing.section_gap);
+        appendTlvField(payload, ThemeTlvTag::spacing, sbuf);
+    }
+    {
+        std::vector<std::uint8_t> shbuf;
+        shbuf.reserve(49);
+        appendU8(shbuf, static_cast<std::uint8_t>(profile.shape.control_style));
+        appendF64Le(shbuf, profile.shape.radius_small);
+        appendF64Le(shbuf, profile.shape.radius_medium);
+        appendF64Le(shbuf, profile.shape.radius_large);
+        appendF64Le(shbuf, profile.shape.border_width);
+        appendF64Le(shbuf, profile.shape.focus_ring_width);
+        appendF64Le(shbuf, profile.shape.elevation_shadow_radius);
+        appendTlvField(payload, ThemeTlvTag::shape, shbuf);
+    }
+    {
+        std::vector<std::uint8_t> mbuf;
+        mbuf.reserve(37);
+        appendU8(mbuf, static_cast<std::uint8_t>(profile.surface_material.kind));
+        appendF64Le(mbuf, profile.surface_material.blur_radius);
+        appendF64Le(mbuf, profile.surface_material.tint_opacity);
+        appendF64Le(mbuf, profile.surface_material.noise_opacity);
+        appendF64Le(mbuf, profile.surface_material.specular_highlight);
+        appendColor(mbuf, profile.surface_material.fallback_color);
+        appendTlvField(payload, ThemeTlvTag::surface_material, mbuf);
+    }
+    {
+        std::vector<std::uint8_t> mobuf;
+        mobuf.reserve(13);
+        appendU32Le(mobuf, profile.motion.short_ms);
+        appendU32Le(mobuf, profile.motion.medium_ms);
+        appendU32Le(mobuf, profile.motion.long_ms);
+        appendU8(mobuf, profile.motion.reduced_motion ? 1u : 0u);
+        appendTlvField(payload, ThemeTlvTag::motion, mobuf);
+    }
+    {
+        const std::array<std::uint8_t, 1> bi{profile.built_in ? 1u : 0u};
+        appendTlvField(payload, ThemeTlvTag::built_in, bi);
+    }
 
     const std::uint64_t checksum = fnv1a64(payload);
     std::vector<std::uint8_t> out;
     out.reserve(16 + payload.size());
-    appendPod(out, kThemeAotMagic);
-    appendPod(out, kThemeAotVersion);
-    appendPod(out, checksum);
+    out.insert(out.end(), kThemeAotMagicBytes.begin(), kThemeAotMagicBytes.end());
+    appendU32Le(out, kThemeAotVersion);
+    appendU64Le(out, checksum);
     out.insert(out.end(), payload.begin(), payload.end());
     return out;
 }
 
 Result<ThemeProfile> loadThemeFromBinaryAot(std::span<const std::uint8_t> aot_bytes) {
-    if (aot_bytes.size() < 16) {
+    if (aot_bytes.size() < 16u) {
         return std::unexpected(ErrorCode::invalid_argument);
     }
-    std::size_t off = 0;
-    std::uint32_t magic = 0;
-    std::uint32_t version = 0;
+    if (!std::equal(kThemeAotMagicBytes.begin(), kThemeAotMagicBytes.end(), aot_bytes.begin())) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+    std::size_t off = 4u;
+    std::uint32_t fmt_version = 0;
     std::uint64_t expected_checksum = 0;
-    if (!readPod(aot_bytes, off, magic) || !readPod(aot_bytes, off, version) ||
-        !readPod(aot_bytes, off, expected_checksum)) {
+    if (!readU32Le(aot_bytes, off, fmt_version) || !readU64Le(aot_bytes, off, expected_checksum)) {
         return std::unexpected(ErrorCode::invalid_argument);
     }
-    if (magic != kThemeAotMagic || version != kThemeAotVersion) {
+    if (fmt_version != kThemeAotVersion) {
         return std::unexpected(ErrorCode::invalid_argument);
     }
     const auto payload = aot_bytes.subspan(off);
@@ -336,28 +530,157 @@ Result<ThemeProfile> loadThemeFromBinaryAot(std::span<const std::uint8_t> aot_by
         return std::unexpected(ErrorCode::invalid_argument);
     }
 
-    ThemeProfile p{};
     std::size_t poff = 0;
-    if (!readString(payload, poff, p.id) ||
-        !readString(payload, poff, p.display_name) ||
-        !readString(payload, poff, p.design_language) ||
-        !readString(payload, poff, p.parent_theme_id) ||
-        !readPod(payload, poff, p.variant) ||
-        !readPod(payload, poff, p.colors) ||
-        !readString(payload, poff, p.typography.ui_family) ||
-        !readString(payload, poff, p.typography.mono_family) ||
-        !readPod(payload, poff, p.typography.display_size) ||
-        !readPod(payload, poff, p.typography.heading_size) ||
-        !readPod(payload, poff, p.typography.body_size) ||
-        !readPod(payload, poff, p.typography.caption_size) ||
-        !readPod(payload, poff, p.typography.regular_weight) ||
-        !readPod(payload, poff, p.typography.bold_weight) ||
-        !readPod(payload, poff, p.spacing) ||
-        !readPod(payload, poff, p.shape) ||
-        !readPod(payload, poff, p.surface_material) ||
-        !readPod(payload, poff, p.motion) ||
-        !readPod(payload, poff, p.built_in) ||
-        poff != payload.size()) {
+    std::uint32_t field_count = 0;
+    if (!readU32Le(payload, poff, field_count) || field_count == 0u || field_count > kThemeAotMaxFields) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+
+    ThemeProfile p{};
+    for (std::uint32_t fi = 0; fi < field_count; ++fi) {
+        std::uint16_t raw_tag = 0;
+        std::uint32_t field_len = 0;
+        if (!readU16Le(payload, poff, raw_tag) || !readU32Le(payload, poff, field_len)) {
+            return std::unexpected(ErrorCode::invalid_argument);
+        }
+        if (field_len > payload.size() - poff) {
+            return std::unexpected(ErrorCode::invalid_argument);
+        }
+        const std::span<const std::uint8_t> fval = payload.subspan(poff, field_len);
+        poff += field_len;
+
+        std::size_t foff = 0;
+        switch (static_cast<ThemeTlvTag>(raw_tag)) {
+            case ThemeTlvTag::id:
+                if (field_len > kThemeAotMaxStringBytes) return std::unexpected(ErrorCode::invalid_argument);
+                p.id.assign(reinterpret_cast<const char*>(fval.data()), fval.size());
+                break;
+            case ThemeTlvTag::display_name:
+                if (field_len > kThemeAotMaxStringBytes) return std::unexpected(ErrorCode::invalid_argument);
+                p.display_name.assign(reinterpret_cast<const char*>(fval.data()), fval.size());
+                break;
+            case ThemeTlvTag::design_language:
+                if (field_len > kThemeAotMaxStringBytes) return std::unexpected(ErrorCode::invalid_argument);
+                p.design_language.assign(reinterpret_cast<const char*>(fval.data()), fval.size());
+                break;
+            case ThemeTlvTag::parent_theme_id:
+                if (field_len > kThemeAotMaxStringBytes) return std::unexpected(ErrorCode::invalid_argument);
+                p.parent_theme_id.assign(reinterpret_cast<const char*>(fval.data()), fval.size());
+                break;
+            case ThemeTlvTag::variant: {
+                std::uint8_t v = 0;
+                if (fval.size() != 1u || !readU8(fval, foff, v) ||
+                    v > static_cast<std::uint8_t>(ThemeVariant::high_contrast_dark)) {
+                    return std::unexpected(ErrorCode::invalid_argument);
+                }
+                p.variant = static_cast<ThemeVariant>(v);
+                break;
+            }
+            case ThemeTlvTag::colors: {
+                if (fval.size() != 64u ||
+                    !readColor(fval, foff, p.colors.background) ||
+                    !readColor(fval, foff, p.colors.surface) ||
+                    !readColor(fval, foff, p.colors.surface_elevated) ||
+                    !readColor(fval, foff, p.colors.surface_variant) ||
+                    !readColor(fval, foff, p.colors.primary) ||
+                    !readColor(fval, foff, p.colors.on_primary) ||
+                    !readColor(fval, foff, p.colors.accent) ||
+                    !readColor(fval, foff, p.colors.border) ||
+                    !readColor(fval, foff, p.colors.divider) ||
+                    !readColor(fval, foff, p.colors.text_primary) ||
+                    !readColor(fval, foff, p.colors.text_secondary) ||
+                    !readColor(fval, foff, p.colors.text_disabled) ||
+                    !readColor(fval, foff, p.colors.focus_ring) ||
+                    !readColor(fval, foff, p.colors.error) ||
+                    !readColor(fval, foff, p.colors.warning) ||
+                    !readColor(fval, foff, p.colors.success)) {
+                    return std::unexpected(ErrorCode::invalid_argument);
+                }
+                break;
+            }
+            case ThemeTlvTag::typography: {
+                if (!readString(fval, foff, p.typography.ui_family) ||
+                    !readString(fval, foff, p.typography.mono_family) ||
+                    !readFiniteF64Le(fval, foff, p.typography.display_size) ||
+                    !readFiniteF64Le(fval, foff, p.typography.heading_size) ||
+                    !readFiniteF64Le(fval, foff, p.typography.body_size) ||
+                    !readFiniteF64Le(fval, foff, p.typography.caption_size) ||
+                    !readU16Le(fval, foff, p.typography.regular_weight) ||
+                    !readU16Le(fval, foff, p.typography.bold_weight) ||
+                    foff != fval.size()) {
+                    return std::unexpected(ErrorCode::invalid_argument);
+                }
+                break;
+            }
+            case ThemeTlvTag::spacing: {
+                if (fval.size() != 40u ||
+                    !readFiniteF64Le(fval, foff, p.spacing.unit) ||
+                    !readFiniteF64Le(fval, foff, p.spacing.control_padding_x) ||
+                    !readFiniteF64Le(fval, foff, p.spacing.control_padding_y) ||
+                    !readFiniteF64Le(fval, foff, p.spacing.item_gap) ||
+                    !readFiniteF64Le(fval, foff, p.spacing.section_gap)) {
+                    return std::unexpected(ErrorCode::invalid_argument);
+                }
+                break;
+            }
+            case ThemeTlvTag::shape: {
+                std::uint8_t st = 0;
+                if (fval.size() != 49u ||
+                    !readU8(fval, foff, st) ||
+                    st > static_cast<std::uint8_t>(ControlShapeStyle::classic_bevel) ||
+                    !readFiniteF64Le(fval, foff, p.shape.radius_small) ||
+                    !readFiniteF64Le(fval, foff, p.shape.radius_medium) ||
+                    !readFiniteF64Le(fval, foff, p.shape.radius_large) ||
+                    !readFiniteF64Le(fval, foff, p.shape.border_width) ||
+                    !readFiniteF64Le(fval, foff, p.shape.focus_ring_width) ||
+                    !readFiniteF64Le(fval, foff, p.shape.elevation_shadow_radius)) {
+                    return std::unexpected(ErrorCode::invalid_argument);
+                }
+                p.shape.control_style = static_cast<ControlShapeStyle>(st);
+                break;
+            }
+            case ThemeTlvTag::surface_material: {
+                std::uint8_t mk = 0;
+                if (fval.size() != 37u ||
+                    !readU8(fval, foff, mk) ||
+                    mk > static_cast<std::uint8_t>(MaterialKind::transparent) ||
+                    !readFiniteF64Le(fval, foff, p.surface_material.blur_radius) ||
+                    !readFiniteF64Le(fval, foff, p.surface_material.tint_opacity) ||
+                    !readFiniteF64Le(fval, foff, p.surface_material.noise_opacity) ||
+                    !readFiniteF64Le(fval, foff, p.surface_material.specular_highlight) ||
+                    !readColor(fval, foff, p.surface_material.fallback_color)) {
+                    return std::unexpected(ErrorCode::invalid_argument);
+                }
+                p.surface_material.kind = static_cast<MaterialKind>(mk);
+                break;
+            }
+            case ThemeTlvTag::motion: {
+                std::uint8_t red = 0;
+                if (fval.size() != 13u ||
+                    !readU32Le(fval, foff, p.motion.short_ms) ||
+                    !readU32Le(fval, foff, p.motion.medium_ms) ||
+                    !readU32Le(fval, foff, p.motion.long_ms) ||
+                    !readU8(fval, foff, red) || red > 1u) {
+                    return std::unexpected(ErrorCode::invalid_argument);
+                }
+                p.motion.reduced_motion = (red != 0u);
+                break;
+            }
+            case ThemeTlvTag::built_in: {
+                std::uint8_t bi = 0;
+                if (fval.size() != 1u || !readU8(fval, foff, bi) || bi > 1u) {
+                    return std::unexpected(ErrorCode::invalid_argument);
+                }
+                p.built_in = (bi != 0u);
+                break;
+            }
+            default:
+                // 알 수 없는 미래 확장 필드는 길이 검증 완료 상태에서 안전하게 스킵(forward compatibility).
+                break;
+        }
+    }
+
+    if (poff != payload.size() || p.id.empty() || p.display_name.empty()) {
         return std::unexpected(ErrorCode::invalid_argument);
     }
     return p;
