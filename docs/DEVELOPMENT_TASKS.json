@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P34-02",
+  "focus": "P34-03",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4156,7 +4156,7 @@
       "id": "P34-02",
       "phase": "P34",
       "title": "범용 GUI C API 확장 (Application/Window/Tree/Control/Layout/Event/GXML/Dialog/Render)",
-      "status": "planned",
+      "status": "done",
       "scope": "Opaque Handle·고정 크기 타입·No-Throw 경계로 범용 GUI C API 확장(STL/예외 노출 0)",
       "prerequisites": [
         "P34-01",
@@ -4165,9 +4165,11 @@
       ],
       "acceptance": "C ABI 공개 헤더 C11 순수 컴파일 및 범용 GUI 시나리오 통과",
       "tests": "범용 GUI C API 계약 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. include/graphics-ui/c_api/graphics_ui_c.h 및 src/core/c_api.cpp에 Opaque Handle(gui_app_t/gui_window_t, Owner-Thread 검증) 및 고정 크기 POD 타입·No-Throw 경계로 범용 GUI C11 API(Application/Theme/Window/Viewport·DPI/Control Tree/Property/Layout/Event Callback/Pointer·Key·Text Input/GXML·GCSS Mount/Dialog·Modal Overlay/Render Summary)를 확장. 순수 C11(.c) 테스트 tests/core_c_abi_general_gui_tests.c(core_c_abi_general_gui_contracts, C_STANDARD 11) 경고 0건 빌드 및 PASS(cmds=40, gxml_cmds=14, themes=50), core_c_abi_v1_contracts PASS, Core Public API 감사 violations=0, Core 설치 소비자 4/4 PASS."
     },
     {
       "id": "P34-03",
