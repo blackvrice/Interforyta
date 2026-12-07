@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 58,
-  "symbol_count": 578,
+  "header_count": 59,
+  "symbol_count": 585,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -3002,6 +3002,60 @@
         {
           "kind": "struct",
           "name": "ThemePackageBundle"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/ui_control_runtime.hpp",
+      "includes": [
+        "graphics-ui/core/component_tree.hpp",
+        "graphics-ui/core/control_templates.hpp",
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/gxml_advanced.hpp",
+        "graphics-ui/core/input_dispatcher.hpp",
+        "graphics-ui/core/layout.hpp",
+        "graphics-ui/core/render.hpp",
+        "graphics-ui/core/semantic_tree.hpp",
+        "graphics-ui/core/state_store.hpp",
+        "graphics-ui/core/theme_engine.hpp",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "span",
+        "string",
+        "string_view",
+        "unordered_map",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "PropertyMetadata"
+        },
+        {
+          "kind": "class",
+          "name": "PropertyMetadataRegistry"
+        },
+        {
+          "kind": "class",
+          "name": "UiControlHost"
+        },
+        {
+          "kind": "struct",
+          "name": "UiElementSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "UiEvent"
+        },
+        {
+          "kind": "using",
+          "name": "UiEventHandler"
+        },
+        {
+          "kind": "enum_class",
+          "name": "UiEventKind"
         }
       ]
     },

@@ -1,0 +1,148 @@
+#pragma once
+
+#include <graphics-ui/core/component_tree.hpp>
+#include <graphics-ui/core/control_templates.hpp>
+#include <graphics-ui/core/core.hpp>
+#include <graphics-ui/core/gxml_advanced.hpp>
+#include <graphics-ui/core/input_dispatcher.hpp>
+#include <graphics-ui/core/layout.hpp>
+#include <graphics-ui/core/render.hpp>
+#include <graphics-ui/core/semantic_tree.hpp>
+#include <graphics-ui/core/state_store.hpp>
+#include <graphics-ui/core/theme_engine.hpp>
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <vector>
+
+namespace graphics_ui::core {
+
+// 공통 UI 이벤트 종류다.
+enum class UiEventKind : std::uint8_t {
+    click = 0,
+    hover_enter = 1,
+    hover_leave = 2,
+    focus_gained = 3,
+    focus_lost = 4,
+    value_changed = 5,
+    key_down = 6,
+};
+
+// 공통 UI 이벤트 페이로드다.
+struct UiEvent {
+    UiEventKind kind{UiEventKind::click};
+    std::string element_id;
+    double pointer_x{0.0};
+    double pointer_y{0.0};
+    KeyCode key{0};
+    KeyModifiers modifiers{KeyModifiers::none};
+    std::optional<StateValue> value;
+};
+
+using UiEventHandler = std::function<void(const UiEvent&)>;
+
+// 속성 메타데이터 정의(레이아웃/렌더 무효화 및 상속 여부 포함)다.
+struct PropertyMetadata {
+    std::string name;
+    StateType type{StateType::text};
+    StateValue default_value{std::string{}};
+    bool affects_layout{false};
+    bool affects_render{true};
+    bool inheritable{false};
+};
+
+// 공통 속성 메타데이터 레지스트리다.
+class PropertyMetadataRegistry {
+public:
+    PropertyMetadataRegistry();
+
+    [[nodiscard]] Result<void> registerProperty(PropertyMetadata meta);
+    [[nodiscard]] std::optional<PropertyMetadata> find(std::string_view name) const;
+    [[nodiscard]] std::size_t count() const noexcept { return props_.size(); }
+
+private:
+    std::unordered_map<std::string, PropertyMetadata> props_;
+};
+
+// 공통 컨트롤 생성 스펙(C++ 및 GXML 공용)이다.
+struct UiElementSpec {
+    std::string id;
+    std::string parent_id;
+    TemplateControlKind kind{TemplateControlKind::button};
+    std::string class_name;
+    std::string text;
+    std::string icon_name;
+    LayoutStyle layout_style{};
+    bool focusable{true};
+    bool enabled{true};
+    bool checked{false};
+    double progress{0.0};
+};
+
+// 공통 런타임 UI 파이프라인(ComponentTree/Property/Binding/Style/Theme/Template/Layout/Input/Render/A11y)이다.
+class UiControlHost {
+public:
+    [[nodiscard]] static Result<std::unique_ptr<UiControlHost>> create(
+        std::shared_ptr<ThemeManager> theme_manager,
+        std::shared_ptr<ControlTemplateRegistry> templates);
+
+    UiControlHost(const UiControlHost&) = delete;
+    UiControlHost& operator=(const UiControlHost&) = delete;
+    ~UiControlHost() noexcept;
+
+    // 1) Property Metadata & Lifecycle.
+    [[nodiscard]] PropertyMetadataRegistry& propertyRegistry() noexcept;
+    [[nodiscard]] Result<ComponentHandle> createElement(UiElementSpec spec);
+    [[nodiscard]] Result<void> destroyElement(std::string_view id);
+    [[nodiscard]] std::size_t elementCount() const noexcept;
+    [[nodiscard]] std::optional<ComponentHandle> componentHandleOf(std::string_view id) const;
+
+    // 2) Property System & Data Binding.
+    [[nodiscard]] Result<void> setProperty(std::string_view id, std::string_view prop_name, StateValue value);
+    [[nodiscard]] Result<StateValue> getProperty(std::string_view id, std::string_view prop_name) const;
+    [[nodiscard]] Result<void> bindProperty(
+        std::string_view element_id,
+        std::string_view prop_name,
+        std::string_view field_name,
+        BindingMode mode = BindingMode::one_way);
+    [[nodiscard]] Result<std::size_t> notifyFieldChanged(std::string_view field_name, const StateValue& value);
+
+    // 3) GXML/GCSS 마운트(C++ UI와 동일한 Runtime Control 파이프라인 공유).
+    [[nodiscard]] Result<std::size_t> mountGxmlPackage(
+        const CompiledGxmlPackage& pkg,
+        const std::unordered_map<std::string, bool>& bool_flags,
+        const std::unordered_map<std::string, std::vector<std::string>>& repeat_lists);
+
+    // 4) Layout Invalidation, Measure/Arrange & DisplayList Render.
+    [[nodiscard]] Result<LayoutFrame> layout(LayoutSize viewport);
+    [[nodiscard]] std::uint64_t layoutPassCount() const noexcept;
+    [[nodiscard]] Result<DisplayList> buildDisplayListForViewport(LayoutSize viewport, FontId font_id = 1);
+
+    // 5) Hit Testing, Input Routing, Pointer Capture, Focus, Keyboard Navigation & Events.
+    [[nodiscard]] std::optional<std::string> hitTest(double x, double y) const;
+    void onEvent(std::string_view element_id, UiEventKind kind, UiEventHandler handler);
+    [[nodiscard]] Result<void> dispatchPointerMove(double x, double y);
+    [[nodiscard]] Result<void> dispatchPointerDown(double x, double y);
+    [[nodiscard]] Result<void> dispatchPointerUp(double x, double y);
+    [[nodiscard]] Result<void> dispatchKeyDown(KeyCode key, KeyModifiers modifiers = KeyModifiers::none);
+    [[nodiscard]] Result<void> setFocus(std::string_view id);
+    [[nodiscard]] std::string focusedElementId() const;
+    [[nodiscard]] std::string capturedElementId() const;
+    [[nodiscard]] ThemeControlState visualStateOf(std::string_view id) const;
+
+    // 6) Accessibility SemanticTree Snapshot.
+    [[nodiscard]] SemanticSnapshot semanticSnapshot() const;
+
+private:
+    struct Impl;
+    explicit UiControlHost(std::unique_ptr<Impl> impl) noexcept;
+    std::unique_ptr<Impl> impl_;
+};
+
+} // namespace graphics_ui::core

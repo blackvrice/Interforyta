@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P27-01",
+  "focus": "P27-02",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3327,17 +3327,20 @@
       "id": "P27-01",
       "phase": "P27",
       "title": "공통 컨트롤 아키텍처 통합 (UI Element/Property/Binding/Input/Render/A11y)",
-      "status": "planned",
+      "status": "done",
       "scope": "모든 컨트롤이 단일 ComponentTree·Property Metadata·Measure/Arrange·Style·Theme·Template·HitTest·Input Routing·Focus·Accessibility 파이프라인을 공유하도록 통합",
       "prerequisites": [
         "P27-00",
         "P27-05"
       ],
       "acceptance": "C++ 및 GXML UI가 동일 Runtime Control 및 Property System 사용 검증 통과",
-      "tests": "Core UI Element 통합 계약 테스트 및 입력/렌더 회귀",
-      "evidence": [],
+      "tests": "core_ui_control_runtime_contracts PASS (0.04s, lifecycle/property_invalidation/binding/hittest/capture/keyboard/a11y/cpp_and_gxml_unified) + test_p19_public_api_audit.py 3/3 PASS (headers=59, symbols=585, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS",
+      "evidence": [
+        "P27_00_INTEGRATION_AUDIT.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료(2026-12-07): ui_control_runtime.hpp/.cpp에 PropertyMetadataRegistry 및 통합 런타임 UiControlHost(ComponentTree/SemanticTree 동기화, 레이아웃 무효화 캐시, 데이터 바인딩, 역-페인트 HitTest, Pointer Capture, Hover/Pressed/Focused/Disabled 시각 상태, Tab/Shift+Tab/Enter/Space 키보드 탐색, ControlTemplate DisplayList 렌더링, C++ createElement와 GXML mountGxmlPackage 단일 파이프라인 공유) 구현 및 전 계약/감사/설치 테스트 통과."
     },
     {
       "id": "P27-02",
