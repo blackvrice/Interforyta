@@ -25,7 +25,7 @@ enum class BindingMode : std::uint8_t {
     one_way_to_source = 3,
 };
 
-// GCSS 확장 의사 클래스 상태다.
+// GCSS 확장 의사 클래스 상태(10종)다.
 enum class GcssPseudoState : std::uint8_t {
     none = 0,
     hover = 1,
@@ -36,6 +36,71 @@ enum class GcssPseudoState : std::uint8_t {
     selected = 6,
     first_child = 7,
     last_child = 8,
+    focus_visible = 9,
+    error = 10,
+};
+
+// GCSS 속성 선택자 연산자다.
+enum class GcssAttrOp : std::uint8_t {
+    exists = 0,
+    equals = 1,
+    prefix = 2,
+    suffix = 3,
+    contains = 4,
+};
+
+// GCSS 속성 선택자([attr], [attr="v"], ^=, $=, *=)다.
+struct GcssAttributeSelector {
+    std::string name;
+    GcssAttrOp op{GcssAttrOp::exists};
+    std::string value;
+    bool operator==(const GcssAttributeSelector&) const = default;
+};
+
+// GCSS 선택자 결합자다.
+enum class GcssCombinator : std::uint8_t {
+    none = 0,
+    descendant = 1,
+    child = 2,
+    adjacent_sibling = 3,
+    general_sibling = 4,
+};
+
+// GCSS 복합 선택자 단위(Type/ID/Multi-Class/Attribute/Multi-Pseudo/Template Part)다.
+struct GcssCompoundSelector {
+    std::string tag;
+    std::string id;
+    std::vector<std::string> classes;
+    std::vector<GcssAttributeSelector> attributes;
+    std::vector<GcssPseudoState> pseudos;
+    std::string template_part;
+    bool operator==(const GcssCompoundSelector&) const = default;
+};
+
+// GCSS 선택자 체인 단계다.
+struct GcssSelectorStep {
+    GcssCompoundSelector compound;
+    GcssCombinator combinator_from_prev{GcssCombinator::none};
+    bool operator==(const GcssSelectorStep&) const = default;
+};
+
+// 계층·형제 결합자 매칭용 노드 스냅샷이다.
+struct GcssMatchNode {
+    std::string tag;
+    std::string id;
+    std::vector<std::string> classes;
+    std::unordered_map<std::string, std::string> attributes;
+    std::vector<GcssPseudoState> pseudos;
+    std::string template_part;
+};
+
+// 계층·형제 결합자 매칭 컨텍스트다.
+struct GcssMatchContext {
+    GcssMatchNode target;
+    // 직계 부모부터 루트 순서의 조상 목록이다.
+    std::vector<GcssMatchNode> ancestors;
+    // 바로 이전 형제부터 첫 번째 형제 순서의 이전 형제 목록이다.
+    std::vector<GcssMatchNode> previous_siblings;
 };
 
 // GCSS 선택자 명시도 (inline, id, class/pseudo, type) 튜플이다.
@@ -116,7 +181,7 @@ struct GcssKeyframes {
     bool operator==(const GcssKeyframes&) const = default;
 };
 
-// GCSS 확장 규칙(Pseudo, Specificity, Material Reference 포함)이다.
+// GCSS 확장 규칙(Combinator, Attribute, 10종 Pseudo, Template Part, Specificity, Material Reference 포함)이다.
 struct GcssAdvancedRule {
     std::string tag;
     std::string id;
@@ -129,6 +194,7 @@ struct GcssAdvancedRule {
     std::optional<double> opacity;
     std::optional<MaterialKind> material_ref;
     std::string animation_name;
+    std::vector<GcssSelectorStep> selector_chain;
     bool operator==(const GcssAdvancedRule&) const = default;
 };
 
@@ -196,6 +262,12 @@ private:
     std::string_view id,
     std::string_view class_name,
     GcssPseudoState pseudo,
+    const ThemeProfile& theme);
+
+// 조상·형제 결합자, 속성 선택자, 다중 클래스/의사클래스, Template Part를 포함한 전체 GCSS 선택자로 스타일을 계산한다.
+[[nodiscard]] GcssResolvedStyle resolveGcssStyleInContext(
+    const CompiledGxmlPackage& pkg,
+    const GcssMatchContext& ctx,
     const ThemeProfile& theme);
 
 // @keyframes 애니메이션의 [0, 1] 진행 시점 보간 상태를 계산한다.

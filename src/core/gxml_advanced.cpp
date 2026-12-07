@@ -65,6 +65,8 @@ std::optional<GcssPseudoState> parsePseudo(std::string_view s) noexcept {
     if (s == "selected") return GcssPseudoState::selected;
     if (s == "first-child") return GcssPseudoState::first_child;
     if (s == "last-child") return GcssPseudoState::last_child;
+    if (s == "focus-visible") return GcssPseudoState::focus_visible;
+    if (s == "error") return GcssPseudoState::error;
     return std::nullopt;
 }
 
@@ -534,45 +536,13 @@ Result<void> parseGcss(std::string_view gcss,
         if (brace_open == std::string_view::npos || brace_close == std::string_view::npos) {
             return std::unexpected(ErrorCode::invalid_argument);
         }
-        const auto selector = trim(gcss.substr(i, brace_open - i));
+        const auto selector_group = trim(gcss.substr(i, brace_open - i));
         const auto decls = gcss.substr(brace_open + 1, brace_close - brace_open - 1);
         i = brace_close + 1;
-        if (selector.empty()) return std::unexpected(ErrorCode::invalid_argument);
+        if (selector_group.empty()) return std::unexpected(ErrorCode::invalid_argument);
 
-        GcssAdvancedRule rule;
-        rule.source_order = order++;
-        // 선택자 분해: Tag#id.class:pseudo
-        std::size_t s = 0;
-        while (s < selector.size()) {
-            const char c = selector[s];
-            if (c == '#' || c == '.' || c == ':') {
-                ++s;
-                std::size_t e = s;
-                while (e < selector.size() && selector[e] != '#' && selector[e] != '.' && selector[e] != ':') ++e;
-                const auto tok = selector.substr(s, e - s);
-                if (tok.empty()) return std::unexpected(ErrorCode::invalid_argument);
-                if (c == '#') {
-                    rule.id = std::string(tok);
-                    ++rule.specificity.id_weight;
-                } else if (c == '.') {
-                    rule.class_name = std::string(tok);
-                    ++rule.specificity.class_weight;
-                } else {
-                    const auto ps = parsePseudo(tok);
-                    if (!ps) return std::unexpected(ErrorCode::invalid_argument);
-                    rule.pseudo = *ps;
-                    ++rule.specificity.class_weight;
-                }
-                s = e;
-            } else {
-                std::size_t e = s;
-                while (e < selector.size() && selector[e] != '#' && selector[e] != '.' && selector[e] != ':') ++e;
-                rule.tag = std::string(selector.substr(s, e - s));
-                ++rule.specificity.type_weight;
-                s = e;
-            }
-        }
-
+        // 선언 블록 먼저 파싱(선택자 그룹의 각 규칙에 복제).
+        GcssAdvancedRule decl_template;
         std::size_t p = 0;
         while (p < decls.size()) {
             const auto semi = decls.find(';', p);
@@ -586,26 +556,229 @@ Result<void> parseGcss(std::string_view gcss,
             if (pk == "color") {
                 const auto c = parseHexColor(pv);
                 if (!c) return std::unexpected(ErrorCode::invalid_argument);
-                rule.color = *c;
+                decl_template.color = *c;
             } else if (pk == "background" || pk == "background-color") {
                 const auto c = parseHexColor(pv);
                 if (!c) return std::unexpected(ErrorCode::invalid_argument);
-                rule.background = *c;
+                decl_template.background = *c;
             } else if (pk == "opacity") {
                 const auto d = parseDouble(pv);
                 if (!d || *d < 0.0 || *d > 1.0) return std::unexpected(ErrorCode::invalid_argument);
-                rule.opacity = *d;
+                decl_template.opacity = *d;
             } else if (pk == "material") {
                 const auto m = parseMaterialKind(pv);
                 if (!m) return std::unexpected(ErrorCode::invalid_argument);
-                rule.material_ref = *m;
+                decl_template.material_ref = *m;
             } else if (pk == "animation") {
-                rule.animation_name = std::string(pv);
+                decl_template.animation_name = std::string(pv);
             } else {
                 return std::unexpected(ErrorCode::invalid_argument);
             }
         }
-        out_rules.push_back(std::move(rule));
+
+        // 선택자 그룹(쉼표 분리, 대괄호/따옴표 내부 쉼표 무시) 파싱.
+        auto isIdentChar = [](char c) noexcept {
+            const auto u = static_cast<unsigned char>(c);
+            return std::isalnum(u) || c == '_' || c == '-';
+        };
+
+        auto parseSingleSelectorChain = [&](std::string_view sel_text,
+                                            std::vector<GcssSelectorStep>& out_chain,
+                                            GcssSpecificity& out_spec) -> Result<void> {
+            sel_text = trim(sel_text);
+            if (sel_text.empty()) return std::unexpected(ErrorCode::invalid_argument);
+
+            std::size_t pos = 0;
+            GcssCombinator pending_comb = GcssCombinator::none;
+            bool expect_compound = true;
+
+            while (pos < sel_text.size()) {
+                if (!expect_compound) {
+                    bool saw_space = false;
+                    while (pos < sel_text.size() && std::isspace(static_cast<unsigned char>(sel_text[pos]))) {
+                        saw_space = true;
+                        ++pos;
+                    }
+                    if (pos >= sel_text.size()) break;
+                    const char ch = sel_text[pos];
+                    if (ch == '>' || ch == '+' || ch == '~') {
+                        pending_comb = (ch == '>')
+                            ? GcssCombinator::child
+                            : (ch == '+' ? GcssCombinator::adjacent_sibling : GcssCombinator::general_sibling);
+                        ++pos;
+                        while (pos < sel_text.size() && std::isspace(static_cast<unsigned char>(sel_text[pos]))) ++pos;
+                        if (pos >= sel_text.size()) return std::unexpected(ErrorCode::invalid_argument);
+                        expect_compound = true;
+                    } else if (saw_space) {
+                        pending_comb = GcssCombinator::descendant;
+                        expect_compound = true;
+                    } else {
+                        return std::unexpected(ErrorCode::invalid_argument);
+                    }
+                }
+
+                // 복합 선택자 1개 파싱.
+                GcssCompoundSelector comp;
+                bool matched_any = false;
+                while (pos < sel_text.size()) {
+                    const char c = sel_text[pos];
+                    if (std::isspace(static_cast<unsigned char>(c)) || c == '>' || c == '+' || c == '~') {
+                        break;
+                    }
+                    if (c == '*') {
+                        if (matched_any || !comp.tag.empty()) return std::unexpected(ErrorCode::invalid_argument);
+                        comp.tag = "*";
+                        ++pos;
+                        matched_any = true;
+                    } else if (c == '#') {
+                        ++pos;
+                        const std::size_t start = pos;
+                        while (pos < sel_text.size() && isIdentChar(sel_text[pos])) ++pos;
+                        if (pos == start) return std::unexpected(ErrorCode::invalid_argument);
+                        comp.id = std::string(sel_text.substr(start, pos - start));
+                        ++out_spec.id_weight;
+                        matched_any = true;
+                    } else if (c == '.') {
+                        ++pos;
+                        const std::size_t start = pos;
+                        while (pos < sel_text.size() && isIdentChar(sel_text[pos])) ++pos;
+                        if (pos == start) return std::unexpected(ErrorCode::invalid_argument);
+                        comp.classes.emplace_back(sel_text.substr(start, pos - start));
+                        ++out_spec.class_weight;
+                        matched_any = true;
+                    } else if (c == '[') {
+                        ++pos;
+                        const auto rb = sel_text.find(']', pos);
+                        if (rb == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
+                        const std::string_view inner = trim(sel_text.substr(pos, rb - pos));
+                        pos = rb + 1;
+                        if (inner.empty()) return std::unexpected(ErrorCode::invalid_argument);
+
+                        GcssAttributeSelector attr;
+                        const auto eq = inner.find('=');
+                        if (eq == std::string_view::npos) {
+                            for (char ac : inner) {
+                                if (!isIdentChar(ac) && ac != '.') return std::unexpected(ErrorCode::invalid_argument);
+                            }
+                            attr.name = std::string(inner);
+                            attr.op = GcssAttrOp::exists;
+                        } else {
+                            std::string_view lhs = inner.substr(0, eq);
+                            attr.op = GcssAttrOp::equals;
+                            if (!lhs.empty() && (lhs.back() == '^' || lhs.back() == '$' || lhs.back() == '*')) {
+                                if (lhs.back() == '^') attr.op = GcssAttrOp::prefix;
+                                else if (lhs.back() == '$') attr.op = GcssAttrOp::suffix;
+                                else attr.op = GcssAttrOp::contains;
+                                lhs.remove_suffix(1);
+                            }
+                            lhs = trim(lhs);
+                            if (lhs.empty()) return std::unexpected(ErrorCode::invalid_argument);
+                            for (char ac : lhs) {
+                                if (!isIdentChar(ac) && ac != '.') return std::unexpected(ErrorCode::invalid_argument);
+                            }
+                            attr.name = std::string(lhs);
+                            std::string_view rhs = trim(inner.substr(eq + 1));
+                            if (rhs.size() >= 2 && ((rhs.front() == '"' && rhs.back() == '"') ||
+                                                    (rhs.front() == '\'' && rhs.back() == '\''))) {
+                                rhs = rhs.substr(1, rhs.size() - 2);
+                            } else if (rhs.empty()) {
+                                return std::unexpected(ErrorCode::invalid_argument);
+                            }
+                            attr.value = std::string(rhs);
+                        }
+                        comp.attributes.push_back(std::move(attr));
+                        ++out_spec.class_weight;
+                        matched_any = true;
+                    } else if (c == ':') {
+                        if (pos + 1 < sel_text.size() && sel_text[pos + 1] == ':') {
+                            // Template Part ::part(name) 파싱.
+                            pos += 2;
+                            if (!sel_text.substr(pos).starts_with("part(")) {
+                                return std::unexpected(ErrorCode::invalid_argument);
+                            }
+                            pos += 5;
+                            const auto rp = sel_text.find(')', pos);
+                            if (rp == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
+                            const auto part_name = trim(sel_text.substr(pos, rp - pos));
+                            if (part_name.empty()) return std::unexpected(ErrorCode::invalid_argument);
+                            for (char pc : part_name) {
+                                if (!isIdentChar(pc)) return std::unexpected(ErrorCode::invalid_argument);
+                            }
+                            comp.template_part = std::string(part_name);
+                            ++out_spec.type_weight;
+                            pos = rp + 1;
+                            matched_any = true;
+                        } else {
+                            ++pos;
+                            const std::size_t start = pos;
+                            while (pos < sel_text.size() && isIdentChar(sel_text[pos])) ++pos;
+                            const auto ps_tok = sel_text.substr(start, pos - start);
+                            const auto ps = parsePseudo(ps_tok);
+                            if (!ps) return std::unexpected(ErrorCode::invalid_argument);
+                            comp.pseudos.push_back(*ps);
+                            ++out_spec.class_weight;
+                            matched_any = true;
+                        }
+                    } else if (isIdentChar(c)) {
+                        if (matched_any || !comp.tag.empty()) return std::unexpected(ErrorCode::invalid_argument);
+                        const std::size_t start = pos;
+                        while (pos < sel_text.size() && isIdentChar(sel_text[pos])) ++pos;
+                        comp.tag = std::string(sel_text.substr(start, pos - start));
+                        ++out_spec.type_weight;
+                        matched_any = true;
+                    } else {
+                        return std::unexpected(ErrorCode::invalid_argument);
+                    }
+                }
+                if (!matched_any) return std::unexpected(ErrorCode::invalid_argument);
+                out_chain.push_back(GcssSelectorStep{std::move(comp), pending_comb});
+                pending_comb = GcssCombinator::none;
+                expect_compound = false;
+            }
+            if (expect_compound || out_chain.empty()) return std::unexpected(ErrorCode::invalid_argument);
+            return {};
+        };
+
+        // 쉼표로 그룹 분리.
+        std::size_t gpos = 0;
+        bool in_bracket = false;
+        bool in_q = false;
+        char qch = '\0';
+        std::vector<std::string_view> group_parts;
+        for (std::size_t k = 0; k <= selector_group.size(); ++k) {
+            if (k < selector_group.size()) {
+                const char ch = selector_group[k];
+                if (in_q) {
+                    if (ch == qch) in_q = false;
+                    continue;
+                }
+                if (ch == '"' || ch == '\'') { in_q = true; qch = ch; continue; }
+                if (ch == '[') { in_bracket = true; continue; }
+                if (ch == ']') { in_bracket = false; continue; }
+                if (ch != ',' || in_bracket) continue;
+            }
+            const auto part = trim(selector_group.substr(gpos, k - gpos));
+            if (part.empty()) return std::unexpected(ErrorCode::invalid_argument);
+            group_parts.push_back(part);
+            gpos = k + 1;
+        }
+        if (in_q || in_bracket) return std::unexpected(ErrorCode::invalid_argument);
+
+        const std::uint32_t group_order = order++;
+        for (const auto part : group_parts) {
+            GcssAdvancedRule rule = decl_template;
+            rule.source_order = group_order;
+            if (auto sr = parseSingleSelectorChain(part, rule.selector_chain, rule.specificity); !sr) {
+                return std::unexpected(sr.error());
+            }
+            // 하위 호환용 subject 필드 채우기.
+            const auto& subj = rule.selector_chain.back().compound;
+            rule.tag = subj.tag;
+            rule.id = subj.id;
+            if (!subj.classes.empty()) rule.class_name = subj.classes.front();
+            if (!subj.pseudos.empty()) rule.pseudo = subj.pseudos.front();
+            out_rules.push_back(std::move(rule));
+        }
     }
     return {};
 }
@@ -794,6 +967,23 @@ Result<std::vector<std::byte>> compileGxmlGcssToAot(std::string_view gxml_text, 
         if (r.opacity) w.pod(*r.opacity);
         if (r.material_ref) w.pod(*r.material_ref);
         w.str(r.animation_name);
+        w.pod(static_cast<std::uint32_t>(r.selector_chain.size()));
+        for (const auto& step : r.selector_chain) {
+            w.pod(step.combinator_from_prev);
+            w.str(step.compound.tag);
+            w.str(step.compound.id);
+            w.pod(static_cast<std::uint32_t>(step.compound.classes.size()));
+            for (const auto& c : step.compound.classes) w.str(c);
+            w.pod(static_cast<std::uint32_t>(step.compound.attributes.size()));
+            for (const auto& a : step.compound.attributes) {
+                w.str(a.name);
+                w.pod(a.op);
+                w.str(a.value);
+            }
+            w.pod(static_cast<std::uint32_t>(step.compound.pseudos.size()));
+            for (const auto ps : step.compound.pseudos) w.pod(ps);
+            w.str(step.compound.template_part);
+        }
     }
 
     w.pod(static_cast<std::uint32_t>(pkg.keyframes.size()));
@@ -871,6 +1061,31 @@ Result<CompiledGxmlPackage> loadGxmlGcssFromAot(std::span<const std::byte> aot_b
         if (flags & 4u) { double d = 0.0; if (!r.pod(d)) return std::unexpected(ErrorCode::invalid_argument); rule.opacity = d; }
         if (flags & 8u) { MaterialKind m; if (!r.pod(m)) return std::unexpected(ErrorCode::invalid_argument); rule.material_ref = m; }
         if (!r.str(rule.animation_name)) return std::unexpected(ErrorCode::invalid_argument);
+        std::uint32_t chain_count = 0;
+        if (!r.pod(chain_count) || chain_count > kMaxCount) return std::unexpected(ErrorCode::invalid_argument);
+        rule.selector_chain.resize(chain_count);
+        for (auto& step : rule.selector_chain) {
+            std::uint32_t cls_n = 0, attr_n = 0, ps_n = 0;
+            if (!r.pod(step.combinator_from_prev) || !r.str(step.compound.tag) || !r.str(step.compound.id) ||
+                !r.pod(cls_n) || cls_n > kMaxCount) {
+                return std::unexpected(ErrorCode::invalid_argument);
+            }
+            step.compound.classes.resize(cls_n);
+            for (auto& c : step.compound.classes) {
+                if (!r.str(c)) return std::unexpected(ErrorCode::invalid_argument);
+            }
+            if (!r.pod(attr_n) || attr_n > kMaxCount) return std::unexpected(ErrorCode::invalid_argument);
+            step.compound.attributes.resize(attr_n);
+            for (auto& a : step.compound.attributes) {
+                if (!r.str(a.name) || !r.pod(a.op) || !r.str(a.value)) return std::unexpected(ErrorCode::invalid_argument);
+            }
+            if (!r.pod(ps_n) || ps_n > kMaxCount) return std::unexpected(ErrorCode::invalid_argument);
+            step.compound.pseudos.resize(ps_n);
+            for (auto& ps : step.compound.pseudos) {
+                if (!r.pod(ps)) return std::unexpected(ErrorCode::invalid_argument);
+            }
+            if (!r.str(step.compound.template_part)) return std::unexpected(ErrorCode::invalid_argument);
+        }
     }
 
     std::uint32_t kf_count = 0;
@@ -1042,12 +1257,102 @@ Result<std::vector<GxmlEvaluatedNode>> evaluateGxmlTemplates(
     return out;
 }
 
-GcssResolvedStyle resolveGcssStyle(
+namespace {
+
+bool matchesCompound(const GcssCompoundSelector& sel, const GcssMatchNode& node) {
+    if (!sel.tag.empty() && sel.tag != "*" && sel.tag != node.tag) return false;
+    if (!sel.id.empty() && sel.id != node.id) return false;
+    for (const auto& req_cls : sel.classes) {
+        if (std::find(node.classes.begin(), node.classes.end(), req_cls) == node.classes.end()) {
+            return false;
+        }
+    }
+    for (const auto& attr : sel.attributes) {
+        const auto it = node.attributes.find(attr.name);
+        if (it == node.attributes.end()) return false;
+        const std::string_view val = it->second;
+        switch (attr.op) {
+        case GcssAttrOp::exists: break;
+        case GcssAttrOp::equals:
+            if (val != attr.value) return false;
+            break;
+        case GcssAttrOp::prefix:
+            if (!val.starts_with(attr.value)) return false;
+            break;
+        case GcssAttrOp::suffix:
+            if (!val.ends_with(attr.value)) return false;
+            break;
+        case GcssAttrOp::contains:
+            if (val.find(attr.value) == std::string_view::npos) return false;
+            break;
+        }
+    }
+    for (const auto ps : sel.pseudos) {
+        if (ps == GcssPseudoState::none) continue;
+        if (std::find(node.pseudos.begin(), node.pseudos.end(), ps) == node.pseudos.end()) {
+            return false;
+        }
+    }
+    if (!sel.template_part.empty() && sel.template_part != node.template_part) return false;
+    return true;
+}
+
+bool matchesSelectorChain(const GcssAdvancedRule& rule, const GcssMatchContext& ctx) {
+    if (rule.selector_chain.empty()) {
+        GcssCompoundSelector legacy;
+        legacy.tag = rule.tag;
+        legacy.id = rule.id;
+        if (!rule.class_name.empty()) legacy.classes.push_back(rule.class_name);
+        if (rule.pseudo != GcssPseudoState::none) legacy.pseudos.push_back(rule.pseudo);
+        return matchesCompound(legacy, ctx.target);
+    }
+    const auto& chain = rule.selector_chain;
+    if (!matchesCompound(chain.back().compound, ctx.target)) return false;
+
+    std::size_t anc_idx = 0;
+    std::size_t sib_idx = 0;
+    for (std::size_t step_i = chain.size() - 1; step_i > 0; --step_i) {
+        const GcssCombinator comb = chain[step_i].combinator_from_prev;
+        const auto& prev_comp = chain[step_i - 1].compound;
+        if (comb == GcssCombinator::child) {
+            if (anc_idx >= ctx.ancestors.size() || !matchesCompound(prev_comp, ctx.ancestors[anc_idx])) {
+                return false;
+            }
+            ++anc_idx;
+        } else if (comb == GcssCombinator::descendant) {
+            bool found = false;
+            while (anc_idx < ctx.ancestors.size()) {
+                if (matchesCompound(prev_comp, ctx.ancestors[anc_idx++])) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return false;
+        } else if (comb == GcssCombinator::adjacent_sibling) {
+            if (sib_idx >= ctx.previous_siblings.size() ||
+                !matchesCompound(prev_comp, ctx.previous_siblings[sib_idx])) {
+                return false;
+            }
+            ++sib_idx;
+        } else if (comb == GcssCombinator::general_sibling) {
+            bool found = false;
+            while (sib_idx < ctx.previous_siblings.size()) {
+                if (matchesCompound(prev_comp, ctx.previous_siblings[sib_idx++])) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return false;
+        }
+    }
+    return true;
+}
+
+} // namespace
+
+GcssResolvedStyle resolveGcssStyleInContext(
     const CompiledGxmlPackage& pkg,
-    std::string_view tag,
-    std::string_view id,
-    std::string_view class_name,
-    GcssPseudoState pseudo,
+    const GcssMatchContext& ctx,
     const ThemeProfile& theme) {
 
     GcssResolvedStyle out;
@@ -1057,11 +1362,9 @@ GcssResolvedStyle resolveGcssStyle(
 
     std::vector<const GcssAdvancedRule*> matched;
     for (const auto& rule : pkg.rules) {
-        if (!rule.tag.empty() && rule.tag != tag) continue;
-        if (!rule.id.empty() && rule.id != id) continue;
-        if (!rule.class_name.empty() && rule.class_name != class_name) continue;
-        if (rule.pseudo != GcssPseudoState::none && rule.pseudo != pseudo) continue;
-        matched.push_back(&rule);
+        if (matchesSelectorChain(rule, ctx)) {
+            matched.push_back(&rule);
+        }
     }
 
     std::ranges::sort(matched, [](const GcssAdvancedRule* a, const GcssAdvancedRule* b) {
@@ -1077,6 +1380,22 @@ GcssResolvedStyle resolveGcssStyle(
         if (!r->animation_name.empty()) out.animation_name = r->animation_name;
     }
     return out;
+}
+
+GcssResolvedStyle resolveGcssStyle(
+    const CompiledGxmlPackage& pkg,
+    std::string_view tag,
+    std::string_view id,
+    std::string_view class_name,
+    GcssPseudoState pseudo,
+    const ThemeProfile& theme) {
+
+    GcssMatchContext ctx;
+    ctx.target.tag = std::string(tag);
+    ctx.target.id = std::string(id);
+    if (!class_name.empty()) ctx.target.classes.emplace_back(class_name);
+    if (pseudo != GcssPseudoState::none) ctx.target.pseudos.push_back(pseudo);
+    return resolveGcssStyleInContext(pkg, ctx, theme);
 }
 
 Result<GcssKeyframeStep> sampleGcssKeyframes(

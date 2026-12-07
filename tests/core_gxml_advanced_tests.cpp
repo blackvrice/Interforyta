@@ -281,6 +281,80 @@ int main() {
         }
     }
 
+    // 8) P28-03: GCSS 선택자 확장 통합(Type/Class/ID/Attribute 5종/Combinator 4종/10종 Pseudo/Template Part/선택자 그룹/부정 선택자 거부/AOT 왕복).
+    {
+        // 부정 선택자 엄격 거부.
+        expect(!parseGxmlGcssRuntime("<Panel/>", "Panel > { color: #ffffff; }"), "Trailing combinator rejected");
+        expect(!parseGxmlGcssRuntime("<Panel/>", "Panel > > Button { color: #ffffff; }"), "Double combinator rejected");
+        expect(!parseGxmlGcssRuntime("<Panel/>", "Button:unknown-pseudo { color: #ffffff; }"), "Unknown pseudo rejected");
+        expect(!parseGxmlGcssRuntime("<Panel/>", "Button[unclosed { color: #ffffff; }"), "Unclosed attribute selector rejected");
+        expect(!parseGxmlGcssRuntime("<Panel/>", "Button::part() { color: #ffffff; }"), "Empty template part rejected");
+        expect(!parseGxmlGcssRuntime("<Panel/>", "Button, { color: #ffffff; }"), "Trailing comma selector group rejected");
+
+        const std::string ext_gcss = R"gcss(
+Button, ToggleButton { color: #111111; }
+Panel > Button.primary.large { color: #222222; }
+Window Button[data-role="save"][data-file$=".gxml"][data-id^="btn-"][data-tags*="gpu"][data-active] { background: #334455; }
+Label + TextBox:focus-visible:error { color: #ff2233; }
+Header ~ Footer { opacity: 0.75; }
+Slider::part(thumb):hover { background: #00cc88; }
+)gcss";
+        auto ext_pkg = parseGxmlGcssRuntime("<Panel/>", ext_gcss);
+        expect(static_cast<bool>(ext_pkg), "Extended GCSS parses cleanly");
+        auto ext_aot = compileGxmlGcssToAot("<Panel/>", ext_gcss);
+        expect(static_cast<bool>(ext_aot), "Extended GCSS AOT compiles");
+        if (ext_pkg && ext_aot) {
+            auto ext_loaded = loadGxmlGcssFromAot(*ext_aot);
+            expect(static_cast<bool>(ext_loaded) && *ext_loaded == *ext_pkg, "Extended GCSS AOT roundtrip exact parity");
+
+            const ThemeProfile th{};
+            // 8-a) 선택자 그룹 + Child Combinator + Multi-Class + Descendant + Attribute 5종 매칭.
+            GcssMatchContext ctx_btn;
+            ctx_btn.target.tag = "Button";
+            ctx_btn.target.classes = {"primary", "large"};
+            ctx_btn.target.attributes = {
+                {"data-role", "save"},
+                {"data-file", "main.gxml"},
+                {"data-id", "btn-ok"},
+                {"data-tags", "d3d12-gpu-ui"},
+                {"data-active", "true"},
+            };
+            ctx_btn.ancestors = {
+                GcssMatchNode{"Panel", "", {}, {}, {}, ""},
+                GcssMatchNode{"Window", "", {}, {}, {}, ""},
+            };
+            const auto st_btn = resolveGcssStyleInContext(*ext_loaded, ctx_btn, th);
+            expect(st_btn.color == RenderColor{0x22, 0x22, 0x22, 255}, "Child combinator + multi-class color matched");
+            expect(st_btn.background == RenderColor{0x33, 0x44, 0x55, 255}, "Descendant + 5 attribute operators matched");
+
+            // 8-b) Adjacent Sibling(+) + 10종 Pseudo(:focus-visible + :error).
+            GcssMatchContext ctx_txt;
+            ctx_txt.target.tag = "TextBox";
+            ctx_txt.target.pseudos = {GcssPseudoState::focus_visible, GcssPseudoState::error};
+            ctx_txt.previous_siblings = {GcssMatchNode{"Label", "", {}, {}, {}, ""}};
+            const auto st_txt = resolveGcssStyleInContext(*ext_loaded, ctx_txt, th);
+            expect(st_txt.color == RenderColor{0xff, 0x22, 0x33, 255}, "Adjacent sibling + :focus-visible:error matched");
+
+            // 8-c) General Sibling(~).
+            GcssMatchContext ctx_ftr;
+            ctx_ftr.target.tag = "Footer";
+            ctx_ftr.previous_siblings = {
+                GcssMatchNode{"Body", "", {}, {}, {}, ""},
+                GcssMatchNode{"Header", "", {}, {}, {}, ""},
+            };
+            const auto st_ftr = resolveGcssStyleInContext(*ext_loaded, ctx_ftr, th);
+            expect(std::abs(st_ftr.opacity - 0.75) < 1e-6, "General sibling (~) matched");
+
+            // 8-d) Template Part ::part(thumb):hover.
+            GcssMatchContext ctx_part;
+            ctx_part.target.tag = "Slider";
+            ctx_part.target.template_part = "thumb";
+            ctx_part.target.pseudos = {GcssPseudoState::hover};
+            const auto st_part = resolveGcssStyleInContext(*ext_loaded, ctx_part, th);
+            expect(st_part.background == RenderColor{0x00, 0xcc, 0x88, 255}, "Template Part ::part(thumb):hover matched");
+        }
+    }
+
     if (g_failures == 0) {
         std::cout << "core_gxml_advanced_contracts PASS "
                   << "(aot_bytes=" << aot_bytes->size()

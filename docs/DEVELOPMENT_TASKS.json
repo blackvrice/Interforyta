@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P28-03",
+  "focus": "P28-04",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3457,16 +3457,19 @@
       "id": "P28-03",
       "phase": "P28",
       "title": "GCSS 선택자 확장 통합 (Type/Class/ID/Attribute/Combinator/10종 Pseudo/Template Part)",
-      "status": "planned",
+      "status": "done",
       "scope": "기존 gcss_core와 gxml_advanced 선택자를 단일 파서로 통합하고 속성 선택자·형제 결합자·선택자 그룹·10종 Pseudo-Class·Template Part 지원",
       "prerequisites": [
         "P28-01"
       ],
       "acceptance": "전 선택자·상태 조합 매칭 및 부정 선택자 진단 통과",
       "tests": "통합 GCSS 선택자 CTest",
-      "evidence": [],
+      "evidence": [
+        "P27_00_INTEGRATION_AUDIT.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "gxml_advanced.hpp/.cpp GCSS 선택자 엔진을 통합 확장하여 선택자 그룹(,), Type/*/ID/다중 Class, 속성 선택자 5종([a], =, ^=, $=, *=), 결합자 4종(공백/>/+/~), 10종 Pseudo-Class(:focus-visible, :error 포함 다중 상태), Template Part(::part(name)), Specificity/Source Order 캐스케이드, resolveGcssStyleInContext(), GUIA v1 AOT selector_chain 무손실 왕복 및 부정 선택자 엄격 거부 구현 완료. CTest 3/3 PASS(core_gxml_advanced_contracts 3.08x AOT speedup, core_ui_control_runtime_contracts, core_data_binding_contracts), 공개 API 감사 3/3(headers=62, symbols=614, violations=0) 및 설치 Core 4/4 PASS."
     },
     {
       "id": "P28-04",
