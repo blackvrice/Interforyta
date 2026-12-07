@@ -86,6 +86,29 @@ public:
     [[nodiscard]] static Result<void> registerIntoManager(
         ThemeManager& manager,
         const LoadedThemeResource& loaded);
+
+    // 지정 디렉터리(예: themes/official) 아래의 모든 공식 테마 GCSS/GXML 패키지를 일괄 로드해 등록한다.
+    [[nodiscard]] static Result<std::size_t> loadAndRegisterAllFromDirectory(
+        std::string_view official_themes_root,
+        ThemeManager& manager);
+
+    // Material 3 Dynamic Color 알고리즘 결과를 GCSS :root 토큰으로 생성해 LoadedThemeResource로 주입한다.
+    [[nodiscard]] static Result<LoadedThemeResource> buildDynamicAccentGcssTheme(
+        RenderColor seed_accent,
+        bool dark,
+        const ThemeManager& base_manager);
+
+    // 서로 다른 GCSS/GXML 테마의 형태/템플릿과 색상 팔레트·밀도·소재를 교차 조합한다.
+    [[nodiscard]] static Result<LoadedThemeResource> composeGcssTheme(
+        const ThemeManager& manager,
+        const ThemeCompositionSpec& spec);
+
+    // OS 시스템 테마 스냅샷 변경을 ThemeManager와 GcssStyleEngine에 실시간 주입한다.
+    [[nodiscard]] static Result<std::string> applySystemThemeRealtime(
+        ThemeManager& manager,
+        const SystemThemeSnapshot& snapshot,
+        GcssStyleEngine* style_engine = nullptr,
+        bool respect_user_override = false);
 };
 
 } // namespace graphics_ui::core

@@ -1,6 +1,7 @@
 #include <graphics-ui/core/theme_resource_loader.hpp>
 
 #include <graphics-ui/core/extended_controls.hpp>
+#include <graphics-ui/core/official_themes.hpp>
 
 #include <algorithm>
 #include <filesystem>
@@ -315,6 +316,129 @@ Result<void> ThemeResourceLoader::registerIntoManager(
     ThemeManager& manager,
     const LoadedThemeResource& loaded) {
     return manager.registerTheme(loaded.profile);
+}
+
+Result<std::size_t> ThemeResourceLoader::loadAndRegisterAllFromDirectory(
+    std::string_view official_themes_root,
+    ThemeManager& manager) {
+    namespace fs = std::filesystem;
+    if (official_themes_root.empty()) return std::unexpected(ErrorCode::invalid_argument);
+    std::error_code ec;
+    const fs::path root(official_themes_root);
+    if (!fs::exists(root, ec) || !fs::is_directory(root, ec)) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+
+    // 결정적 순서를 위해 디렉터리 목록을 정렬한 뒤, parent_theme_id 의존성을 만족하도록 다중 패스로 로드한다.
+    std::vector<fs::path> pending;
+    for (const auto& entry : fs::directory_iterator(root, ec)) {
+        if (ec || !entry.is_directory()) continue;
+        pending.push_back(entry.path());
+    }
+    std::sort(pending.begin(), pending.end());
+
+    std::size_t count = 0;
+    while (!pending.empty()) {
+        std::vector<fs::path> deferred;
+        std::size_t loaded_this_pass = 0;
+        ErrorCode last_error = ErrorCode::invalid_argument;
+
+        for (const auto& dir : pending) {
+            const auto manifest_txt = readFileText(dir / "manifest.json");
+            if (!manifest_txt) {
+                return std::unexpected(ErrorCode::invalid_argument);
+            }
+            const std::string parent_id = extractJsonString(*manifest_txt, "parent_theme_id");
+            if (!parent_id.empty() && !manager.getTheme(parent_id).has_value()) {
+                deferred.push_back(dir);
+                continue;
+            }
+            auto loaded = loadFromDirectory(dir.string(), manager);
+            if (!loaded) {
+                last_error = loaded.error();
+                return std::unexpected(last_error);
+            }
+            if (auto reg = registerIntoManager(manager, *loaded); !reg) {
+                return std::unexpected(reg.error());
+            }
+            ++count;
+            ++loaded_this_pass;
+        }
+
+        if (deferred.empty()) break;
+        if (loaded_this_pass == 0) {
+            // 순환 상속 또는 존재하지 않는 parent_theme_id 참조.
+            return std::unexpected(last_error);
+        }
+        pending = std::move(deferred);
+    }
+    return count;
+}
+
+Result<LoadedThemeResource> ThemeResourceLoader::buildDynamicAccentGcssTheme(
+    RenderColor seed_accent,
+    bool dark,
+    const ThemeManager& base_manager) {
+    const ThemeProfile dyn = makeMaterial3DynamicTheme(seed_accent, dark);
+    ThemeResourceDocument doc{};
+    doc.manifest.id = dyn.id;
+    doc.manifest.version = "1.0.0";
+    doc.manifest.min_graphics_ui_version = "1.0.0";
+    doc.manifest.license = "MIT";
+    doc.manifest.resource_files = {"tokens.gcss", "controls.gcss", "templates.gxml"};
+    doc.display_name = dyn.display_name;
+    doc.design_language = dyn.design_language;
+    doc.variant = dyn.variant;
+    doc.tokens_gcss = exportThemeProfileToTokensGcss(dyn);
+    doc.controls_gcss = defaultCommonControlsGcss();
+    doc.templates_gxml = defaultCommonTemplatesGxml();
+    doc.manifest.total_bytes = doc.tokens_gcss.size() + doc.controls_gcss.size() + doc.templates_gxml.size();
+    return loadFromDocument(doc, base_manager);
+}
+
+Result<LoadedThemeResource> ThemeResourceLoader::composeGcssTheme(
+    const ThemeManager& manager,
+    const ThemeCompositionSpec& spec) {
+    auto composed = composeThemeProfile(manager, spec);
+    if (!composed) return std::unexpected(composed.error());
+
+    ThemeResourceDocument doc{};
+    doc.manifest.id = composed->id;
+    doc.manifest.version = "1.0.0";
+    doc.manifest.min_graphics_ui_version = "1.0.0";
+    doc.manifest.license = "MIT";
+    doc.manifest.parent_theme_id = spec.shape_and_template_theme_id;
+    doc.manifest.resource_files = {"tokens.gcss", "controls.gcss", "templates.gxml"};
+    doc.display_name = composed->display_name;
+    doc.design_language = composed->design_language;
+    doc.variant = composed->variant;
+    doc.tokens_gcss = exportThemeProfileToTokensGcss(*composed);
+    doc.controls_gcss = defaultCommonControlsGcss();
+    doc.templates_gxml = defaultCommonTemplatesGxml();
+    doc.manifest.total_bytes = doc.tokens_gcss.size() + doc.controls_gcss.size() + doc.templates_gxml.size();
+    return loadFromDocument(doc, manager);
+}
+
+Result<std::string> ThemeResourceLoader::applySystemThemeRealtime(
+    ThemeManager& manager,
+    const SystemThemeSnapshot& snapshot,
+    GcssStyleEngine* style_engine,
+    bool respect_user_override) {
+    auto selected = manager.applySystemAdaptiveTheme(snapshot, respect_user_override);
+    if (!selected) return std::unexpected(selected.error());
+    if (snapshot.system_accent) {
+        (void)manager.setAccentColor(*snapshot.system_accent);
+    }
+    if (style_engine) {
+        const ThemeProfile active = manager.activeTheme();
+        style_engine->setTheme(active);
+        GcssMediaEnvironment env{};
+        env.is_dark_theme = (active.variant == ThemeVariant::dark || active.variant == ThemeVariant::high_contrast_dark);
+        env.density = manager.density();
+        env.dpi_scale = snapshot.dpi_scale > 0.0 ? snapshot.dpi_scale : 1.0;
+        style_engine->setMediaEnvironment(env);
+    }
+    return *selected;
 }
 
 std::string defaultCommonTemplatesGxml() {

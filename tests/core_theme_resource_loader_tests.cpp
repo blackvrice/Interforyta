@@ -5,6 +5,7 @@
 #include <graphics-ui/core/theme_resource_loader.hpp>
 #include <graphics-ui/core/ui_control_runtime.hpp>
 
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -330,6 +331,83 @@ int main() {
             }
             expect(loaded_disk_count == 57u && matched_cpp_count == 50u,
                    "All 57 official GCSS/GXML themes (Groups A-G) loaded from disk with 50/50 C++ 46-token parity");
+
+            // 9) P29-13: 동적 테마 교차 조합(Material3+Nord, Fluent2+Compact+Dracula), Dynamic Color GCSS 주입, OS 시스템 실시간 주입.
+            auto bulk_mgr_u = ThemeManager::create();
+            expect(static_cast<bool>(bulk_mgr_u), "Bulk ThemeManager created");
+            if (bulk_mgr_u) {
+                auto& bmgr = **bulk_mgr_u;
+                const auto t_bulk0 = std::chrono::steady_clock::now();
+                auto bulk_n = ThemeResourceLoader::loadAndRegisterAllFromDirectory(official_root.string(), bmgr);
+                const auto t_bulk1 = std::chrono::steady_clock::now();
+                const double bulk_ms = std::chrono::duration<double, std::milli>(t_bulk1 - t_bulk0).count();
+                expect(static_cast<bool>(bulk_n) && *bulk_n == 57u, "Bulk loaded & registered all 57 official GCSS themes");
+
+                // 교차 조합 1: Material3 형태/간격 + Nord 색상 팔레트.
+                ThemeCompositionSpec m3_nord{};
+                m3_nord.composed_id = "composed.material3.nord";
+                m3_nord.shape_and_template_theme_id = "material3.light";
+                m3_nord.color_scheme_theme_id = "nord.dark";
+                auto comp1 = ThemeResourceLoader::composeGcssTheme(bmgr, m3_nord);
+                expect(static_cast<bool>(comp1), "Material3 + Nord GCSS cross-composition succeeded");
+                if (comp1) {
+                    const auto nord_orig = bmgr.getTheme("nord.dark").value();
+                    const auto m3_orig = bmgr.getTheme("material3.light").value();
+                    expect(comp1->profile.colors == nord_orig.colors &&
+                           comp1->profile.shape == m3_orig.shape &&
+                           auditThemeComposition(comp1->profile).meets_wcag_aa,
+                           "Material3+Nord keeps Nord palette, Material3 shape, and WCAG AA");
+                }
+
+                // Dynamic Color C++ 계산 -> GCSS 토큰 주입.
+                auto dyn_gcss = ThemeResourceLoader::buildDynamicAccentGcssTheme(RenderColor{234, 88, 12, 255}, true, bmgr);
+                expect(static_cast<bool>(dyn_gcss) && dyn_gcss->loaded_from_gcss_gxml &&
+                       dyn_gcss->profile.id == "material3.dynamic.dark",
+                       "Material3 Dynamic Color injected via GCSS tokens");
+
+                // 시스템 테마 실시간 주입(Dark -> Light -> HighContrast).
+                GcssStyleEngine live_engine;
+                auto ctrl_pkg = parseGxmlGcssRuntime("<Panel/>", defaultCommonControlsGcss());
+                expect(static_cast<bool>(ctrl_pkg), "Parsed controls for live system injection");
+                if (ctrl_pkg) live_engine.setPackage(*ctrl_pkg);
+
+                SystemThemeSnapshot snap_dark{HostOsKind::windows, true, false, false, 1.0, RenderColor{56, 189, 248, 255}};
+                SystemThemeSnapshot snap_light{HostOsKind::windows, false, false, false, 1.25, std::nullopt};
+                SystemThemeSnapshot snap_hc{HostOsKind::windows, true, true, true, 1.5, std::nullopt};
+
+                auto r1 = ThemeResourceLoader::applySystemThemeRealtime(bmgr, snap_dark, &live_engine);
+                auto r2 = ThemeResourceLoader::applySystemThemeRealtime(bmgr, snap_light, &live_engine);
+                auto r3 = ThemeResourceLoader::applySystemThemeRealtime(bmgr, snap_hc, &live_engine);
+                expect(r1 && r2 && r3 && *r1 != *r2 &&
+                       bmgr.activeTheme().variant == ThemeVariant::high_contrast_dark,
+                       "System theme realtime injection switched Dark -> Light -> HighContrast");
+
+                // 10) P29-14: 50종 정적 테마 .guit 바이너리 AOT 왕복 동등성 + 상태별/소재별 동등성 + 전환 성능 실측.
+                std::size_t aot_exact = 0;
+                const auto t_aot0 = std::chrono::steady_clock::now();
+                for (const auto& tid : mgr.registeredThemeIds()) {
+                    const auto cpp_p = mgr.getTheme(tid);
+                    const auto gcss_p = bmgr.getTheme(tid);
+                    if (!cpp_p || !gcss_p) continue;
+                    auto aot_bytes = compileThemeToBinaryAot(*gcss_p);
+                    if (!aot_bytes) continue;
+                    auto aot_p = loadThemeFromBinaryAot(*aot_bytes);
+                    if (!aot_p) continue;
+                    const bool vis_eq =
+                        resolveControlVisual(*cpp_p, ThemeControlState::hover) == resolveControlVisual(*aot_p, ThemeControlState::hover) &&
+                        resolveControlVisual(*cpp_p, ThemeControlState::pressed) == resolveControlVisual(*aot_p, ThemeControlState::pressed) &&
+                        resolveEffectiveMaterial(cpp_p->surface_material, EffectQuality::low) ==
+                            resolveEffectiveMaterial(aot_p->surface_material, EffectQuality::low);
+                    if (vis_eq && aot_p->colors == cpp_p->colors && aot_p->surface_material == cpp_p->surface_material) {
+                        ++aot_exact;
+                    }
+                }
+                const auto t_aot1 = std::chrono::steady_clock::now();
+                const double aot_ms = std::chrono::duration<double, std::milli>(t_aot1 - t_aot0).count();
+                expect(aot_exact >= 50u, "All 50+ static themes verified for C++ == GCSS == .guit AOT parity (tokens/states/materials)");
+                std::cout << "  [P29-14] bulk_57_gcss_load_ms=" << bulk_ms << ", aot_50_roundtrip_ms=" << aot_ms
+                          << ", exact_parity=" << aot_exact << "\n";
+            }
         }
     }
 

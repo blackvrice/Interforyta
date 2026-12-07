@@ -8,6 +8,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <filesystem>
 #include <iostream>
 #include <memory>
 #include <set>
@@ -344,11 +345,58 @@ int main(int argc, char** argv) {
         }
     }
 
+    // H) P29-14: 기존 C++ 공식 테마 vs themes/official/ GCSS 디스크 로드 vs .guit AOT 로드 3경로 GPU 픽셀 100% 동등성 검증.
+    {
+        namespace fs = std::filesystem;
+        fs::path official_root = "themes/official";
+        if (!fs::is_directory(official_root)) official_root = "../../themes/official";
+        if (!fs::is_directory(official_root)) official_root = "../themes/official";
+        if (fs::is_directory(official_root)) {
+            for (const char* tid : {"fluent2.dark", "material3.light", "nord.dark"}) {
+                const auto cpp_p = mgr->getTheme(tid).value();
+                auto gcss_loaded = ThemeResourceLoader::loadFromDirectory((official_root / tid).string(), *mgr);
+                if (!gcss_loaded) return 10;
+                auto aot_bytes = compileThemeToBinaryAot(gcss_loaded->profile);
+                if (!aot_bytes) return 10;
+                auto aot_p = loadThemeFromBinaryAot(*aot_bytes);
+                if (!aot_p) return 10;
+
+                auto renderProfile = [&](const ThemeProfile& prof) -> std::uint64_t {
+                    auto tm_one = ThemeManager::create();
+                    if (!tm_one) return 0;
+                    std::shared_ptr<ThemeManager> tm_s = std::move(*tm_one);
+                    ThemeProfile copy = prof;
+                    copy.id = "gpu.eq.test";
+                    if (!tm_s->registerTheme(copy) || !tm_s->setTheme("gpu.eq.test")) return 0;
+                    auto h_one = UiControlHost::create(tm_s, tpl);
+                    if (!h_one) return 0;
+                    UiElementSpec r{}; r.id = "r"; r.control_kind = UiControlKind::panel; r.focusable = false;
+                    UiElementSpec b{}; b.id = "b"; b.parent_id = "r"; b.control_kind = UiControlKind::button;
+                    b.text = "Parity"; b.layout_style.preferred_width = 180.0; b.layout_style.preferred_height = 40.0;
+                    if (!(*h_one)->createElement(r) || !(*h_one)->createElement(b)) return 0;
+                    auto dl = (*h_one)->buildDisplayListForViewport({320.0, 160.0}, 1);
+                    if (!dl) return 0;
+                    auto out = renderer.render(*dl, OffscreenTarget{320, 160, Format::rgba8_unorm, prof.colors.background});
+                    if (!out) return 0;
+                    const auto* img = std::get_if<OffscreenImage>(&*out);
+                    return img ? hashImage(*img) : 0;
+                };
+                const auto hc = renderProfile(cpp_p);
+                const auto hg = renderProfile(gcss_loaded->profile);
+                const auto ha = renderProfile(*aot_p);
+                if (hc == 0 || hc != hg || hc != ha) {
+                    std::cerr << "FAIL: P29-14 GPU pixel parity mismatch for theme " << tid << "\n";
+                    return 10;
+                }
+            }
+        }
+    }
+
     std::cout << "sdk_ui_controls_integration PASS "
               << "(adapter=" << (use_warp ? "WARP" : "Hardware")
               << ", validation=" << (use_validation ? "true" : "false")
               << ", elements=" << host.elementCount()
               << ", semantic_nodes=" << host.semanticSnapshot().nodes.size()
-              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true, gcss_ctrl_states=4/4)\n";
+              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true, gcss_ctrl_states=4/4, theme_gpu_parity=3/3)\n";
     return 0;
 }

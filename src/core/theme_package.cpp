@@ -107,7 +107,9 @@ Result<ThemeProfile> loadThemeFromPackageBundle(
     profile.id = bundle.manifest.id;
     profile.display_name = bundle.display_name;
     profile.design_language = bundle.design_language.empty() ? profile.design_language : bundle.design_language;
-    profile.parent_theme_id = base_id;
+    profile.parent_theme_id = bundle.manifest.parent_theme_id.empty()
+        ? (base_id == profile.id ? std::string{} : base_id)
+        : bundle.manifest.parent_theme_id;
     profile.variant = bundle.variant;
     profile.built_in = false;
 

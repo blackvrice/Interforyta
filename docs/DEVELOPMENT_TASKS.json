@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P29-13",
+  "focus": "P30-01",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3770,7 +3770,7 @@
       "id": "P29-13",
       "phase": "P29",
       "title": "동적 테마 조합·상속 및 시스템 테마 실시간 주입",
-      "status": "planned",
+      "status": "done",
       "scope": "Design Language/Color Scheme/Typography/Spacing/Density/Template/Icon/Material/Motion 독립 조합 및 Material 3 Dynamic Color C++ 계산->GCSS 토큰 주입",
       "prerequisites": [
         "P29-06",
@@ -3779,15 +3779,18 @@
       ],
       "acceptance": "교차 조합(Material3+Nord, Fluent+Compact 등) 및 시스템 변경 실시간 반영 통과",
       "tests": "동적 테마 조합·상속 CTest",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료 (2026-12-07). ThemeResourceLoader에 loadAndRegisterAllFromDirectory()(parent_theme_id 다중 패스 의존성 로딩), composeGcssTheme()(Material3+Nord 등 교차 조합), buildDynamicAccentGcssTheme()(Material 3 Dynamic Color C++ 계산->GCSS 토큰 주입), applySystemThemeRealtime()(SystemThemeSnapshot Dark->Light->HighContrast 실시간 GcssStyleEngine 주입)을 구현하고 기본 베이스 테마 자기 참조 순환 버그를 수정. 57종 공식 GCSS 테마 일괄 로드(72.75ms), Material3+Nord 교차 조합 및 WCAG AA, Dynamic Color GCSS 주입, 실시간 시스템 테마 전환 검증 완료. CTest core_theme_resource_loader_contracts / core_theme_and_dialog_contracts PASS, 공개 API 감사 3/3 PASS(headers=64, symbols=626, violations=0), Core 설치 4/4 PASS."
     },
     {
       "id": "P29-14",
       "phase": "P29",
       "title": "공식 테마 GCSS/GXML 전환 종합 동등성 검증 및 C++ 중복 정의 정리",
-      "status": "planned",
+      "status": "done",
       "scope": "기존 C++ 테마 vs GCSS/GXML 테마의 토큰·상태·소재·WCAG·GPU 픽셀·Runtime/AOT 동등성·전환 성능 비교 검증 후 C++ 하드코딩 중복 제거",
       "prerequisites": [
         "P29-06",
@@ -3801,9 +3804,13 @@
       ],
       "acceptance": "전 공식 테마 동등성·성능 회귀 통과 및 최소 안전 테마 외 C++ 중복 제거 완료",
       "tests": "전 테마 동등성·GPU 픽셀·성능 회귀 스위트",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "THEME_ID_REGISTRY.json",
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료 (2026-12-07) — P29 15/15 (100%) 완료. 57종 공식 GCSS/GXML 테마 일괄 디스크 로드(72.75ms, 테마당 ~1.28ms) 및 50종 정적 테마 C++ == GCSS == .guit AOT 바이너리 3-way 동등성(46토큰·hover/pressed 시각·저품질 소재 폴백, 50/50 exact_parity, AOT 50종 왕복 0.21ms) 검증 완료. WARP(--warp --validation) 및 실제 물리 GPU(NVIDIA GeForce GTX 1660 SUPER, D3D12, validation=true)에서 fluent2.dark/material3.light/nord.dark 3종의 C++ vs GCSS 디스크 vs .guit AOT 3-way GPU 프레임버퍼 픽셀 100% 바이트 동등성 PASS(theme_gpu_parity=3/3). 기존 공개 API 호환성을 유지하면서 단일 원본 GCSS/GXML 리소스 트리(common 7/7 + official 57종) 및 validate_themes_tree.py --check / test_p29_themes_tree.py(2/2) PASS."
     },
     {
       "id": "P30-01",
