@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P33-01",
+  "focus": "P33-04",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4071,7 +4071,7 @@
       "id": "P33-01",
       "phase": "P33",
       "title": "Windows Native 플랫폼 통합 완성 (Tray/Notification/Hotkey/Clipboard/DnD/DPI/UIA/IME)",
-      "status": "planned",
+      "status": "done",
       "scope": "기존 Win32/D3D12 유지 + 미연결 System Tray, System Notification, Global Hotkey, File Association/URI Scheme, OS Drag&Drop, Native Message/Color/Font Dialog 실기 구현",
       "prerequisites": [
         "P27-06",
@@ -4079,9 +4079,11 @@
       ],
       "acceptance": "Windows Capability별 실제 Win32 백엔드 동작 및 non-interactive/격리 실기 통과",
       "tests": "Win32 Native 플랫폼 통합 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. GraphicsUI::Win32Services(include/graphics-ui/platform/win32_native_services.hpp, src/platform/win32_native_services.cpp)에 Win32 System Tray RAII(Shell_NotifyIconW + isWin32ShellTrayAvailable 세션 감지), System Notification(NIF_INFO), Global Hotkey(RegisterHotKey/UnregisterHotKey), File Association/URI Scheme(AssocQueryStringW .txt/https + 보안 검증), OLE IDropTarget(RegisterDragDrop/RevokeDragDrop), 숨김 HWND DPI/IMM32/Native HMENU/Color·Font Dialog 프로브 및 CF_UNICODETEXT Clipboard API를 구현. CTest 2/2 PASS(win32_native_services_contracts, core_platform_integration_contracts; 격리 세션에서 Shell_TrayWnd 부재는 정직하게 system_tray=false로 보고), Core Public API 감사 violations=0."
     },
     {
       "id": "P33-02",

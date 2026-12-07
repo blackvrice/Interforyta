@@ -130,7 +130,7 @@ if(WIN32)
   add_library(GraphicsUIWin32Services STATIC src/platform/win32_native_services.cpp)
   add_library(GraphicsUI::Win32Services ALIAS GraphicsUIWin32Services)
   set_target_properties(GraphicsUIWin32Services PROPERTIES CXX_EXTENSIONS OFF)
-  target_link_libraries(GraphicsUIWin32Services PUBLIC GraphicsUI::Core PRIVATE ole32 shell32 dwrite advapi32 user32)
+  target_link_libraries(GraphicsUIWin32Services PUBLIC GraphicsUI::Core PRIVATE ole32 shell32 dwrite advapi32 user32 shlwapi imm32)
 endif()
 set(gui_core_generated_include "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
 configure_file(cmake/GraphicsUIVersion.hpp.in
