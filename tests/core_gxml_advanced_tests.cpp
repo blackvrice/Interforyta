@@ -355,6 +355,96 @@ Slider::part(thumb):hover { background: #00cc88; }
         }
     }
 
+    // 9) P28-04: GCSS 5대 영역 속성(레이아웃/타이포/시각/GPU Material/Transition) 파싱·AOT 왕복·실제 Layout/DisplayList 반영 검증.
+    {
+        const std::string p28_04_gxml = R"gxml(
+<Panel id="styled_root">
+  <Button id="hero_btn" class="hero" text="Deploy Now"/>
+</Panel>
+)gxml";
+        const std::string p28_04_gcss = R"gcss(
+#styled_root {
+    padding: 16px;
+    gap: 12px;
+    background: #141820;
+}
+Button.hero {
+    width: 280px;
+    height: 54px;
+    min-width: 120px;
+    max-width: 400px;
+    margin: 4px;
+    flex-grow: 1;
+    font-family: "Segoe UI";
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    background-gradient: linear-gradient(#2563eb, #7c3aed);
+    border-color: #93c5fd;
+    border-width: 2px;
+    border-radius: 8px;
+    box-shadow: 10px #000000;
+    elevation: 4;
+    transform: translate(2px, 3px);
+    material: material(acrylic);
+    blur-radius: 18px;
+    tint-opacity: 0.72;
+    transition: opacity 220ms;
+}
+)gcss";
+        auto p_pkg = parseGxmlGcssRuntime(p28_04_gxml, p28_04_gcss);
+        expect(static_cast<bool>(p_pkg), "P28-04 extended GCSS properties parsed");
+        auto p_aot = compileGxmlGcssToAot(p28_04_gxml, p28_04_gcss);
+        expect(static_cast<bool>(p_aot), "P28-04 extended GCSS AOT compiled");
+        if (p_pkg && p_aot) {
+            auto p_loaded = loadGxmlGcssFromAot(*p_aot);
+            expect(static_cast<bool>(p_loaded) && *p_loaded == *p_pkg, "P28-04 extended GCSS AOT roundtrip exact parity");
+
+            const ThemeProfile th{};
+            const auto resolved = resolveGcssStyle(*p_loaded, "Button", "hero_btn", "hero", GcssPseudoState::none, th);
+            expect(resolved.has_explicit_visual &&
+                   resolved.extended.width == 280.0 && resolved.extended.height == 54.0 &&
+                   resolved.extended.font_family == std::optional<std::string>{"Segoe UI"} &&
+                   resolved.extended.font_size == 16.0 && resolved.extended.font_weight == 700u &&
+                   resolved.extended.border_width == 2.0 && resolved.extended.border_radius == 8.0 &&
+                   resolved.extended.gradient_start == std::optional<RenderColor>{RenderColor{0x25, 0x63, 0xeb, 255}} &&
+                   resolved.extended.shadow_radius == 10.0 && resolved.extended.elevation == 4.0 &&
+                   resolved.extended.translate_x == 2.0 && resolved.extended.translate_y == 3.0 &&
+                   resolved.extended.blur_radius == 18.0 && resolved.extended.tint_opacity == 0.72 &&
+                   resolved.extended.transition_property == std::optional<std::string>{"opacity"} &&
+                   resolved.extended.transition_duration_ms == 220.0,
+                   "All 5 GCSS property categories resolved accurately");
+
+            // 실제 UiControlHost 마운트 -> Layout 크기가 GCSS(280x54)와 일치하고 DisplayList에 LinearGradient+DropShadow 포함 확인.
+            auto tm = ThemeManager::create();
+            auto tr = ControlTemplateRegistry::create();
+            if (tm && tr) {
+                std::shared_ptr<ThemeManager> tm_s = std::move(*tm);
+                std::shared_ptr<ControlTemplateRegistry> tr_s = std::move(*tr);
+                (void)registerAllOfficialThemes(*tm_s);
+                (void)tm_s->setTheme("fluent2.dark");
+                auto host_res = UiControlHost::create(tm_s, tr_s);
+                if (host_res) {
+                    auto mounted = (*host_res)->mountGxmlPackage(*p_loaded, {}, {});
+                    expect(static_cast<bool>(mounted) && *mounted == 2u, "P28-04 GXML+GCSS mounted");
+                    auto dl = (*host_res)->buildDisplayListForViewport({640.0, 480.0}, 1);
+                    expect(static_cast<bool>(dl), "P28-04 DisplayList built");
+                    const auto btn_b = (*host_res)->elementBounds("hero_btn");
+                    expect(btn_b && std::abs(btn_b->width - 280.0) < 1e-6 && std::abs(btn_b->height - 54.0) < 1e-6,
+                           "GCSS width/height applied to actual LayoutFrame bounds (280x54)");
+                    bool saw_grad = false, saw_shadow = false;
+                    if (dl) {
+                        for (const auto& cmd : dl->commands()) {
+                            if (std::holds_alternative<LinearGradient>(cmd)) saw_grad = true;
+                            if (std::holds_alternative<DropShadow>(cmd)) saw_shadow = true;
+                        }
+                    }
+                    expect(saw_grad && saw_shadow, "GCSS gradient and box-shadow emitted to DisplayList");
+                }
+            }
+        }
+    }
+
     if (g_failures == 0) {
         std::cout << "core_gxml_advanced_contracts PASS "
                   << "(aot_bytes=" << aot_bytes->size()

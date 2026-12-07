@@ -533,9 +533,13 @@ Result<std::size_t> UiControlHost::mountGxmlPackage(
         }
     };
 
+    const ThemeProfile active_theme = impl_->theme_manager->activeTheme();
     std::string fallback_root_id;
     std::size_t created = 0;
     for (const auto& node : *eval) {
+        const GcssResolvedStyle gcss_style = resolveGcssStyle(
+            pkg, node.tag, node.id, node.class_name, GcssPseudoState::none, active_theme);
+
         UiElementSpec spec{};
         spec.id = node.id;
         spec.parent_id = !node.parent_id.empty() ? node.parent_id : fallback_root_id;
@@ -564,8 +568,48 @@ Result<std::size_t> UiControlHost::mountGxmlPackage(
             spec.layout_style.padding = LayoutInsets{8.0, 8.0, 8.0, 8.0};
             if (is_root) spec.focusable = false;
         }
+        // GCSS 확장 레이아웃 속성(width/height/min/max/margin/padding/gap/flex_grow) 실제 반영.
+        applyGcssStyleToLayout(gcss_style, spec.layout_style);
+
+        const std::string elem_id = spec.id;
+        const std::string elem_text = spec.text;
         auto h = createElement(std::move(spec));
         if (!h) return std::unexpected(h.error());
+
+        // GCSS 시각 속성(Gradient/Shadow/Background/Border/FontSize/Color) 실제 DisplayList 렌더링 연결.
+        if (gcss_style.has_explicit_visual) {
+            setCustomDrawCallback(elem_id, [st = gcss_style, txt = elem_text](
+                                               const UiCustomDrawContext& ctx, std::vector<DrawCommand>& out) {
+                const LayoutRect b = ctx.local_bounds;
+                if (b.width <= 0.0 || b.height <= 0.0) return;
+                if (st.extended.shadow_color && st.extended.shadow_radius && *st.extended.shadow_radius > 0.0) {
+                    out.push_back(DropShadow{
+                        LayoutRect{b.x + 2.0, b.y + 2.0, std::max(1.0, b.width - 4.0), std::max(1.0, b.height - 4.0)},
+                        *st.extended.shadow_color,
+                        *st.extended.shadow_radius,
+                    });
+                }
+                if (st.extended.gradient_start && st.extended.gradient_end) {
+                    out.push_back(LinearGradient{b, *st.extended.gradient_start, *st.extended.gradient_end, GradientAxis::horizontal});
+                } else {
+                    out.push_back(FillRect{b, st.background});
+                }
+                if (st.extended.border_color) {
+                    const double bw = std::max(1.0, st.extended.border_width.value_or(1.0));
+                    out.push_back(FillRect{LayoutRect{b.x, b.y, b.width, bw}, *st.extended.border_color});
+                    out.push_back(FillRect{LayoutRect{b.x, b.y + std::max(0.0, b.height - bw), b.width, bw}, *st.extended.border_color});
+                    out.push_back(FillRect{LayoutRect{b.x, b.y, bw, b.height}, *st.extended.border_color});
+                    out.push_back(FillRect{LayoutRect{b.x + std::max(0.0, b.width - bw), b.y, bw, b.height}, *st.extended.border_color});
+                }
+                if (!txt.empty()) {
+                    const double fs = st.extended.font_size.value_or(13.0);
+                    out.push_back(DrawText{
+                        LayoutRect{b.x + 6.0, b.y + 4.0, std::max(1.0, b.width - 12.0), std::max(1.0, b.height - 8.0)},
+                        ctx.font, fs, txt, st.color,
+                    });
+                }
+            });
+        }
         if (fallback_root_id.empty()) fallback_root_id = node.id;
         ++created;
     }

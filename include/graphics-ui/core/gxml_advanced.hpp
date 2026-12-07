@@ -181,6 +181,44 @@ struct GcssKeyframes {
     bool operator==(const GcssKeyframes&) const = default;
 };
 
+// GCSS 확장 속성(레이아웃·타이포·시각·GPU Material·Transition) 묶음이다.
+struct GcssExtendedProperties {
+    // 레이아웃.
+    std::optional<double> width;
+    std::optional<double> height;
+    std::optional<double> min_width;
+    std::optional<double> max_width;
+    std::optional<double> min_height;
+    std::optional<double> max_height;
+    std::optional<double> margin;
+    std::optional<double> padding;
+    std::optional<double> gap;
+    std::optional<double> flex_grow;
+    // 타이포그래피.
+    std::optional<std::string> font_family;
+    std::optional<double> font_size;
+    std::optional<std::uint16_t> font_weight;
+    // 시각(Border/Radius/Gradient/Shadow/Elevation/Transform).
+    std::optional<RenderColor> border_color;
+    std::optional<double> border_width;
+    std::optional<double> border_radius;
+    std::optional<RenderColor> gradient_start;
+    std::optional<RenderColor> gradient_end;
+    std::optional<RenderColor> shadow_color;
+    std::optional<double> shadow_radius;
+    std::optional<double> elevation;
+    std::optional<double> translate_x;
+    std::optional<double> translate_y;
+    std::optional<double> scale;
+    // GPU Material 파라미터.
+    std::optional<double> blur_radius;
+    std::optional<double> tint_opacity;
+    // Transition.
+    std::optional<std::string> transition_property;
+    std::optional<double> transition_duration_ms;
+    bool operator==(const GcssExtendedProperties&) const = default;
+};
+
 // GCSS 확장 규칙(Combinator, Attribute, 10종 Pseudo, Template Part, Specificity, Material Reference 포함)이다.
 struct GcssAdvancedRule {
     std::string tag;
@@ -195,6 +233,7 @@ struct GcssAdvancedRule {
     std::optional<MaterialKind> material_ref;
     std::string animation_name;
     std::vector<GcssSelectorStep> selector_chain;
+    GcssExtendedProperties extended;
     bool operator==(const GcssAdvancedRule&) const = default;
 };
 
@@ -205,6 +244,8 @@ struct GcssResolvedStyle {
     double opacity{1.0};
     MaterialKind material{MaterialKind::solid};
     std::string animation_name;
+    bool has_explicit_visual{false};
+    GcssExtendedProperties extended;
     bool operator==(const GcssResolvedStyle&) const = default;
 };
 
@@ -269,6 +310,9 @@ private:
     const CompiledGxmlPackage& pkg,
     const GcssMatchContext& ctx,
     const ThemeProfile& theme);
+
+// 해석된 GCSS 확장 레이아웃 속성을 LayoutStyle에 적용한다.
+void applyGcssStyleToLayout(const GcssResolvedStyle& style, LayoutStyle& layout) noexcept;
 
 // @keyframes 애니메이션의 [0, 1] 진행 시점 보간 상태를 계산한다.
 [[nodiscard]] Result<GcssKeyframeStep> sampleGcssKeyframes(

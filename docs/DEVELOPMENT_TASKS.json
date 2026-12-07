@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P28-04",
+  "focus": "P28-05",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3475,16 +3475,19 @@
       "id": "P28-04",
       "phase": "P28",
       "title": "GCSS 속성 확장 통합 (레이아웃/타이포/시각/GPU Material/애니메이션)",
-      "status": "planned",
+      "status": "done",
       "scope": "Width/MinMax/Margin/Padding/Flex/Grid/Font/Border/Radius/Gradient/Shadow/Elevation/Transform/Material/Transition/Keyframes 속성을 실제 Layout·Input·Renderer에 연결",
       "prerequisites": [
         "P28-03"
       ],
       "acceptance": "확장 GCSS 속성이 실제 Layout 및 GPU 렌더링 결과에 반영됨을 검증",
       "tests": "GCSS 속성 레이아웃·GPU 회귀 테스트",
-      "evidence": [],
+      "evidence": [
+        "P27_00_INTEGRATION_AUDIT.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "gxml_advanced.hpp/.cpp에 GcssExtendedProperties(레이아웃 width/height/min/max/margin/padding/gap/flex-grow, 타이포 font-family/font-size/font-weight, 시각 border-color/border-width/border-radius/background-gradient/box-shadow/elevation/transform, GPU Material blur-radius/tint-opacity, Transition)와 applyGcssStyleToLayout(), GUIA v1 AOT 무손실 왕복을 구현하고 UiControlHost::mountGxmlPackage()에서 실제 LayoutFrame 크기 및 DisplayList(LinearGradient/DropShadow/FillRect/DrawText) GPU 렌더링에 연결 완료. CTest 4/4 PASS(core_gxml_advanced_contracts, core_ui_control_runtime_contracts, core_data_binding_contracts, sdk_ui_controls_integration_warp), 물리 GPU(GTX 1660 SUPER) validation=true PASS(gcss_gpu_ext=true), 공개 API 감사 3/3(headers=62, symbols=615, violations=0) 및 설치 Core 4/4 PASS."
     },
     {
       "id": "P28-05",

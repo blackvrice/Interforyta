@@ -270,11 +270,44 @@ int main(int argc, char** argv) {
         return 7;
     }
 
+    // F) P28-04: GCSS 확장 속성(width/height/padding/background-gradient/box-shadow/border-color/font-size) 실제 GPU 렌더링 검증.
+    {
+        auto gcss_host_a = UiControlHost::create(mgr, tpl);
+        auto gcss_host_b = UiControlHost::create(mgr, tpl);
+        if (!gcss_host_a || !gcss_host_b) return 8;
+        const std::string gxml_src = R"gxml(<Panel id="groot"><Button id="gbtn" class="hero" text="GCSS GPU"/></Panel>)gxml";
+        auto pkg_a = parseGxmlGcssRuntime(gxml_src, R"gcss(
+            #groot { padding: 14px; background: #10141c; }
+            Button.hero { width: 260px; height: 52px; color: #ffffff; background-gradient: linear-gradient(#2563eb, #06b6d4); border-color: #93c5fd; border-width: 2px; box-shadow: 8px #000000; font-size: 15px; }
+        )gcss");
+        auto pkg_b = parseGxmlGcssRuntime(gxml_src, R"gcss(
+            #groot { padding: 14px; background: #10141c; }
+            Button.hero { width: 320px; height: 64px; color: #ffffff; background-gradient: linear-gradient(#dc2626, #f59e0b); border-color: #fde68a; border-width: 3px; box-shadow: 12px #000000; font-size: 18px; }
+        )gcss");
+        if (!pkg_a || !pkg_b || !(*gcss_host_a)->mountGxmlPackage(*pkg_a, {}, {}) ||
+            !(*gcss_host_b)->mountGxmlPackage(*pkg_b, {}, {})) {
+            std::cerr << "FAIL: P28-04 GCSS GPU mount failed\n";
+            return 8;
+        }
+        auto dl_a = (*gcss_host_a)->buildDisplayListForViewport({640.0, 480.0}, 1);
+        auto dl_b = (*gcss_host_b)->buildDisplayListForViewport({640.0, 480.0}, 1);
+        if (!dl_a || !dl_b) return 8;
+        auto out_a = renderer.render(*dl_a, OffscreenTarget{640, 480, Format::rgba8_unorm, mgr->activeTheme().colors.background});
+        auto out_b = renderer.render(*dl_b, OffscreenTarget{640, 480, Format::rgba8_unorm, mgr->activeTheme().colors.background});
+        if (!out_a || !out_b) return 8;
+        const auto* img_a = std::get_if<OffscreenImage>(&*out_a);
+        const auto* img_b = std::get_if<OffscreenImage>(&*out_b);
+        if (!img_a || !img_b || hashImage(*img_a) == hashImage(*img_b)) {
+            std::cerr << "FAIL: P28-04 GCSS extended visual/layout properties produced identical GPU pixels\n";
+            return 8;
+        }
+    }
+
     std::cout << "sdk_ui_controls_integration PASS "
               << "(adapter=" << (use_warp ? "WARP" : "Hardware")
               << ", validation=" << (use_validation ? "true" : "false")
               << ", elements=" << host.elementCount()
               << ", semantic_nodes=" << host.semanticSnapshot().nodes.size()
-              << ", distinct_states=5/5, overlay_menu_zorder=true)\n";
+              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true)\n";
     return 0;
 }

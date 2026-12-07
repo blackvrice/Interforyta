@@ -571,6 +571,137 @@ Result<void> parseGcss(std::string_view gcss,
                 decl_template.material_ref = *m;
             } else if (pk == "animation") {
                 decl_template.animation_name = std::string(pv);
+            } else if (pk == "width") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.width = *d;
+            } else if (pk == "height") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.height = *d;
+            } else if (pk == "min-width") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.min_width = *d;
+            } else if (pk == "max-width") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.max_width = *d;
+            } else if (pk == "min-height") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.min_height = *d;
+            } else if (pk == "max-height") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.max_height = *d;
+            } else if (pk == "margin") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.margin = *d;
+            } else if (pk == "padding") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.padding = *d;
+            } else if (pk == "gap") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.gap = *d;
+            } else if (pk == "flex-grow") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.flex_grow = *d;
+            } else if (pk == "font-family") {
+                std::string_view ff = pv;
+                if (ff.size() >= 2 && ((ff.front() == '"' && ff.back() == '"') || (ff.front() == '\'' && ff.back() == '\''))) {
+                    ff = ff.substr(1, ff.size() - 2);
+                }
+                if (ff.empty()) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.font_family = std::string(ff);
+            } else if (pk == "font-size") {
+                const auto d = parseDouble(pv);
+                if (!d || *d <= 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.font_size = *d;
+            } else if (pk == "font-weight") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 100.0 || *d > 900.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.font_weight = static_cast<std::uint16_t>(std::llround(*d));
+            } else if (pk == "border-color") {
+                const auto c = parseHexColor(pv);
+                if (!c) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.border_color = *c;
+            } else if (pk == "border-width") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.border_width = *d;
+            } else if (pk == "border-radius") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.border_radius = *d;
+            } else if (pk == "background-gradient") {
+                // linear-gradient(#RRGGBB, #RRGGBB)
+                std::string_view gv = pv;
+                if (!gv.starts_with("linear-gradient(") || !gv.ends_with(")")) {
+                    return std::unexpected(ErrorCode::invalid_argument);
+                }
+                gv.remove_prefix(16);
+                gv.remove_suffix(1);
+                const auto comma = gv.find(',');
+                if (comma == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
+                const auto c1 = parseHexColor(gv.substr(0, comma));
+                const auto c2 = parseHexColor(gv.substr(comma + 1));
+                if (!c1 || !c2) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.gradient_start = *c1;
+                decl_template.extended.gradient_end = *c2;
+            } else if (pk == "box-shadow") {
+                // 예: "12px #000000"
+                const auto sp = pv.find(' ');
+                if (sp == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
+                const auto rad = parseDouble(pv.substr(0, sp));
+                const auto col = parseHexColor(pv.substr(sp + 1));
+                if (!rad || *rad < 0.0 || !col) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.shadow_radius = *rad;
+                decl_template.extended.shadow_color = *col;
+            } else if (pk == "elevation") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.elevation = *d;
+            } else if (pk == "transform") {
+                if (pv.starts_with("translate(") && pv.ends_with(")")) {
+                    const auto inner = pv.substr(10, pv.size() - 11);
+                    const auto comma = inner.find(',');
+                    if (comma == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
+                    const auto tx = parseDouble(inner.substr(0, comma));
+                    const auto ty = parseDouble(inner.substr(comma + 1));
+                    if (!tx || !ty) return std::unexpected(ErrorCode::invalid_argument);
+                    decl_template.extended.translate_x = *tx;
+                    decl_template.extended.translate_y = *ty;
+                } else if (pv.starts_with("scale(") && pv.ends_with(")")) {
+                    const auto sc = parseDouble(pv.substr(6, pv.size() - 7));
+                    if (!sc || *sc <= 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                    decl_template.extended.scale = *sc;
+                } else {
+                    return std::unexpected(ErrorCode::invalid_argument);
+                }
+            } else if (pk == "blur-radius") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.blur_radius = *d;
+            } else if (pk == "tint-opacity") {
+                const auto d = parseDouble(pv);
+                if (!d || *d < 0.0 || *d > 1.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.tint_opacity = *d;
+            } else if (pk == "transition") {
+                // 예: "opacity 200ms"
+                const auto sp = pv.find(' ');
+                if (sp == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
+                const auto prop = trim(pv.substr(0, sp));
+                std::string_view dur = trim(pv.substr(sp + 1));
+                if (dur.ends_with("ms")) dur.remove_suffix(2);
+                const auto ms = parseDouble(dur);
+                if (prop.empty() || !ms || *ms < 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.transition_property = std::string(prop);
+                decl_template.extended.transition_duration_ms = *ms;
             } else {
                 return std::unexpected(ErrorCode::invalid_argument);
             }
@@ -869,6 +1000,124 @@ std::string GxmlBindingEngine::lastValidationError(std::string_view node_id) con
 
 namespace {
 
+void writeOptDouble(Writer& w, const std::optional<double>& v) {
+    const std::uint8_t has = v ? 1u : 0u;
+    w.pod(has);
+    if (v) w.pod(*v);
+}
+
+bool readOptDouble(Reader& r, std::optional<double>& v) {
+    std::uint8_t has = 0;
+    if (!r.pod(has)) return false;
+    if (has) {
+        double d = 0.0;
+        if (!r.pod(d)) return false;
+        v = d;
+    } else {
+        v.reset();
+    }
+    return true;
+}
+
+void writeOptColor(Writer& w, const std::optional<RenderColor>& v) {
+    const std::uint8_t has = v ? 1u : 0u;
+    w.pod(has);
+    if (v) w.pod(*v);
+}
+
+bool readOptColor(Reader& r, std::optional<RenderColor>& v) {
+    std::uint8_t has = 0;
+    if (!r.pod(has)) return false;
+    if (has) {
+        RenderColor c{};
+        if (!r.pod(c)) return false;
+        v = c;
+    } else {
+        v.reset();
+    }
+    return true;
+}
+
+void writeOptString(Writer& w, const std::optional<std::string>& v) {
+    const std::uint8_t has = v ? 1u : 0u;
+    w.pod(has);
+    if (v) w.str(*v);
+}
+
+bool readOptString(Reader& r, std::optional<std::string>& v) {
+    std::uint8_t has = 0;
+    if (!r.pod(has)) return false;
+    if (has) {
+        std::string s;
+        if (!r.str(s)) return false;
+        v = std::move(s);
+    } else {
+        v.reset();
+    }
+    return true;
+}
+
+void writeExtendedProps(Writer& w, const GcssExtendedProperties& e) {
+    writeOptDouble(w, e.width);
+    writeOptDouble(w, e.height);
+    writeOptDouble(w, e.min_width);
+    writeOptDouble(w, e.max_width);
+    writeOptDouble(w, e.min_height);
+    writeOptDouble(w, e.max_height);
+    writeOptDouble(w, e.margin);
+    writeOptDouble(w, e.padding);
+    writeOptDouble(w, e.gap);
+    writeOptDouble(w, e.flex_grow);
+    writeOptString(w, e.font_family);
+    writeOptDouble(w, e.font_size);
+    const std::uint8_t has_fw = e.font_weight ? 1u : 0u;
+    w.pod(has_fw);
+    if (e.font_weight) w.pod(*e.font_weight);
+    writeOptColor(w, e.border_color);
+    writeOptDouble(w, e.border_width);
+    writeOptDouble(w, e.border_radius);
+    writeOptColor(w, e.gradient_start);
+    writeOptColor(w, e.gradient_end);
+    writeOptColor(w, e.shadow_color);
+    writeOptDouble(w, e.shadow_radius);
+    writeOptDouble(w, e.elevation);
+    writeOptDouble(w, e.translate_x);
+    writeOptDouble(w, e.translate_y);
+    writeOptDouble(w, e.scale);
+    writeOptDouble(w, e.blur_radius);
+    writeOptDouble(w, e.tint_opacity);
+    writeOptString(w, e.transition_property);
+    writeOptDouble(w, e.transition_duration_ms);
+}
+
+bool readExtendedProps(Reader& r, GcssExtendedProperties& e) {
+    if (!readOptDouble(r, e.width) || !readOptDouble(r, e.height) ||
+        !readOptDouble(r, e.min_width) || !readOptDouble(r, e.max_width) ||
+        !readOptDouble(r, e.min_height) || !readOptDouble(r, e.max_height) ||
+        !readOptDouble(r, e.margin) || !readOptDouble(r, e.padding) ||
+        !readOptDouble(r, e.gap) || !readOptDouble(r, e.flex_grow) ||
+        !readOptString(r, e.font_family) || !readOptDouble(r, e.font_size)) {
+        return false;
+    }
+    std::uint8_t has_fw = 0;
+    if (!r.pod(has_fw)) return false;
+    if (has_fw) {
+        std::uint16_t fw = 400;
+        if (!r.pod(fw)) return false;
+        e.font_weight = fw;
+    } else {
+        e.font_weight.reset();
+    }
+    return readOptColor(r, e.border_color) && readOptDouble(r, e.border_width) &&
+           readOptDouble(r, e.border_radius) && readOptColor(r, e.gradient_start) &&
+           readOptColor(r, e.gradient_end) && readOptColor(r, e.shadow_color) &&
+           readOptDouble(r, e.shadow_radius) && readOptDouble(r, e.elevation) &&
+           readOptDouble(r, e.translate_x) && readOptDouble(r, e.translate_y) &&
+           readOptDouble(r, e.scale) && readOptDouble(r, e.blur_radius) &&
+           readOptDouble(r, e.tint_opacity) && readOptString(r, e.transition_property) &&
+           readOptDouble(r, e.transition_duration_ms);
+}
+
 void writeTemplateNode(Writer& w, const GxmlTemplateNode& n) {
     w.str(n.id);
     w.str(n.tag);
@@ -984,6 +1233,7 @@ Result<std::vector<std::byte>> compileGxmlGcssToAot(std::string_view gxml_text, 
             for (const auto ps : step.compound.pseudos) w.pod(ps);
             w.str(step.compound.template_part);
         }
+        writeExtendedProps(w, r.extended);
     }
 
     w.pod(static_cast<std::uint32_t>(pkg.keyframes.size()));
@@ -1086,6 +1336,7 @@ Result<CompiledGxmlPackage> loadGxmlGcssFromAot(std::span<const std::byte> aot_b
             }
             if (!r.str(step.compound.template_part)) return std::unexpected(ErrorCode::invalid_argument);
         }
+        if (!readExtendedProps(r, rule.extended)) return std::unexpected(ErrorCode::invalid_argument);
     }
 
     std::uint32_t kf_count = 0;
@@ -1373,13 +1624,55 @@ GcssResolvedStyle resolveGcssStyleInContext(
     });
 
     for (const auto* r : matched) {
-        if (r->color) out.color = *r->color;
-        if (r->background) out.background = *r->background;
-        if (r->opacity) out.opacity = *r->opacity;
-        if (r->material_ref) out.material = *r->material_ref;
+        if (r->color) { out.color = *r->color; out.has_explicit_visual = true; }
+        if (r->background) { out.background = *r->background; out.has_explicit_visual = true; }
+        if (r->opacity) { out.opacity = *r->opacity; out.has_explicit_visual = true; }
+        if (r->material_ref) { out.material = *r->material_ref; out.has_explicit_visual = true; }
         if (!r->animation_name.empty()) out.animation_name = r->animation_name;
+        const auto& e = r->extended;
+        if (e.width) out.extended.width = e.width;
+        if (e.height) out.extended.height = e.height;
+        if (e.min_width) out.extended.min_width = e.min_width;
+        if (e.max_width) out.extended.max_width = e.max_width;
+        if (e.min_height) out.extended.min_height = e.min_height;
+        if (e.max_height) out.extended.max_height = e.max_height;
+        if (e.margin) out.extended.margin = e.margin;
+        if (e.padding) out.extended.padding = e.padding;
+        if (e.gap) out.extended.gap = e.gap;
+        if (e.flex_grow) out.extended.flex_grow = e.flex_grow;
+        if (e.font_family) out.extended.font_family = e.font_family;
+        if (e.font_size) { out.extended.font_size = e.font_size; out.has_explicit_visual = true; }
+        if (e.font_weight) out.extended.font_weight = e.font_weight;
+        if (e.border_color) { out.extended.border_color = e.border_color; out.has_explicit_visual = true; }
+        if (e.border_width) { out.extended.border_width = e.border_width; out.has_explicit_visual = true; }
+        if (e.border_radius) out.extended.border_radius = e.border_radius;
+        if (e.gradient_start) { out.extended.gradient_start = e.gradient_start; out.has_explicit_visual = true; }
+        if (e.gradient_end) { out.extended.gradient_end = e.gradient_end; out.has_explicit_visual = true; }
+        if (e.shadow_color) { out.extended.shadow_color = e.shadow_color; out.has_explicit_visual = true; }
+        if (e.shadow_radius) { out.extended.shadow_radius = e.shadow_radius; out.has_explicit_visual = true; }
+        if (e.elevation) out.extended.elevation = e.elevation;
+        if (e.translate_x) out.extended.translate_x = e.translate_x;
+        if (e.translate_y) out.extended.translate_y = e.translate_y;
+        if (e.scale) out.extended.scale = e.scale;
+        if (e.blur_radius) out.extended.blur_radius = e.blur_radius;
+        if (e.tint_opacity) out.extended.tint_opacity = e.tint_opacity;
+        if (e.transition_property) out.extended.transition_property = e.transition_property;
+        if (e.transition_duration_ms) out.extended.transition_duration_ms = e.transition_duration_ms;
     }
     return out;
+}
+
+void applyGcssStyleToLayout(const GcssResolvedStyle& style, LayoutStyle& layout) noexcept {
+    const auto& e = style.extended;
+    if (e.width) layout.preferred_width = *e.width;
+    if (e.height) layout.preferred_height = *e.height;
+    if (e.min_width) layout.limits.width.minimum = *e.min_width;
+    if (e.max_width) layout.limits.width.maximum = *e.max_width;
+    if (e.min_height) layout.limits.height.minimum = *e.min_height;
+    if (e.max_height) layout.limits.height.maximum = *e.max_height;
+    if (e.padding) layout.padding = LayoutInsets{*e.padding, *e.padding, *e.padding, *e.padding};
+    if (e.gap) layout.gap = *e.gap;
+    if (e.flex_grow) layout.flex_grow = *e.flex_grow;
 }
 
 GcssResolvedStyle resolveGcssStyle(
