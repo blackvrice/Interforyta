@@ -538,11 +538,109 @@ int main(int argc, char** argv) {
         }
     }
 
+    // M) P32-04: 대표 공식 테마 8종 × 8종 컨트롤 상태(64프레임) 실제 GPU Screenshot Regression 및 결정성 검증.
+    {
+        auto err_pkg = parseGxmlGcssRuntime(
+            "<Panel/>",
+            "TextBox.error { background: #450a0a; border-color: #ef4444; color: #fecaca; }");
+        if (!err_pkg) return 15;
+
+        const char* matrix_themes[8] = {
+            "fluent2.dark", "fluent2.light", "material3.dark", "material3.light",
+            "macos.glass.dark", "adwaita.light", "graphics.high_contrast.dark", "industrial.control"
+        };
+        std::size_t gpu_matrix_pass = 0;
+        for (const char* tid : matrix_themes) {
+            if (!mgr->setTheme(tid)) return 15;
+            auto hm_res = UiControlHost::create(mgr, tpl);
+            if (!hm_res) return 15;
+            auto& mh = **hm_res;
+            UiElementSpec mr{}; mr.id = "mr"; mr.control_kind = UiControlKind::panel; mr.focusable = false;
+            mr.layout_style.preferred_width = 320.0; mr.layout_style.preferred_height = 200.0;
+            mr.layout_style.padding = {8.0, 8.0, 8.0, 8.0}; mr.layout_style.gap = 6.0;
+            UiElementSpec mb{}; mb.id = "mb"; mb.parent_id = "mr"; mb.control_kind = UiControlKind::button;
+            mb.text = "Btn"; mb.layout_style.preferred_width = 120.0; mb.layout_style.preferred_height = 32.0;
+            UiElementSpec mc{}; mc.id = "mc"; mc.parent_id = "mr"; mc.control_kind = UiControlKind::check_box;
+            mc.text = "Chk"; mc.layout_style.preferred_width = 120.0; mc.layout_style.preferred_height = 24.0;
+            UiElementSpec mt{}; mt.id = "mt"; mt.parent_id = "mr"; mt.control_kind = UiControlKind::text_box;
+            mt.text = "Txt"; mt.layout_style.preferred_width = 180.0; mt.layout_style.preferred_height = 28.0;
+            UiElementSpec ml{}; ml.id = "ml"; ml.parent_id = "mr"; ml.control_kind = UiControlKind::list_box;
+            ml.items = {"One", "Two"}; ml.selected_index = 0;
+            ml.layout_style.preferred_width = 180.0; ml.layout_style.preferred_height = 44.0;
+            if (!mh.createElement(mr) || !mh.createElement(mb) || !mh.createElement(mc) ||
+                !mh.createElement(mt) || !mh.createElement(ml)) {
+                return 15;
+            }
+            auto renderGpu = [&]() -> std::uint64_t {
+                auto dl = mh.buildDisplayListForViewport({320.0, 200.0}, 1);
+                if (!dl) return 0;
+                auto out = renderer.render(*dl, OffscreenTarget{320, 200, Format::rgba8_unorm, mgr->activeTheme().colors.background});
+                if (!out) return 0;
+                const auto* img = std::get_if<OffscreenImage>(&*out);
+                return img ? hashImage(*img) : 0;
+            };
+
+            const auto h1 = renderGpu(); // Normal
+            const auto h1_repeat = renderGpu();
+            if (h1 == 0 || h1 != h1_repeat) return 15;
+            ++gpu_matrix_pass;
+
+            const auto bb = mh.elementBounds("mb");
+            const auto cb = mh.elementBounds("mc");
+            if (!bb || !cb) return 15;
+
+            if (!mh.dispatchPointerMove(bb->x + bb->width * 0.5, bb->y + bb->height * 0.5)) return 15;
+            const auto h2 = renderGpu(); // Hover
+            if (h2 == 0 || h2 == h1) return 15;
+            ++gpu_matrix_pass;
+
+            if (!mh.dispatchPointerDown(bb->x + bb->width * 0.5, bb->y + bb->height * 0.5)) return 15;
+            const auto h3 = renderGpu(); // Pressed
+            if (h3 == 0 || h3 == h2) return 15;
+            ++gpu_matrix_pass;
+            (void)mh.dispatchPointerUp(bb->x + bb->width * 0.5, bb->y + bb->height * 0.5);
+
+            if (!mh.setFocus("mt")) return 15;
+            const auto h4 = renderGpu(); // Focused
+            if (h4 == 0) return 15;
+            ++gpu_matrix_pass;
+
+            if (!mh.setProperty("mb", "enabled", false)) return 15;
+            const auto h5 = renderGpu(); // Disabled
+            if (h5 == 0) return 15;
+            ++gpu_matrix_pass;
+
+            if (!mh.setProperty("ml", "selected_index", static_cast<std::int64_t>(1))) return 15;
+            const auto h6 = renderGpu(); // Selected
+            if (h6 == 0) return 15;
+            ++gpu_matrix_pass;
+
+            if (!mh.dispatchPointerMove(cb->x + cb->width * 0.5, cb->y + cb->height * 0.5) ||
+                !mh.dispatchPointerDown(cb->x + cb->width * 0.5, cb->y + cb->height * 0.5) ||
+                !mh.dispatchPointerUp(cb->x + cb->width * 0.5, cb->y + cb->height * 0.5)) {
+                return 15;
+            }
+            const auto h7 = renderGpu(); // Checked
+            if (h7 == 0 || h7 == h6) return 15;
+            ++gpu_matrix_pass;
+
+            mh.setActiveStylePackage(*err_pkg);
+            if (!mh.setProperty("mt", "class", std::string("error"))) return 15;
+            const auto h8 = renderGpu(); // Error
+            if (h8 == 0 || h8 == h7) return 15;
+            ++gpu_matrix_pass;
+        }
+        if (gpu_matrix_pass != 64) {
+            std::cerr << "FAIL: P32-04 GPU matrix pass=" << gpu_matrix_pass << "/64\n";
+            return 15;
+        }
+    }
+
     std::cout << "sdk_ui_controls_integration PASS "
               << "(adapter=" << (use_warp ? "WARP" : "Hardware")
               << ", validation=" << (use_validation ? "true" : "false")
               << ", elements=" << host.elementCount()
               << ", semantic_nodes=" << host.semanticSnapshot().nodes.size()
-              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true, gcss_ctrl_states=4/4, theme_gpu_parity=3/3, designer_gpu_undo_redo=true, interactive_suite_gpu=true, control_gallery_gpu=true, theme_gallery_gpu=6/6)\n";
+              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true, gcss_ctrl_states=4/4, theme_gpu_parity=3/3, designer_gpu_undo_redo=true, interactive_suite_gpu=true, control_gallery_gpu=true, theme_gallery_gpu=6/6, theme_state_matrix_gpu=64/64)\n";
     return 0;
 }

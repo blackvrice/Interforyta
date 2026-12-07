@@ -448,6 +448,8 @@ Result<void> UiControlHost::setProperty(std::string_view id, std::string_view pr
     elem->properties[std::string(prop_name)] = value;
     if (prop_name == "text") {
         if (const auto* s = std::get_if<std::string>(&value)) elem->spec.text = *s;
+    } else if (prop_name == "class" || prop_name == "class_name") {
+        if (const auto* s = std::get_if<std::string>(&value)) elem->spec.class_name = *s;
     } else if (prop_name == "enabled") {
         if (const auto* b = std::get_if<bool>(&value)) elem->spec.enabled = *b;
     } else if (prop_name == "checked") {

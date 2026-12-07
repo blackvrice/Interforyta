@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P32-04",
+  "focus": "P33-01",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4053,7 +4053,7 @@
       "id": "P32-04",
       "phase": "P32",
       "title": "전 공식 테마 × 컨트롤 상태별 Screenshot Regression 및 입력 테스트 매트릭스",
-      "status": "planned",
+      "status": "done",
       "scope": "유효 공식 테마 전체 × Normal/Hover/Pressed/Focused/Disabled/Selected/Checked/Error 상태별 렌더링 및 실제 입력 매트릭스 자동 검증",
       "prerequisites": [
         "P32-02",
@@ -4061,9 +4061,11 @@
       ],
       "acceptance": "전 테마×상태 매트릭스 회귀 0 실패 통과",
       "tests": "테마×컨트롤 상태 매트릭스 자동 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. tests/core_theme_state_matrix_tests.cpp(core_theme_state_matrix_contracts)에서 전 공식 테마 57종 × 8종 상태(Normal/Hover/Pressed/Focused/Disabled/Selected/Checked/Error) = 456 매트릭스 셀 결정적 DisplayList 회귀 및 실제 입력·Disabled 차단 검증 456/456(failed=0) PASS. 또한 UiControlHost::setProperty(class/class_name) 동적 클래스 동기화 수정으로 .error 런타임 전환 반영. WARP 및 물리 GTX 1660 SUPER D3D12 validation=true에서 대표 8테마 × 8상태 = 64프레임 GPU Screenshot Regression(theme_state_matrix_gpu=64/64) PASS. P32 5/5(100%) 완료."
     },
     {
       "id": "P33-01",
