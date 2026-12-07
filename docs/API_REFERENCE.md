@@ -4,7 +4,7 @@
 
 - **패키지 / 타깃:** `GraphicsUI` / `GraphicsUI::Core` (`namespace graphics_ui::core`)
 - **버전:** `1.0.0` (기본 SDK 모드: `SNAPSHOT`)
-- **공개 헤더 수:** `53`개 · **공개 심볼 수:** `533`개
+- **공개 헤더 수:** `54`개 · **공개 심볼 수:** `534`개
 - **관련 문서:** [빠른 시작 튜토리얼](QUICKSTART_TUTORIAL.md) · [지원 매트릭스 및 마이그레이션](MIGRATION_AND_SUPPORT.md) · [API/ABI/SemVer 정책](P19_API_ABI_SEMVER_POLICY.md)
 
 ## 1. Foundation, Tree, State & Resources
@@ -331,6 +331,10 @@
 - **class:** `ThemeManager`
 - **struct:** `ResolvedControlVisual`, `SystemThemeSnapshot`, `ThemeChangeEvent`, `ThemeColorPalette`, `ThemeMaterialSpec`, `ThemeMotionSpec`, `ThemePackageManifest`, `ThemeProfile`, `ThemeShape`, `ThemeSpacing`, `ThemeTypography`
 - **enum_class:** `ControlShapeStyle`, `EffectQuality`, `HostOsKind`, `MaterialKind`, `ThemeControlState`, `ThemeDensity`, `ThemeVariant`
+
+### [`<graphics-ui/core/theme_package.hpp>`](../include/graphics-ui/core/theme_package.hpp) (1 symbols)
+
+- **struct:** `ThemePackageBundle`
 
 ### [`<graphics-ui/core/unified_dialog.hpp>`](../include/graphics-ui/core/unified_dialog.hpp) (11 symbols)
 

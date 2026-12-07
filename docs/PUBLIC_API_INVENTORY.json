@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 53,
-  "symbol_count": 533,
+  "header_count": 54,
+  "symbol_count": 534,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -2741,6 +2741,23 @@
         {
           "kind": "enum_class",
           "name": "ThemeVariant"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/theme_package.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/theme_engine.hpp",
+        "cstdint",
+        "span",
+        "string",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "ThemePackageBundle"
         }
       ]
     },

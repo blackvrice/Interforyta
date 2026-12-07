@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P24-01",
+  "focus": "P24-03",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3124,17 +3124,20 @@
       "id": "P24-01",
       "phase": "P24",
       "title": "외부 Theme Package 규격·보안 로더·선택 배포 및 AOT 테마 컴파일",
-      "status": "planned",
+      "status": "done",
       "scope": "manifest.json + GCSS/GXML/Materials/Icons/LICENSE 패키지 포맷, 경로·크기·셰이더 보안 검증, 선택 설치/제거 및 AOT 테마 리소스 컴파일",
       "prerequisites": [
         "P21-02",
         "P23-01"
       ],
       "acceptance": "외부 테마 패키지 로드/언로드, 부정 패키지 거부, AOT↔Runtime parity 통과",
-      "tests": "Theme package security & AOT parity tests",
-      "evidence": [],
+      "tests": "core_theme_package_contracts PASS (security=4/4, aot_bytes=393, exact_parity=true, 500x_gcss_ms=0.6991, 500x_aot_ms=0.3692) + Core CTest 3/3 PASS + test_p19_public_api_audit.py 3/3 PASS (headers=54, symbols=534, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS",
+      "evidence": [
+        "THEME_SYSTEM_SPEC.md",
+        "FRAMEWORK_SUPPORT_MATRIX.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료(2026-12-07): 외부 Theme Package(manifest+tokens.gcss+LICENSE) 보안 로더 및 바이너리 AOT(.guit, FNV-1a 체크섬) 컴파일/로더 구현, Runtime<->AOT exact parity 및 1.89x 로드 가속 검증 완료."
     },
     {
       "id": "P24-02",

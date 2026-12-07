@@ -243,9 +243,9 @@
 
 | ID | 현재 상태 | 상세 상태/차단 조건 | 범위 | 선행 작업 | 완료 기준 | 테스트 | 증거 |
 |---|---|---|---|---|---|---|---|
-| **P24-01** 외부 Theme Package 규격·보안 로더·선택 배포 및 AOT 테마 컴파일 | 미진행(착수 가능) | 미진행. | manifest.json + GCSS/GXML/Materials/Icons/LICENSE 패키지 포맷, 경로·크기·셰이더 보안 검증, 선택 설치/제거 및 AOT 테마 리소스 컴파일 | P21-02, P23-01 | 외부 테마 패키지 로드/언로드, 부정 패키지 거부, AOT↔Runtime parity 통과 | Theme package security & AOT parity tests | 미확보 |
-| **P24-02** Graphics UI Designer 확장 및 Theme Designer 양방향 동기화 | 미진행(선행 대기) | 미진행. 미완료 선행: P24-01. | Theme Explorer, Color/Typography/Control Style/Material/Shadow/Animation Editor, Light/Dark·DPI·Accessibility Preview, GCSS 양방향 동기화 및 Theme Package Builder | P24-01 | Designer 내 테마 복제·편집·GCSS 동기화·패키지 내보내기 및 오류 입력 복구 통과 | Designer & Theme Designer integration tests | 미확보 |
-| **P24-03** 공식 Theme Gallery 애플리케이션 및 테마 성능 진단 도구 | 미진행(선행 대기) | 미진행. 미완료 선행: P24-01. | 전 공식 테마에서 기본/데이터/레이아웃/메뉴/다이얼로그/Docking/편집기/GPU 소재 비교, 런타임 테마·Accent·Density·Quality·DPI 전환 및 CPU/GPU/Draw Call/메모리 진단 | P23-01, P24-01 | WARP 및 물리 GPU에서 Theme Gallery 전 테마 전환 및 진단 출력 검증 통과 | gui_theme_gallery WARP & physical GPU verification | 미확보 |
+| **P24-01** 외부 Theme Package 규격·보안 로더·선택 배포 및 AOT 테마 컴파일 | 완료 | 완료(2026-12-07): 외부 Theme Package(manifest+tokens.gcss+LICENSE) 보안 로더 및 바이너리 AOT(.guit, FNV-1a 체크섬) 컴파일/로더 구현, Runtime<->AOT exact parity 및 1.89x 로드 가속 검증 완료. | manifest.json + GCSS/GXML/Materials/Icons/LICENSE 패키지 포맷, 경로·크기·셰이더 보안 검증, 선택 설치/제거 및 AOT 테마 리소스 컴파일 | P21-02, P23-01 | 외부 테마 패키지 로드/언로드, 부정 패키지 거부, AOT↔Runtime parity 통과 | core_theme_package_contracts PASS (security=4/4, aot_bytes=393, exact_parity=true, 500x_gcss_ms=0.6991, 500x_aot_ms=0.3692) + Core CTest 3/3 PASS + test_p19_public_api_audit.py 3/3 PASS (headers=54, symbols=534, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS | [THEME_SYSTEM_SPEC.md](THEME_SYSTEM_SPEC.md) · [FRAMEWORK_SUPPORT_MATRIX.md](FRAMEWORK_SUPPORT_MATRIX.md) |
+| **P24-02** Graphics UI Designer 확장 및 Theme Designer 양방향 동기화 | 미진행(착수 가능) | 미진행. | Theme Explorer, Color/Typography/Control Style/Material/Shadow/Animation Editor, Light/Dark·DPI·Accessibility Preview, GCSS 양방향 동기화 및 Theme Package Builder | P24-01 | Designer 내 테마 복제·편집·GCSS 동기화·패키지 내보내기 및 오류 입력 복구 통과 | Designer & Theme Designer integration tests | 미확보 |
+| **P24-03** 공식 Theme Gallery 애플리케이션 및 테마 성능 진단 도구 | 미진행(착수 가능) | 미진행. | 전 공식 테마에서 기본/데이터/레이아웃/메뉴/다이얼로그/Docking/편집기/GPU 소재 비교, 런타임 테마·Accent·Density·Quality·DPI 전환 및 CPU/GPU/Draw Call/메모리 진단 | P23-01, P24-01 | WARP 및 물리 GPU에서 Theme Gallery 전 테마 전환 및 진단 출력 검증 통과 | gui_theme_gallery WARP & physical GPU verification | 미확보 |
 
 ## P25 — GXML/GCSS Expansion, AOT & Specialized Controls
 
@@ -258,7 +258,7 @@
 
 | ID | 현재 상태 | 상세 상태/차단 조건 | 범위 | 선행 작업 | 완료 기준 | 테스트 | 증거 |
 |---|---|---|---|---|---|---|---|
-| **P26-01** 독립 크로스 플랫폼 SDK 패키징 및 C ABI 경계 정책 확정 | 미진행(선행 대기) | 미진행. 미완료 선행: P24-01. | Sandbox 독립 Debug/Release, Static/Dynamic 검토, Core/Optional Theme 분리 배포, Windows/Linux/macOS 패키징 및 추후 언어 바인딩용 C ABI 소유권·오류·스레드 안전성 정책 확정 | P24-01, P19-15 | 독립 외부 프로젝트 find_package 소비 및 선택 테마 패키징 검증 통과 | Isolated external consumer & packaging tests | 미확보 |
+| **P26-01** 독립 크로스 플랫폼 SDK 패키징 및 C ABI 경계 정책 확정 | 미진행(착수 가능) | 미진행. | Sandbox 독립 Debug/Release, Static/Dynamic 검토, Core/Optional Theme 분리 배포, Windows/Linux/macOS 패키징 및 추후 언어 바인딩용 C ABI 소유권·오류·스레드 안전성 정책 확정 | P24-01, P19-15 | 독립 외부 프로젝트 find_package 소비 및 선택 테마 패키징 검증 통과 | Isolated external consumer & packaging tests | 미확보 |
 | **P26-02** 19종 공식 공개 API 예제 프로젝트 스위트 구축 | 미진행(선행 대기) | 미진행. 미완료 선행: P24-03, P25-02. | Hello World, Control Gallery, Theme Gallery, Material/Effect Gallery, Theme Designer Demo, Native/Custom Dialog Gallery, Multi Window, Docking, DataGrid, CodeEditor, GXML/C++/Hybrid App, Designer, Game Runtime UI, ImageViewer, Data Visualization, Industrial Control Dashboard | P20-02, P24-03, P25-02 | 19종 예제 모두 내부 헤더 없이 공개 API만으로 빌드·실행 통과 | 19 examples build & smoke verification | 미확보 |
 | **P26-03** 1080p/4K 대규모 성능·장시간 안정성·크로스 플랫폼(Win/Linux/macOS) 종합 검증 | 미진행(선행 대기) | 미진행(Linux Vulkan/macOS Metal 물리 실기는 각 OS 환경 확보 후 수행). 미완료 선행: P24-03, P26-01. | 1,000/10,000 컨트롤, 100,000 데이터 항목, 대용량 CodeEditor, 반복 창 리사이즈/테마 전환/다이얼로그 호출, 고비용 GPU Material, Idle CPU/GPU 및 1080p/4K 물리 GPU(D3D12/Vulkan/Metal) 전후 비교 | P22-01, P24-03, P26-01 | 실제 물리 GPU 및 3-OS 실기 측정 결과·하드웨어 조건 봉인 보고서 완성 | 1080p/4K GPU performance & soak benchmark suite | 미확보 |
 
