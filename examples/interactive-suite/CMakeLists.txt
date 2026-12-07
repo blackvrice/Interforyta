@@ -7,6 +7,25 @@ endif()
 
 set(GUI_INTERACTIVE_EXAMPLES
   00_interactive_shell_bootstrap
+  01_hello_world
+  02_control_gallery
+  03_theme_gallery
+  04_material_effect_gallery
+  05_theme_designer_demo
+  06_dialog_gallery
+  07_multi_window
+  08_docking
+  09_datagrid
+  10_code_editor
+  11_gxml_app
+  12_cpp_app
+  13_hybrid_app
+  14_designer_app
+  15_game_runtime_ui
+  16_image_viewer
+  17_data_visualization
+  18_industrial_dashboard
+  19_c_abi_theme_pack
 )
 
 enable_testing()

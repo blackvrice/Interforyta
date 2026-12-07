@@ -428,11 +428,52 @@ int main(int argc, char** argv) {
         }
     }
 
+    // J) P32-01: Interactive GUI 스위트 공통 셸(UiControlHost + 포인터 호버/클릭/테마 전환) 실제 GPU 픽셀 변화 검증.
+    {
+        auto h_int = UiControlHost::create(mgr, tpl);
+        if (!h_int) return 12;
+        auto& ih = **h_int;
+        UiElementSpec r{}; r.id = "iroot"; r.control_kind = UiControlKind::panel; r.focusable = false;
+        r.layout_style.preferred_width = 480.0; r.layout_style.preferred_height = 240.0;
+        r.layout_style.padding = {16.0, 16.0, 16.0, 16.0}; r.layout_style.gap = 8.0;
+        UiElementSpec b{}; b.id = "ibtn"; b.parent_id = "iroot"; b.control_kind = UiControlKind::button;
+        b.text = "Interactive"; b.layout_style.preferred_width = 160.0; b.layout_style.preferred_height = 40.0;
+        UiElementSpec c{}; c.id = "ichk"; c.parent_id = "iroot"; c.control_kind = UiControlKind::check_box;
+        c.text = "Toggle"; c.layout_style.preferred_width = 160.0; c.layout_style.preferred_height = 28.0;
+        if (!ih.createElement(r) || !ih.createElement(b) || !ih.createElement(c)) return 12;
+
+        auto renderInt = [&]() -> std::uint64_t {
+            auto dl = ih.buildDisplayListForViewport({480.0, 240.0}, 1);
+            if (!dl) return 0;
+            auto out = renderer.render(*dl, OffscreenTarget{480, 240, Format::rgba8_unorm, mgr->activeTheme().colors.background});
+            if (!out) return 0;
+            const auto* img = std::get_if<OffscreenImage>(&*out);
+            return img ? hashImage(*img) : 0;
+        };
+        if (!mgr->setTheme("fluent2.dark")) return 12;
+        const auto h_base = renderInt();
+        const auto cb = ih.elementBounds("ichk");
+        if (!cb) return 12;
+        if (!ih.dispatchPointerMove(cb->x + cb->width * 0.5, cb->y + cb->height * 0.5) ||
+            !ih.dispatchPointerDown(cb->x + cb->width * 0.5, cb->y + cb->height * 0.5) ||
+            !ih.dispatchPointerUp(cb->x + cb->width * 0.5, cb->y + cb->height * 0.5)) {
+            return 12;
+        }
+        const auto h_after_click = renderInt();
+        if (!mgr->setTheme("material3.light")) return 12;
+        const auto h_after_theme = renderInt();
+        if (h_base == 0 || h_after_click == 0 || h_after_theme == 0 ||
+            h_base == h_after_click || h_after_click == h_after_theme) {
+            std::cerr << "FAIL: P32-01 Interactive GUI GPU input/theme pixel transition mismatch\n";
+            return 12;
+        }
+    }
+
     std::cout << "sdk_ui_controls_integration PASS "
               << "(adapter=" << (use_warp ? "WARP" : "Hardware")
               << ", validation=" << (use_validation ? "true" : "false")
               << ", elements=" << host.elementCount()
               << ", semantic_nodes=" << host.semanticSnapshot().nodes.size()
-              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true, gcss_ctrl_states=4/4, theme_gpu_parity=3/3, designer_gpu_undo_redo=true)\n";
+              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true, gcss_ctrl_states=4/4, theme_gpu_parity=3/3, designer_gpu_undo_redo=true, interactive_suite_gpu=true)\n";
     return 0;
 }

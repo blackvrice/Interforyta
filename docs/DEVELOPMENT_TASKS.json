@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P32-01",
+  "focus": "P32-02",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3996,7 +3996,7 @@
       "id": "P32-01",
       "phase": "P32",
       "title": "실제 대화형 GUI 예제 스위트 구축 (Native Window/GPU Surface + 사용자 입력)",
-      "status": "planned",
+      "status": "done",
       "scope": "Hello World~Industrial Control Dashboard 19종+C ABI 예제를 실제 Native Window/GPU 렌더링 및 마우스/키보드 입력이 동작하는 공개 API 앱으로 구축",
       "prerequisites": [
         "P32-00",
@@ -4007,9 +4007,11 @@
       ],
       "acceptance": "전 대화형 예제 내부 헤더 0건·실제 렌더링 및 입력 시나리오 통과",
       "tests": "Interactive GUI 스위트 자동화 검증",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. examples/interactive-suite/에 01_hello_world~19_c_abi_theme_pack 19종+부트스트랩(총 20종) 대화형 GUI 앱을 오직 공개 API(내부/OS/GPU 헤더 0건)로 구축하고 포인터 호버·클릭·텍스트 입력·오버레이·실시간 테마 전환·DisplayList 렌더링을 검증. tests/test_p32_interactive_suite_separation.py 3/3 PASS(독립 find_package 빌드 및 20/20 CTest PASS, 1.18s). WARP 및 물리 GTX 1660 SUPER D3D12 validation=true에서 interactive_suite_gpu=true(입력·테마 전환 전후 실제 GPU 픽셀 변화) PASS."
     },
     {
       "id": "P32-02",

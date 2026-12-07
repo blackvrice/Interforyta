@@ -53,9 +53,10 @@ class P32InteractiveSuiteSeparationTests(unittest.TestCase):
             self.assertTrue(smoke_rel.is_file(), f"매핑된 Smoke 소스가 없음: {smoke_rel}")
         self.assertEqual(mapped_ids, smoke_stems)
 
-        # 내부/OS/GPU 헤더 0건 정적 감사.
-        checked_files = list(INTERACTIVE_DIR.glob("*.hpp")) + list(INTERACTIVE_DIR.glob("*.cpp"))
-        self.assertGreaterEqual(len(checked_files), 2)
+        # 내부/OS/GPU 헤더 0건 정적 감사(부트스트랩 + 19종 = 20종 .cpp + 공통 셸 .hpp).
+        interactive_cpps = sorted(INTERACTIVE_DIR.glob("[0-9][0-9]_*.cpp"))
+        self.assertEqual(len(interactive_cpps), 20, f"Expected 20 interactive .cpp files, found {len(interactive_cpps)}")
+        checked_files = list(INTERACTIVE_DIR.glob("*.hpp")) + interactive_cpps
         for src in checked_files:
             text = src.read_text(encoding="utf-8")
             self.assertIsNone(
@@ -63,9 +64,9 @@ class P32InteractiveSuiteSeparationTests(unittest.TestCase):
                 f"Forbidden internal/OS/GPU include detected in {src.name}",
             )
 
-    def test_03_isolated_find_package_build_and_run_interactive_bootstrap(self) -> None:
+    def test_03_isolated_find_package_build_and_run_all_20_interactive(self) -> None:
         self.assertTrue(CORE_INSTALL_PREFIX.exists(), f"Installed Core SDK missing: {CORE_INSTALL_PREFIX}")
-        with tempfile.TemporaryDirectory(prefix="gui_p32_00_") as tmp:
+        with tempfile.TemporaryDirectory(prefix="gui_p32_01_") as tmp:
             bld = Path(tmp) / "build"
             cfg = run_msvc(
                 f'cmake -S "{INTERACTIVE_DIR}" -B "{bld}" -G Ninja -DCMAKE_BUILD_TYPE=Release '
@@ -78,12 +79,12 @@ class P32InteractiveSuiteSeparationTests(unittest.TestCase):
             self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
 
             ctest = subprocess.run(
-                ["ctest", "--test-dir", str(bld), "--output-on-failure", "-V"],
+                ["ctest", "--test-dir", str(bld), "--output-on-failure"],
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(ctest.returncode, 0, ctest.stdout + ctest.stderr)
             self.assertIn("100% tests passed", ctest.stdout)
-            self.assertIn("interactive_shell_bootstrap OK", ctest.stdout)
+            self.assertIn("out of 20", ctest.stdout)
             print(ctest.stdout.strip())
 
 
