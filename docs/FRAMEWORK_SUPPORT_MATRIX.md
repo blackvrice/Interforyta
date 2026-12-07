@@ -74,4 +74,4 @@
 | **2단계 (핵심 디자인 시스템)** | `Material 3 (Light/Dark/Dynamic)`, `Fluent 2 (Light/Dark)`, `macOS Modern (Light/Dark)`, `GNOME Adwaita (Light/Dark)`, `KDE Breeze (Light/Dark)` (`official_themes.hpp`) | **Verified (Win D3D12)** | `P23-01` |
 | **3단계 (GPU 소재·추가 OS)** | `Aero Glass/Basic`, `Aqua Classic/Brushed Metal`, `macOS Glass Light/Dark`, `Metro Light/Dark`, `GTK Classic`, `Qt Fusion` + Kawase/Gaussian Blur, Acrylic/Mica/Glass GPU 패스 | **Verified (Win D3D12)** | `P22-01`, `P23-02` |
 | **4단계 (인기·전문·접근성)** | `Material 2`, `Carbon`, `Ant Design`, `Bootstrap`, `Primer`, `Shadcn`, `Nord`, `Catppuccin`, `Dracula`, `VS/JetBrains Inspired`, `Game Editor`, `Industrial Control`, `Data Analytics`, `Large Text`/`Reduced Motion`/`Low Resource` | **Verified (Win D3D12)** | `P23-03` |
-| **5단계 (생태계)** | 외부 Theme Package 규격/보안/AOT, Theme Designer, Theme Gallery 앱 | **Planned** | `P24-01~03` |
+| **5단계 (생태계)** | 외부 Theme Package 규격/보안/AOT(`P24-01`), 공식 Theme Gallery 앱(`P24-03`, `gui_sdk_theme_gallery` WARP+GTX 검증) 완료 · Theme Designer(`P24-02`) 예정 | **Partial (2/3 Verified)** | `P24-01~03` |

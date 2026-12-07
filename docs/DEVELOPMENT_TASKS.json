@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P24-03",
+  "focus": "P24-02",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3158,17 +3158,20 @@
       "id": "P24-03",
       "phase": "P24",
       "title": "공식 Theme Gallery 애플리케이션 및 테마 성능 진단 도구",
-      "status": "planned",
+      "status": "done",
       "scope": "전 공식 테마에서 기본/데이터/레이아웃/메뉴/다이얼로그/Docking/편집기/GPU 소재 비교, 런타임 테마·Accent·Density·Quality·DPI 전환 및 CPU/GPU/Draw Call/메모리 진단",
       "prerequisites": [
         "P23-01",
         "P24-01"
       ],
       "acceptance": "WARP 및 물리 GPU에서 Theme Gallery 전 테마 전환 및 진단 출력 검증 통과",
-      "tests": "gui_theme_gallery WARP & physical GPU verification",
-      "evidence": [],
+      "tests": "sdk_theme_gallery_warp PASS (WARP validation=true, registered=50, showcase=12/12, distinct_ui=12, distinct_mat=12, dpi=3/3, total_draws=48, avg_ui_ms=15.591, avg_mat_ms=119.495) + GTX 1660 SUPER physical GPU PASS (avg_ui_ms=4.706, avg_mat_ms=2.245)",
+      "evidence": [
+        "FRAMEWORK_SUPPORT_MATRIX.md",
+        "THEME_SYSTEM_SPEC.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료(2026-12-07): 공개 API 전용 공식 Theme Gallery 앱(examples/theme-gallery/main.cpp) 구현 및 WARP validation-on + 물리 GPU GTX 1660 SUPER(12종 테마 고유 UI/소재, DPI 3단계, Draw Call/ms 진단) 실기 검증 완료."
     },
     {
       "id": "P25-01",
