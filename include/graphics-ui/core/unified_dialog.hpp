@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <future>
 #include <memory>
 #include <optional>
 #include <string>
@@ -98,6 +99,11 @@ public:
     [[nodiscard]] std::vector<CustomFileBrowserEntry> visibleEntries() const;
     [[nodiscard]] Result<void> selectIndex(std::size_t visible_index, bool additive);
     [[nodiscard]] const std::vector<std::string>& selectedPaths() const noexcept { return selected_paths_; }
+
+    // 실제 파일시스템 디렉터리를 동기 또는 비동기로 열거한다.
+    [[nodiscard]] Result<std::size_t> loadDirectoryFromFilesystem(std::string_view directory_path);
+    [[nodiscard]] static std::future<Result<std::vector<CustomFileBrowserEntry>>> enumerateDirectoryAsync(
+        std::string directory_path);
 
 private:
     std::string current_dir_;

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P27-06",
+  "focus": "P28-01",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3401,7 +3401,7 @@
       "id": "P27-06",
       "phase": "P27",
       "title": "실제 Custom Dialog 14종 GUI 및 실제 파일시스템 Custom File Browser 연동",
-      "status": "planned",
+      "status": "done",
       "scope": "Open/Save/Folder/Multi/Message/Confirm/Error/Color/Font/Input/Progress/Settings/Wizard/Custom Dialog 실제 UI + 비동기 파일시스템 열거/검색/정렬/필터/권한 오류 처리 및 Windows Native 확장",
       "prerequisites": [
         "P27-05",
@@ -3409,9 +3409,12 @@
       ],
       "acceptance": "실제 파일시스템 Custom File Browser 및 Modal/Modeless/Owner/포커스 복원/테마 상속 통과",
       "tests": "Dialog GUI 통합 CTest 및 Win32 Native Dialog 검증",
-      "evidence": [],
+      "evidence": [
+        "P27_00_INTEGRATION_AUDIT.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "CustomFileBrowserModel에 std::filesystem 기반 실제 디렉터리 동기·비동기 열거(loadDirectoryFromFilesystem/enumerateDirectoryAsync, 숨김 파일/권한·경로 오류/크기/수정시각)를 구현하고, custom_dialog_host.hpp/.cpp로 Custom Dialog 14종 GUI(Modal 부모 입력 차단/Modeless/Owner/포커스 자동 복원/테마 상속/Async future/자동 승인 0/Enter·Escape)를 통합 완료. CTest 3/3 PASS(core_dialog_tooltip_contracts, core_theme_and_dialog_contracts, sdk_custom_dialogs_integration_warp), WARP 및 물리 GPU(GTX 1660 SUPER) validation=true PASS(14/14 dialogs, distinct_states=5/5), 공개 API 감사(headers=61, symbols=597, violations=0) 및 설치 Core 테스트 4/4 PASS. P27 7/7(100%) 완료."
     },
     {
       "id": "P28-01",

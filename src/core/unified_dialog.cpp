@@ -2,6 +2,9 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
+#include <filesystem>
+#include <system_error>
 #include <utility>
 
 namespace graphics_ui::core {
@@ -133,6 +136,83 @@ Result<void> CustomFileBrowserModel::selectIndex(std::size_t visible_index, bool
         selected_paths_.push_back(item.full_path);
     }
     return {};
+}
+
+namespace {
+
+Result<std::vector<CustomFileBrowserEntry>> enumerateDirectoryImpl(std::string_view directory_path) {
+    namespace fs = std::filesystem;
+    if (directory_path.empty()) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+    std::error_code ec;
+    const fs::path root(directory_path);
+    const fs::file_status st = fs::status(root, ec);
+    if (ec) {
+        return std::unexpected(ErrorCode::evaluation_failed);
+    }
+    if (!fs::exists(st) || !fs::is_directory(st)) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+
+    std::vector<CustomFileBrowserEntry> out;
+    fs::directory_iterator it(root, fs::directory_options::skip_permission_denied, ec);
+    if (ec) {
+        return std::unexpected(ErrorCode::evaluation_failed);
+    }
+    const fs::directory_iterator end;
+    for (; it != end; it.increment(ec)) {
+        if (ec) {
+            ec.clear();
+            continue;
+        }
+        const auto& de = *it;
+        CustomFileBrowserEntry entry{};
+        const auto fname = de.path().filename().u8string();
+        entry.name.assign(reinterpret_cast<const char*>(fname.data()), fname.size());
+        const auto fpath = de.path().u8string();
+        entry.full_path.assign(reinterpret_cast<const char*>(fpath.data()), fpath.size());
+        entry.is_hidden = (!entry.name.empty() && entry.name.front() == '.');
+
+        std::error_code item_ec;
+        entry.is_directory = de.is_directory(item_ec);
+        if (item_ec) {
+            entry.accessible = false;
+            item_ec.clear();
+        }
+        if (!entry.is_directory && entry.accessible) {
+            const auto sz = de.file_size(item_ec);
+            if (!item_ec) entry.size_bytes = static_cast<std::uint64_t>(sz);
+            item_ec.clear();
+        }
+        const auto wt = de.last_write_time(item_ec);
+        if (!item_ec) {
+            const auto secs = std::chrono::duration_cast<std::chrono::seconds>(wt.time_since_epoch()).count();
+            entry.modified_epoch_sec = secs > 0 ? static_cast<std::uint64_t>(secs) : 0u;
+        }
+        out.push_back(std::move(entry));
+    }
+    return out;
+}
+
+} // namespace
+
+Result<std::size_t> CustomFileBrowserModel::loadDirectoryFromFilesystem(std::string_view directory_path) {
+    auto listed = enumerateDirectoryImpl(directory_path);
+    if (!listed) {
+        return std::unexpected(listed.error());
+    }
+    setCurrentDirectory(std::string(directory_path));
+    const std::size_t count = listed->size();
+    setEntries(std::move(*listed));
+    return count;
+}
+
+std::future<Result<std::vector<CustomFileBrowserEntry>>> CustomFileBrowserModel::enumerateDirectoryAsync(
+    std::string directory_path) {
+    return std::async(std::launch::async, [dir = std::move(directory_path)]() {
+        return enumerateDirectoryImpl(dir);
+    });
 }
 
 CustomDialogExecutor makeExplicitHeadlessTestDialogExecutor(UnifiedDialogResponse scripted_response) {

@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 60,
-  "symbol_count": 596,
+  "header_count": 61,
+  "symbol_count": 597,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -574,6 +574,28 @@
         {
           "kind": "using",
           "name": "Result"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/custom_dialog_host.hpp",
+      "includes": [
+        "graphics-ui/core/theme_engine.hpp",
+        "graphics-ui/core/ui_control_runtime.hpp",
+        "graphics-ui/core/unified_dialog.hpp",
+        "cstddef",
+        "cstdint",
+        "future",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "class",
+          "name": "CustomDialogHost"
         }
       ]
     },
@@ -3130,6 +3152,7 @@
         "cstddef",
         "cstdint",
         "functional",
+        "future",
         "memory",
         "optional",
         "string",
