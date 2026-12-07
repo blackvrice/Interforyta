@@ -22,6 +22,7 @@ enum class BindingMode : std::uint8_t {
     one_way = 0,
     two_way = 1,
     one_time = 2,
+    one_way_to_source = 3,
 };
 
 // GCSS 확장 의사 클래스 상태다.

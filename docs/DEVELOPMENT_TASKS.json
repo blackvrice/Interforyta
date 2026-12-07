@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P28-02",
+  "focus": "P28-03",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3438,7 +3438,7 @@
       "id": "P28-02",
       "phase": "P28",
       "title": "Property 및 데이터 바인딩 통합 (One-Way/Two-Way/Observable/Converter/Validation)",
-      "status": "planned",
+      "status": "done",
       "scope": "One-Time/One-Way/Two-Way/One-Way-to-Source, Observable Property/Collection, DataContext 상속, ValueConverter, Validation, Command/Event Binding 통합 및 구독 수명/순환 검증",
       "prerequisites": [
         "P28-01",
@@ -3446,9 +3446,12 @@
       ],
       "acceptance": "부분 UI 갱신·구독 해제·순환/재진입 안전성 회귀 통과",
       "tests": "Property & Data Binding 통합 CTest",
-      "evidence": [],
+      "evidence": [
+        "P27_00_INTEGRATION_AUDIT.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "data_binding.hpp/.cpp와 BindingMode::one_way_to_source 추가로 One-Time/One-Way/Two-Way/One-Way-to-Source 4종 바인딩, 계층 ObservableDataContext 상속 및 동일값 중복 통지 억제·재진입/순환 방지 가드, ObservableCollection 변경 이벤트, ValueConverter/ValidationRule 및 검증 실패 시 UI 롤백, UiCommandBindingRegistry 커맨드 바인딩, 구독 토큰 해제 및 파괴 요소 댕글링 방지 통합 완료. CTest 3/3 PASS(core_data_binding_contracts, core_gxml_advanced_contracts, core_ui_control_runtime_contracts), 공개 API 감사 3/3(headers=62, symbols=607, violations=0) 및 설치 Core 4/4 PASS."
     },
     {
       "id": "P28-03",

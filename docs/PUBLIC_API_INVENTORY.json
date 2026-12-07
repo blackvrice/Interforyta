@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 61,
-  "symbol_count": 597,
+  "header_count": 62,
+  "symbol_count": 607,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -596,6 +596,67 @@
         {
           "kind": "class",
           "name": "CustomDialogHost"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/data_binding.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/gxml_advanced.hpp",
+        "graphics-ui/core/state_store.hpp",
+        "graphics-ui/core/ui_control_runtime.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "memory",
+        "optional",
+        "string",
+        "string_view",
+        "unordered_map",
+        "unordered_set",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "CollectionChangeEvent"
+        },
+        {
+          "kind": "enum_class",
+          "name": "CollectionChangeKind"
+        },
+        {
+          "kind": "using",
+          "name": "CollectionObserver"
+        },
+        {
+          "kind": "class",
+          "name": "DataBindingHost"
+        },
+        {
+          "kind": "using",
+          "name": "FieldObserver"
+        },
+        {
+          "kind": "class",
+          "name": "ObservableCollection"
+        },
+        {
+          "kind": "class",
+          "name": "ObservableDataContext"
+        },
+        {
+          "kind": "class",
+          "name": "UiCommandBindingRegistry"
+        },
+        {
+          "kind": "struct",
+          "name": "UiCommandSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "UiPropertyBindingSpec"
         }
       ]
     },

@@ -4,7 +4,7 @@
 
 - **패키지 / 타깃:** `GraphicsUI` / `GraphicsUI::Core` (`namespace graphics_ui::core`)
 - **버전:** `1.0.0` (기본 SDK 모드: `SNAPSHOT`)
-- **공개 헤더 수:** `61`개 · **공개 심볼 수:** `597`개
+- **공개 헤더 수:** `62`개 · **공개 심볼 수:** `607`개
 - **관련 문서:** [빠른 시작 튜토리얼](QUICKSTART_TUTORIAL.md) · [지원 매트릭스 및 마이그레이션](MIGRATION_AND_SUPPORT.md) · [API/ABI/SemVer 정책](P19_API_ABI_SEMVER_POLICY.md)
 
 ## 1. Foundation, Tree, State & Resources
@@ -298,6 +298,13 @@
 ### [`<graphics-ui/core/custom_dialog_host.hpp>`](../include/graphics-ui/core/custom_dialog_host.hpp) (1 symbols)
 
 - **class:** `CustomDialogHost`
+
+### [`<graphics-ui/core/data_binding.hpp>`](../include/graphics-ui/core/data_binding.hpp) (10 symbols)
+
+- **class:** `DataBindingHost`, `ObservableCollection`, `ObservableDataContext`, `UiCommandBindingRegistry`
+- **struct:** `CollectionChangeEvent`, `UiCommandSpec`, `UiPropertyBindingSpec`
+- **enum_class:** `CollectionChangeKind`
+- **using:** `CollectionObserver`, `FieldObserver`
 
 ### [`<graphics-ui/core/extended_controls.hpp>`](../include/graphics-ui/core/extended_controls.hpp) (24 symbols)
 
