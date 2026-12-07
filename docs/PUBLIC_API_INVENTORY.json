@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 56,
-  "symbol_count": 544,
+  "header_count": 57,
+  "symbol_count": 559,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -1276,6 +1276,86 @@
         {
           "kind": "struct",
           "name": "WorldUiAnchorSpec"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/gxml_advanced.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "graphics-ui/core/render.hpp",
+        "graphics-ui/core/state_store.hpp",
+        "graphics-ui/core/theme_engine.hpp",
+        "cstddef",
+        "cstdint",
+        "functional",
+        "optional",
+        "span",
+        "string",
+        "string_view",
+        "unordered_map",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "enum_class",
+          "name": "BindingMode"
+        },
+        {
+          "kind": "struct",
+          "name": "CompiledGxmlPackage"
+        },
+        {
+          "kind": "struct",
+          "name": "GcssAdvancedRule"
+        },
+        {
+          "kind": "struct",
+          "name": "GcssKeyframeStep"
+        },
+        {
+          "kind": "struct",
+          "name": "GcssKeyframes"
+        },
+        {
+          "kind": "enum_class",
+          "name": "GcssPseudoState"
+        },
+        {
+          "kind": "struct",
+          "name": "GcssResolvedStyle"
+        },
+        {
+          "kind": "struct",
+          "name": "GcssSpecificity"
+        },
+        {
+          "kind": "class",
+          "name": "GxmlBindingEngine"
+        },
+        {
+          "kind": "struct",
+          "name": "GxmlBindingSpec"
+        },
+        {
+          "kind": "struct",
+          "name": "GxmlEvaluatedNode"
+        },
+        {
+          "kind": "class",
+          "name": "GxmlHotReloadController"
+        },
+        {
+          "kind": "struct",
+          "name": "GxmlTemplateNode"
+        },
+        {
+          "kind": "struct",
+          "name": "GxmlValidationRule"
+        },
+        {
+          "kind": "struct",
+          "name": "GxmlValueConverter"
         }
       ]
     },
