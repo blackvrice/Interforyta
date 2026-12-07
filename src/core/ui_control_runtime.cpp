@@ -7,19 +7,122 @@
 namespace graphics_ui::core {
 namespace {
 
+constexpr KeyCode kBackspaceKey = 8;
 constexpr KeyCode kTabKey = 9;
 constexpr KeyCode kEnterKey = 13;
 constexpr KeyCode kSpaceKey = 32;
+constexpr KeyCode kLeftKey = 37;
+constexpr KeyCode kUpKey = 38;
+constexpr KeyCode kRightKey = 39;
+constexpr KeyCode kDownKey = 40;
 
-SemanticRole toSemanticRole(TemplateControlKind kind) noexcept {
-    switch (kind) {
-    case TemplateControlKind::button:
-    case TemplateControlKind::check_box: return SemanticRole::button;
-    case TemplateControlKind::text_box: return SemanticRole::text_input;
-    case TemplateControlKind::tab_item: return SemanticRole::tab;
-    case TemplateControlKind::dialog_surface: return SemanticRole::dialog;
-    case TemplateControlKind::menu_item: return SemanticRole::menu_item;
-    default: return SemanticRole::group;
+UiControlKind effectiveControlKind(const UiElementSpec& spec) noexcept {
+    if (spec.control_kind) return *spec.control_kind;
+    switch (spec.kind) {
+    case TemplateControlKind::button: return UiControlKind::button;
+    case TemplateControlKind::check_box: return UiControlKind::check_box;
+    case TemplateControlKind::text_box: return UiControlKind::text_box;
+    case TemplateControlKind::progress_bar: return UiControlKind::progress_bar;
+    case TemplateControlKind::tab_item: return UiControlKind::tab_control;
+    default: return UiControlKind::panel;
+    }
+}
+
+TemplateControlKind toTemplateKind(UiControlKind ck, TemplateControlKind fallback) noexcept {
+    switch (ck) {
+    case UiControlKind::button:
+    case UiControlKind::repeat_button:
+    case UiControlKind::hyperlink:
+    case UiControlKind::expander:
+    case UiControlKind::combo_box:
+    case UiControlKind::date_picker:
+    case UiControlKind::time_picker:
+    case UiControlKind::color_picker:
+    case UiControlKind::font_picker:
+    case UiControlKind::breadcrumb:
+        return TemplateControlKind::button;
+    case UiControlKind::toggle_button:
+    case UiControlKind::check_box:
+    case UiControlKind::radio_button:
+        return TemplateControlKind::check_box;
+    case UiControlKind::text_box:
+    case UiControlKind::password_box:
+    case UiControlKind::search_box:
+    case UiControlKind::numeric_up_down:
+        return TemplateControlKind::text_box;
+    case UiControlKind::slider:
+    case UiControlKind::range_slider:
+    case UiControlKind::progress_bar:
+    case UiControlKind::spinner:
+        return TemplateControlKind::progress_bar;
+    case UiControlKind::tab_control:
+        return TemplateControlKind::tab_item;
+    case UiControlKind::panel:
+    case UiControlKind::separator:
+    case UiControlKind::image:
+    case UiControlKind::icon:
+    case UiControlKind::list_box:
+    case UiControlKind::tree_view:
+    case UiControlKind::data_grid:
+    case UiControlKind::property_grid:
+    case UiControlKind::calendar:
+        return TemplateControlKind::card_panel;
+    default:
+        return fallback;
+    }
+}
+
+LayoutKind toLayoutKind(UiLayoutMode mode, LayoutKind current) noexcept {
+    if (current != LayoutKind::leaf) return current;
+    switch (mode) {
+    case UiLayoutMode::flow_row:
+    case UiLayoutMode::split_view:
+    case UiLayoutMode::dock_panel:
+        return LayoutKind::row;
+    case UiLayoutMode::grid:
+    case UiLayoutMode::uniform_grid:
+        return LayoutKind::grid;
+    case UiLayoutMode::flex_row:
+    case UiLayoutMode::wrap_panel:
+        return LayoutKind::flex_row;
+    case UiLayoutMode::flex_column:
+        return LayoutKind::flex_column;
+    case UiLayoutMode::flow_column:
+    case UiLayoutMode::scroll_view:
+    case UiLayoutMode::overlay_panel:
+    case UiLayoutMode::absolute_canvas:
+    default:
+        return LayoutKind::column;
+    }
+}
+
+SemanticRole toSemanticRole(const UiElementSpec& spec) noexcept {
+    switch (effectiveControlKind(spec)) {
+    case UiControlKind::button:
+    case UiControlKind::toggle_button:
+    case UiControlKind::repeat_button:
+    case UiControlKind::check_box:
+    case UiControlKind::radio_button:
+    case UiControlKind::hyperlink:
+    case UiControlKind::expander:
+        return SemanticRole::button;
+    case UiControlKind::text_box:
+    case UiControlKind::password_box:
+    case UiControlKind::search_box:
+    case UiControlKind::numeric_up_down:
+        return SemanticRole::text_input;
+    case UiControlKind::list_box:
+    case UiControlKind::combo_box:
+        return SemanticRole::list;
+    case UiControlKind::tree_view:
+        return SemanticRole::tree;
+    case UiControlKind::property_grid:
+    case UiControlKind::data_grid:
+        return SemanticRole::property_grid;
+    case UiControlKind::tab_control:
+        return SemanticRole::tab;
+    default:
+        return SemanticRole::group;
     }
 }
 
@@ -60,6 +163,9 @@ PropertyMetadataRegistry::PropertyMetadataRegistry() {
     (void)registerProperty({"text", StateType::text, StateValue{std::string{}}, false, true, false});
     (void)registerProperty({"enabled", StateType::boolean, StateValue{true}, false, true, true});
     (void)registerProperty({"checked", StateType::boolean, StateValue{false}, false, true, false});
+    (void)registerProperty({"expanded", StateType::boolean, StateValue{false}, true, true, false});
+    (void)registerProperty({"numeric_value", StateType::number, StateValue{0.0}, false, true, false});
+    (void)registerProperty({"selected_index", StateType::integer, StateValue{std::int64_t{0}}, false, true, false});
     (void)registerProperty({"progress", StateType::number, StateValue{0.0}, false, true, false});
     (void)registerProperty({"width", StateType::number, StateValue{120.0}, true, true, false});
     (void)registerProperty({"height", StateType::number, StateValue{36.0}, true, true, false});
@@ -89,6 +195,7 @@ struct UiControlHost::Impl {
     std::unordered_map<std::string, std::vector<std::pair<UiEventKind, UiEventHandler>>> handlers;
 
     std::uint64_t next_key{1};
+    double dpi_scale{1.0};
     bool layout_dirty{true};
     bool render_dirty{true};
     LayoutSize last_viewport{0.0, 0.0};
@@ -163,13 +270,16 @@ struct UiControlHost::Impl {
             }
         }
         s.component = elem.handle;
-        s.role = toSemanticRole(elem.spec.kind);
+        s.role = toSemanticRole(elem.spec);
         s.name = elem.spec.text.empty() ? elem.spec.id : elem.spec.text;
         s.bounds = elem.arranged_bounds;
         SemanticState st = SemanticState::none;
         if (elem.spec.enabled) st = st | SemanticState::enabled;
         if (elem.spec.id == focused_id) st = st | SemanticState::focused;
         if (elem.spec.checked) st = st | SemanticState::checked;
+        if (effectiveControlKind(elem.spec) == UiControlKind::expander) {
+            st = st | (elem.spec.expanded ? SemanticState::expanded : SemanticState::collapsed);
+        }
         s.state = st;
         s.actions = elem.spec.focusable
             ? (SemanticAction::focus | SemanticAction::invoke)
@@ -223,6 +333,9 @@ Result<ComponentHandle> UiControlHost::createElement(UiElementSpec spec) {
     rec.properties["text"] = StateValue{rec.spec.text};
     rec.properties["enabled"] = StateValue{rec.spec.enabled};
     rec.properties["checked"] = StateValue{rec.spec.checked};
+    rec.properties["expanded"] = StateValue{rec.spec.expanded};
+    rec.properties["numeric_value"] = StateValue{rec.spec.numeric_value};
+    rec.properties["selected_index"] = StateValue{static_cast<std::int64_t>(rec.spec.selected_index)};
     rec.properties["progress"] = StateValue{rec.spec.progress};
 
     impl_->elements.push_back(std::move(rec));
@@ -309,6 +422,21 @@ Result<void> UiControlHost::setProperty(std::string_view id, std::string_view pr
         if (const auto* b = std::get_if<bool>(&value)) elem->spec.enabled = *b;
     } else if (prop_name == "checked") {
         if (const auto* b = std::get_if<bool>(&value)) elem->spec.checked = *b;
+    } else if (prop_name == "expanded") {
+        if (const auto* b = std::get_if<bool>(&value)) elem->spec.expanded = *b;
+    } else if (prop_name == "numeric_value") {
+        if (const auto* d = std::get_if<double>(&value)) {
+            elem->spec.numeric_value = std::clamp(*d, elem->spec.min_value, elem->spec.max_value);
+            const double span = elem->spec.max_value - elem->spec.min_value;
+            if (span > 0.0) {
+                elem->spec.progress = (elem->spec.numeric_value - elem->spec.min_value) / span;
+                elem->properties["progress"] = StateValue{elem->spec.progress};
+            }
+        }
+    } else if (prop_name == "selected_index") {
+        if (const auto* idx = std::get_if<std::int64_t>(&value); idx && *idx >= 0) {
+            elem->spec.selected_index = static_cast<std::size_t>(*idx);
+        }
     } else if (prop_name == "progress") {
         if (const auto* d = std::get_if<double>(&value)) elem->spec.progress = *d;
     } else if (prop_name == "width") {
@@ -389,6 +517,22 @@ Result<std::size_t> UiControlHost::mountGxmlPackage(
     return created;
 }
 
+Result<void> UiControlHost::setDpiScale(double dpi_scale) {
+    if (!std::isfinite(dpi_scale) || dpi_scale < 0.5 || dpi_scale > 4.0) {
+        return std::unexpected(ErrorCode::invalid_argument);
+    }
+    if (impl_->dpi_scale != dpi_scale) {
+        impl_->dpi_scale = dpi_scale;
+        impl_->layout_dirty = true;
+        impl_->render_dirty = true;
+    }
+    return {};
+}
+
+double UiControlHost::dpiScale() const noexcept {
+    return impl_->dpi_scale;
+}
+
 Result<LayoutFrame> UiControlHost::layout(LayoutSize viewport) {
     if (!std::isfinite(viewport.width) || !std::isfinite(viewport.height) ||
         viewport.width <= 0.0 || viewport.height <= 0.0) {
@@ -411,6 +555,9 @@ Result<LayoutFrame> UiControlHost::layout(LayoutSize viewport) {
         LayoutNode ln{};
         ln.component = impl_->elements[i].handle;
         ln.style = impl_->elements[i].spec.layout_style;
+        if (i == 0 || effectiveControlKind(impl_->elements[i].spec) == UiControlKind::panel) {
+            ln.style.kind = toLayoutKind(impl_->elements[i].spec.layout_mode, ln.style.kind);
+        }
         if (i == 0) {
             if (!ln.style.preferred_width) ln.style.preferred_width = viewport.width;
             if (!ln.style.preferred_height) ln.style.preferred_height = viewport.height;
@@ -448,13 +595,23 @@ Result<DisplayList> UiControlHost::buildDisplayListForViewport(LayoutSize viewpo
     std::vector<RenderNode> rnodes;
     rnodes.reserve(impl_->elements.size());
     for (const auto& elem : impl_->elements) {
+        const UiControlKind ck = effectiveControlKind(elem.spec);
         ControlTemplateRenderContext ctx{};
-        ctx.kind = elem.spec.kind;
+        ctx.kind = toTemplateKind(ck, elem.spec.kind);
         ctx.bounds = LayoutRect{0.0, 0.0, elem.arranged_bounds.width, elem.arranged_bounds.height};
-        ctx.label = elem.spec.text;
+        if (ck == UiControlKind::password_box) {
+            ctx.label = std::string(elem.spec.text.size(), '*');
+        } else if ((ck == UiControlKind::combo_box || ck == UiControlKind::list_box || ck == UiControlKind::tab_control) &&
+                   elem.spec.selected_index < elem.spec.items.size()) {
+            ctx.label = elem.spec.items[elem.spec.selected_index];
+        } else if (ck == UiControlKind::numeric_up_down) {
+            ctx.label = std::to_string(static_cast<long long>(std::llround(elem.spec.numeric_value)));
+        } else {
+            ctx.label = elem.spec.text;
+        }
         ctx.icon_key = elem.spec.icon_name;
         ctx.state = impl_->computeVisualState(elem);
-        ctx.checked = elem.spec.checked;
+        ctx.checked = elem.spec.checked || (ck == UiControlKind::expander && elem.spec.expanded);
         ctx.progress_ratio = elem.spec.progress;
         ctx.font = font_id;
         auto draws = impl_->templates->renderControl(
@@ -522,11 +679,35 @@ Result<void> UiControlHost::dispatchPointerUp(double x, double y) {
     auto* elem = impl_->findElem(active_id);
     if (!elem || !elem->spec.enabled) return {};
     if (containsPoint(elem->arranged_bounds, x, y)) {
-        if (elem->spec.kind == TemplateControlKind::check_box) {
+        const UiControlKind ck = effectiveControlKind(elem->spec);
+        if (ck == UiControlKind::check_box || ck == UiControlKind::toggle_button) {
             elem->spec.checked = !elem->spec.checked;
             elem->properties["checked"] = StateValue{elem->spec.checked};
             impl_->syncSemanticNode(*elem);
             impl_->emit(UiEvent{UiEventKind::value_changed, elem->spec.id, x, y, 0, KeyModifiers::none, StateValue{elem->spec.checked}});
+        } else if (ck == UiControlKind::radio_button) {
+            for (auto& other : impl_->elements) {
+                if (effectiveControlKind(other.spec) == UiControlKind::radio_button &&
+                    other.spec.radio_group == elem->spec.radio_group) {
+                    other.spec.checked = (other.spec.id == elem->spec.id);
+                    other.properties["checked"] = StateValue{other.spec.checked};
+                    impl_->syncSemanticNode(other);
+                }
+            }
+            impl_->emit(UiEvent{UiEventKind::value_changed, elem->spec.id, x, y, 0, KeyModifiers::none, StateValue{true}});
+        } else if (ck == UiControlKind::expander) {
+            elem->spec.expanded = !elem->spec.expanded;
+            elem->properties["expanded"] = StateValue{elem->spec.expanded};
+            impl_->layout_dirty = true;
+            impl_->syncSemanticNode(*elem);
+            impl_->emit(UiEvent{UiEventKind::value_changed, elem->spec.id, x, y, 0, KeyModifiers::none, StateValue{elem->spec.expanded}});
+        } else if (ck == UiControlKind::slider && elem->arranged_bounds.width > 0.0) {
+            const double ratio = std::clamp((x - elem->arranged_bounds.x) / elem->arranged_bounds.width, 0.0, 1.0);
+            elem->spec.progress = ratio;
+            elem->spec.numeric_value = elem->spec.min_value + ratio * (elem->spec.max_value - elem->spec.min_value);
+            elem->properties["progress"] = StateValue{elem->spec.progress};
+            elem->properties["numeric_value"] = StateValue{elem->spec.numeric_value};
+            impl_->emit(UiEvent{UiEventKind::value_changed, elem->spec.id, x, y, 0, KeyModifiers::none, StateValue{elem->spec.numeric_value}});
         }
         impl_->emit(UiEvent{UiEventKind::click, elem->spec.id, x, y, 0, KeyModifiers::none, std::nullopt});
     }
@@ -552,16 +733,72 @@ Result<void> UiControlHost::dispatchKeyDown(KeyCode key, KeyModifiers modifiers)
     auto* elem = impl_->findElem(impl_->focused_id);
     if (!elem || !elem->spec.enabled) return {};
 
+    const UiControlKind ck = effectiveControlKind(elem->spec);
     impl_->emit(UiEvent{UiEventKind::key_down, elem->spec.id, 0.0, 0.0, key, modifiers, std::nullopt});
+    if (key == kBackspaceKey &&
+        (ck == UiControlKind::text_box || ck == UiControlKind::password_box || ck == UiControlKind::search_box)) {
+        if (!elem->spec.text.empty()) {
+            elem->spec.text.pop_back();
+            elem->properties["text"] = StateValue{elem->spec.text};
+            impl_->syncSemanticNode(*elem);
+            impl_->render_dirty = true;
+            impl_->emit(UiEvent{UiEventKind::value_changed, elem->spec.id, 0.0, 0.0, key, modifiers, StateValue{elem->spec.text}});
+        }
+        return {};
+    }
+    if ((ck == UiControlKind::numeric_up_down || ck == UiControlKind::slider) &&
+        (key == kUpKey || key == kRightKey || key == kDownKey || key == kLeftKey)) {
+        const double delta = (key == kUpKey || key == kRightKey) ? elem->spec.step : -elem->spec.step;
+        elem->spec.numeric_value = std::clamp(elem->spec.numeric_value + delta, elem->spec.min_value, elem->spec.max_value);
+        const double span = elem->spec.max_value - elem->spec.min_value;
+        elem->spec.progress = (span > 0.0) ? ((elem->spec.numeric_value - elem->spec.min_value) / span) : 0.0;
+        elem->properties["numeric_value"] = StateValue{elem->spec.numeric_value};
+        elem->properties["progress"] = StateValue{elem->spec.progress};
+        impl_->render_dirty = true;
+        impl_->emit(UiEvent{UiEventKind::value_changed, elem->spec.id, 0.0, 0.0, key, modifiers, StateValue{elem->spec.numeric_value}});
+        return {};
+    }
+    if ((ck == UiControlKind::combo_box || ck == UiControlKind::list_box || ck == UiControlKind::tab_control) &&
+        !elem->spec.items.empty() && (key == kDownKey || key == kUpKey || key == kRightKey || key == kLeftKey)) {
+        const bool inc = (key == kDownKey || key == kRightKey);
+        if (inc) elem->spec.selected_index = (elem->spec.selected_index + 1u) % elem->spec.items.size();
+        else elem->spec.selected_index = (elem->spec.selected_index == 0u) ? (elem->spec.items.size() - 1u) : (elem->spec.selected_index - 1u);
+        elem->properties["selected_index"] = StateValue{static_cast<std::int64_t>(elem->spec.selected_index)};
+        impl_->render_dirty = true;
+        impl_->emit(UiEvent{UiEventKind::value_changed, elem->spec.id, 0.0, 0.0, key, modifiers, StateValue{static_cast<std::int64_t>(elem->spec.selected_index)}});
+        return {};
+    }
     if (key == kEnterKey || key == kSpaceKey) {
-        if (elem->spec.kind == TemplateControlKind::check_box) {
+        if (ck == UiControlKind::check_box || ck == UiControlKind::toggle_button) {
             elem->spec.checked = !elem->spec.checked;
             elem->properties["checked"] = StateValue{elem->spec.checked};
             impl_->syncSemanticNode(*elem);
             impl_->emit(UiEvent{UiEventKind::value_changed, elem->spec.id, 0.0, 0.0, key, modifiers, StateValue{elem->spec.checked}});
+        } else if (ck == UiControlKind::expander) {
+            elem->spec.expanded = !elem->spec.expanded;
+            elem->properties["expanded"] = StateValue{elem->spec.expanded};
+            impl_->layout_dirty = true;
+            impl_->syncSemanticNode(*elem);
+            impl_->emit(UiEvent{UiEventKind::value_changed, elem->spec.id, 0.0, 0.0, key, modifiers, StateValue{elem->spec.expanded}});
         }
         impl_->emit(UiEvent{UiEventKind::click, elem->spec.id, 0.0, 0.0, key, modifiers, std::nullopt});
     }
+    return {};
+}
+
+Result<void> UiControlHost::dispatchTextInput(std::string_view utf8_text) {
+    if (impl_->focused_id.empty() || utf8_text.empty()) return {};
+    auto* elem = impl_->findElem(impl_->focused_id);
+    if (!elem || !elem->spec.enabled) return {};
+    const UiControlKind ck = effectiveControlKind(elem->spec);
+    if (ck != UiControlKind::text_box && ck != UiControlKind::password_box && ck != UiControlKind::search_box) {
+        return {};
+    }
+    elem->spec.text.append(utf8_text);
+    elem->properties["text"] = StateValue{elem->spec.text};
+    impl_->syncSemanticNode(*elem);
+    impl_->render_dirty = true;
+    impl_->emit(UiEvent{UiEventKind::value_changed, elem->spec.id, 0.0, 0.0, 0, KeyModifiers::none, StateValue{elem->spec.text}});
     return {};
 }
 

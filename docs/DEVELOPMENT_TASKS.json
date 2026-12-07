@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P27-02",
+  "focus": "P27-03",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3346,16 +3346,19 @@
       "id": "P27-02",
       "phase": "P27",
       "title": "기본·선택 컨트롤 및 12종 레이아웃 실제 UI 통합",
-      "status": "planned",
+      "status": "done",
       "scope": "extended_controls 16종 + 기본/선택 컨트롤 및 extended_layouts 4종을 공통 UI Tree·Input·Render·DPI·테마·접근성 파이프라인에 실제 연결",
       "prerequisites": [
         "P27-01"
       ],
       "acceptance": "각 컨트롤의 실제 입력·포커스·렌더링·DPI·테마·접근성 통합 검증 통과",
-      "tests": "UI 컨트롤 통합 CTest 및 WARP/물리 GPU 렌더링 검증",
-      "evidence": [],
+      "tests": "core_ui_control_runtime_contracts PASS (0.04s) + sdk_ui_controls_integration_warp PASS (WARP validation=true, elements=9, semantic_nodes=9, distinct_states=4/4) + GTX 1660 SUPER Hardware validation=true PASS (4/4) + test_p19_public_api_audit.py 3/3 PASS (headers=59, symbols=587, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS",
+      "evidence": [
+        "P27_00_INTEGRATION_AUDIT.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료(2026-12-07): UiControlHost에 31종 UiControlKind 및 12종 UiLayoutMode 통합, RadioButton 그룹 단일 선택·ToggleButton·PasswordBox 텍스트 입력/Backspace/마스킹·NumericUpDown/Slider 키보드/포인터 증감·Expander 접기/펼치기·ComboBox/ListBox/TabControl 선택 순환·setDpiScale() 구현. WARP(validation=true) 및 실제 물리 GPU GTX 1660 SUPER(validation=true)에서 입력 전/후·테마 전환·DPI 1.5 전환 4단계 고유 GPU 픽셀 지문 및 접근성 동기화 검증 완료."
     },
     {
       "id": "P27-03",

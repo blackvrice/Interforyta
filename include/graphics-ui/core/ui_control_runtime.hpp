@@ -70,18 +70,79 @@ private:
     std::unordered_map<std::string, PropertyMetadata> props_;
 };
 
+// 공통 런타임 UI 컨트롤 종류(기본·선택·데이터·레이아웃 컨테이너 통합)다.
+enum class UiControlKind : std::uint8_t {
+    panel = 0,
+    button,
+    toggle_button,
+    repeat_button,
+    check_box,
+    radio_button,
+    text_box,
+    password_box,
+    numeric_up_down,
+    slider,
+    range_slider,
+    progress_bar,
+    spinner,
+    separator,
+    image,
+    icon,
+    hyperlink,
+    expander,
+    combo_box,
+    list_box,
+    tree_view,
+    data_grid,
+    property_grid,
+    tab_control,
+    date_picker,
+    time_picker,
+    calendar,
+    color_picker,
+    font_picker,
+    search_box,
+    breadcrumb,
+};
+
+// 공통 12종 레이아웃 배치 모드다.
+enum class UiLayoutMode : std::uint8_t {
+    flow_column = 0,
+    flow_row,
+    grid,
+    flex_row,
+    flex_column,
+    wrap_panel,
+    uniform_grid,
+    dock_panel,
+    split_view,
+    absolute_canvas,
+    scroll_view,
+    overlay_panel,
+};
+
 // 공통 컨트롤 생성 스펙(C++ 및 GXML 공용)이다.
 struct UiElementSpec {
     std::string id;
     std::string parent_id;
     TemplateControlKind kind{TemplateControlKind::button};
+    std::optional<UiControlKind> control_kind;
+    UiLayoutMode layout_mode{UiLayoutMode::flow_column};
     std::string class_name;
     std::string text;
     std::string icon_name;
+    std::string radio_group;
+    std::vector<std::string> items;
+    std::size_t selected_index{0};
     LayoutStyle layout_style{};
+    double min_value{0.0};
+    double max_value{100.0};
+    double step{1.0};
+    double numeric_value{0.0};
     bool focusable{true};
     bool enabled{true};
     bool checked{false};
+    bool expanded{false};
     double progress{0.0};
 };
 
@@ -119,18 +180,21 @@ public:
         const std::unordered_map<std::string, bool>& bool_flags,
         const std::unordered_map<std::string, std::vector<std::string>>& repeat_lists);
 
-    // 4) Layout Invalidation, Measure/Arrange & DisplayList Render.
+    // 4) Layout Invalidation, DPI, Measure/Arrange & DisplayList Render.
+    [[nodiscard]] Result<void> setDpiScale(double dpi_scale);
+    [[nodiscard]] double dpiScale() const noexcept;
     [[nodiscard]] Result<LayoutFrame> layout(LayoutSize viewport);
     [[nodiscard]] std::uint64_t layoutPassCount() const noexcept;
     [[nodiscard]] Result<DisplayList> buildDisplayListForViewport(LayoutSize viewport, FontId font_id = 1);
 
-    // 5) Hit Testing, Input Routing, Pointer Capture, Focus, Keyboard Navigation & Events.
+    // 5) Hit Testing, Input Routing, Pointer Capture, Focus, Keyboard/Text Input & Events.
     [[nodiscard]] std::optional<std::string> hitTest(double x, double y) const;
     void onEvent(std::string_view element_id, UiEventKind kind, UiEventHandler handler);
     [[nodiscard]] Result<void> dispatchPointerMove(double x, double y);
     [[nodiscard]] Result<void> dispatchPointerDown(double x, double y);
     [[nodiscard]] Result<void> dispatchPointerUp(double x, double y);
     [[nodiscard]] Result<void> dispatchKeyDown(KeyCode key, KeyModifiers modifiers = KeyModifiers::none);
+    [[nodiscard]] Result<void> dispatchTextInput(std::string_view utf8_text);
     [[nodiscard]] Result<void> setFocus(std::string_view id);
     [[nodiscard]] std::string focusedElementId() const;
     [[nodiscard]] std::string capturedElementId() const;
