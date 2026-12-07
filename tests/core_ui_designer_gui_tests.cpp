@@ -105,9 +105,67 @@ int main() {
     expect(static_cast<bool>(ws.redo()), "Redo restored ControlTemplate");
     expect(ws.gxmlSource() == gxml_before_undo, "Redo restored exact GXML source");
 
+    // 7) P31-03: 양방향 소스 동기화(유효 -> 오류 -> 수정 왕복) + 사용자 주석(<!-- -->, /* */) + @keyframes 보존 검증.
+    {
+        const std::string commented_gxml =
+            "<!-- Main Window Comment -->\n"
+            "<Window id=\"syncWin\" x=\"16\" y=\"16\" width=\"480\" height=\"320\">\n"
+            "  <!-- Primary Action Comment -->\n"
+            "  <Button id=\"syncBtn\" label=\"Start\" x=\"24\" y=\"40\" width=\"120\" height=\"36\"/>\n"
+            "</Window>";
+        const std::string commented_gcss =
+            "/* Brand Theme Styles */\n"
+            "@keyframes fadeIn { from { opacity: 0.0; } to { opacity: 1.0; } }\n"
+            "/* Button Accent Comment */\n"
+            "Button { background: #1e293b; color: #f8fafc; }\n";
+
+        expect(static_cast<bool>(ws.loadDocument(commented_gxml, commented_gcss)), "Loaded commented GXML/GCSS with @keyframes");
+        // 시각적 편집 후 GXML/GCSS 사용자 주석 및 @keyframes 100% 보존 확인.
+        expect(static_cast<bool>(ws.editProperty("syncBtn", "label", "Launch")), "Visual property edit with comments succeeded");
+        expect(static_cast<bool>(ws.editStyle("Button", "background", "#0ea5e9")), "Visual style edit with comments succeeded");
+        expect(ws.gxmlSource().find("<!-- Main Window Comment -->") != std::string::npos &&
+               ws.gxmlSource().find("<!-- Primary Action Comment -->") != std::string::npos,
+               "GXML user comments preserved after visual edit");
+        expect(ws.gcssSource().find("/* Brand Theme Styles */") != std::string::npos &&
+               ws.gcssSource().find("/* Button Accent Comment */") != std::string::npos &&
+               ws.gcssSource().find("@keyframes fadeIn") != std::string::npos,
+               "GCSS user comments & @keyframes preserved after visual edit");
+
+        // 유효 -> 오류 소스 입력 시 마지막 정상 상태·리비전·주석 100% 보존 + 진단 반환.
+        const std::uint64_t good_rev = ws.revision();
+        const std::string good_gxml = ws.gxmlSource();
+        const std::string good_gcss = ws.gcssSource();
+
+        const auto err_sync = ws.syncFromSourceEdit(
+            "<!-- Broken -->\n<Window id=\"syncWin\"><Button id=\"syncBtn\"></Window>",
+            "/* Broken GCSS */\nButton { background: #222; ");
+        expect(!err_sync.synced && err_sync.preserved_last_good &&
+               err_sync.active_revision == good_rev && err_sync.diagnostics.hasErrors(),
+               "Invalid source edit rejected with diagnostics and last-good preserved");
+        expect(ws.revision() == good_rev && ws.gxmlSource() == good_gxml && ws.gcssSource() == good_gcss,
+               "Last-good GXML/GCSS/revision untouched after invalid edit");
+
+        // 오류 -> 수정(유효) 소스 입력 시 즉시 동기화 복원 + 사용자 주석 유지.
+        const std::string fixed_gxml =
+            "<!-- Main Window Comment -->\n"
+            "<Window id=\"syncWin\" x=\"16\" y=\"16\" width=\"480\" height=\"320\">\n"
+            "  <!-- Fixed Action Comment -->\n"
+            "  <Button id=\"syncBtn\" label=\"Recovered\" x=\"24\" y=\"40\" width=\"120\" height=\"36\"/>\n"
+            "</Window>";
+        const auto ok_sync = ws.syncFromSourceEdit(fixed_gxml, good_gcss);
+        expect(ok_sync.synced && !ok_sync.preserved_last_good &&
+               ok_sync.active_revision > good_rev && !ok_sync.diagnostics.hasErrors(),
+               "Fixed source edit resynchronized cleanly");
+        expect(ws.gxmlSource().find("<!-- Fixed Action Comment -->") != std::string::npos,
+               "Recovered GXML preserved user comments");
+        expect(static_cast<bool>(ws.selectNode("syncBtn", false)) &&
+               ws.inspectorSnapshot().properties.at("label") == "Recovered",
+               "Inspector reflected recovered label after valid->error->fix roundtrip");
+    }
+
     if (g_failures == 0) {
         std::cout << "core_ui_designer_gui_contracts PASS (toolbox=" << ws.toolbox().size()
-                  << ", inspectors=6/6, snap_multi_select=true, split_view=true, undo_redo=true)\n";
+                  << ", inspectors=6/6, snap_multi_select=true, split_view=true, undo_redo=true, bidirectional_sync_comments=true)\n";
         return 0;
     }
     std::cerr << "core_ui_designer_gui_contracts FAILED (" << g_failures << " failures)\n";

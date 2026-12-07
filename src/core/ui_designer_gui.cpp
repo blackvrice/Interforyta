@@ -129,6 +129,51 @@ Result<std::uint64_t> UiDesignerWorkspace::loadDocument(std::string_view gxml_so
     return *rev;
 }
 
+DesignerSourceSyncResult UiDesignerWorkspace::syncFromSourceEdit(
+    std::string_view candidate_gxml,
+    std::string_view candidate_gcss) {
+    DesignerSourceSyncResult res{};
+    res.diagnostics = analyzeGxmlGcssWithDiagnostics("design.gxml", candidate_gxml, "design.gcss", candidate_gcss);
+
+    // 문법 오류가 있거나 런타임 파서가 거부하면 마지막 정상 문서·프리뷰·리비전을 100% 보존한다.
+    if (res.diagnostics.hasErrors() || !parseGxmlGcssRuntime(candidate_gxml, candidate_gcss)) {
+        res.synced = false;
+        res.preserved_last_good = true;
+        res.active_revision = engine_->revision();
+        return res;
+    }
+
+    // 유효한 소스 변경을 단일 트랜잭션 패치로 적용하여 Undo/Redo 이력 및 사용자 주석을 보존한다.
+    std::vector<DesignerTextPatch> patches;
+    if (candidate_gxml != engine_->gxmlSource()) {
+        patches.push_back(DesignerTextPatch{
+            DesignerSourceKind::gxml, 0, engine_->gxmlSource().size(), std::string(candidate_gxml)});
+    }
+    if (candidate_gcss != engine_->gcssSource()) {
+        patches.push_back(DesignerTextPatch{
+            DesignerSourceKind::gcss, 0, engine_->gcssSource().size(), std::string(candidate_gcss)});
+    }
+    if (!patches.empty()) {
+        auto tx = engine_->applyPatches(
+            engine_->revision(),
+            std::move(patches),
+            [](std::string_view gxml, std::string_view gcss) {
+                return static_cast<bool>(parseGxmlGcssRuntime(gxml, gcss));
+            });
+        if (!tx || !syncPreviewFromEngine()) {
+            res.synced = false;
+            res.preserved_last_good = true;
+            res.active_revision = engine_->revision();
+            return res;
+        }
+    }
+
+    res.synced = true;
+    res.preserved_last_good = false;
+    res.active_revision = engine_->revision();
+    return res;
+}
+
 Result<std::uint64_t> UiDesignerWorkspace::dropToolboxItem(
     std::string_view parent_id,
     std::string_view tag,

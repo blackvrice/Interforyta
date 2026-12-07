@@ -46,6 +46,7 @@ std::string buildManifestJson(const ThemeProfile& p, std::string_view pkg_versio
 
 struct ThemeDesignerSession::Impl {
     ThemeProfile current;
+    std::string preserved_tokens_gcss;
     std::string controls_gcss;
     std::string templates_gxml;
     std::vector<ThemeProfile> undo_stack;
@@ -219,25 +220,82 @@ Result<void> ThemeDesignerSession::redo() {
 }
 
 std::string ThemeDesignerSession::exportTokensGcss() const {
-    std::string out = exportThemeProfileToTokensGcss(impl_->current);
+    std::string canonical = exportThemeProfileToTokensGcss(impl_->current);
     // 기존 대문자 hex 계약(#0E121C) 호환을 위해 #RRGGBB 리터럴을 대문자로 정규화.
-    for (std::size_t i = 0; i + 7 <= out.size(); ++i) {
-        if (out[i] == '#') {
+    for (std::size_t i = 0; i + 7 <= canonical.size(); ++i) {
+        if (canonical[i] == '#') {
             bool hex6 = true;
             for (std::size_t j = 1; j <= 6; ++j) {
-                if (!std::isxdigit(static_cast<unsigned char>(out[i + j]))) {
+                if (!std::isxdigit(static_cast<unsigned char>(canonical[i + j]))) {
                     hex6 = false;
                     break;
                 }
             }
             if (hex6) {
                 for (std::size_t j = 1; j <= 6; ++j) {
-                    out[i + j] = static_cast<char>(std::toupper(static_cast<unsigned char>(out[i + j])));
+                    canonical[i + j] = static_cast<char>(std::toupper(static_cast<unsigned char>(canonical[i + j])));
                 }
             }
         }
     }
-    return out;
+
+    // 사용자 주석(/* ... */)이 포함된 원본 tokens.gcss가 있으면 해당 토큰 값만 인플레이스 패치해 주석을 보존한다.
+    if (impl_->preserved_tokens_gcss.empty()) {
+        return canonical;
+    }
+
+    // canonical에서 "--key" -> "value" 맵 추출.
+    std::unordered_map<std::string, std::string> latest_tokens;
+    {
+        std::size_t pos = 0;
+        while (pos < canonical.size()) {
+            const std::size_t ts = canonical.find("--", pos);
+            if (ts == std::string::npos) break;
+            const std::size_t col = canonical.find(':', ts);
+            const std::size_t semi = (col == std::string::npos) ? std::string::npos : canonical.find(';', col);
+            if (col == std::string::npos || semi == std::string::npos) break;
+            std::string k = canonical.substr(ts, col - ts);
+            while (!k.empty() && std::isspace(static_cast<unsigned char>(k.back()))) k.pop_back();
+            std::size_t vs = col + 1;
+            while (vs < semi && std::isspace(static_cast<unsigned char>(canonical[vs]))) ++vs;
+            std::size_t ve = semi;
+            while (ve > vs && std::isspace(static_cast<unsigned char>(canonical[ve - 1]))) --ve;
+            latest_tokens[std::move(k)] = canonical.substr(vs, ve - vs);
+            pos = semi + 1;
+        }
+    }
+
+    std::string patched = impl_->preserved_tokens_gcss;
+    std::size_t p = 0;
+    while (p < patched.size()) {
+        // 주석(/* ... */) 구간은 그대로 건너뛰어 절대 훼손하지 않는다.
+        if (p + 1 < patched.size() && patched[p] == '/' && patched[p + 1] == '*') {
+            const std::size_t end_c = patched.find("*/", p + 2);
+            if (end_c == std::string::npos) break;
+            p = end_c + 2;
+            continue;
+        }
+        if (p + 1 < patched.size() && patched[p] == '-' && patched[p + 1] == '-') {
+            const std::size_t col = patched.find(':', p);
+            const std::size_t semi = (col == std::string::npos) ? std::string::npos : patched.find(';', col);
+            if (col != std::string::npos && semi != std::string::npos) {
+                std::string k = patched.substr(p, col - p);
+                while (!k.empty() && std::isspace(static_cast<unsigned char>(k.back()))) k.pop_back();
+                const auto it = latest_tokens.find(k);
+                if (it != latest_tokens.end()) {
+                    std::size_t vs = col + 1;
+                    while (vs < semi && std::isspace(static_cast<unsigned char>(patched[vs]))) ++vs;
+                    patched.replace(vs, semi - vs, it->second);
+                    p = vs + it->second.size() + 1;
+                    continue;
+                }
+                p = semi + 1;
+                continue;
+            }
+        }
+        ++p;
+    }
+    return patched;
 }
 
 Result<void> ThemeDesignerSession::applyTokensGcss(std::string_view gcss_source, const ThemeManager& base_manager) {
@@ -251,11 +309,12 @@ Result<void> ThemeDesignerSession::applyTokensGcss(std::string_view gcss_source,
     probe.tokens_gcss = std::string(gcss_source);
     probe.license_text = "Designer Live Session";
 
-    // 사전 파싱 검증이 실패하면 직전 정상 상태와 리비전을 전혀 건드리지 않고 오류를 반환한다.
+    // 사전 파싱 검증이 실패하면 직전 정상 상태와 리비전·주석 포함 원본을 전혀 건드리지 않고 오류를 반환한다.
     auto parsed = loadThemeFromPackageBundle(probe, base_manager);
     if (!parsed) {
         return std::unexpected(parsed.error());
     }
+    impl_->preserved_tokens_gcss = std::string(gcss_source);
     impl_->commitChange(std::move(parsed.value()));
     return {};
 }

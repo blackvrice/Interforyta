@@ -4,7 +4,7 @@
 
 - **패키지 / 타깃:** `GraphicsUI` / `GraphicsUI::Core` (`namespace graphics_ui::core`)
 - **버전:** `1.0.0` (기본 SDK 모드: `SNAPSHOT`)
-- **공개 헤더 수:** `66`개 · **공개 심볼 수:** `646`개
+- **공개 헤더 수:** `66`개 · **공개 심볼 수:** `647`개
 - **관련 문서:** [빠른 시작 튜토리얼](QUICKSTART_TUTORIAL.md) · [지원 매트릭스 및 마이그레이션](MIGRATION_AND_SUPPORT.md) · [API/ABI/SemVer 정책](P19_API_ABI_SEMVER_POLICY.md)
 
 ## 1. Foundation, Tree, State & Resources
@@ -399,10 +399,10 @@
 - **enum_class:** `UiControlKind`, `UiEventKind`, `UiLayoutMode`
 - **using:** `UiCustomDrawCallback`, `UiEventHandler`
 
-### [`<graphics-ui/core/ui_designer_gui.hpp>`](../include/graphics-ui/core/ui_designer_gui.hpp) (6 symbols)
+### [`<graphics-ui/core/ui_designer_gui.hpp>`](../include/graphics-ui/core/ui_designer_gui.hpp) (7 symbols)
 
 - **class:** `UiDesignerWorkspace`
-- **struct:** `DesignerHierarchyNode`, `DesignerInspectorSnapshot`, `DesignerSnapConfig`, `DesignerToolboxItem`
+- **struct:** `DesignerHierarchyNode`, `DesignerInspectorSnapshot`, `DesignerSnapConfig`, `DesignerSourceSyncResult`, `DesignerToolboxItem`
 - **enum_class:** `DesignerViewMode`
 
 ### [`<graphics-ui/core/unified_dialog.hpp>`](../include/graphics-ui/core/unified_dialog.hpp) (12 symbols)

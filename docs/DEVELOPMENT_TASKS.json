@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P31-03",
+  "focus": "P31-04",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3942,7 +3942,7 @@
       "id": "P31-03",
       "phase": "P31",
       "title": "Designer/Theme Designer 양방향 소스 동기화 (주석 보존 및 오류 복원)",
-      "status": "planned",
+      "status": "done",
       "scope": "GXML/GCSS/Template/Animation 소스<->시각적 편집기 양방향 동기화, 잘못된 문법 시 마지막 정상 상태 보존, 사용자 주석 최대한 유지",
       "prerequisites": [
         "P31-01",
@@ -3950,9 +3950,11 @@
       ],
       "acceptance": "유효->오류->수정 왕복 동기화 및 주석 보존 회귀 통과",
       "tests": "양방향 동기화 CTest",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료 (2026-12-07). UiDesignerWorkspace::syncFromSourceEdit()(유효->오류->수정 왕복 동기화, 오류 시 진단 반환 + 마지막 정상 문서·프리뷰·리비전 100% 보존), ThemeDesignerSession 인플레이스 주석 보존 토큰 패치(/* ... */ 사용자 주석 유지), gxml_advanced.cpp/gxml_diagnostics.cpp의 GCSS /* ... */ 주석 처리 및 @keyframes from/to 키워드 지원을 구현. CTest 4/4 PASS(core_ui_designer_gui_contracts: bidirectional_sync_comments=true, core_theme_designer_contracts: comment_preservation=true, core_designer_engine_contracts, sdk_ui_controls_integration_warp), 공개 API 감사 3/3 PASS(headers=66, symbols=647, violations=0), Core 설치 4/4 PASS."
     },
     {
       "id": "P31-04",

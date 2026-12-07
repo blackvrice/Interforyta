@@ -164,12 +164,55 @@ int main() {
                 expect(static_cast<bool>(from_gurc) && *from_gurc == s->currentProfile(),
                        "Reloaded GURC v1 bundle matches ThemeDesignerSession profile 100%");
             }
+
+            // 7) P31-03: Theme Designer 양방향 동기화 — 사용자 주석(/* ... */) 보존 및 유효->오류->수정 복원.
+            const std::string commented_tokens =
+                "/* Company Brand Palette Header */\n"
+                ":root {\n"
+                "  /* Background & Surface */\n"
+                "  --color-background: #141824;\n"
+                "  --color-surface: #1E2436;\n"
+                "  --color-accent: #38BDF8;\n"
+                "  --color-text-primary: #F8FAFC;\n"
+                "}\n";
+            expect(static_cast<bool>(s->applyTokensGcss(commented_tokens, mgr)),
+                   "Applied commented tokens.gcss to ThemeDesignerSession");
+            // 시각적 슬롯 편집 후에도 사용자 주석 100% 보존 & 변경된 값 인플레이스 반영.
+            expect(static_cast<bool>(s->setColorSlot(ThemeColorSlot::accent, RenderColor{244, 63, 94, 255})),
+                   "Visual accent edit after commented GCSS");
+            const std::string exported_with_comments = s->exportTokensGcss();
+            expect(exported_with_comments.find("/* Company Brand Palette Header */") != std::string::npos &&
+                   exported_with_comments.find("/* Background & Surface */") != std::string::npos &&
+                   exported_with_comments.find("--color-accent: #F43F5E;") != std::string::npos,
+                   "Theme Designer preserved /* ... */ comments while updating edited token in-place");
+
+            // 오류 입력 시 마지막 정상 상태·리비전·주석 100% 보존 -> 수정 후 복원.
+            const std::uint64_t t_rev = s->revision();
+            expect(!s->applyTokensGcss("/* Broken */ :root { --color-accent: #ZZZZZZ; }", mgr),
+                   "Invalid tokens.gcss rejected");
+            expect(!s->setControlsGcss("Button { background: "), "Invalid controls.gcss rejected");
+            expect(!s->setTemplatesGxml("<ControlTemplate><Broken></ControlTemplate>"), "Invalid templates.gxml rejected");
+            expect(s->revision() == t_rev &&
+                   s->exportTokensGcss().find("/* Company Brand Palette Header */") != std::string::npos,
+                   "Last-good theme revision and user comments preserved after invalid edits");
+
+            const std::string fixed_tokens =
+                "/* Company Brand Palette Header (Fixed) */\n"
+                ":root {\n"
+                "  --color-background: #101420;\n"
+                "  --color-accent: #22C55E;\n"
+                "}\n";
+            expect(static_cast<bool>(s->applyTokensGcss(fixed_tokens, mgr)) &&
+                   s->currentProfile().colors.accent == RenderColor{34, 197, 94, 255} &&
+                   s->exportTokensGcss().find("/* Company Brand Palette Header (Fixed) */") != std::string::npos,
+                   "Fixed tokens.gcss recovered cleanly with comments preserved");
+
             fs::remove_all(out_dir, ec);
         }
     }
 
     if (g_failures == 0) {
-        std::cout << "core_theme_designer_contracts PASS (clone, visual edit, undo/redo, 2-way GCSS sync, error preservation, package+AOT export, gui_workspace_disk_reload=true)\n";
+        std::cout << "core_theme_designer_contracts PASS (clone, visual edit, undo/redo, 2-way GCSS sync, error preservation, package+AOT export, gui_workspace_disk_reload=true, comment_preservation=true)\n";
         return 0;
     }
     std::cerr << "core_theme_designer_contracts FAILED (" << g_failures << " failures)\n";

@@ -63,6 +63,14 @@ struct DesignerSnapConfig {
     double grid_size_px{8.0};
 };
 
+// 코드 편집기 <-> 시각적 편집기 양방향 소스 동기화 결과다.
+struct DesignerSourceSyncResult {
+    bool synced{false};
+    bool preserved_last_good{false};
+    std::uint64_t active_revision{0};
+    GxmlDiagnosticReport diagnostics;
+};
+
 // 실제 Graphics UI Designer GUI 편집기(Surface/Toolbox/6대 Inspector/Split View/Snap/Undo/Redo/GPU 렌더)다.
 class UiDesignerWorkspace {
 public:
@@ -76,6 +84,11 @@ public:
 
     // GXML/GCSS 문서를 로드하고 실시간 Design Surface를 동기화한다.
     [[nodiscard]] Result<std::uint64_t> loadDocument(std::string_view gxml_source, std::string_view gcss_source = {});
+
+    // 코드 편집기에서 수정된 GXML/GCSS를 양방향 동기화한다(문법 오류 시 마지막 정상 상태와 주석을 100% 보존).
+    [[nodiscard]] DesignerSourceSyncResult syncFromSourceEdit(
+        std::string_view candidate_gxml,
+        std::string_view candidate_gcss);
 
     // 뷰 모드(Design/Code/Split) 및 그리드 스냅 설정을 제어한다.
     void setViewMode(DesignerViewMode mode) noexcept { view_mode_ = mode; }

@@ -186,6 +186,17 @@ void diagnoseGcss(std::string_view path, std::string_view gcss, std::vector<Gxml
     while (i < gcss.size()) {
         while (i < gcss.size() && std::isspace(static_cast<unsigned char>(gcss[i]))) ++i;
         if (i >= gcss.size()) break;
+        if (gcss.substr(i).starts_with("/*")) {
+            const auto end_comment = gcss.find("*/", i + 2);
+            if (end_comment == std::string_view::npos) {
+                const auto [ln, col] = offsetToLineCol(gcss, i);
+                out.push_back({std::string(path), ln, col, "GCSS001", GxmlDiagnosticSeverity::error,
+                               "Unclosed GCSS comment", {"Add closing '*/'"}});
+                return;
+            }
+            i = end_comment + 2;
+            continue;
+        }
         if (gcss.substr(i).starts_with("@keyframes") || gcss.substr(i).starts_with("@media")) {
             const auto bo = gcss.find('{', i);
             if (bo == std::string_view::npos) {

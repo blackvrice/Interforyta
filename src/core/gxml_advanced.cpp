@@ -471,6 +471,12 @@ Result<void> parseGcss(std::string_view gcss,
     while (i < gcss.size()) {
         while (i < gcss.size() && std::isspace(static_cast<unsigned char>(gcss[i]))) ++i;
         if (i >= gcss.size()) break;
+        if (gcss.substr(i).starts_with("/*")) {
+            const auto end_comment = gcss.find("*/", i + 2);
+            if (end_comment == std::string_view::npos) return std::unexpected(ErrorCode::invalid_argument);
+            i = end_comment + 2;
+            continue;
+        }
 
         if (gcss.substr(i).starts_with("@media")) {
             i += 6;
@@ -574,10 +580,19 @@ Result<void> parseGcss(std::string_view gcss,
                 if (sb == std::string_view::npos || eb == std::string_view::npos) {
                     return std::unexpected(ErrorCode::invalid_argument);
                 }
-                const auto pct = parseDouble(body.substr(k, sb - k));
-                if (!pct) return std::unexpected(ErrorCode::invalid_argument);
+                const auto step_key = trim(body.substr(k, sb - k));
+                double pct_val = 0.0;
+                if (step_key == "from") {
+                    pct_val = 0.0;
+                } else if (step_key == "to") {
+                    pct_val = 100.0;
+                } else {
+                    const auto pct = parseDouble(step_key);
+                    if (!pct) return std::unexpected(ErrorCode::invalid_argument);
+                    pct_val = *pct;
+                }
                 GcssKeyframeStep step;
-                step.offset = std::clamp(*pct / 100.0, 0.0, 1.0);
+                step.offset = std::clamp(pct_val / 100.0, 0.0, 1.0);
                 std::string_view props = body.substr(sb + 1, eb - sb - 1);
                 std::size_t p = 0;
                 while (p < props.size()) {
