@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P34-01",
+  "focus": "P34-02",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4139,16 +4139,18 @@
       "id": "P34-01",
       "phase": "P34",
       "title": "기존 C ABI v1 계약 보완 (Owner Thread 검증·DLL Export·Calling Convention)",
-      "status": "planned",
+      "status": "done",
       "scope": "graphics_ui_c.h/c_api.cpp의 실제 Owner Thread 검사, 타 스레드 GUI_STATUS_WRONG_THREAD 회귀, DLL/SO/DYLIB 심볼 export 매크로 및 호출 규약 확정",
       "prerequisites": [
         "P26-01"
       ],
       "acceptance": "멀티스레드 오용 거부·동적/정적 심볼 export·호출자 버퍼/메모리 계약 검증 통과",
       "tests": "C ABI 계약 및 동적 라이브러리 테스트",
-      "evidence": [],
+      "evidence": [
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료. include/graphics-ui/c_api/graphics_ui_c.h 및 src/core/c_api.cpp에 DLL/SO/DYLIB 심볼 export 매크로(GUI_C_API), 명시 호출 규약(GUI_C_CALL / Windows __cdecl), 실제 std::thread::id 기반 Owner Thread 검사(타 스레드 호출 시 GUI_STATUS_WRONG_THREAD 반환, gui_theme_manager_destroy_checked 추가 및 void destroy 타 스레드 안전 보호)를 구현. CMakeLists.txt에 GraphicsUICApiShared(DLL) 및 gui_core_c_abi_v1_tests(core_c_abi_v1_contracts) 등록. 정적+동적 DLL(LoadLibraryW/GetProcAddress 10/10 심볼) 계약 검증 PASS, Core Public API 감사 violations=0, Core 설치 소비자 4/4 PASS."
     },
     {
       "id": "P34-02",

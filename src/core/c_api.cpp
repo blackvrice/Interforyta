@@ -8,9 +8,12 @@
 #include <cstring>
 #include <memory>
 #include <new>
+#include <string>
+#include <thread>
 
 struct gui_theme_manager_t {
     std::unique_ptr<graphics_ui::core::ThemeManager> manager;
+    std::thread::id owner_thread;
 };
 
 namespace {
@@ -26,15 +29,21 @@ gui_status_t mapError(graphics_ui::core::ErrorCode code) noexcept {
     }
 }
 
+gui_status_t checkOwner(const gui_theme_manager_t* handle) noexcept {
+    if (!handle || !handle->manager) return GUI_STATUS_INVALID_ARGUMENT;
+    if (std::this_thread::get_id() != handle->owner_thread) return GUI_STATUS_WRONG_THREAD;
+    return GUI_STATUS_OK;
+}
+
 } // namespace
 
 extern "C" {
 
-uint32_t gui_c_abi_version(void) {
+GUI_C_API uint32_t GUI_C_CALL gui_c_abi_version(void) {
     return GUI_C_ABI_VERSION;
 }
 
-const char* gui_c_version_string(void) {
+GUI_C_API const char* GUI_C_CALL gui_c_version_string(void) {
     static const std::string kVersion =
         std::to_string(GUI_VERSION_MAJOR) + "." +
         std::to_string(GUI_VERSION_MINOR) + "." +
@@ -42,13 +51,13 @@ const char* gui_c_version_string(void) {
     return kVersion.c_str();
 }
 
-gui_status_t gui_theme_manager_create(gui_theme_manager_t** out_handle) {
+GUI_C_API gui_status_t GUI_C_CALL gui_theme_manager_create(gui_theme_manager_t** out_handle) {
     if (!out_handle) return GUI_STATUS_INVALID_ARGUMENT;
     *out_handle = nullptr;
     try {
         auto mgr = graphics_ui::core::ThemeManager::create();
         if (!mgr) return mapError(mgr.error());
-        auto* box = new (std::nothrow) gui_theme_manager_t{std::move(*mgr)};
+        auto* box = new (std::nothrow) gui_theme_manager_t{std::move(*mgr), std::this_thread::get_id()};
         if (!box) return GUI_STATUS_OUT_OF_MEMORY;
         *out_handle = box;
         return GUI_STATUS_OK;
@@ -59,12 +68,26 @@ gui_status_t gui_theme_manager_create(gui_theme_manager_t** out_handle) {
     }
 }
 
-void gui_theme_manager_destroy(gui_theme_manager_t* handle) {
+GUI_C_API void GUI_C_CALL gui_theme_manager_destroy(gui_theme_manager_t* handle) {
+    if (!handle) return;
+    if (std::this_thread::get_id() != handle->owner_thread) {
+        // 소유 스레드가 아니면 객체를 파괴하지 않고 안전하게 반환한다(엄격 검사는 destroy_checked 사용).
+        return;
+    }
     delete handle;
 }
 
-gui_status_t gui_theme_manager_register_official_themes(gui_theme_manager_t* handle, size_t* out_count) {
-    if (!handle || !handle->manager) return GUI_STATUS_INVALID_ARGUMENT;
+GUI_C_API gui_status_t GUI_C_CALL gui_theme_manager_destroy_checked(gui_theme_manager_t* handle) {
+    if (!handle) return GUI_STATUS_INVALID_ARGUMENT;
+    if (std::this_thread::get_id() != handle->owner_thread) return GUI_STATUS_WRONG_THREAD;
+    delete handle;
+    return GUI_STATUS_OK;
+}
+
+GUI_C_API gui_status_t GUI_C_CALL gui_theme_manager_register_official_themes(
+    gui_theme_manager_t* handle,
+    size_t* out_count) {
+    if (const auto st = checkOwner(handle); st != GUI_STATUS_OK) return st;
     try {
         auto res = graphics_ui::core::registerAllOfficialThemes(*handle->manager);
         if (!res) return mapError(res.error());
@@ -77,8 +100,11 @@ gui_status_t gui_theme_manager_register_official_themes(gui_theme_manager_t* han
     }
 }
 
-gui_status_t gui_theme_manager_set_theme(gui_theme_manager_t* handle, const char* theme_id) {
-    if (!handle || !handle->manager || !theme_id || theme_id[0] == '\0') {
+GUI_C_API gui_status_t GUI_C_CALL gui_theme_manager_set_theme(
+    gui_theme_manager_t* handle,
+    const char* theme_id) {
+    if (const auto st = checkOwner(handle); st != GUI_STATUS_OK) return st;
+    if (!theme_id || theme_id[0] == '\0') {
         return GUI_STATUS_INVALID_ARGUMENT;
     }
     try {
@@ -90,12 +116,12 @@ gui_status_t gui_theme_manager_set_theme(gui_theme_manager_t* handle, const char
     }
 }
 
-gui_status_t gui_theme_manager_active_theme_id(
+GUI_C_API gui_status_t GUI_C_CALL gui_theme_manager_active_theme_id(
     const gui_theme_manager_t* handle,
     char* out_buf,
     size_t buf_cap,
     size_t* out_len) {
-    if (!handle || !handle->manager) return GUI_STATUS_INVALID_ARGUMENT;
+    if (const auto st = checkOwner(handle); st != GUI_STATUS_OK) return st;
     try {
         const auto active = handle->manager->activeTheme();
         const size_t needed = active.id.size() + 1;
@@ -108,13 +134,14 @@ gui_status_t gui_theme_manager_active_theme_id(
     }
 }
 
-gui_status_t gui_theme_manager_export_active_aot(
+GUI_C_API gui_status_t GUI_C_CALL gui_theme_manager_export_active_aot(
     const gui_theme_manager_t* handle,
     uint8_t** out_bytes,
     size_t* out_size) {
-    if (!handle || !handle->manager || !out_bytes || !out_size) return GUI_STATUS_INVALID_ARGUMENT;
-    *out_bytes = nullptr;
-    *out_size = 0;
+    if (out_bytes) *out_bytes = nullptr;
+    if (out_size) *out_size = 0;
+    if (const auto st = checkOwner(handle); st != GUI_STATUS_OK) return st;
+    if (!out_bytes || !out_size) return GUI_STATUS_INVALID_ARGUMENT;
     try {
         const auto active = handle->manager->activeTheme();
         auto aot = graphics_ui::core::compileThemeToBinaryAot(active);
@@ -132,7 +159,7 @@ gui_status_t gui_theme_manager_export_active_aot(
     }
 }
 
-void gui_c_bytes_free(uint8_t* ptr) {
+GUI_C_API void GUI_C_CALL gui_c_bytes_free(uint8_t* ptr) {
     delete[] ptr;
 }
 

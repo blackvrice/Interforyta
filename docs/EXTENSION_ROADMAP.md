@@ -347,8 +347,8 @@
 
 | ID | 현재 상태 | 상세 상태/차단 조건 | 범위 | 선행 작업 | 완료 기준 | 테스트 | 증거 |
 |---|---|---|---|---|---|---|---|
-| **P34-01** 기존 C ABI v1 계약 보완 (Owner Thread 검증·DLL Export·Calling Convention) | 미진행(착수 가능) | 미진행. | graphics_ui_c.h/c_api.cpp의 실제 Owner Thread 검사, 타 스레드 GUI_STATUS_WRONG_THREAD 회귀, DLL/SO/DYLIB 심볼 export 매크로 및 호출 규약 확정 | P26-01 | 멀티스레드 오용 거부·동적/정적 심볼 export·호출자 버퍼/메모리 계약 검증 통과 | C ABI 계약 및 동적 라이브러리 테스트 | 미확보 |
-| **P34-02** 범용 GUI C API 확장 (Application/Window/Tree/Control/Layout/Event/GXML/Dialog/Render) | 미진행(선행 대기) | 미진행. 미완료 선행: P34-01. | Opaque Handle·고정 크기 타입·No-Throw 경계로 범용 GUI C API 확장(STL/예외 노출 0) | P34-01, P27-01, P28-01 | C ABI 공개 헤더 C11 순수 컴파일 및 범용 GUI 시나리오 통과 | 범용 GUI C API 계약 테스트 | 미확보 |
+| **P34-01** 기존 C ABI v1 계약 보완 (Owner Thread 검증·DLL Export·Calling Convention) | 완료 | 완료. include/graphics-ui/c_api/graphics_ui_c.h 및 src/core/c_api.cpp에 DLL/SO/DYLIB 심볼 export 매크로(GUI_C_API), 명시 호출 규약(GUI_C_CALL / Windows __cdecl), 실제 std::thread::id 기반 Owner Thread 검사(타 스레드 호출 시 GUI_STATUS_WRONG_THREAD 반환, gui_theme_manager_destroy_checked 추가 및 void destroy 타 스레드 안전 보호)를 구현. CMakeLists.txt에 GraphicsUICApiShared(DLL) 및 gui_core_c_abi_v1_tests(core_c_abi_v1_contracts) 등록. 정적+동적 DLL(LoadLibraryW/GetProcAddress 10/10 심볼) 계약 검증 PASS, Core Public API 감사 violations=0, Core 설치 소비자 4/4 PASS. | graphics_ui_c.h/c_api.cpp의 실제 Owner Thread 검사, 타 스레드 GUI_STATUS_WRONG_THREAD 회귀, DLL/SO/DYLIB 심볼 export 매크로 및 호출 규약 확정 | P26-01 | 멀티스레드 오용 거부·동적/정적 심볼 export·호출자 버퍼/메모리 계약 검증 통과 | C ABI 계약 및 동적 라이브러리 테스트 | [AI_HANDOFF.md](AI_HANDOFF.md) |
+| **P34-02** 범용 GUI C API 확장 (Application/Window/Tree/Control/Layout/Event/GXML/Dialog/Render) | 미진행(착수 가능) | 미진행. | Opaque Handle·고정 크기 타입·No-Throw 경계로 범용 GUI C API 확장(STL/예외 노출 0) | P34-01, P27-01, P28-01 | C ABI 공개 헤더 C11 순수 컴파일 및 범용 GUI 시나리오 통과 | 범용 GUI C API 계약 테스트 | 미확보 |
 | **P34-03** 순수 C11 (.c) GUI 소비자 예제 및 외부 SDK 검증 | 미진행(선행 대기) | 미진행. 미완료 선행: P34-02. | C++이 아닌 순수 .c 파일로 애플리케이션·창·컨트롤·이벤트·GXML/GCSS·테마 전환·정상 종료를 수행하는 독립 find_package 소비자 예제 검증 | P34-02 | 순수 C11 컴파일러(MSVC /std:c11, GCC/Clang -std=c11) 빌드 및 실행 통과 | 순수 C11 소비자 자동화 테스트 | 미확보 |
 
 ## P35 — 실제 제품 성능·안정성·정식 SDK 배포 검증
@@ -362,7 +362,7 @@
 | **P35-04** Idle 및 렌더링 정책(On-Demand / Continuous / Hybrid) 검증 | 미진행(선행 대기) | 미진행. 미완료 선행: P35-02. | 데스크톱 On-Demand 유휴 시 불필요 렌더 0, 게임 Continuous 연속 렌더, 애니메이션 종료 후 Idle 복귀 및 Idle CPU/GPU/Present Count 실측 | P35-02 | 3종 렌더링 정책 동작 및 Idle Present=0 복귀 실측 통과 | 렌더링 정책 및 Idle 계측 테스트 | 미확보 |
 | **P35-05** GCSS/GXML 테마 성능 비교 검증 (C++ vs GCSS Runtime vs GCSS/GXML AOT) | 미진행(선행 대기) | 미진행. 미완료 선행: P35-01. | 동일 하드웨어에서 Startup/Theme Load/Switch/Style/Template/Layout/CPU·GPU Frame/Memory/Binary·Package Size/Hot Reload Latency 비교 및 회귀 수정 | P29-14, P30-05, P35-01 | AOT 테마가 기존 C++ 테마 대비 성능 회귀 기준 이내임을 실측 봉인 | 테마 파이프라인 3-Way 벤치마크 | 미확보 |
 | **P35-06** 최종 외부 제품 통합 검증 (Desktop/GXML/C ABI/IDE/Game/Industrial/Data/Sandbox 외부 소비) | 미진행(선행 대기) | 미진행. 미완료 선행: P34-03, P35-05. | 8종 대표 애플리케이션 및 외부 Sandbox 프로젝트가 GraphicsUI 내부 수정·의존성 없이 공개 SDK만으로 빌드·실행 통합됨을 검증 | P32-01, P34-03, P35-05 | 외부 소비 프로젝트 전종 공개 SDK 독립 통합 통과 | 외부 제품 통합 검증 스위트 | 미확보 |
-| **P35-07** 정식 SDK 컴포넌트별 선택 패키징 및 3-OS 배포 매트릭스 완성 | 미진행(선행 대기) | 미진행. 미완료 선행: P34-01, P35-06. | Core/SdkRenderer/Platform/C ABI/Compilers/Core·Optional Theme Packs/Designers/Galleries/Tools/Examples/Docs 선택 설치·Debug/Release·Static/Dynamic 패키징 검증 | P30-05, P34-01, P35-06 | 소스 저장소 없는 클린 환경에서 설치 SDK만으로 외부 빌드·실행 및 3-OS 패키징 상태 봉인 | 정식 SDK 클린 설치 및 패키징 테스트 | 미확보 |
+| **P35-07** 정식 SDK 컴포넌트별 선택 패키징 및 3-OS 배포 매트릭스 완성 | 미진행(선행 대기) | 미진행. 미완료 선행: P35-06. | Core/SdkRenderer/Platform/C ABI/Compilers/Core·Optional Theme Packs/Designers/Galleries/Tools/Examples/Docs 선택 설치·Debug/Release·Static/Dynamic 패키징 검증 | P30-05, P34-01, P35-06 | 소스 저장소 없는 클린 환경에서 설치 SDK만으로 외부 빌드·실행 및 3-OS 패키징 상태 봉인 | 정식 SDK 클린 설치 및 패키징 테스트 | 미확보 |
 
 ## 요구사항 및 기존 작업 연결
 
