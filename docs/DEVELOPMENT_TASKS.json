@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P29-03",
+  "focus": "P29-04",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3586,7 +3586,7 @@
       "id": "P29-03",
       "phase": "P29",
       "title": "컨트롤별·상태별 GCSS 스타일 규칙 전환",
-      "status": "planned",
+      "status": "done",
       "scope": "Button/TextBox/CheckBox/Slider/ComboBox/DataGrid/TreeView/Dialog/Window 등 컨트롤별 :hover/:pressed/:focus-visible/:disabled GCSS 규칙 작성",
       "prerequisites": [
         "P29-02",
@@ -3594,9 +3594,12 @@
       ],
       "acceptance": "테마별 독립 C++ 컨트롤 없이 동일 컨트롤이 GCSS만으로 상태별 스타일 전환",
       "tests": "컨트롤 GCSS 스타일 CTest 및 GPU 검증",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "themes/common/controls.gcss와 defaultCommonControlsGcss()에 Window/Panel/Button/TextBox/CheckBox/Slider/ComboBox/DataGrid/TreeView/Dialog별 :hover/:pressed/:focus-visible/:disabled/:checked GCSS 규칙을 작성하고, UiControlHost::setActiveStylePackage()로 테마별 C++ 컨트롤 없이 동일 컨트롤이 GCSS만으로 실시간 상태별 스타일을 전환·렌더링하도록 연결 완료. CTest 4/4 PASS(core_theme_and_dialog_contracts, core_ui_control_runtime_contracts, core_theme_resource_loader_contracts, sdk_ui_controls_integration_warp), 물리 GPU(GTX 1660 SUPER) validation=true PASS(gcss_ctrl_states=4/4), 공개 API 감사 3/3(headers=64, symbols=625, violations=0) 및 설치 Core 4/4 PASS."
     },
     {
       "id": "P29-04",

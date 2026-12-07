@@ -36,6 +36,9 @@ struct LoadedThemeResource {
 // 기존 ThemeProfile을 GCSS :root 토큰 텍스트로 내보낸다.
 [[nodiscard]] std::string exportThemeProfileToTokensGcss(const ThemeProfile& profile);
 
+// 컨트롤별·상태별(:hover/:pressed/:focus-visible/:disabled/:checked) 기본 공통 GCSS 규칙을 반환한다.
+[[nodiscard]] std::string defaultCommonControlsGcss();
+
 // GCSS/GXML 단일 원본 테마 로더 및 ThemeManager 연동 브리지다.
 class ThemeResourceLoader {
 public:

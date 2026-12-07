@@ -2,6 +2,7 @@
 // 및 12종 레이아웃 실제 UI 입력·접근성·테마·DPI·GPU 렌더링 통합 검증 테스트.
 
 #include <graphics-ui/core/official_themes.hpp>
+#include <graphics-ui/core/theme_resource_loader.hpp>
 #include <graphics-ui/core/ui_control_runtime.hpp>
 #include <graphics-ui/sdk/renderer.hpp>
 
@@ -9,6 +10,7 @@
 #include <cstdint>
 #include <iostream>
 #include <memory>
+#include <set>
 #include <string>
 #include <variant>
 
@@ -303,11 +305,50 @@ int main(int argc, char** argv) {
         }
     }
 
+    // G) P29-03: 동일 컨트롤에 defaultCommonControlsGcss() 적용 후 normal/hover/pressed/disabled 4종 상태 GPU 픽셀 전환 검증.
+    {
+        auto shost_u = UiControlHost::create(mgr, tpl);
+        auto cpkg = parseGxmlGcssRuntime("<Panel/>", defaultCommonControlsGcss());
+        if (!shost_u || !cpkg) return 9;
+        auto& shost = **shost_u;
+        shost.setActiveStylePackage(*cpkg);
+
+        UiElementSpec sr{}; sr.id = "sr"; sr.control_kind = UiControlKind::panel; sr.focusable = false;
+        UiElementSpec sb{}; sb.id = "sb"; sb.parent_id = "sr"; sb.control_kind = UiControlKind::button;
+        sb.text = "State GCSS"; sb.layout_style.preferred_width = 200.0; sb.layout_style.preferred_height = 42.0;
+        if (!shost.createElement(sr) || !shost.createElement(sb)) return 9;
+
+        auto renderState = [&]() -> std::uint64_t {
+            auto dl = shost.buildDisplayListForViewport({400.0, 200.0}, 1);
+            if (!dl) return 0;
+            auto out = renderer.render(*dl, OffscreenTarget{400, 200, Format::rgba8_unorm, mgr->activeTheme().colors.background});
+            if (!out) return 0;
+            const auto* img = std::get_if<OffscreenImage>(&*out);
+            return img ? hashImage(*img) : 0;
+        };
+        const auto h_normal = renderState();
+        const auto bb = shost.elementBounds("sb");
+        if (!bb) return 9;
+        (void)shost.dispatchPointerMove(bb->x + 20.0, bb->y + 15.0);
+        const auto h_hover = renderState();
+        (void)shost.dispatchPointerDown(bb->x + 20.0, bb->y + 15.0);
+        const auto h_pressed = renderState();
+        (void)shost.dispatchPointerUp(bb->x + 20.0, bb->y + 15.0);
+        (void)shost.setProperty("sb", "enabled", StateValue{false});
+        const auto h_disabled = renderState();
+
+        std::set<std::uint64_t> s_hashes{h_normal, h_hover, h_pressed, h_disabled};
+        if (s_hashes.size() < 4u || s_hashes.contains(0)) {
+            std::cerr << "FAIL: P29-03 control state GCSS produced only " << s_hashes.size() << "/4 distinct GPU states\n";
+            return 9;
+        }
+    }
+
     std::cout << "sdk_ui_controls_integration PASS "
               << "(adapter=" << (use_warp ? "WARP" : "Hardware")
               << ", validation=" << (use_validation ? "true" : "false")
               << ", elements=" << host.elementCount()
               << ", semantic_nodes=" << host.semanticSnapshot().nodes.size()
-              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true)\n";
+              << ", distinct_states=5/5, overlay_menu_zorder=true, gcss_gpu_ext=true, gcss_ctrl_states=4/4)\n";
     return 0;
 }

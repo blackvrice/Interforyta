@@ -171,6 +171,36 @@ int main() {
         }
     }
 
+    // 6) P29-03: 컨트롤별·상태별(:hover/:pressed/:focus-visible/:disabled/:checked) GCSS 규칙 검증.
+    {
+        auto ctrl_pkg = parseGxmlGcssRuntime("<Panel/>", defaultCommonControlsGcss());
+        expect(static_cast<bool>(ctrl_pkg), "defaultCommonControlsGcss() parsed cleanly");
+        if (ctrl_pkg) {
+            const auto fluent = mgr.getTheme("fluent2.dark").value();
+            GcssStyleEngine se;
+            se.setTheme(fluent);
+            se.setPackage(*ctrl_pkg);
+
+            GcssMatchContext n_ctx; n_ctx.target.tag = "Button";
+            GcssMatchContext h_ctx = n_ctx; h_ctx.target.pseudos = {GcssPseudoState::hover};
+            GcssMatchContext p_ctx = n_ctx; p_ctx.target.pseudos = {GcssPseudoState::active};
+            GcssMatchContext f_ctx = n_ctx; f_ctx.target.pseudos = {GcssPseudoState::focus_visible};
+            GcssMatchContext d_ctx = n_ctx; d_ctx.target.pseudos = {GcssPseudoState::disabled};
+
+            auto sn = se.resolveNode("btn_n", n_ctx);
+            auto sh = se.resolveNode("btn_h", h_ctx);
+            auto sp = se.resolveNode("btn_p", p_ctx);
+            auto sf = se.resolveNode("btn_f", f_ctx);
+            auto sd = se.resolveNode("btn_d", d_ctx);
+            expect(sn && sh && sp && sf && sd, "All 5 Button state GCSS styles resolved");
+            if (sn && sh && sp && sf && sd) {
+                expect(sn->background != sh->background && sh->color != sp->color &&
+                       sf->extended.border_width == 2.0 && sd->opacity < 0.6,
+                       "Button normal/hover/pressed/focus-visible/disabled produce distinct GCSS styles");
+            }
+        }
+    }
+
     if (g_failures == 0) {
         std::cout << "core_theme_resource_loader_contracts PASS (safe_fallback_wcag=true, doc_loader=true, disk_loader=true, manager_compat=true, roundtrip_52_of_52=true)\n";
         return 0;

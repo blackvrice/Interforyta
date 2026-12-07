@@ -58,7 +58,7 @@ std::optional<double> parseDouble(std::string_view s) noexcept {
 
 std::optional<GcssPseudoState> parsePseudo(std::string_view s) noexcept {
     if (s == "hover") return GcssPseudoState::hover;
-    if (s == "active") return GcssPseudoState::active;
+    if (s == "active" || s == "pressed") return GcssPseudoState::active;
     if (s == "focus") return GcssPseudoState::focus;
     if (s == "disabled") return GcssPseudoState::disabled;
     if (s == "checked") return GcssPseudoState::checked;

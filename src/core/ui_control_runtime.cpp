@@ -222,6 +222,7 @@ struct UiControlHost::Impl {
     std::vector<OverlayEntry> overlays;
     std::unordered_map<std::string, std::vector<std::pair<UiEventKind, UiEventHandler>>> handlers;
     std::unordered_map<std::string, UiCustomDrawCallback> custom_draws;
+    std::optional<CompiledGxmlPackage> active_style_pkg;
 
     std::uint64_t next_key{1};
     double dpi_scale{1.0};
@@ -616,6 +617,16 @@ Result<std::size_t> UiControlHost::mountGxmlPackage(
     return created;
 }
 
+void UiControlHost::setActiveStylePackage(CompiledGxmlPackage pkg) {
+    impl_->active_style_pkg = std::move(pkg);
+    impl_->render_dirty = true;
+}
+
+void UiControlHost::clearActiveStylePackage() noexcept {
+    impl_->active_style_pkg.reset();
+    impl_->render_dirty = true;
+}
+
 Result<void> UiControlHost::setDpiScale(double dpi_scale) {
     if (!std::isfinite(dpi_scale) || dpi_scale < 0.5 || dpi_scale > 4.0) {
         return std::unexpected(ErrorCode::invalid_argument);
@@ -713,6 +724,35 @@ Result<DisplayList> UiControlHost::buildDisplayListForViewport(LayoutSize viewpo
     if (!frame) return std::unexpected(frame.error());
 
     const ThemeProfile active = impl_->theme_manager->activeTheme();
+    std::optional<GcssStyleEngine> gcss_engine;
+    if (impl_->active_style_pkg) {
+        gcss_engine.emplace();
+        gcss_engine->setTheme(active);
+        gcss_engine->setMediaEnvironment(GcssMediaEnvironment{
+            viewport.width, viewport.height, active.variant == ThemeVariant::dark,
+            impl_->theme_manager->density(), impl_->dpi_scale});
+        gcss_engine->setPackage(*impl_->active_style_pkg);
+    }
+
+    auto controlKindToGcssTag = [](UiControlKind ck) noexcept -> const char* {
+        switch (ck) {
+        case UiControlKind::button:
+        case UiControlKind::toggle_button:
+        case UiControlKind::repeat_button: return "Button";
+        case UiControlKind::text_box:
+        case UiControlKind::password_box:
+        case UiControlKind::search_box: return "TextBox";
+        case UiControlKind::check_box:
+        case UiControlKind::radio_button: return "CheckBox";
+        case UiControlKind::slider:
+        case UiControlKind::range_slider: return "Slider";
+        case UiControlKind::combo_box: return "ComboBox";
+        case UiControlKind::data_grid: return "DataGrid";
+        case UiControlKind::tree_view: return "TreeView";
+        default: return "Panel";
+        }
+    };
+
     std::vector<std::vector<DrawCommand>> draw_storage;
     draw_storage.reserve(impl_->elements.size());
     std::vector<RenderNode> rnodes;
@@ -733,6 +773,42 @@ Result<DisplayList> UiControlHost::buildDisplayListForViewport(LayoutSize viewpo
             draw_storage.push_back(std::move(custom_cmds));
             rnodes.push_back(RenderNode{elem.handle, true, draw_storage.back(), {}});
             continue;
+        }
+        if (gcss_engine && local_bounds.width > 0.0 && local_bounds.height > 0.0) {
+            GcssMatchContext mctx;
+            mctx.target.tag = controlKindToGcssTag(ck);
+            mctx.target.id = elem.spec.id;
+            if (!elem.spec.class_name.empty()) mctx.target.classes.push_back(elem.spec.class_name);
+            if (!elem.spec.enabled) mctx.target.pseudos.push_back(GcssPseudoState::disabled);
+            if (visual_state == ThemeControlState::hover) mctx.target.pseudos.push_back(GcssPseudoState::hover);
+            if (visual_state == ThemeControlState::pressed) mctx.target.pseudos.push_back(GcssPseudoState::active);
+            if (visual_state == ThemeControlState::focused) {
+                mctx.target.pseudos.push_back(GcssPseudoState::focus);
+                mctx.target.pseudos.push_back(GcssPseudoState::focus_visible);
+            }
+            if (elem.spec.checked) mctx.target.pseudos.push_back(GcssPseudoState::checked);
+
+            if (auto st = gcss_engine->resolveNode(elem.spec.id, mctx); st && st->has_explicit_visual) {
+                std::vector<DrawCommand> gcmds;
+                gcmds.push_back(FillRect{local_bounds, st->background});
+                const double bw = st->extended.border_width.value_or(1.0);
+                const RenderColor bc = st->extended.border_color.value_or(
+                    visual_state == ThemeControlState::focused ? active.colors.focus_ring : active.colors.border);
+                if (bw > 0.0) {
+                    gcmds.push_back(FillRect{LayoutRect{0.0, 0.0, local_bounds.width, bw}, bc});
+                    gcmds.push_back(FillRect{LayoutRect{0.0, std::max(0.0, local_bounds.height - bw), local_bounds.width, bw}, bc});
+                    gcmds.push_back(FillRect{LayoutRect{0.0, 0.0, bw, local_bounds.height}, bc});
+                    gcmds.push_back(FillRect{LayoutRect{std::max(0.0, local_bounds.width - bw), 0.0, bw, local_bounds.height}, bc});
+                }
+                if (!elem.spec.text.empty()) {
+                    gcmds.push_back(DrawText{
+                        LayoutRect{6.0, 4.0, std::max(1.0, local_bounds.width - 12.0), std::max(1.0, local_bounds.height - 8.0)},
+                        font_id, st->extended.font_size.value_or(13.0), elem.spec.text, st->color});
+                }
+                draw_storage.push_back(std::move(gcmds));
+                rnodes.push_back(RenderNode{elem.handle, true, draw_storage.back(), {}});
+                continue;
+            }
         }
         ControlTemplateRenderContext ctx{};
         ctx.kind = toTemplateKind(ck, elem.spec.kind);

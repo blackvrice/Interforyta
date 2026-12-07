@@ -227,6 +227,8 @@ public:
         const CompiledGxmlPackage& pkg,
         const std::unordered_map<std::string, bool>& bool_flags,
         const std::unordered_map<std::string, std::vector<std::string>>& repeat_lists);
+    void setActiveStylePackage(CompiledGxmlPackage pkg);
+    void clearActiveStylePackage() noexcept;
 
     // 4) Layout Invalidation, DPI, Measure/Arrange & DisplayList Render.
     [[nodiscard]] Result<void> setDpiScale(double dpi_scale);
