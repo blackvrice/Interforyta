@@ -1,0 +1,75 @@
+{
+  "task": "P35-07",
+  "sdk_version": "1.0.0",
+  "host_os": "Windows-11-10.0.26300-SP0",
+  "components": {
+    "Core_Release_Static": {
+      "files": 75,
+      "bytes": 80986854
+    },
+    "CAbiShared_Release_DLL": {
+      "files": 2,
+      "bytes": 481482,
+      "dll_sha256": "22bcb6fac7096a363c1a8129e8a42f9b730bd3428af34b0c883c793618ec49c1",
+      "runtime_c_abi_version": 1
+    },
+    "Themes": {
+      "files": 292,
+      "bytes": 267027
+    },
+    "Compilers": {
+      "files": 3,
+      "bytes": 34147
+    },
+    "Tools": {
+      "files": 3,
+      "bytes": 28414
+    },
+    "Examples": {
+      "files": 48,
+      "bytes": 88402
+    },
+    "Docs": {
+      "files": 5,
+      "bytes": 115593
+    },
+    "PlatformWin32": {
+      "files": 2,
+      "bytes": 964271
+    },
+    "SdkRenderer": {
+      "files": 3,
+      "bytes": 5379620
+    },
+    "Core_Debug_Static": {
+      "files": 75,
+      "bytes": 175391316
+    },
+    "Themes_DEFAULT_Mode": {
+      "files": 27,
+      "bytes": 24031
+    }
+  },
+  "os_matrix": {
+    "windows_x64": {
+      "status": "VERIFIED_LOCAL",
+      "compiler": "MSVC 19.44 (VS 2022)",
+      "configs_verified": [
+        "Release",
+        "Debug"
+      ],
+      "linkage_verified": [
+        "Static(Core)",
+        "Dynamic(CAbiShared.dll)"
+      ]
+    },
+    "linux_x64": {
+      "status": "DOCKER_AVAILABLE",
+      "note": "Core/GXML/C ABI/Themes CMake install targets are OS-independent; Linux real packaging requires Linux runner or active Docker daemon."
+    },
+    "macos_arm64": {
+      "status": "HARDWARE_UNAVAILABLE_MACOS_RUNNER_REQUIRED",
+      "note": "Core/GXML/C ABI/Themes CMake install targets are OS-independent; macOS Metal/AppKit & .dylib packaging requires macOS hardware runner."
+    }
+  }
+}

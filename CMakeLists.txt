@@ -179,6 +179,13 @@ endif()
 if(GUI_BUILD_NATIVE_TEXT_EXAMPLE)
   add_subdirectory(examples/native-text)
 endif()
+# P35-07: 선택형 C ABI 동적 라이브러리(DLL/SO/DYLIB) 빌드 옵션.
+option(GUI_BUILD_C_API_SHARED "Build GraphicsUI C ABI shared library" OFF)
+if(GUI_BUILD_C_API_SHARED OR BUILD_TESTING)
+  add_library(GraphicsUICApiShared SHARED src/core/c_api.cpp)
+  target_link_libraries(GraphicsUICApiShared PRIVATE GraphicsUI::Core)
+  target_compile_definitions(GraphicsUICApiShared PRIVATE GUI_C_API_SHARED GUI_C_API_EXPORTS)
+endif()
 if(BUILD_TESTING)
   find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
   if(GUI_BUILD_DOCUMENT_BUFFER_STUDY)
@@ -315,9 +322,6 @@ if(BUILD_TESTING)
   add_executable(gui_core_theme_state_matrix_tests tests/core_theme_state_matrix_tests.cpp)
   target_link_libraries(gui_core_theme_state_matrix_tests PRIVATE GraphicsUI::Core)
   add_test(NAME core_theme_state_matrix_contracts COMMAND gui_core_theme_state_matrix_tests)
-  add_library(GraphicsUICApiShared SHARED src/core/c_api.cpp)
-  target_link_libraries(GraphicsUICApiShared PRIVATE GraphicsUI::Core)
-  target_compile_definitions(GraphicsUICApiShared PRIVATE GUI_C_API_SHARED GUI_C_API_EXPORTS)
   add_executable(gui_core_c_abi_v1_tests tests/core_c_abi_v1_tests.cpp)
   target_link_libraries(gui_core_c_abi_v1_tests PRIVATE GraphicsUI::Core)
   add_dependencies(gui_core_c_abi_v1_tests GraphicsUICApiShared)
@@ -1031,6 +1035,13 @@ if(GUI_BUILD_SDK_ADAPTER)
     endif()
   endif()
 endif()
+if(TARGET GraphicsUICApiShared)
+  install(TARGETS GraphicsUICApiShared
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT CAbiShared
+    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT CAbiShared
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT CAbiShared)
+endif()
+
 set(gui_core_config_dir "${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUI")
 install(TARGETS GraphicsUICore EXPORT GraphicsUITargets
   ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT Core)
@@ -1083,6 +1094,28 @@ elseif(GUI_THEME_DISTRIBUTION_MODE STREQUAL "SELECTED")
 elseif(GUI_THEME_DISTRIBUTION_MODE STREQUAL "CUSTOM" AND NOT GUI_CUSTOM_THEMES_DIR STREQUAL "")
   install(DIRECTORY "${GUI_CUSTOM_THEMES_DIR}/"
     DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/themes/custom" COMPONENT Themes)
+endif()
+
+# P35-07: 선택형 SDK 컴포넌트 설치 (Compilers / Tools / Examples / Docs / Platform / SdkRenderer).
+install(FILES tools/gxmlc.py tools/gxml_lsp.py tools/package_themes.py
+  DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/compilers" COMPONENT Compilers)
+install(FILES tools/audit_public_api.py tools/benchmark_regression_compare.py tools/development_roadmap.py
+  DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/tools" COMPONENT Tools)
+install(DIRECTORY examples/interactive-suite examples/c11-consumer examples/official-suite
+  DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/examples" COMPONENT Examples)
+install(FILES README.md THIRD_PARTY_NOTICES.md docs/GXML_SPEC.md docs/GCSS_SPEC.md docs/PUBLIC_API_INVENTORY.json
+  DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/docs" COMPONENT Docs)
+if(TARGET GraphicsUIWin32Services)
+  install(TARGETS GraphicsUIWin32Services
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT PlatformWin32)
+  install(FILES include/graphics-ui/platform/win32_native_services.hpp
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui/platform" COMPONENT PlatformWin32)
+endif()
+if(TARGET GraphicsUISdkRenderer)
+  install(TARGETS GraphicsUISdkRenderer
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT SdkRenderer)
+  install(DIRECTORY include/graphics-ui/sdk
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui" COMPONENT SdkRenderer)
 endif()
 install(TARGETS GraphicsUIResearch EXPORT GraphicsUIResearchTargets)
 install(DIRECTORY include/graphics-ui/research DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui")

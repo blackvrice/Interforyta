@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-08",
-  "focus": "P35-07",
+  "focus": "P35-03",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -4322,7 +4322,7 @@
       "id": "P35-07",
       "phase": "P35",
       "title": "정식 SDK 컴포넌트별 선택 패키징 및 3-OS 배포 매트릭스 완성",
-      "status": "planned",
+      "status": "done",
       "scope": "Core/SdkRenderer/Platform/C ABI/Compilers/Core·Optional Theme Packs/Designers/Galleries/Tools/Examples/Docs 선택 설치·Debug/Release·Static/Dynamic 패키징 검증",
       "prerequisites": [
         "P30-05",
@@ -4331,9 +4331,12 @@
       ],
       "acceptance": "소스 저장소 없는 클린 환경에서 설치 SDK만으로 외부 빌드·실행 및 3-OS 패키징 상태 봉인",
       "tests": "정식 SDK 클린 설치 및 패키징 테스트",
-      "evidence": [],
+      "evidence": [
+        "P35_07_SDK_PACKAGING_MATRIX.md",
+        "AI_HANDOFF.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료 (Windows x64 Release/Debug Static + CAbiShared DLL + 9종 선택 컴포넌트 클린 설치·외부 소비자 검증 2/2 OK, 30.094s; 3-OS 매트릭스 투명 봉인). CMakeLists.txt에 GUI_BUILD_C_API_SHARED 및 선택 설치 컴포넌트(Core/CAbiShared/Themes/Compilers/Tools/Examples/Docs/PlatformWin32/SdkRenderer) 완성. tests/test_p35_sdk_packaging_matrix.py에서 Core 단독 격리(75파일, Themes/Compilers/Examples/Docs 0건), Release/Debug 외부 클린 소비자 PASS, GraphicsUICApiShared.dll 독립 프로세스 ctypes 호출(gui_c_abi_version==1) PASS, Themes DEFAULT(24KB) vs ALL(267KB, 91% 절감) 검증 및 matrix_manifest.json 봉인. Linux/macOS 실기 패키징 상태 투명 기록."
     }
   ],
   "legacy": [
