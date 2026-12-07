@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P23-01",
+  "focus": "P23-02",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3069,17 +3069,20 @@
       "id": "P23-01",
       "phase": "P23",
       "title": "2단계 핵심 디자인 시스템 테마 (Material 3, Fluent 2, macOS Modern, Adwaita, Breeze)",
-      "status": "planned",
+      "status": "done",
       "scope": "Material 3 Light/Dark/Dynamic(Accent 기반 팔레트·Tonal Surface·Elevation), Fluent 2 Light/Dark/Compact, macOS Modern Light/Dark, GNOME Adwaita Light/Dark, KDE Breeze Light/Dark 독립 구현 및 OS 무관 런타임 전환 검증",
       "prerequisites": [
         "P21-02",
         "P22-01"
       ],
       "acceptance": "각 테마 전 컨트롤 상태·접근성 대비·DPI·스크린샷 회귀·GPU 누수 0 및 라이선스 출처 문서화 통과",
-      "tests": "Theme visual regression 및 contrast/leak 자동 검증",
-      "evidence": [],
+      "tests": "sdk_adapter_warp_p23_official_themes PASS (WARP validation=true, themes_audited=14, adaptive_os=4/4, distinct_gpu_fingerprints=5/5) + GTX 1660 SUPER physical GPU PASS (5/5) + test_p19_public_api_audit.py 3/3 PASS (headers=53, symbols=533, violations=0) + test_p19_docs_and_tutorial.py 4/4 PASS",
+      "evidence": [
+        "FRAMEWORK_SUPPORT_MATRIX.md",
+        "THEME_SYSTEM_SPEC.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "완료(2026-12-07): 2단계 핵심 디자인 시스템 테마 10종(Material 3, Fluent 2, macOS Modern, Adwaita, Breeze Light/Dark) + Material 3 Dynamic Color 구현, 14종 WCAG AA 통과, 4-OS SystemAdaptiveTheme 및 WARP/GTX 1660 SUPER 5/5 고유 GPU 픽셀 지문 검증 완료."
     },
     {
       "id": "P23-02",
