@@ -321,4 +321,246 @@ Result<void> registerStage2OfficialThemes(ThemeManager& manager) {
     return {};
 }
 
+static ThemeProfile makeCustomPaletteTheme(
+    std::string id,
+    std::string display_name,
+    std::string design_language,
+    ThemeVariant variant,
+    RenderColor bg,
+    RenderColor surface,
+    RenderColor primary,
+    RenderColor text,
+    RenderColor border,
+    ControlShapeStyle shape_style,
+    double radius_med,
+    ThemeMaterialSpec material) {
+    ThemeProfile p = (variant == ThemeVariant::light) ? makeMaterial3LightTheme() : makeMaterial3DarkTheme();
+    p.id = std::move(id);
+    p.display_name = std::move(display_name);
+    p.design_language = std::move(design_language);
+    p.variant = variant;
+    p.colors.background = bg;
+    p.colors.surface = surface;
+    p.colors.surface_elevated = mixRgb(surface, text, 0.05);
+    p.colors.surface_variant = mixRgb(surface, bg, 0.45);
+    p.colors.primary = primary;
+    p.colors.on_primary = bestOnColor(primary);
+    p.colors.accent = primary;
+    p.colors.focus_ring = primary;
+    p.colors.text_primary = text;
+    p.colors.text_secondary = mixRgb(text, bg, 0.30);
+    p.colors.text_disabled = mixRgb(text, bg, 0.55);
+    p.colors.border = border;
+    p.colors.divider = mixRgb(border, bg, 0.35);
+    p.shape.control_style = shape_style;
+    p.shape.radius_small = std::max(0.0, radius_med - 2.0);
+    p.shape.radius_medium = radius_med;
+    p.shape.radius_large = radius_med + 4.0;
+    p.surface_material = material;
+    p.surface_material.fallback_color = surface;
+    return p;
+}
+
+std::vector<ThemeProfile> stage3OfficialThemes() {
+    std::vector<ThemeProfile> out;
+    out.reserve(10);
+
+    // Aero Glass / Aero Basic
+    out.push_back(makeCustomPaletteTheme(
+        "aero.glass", "Aero Glass (Inspired)", "Aero", ThemeVariant::light,
+        {215, 229, 245, 255}, {238, 245, 252, 255}, {26, 108, 198, 255}, {18, 28, 42, 255}, {140, 174, 212, 255},
+        ControlShapeStyle::glossy, 5.0,
+        ThemeMaterialSpec{MaterialKind::aero_glass, 14.0, 0.62, 0.0, 0.32, {238, 245, 252, 255}}));
+    out.push_back(makeCustomPaletteTheme(
+        "aero.basic", "Aero Basic (Inspired)", "Aero", ThemeVariant::light,
+        {222, 232, 244, 255}, {244, 248, 252, 255}, {30, 112, 196, 255}, {20, 28, 40, 255}, {154, 178, 206, 255},
+        ControlShapeStyle::rounded, 4.0,
+        ThemeMaterialSpec{MaterialKind::gradient, 0.0, 1.0, 0.0, 0.12, {244, 248, 252, 255}}));
+
+    // Aqua Classic / Aqua Brushed Metal
+    out.push_back(makeCustomPaletteTheme(
+        "aqua.classic", "Aqua Classic (Inspired)", "Aqua", ThemeVariant::light,
+        {232, 236, 242, 255}, {248, 250, 253, 255}, {18, 106, 216, 255}, {20, 24, 30, 255}, {166, 178, 196, 255},
+        ControlShapeStyle::glossy, 10.0,
+        ThemeMaterialSpec{MaterialKind::glossy, 0.0, 1.0, 0.0, 0.40, {248, 250, 253, 255}}));
+    out.push_back(makeCustomPaletteTheme(
+        "aqua.brushed_metal", "Aqua Brushed Metal (Inspired)", "Aqua", ThemeVariant::light,
+        {198, 202, 208, 255}, {216, 220, 226, 255}, {22, 96, 186, 255}, {18, 20, 24, 255}, {132, 138, 148, 255},
+        ControlShapeStyle::glossy, 6.0,
+        ThemeMaterialSpec{MaterialKind::metallic, 0.0, 1.0, 0.03, 0.28, {216, 220, 226, 255}}));
+
+    // macOS Glass Light / Dark
+    out.push_back(makeCustomPaletteTheme(
+        "macos.glass.light", "macOS Glass Light (Inspired)", "MacOSGlass", ThemeVariant::light,
+        {236, 240, 248, 255}, {248, 250, 254, 255}, {0, 114, 230, 255}, {20, 22, 28, 255}, {210, 218, 232, 255},
+        ControlShapeStyle::translucent, 12.0,
+        ThemeMaterialSpec{MaterialKind::liquid_glass_inspired, 20.0, 0.54, 0.01, 0.34, {248, 250, 254, 255}}));
+    out.push_back(makeCustomPaletteTheme(
+        "macos.glass.dark", "macOS Glass Dark (Inspired)", "MacOSGlass", ThemeVariant::dark,
+        {20, 24, 32, 255}, {34, 40, 52, 255}, {46, 152, 255, 255}, {244, 247, 252, 255}, {92, 106, 128, 255},
+        ControlShapeStyle::translucent, 12.0,
+        ThemeMaterialSpec{MaterialKind::liquid_glass_inspired, 20.0, 0.48, 0.01, 0.36, {34, 40, 52, 255}}));
+
+    // Metro Light / Dark (0px sharp flat typography-driven)
+    auto metro_l = makeCustomPaletteTheme(
+        "metro.light", "Metro Light (Inspired)", "Metro", ThemeVariant::light,
+        {255, 255, 255, 255}, {244, 244, 244, 255}, {0, 114, 198, 255}, {16, 16, 16, 255}, {180, 180, 180, 255},
+        ControlShapeStyle::flat, 0.0,
+        ThemeMaterialSpec{MaterialKind::solid, 0.0, 1.0, 0.0, 0.0, {244, 244, 244, 255}});
+    metro_l.shape.elevation_shadow_radius = 0.0;
+    metro_l.typography.display_size = 34.0;
+    out.push_back(std::move(metro_l));
+
+    auto metro_d = makeCustomPaletteTheme(
+        "metro.dark", "Metro Dark (Inspired)", "Metro", ThemeVariant::dark,
+        {16, 16, 16, 255}, {28, 28, 28, 255}, {0, 156, 238, 255}, {248, 248, 248, 255}, {84, 84, 84, 255},
+        ControlShapeStyle::flat, 0.0,
+        ThemeMaterialSpec{MaterialKind::solid, 0.0, 1.0, 0.0, 0.0, {28, 28, 28, 255}});
+    metro_d.shape.elevation_shadow_radius = 0.0;
+    metro_d.typography.display_size = 34.0;
+    out.push_back(std::move(metro_d));
+
+    // GTK Classic / Qt Fusion
+    out.push_back(makeCustomPaletteTheme(
+        "gtk.classic", "GTK Classic (Inspired)", "GtkClassic", ThemeVariant::light,
+        {220, 218, 213, 255}, {238, 236, 232, 255}, {44, 102, 168, 255}, {22, 22, 22, 255}, {136, 134, 128, 255},
+        ControlShapeStyle::classic_bevel, 2.0,
+        ThemeMaterialSpec{MaterialKind::solid, 0.0, 1.0, 0.0, 0.0, {238, 236, 232, 255}}));
+    out.push_back(makeCustomPaletteTheme(
+        "qt.fusion", "Qt Fusion (Inspired)", "QtFusion", ThemeVariant::light,
+        {236, 236, 236, 255}, {248, 248, 248, 255}, {42, 114, 198, 255}, {24, 24, 24, 255}, {178, 178, 178, 255},
+        ControlShapeStyle::rounded, 3.0,
+        ThemeMaterialSpec{MaterialKind::gradient, 0.0, 1.0, 0.0, 0.06, {248, 248, 248, 255}}));
+
+    return out;
+}
+
+Result<void> registerStage3OfficialThemes(ThemeManager& manager) {
+    for (auto& theme : stage3OfficialThemes()) {
+        auto r = manager.registerTheme(std::move(theme));
+        if (!r) return r;
+    }
+    return {};
+}
+
+std::vector<ThemeProfile> stage4OfficialThemes() {
+    std::vector<ThemeProfile> out;
+    out.reserve(24);
+    const ThemeMaterialSpec solid_l{MaterialKind::solid, 0.0, 1.0, 0.0, 0.0, {255, 255, 255, 255}};
+    const ThemeMaterialSpec solid_d{MaterialKind::solid, 0.0, 1.0, 0.0, 0.0, {30, 34, 42, 255}};
+
+    // 인기 디자인 시스템 (14종)
+    out.push_back(makeCustomPaletteTheme("material2.light", "Material 2 Light", "Material2", ThemeVariant::light,
+        {250, 250, 250, 255}, {255, 255, 255, 255}, {98, 0, 238, 255}, {33, 33, 33, 255}, {210, 210, 210, 255},
+        ControlShapeStyle::elevated, 4.0, solid_l));
+    out.push_back(makeCustomPaletteTheme("material2.dark", "Material 2 Dark", "Material2", ThemeVariant::dark,
+        {18, 18, 18, 255}, {30, 30, 30, 255}, {187, 134, 252, 255}, {240, 240, 240, 255}, {72, 72, 72, 255},
+        ControlShapeStyle::elevated, 4.0, solid_d));
+
+    out.push_back(makeCustomPaletteTheme("carbon.light", "IBM Carbon Light (Inspired)", "Carbon", ThemeVariant::light,
+        {255, 255, 255, 255}, {244, 244, 244, 255}, {15, 98, 254, 255}, {22, 22, 22, 255}, {198, 198, 198, 255},
+        ControlShapeStyle::flat, 0.0, solid_l));
+    out.push_back(makeCustomPaletteTheme("carbon.dark", "IBM Carbon Dark (Inspired)", "Carbon", ThemeVariant::dark,
+        {22, 22, 22, 255}, {38, 38, 38, 255}, {69, 137, 255, 255}, {244, 244, 244, 255}, {82, 82, 82, 255},
+        ControlShapeStyle::flat, 0.0, solid_d));
+
+    out.push_back(makeCustomPaletteTheme("ant_design.light", "Ant Design Light (Inspired)", "AntDesign", ThemeVariant::light,
+        {245, 245, 245, 255}, {255, 255, 255, 255}, {22, 119, 255, 255}, {28, 28, 28, 255}, {217, 217, 217, 255},
+        ControlShapeStyle::rounded, 6.0, solid_l));
+    out.push_back(makeCustomPaletteTheme("ant_design.dark", "Ant Design Dark (Inspired)", "AntDesign", ThemeVariant::dark,
+        {20, 20, 20, 255}, {31, 31, 31, 255}, {22, 104, 220, 255}, {235, 235, 235, 255}, {66, 66, 66, 255},
+        ControlShapeStyle::rounded, 6.0, solid_d));
+
+    out.push_back(makeCustomPaletteTheme("bootstrap.light", "Bootstrap Light (Inspired)", "Bootstrap", ThemeVariant::light,
+        {248, 249, 250, 255}, {255, 255, 255, 255}, {13, 110, 253, 255}, {33, 37, 41, 255}, {206, 212, 218, 255},
+        ControlShapeStyle::rounded, 6.0, solid_l));
+    out.push_back(makeCustomPaletteTheme("primer.light", "GitHub Primer Light (Inspired)", "Primer", ThemeVariant::light,
+        {255, 255, 255, 255}, {246, 248, 250, 255}, {9, 105, 218, 255}, {31, 35, 40, 255}, {208, 215, 222, 255},
+        ControlShapeStyle::rounded, 6.0, solid_l));
+    out.push_back(makeCustomPaletteTheme("primer.dark", "GitHub Primer Dark (Inspired)", "Primer", ThemeVariant::dark,
+        {13, 17, 23, 255}, {22, 27, 34, 255}, {47, 129, 247, 255}, {230, 237, 243, 255}, {48, 54, 61, 255},
+        ControlShapeStyle::rounded, 6.0, solid_d));
+
+    out.push_back(makeCustomPaletteTheme("shadcn.light", "Shadcn Minimal Light (Inspired)", "Shadcn", ThemeVariant::light,
+        {255, 255, 255, 255}, {250, 250, 250, 255}, {24, 24, 27, 255}, {9, 9, 11, 255}, {228, 228, 231, 255},
+        ControlShapeStyle::rounded, 6.0, solid_l));
+    out.push_back(makeCustomPaletteTheme("shadcn.dark", "Shadcn Minimal Dark (Inspired)", "Shadcn", ThemeVariant::dark,
+        {9, 9, 11, 255}, {24, 24, 27, 255}, {250, 250, 250, 255}, {250, 250, 250, 255}, {39, 39, 42, 255},
+        ControlShapeStyle::rounded, 6.0, solid_d));
+
+    out.push_back(makeCustomPaletteTheme("nord.dark", "Nord (Inspired)", "Nord", ThemeVariant::dark,
+        {46, 52, 64, 255}, {59, 66, 82, 255}, {136, 192, 208, 255}, {236, 239, 244, 255}, {76, 86, 106, 255},
+        ControlShapeStyle::rounded, 6.0, solid_d));
+    out.push_back(makeCustomPaletteTheme("catppuccin.mocha", "Catppuccin Mocha (Inspired)", "Catppuccin", ThemeVariant::dark,
+        {30, 30, 46, 255}, {49, 50, 68, 255}, {137, 180, 250, 255}, {205, 214, 244, 255}, {88, 91, 112, 255},
+        ControlShapeStyle::rounded, 8.0, solid_d));
+    out.push_back(makeCustomPaletteTheme("dracula.dark", "Dracula (Inspired)", "Dracula", ThemeVariant::dark,
+        {40, 42, 54, 255}, {54, 57, 74, 255}, {189, 147, 249, 255}, {248, 248, 242, 255}, {98, 114, 164, 255},
+        ControlShapeStyle::rounded, 6.0, solid_d));
+
+    // 전문 애플리케이션 테마 (7종)
+    out.push_back(makeCustomPaletteTheme("professional.light", "Professional Light", "Professional", ThemeVariant::light,
+        {242, 244, 247, 255}, {255, 255, 255, 255}, {25, 103, 210, 255}, {24, 28, 34, 255}, {198, 204, 214, 255},
+        ControlShapeStyle::flat, 3.0, solid_l));
+    out.push_back(makeCustomPaletteTheme("professional.dark", "Professional Dark", "Professional", ThemeVariant::dark,
+        {24, 26, 30, 255}, {34, 37, 43, 255}, {68, 147, 248, 255}, {232, 236, 242, 255}, {62, 68, 78, 255},
+        ControlShapeStyle::flat, 3.0, solid_d));
+    out.push_back(makeCustomPaletteTheme("visual_studio.dark", "Visual Studio Inspired", "VisualStudio", ThemeVariant::dark,
+        {30, 30, 30, 255}, {37, 37, 38, 255}, {0, 122, 204, 255}, {241, 241, 241, 255}, {63, 63, 70, 255},
+        ControlShapeStyle::flat, 2.0, solid_d));
+    out.push_back(makeCustomPaletteTheme("jetbrains.dark", "JetBrains Inspired", "JetBrains", ThemeVariant::dark,
+        {30, 31, 34, 255}, {43, 45, 48, 255}, {53, 116, 240, 255}, {223, 225, 229, 255}, {67, 69, 74, 255},
+        ControlShapeStyle::rounded, 4.0, solid_d));
+    out.push_back(makeCustomPaletteTheme("game_editor.dark", "Game Editor Dark", "GameEditor", ThemeVariant::dark,
+        {20, 22, 26, 255}, {31, 34, 40, 255}, {235, 130, 42, 255}, {236, 238, 242, 255}, {58, 62, 72, 255},
+        ControlShapeStyle::flat, 3.0, solid_d));
+    out.push_back(makeCustomPaletteTheme("industrial.control", "Industrial Control", "Industrial", ThemeVariant::dark,
+        {18, 24, 28, 255}, {28, 36, 42, 255}, {0, 184, 148, 255}, {238, 246, 248, 255}, {64, 82, 94, 255},
+        ControlShapeStyle::flat, 2.0, solid_d));
+    out.push_back(makeCustomPaletteTheme("data_analytics.light", "Data Analytics", "DataAnalytics", ThemeVariant::light,
+        {247, 249, 252, 255}, {255, 255, 255, 255}, {14, 116, 144, 255}, {15, 23, 42, 255}, {203, 213, 225, 255},
+        ControlShapeStyle::rounded, 4.0, solid_l));
+
+    // 접근성·경량 특화 테마 (3종)
+    auto large_text = makeMaterial3LightTheme();
+    large_text.id = "accessibility.large_text";
+    large_text.display_name = "Accessibility Large Text";
+    large_text.typography.body_size = 18.0;
+    large_text.typography.heading_size = 24.0;
+    large_text.typography.caption_size = 15.0;
+    large_text.spacing.control_padding_x = 18.0;
+    large_text.spacing.control_padding_y = 10.0;
+    out.push_back(std::move(large_text));
+
+    auto reduced_motion = makeMaterial3DarkTheme();
+    reduced_motion.id = "accessibility.reduced_motion";
+    reduced_motion.display_name = "Accessibility Reduced Motion";
+    reduced_motion.motion = {0, 0, 0, true};
+    out.push_back(std::move(reduced_motion));
+
+    auto low_res = makeCustomPaletteTheme("performance.low_resource", "Low Resource Desktop", "LowResource", ThemeVariant::light,
+        {240, 240, 240, 255}, {252, 252, 252, 255}, {24, 96, 192, 255}, {20, 20, 20, 255}, {150, 150, 150, 255},
+        ControlShapeStyle::flat, 0.0, solid_l);
+    low_res.shape.elevation_shadow_radius = 0.0;
+    low_res.motion = {0, 0, 0, true};
+    out.push_back(std::move(low_res));
+
+    return out;
+}
+
+Result<void> registerStage4OfficialThemes(ThemeManager& manager) {
+    for (auto& theme : stage4OfficialThemes()) {
+        auto r = manager.registerTheme(std::move(theme));
+        if (!r) return r;
+    }
+    return {};
+}
+
+Result<void> registerAllOfficialThemes(ThemeManager& manager) {
+    if (auto r = registerStage2OfficialThemes(manager); !r) return r;
+    if (auto r = registerStage3OfficialThemes(manager); !r) return r;
+    if (auto r = registerStage4OfficialThemes(manager); !r) return r;
+    return {};
+}
+
 } // namespace graphics_ui::core

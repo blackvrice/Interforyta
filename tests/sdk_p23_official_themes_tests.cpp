@@ -40,21 +40,26 @@ int main(int argc, char** argv) {
         else if (arg == "--validation") use_validation = true;
     }
 
-    // 1) ThemeManager에 2단계 10종 공식 테마 등록 및 WCAG AA 대비 감사.
+    // 1) ThemeManager에 2~4단계 공식 테마 전체(1단계 6 + 2단계 10 + 3단계 10 + 4단계 24 = 50종) 등록 및 WCAG AA 대비 감사.
     auto mgr_res = ThemeManager::create();
     if (!mgr_res) return 1;
     auto& mgr = **mgr_res;
-    if (!registerStage2OfficialThemes(mgr)) {
-        std::cerr << "FAIL: registerStage2OfficialThemes failed\n";
+    if (!registerAllOfficialThemes(mgr)) {
+        std::cerr << "FAIL: registerAllOfficialThemes failed\n";
         return 1;
     }
 
-    const auto themes = stage2OfficialThemes();
-    if (themes.size() != 10) return 1;
-    for (const auto& t : themes) {
-        const auto audit = auditThemeComposition(t);
+    const auto all_ids = mgr.registeredThemeIds();
+    if (all_ids.size() != 50) {
+        std::cerr << "FAIL: Expected 50 registered official themes, got " << all_ids.size() << "\n";
+        return 1;
+    }
+    for (const auto& id : all_ids) {
+        auto prof = mgr.getTheme(id);
+        if (!prof) return 2;
+        const auto audit = auditThemeComposition(prof.value());
         if (!audit.meets_wcag_aa || !audit.compatible) {
-            std::cerr << "FAIL: Theme " << t.id << " failed WCAG AA contrast audit\n";
+            std::cerr << "FAIL: Theme " << id << " failed WCAG AA contrast audit\n";
             return 2;
         }
     }
@@ -123,6 +128,12 @@ int main(int argc, char** argv) {
         "macos.modern.light",
         "adwaita.dark",
         "breeze.light",
+        "aero.glass",
+        "aqua.classic",
+        "macos.glass.dark",
+        "nord.dark",
+        "game_editor.dark",
+        "industrial.control",
     };
     std::unordered_set<std::uint64_t> unique_hashes;
     OffscreenTarget target{W, H, Format::rgba8_unorm, RenderColor{0, 0, 0, 255}};
@@ -144,8 +155,8 @@ int main(int argc, char** argv) {
         unique_hashes.insert(hashImage(*img));
     }
 
-    if (unique_hashes.size() != 5) {
-        std::cerr << "FAIL: Expected 5 distinct GPU visual fingerprints across 5 design systems, got "
+    if (unique_hashes.size() != 11) {
+        std::cerr << "FAIL: Expected 11 distinct GPU visual fingerprints across 11 design systems, got "
                   << unique_hashes.size() << "\n";
         return 9;
     }
@@ -153,6 +164,6 @@ int main(int argc, char** argv) {
     const auto adapter_name = renderer.selection().adapter ? renderer.selection().adapter->name : std::string("unknown");
     std::cout << "sdk_p23_official_themes PASS adapter=\"" << adapter_name << "\""
               << " validation=" << (use_validation ? "true" : "false")
-              << " themes_audited=14 adaptive_os=4/4 distinct_gpu_fingerprints=" << unique_hashes.size() << "/5\n";
+              << " themes_audited=54 adaptive_os=4/4 distinct_gpu_fingerprints=" << unique_hashes.size() << "/11\n";
     return 0;
 }

@@ -24,10 +24,18 @@ namespace graphics_ui::core {
 [[nodiscard]] ThemeProfile makeBreezeLightTheme();
 [[nodiscard]] ThemeProfile makeBreezeDarkTheme();
 
-// 2단계 공식 테마 10종을 벡터로 반환한다.
 [[nodiscard]] std::vector<ThemeProfile> stage2OfficialThemes();
-
-// 선택적 배포 원칙에 따라 호출 시점에만 ThemeManager에 2단계 공식 테마 10종을 등록한다.
 [[nodiscard]] Result<void> registerStage2OfficialThemes(ThemeManager& manager);
+
+// 3단계 GPU 소재 및 추가 OS 스타일 테마(Aero, Aqua, macOS Glass, Metro, GTK Classic, Qt Fusion)다.
+[[nodiscard]] std::vector<ThemeProfile> stage3OfficialThemes();
+[[nodiscard]] Result<void> registerStage3OfficialThemes(ThemeManager& manager);
+
+// 4단계 인기 디자인 시스템·전문 애플리케이션·접근성/경량 테마 패키지다.
+[[nodiscard]] std::vector<ThemeProfile> stage4OfficialThemes();
+[[nodiscard]] Result<void> registerStage4OfficialThemes(ThemeManager& manager);
+
+// 2~4단계 공식 테마 전체를 선택적으로 일괄 등록한다.
+[[nodiscard]] Result<void> registerAllOfficialThemes(ThemeManager& manager);
 
 } // namespace graphics_ui::core
