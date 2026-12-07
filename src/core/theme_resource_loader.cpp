@@ -1,5 +1,8 @@
 #include <graphics-ui/core/theme_resource_loader.hpp>
 
+#include <graphics-ui/core/extended_controls.hpp>
+
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -312,6 +315,188 @@ Result<void> ThemeResourceLoader::registerIntoManager(
     ThemeManager& manager,
     const LoadedThemeResource& loaded) {
     return manager.registerTheme(loaded.profile);
+}
+
+std::string defaultCommonTemplatesGxml() {
+    return R"gxml(<ControlTemplate target="Button">
+  <Panel id="PART_Border" background="{TemplateBinding Background}" border="{TemplateBinding BorderBrush}">
+    <ContentPresenter id="PART_Content" content="{TemplateBinding Label}"/>
+  </Panel>
+</ControlTemplate>
+<ControlTemplate target="TextBox">
+  <Panel id="PART_Border" background="{TemplateBinding Background}" border="{TemplateBinding BorderBrush}">
+    <ContentPresenter id="PART_Content" content="{TemplateBinding Label}"/>
+  </Panel>
+</ControlTemplate>
+<ControlTemplate target="CheckBox">
+  <Panel id="PART_Root" background="{TemplateBinding Background}" border="{TemplateBinding BorderBrush}">
+    <Panel id="PART_CheckIndicator" background="{TemplateBinding Foreground}"/>
+    <ContentPresenter id="PART_Content" content="{TemplateBinding Label}"/>
+  </Panel>
+</ControlTemplate>
+<ControlTemplate target="ProgressBar">
+  <Panel id="PART_Track" background="{TemplateBinding Background}">
+    <Panel id="PART_Indicator" width="{TemplateBinding Progress}" background="{TemplateBinding Foreground}"/>
+  </Panel>
+</ControlTemplate>
+<ControlTemplate target="CardPanel">
+  <Panel id="PART_Root" background="{TemplateBinding Background}" border="{TemplateBinding BorderBrush}">
+    <ItemsPresenter id="PART_Items"/>
+  </Panel>
+</ControlTemplate>
+)gxml";
+}
+
+namespace {
+
+std::optional<TemplateControlKind> mapTargetToTemplateKind(std::string_view target) noexcept {
+    if (target == "Button") return TemplateControlKind::button;
+    if (target == "TextBox" || target == "TextInput") return TemplateControlKind::text_box;
+    if (target == "CheckBox" || target == "ToggleButton") return TemplateControlKind::check_box;
+    if (target == "ProgressBar") return TemplateControlKind::progress_bar;
+    if (target == "CardPanel" || target == "Panel") return TemplateControlKind::card_panel;
+    if (target == "Dialog") return TemplateControlKind::dialog_surface;
+    if (target == "MenuItem") return TemplateControlKind::menu_item;
+    if (target == "TabItem") return TemplateControlKind::tab_item;
+    return std::nullopt;
+}
+
+RenderColor resolveTemplateBrush(
+    std::string_view expr,
+    const ResolvedControlVisual& vis,
+    const ThemeProfile& profile,
+    RenderColor fallback) noexcept {
+    if (expr == "{TemplateBinding Background}") return vis.background;
+    if (expr == "{TemplateBinding Foreground}") return vis.foreground;
+    if (expr == "{TemplateBinding BorderBrush}") return vis.border;
+    if (expr == "{TemplateBinding Accent}") return profile.colors.accent;
+    if (auto hex = parseHexColor(expr)) return *hex;
+    return fallback;
+}
+
+} // namespace
+
+Result<std::vector<GxmlControlTemplateSpec>> parseGxmlControlTemplates(std::string_view templates_gxml) {
+    if (templates_gxml.empty()) return std::unexpected(ErrorCode::invalid_argument);
+    auto pkg = parseGxmlGcssRuntime(templates_gxml, "");
+    if (!pkg) return std::unexpected(pkg.error());
+    if (pkg->user_controls.empty()) return std::unexpected(ErrorCode::invalid_argument);
+
+    std::vector<GxmlControlTemplateSpec> out;
+    out.reserve(pkg->user_controls.size());
+    for (const auto& [target, nodes] : pkg->user_controls) {
+        GxmlControlTemplateSpec spec{};
+        spec.target_control = target;
+        spec.nodes = nodes;
+        for (const auto& n : nodes) {
+            if (n.id.starts_with("PART_")) {
+                spec.named_parts[n.id] = n.tag;
+            }
+            if (n.tag == "ContentPresenter") spec.has_content_presenter = true;
+            if (n.tag == "ItemsPresenter") spec.has_items_presenter = true;
+        }
+        out.push_back(std::move(spec));
+    }
+    return out;
+}
+
+Result<std::size_t> registerGxmlControlTemplates(
+    ControlTemplateRegistry& registry,
+    std::string design_language,
+    std::string_view templates_gxml) {
+
+    if (design_language.empty()) return std::unexpected(ErrorCode::invalid_argument);
+    auto specs = parseGxmlControlTemplates(templates_gxml);
+    if (!specs) return std::unexpected(specs.error());
+
+    std::size_t registered = 0;
+    for (auto& spec : *specs) {
+        const auto kind = mapTargetToTemplateKind(spec.target_control);
+        if (!kind) continue;
+
+        ControlTemplateRenderer renderer =
+            [tpl = spec](
+                const ThemeProfile& profile,
+                const ThemeIconPack& /*icons*/,
+                const ControlTemplateRenderContext& ctx,
+                ThemeDensity density,
+                EffectQuality /*quality*/) -> std::vector<DrawCommand> {
+            std::vector<DrawCommand> cmds;
+            const LayoutRect b = ctx.bounds;
+            if (b.width <= 0.0 || b.height <= 0.0) return cmds;
+            const ResolvedControlVisual vis = resolveControlVisual(profile, ctx.state, density);
+
+            for (const auto& node : tpl.nodes) {
+                if (node.tag == "ContentPresenter") {
+                    const auto content_it = node.attributes.find("content");
+                    std::string text = ctx.label;
+                    if (content_it != node.attributes.end() &&
+                        content_it->second != "{TemplateBinding Label}" &&
+                        content_it->second != "{TemplateBinding Text}") {
+                        text = content_it->second;
+                    }
+                    if (!text.empty()) {
+                        const double x_off = (ctx.kind == TemplateControlKind::check_box) ? 24.0 : 8.0;
+                        cmds.push_back(DrawText{
+                            LayoutRect{b.x + x_off, b.y + 4.0,
+                                       std::max(1.0, b.width - x_off - 6.0), std::max(1.0, b.height - 8.0)},
+                            ctx.font, profile.typography.body_size, std::move(text), vis.foreground});
+                    }
+                    continue;
+                }
+                if (node.tag == "ItemsPresenter") {
+                    if (!ctx.label.empty()) {
+                        cmds.push_back(DrawText{
+                            LayoutRect{b.x + 8.0, b.y + 4.0,
+                                       std::max(1.0, b.width - 16.0), std::max(1.0, b.height - 8.0)},
+                            ctx.font, profile.typography.body_size, ctx.label, vis.foreground});
+                    }
+                    continue;
+                }
+                if (node.id == "PART_CheckIndicator") {
+                    const LayoutRect box{b.x + 4.0, b.y + std::max(2.0, (b.height - 14.0) * 0.5), 14.0, 14.0};
+                    cmds.push_back(FillRect{box, ctx.checked ? profile.colors.accent : profile.colors.surface});
+                    continue;
+                }
+                if (node.id == "PART_Indicator") {
+                    const double ratio = std::clamp(ctx.progress_ratio, 0.0, 1.0);
+                    const double pw = std::max(1.0, b.width * ratio);
+                    const auto bg_it = node.attributes.find("background");
+                    const RenderColor col = (bg_it != node.attributes.end())
+                        ? resolveTemplateBrush(bg_it->second, vis, profile, profile.colors.accent)
+                        : profile.colors.accent;
+                    cmds.push_back(FillRect{LayoutRect{b.x, b.y, pw, b.height}, col});
+                    continue;
+                }
+                // 일반 PART_Border / PART_Root / PART_Accent / Panel 렌더링.
+                const auto bg_it = node.attributes.find("background");
+                if (bg_it != node.attributes.end()) {
+                    const RenderColor bg = resolveTemplateBrush(bg_it->second, vis, profile, vis.background);
+                    if (node.id == "PART_Accent") {
+                        cmds.push_back(FillRect{LayoutRect{b.x, b.y, 4.0, b.height}, bg});
+                    } else {
+                        cmds.push_back(FillRect{b, bg});
+                    }
+                }
+                const auto bd_it = node.attributes.find("border");
+                if (bd_it != node.attributes.end() && vis.border_width > 0.0) {
+                    const RenderColor bc = resolveTemplateBrush(bd_it->second, vis, profile, vis.border);
+                    const double bw = vis.border_width;
+                    cmds.push_back(FillRect{LayoutRect{b.x, b.y, b.width, bw}, bc});
+                    cmds.push_back(FillRect{LayoutRect{b.x, b.y + std::max(0.0, b.height - bw), b.width, bw}, bc});
+                    cmds.push_back(FillRect{LayoutRect{b.x, b.y, bw, b.height}, bc});
+                    cmds.push_back(FillRect{LayoutRect{b.x + std::max(0.0, b.width - bw), b.y, bw, b.height}, bc});
+                }
+            }
+            return cmds;
+        };
+
+        if (auto r = registry.registerTemplateOverride(design_language, *kind, std::move(renderer)); !r) {
+            return std::unexpected(r.error());
+        }
+        ++registered;
+    }
+    return registered;
 }
 
 } // namespace graphics_ui::core

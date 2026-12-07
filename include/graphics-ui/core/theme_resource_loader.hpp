@@ -1,5 +1,6 @@
 #pragma once
 
+#include <graphics-ui/core/control_templates.hpp>
 #include <graphics-ui/core/core.hpp>
 #include <graphics-ui/core/gxml_advanced.hpp>
 #include <graphics-ui/core/theme_engine.hpp>
@@ -7,6 +8,8 @@
 
 #include <string>
 #include <string_view>
+#include <unordered_map>
+#include <vector>
 
 namespace graphics_ui::core {
 
@@ -38,6 +41,27 @@ struct LoadedThemeResource {
 
 // 컨트롤별·상태별(:hover/:pressed/:focus-visible/:disabled/:checked) 기본 공통 GCSS 규칙을 반환한다.
 [[nodiscard]] std::string defaultCommonControlsGcss();
+
+// 표준 컨트롤용 GXML ControlTemplate(TemplateBinding/ContentPresenter/ItemsPresenter/PART_*) 기본 리소스를 반환한다.
+[[nodiscard]] std::string defaultCommonTemplatesGxml();
+
+// 파싱된 GXML ControlTemplate 인스턴스 명세다.
+struct GxmlControlTemplateSpec {
+    std::string target_control;
+    std::unordered_map<std::string, std::string> named_parts;
+    bool has_content_presenter{false};
+    bool has_items_presenter{false};
+    std::vector<GxmlTemplateNode> nodes;
+};
+
+// GXML 텍스트에서 <ControlTemplate target="..."> 정의와 PART_*/Presenter 메타데이터를 파싱한다.
+[[nodiscard]] Result<std::vector<GxmlControlTemplateSpec>> parseGxmlControlTemplates(std::string_view templates_gxml);
+
+// 파싱된 GXML ControlTemplate을 ControlTemplateRegistry의 지정 디자인 언어에 오버라이드 등록한다.
+[[nodiscard]] Result<std::size_t> registerGxmlControlTemplates(
+    ControlTemplateRegistry& registry,
+    std::string design_language,
+    std::string_view templates_gxml);
 
 // GCSS/GXML 단일 원본 테마 로더 및 ThemeManager 연동 브리지다.
 class ThemeResourceLoader {

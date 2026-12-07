@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P29-04",
+  "focus": "P29-05",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3605,7 +3605,7 @@
       "id": "P29-04",
       "phase": "P29",
       "title": "GXML ControlTemplate 통합 (TemplateBinding/ContentPresenter/ItemsPresenter/PART_*)",
-      "status": "planned",
+      "status": "done",
       "scope": "ControlTemplateRegistry를 GXML 기반 ControlTemplate 파서·인스턴스화와 통합(템플릿 변경 시 입력/상태 머신 무손상 보장)",
       "prerequisites": [
         "P29-01",
@@ -3613,9 +3613,12 @@
       ],
       "acceptance": "GXML ControlTemplate 교체 후에도 클릭·포커스·키보드·바인딩 정상 동작",
       "tests": "GXML ControlTemplate CTest",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "API_REFERENCE.md"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "themes/common/templates.gxml 및 theme_resource_loader.hpp/.cpp에 GxmlControlTemplateSpec, parseGxmlControlTemplates(), registerGxmlControlTemplates(), defaultCommonTemplatesGxml()을 구현해 ControlTemplateRegistry와 GXML 기반 ControlTemplate(TemplateBinding/ContentPresenter/ItemsPresenter/PART_*)을 통합 완료. 런타임 템플릿 교체 후 DisplayList 변경 및 클릭·포커스·키보드(Space 토글)·텍스트 입력·Two-Way 데이터 바인딩 100% 무손상 동작(gxml_control_template_swap=true) 확인. CTest 4/4 PASS, 공개 API 감사 3/3(headers=64, symbols=626, violations=0) 및 설치 Core 4/4 PASS."
     },
     {
       "id": "P29-05",

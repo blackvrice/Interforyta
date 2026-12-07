@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
   "header_count": 64,
-  "symbol_count": 625,
+  "symbol_count": 626,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -3206,14 +3206,21 @@
     {
       "header": "graphics-ui/core/theme_resource_loader.hpp",
       "includes": [
+        "graphics-ui/core/control_templates.hpp",
         "graphics-ui/core/core.hpp",
         "graphics-ui/core/gxml_advanced.hpp",
         "graphics-ui/core/theme_engine.hpp",
         "graphics-ui/core/theme_package.hpp",
         "string",
-        "string_view"
+        "string_view",
+        "unordered_map",
+        "vector"
       ],
       "symbols": [
+        {
+          "kind": "struct",
+          "name": "GxmlControlTemplateSpec"
+        },
         {
           "kind": "struct",
           "name": "LoadedThemeResource"

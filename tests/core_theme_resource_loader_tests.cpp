@@ -1,7 +1,9 @@
 // P29-01: 테마 아키텍처 GCSS/GXML 단일 원본 전환(최소 안전 테마, 문서/디렉터리 리소스 로더, 안전 폴백, ThemeManager 호환) 검증 테스트.
 
+#include <graphics-ui/core/data_binding.hpp>
 #include <graphics-ui/core/official_themes.hpp>
 #include <graphics-ui/core/theme_resource_loader.hpp>
+#include <graphics-ui/core/ui_control_runtime.hpp>
 
 #include <filesystem>
 #include <fstream>
@@ -201,8 +203,98 @@ int main() {
         }
     }
 
+    // 7) P29-04: GXML ControlTemplate(TemplateBinding/ContentPresenter/ItemsPresenter/PART_*) 통합 및 런타임 템플릿 교체 후 입력/포커스/키보드/바인딩 무손상 검증.
+    {
+        auto parsed_tpls = parseGxmlControlTemplates(defaultCommonTemplatesGxml());
+        expect(static_cast<bool>(parsed_tpls) && parsed_tpls->size() == 5u,
+               "Parsed all 5 default GXML ControlTemplates");
+        if (parsed_tpls) {
+            bool saw_content_presenter = false, saw_items_presenter = false, saw_part_indicator = false;
+            for (const auto& t : *parsed_tpls) {
+                if (t.has_content_presenter) saw_content_presenter = true;
+                if (t.has_items_presenter) saw_items_presenter = true;
+                if (t.named_parts.contains("PART_Indicator")) saw_part_indicator = true;
+            }
+            expect(saw_content_presenter && saw_items_presenter && saw_part_indicator,
+                   "ContentPresenter, ItemsPresenter, and PART_* parts indexed");
+        }
+
+        auto tm_u = ThemeManager::create();
+        auto tr_u = ControlTemplateRegistry::create();
+        if (tm_u && tr_u) {
+            std::shared_ptr<ThemeManager> tm_s = std::move(*tm_u);
+            std::shared_ptr<ControlTemplateRegistry> tr_s = std::move(*tr_u);
+            (void)registerAllOfficialThemes(*tm_s);
+            (void)tm_s->setTheme("fluent2.dark");
+
+            auto reg_default = registerGxmlControlTemplates(*tr_s, "Fluent2", defaultCommonTemplatesGxml());
+            expect(static_cast<bool>(reg_default) && *reg_default == 5u, "Registered 5 GXML ControlTemplates");
+
+            auto host_res = UiControlHost::create(tm_s, tr_s);
+            expect(static_cast<bool>(host_res), "UiControlHost created for ControlTemplate swap test");
+            if (host_res) {
+                auto& host = **host_res;
+                UiElementSpec root{}; root.id = "root"; root.control_kind = UiControlKind::panel; root.focusable = false;
+                UiElementSpec btn{}; btn.id = "btn"; btn.parent_id = "root"; btn.control_kind = UiControlKind::button;
+                btn.text = "Run"; btn.layout_style.preferred_width = 160.0; btn.layout_style.preferred_height = 36.0;
+                UiElementSpec chk{}; chk.id = "chk"; chk.parent_id = "root"; chk.control_kind = UiControlKind::check_box;
+                chk.text = "Agree"; chk.layout_style.preferred_width = 160.0; chk.layout_style.preferred_height = 30.0;
+                UiElementSpec txt{}; txt.id = "txt"; txt.parent_id = "root"; txt.control_kind = UiControlKind::text_box;
+                txt.text = "init"; txt.layout_style.preferred_width = 180.0; txt.layout_style.preferred_height = 30.0;
+                expect(host.createElement(root) && host.createElement(btn) && host.createElement(chk) && host.createElement(txt),
+                       "Created controls for template swap");
+
+                int btn_clicks = 0;
+                host.onEvent("btn", UiEventKind::click, [&](const UiEvent&) { ++btn_clicks; });
+
+                DataBindingHost bh(host);
+                auto dctx = std::make_shared<ObservableDataContext>();
+                (void)dctx->setField("note", StateValue{std::string{"hello"}});
+                bh.setRootDataContext(dctx);
+                expect(static_cast<bool>(bh.bind({"txt", "text", "note", BindingMode::two_way, "", ""})),
+                       "Two-way binding attached before template swap");
+
+                auto dl_before = host.buildDisplayListForViewport({480.0, 320.0}, 1);
+                expect(static_cast<bool>(dl_before), "DisplayList built with default GXML template");
+
+                // 런타임 중 커스텀 GXML ControlTemplate(PART_Accent 포함)으로 교체!
+                const std::string custom_btn_tpl = R"gxml(
+<ControlTemplate target="Button">
+  <Panel id="PART_Border" background="#1d4ed8" border="#93c5fd">
+    <Panel id="PART_Accent" background="#f59e0b"/>
+    <ContentPresenter id="PART_Content" content="{TemplateBinding Label}"/>
+  </Panel>
+</ControlTemplate>
+)gxml";
+                auto reg_custom = registerGxmlControlTemplates(*tr_s, "Fluent2", custom_btn_tpl);
+                expect(static_cast<bool>(reg_custom) && *reg_custom == 1u, "Swapped Button GXML ControlTemplate at runtime");
+
+                auto dl_after = host.buildDisplayListForViewport({480.0, 320.0}, 1);
+                expect(static_cast<bool>(dl_after) && dl_before &&
+                       dl_after->commands().size() > dl_before->commands().size(),
+                       "Swapped GXML ControlTemplate changed DisplayList draw commands");
+
+                // 템플릿 교체 후 클릭·포커스·키보드·Two-Way 바인딩 모두 무손상 동작 검증!
+                const auto bb = host.elementBounds("btn");
+                expect(bb.has_value(), "Button bounds preserved after template swap");
+                if (bb) {
+                    (void)host.dispatchPointerDown(bb->x + 12.0, bb->y + 12.0);
+                    (void)host.dispatchPointerUp(bb->x + 12.0, bb->y + 12.0);
+                    expect(btn_clicks == 1, "Button click still works after GXML ControlTemplate swap");
+                }
+                expect(static_cast<bool>(host.setFocus("chk")) && static_cast<bool>(host.dispatchKeyDown(32)),
+                       "CheckBox focus and Space keyboard toggle work after template swap");
+                expect(std::get<bool>(host.getProperty("chk", "checked").value()), "CheckBox checked state toggled");
+                expect(static_cast<bool>(host.setFocus("txt")) && static_cast<bool>(host.dispatchTextInput("!")),
+                       "TextBox focus and text input work after template swap");
+                expect(std::get<std::string>(dctx->getField("note").value()) == "hello!",
+                       "Two-Way data binding intact after GXML ControlTemplate swap");
+            }
+        }
+    }
+
     if (g_failures == 0) {
-        std::cout << "core_theme_resource_loader_contracts PASS (safe_fallback_wcag=true, doc_loader=true, disk_loader=true, manager_compat=true, roundtrip_52_of_52=true)\n";
+        std::cout << "core_theme_resource_loader_contracts PASS (safe_fallback_wcag=true, doc_loader=true, disk_loader=true, manager_compat=true, roundtrip_52_of_52=true, gxml_control_template_swap=true)\n";
         return 0;
     }
     std::cerr << "core_theme_resource_loader_contracts FAILED (" << g_failures << " failures)\n";
