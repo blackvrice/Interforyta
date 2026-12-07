@@ -6,14 +6,14 @@
 ## 현재 작업
 
 - 실제 실행: **없음**
-- 다음 우선: **P29-05** 공식 테마 리소스 디렉터리 구조(themes/common + 테마별 manifest/controls/templates) 구축 — 미진행(착수 가능)
+- 다음 우선: **P29-06** 공식 테마 GCSS/GXML 전환 — 그룹 A (Graphics UI 자체 및 High Contrast) — 미진행(착수 가능)
 - 선행 충족은 환경/권한/실기 준비와 별개다. 완료는 해당 ID 범위의 검증을 뜻한다.
 
 | 범위 | 전체 | 완료 | 진행중 | 미진행 | 차단 | QA 대기 | 완료율 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 기존 P0~P10 | 105 | 85 | 13 | 7 | 0 | 0 | 81.0% |
-| 신규 P11~P35 | 231 | 118 | 0 | 106 | 7 | 0 | 51.1% |
-| 전체 | 336 | 203 | 13 | 113 | 7 | 0 | 60.4% |
+| 신규 P11~P35 | 231 | 119 | 0 | 105 | 7 | 0 | 51.5% |
+| 전체 | 336 | 204 | 13 | 112 | 7 | 0 | 60.7% |
 | P11 | 26 | 19 | 0 | 4 | 3 | 0 | 73.1% |
 | P12 | 22 | 11 | 0 | 11 | 0 | 0 | 50.0% |
 | P13 | 11 | 7 | 0 | 4 | 0 | 0 | 63.6% |
@@ -32,7 +32,7 @@
 | P26 | 3 | 2 | 0 | 0 | 1 | 0 | 66.7% |
 | P27 | 7 | 7 | 0 | 0 | 0 | 0 | 100.0% |
 | P28 | 6 | 6 | 0 | 0 | 0 | 0 | 100.0% |
-| P29 | 15 | 5 | 0 | 10 | 0 | 0 | 33.3% |
+| P29 | 15 | 6 | 0 | 9 | 0 | 0 | 40.0% |
 | P30 | 5 | 0 | 0 | 5 | 0 | 0 | 0.0% |
 | P31 | 4 | 0 | 0 | 4 | 0 | 0 | 0.0% |
 | P32 | 5 | 0 | 0 | 5 | 0 | 0 | 0.0% |
@@ -45,8 +45,16 @@
 | ID | 내용 | 환경 조건 |
 |---|---|---|
 | P11-06 | Metal 제품 렌더러 | macOS Metal 실제 물리 장치 필요 (가용성 확인 후 실제 실행). |
-| P29-05 | 공식 테마 리소스 디렉터리 구조(themes/common + 테마별 manifest/controls/templates) 구축 | 실행 시 확인 |
+| P29-06 | 공식 테마 GCSS/GXML 전환 — 그룹 A (Graphics UI 자체 및 High Contrast) | 실행 시 확인 |
+| P29-07 | 공식 테마 GCSS/GXML 전환 — 그룹 B (Google Material 2/3/Dynamic/Compact) | 실행 시 확인 |
+| P29-08 | 공식 테마 GCSS/GXML 전환 — 그룹 C (Windows Fluent2/Metro/Aero/Classic) | 실행 시 확인 |
+| P29-09 | 공식 테마 GCSS/GXML 전환 — 그룹 D (macOS Aqua/Modern/Glass) | 실행 시 확인 |
+| P29-10 | 공식 테마 GCSS/GXML 전환 — 그룹 E (Linux Adwaita/Breeze/GTK Classic/Qt Fusion) | 실행 시 확인 |
+| P29-11 | 공식 테마 GCSS/GXML 전환 — 그룹 F (인기 디자인 시스템 Carbon/Ant/Bootstrap/Primer/Shadcn/Nord/Catppuccin/Dracula) | 실행 시 확인 |
+| P29-12 | 공식 테마 GCSS/GXML 전환 — 그룹 G (전문 앱 및 접근성·경량 테마) | 실행 시 확인 |
+| P30-01 | 통합 Resource Compiler 및 리소스 파이프라인 구축 | 실행 시 확인 |
 | P31-01 | 실제 Graphics UI Designer GUI 편집기 완성 | 실행 시 확인 |
+| P31-04 | GXML/GCSS 개발 도구(LSP/Formatter/Rename/Token·Template Part 완성) 통합 | 실행 시 확인 |
 | P32-00 | 기존 P26-02 Core API Smoke 예제 보존 및 Interactive GUI 스위트 분리 | 실행 시 확인 |
 | P33-01 | Windows Native 플랫폼 통합 완성 (Tray/Notification/Hotkey/Clipboard/DnD/DPI/UIA/IME) | 실행 시 확인 |
 | P34-01 | 기존 C ABI v1 계약 보완 (Owner Thread 검증·DLL Export·Calling Convention) | 실행 시 확인 |

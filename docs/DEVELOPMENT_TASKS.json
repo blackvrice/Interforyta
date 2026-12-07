@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P29-05",
+  "focus": "P29-06",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3624,7 +3624,7 @@
       "id": "P29-05",
       "phase": "P29",
       "title": "공식 테마 리소스 디렉터리 구조(themes/common + 테마별 manifest/controls/templates) 구축",
-      "status": "planned",
+      "status": "done",
       "scope": "themes/common 공통 기반 + 테마별 manifest.json, tokens.gcss, colors/, controls/, templates/, materials/, animations/, LICENSE 구조 구축",
       "prerequisites": [
         "P29-02",
@@ -3633,9 +3633,12 @@
       ],
       "acceptance": "themes/common 상속 및 manifest 검증 통과",
       "tests": "테마 리소스 트리 검증 스크립트",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "THEME_ID_REGISTRY.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "themes/common 공통 기반(manifest.json, tokens.gcss, controls.gcss, templates.gxml, materials/defaults.gcss, animations/defaults.gcss, LICENSE)과 themes/README.md를 구축하고, themes/common 상속·manifest 스키마·경로 탈출·정본 ID 대조 검증 도구(tools/validate_themes_tree.py) 및 단위 테스트(tests/test_p29_themes_tree.py 2/2 PASS) 완료. validate_themes_tree.py --check PASS(common_files=7/7), CTest 2/2 PASS."
     },
     {
       "id": "P29-06",
