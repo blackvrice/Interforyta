@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-07",
+  "summary": {
+    "static_registered_count": 50,
+    "dynamic_factory_count": 2,
+    "total_canonical_ids": 52,
+    "duplicate_ids": 0
+  },
+  "static_themes": [
+    {"id": "graphics.modern.dark", "stage": 1, "group": "A", "design_language": "GraphicsModern", "variant": "dark", "material": "solid", "source": "src/core/theme_engine.cpp"},
+    {"id": "graphics.modern.light", "stage": 1, "group": "A", "design_language": "GraphicsModern", "variant": "light", "material": "solid", "source": "src/core/theme_engine.cpp"},
+    {"id": "graphics.classic.light", "stage": 1, "group": "A", "design_language": "GraphicsClassic", "variant": "light", "material": "solid", "source": "src/core/theme_engine.cpp"},
+    {"id": "graphics.classic.dark", "stage": 1, "group": "A", "design_language": "GraphicsClassic", "variant": "dark", "material": "solid", "source": "src/core/theme_engine.cpp"},
+    {"id": "graphics.high_contrast.dark", "stage": 1, "group": "A", "design_language": "HighContrast", "variant": "high_contrast_dark", "material": "solid", "source": "src/core/theme_engine.cpp"},
+    {"id": "graphics.high_contrast.light", "stage": 1, "group": "A", "design_language": "HighContrast", "variant": "high_contrast_light", "material": "solid", "source": "src/core/theme_engine.cpp"},
+
+    {"id": "material3.light", "stage": 2, "group": "B", "design_language": "Material3", "variant": "light", "material": "matte", "source": "src/core/official_themes.cpp"},
+    {"id": "material3.dark", "stage": 2, "group": "B", "design_language": "Material3", "variant": "dark", "material": "matte", "source": "src/core/official_themes.cpp"},
+    {"id": "fluent2.light", "stage": 2, "group": "C", "design_language": "Fluent2", "variant": "light", "material": "mica_inspired", "source": "src/core/official_themes.cpp"},
+    {"id": "fluent2.dark", "stage": 2, "group": "C", "design_language": "Fluent2", "variant": "dark", "material": "acrylic_inspired", "source": "src/core/official_themes.cpp"},
+    {"id": "macos.modern.light", "stage": 2, "group": "D", "design_language": "MacOSModern", "variant": "light", "material": "frosted_glass", "source": "src/core/official_themes.cpp"},
+    {"id": "macos.modern.dark", "stage": 2, "group": "D", "design_language": "MacOSModern", "variant": "dark", "material": "frosted_glass", "source": "src/core/official_themes.cpp"},
+    {"id": "adwaita.light", "stage": 2, "group": "E", "design_language": "Adwaita", "variant": "light", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "adwaita.dark", "stage": 2, "group": "E", "design_language": "Adwaita", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "breeze.light", "stage": 2, "group": "E", "design_language": "Breeze", "variant": "light", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "breeze.dark", "stage": 2, "group": "E", "design_language": "Breeze", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+
+    {"id": "aero.glass", "stage": 3, "group": "C", "design_language": "Aero", "variant": "light", "material": "aero_glass", "source": "src/core/official_themes.cpp"},
+    {"id": "aero.basic", "stage": 3, "group": "C", "design_language": "Aero", "variant": "light", "material": "gradient", "source": "src/core/official_themes.cpp"},
+    {"id": "aqua.classic", "stage": 3, "group": "D", "design_language": "Aqua", "variant": "light", "material": "glossy", "source": "src/core/official_themes.cpp"},
+    {"id": "aqua.brushed_metal", "stage": 3, "group": "D", "design_language": "Aqua", "variant": "light", "material": "metallic", "source": "src/core/official_themes.cpp"},
+    {"id": "macos.glass.light", "stage": 3, "group": "D", "design_language": "MacOSGlass", "variant": "light", "material": "liquid_glass_inspired", "source": "src/core/official_themes.cpp"},
+    {"id": "macos.glass.dark", "stage": 3, "group": "D", "design_language": "MacOSGlass", "variant": "dark", "material": "liquid_glass_inspired", "source": "src/core/official_themes.cpp"},
+    {"id": "metro.light", "stage": 3, "group": "C", "design_language": "Metro", "variant": "light", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "metro.dark", "stage": 3, "group": "C", "design_language": "Metro", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "gtk.classic", "stage": 3, "group": "E", "design_language": "GtkClassic", "variant": "light", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "qt.fusion", "stage": 3, "group": "E", "design_language": "QtFusion", "variant": "light", "material": "gradient", "source": "src/core/official_themes.cpp"},
+
+    {"id": "material2.light", "stage": 4, "group": "B", "design_language": "Material2", "variant": "light", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "material2.dark", "stage": 4, "group": "B", "design_language": "Material2", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "carbon.light", "stage": 4, "group": "F", "design_language": "Carbon", "variant": "light", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "carbon.dark", "stage": 4, "group": "F", "design_language": "Carbon", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "ant_design.light", "stage": 4, "group": "F", "design_language": "AntDesign", "variant": "light", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "ant_design.dark", "stage": 4, "group": "F", "design_language": "AntDesign", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "bootstrap.light", "stage": 4, "group": "F", "design_language": "Bootstrap", "variant": "light", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "primer.light", "stage": 4, "group": "F", "design_language": "Primer", "variant": "light", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "primer.dark", "stage": 4, "group": "F", "design_language": "Primer", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "shadcn.light", "stage": 4, "group": "F", "design_language": "Shadcn", "variant": "light", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "shadcn.dark", "stage": 4, "group": "F", "design_language": "Shadcn", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "nord.dark", "stage": 4, "group": "F", "design_language": "Nord", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "catppuccin.mocha", "stage": 4, "group": "F", "design_language": "Catppuccin", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "dracula.dark", "stage": 4, "group": "F", "design_language": "Dracula", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+
+    {"id": "professional.light", "stage": 4, "group": "G", "design_language": "Professional", "variant": "light", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "professional.dark", "stage": 4, "group": "G", "design_language": "Professional", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "visual_studio.dark", "stage": 4, "group": "G", "design_language": "VisualStudio", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "jetbrains.dark", "stage": 4, "group": "G", "design_language": "JetBrains", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "game_editor.dark", "stage": 4, "group": "G", "design_language": "GameEditor", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "industrial.control", "stage": 4, "group": "G", "design_language": "Industrial", "variant": "dark", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "data_analytics.light", "stage": 4, "group": "G", "design_language": "DataAnalytics", "variant": "light", "material": "solid", "source": "src/core/official_themes.cpp"},
+    {"id": "accessibility.large_text", "stage": 4, "group": "G", "design_language": "Material3", "variant": "light", "material": "matte", "source": "src/core/official_themes.cpp"},
+    {"id": "accessibility.reduced_motion", "stage": 4, "group": "G", "design_language": "Material3", "variant": "dark", "material": "matte", "source": "src/core/official_themes.cpp"},
+    {"id": "performance.low_resource", "stage": 4, "group": "G", "design_language": "LowResource", "variant": "light", "material": "solid", "source": "src/core/official_themes.cpp"}
+  ],
+  "dynamic_themes": [
+    {"id": "material3.dynamic.light", "stage": 2, "group": "B", "factory": "makeMaterial3DynamicTheme(seed_accent, false)", "source": "src/core/official_themes.cpp"},
+    {"id": "material3.dynamic.dark", "stage": 2, "group": "B", "factory": "makeMaterial3DynamicTheme(seed_accent, true)", "source": "src/core/official_themes.cpp"}
+  ],
+  "planned_variant_overlays": [
+    {"id": "material3.compact", "base": "material3.light", "density": "compact", "target_task": "P29-07"},
+    {"id": "fluent2.compact", "base": "fluent2.light", "density": "compact", "target_task": "P29-08"},
+    {"id": "graphics.minimal.light", "base": "graphics.modern.light", "target_task": "P29-06"},
+    {"id": "graphics.minimal.dark", "base": "graphics.modern.dark", "target_task": "P29-06"},
+    {"id": "graphics.high_contrast.custom", "base": "graphics.high_contrast.dark", "target_task": "P29-06"},
+    {"id": "system.adaptive", "base": "graphics.modern.dark", "target_task": "P29-13"}
+  ],
+  "aliases": {
+    "dark": "graphics.modern.dark",
+    "light": "graphics.modern.light",
+    "dracula": "dracula.dark",
+    "nord": "nord.dark",
+    "industrial.dark": "industrial.control"
+  }
+}

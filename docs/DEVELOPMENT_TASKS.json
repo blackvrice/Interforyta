@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "as_of": "2026-12-07",
-  "focus": "P29-00",
+  "focus": "P29-01",
   "active_task": null,
   "baseline_commit": "986fb3ba2cc000cb0f40f0a4ea9a5034f02093a2",
   "phases": {
@@ -3531,16 +3531,19 @@
       "id": "P29-00",
       "phase": "P29",
       "title": "기존 공식 테마 전수 조사 및 테마 ID 정본 확정",
-      "status": "planned",
+      "status": "done",
       "scope": "theme_engine.cpp 및 official_themes.cpp의 정적 50종 + Dynamic/Variant/Alias 차이 분석 및 유효 공식 테마 ID 정본 테이블 작성",
       "prerequisites": [
         "P27-00"
       ],
       "acceptance": "중복 없는 공식 테마 ID 정본 카탈로그 및 Variant 매트릭스 완성",
       "tests": "테마 ID 감사 스크립트 및 CTest",
-      "evidence": [],
+      "evidence": [
+        "THEME_ID_REGISTRY.md",
+        "THEME_ID_REGISTRY.json"
+      ],
       "blocked_conditions": "",
-      "status_detail": "미진행."
+      "status_detail": "theme_engine.cpp(Stage 1 6종)와 official_themes.cpp(Stage 2 10종 + Dynamic 2종, Stage 3 10종, Stage 4 24종)를 전수 조사하여 정적 50종 + 동적 2종 = 총 52종 중복 0 정본 ID 테이블(docs/THEME_ID_REGISTRY.json, docs/THEME_ID_REGISTRY.md), P29-06~P29-12 그룹 A~G 매핑 매트릭스, Variant Overlay 및 Alias 정책을 확정하고 자동 감사 스크립트(tools/audit_theme_registry.py)와 단위 테스트(tests/test_p29_theme_id_registry.py 3/3 PASS) 및 core_theme_and_dialog_contracts PASS 검증 완료."
     },
     {
       "id": "P29-01",
