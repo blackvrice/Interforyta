@@ -12,4 +12,11 @@ foreach(_gui_opt_targets IN ITEMS
     include("${CMAKE_CURRENT_LIST_DIR}/${_gui_opt_targets}.cmake")
   endif()
 endforeach()
+# GraphicsUI::SdkRenderer (EXTERNAL build only) links the consumer's GraphicsSDK — find that exact package first.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/GraphicsUISdkRendererTargets.cmake")
+  include(CMakeFindDependencyMacro)
+  include("${CMAKE_CURRENT_LIST_DIR}/GraphicsUISdkRendererDependencies.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/GraphicsUISdkRendererTargets.cmake")
+  set(GraphicsUI_SdkRenderer_FOUND TRUE)
+endif()
 check_required_components(GraphicsUI)

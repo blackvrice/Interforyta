@@ -6,7 +6,12 @@ if(GUI_SDK_MODE STREQUAL "EXTERNAL")
     message(FATAL_ERROR "EXTERNAL GraphicsSDK mode cannot use GUI_SDK_SOURCE or GUI_SDK_COMPATIBILITY; clear the snapshot cache")
   endif()
   if(NOT TARGET GraphicsSDK::Core)
-    message(FATAL_ERROR "EXTERNAL GraphicsSDK mode requires an existing GraphicsSDK::Core target")
+    # A standalone build (packaging) finds the installed SDK package; a parent project provides the target instead.
+    find_package(GraphicsSDK ${gui_sdk_required_version} EXACT CONFIG QUIET)
+  endif()
+  if(NOT TARGET GraphicsSDK::Core)
+    message(FATAL_ERROR "EXTERNAL GraphicsSDK mode requires an existing GraphicsSDK::Core target or an installed "
+                        "GraphicsSDK ${gui_sdk_required_version} package (CMAKE_PREFIX_PATH)")
   endif()
 
   get_target_property(sdk_type GraphicsSDK::Core TYPE)

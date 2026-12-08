@@ -854,7 +854,7 @@ if(GUI_BUILD_SDK_ADAPTER)
     add_test(NAME sdk_macos_metal_renderer_contracts COMMAND gui_sdk_macos_metal_renderer_tests)
   endif()
   add_library(GraphicsUI::SdkRenderer ALIAS GraphicsUISdkRenderer)
-  set_target_properties(GraphicsUISdkRenderer PROPERTIES CXX_EXTENSIONS OFF)
+  set_target_properties(GraphicsUISdkRenderer PROPERTIES CXX_EXTENSIONS OFF EXPORT_NAME SdkRenderer)
   target_link_libraries(GraphicsUISdkRenderer PUBLIC GraphicsUI::Core PRIVATE GraphicsSDK::Core)
   target_compile_definitions(GraphicsUISdkRenderer PRIVATE GRAPHICSUI_SDK_REQUIRED_VERSION="${gui_sdk_required_version}")
   if(WIN32)
@@ -1193,7 +1193,9 @@ elseif(GUI_THEME_DISTRIBUTION_MODE STREQUAL "CUSTOM" AND NOT GUI_CUSTOM_THEMES_D
 endif()
 
 # P35-07: 선택형 SDK 컴포넌트 설치 (Compilers / Tools / Examples / Docs / Platform / SdkRenderer).
-install(FILES tools/gxmlc.py tools/gxml_lsp.py tools/package_themes.py
+# gxmlc.py imports the schema · core · IR · GCSS modules — install them beside it so the installed compiler runs.
+install(FILES tools/gxmlc.py tools/gxml_schema.py tools/gxml_core.py tools/gxml_ir.py tools/gcss_syntax.py tools/gcss_core.py
+  tools/gxml_lsp.py tools/package_themes.py
   DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/compilers" COMPONENT Compilers)
 install(FILES tools/audit_public_api.py tools/benchmark_regression_compare.py tools/development_roadmap.py
   DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/tools" COMPONENT Tools)
@@ -1225,7 +1227,21 @@ if(TARGET GraphicsUIMacOsServices)
   install(EXPORT GraphicsUIPlatformMacOSTargets NAMESPACE GraphicsUI::
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUI" COMPONENT PlatformMacOS)
 endif()
-if(TARGET GraphicsUISdkRenderer)
+if(TARGET GraphicsUISdkRenderer AND GUI_SDK_MODE STREQUAL "EXTERNAL")
+  # EXTERNAL: the renderer links the consumer's GraphicsSDK package (one SDK per process), so it can be exported —
+  # GraphicsUIConfig.cmake finds that exact SDK version before GraphicsUI::SdkRenderer (tools/package_windows_sdk_renderer.py).
+  install(TARGETS GraphicsUISdkRenderer EXPORT GraphicsUISdkRendererTargets
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT SdkRenderer)
+  install(DIRECTORY include/graphics-ui/sdk
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui" COMPONENT SdkRenderer)
+  install(EXPORT GraphicsUISdkRendererTargets NAMESPACE GraphicsUI::
+    DESTINATION "${gui_core_config_dir}" COMPONENT SdkRenderer)
+  file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/GraphicsUISdkRendererDependencies.cmake"
+    CONTENT "find_dependency(GraphicsSDK @gui_sdk_required_version@ EXACT CONFIG)\n" @ONLY)
+  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/GraphicsUISdkRendererDependencies.cmake"
+    DESTINATION "${gui_core_config_dir}" COMPONENT SdkRenderer)
+elseif(TARGET GraphicsUISdkRenderer)
+  # SNAPSHOT: built against the pinned SDK snapshot — installed for the bundled apps, not exported.
   install(TARGETS GraphicsUISdkRenderer
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT SdkRenderer)
   install(DIRECTORY include/graphics-ui/sdk
