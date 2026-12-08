@@ -40,7 +40,11 @@ int main() {
         require(home_dir.has_value() && !home_dir->empty(), "standardPath(home) failed");
 
         const auto theme = svc.detectSystemTheme();
-        require(theme.has_value() && theme->host_os == core::HostOsKind::linux, "detectSystemTheme failed");
+        require(theme.has_value() &&
+                (theme->os == core::HostOsKind::linux_gnome ||
+                 theme->os == core::HostOsKind::linux_kde ||
+                 theme->os == core::HostOsKind::linux_other),
+                "detectSystemTheme failed");
         const auto locale = svc.detectSystemLocale();
         require(locale.has_value() && !locale->empty(), "detectSystemLocale failed");
 
@@ -74,7 +78,7 @@ int main() {
 
         std::cout << "linux_native_services_tests PASS (backend=" << dlg_probe->selected_backend
                   << ", locale=" << *locale
-                  << ", dark=" << (theme->dark_mode ? "true" : "false") << ")\n";
+                  << ", dark=" << (theme->prefer_dark ? "true" : "false") << ")\n";
         return 0;
     } catch (const std::exception& ex) {
         std::cerr << "linux_native_services_tests FAIL: " << ex.what() << "\n";

@@ -33,7 +33,7 @@ int main() {
                 "macOS standardPath failed");
 
         const auto theme = svc.detectSystemTheme();
-        require(theme.has_value() && theme->host_os == core::HostOsKind::macos && theme->dpi_scale >= 1.0,
+        require(theme.has_value() && theme->os == core::HostOsKind::macos && theme->dpi_scale >= 1.0,
                 "macOS detectSystemTheme failed");
         const auto locale = svc.detectSystemLocale();
         require(locale.has_value() && !locale->empty(), "macOS detectSystemLocale failed");

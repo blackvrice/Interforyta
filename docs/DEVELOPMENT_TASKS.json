@@ -162,8 +162,8 @@
         "LINUX_MACOS_VERIFICATION_GUIDE.md",
         "AI_HANDOFF.md"
       ],
-      "blocked_conditions": "macOS Metal 실제 물리 장치 필요 (소스 작성 완료, 실기 컴파일·실행 검증 대기).",
-      "status_detail": "소스·MSL 셰이더·테스트·CMake 옵션(GUI_BUILD_MACOS_METAL_RENDERER)·원스톱 검증 스크립트(tools/verify_macos_full.sh) 작성 완료(include/graphics-ui/sdk/metal_renderer.hpp, src/sdk/metal_shaders.hpp, src/sdk/metal_renderer.mm, tests/sdk_macos_metal_renderer_tests.mm). Windows 단독 호스트에서 미컴파일·미실행이므로 macOS 실기에서 bash tools/verify_macos_full.sh 실행 후 완료 판정 예정."
+      "blocked_conditions": "macOS Metal 실제 물리 장치 필요 (GraphicsUI::SdkRenderer 통합 구현 완료, macOS 실기 빌드·GPU 검증 대기).",
+      "status_detail": "implemented / hardware_qa_pending: 중복 저수준 Metal 엔진 제거 후 GraphicsUI::SdkRenderer(src/sdk/renderer.cpp, Route::metal, MetalLayerSurface)에 GraphicsSDK::Core Metal 백엔드(ShaderFormat::MSL 11종 src/sdk/metal_shaders.hpp) 및 CoreText GlyphAtlas(src/sdk/glyph_atlas_macos.mm) 완전 통합 완료. tests/sdk_macos_metal_renderer_tests.mm 및 .github/workflows/macos-cross-platform-verify.yml, tools/verify_macos_full.sh 준비 완료. macOS 실기/CI 검증 후 done 전환 예정."
     },
     {
       "id": "P11-07",
@@ -4200,8 +4200,8 @@
         "LINUX_MACOS_VERIFICATION_GUIDE.md",
         "AI_HANDOFF.md"
       ],
-      "blocked_conditions": "현재 Windows 단독 호스트 환경으로 Linux 데스크톱/물리 Vulkan GPU 실기 환경 필요 (소스 및 원스톱 검증 스크립트 준비 완료).",
-      "status_detail": "소스·테스트·CMake 옵션(GUI_BUILD_LINUX_SERVICES)·원스톱 검증 스크립트(tools/verify_linux_full.sh) 작성 완료(include/graphics-ui/platform/linux_native_services.hpp, src/platform/linux_native_services.cpp, tests/linux_native_services_tests.cpp). Linux 실기에서 bash tools/verify_linux_full.sh 실행 후 완료 판정 예정."
+      "blocked_conditions": "현재 Windows 단독 호스트 환경으로 물리 Linux 데스크톱/Vulkan GPU 실기 환경 필요 (소스 구현 및 Docker Ubuntu 24.04 GCC 14.2.0 컴파일 검증 완료).",
+      "status_detail": "implemented / build_verified(Docker Ubuntu 24.04 GCC 14.2.0) / hardware_qa_pending: linux_native_services.cpp(ErrorCode 계약 수정, FD_CLOEXEC/SIGPIPE/poll 타임아웃, Zenity+KDialog 폴백), wayland_host.cpp(실제 libwayland-client 1.22.0 프로토콜 바인딩), platform_services.hpp/.cpp(공통 팩토리), CMake Export(GraphicsUIPlatformLinuxTargets) 및 POSITION_INDEPENDENT_CODE ON(.so 링크 수정) 완료. Docker Ubuntu 24.04 GCC 14.2.0에서 libGraphicsUICore.a/libGraphicsUILinuxServices.a/libGraphicsUIWaylandHost.a 및 4종 테스트 바이너리 링크 확인. 물리 Linux 데스크톱/Vulkan GPU 실기 QA 대기."
     },
     {
       "id": "P33-03",
@@ -4219,8 +4219,8 @@
         "LINUX_MACOS_VERIFICATION_GUIDE.md",
         "AI_HANDOFF.md"
       ],
-      "blocked_conditions": "현재 Windows 단독 호스트 환경으로 macOS 물리 장치 및 Xcode/Metal SDK 필요 (소스 및 원스톱 검증 스크립트 준비 완료).",
-      "status_detail": "소스·테스트·CMake 옵션(GUI_BUILD_MACOS_SERVICES)·원스톱 검증 스크립트(tools/verify_macos_full.sh) 작성 완료(include/graphics-ui/platform/macos_native_services.hpp, src/platform/macos_native_services.mm, tests/macos_native_services_tests.mm). macOS 실기에서 bash tools/verify_macos_full.sh 실행 후 완료 판정 예정."
+      "blocked_conditions": "현재 Windows 단독 호스트 환경으로 macOS 물리 장치 및 Xcode/Metal SDK 필요 (소스·CI·검증 스크립트 완성).",
+      "status_detail": "implemented / hardware_qa_pending: appkit_host.hpp/.mm(NSApplication/NSWindow/CAMetalLayer/NSTextInputClient IME/NSDraggingDestination/NSAccessibility<->SemanticTree, 메인스레드 계약), macos_native_services.hpp/.mm(ErrorCode 계약 수정, UNUserNotificationCenter 실제 알림 요청), glyph_atlas_macos.mm(CoreText/CoreGraphics 실제 래스터라이저), platform_services.hpp/.cpp, CMake Export(GraphicsUIPlatformMacOSTargets), .github/workflows/macos-cross-platform-verify.yml 완료. macOS 실기/CI 검증 대기."
     },
     {
       "id": "P33-04",

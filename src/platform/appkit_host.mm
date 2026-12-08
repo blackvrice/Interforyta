@@ -10,9 +10,9 @@
 #import <Foundation/Foundation.h>
 #import <QuartzCore/CAMetalLayer.h>
 
+#include <algorithm>
 #include <deque>
-#include <thread>
-#include <unordered_map>
+#include <vector>
 
 namespace graphics_ui::appkit {
 struct HostBridge;
@@ -20,7 +20,7 @@ struct HostBridge;
 
 @interface GraphicsUIAppKitView : NSView <NSTextInputClient, NSDraggingDestination>
 @property (nonatomic, assign) graphics_ui::appkit::HostBridge* bridge;
-@property (nonatomic, assign) std::uint64_t windowKey;
+@property (nonatomic, assign) graphics_ui::core::HostWindowHandle windowHandle;
 @property (nonatomic, strong) NSMutableString* markedTextBuffer;
 @property (nonatomic, assign) NSRange markedRangeValue;
 @property (nonatomic, assign) NSRange selectedRangeValue;
@@ -30,7 +30,7 @@ struct HostBridge;
 
 @interface GraphicsUIAppKitWindowDelegate : NSObject <NSWindowDelegate>
 @property (nonatomic, assign) graphics_ui::appkit::HostBridge* bridge;
-@property (nonatomic, assign) std::uint64_t windowKey;
+@property (nonatomic, assign) graphics_ui::core::HostWindowHandle windowHandle;
 @end
 
 namespace graphics_ui::appkit {
@@ -41,14 +41,24 @@ struct AppKitWindowEntry {
     GraphicsUIAppKitView* view{nil};
     GraphicsUIAppKitWindowDelegate* delegate{nil};
     CAMetalLayer* metal_layer{nil};
+    std::uint32_t width{};
+    std::uint32_t height{};
     double dpi_scale{1.0};
-    std::optional<std::uint64_t> active_ime_token;
+    std::optional<core::HostCompositionHandle> active_ime_token;
 };
 
 struct HostBridge {
     core::ApplicationHost* app{nullptr};
-    std::unordered_map<std::uint64_t, AppKitWindowEntry>* windows{nullptr};
+    std::vector<AppKitWindowEntry>* windows{nullptr};
     std::deque<WindowEvent>* event_queue{nullptr};
+
+    AppKitWindowEntry* findWindow(core::HostWindowHandle h) noexcept {
+        if (!windows) return nullptr;
+        for (auto& w : *windows) {
+            if (w.handle == h) return &w;
+        }
+        return nullptr;
+    }
 };
 
 namespace {
@@ -61,25 +71,26 @@ std::string fromNSString(NSString* s) {
 
 core::KeyCode mapMacKeyCode(unsigned short kc) {
     switch (kc) {
-    case 53: return core::KeyCode::escape;
-    case 51: return core::KeyCode::backspace;
-    case 48: return core::KeyCode::tab;
+    case 53: return core::keyCode(core::LogicalKey::escape);
+    case 51: return core::keyCode(core::LogicalKey::backspace);
+    case 48: return core::keyCode(core::LogicalKey::tab);
     case 36:
-    case 76: return core::KeyCode::enter;
-    case 123: return core::KeyCode::left;
-    case 124: return core::KeyCode::right;
-    case 125: return core::KeyCode::down;
-    case 126: return core::KeyCode::up;
-    default: return core::KeyCode::character;
+    case 76: return core::keyCode(core::LogicalKey::enter);
+    case 49: return core::keyCode(core::LogicalKey::space);
+    case 123: return core::keyCode(core::LogicalKey::left);
+    case 124: return core::keyCode(core::LogicalKey::right);
+    case 125: return core::keyCode(core::LogicalKey::down);
+    case 126: return core::keyCode(core::LogicalKey::up);
+    default: return static_cast<core::KeyCode>(kc);
     }
 }
 
 core::KeyModifiers mapMacModifiers(NSEventModifierFlags flags) {
-    core::KeyModifiers m{};
-    if (flags & NSEventModifierFlagShift) m.shift = true;
-    if (flags & NSEventModifierFlagControl) m.control = true;
-    if (flags & NSEventModifierFlagOption) m.alt = true;
-    if (flags & NSEventModifierFlagCommand) m.meta = true;
+    core::KeyModifiers m = core::KeyModifiers::none;
+    if (flags & NSEventModifierFlagShift) m = m | core::KeyModifiers::shift;
+    if (flags & NSEventModifierFlagControl) m = m | core::KeyModifiers::control;
+    if (flags & NSEventModifierFlagOption) m = m | core::KeyModifiers::alt;
+    if (flags & NSEventModifierFlagCommand) m = m | core::KeyModifiers::meta;
     return m;
 }
 
@@ -111,9 +122,7 @@ core::KeyModifiers mapMacModifiers(NSEventModifierFlags flags) {
 - (BOOL)isFlipped { return YES; }
 
 - (graphics_ui::appkit::AppKitWindowEntry*)findEntry {
-    if (!self.bridge || !self.bridge->windows) return nullptr;
-    auto it = self.bridge->windows->find(self.windowKey);
-    return (it == self.bridge->windows->end()) ? nullptr : &it->second;
+    return self.bridge ? self.bridge->findWindow(self.windowHandle) : nullptr;
 }
 
 - (void)mouseDown:(NSEvent*)event {
@@ -121,11 +130,13 @@ core::KeyModifiers mapMacModifiers(NSEventModifierFlags flags) {
     if (!entry) return;
     NSPoint p = [self convertPoint:event.locationInWindow fromView:nil];
     graphics_ui::core::PointerEvent ev{};
-    ev.action = graphics_ui::core::PointerAction::press;
+    ev.action = graphics_ui::core::PointerAction::down;
     ev.button = graphics_ui::core::PointerButton::primary;
-    ev.position = {static_cast<double>(p.x), static_cast<double>(p.y)};
-    const auto r = self.bridge->app->dispatchPointer(entry->handle, ev);
-    self.bridge->event_queue->push_back({entry->handle, graphics_ui::appkit::EventKind::input, r.has_value()});
+    ev.x = static_cast<double>(p.x) * entry->dpi_scale;
+    ev.y = static_cast<double>(p.y) * entry->dpi_scale;
+    const auto r = self.bridge->app->pointer(entry->handle, ev);
+    self.bridge->event_queue->push_back(
+        graphics_ui::appkit::WindowEvent{entry->handle, graphics_ui::appkit::EventKind::input, r.has_value() && r->handled});
 }
 
 - (void)mouseUp:(NSEvent*)event {
@@ -133,11 +144,13 @@ core::KeyModifiers mapMacModifiers(NSEventModifierFlags flags) {
     if (!entry) return;
     NSPoint p = [self convertPoint:event.locationInWindow fromView:nil];
     graphics_ui::core::PointerEvent ev{};
-    ev.action = graphics_ui::core::PointerAction::release;
+    ev.action = graphics_ui::core::PointerAction::up;
     ev.button = graphics_ui::core::PointerButton::primary;
-    ev.position = {static_cast<double>(p.x), static_cast<double>(p.y)};
-    const auto r = self.bridge->app->dispatchPointer(entry->handle, ev);
-    self.bridge->event_queue->push_back({entry->handle, graphics_ui::appkit::EventKind::input, r.has_value()});
+    ev.x = static_cast<double>(p.x) * entry->dpi_scale;
+    ev.y = static_cast<double>(p.y) * entry->dpi_scale;
+    const auto r = self.bridge->app->pointer(entry->handle, ev);
+    self.bridge->event_queue->push_back(
+        graphics_ui::appkit::WindowEvent{entry->handle, graphics_ui::appkit::EventKind::input, r.has_value() && r->handled});
 }
 
 - (void)mouseMoved:(NSEvent*)event {
@@ -146,36 +159,41 @@ core::KeyModifiers mapMacModifiers(NSEventModifierFlags flags) {
     NSPoint p = [self convertPoint:event.locationInWindow fromView:nil];
     graphics_ui::core::PointerEvent ev{};
     ev.action = graphics_ui::core::PointerAction::move;
-    ev.position = {static_cast<double>(p.x), static_cast<double>(p.y)};
-    const auto r = self.bridge->app->dispatchPointer(entry->handle, ev);
-    self.bridge->event_queue->push_back({entry->handle, graphics_ui::appkit::EventKind::input, r.has_value()});
+    ev.x = static_cast<double>(p.x) * entry->dpi_scale;
+    ev.y = static_cast<double>(p.y) * entry->dpi_scale;
+    const auto r = self.bridge->app->pointer(entry->handle, ev);
+    self.bridge->event_queue->push_back(
+        graphics_ui::appkit::WindowEvent{entry->handle, graphics_ui::appkit::EventKind::input, r.has_value() && r->handled});
 }
 
 - (void)scrollWheel:(NSEvent*)event {
     auto* entry = [self findEntry];
     if (!entry) return;
     NSPoint p = [self convertPoint:event.locationInWindow fromView:nil];
-    graphics_ui::core::ScrollEvent ev{};
-    ev.position = {static_cast<double>(p.x), static_cast<double>(p.y)};
+    graphics_ui::core::HostScrollEvent ev{};
+    ev.position = {static_cast<double>(p.x) * entry->dpi_scale, static_cast<double>(p.y) * entry->dpi_scale};
     ev.delta_x = static_cast<double>(event.scrollingDeltaX);
     ev.delta_y = static_cast<double>(event.scrollingDeltaY);
-    const auto r = self.bridge->app->dispatchScroll(entry->handle, ev);
-    self.bridge->event_queue->push_back({entry->handle, graphics_ui::appkit::EventKind::input, r.has_value()});
+    ev.unit = event.hasPreciseScrollingDeltas ? graphics_ui::core::HostScrollUnit::pixel : graphics_ui::core::HostScrollUnit::line;
+    const auto r = self.bridge->app->scroll(entry->handle, ev);
+    self.bridge->event_queue->push_back(
+        graphics_ui::appkit::WindowEvent{entry->handle, graphics_ui::appkit::EventKind::input, r.has_value() && *r});
 }
 
 - (void)keyDown:(NSEvent*)event {
-    // NSTextInputContext로 먼저 전달해 한글/CJK IME 조합을 처리한다.
     if ([[self inputContext] handleEvent:event]) {
         return;
     }
     auto* entry = [self findEntry];
     if (!entry) return;
     graphics_ui::core::KeyEvent ev{};
-    ev.action = graphics_ui::core::KeyAction::press;
+    ev.action = graphics_ui::core::KeyAction::down;
     ev.chord.key = graphics_ui::appkit::mapMacKeyCode(event.keyCode);
     ev.chord.modifiers = graphics_ui::appkit::mapMacModifiers(event.modifierFlags);
-    const auto r = self.bridge->app->dispatchKey(entry->handle, ev);
-    self.bridge->event_queue->push_back({entry->handle, graphics_ui::appkit::EventKind::input, r.has_value()});
+    ev.repeat = (event.isARepeat == YES);
+    const auto r = self.bridge->app->key(entry->handle, ev);
+    self.bridge->event_queue->push_back(
+        graphics_ui::appkit::WindowEvent{entry->handle, graphics_ui::appkit::EventKind::input, r.has_value() && r->handled});
 }
 
 // ---------- NSTextInputClient (macOS 한글/CJK IME 조합, 확정, 취소, 후보창 배치) ----------
@@ -195,13 +213,10 @@ core::KeyModifiers mapMacModifiers(NSEventModifierFlags flags) {
         (void)self.bridge->app->commitComposition(entry->handle, *entry->active_ime_token, utf8);
         entry->active_ime_token.reset();
     } else {
-        graphics_ui::core::KeyEvent ev{};
-        ev.action = graphics_ui::core::KeyAction::press;
-        ev.chord.key = graphics_ui::core::KeyCode::character;
-        ev.text_utf8 = utf8;
-        (void)self.bridge->app->dispatchKey(entry->handle, ev);
+        (void)self.bridge->app->commitText(entry->handle, utf8);
     }
-    self.bridge->event_queue->push_back({entry->handle, graphics_ui::appkit::EventKind::ime_composition, true});
+    self.bridge->event_queue->push_back(
+        graphics_ui::appkit::WindowEvent{entry->handle, graphics_ui::appkit::EventKind::ime_composition, true});
 }
 
 - (void)setMarkedText:(id)string selectedRange:(NSRange)selectedRange replacementRange:(NSRange)replacementRange {
@@ -223,9 +238,11 @@ core::KeyModifiers mapMacModifiers(NSEventModifierFlags flags) {
         if (tok.has_value()) entry->active_ime_token = *tok;
     }
     if (entry->active_ime_token) {
-        (void)self.bridge->app->updateComposition(entry->handle, *entry->active_ime_token, utf8, utf8.size());
+        const graphics_ui::core::TextSelection sel{utf8.size(), utf8.size()};
+        (void)self.bridge->app->updateComposition(entry->handle, *entry->active_ime_token, utf8, sel);
     }
-    self.bridge->event_queue->push_back({entry->handle, graphics_ui::appkit::EventKind::ime_composition, true});
+    self.bridge->event_queue->push_back(
+        graphics_ui::appkit::WindowEvent{entry->handle, graphics_ui::appkit::EventKind::ime_composition, true});
 }
 
 - (void)unmarkText {
@@ -235,7 +252,8 @@ core::KeyModifiers mapMacModifiers(NSEventModifierFlags flags) {
     if (entry && entry->active_ime_token) {
         (void)self.bridge->app->cancelComposition(entry->handle, *entry->active_ime_token);
         entry->active_ime_token.reset();
-        self.bridge->event_queue->push_back({entry->handle, graphics_ui::appkit::EventKind::ime_composition, true});
+        self.bridge->event_queue->push_back(
+            graphics_ui::appkit::WindowEvent{entry->handle, graphics_ui::appkit::EventKind::ime_composition, true});
     }
 }
 
@@ -296,9 +314,7 @@ core::KeyModifiers mapMacModifiers(NSEventModifierFlags flags) {
 @implementation GraphicsUIAppKitWindowDelegate
 
 - (graphics_ui::appkit::AppKitWindowEntry*)findEntry {
-    if (!self.bridge || !self.bridge->windows) return nullptr;
-    auto it = self.bridge->windows->find(self.windowKey);
-    return (it == self.bridge->windows->end()) ? nullptr : &it->second;
+    return self.bridge ? self.bridge->findWindow(self.windowHandle) : nullptr;
 }
 
 - (void)windowDidResize:(NSNotification*)notification {
@@ -306,9 +322,12 @@ core::KeyModifiers mapMacModifiers(NSEventModifierFlags flags) {
     auto* entry = [self findEntry];
     if (!entry) return;
     const NSSize sz = entry->window.contentView.bounds.size;
+    entry->width = static_cast<std::uint32_t>(sz.width);
+    entry->height = static_cast<std::uint32_t>(sz.height);
     entry->metal_layer.drawableSize = CGSizeMake(sz.width * entry->dpi_scale, sz.height * entry->dpi_scale);
-    (void)self.bridge->app->resizeWindow(entry->handle, {static_cast<double>(sz.width), static_cast<double>(sz.height)});
-    self.bridge->event_queue->push_back({entry->handle, graphics_ui::appkit::EventKind::resized, true});
+    (void)self.bridge->app->setMetrics(entry->handle, {entry->width, entry->height, entry->dpi_scale, false});
+    self.bridge->event_queue->push_back(
+        graphics_ui::appkit::WindowEvent{entry->handle, graphics_ui::appkit::EventKind::resized, true});
 }
 
 - (void)windowDidChangeBackingProperties:(NSNotification*)notification {
@@ -320,16 +339,18 @@ core::KeyModifiers mapMacModifiers(NSEventModifierFlags flags) {
     entry->metal_layer.contentsScale = static_cast<CGFloat>(scale);
     const NSSize sz = entry->window.contentView.bounds.size;
     entry->metal_layer.drawableSize = CGSizeMake(sz.width * scale, sz.height * scale);
-    (void)self.bridge->app->setDpiScale(entry->handle, scale);
-    self.bridge->event_queue->push_back({entry->handle, graphics_ui::appkit::EventKind::dpi_changed, true});
+    (void)self.bridge->app->setMetrics(entry->handle, {entry->width, entry->height, scale, false});
+    self.bridge->event_queue->push_back(
+        graphics_ui::appkit::WindowEvent{entry->handle, graphics_ui::appkit::EventKind::dpi_changed, true});
 }
 
 - (void)windowDidBecomeKey:(NSNotification*)notification {
     (void)notification;
     auto* entry = [self findEntry];
     if (!entry) return;
-    (void)self.bridge->app->setWindowFocus(entry->handle, true);
-    self.bridge->event_queue->push_back({entry->handle, graphics_ui::appkit::EventKind::focus, true});
+    (void)self.bridge->app->setFocused(entry->handle, true);
+    self.bridge->event_queue->push_back(
+        graphics_ui::appkit::WindowEvent{entry->handle, graphics_ui::appkit::EventKind::focus, true});
 }
 
 - (void)windowDidResignKey:(NSNotification*)notification {
@@ -340,15 +361,17 @@ core::KeyModifiers mapMacModifiers(NSEventModifierFlags flags) {
         (void)self.bridge->app->cancelComposition(entry->handle, *entry->active_ime_token);
         entry->active_ime_token.reset();
     }
-    (void)self.bridge->app->setWindowFocus(entry->handle, false);
-    self.bridge->event_queue->push_back({entry->handle, graphics_ui::appkit::EventKind::focus, true});
+    (void)self.bridge->app->setFocused(entry->handle, false);
+    self.bridge->event_queue->push_back(
+        graphics_ui::appkit::WindowEvent{entry->handle, graphics_ui::appkit::EventKind::focus, true});
 }
 
 - (BOOL)windowShouldClose:(NSWindow*)sender {
     (void)sender;
     auto* entry = [self findEntry];
     if (entry) {
-        self.bridge->event_queue->push_back({entry->handle, graphics_ui::appkit::EventKind::close_requested, true});
+        self.bridge->event_queue->push_back(
+            graphics_ui::appkit::WindowEvent{entry->handle, graphics_ui::appkit::EventKind::close_requested, true});
     }
     return NO;
 }
@@ -359,7 +382,7 @@ namespace graphics_ui::appkit {
 
 struct Host::Impl {
     std::unique_ptr<core::ApplicationHost> app;
-    std::unordered_map<std::uint64_t, AppKitWindowEntry> windows;
+    std::vector<AppKitWindowEntry> windows;
     std::deque<WindowEvent> event_queue;
     HostBridge bridge{};
     bool closed{false};
@@ -370,13 +393,17 @@ struct Host::Impl {
         return {};
     }
 
-    static std::uint64_t handleKey(core::HostWindowHandle h) noexcept {
-        return (h.id << 16) ^ h.generation;
+    AppKitWindowEntry* findWindow(core::HostWindowHandle h) noexcept { return bridge.findWindow(h); }
+    const AppKitWindowEntry* findWindow(core::HostWindowHandle h) const noexcept {
+        for (const auto& w : windows) {
+            if (w.handle == h) return &w;
+        }
+        return nullptr;
     }
 
     void closeAll() noexcept {
         @autoreleasepool {
-            for (auto& [_, e] : windows) {
+            for (auto& e : windows) {
                 if (e.window) {
                     e.window.delegate = nil;
                     [e.window close];
@@ -438,21 +465,17 @@ core::Result<core::HostWindowHandle> Host::openWindow(WindowDesc desc, core::Hos
         }
 
         const double dpi = static_cast<double>(win.backingScaleFactor);
-        core::HostWindowSpec spec{};
-        spec.viewport = {static_cast<double>(desc.width), static_cast<double>(desc.height)};
-        spec.dpi_scale = dpi;
-        auto h_res = impl_->app->createWindow(spec, std::move(callbacks));
+        core::HostWindowMetrics metrics{desc.width, desc.height, dpi, false};
+        auto h_res = impl_->app->openWindow(metrics, std::move(callbacks));
         if (!h_res.has_value()) {
             [win close];
             return std::unexpected(h_res.error());
         }
 
         const auto h = *h_res;
-        const std::uint64_t key = Impl::handleKey(h);
-
         GraphicsUIAppKitView* view = [[GraphicsUIAppKitView alloc] initWithFrame:NSMakeRect(0, 0, desc.width, desc.height)];
         view.bridge = &impl_->bridge;
-        view.windowKey = key;
+        view.windowHandle = h;
         win.contentView = view;
         CAMetalLayer* layer = (CAMetalLayer*)view.layer;
         layer.contentsScale = static_cast<CGFloat>(dpi);
@@ -460,35 +483,37 @@ core::Result<core::HostWindowHandle> Host::openWindow(WindowDesc desc, core::Hos
 
         GraphicsUIAppKitWindowDelegate* del = [[GraphicsUIAppKitWindowDelegate alloc] init];
         del.bridge = &impl_->bridge;
-        del.windowKey = key;
+        del.windowHandle = h;
         win.delegate = del;
 
         if (desc.initially_visible) {
             [win makeKeyAndOrderFront:nil];
         }
 
-        impl_->windows.emplace(key, AppKitWindowEntry{h, win, view, del, layer, dpi, std::nullopt});
+        impl_->windows.push_back(AppKitWindowEntry{h, win, view, del, layer, desc.width, desc.height, dpi, std::nullopt});
         return h;
     }
 }
 
 core::Result<void> Host::resizeWindow(core::HostWindowHandle window, std::uint16_t width, std::uint16_t height) {
     if (auto ok = impl_->checkMainThread(); !ok.has_value()) return std::unexpected(ok.error());
-    auto it = impl_->windows.find(Impl::handleKey(window));
-    if (it == impl_->windows.end()) return std::unexpected(core::ErrorCode::stale_handle);
+    auto* entry = impl_->findWindow(window);
+    if (!entry) return std::unexpected(core::ErrorCode::stale_handle);
     if (width == 0 || height == 0) return std::unexpected(core::ErrorCode::invalid_argument);
+    entry->width = width;
+    entry->height = height;
     @autoreleasepool {
-        [it->second.window setContentSize:NSMakeSize(width, height)];
-        it->second.metal_layer.drawableSize = CGSizeMake(width * it->second.dpi_scale, height * it->second.dpi_scale);
+        [entry->window setContentSize:NSMakeSize(width, height)];
+        entry->metal_layer.drawableSize = CGSizeMake(width * entry->dpi_scale, height * entry->dpi_scale);
     }
-    return impl_->app->resizeWindow(window, {static_cast<double>(width), static_cast<double>(height)});
+    return impl_->app->setMetrics(window, {width, height, entry->dpi_scale, false});
 }
 
 core::Result<void> Host::setImeCaretRect(core::HostWindowHandle window, core::LayoutRect logical_caret_rect) {
     if (auto ok = impl_->checkMainThread(); !ok.has_value()) return std::unexpected(ok.error());
-    auto it = impl_->windows.find(Impl::handleKey(window));
-    if (it == impl_->windows.end()) return std::unexpected(core::ErrorCode::stale_handle);
-    it->second.view.logicalCaretRect = NSMakeRect(
+    auto* entry = impl_->findWindow(window);
+    if (!entry) return std::unexpected(core::ErrorCode::stale_handle);
+    entry->view.logicalCaretRect = NSMakeRect(
         logical_caret_rect.x, logical_caret_rect.y,
         logical_caret_rect.width, logical_caret_rect.height);
     return {};
@@ -496,28 +521,28 @@ core::Result<void> Host::setImeCaretRect(core::HostWindowHandle window, core::La
 
 core::Result<void> Host::attachSemanticTree(core::HostWindowHandle window, const core::SemanticTree* semantic_tree) {
     if (auto ok = impl_->checkMainThread(); !ok.has_value()) return std::unexpected(ok.error());
-    auto it = impl_->windows.find(Impl::handleKey(window));
-    if (it == impl_->windows.end()) return std::unexpected(core::ErrorCode::stale_handle);
-    it->second.view.semanticTree = semantic_tree;
+    auto* entry = impl_->findWindow(window);
+    if (!entry) return std::unexpected(core::ErrorCode::stale_handle);
+    entry->view.semanticTree = semantic_tree;
     return {};
 }
 
 core::Result<NativeSurface> Host::nativeSurface(core::HostWindowHandle window) const noexcept {
     if (auto ok = impl_->checkMainThread(); !ok.has_value()) return std::unexpected(ok.error());
-    auto it = impl_->windows.find(Impl::handleKey(window));
-    if (it == impl_->windows.end()) return std::unexpected(core::ErrorCode::stale_handle);
-    return NativeSurface{(__bridge void*)it->second.metal_layer, (__bridge void*)it->second.window};
+    const auto* entry = impl_->findWindow(window);
+    if (!entry) return std::unexpected(core::ErrorCode::stale_handle);
+    return NativeSurface{(__bridge void*)entry->metal_layer, (__bridge void*)entry->window};
 }
 
 core::Result<WindowCapabilities> Host::capabilities(core::HostWindowHandle window) const noexcept {
     if (auto ok = impl_->checkMainThread(); !ok.has_value()) return std::unexpected(ok.error());
-    auto it = impl_->windows.find(Impl::handleKey(window));
-    if (it == impl_->windows.end()) return std::unexpected(core::ErrorCode::stale_handle);
+    const auto* entry = impl_->findWindow(window);
+    if (!entry) return std::unexpected(core::ErrorCode::stale_handle);
     return WindowCapabilities{
-        it->second.metal_layer != nil,
+        entry->metal_layer != nil,
         true,
         true,
-        it->second.view.semanticTree != nullptr,
+        entry->view.semanticTree != nullptr,
         true
     };
 }
@@ -544,11 +569,12 @@ core::Result<std::optional<WindowEvent>> Host::dispatchNext(std::chrono::millise
 
 core::Result<void> Host::closeWindow(core::HostWindowHandle window) {
     if (auto ok = impl_->checkMainThread(); !ok.has_value()) return std::unexpected(ok.error());
-    auto it = impl_->windows.find(Impl::handleKey(window));
+    auto it = std::find_if(impl_->windows.begin(), impl_->windows.end(),
+                           [&](const AppKitWindowEntry& w) { return w.handle == window; });
     if (it == impl_->windows.end()) return std::unexpected(core::ErrorCode::stale_handle);
     @autoreleasepool {
-        it->second.window.delegate = nil;
-        [it->second.window close];
+        it->window.delegate = nil;
+        [it->window close];
     }
     impl_->windows.erase(it);
     return impl_->app->closeWindow(window);

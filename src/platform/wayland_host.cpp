@@ -14,7 +14,9 @@
 #include <deque>
 #include <poll.h>
 #include <thread>
+#include <unistd.h>
 #include <unordered_map>
+#include <vector>
 
 namespace graphics_ui::wayland {
 namespace {
@@ -46,7 +48,7 @@ struct Host::Impl {
     std::int32_t output_scale{1};
     bool closed{false};
 
-    std::unordered_map<std::uint64_t, WaylandWindowEntry> windows;
+    std::vector<WaylandWindowEntry> windows;
     std::unordered_map<wl_surface*, core::HostWindowHandle> surface_to_window;
     std::optional<core::HostWindowHandle> pointer_focus;
     std::optional<core::HostWindowHandle> keyboard_focus;
@@ -63,8 +65,18 @@ struct Host::Impl {
         return {};
     }
 
-    static std::uint64_t handleKey(core::HostWindowHandle h) noexcept {
-        return (h.id << 16) ^ h.generation;
+    WaylandWindowEntry* findWindow(core::HostWindowHandle h) noexcept {
+        for (auto& w : windows) {
+            if (w.handle == h) return &w;
+        }
+        return nullptr;
+    }
+
+    const WaylandWindowEntry* findWindow(core::HostWindowHandle h) const noexcept {
+        for (const auto& w : windows) {
+            if (w.handle == h) return &w;
+        }
+        return nullptr;
     }
 
     static void onPointerEnter(void* data, wl_pointer*, uint32_t, wl_surface* surface,
@@ -87,9 +99,10 @@ struct Host::Impl {
         if (self->pointer_focus) {
             core::PointerEvent ev{};
             ev.action = core::PointerAction::move;
-            ev.position = self->last_pointer_pos;
-            const auto res = self->app->dispatchPointer(*self->pointer_focus, ev);
-            self->event_queue.push_back({*self->pointer_focus, EventKind::input, res.has_value()});
+            ev.x = self->last_pointer_pos.x;
+            ev.y = self->last_pointer_pos.y;
+            const auto res = self->app->pointer(*self->pointer_focus, ev);
+            self->event_queue.push_back(WindowEvent{*self->pointer_focus, EventKind::input, res.has_value() && res->handled});
         }
     }
 
@@ -99,26 +112,28 @@ struct Host::Impl {
         if (!self->pointer_focus) return;
         core::PointerEvent ev{};
         ev.action = (state == WL_POINTER_BUTTON_STATE_PRESSED)
-            ? core::PointerAction::press
-            : core::PointerAction::release;
+            ? core::PointerAction::down
+            : core::PointerAction::up;
         ev.button = (button == 0x110) ? core::PointerButton::primary
                   : (button == 0x111) ? core::PointerButton::secondary
                                       : core::PointerButton::middle;
-        ev.position = self->last_pointer_pos;
-        const auto res = self->app->dispatchPointer(*self->pointer_focus, ev);
-        self->event_queue.push_back({*self->pointer_focus, EventKind::input, res.has_value()});
+        ev.x = self->last_pointer_pos.x;
+        ev.y = self->last_pointer_pos.y;
+        const auto res = self->app->pointer(*self->pointer_focus, ev);
+        self->event_queue.push_back(WindowEvent{*self->pointer_focus, EventKind::input, res.has_value() && res->handled});
     }
 
     static void onPointerAxis(void* data, wl_pointer*, uint32_t, uint32_t axis, wl_fixed_t value) {
         auto* self = static_cast<Impl*>(data);
         if (!self->pointer_focus) return;
-        core::ScrollEvent ev{};
+        core::HostScrollEvent ev{};
         ev.position = self->last_pointer_pos;
+        ev.unit = core::HostScrollUnit::pixel;
         const double delta = wl_fixed_to_double(value);
         if (axis == WL_POINTER_AXIS_VERTICAL_SCROLL) ev.delta_y = -delta;
         else ev.delta_x = -delta;
-        const auto res = self->app->dispatchScroll(*self->pointer_focus, ev);
-        self->event_queue.push_back({*self->pointer_focus, EventKind::input, res.has_value()});
+        const auto res = self->app->scroll(*self->pointer_focus, ev);
+        self->event_queue.push_back(WindowEvent{*self->pointer_focus, EventKind::input, res.has_value() && *res});
     }
 
     static void onKeyboardKeymap(void*, wl_keyboard*, uint32_t, int32_t fd, uint32_t) {
@@ -129,8 +144,8 @@ struct Host::Impl {
         auto* self = static_cast<Impl*>(data);
         if (auto it = self->surface_to_window.find(surface); it != self->surface_to_window.end()) {
             self->keyboard_focus = it->second;
-            (void)self->app->setWindowFocus(it->second, true);
-            self->event_queue.push_back({it->second, EventKind::focus, true});
+            (void)self->app->setFocused(it->second, true);
+            self->event_queue.push_back(WindowEvent{it->second, EventKind::focus, true});
         }
     }
 
@@ -139,8 +154,8 @@ struct Host::Impl {
         if (self->keyboard_focus) {
             const auto prev = *self->keyboard_focus;
             self->keyboard_focus.reset();
-            (void)self->app->setWindowFocus(prev, false);
-            self->event_queue.push_back({prev, EventKind::focus, true});
+            (void)self->app->setFocused(prev, false);
+            self->event_queue.push_back(WindowEvent{prev, EventKind::focus, true});
         }
     }
 
@@ -148,21 +163,21 @@ struct Host::Impl {
         auto* self = static_cast<Impl*>(data);
         if (!self->keyboard_focus) return;
         core::KeyEvent ev{};
-        ev.action = (state == WL_KEYBOARD_KEY_STATE_PRESSED) ? core::KeyAction::press : core::KeyAction::release;
-        // Linux evdev 기본 키 매핑 (Esc/Tab/Enter/Backspace/Arrows)
+        ev.action = (state == WL_KEYBOARD_KEY_STATE_PRESSED) ? core::KeyAction::down : core::KeyAction::up;
         switch (key) {
-        case 1: ev.chord.key = core::KeyCode::escape; break;
-        case 14: ev.chord.key = core::KeyCode::backspace; break;
-        case 15: ev.chord.key = core::KeyCode::tab; break;
-        case 28: ev.chord.key = core::KeyCode::enter; break;
-        case 103: ev.chord.key = core::KeyCode::up; break;
-        case 105: ev.chord.key = core::KeyCode::left; break;
-        case 106: ev.chord.key = core::KeyCode::right; break;
-        case 108: ev.chord.key = core::KeyCode::down; break;
-        default: ev.chord.key = core::KeyCode::character; break;
+        case 1: ev.chord.key = core::keyCode(core::LogicalKey::escape); break;
+        case 14: ev.chord.key = core::keyCode(core::LogicalKey::backspace); break;
+        case 15: ev.chord.key = core::keyCode(core::LogicalKey::tab); break;
+        case 28: ev.chord.key = core::keyCode(core::LogicalKey::enter); break;
+        case 57: ev.chord.key = core::keyCode(core::LogicalKey::space); break;
+        case 103: ev.chord.key = core::keyCode(core::LogicalKey::up); break;
+        case 105: ev.chord.key = core::keyCode(core::LogicalKey::left); break;
+        case 106: ev.chord.key = core::keyCode(core::LogicalKey::right); break;
+        case 108: ev.chord.key = core::keyCode(core::LogicalKey::down); break;
+        default: ev.chord.key = key; break;
         }
-        const auto res = self->app->dispatchKey(*self->keyboard_focus, ev);
-        self->event_queue.push_back({*self->keyboard_focus, EventKind::input, res.has_value()});
+        const auto res = self->app->key(*self->keyboard_focus, ev);
+        self->event_queue.push_back(WindowEvent{*self->keyboard_focus, EventKind::input, res.has_value() && res->handled});
     }
 
     static void onKeyboardModifiers(void*, wl_keyboard*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {}
@@ -170,10 +185,11 @@ struct Host::Impl {
     static void onSeatCapabilities(void* data, wl_seat* seat, uint32_t caps) {
         auto* self = static_cast<Impl*>(data);
         static const wl_pointer_listener kPointerListener{
-            onPointerEnter, onPointerLeave, onPointerMotion, onPointerButton, onPointerAxis
+            onPointerEnter, onPointerLeave, onPointerMotion, onPointerButton, onPointerAxis,
+            nullptr, nullptr, nullptr, nullptr, nullptr, nullptr
         };
         static const wl_keyboard_listener kKeyboardListener{
-            onKeyboardKeymap, onKeyboardEnter, onKeyboardLeave, onKeyboardKey, onKeyboardModifiers
+            onKeyboardKeymap, onKeyboardEnter, onKeyboardLeave, onKeyboardKey, onKeyboardModifiers, nullptr
         };
         if ((caps & WL_SEAT_CAPABILITY_POINTER) && !self->pointer) {
             self->pointer = wl_seat_get_pointer(seat);
@@ -212,7 +228,7 @@ struct Host::Impl {
             self->output = static_cast<wl_output*>(
                 wl_registry_bind(reg, name, &wl_output_interface, std::min<uint32_t>(version, 2)));
             static const wl_output_listener kOutputListener{
-                onOutputGeometry, onOutputMode, onOutputDone, onOutputScale
+                onOutputGeometry, onOutputMode, onOutputDone, onOutputScale, nullptr, nullptr
             };
             wl_output_add_listener(self->output, &kOutputListener, self);
         } else if (std::strcmp(interface, "xdg_wm_base") == 0) {
@@ -223,7 +239,7 @@ struct Host::Impl {
     static void onRegistryGlobalRemove(void*, wl_registry*, uint32_t) {}
 
     void cleanupNative() noexcept {
-        for (auto& [_, w] : windows) {
+        for (auto& w : windows) {
             if (w.surface) wl_surface_destroy(w.surface);
         }
         windows.clear();
@@ -290,52 +306,50 @@ core::Result<core::HostWindowHandle> Host::openWindow(WindowDesc desc, core::Hos
     wl_surface_commit(surf);
     wl_display_flush(impl_->display);
 
-    core::HostWindowSpec spec{};
-    spec.viewport = {static_cast<double>(desc.width), static_cast<double>(desc.height)};
-    spec.dpi_scale = desc.dpi_scale;
-    auto h_res = impl_->app->createWindow(spec, std::move(callbacks));
+    core::HostWindowMetrics metrics{desc.width, desc.height, desc.dpi_scale, false};
+    auto h_res = impl_->app->openWindow(metrics, std::move(callbacks));
     if (!h_res.has_value()) {
         wl_surface_destroy(surf);
         return std::unexpected(h_res.error());
     }
 
     const auto h = *h_res;
-    impl_->windows.emplace(Impl::handleKey(h), WaylandWindowEntry{h, surf, desc.width, desc.height, desc.dpi_scale, desc.title});
+    impl_->windows.push_back(WaylandWindowEntry{h, surf, desc.width, desc.height, desc.dpi_scale, desc.title});
     impl_->surface_to_window.emplace(surf, h);
     return h;
 }
 
 core::Result<void> Host::resizeWindow(core::HostWindowHandle window, std::uint16_t width, std::uint16_t height) {
     if (auto ok = impl_->checkOwner(); !ok.has_value()) return std::unexpected(ok.error());
-    auto it = impl_->windows.find(Impl::handleKey(window));
-    if (it == impl_->windows.end()) return std::unexpected(core::ErrorCode::stale_handle);
+    auto* entry = impl_->findWindow(window);
+    if (!entry) return std::unexpected(core::ErrorCode::stale_handle);
     if (width == 0 || height == 0) return std::unexpected(core::ErrorCode::invalid_argument);
-    it->second.width = width;
-    it->second.height = height;
-    return impl_->app->resizeWindow(window, {static_cast<double>(width), static_cast<double>(height)});
+    entry->width = width;
+    entry->height = height;
+    return impl_->app->setMetrics(window, {width, height, entry->dpi_scale, false});
 }
 
 core::Result<void> Host::setDpiScale(core::HostWindowHandle window, double scale) {
     if (auto ok = impl_->checkOwner(); !ok.has_value()) return std::unexpected(ok.error());
-    auto it = impl_->windows.find(Impl::handleKey(window));
-    if (it == impl_->windows.end()) return std::unexpected(core::ErrorCode::stale_handle);
+    auto* entry = impl_->findWindow(window);
+    if (!entry) return std::unexpected(core::ErrorCode::stale_handle);
     if (scale <= 0.0) return std::unexpected(core::ErrorCode::invalid_argument);
-    it->second.dpi_scale = scale;
-    wl_surface_set_buffer_scale(it->second.surface, static_cast<std::int32_t>(std::max(1.0, scale)));
-    wl_surface_commit(it->second.surface);
-    return impl_->app->setDpiScale(window, scale);
+    entry->dpi_scale = scale;
+    wl_surface_set_buffer_scale(entry->surface, static_cast<std::int32_t>(std::max(1.0, scale)));
+    wl_surface_commit(entry->surface);
+    return impl_->app->setMetrics(window, {entry->width, entry->height, scale, false});
 }
 
 core::Result<NativeSurface> Host::nativeSurface(core::HostWindowHandle window) const noexcept {
     if (auto ok = impl_->checkOwner(); !ok.has_value()) return std::unexpected(ok.error());
-    auto it = impl_->windows.find(Impl::handleKey(window));
-    if (it == impl_->windows.end()) return std::unexpected(core::ErrorCode::stale_handle);
-    return NativeSurface{impl_->display, it->second.surface};
+    const auto* entry = impl_->findWindow(window);
+    if (!entry) return std::unexpected(core::ErrorCode::stale_handle);
+    return NativeSurface{impl_->display, entry->surface};
 }
 
 core::Result<WindowCapabilities> Host::capabilities(core::HostWindowHandle window) const noexcept {
     if (auto ok = impl_->checkOwner(); !ok.has_value()) return std::unexpected(ok.error());
-    if (!impl_->windows.contains(Impl::handleKey(window))) return std::unexpected(core::ErrorCode::stale_handle);
+    if (!impl_->findWindow(window)) return std::unexpected(core::ErrorCode::stale_handle);
     WindowCapabilities caps{};
     caps.wl_compositor = (impl_->compositor != nullptr);
     caps.wl_seat_pointer = (impl_->pointer != nullptr);
@@ -380,10 +394,11 @@ core::Result<std::optional<WindowEvent>> Host::dispatchNext(std::chrono::millise
 
 core::Result<void> Host::closeWindow(core::HostWindowHandle window) {
     if (auto ok = impl_->checkOwner(); !ok.has_value()) return std::unexpected(ok.error());
-    auto it = impl_->windows.find(Impl::handleKey(window));
+    auto it = std::find_if(impl_->windows.begin(), impl_->windows.end(),
+                           [&](const WaylandWindowEntry& w) { return w.handle == window; });
     if (it == impl_->windows.end()) return std::unexpected(core::ErrorCode::stale_handle);
-    impl_->surface_to_window.erase(it->second.surface);
-    wl_surface_destroy(it->second.surface);
+    impl_->surface_to_window.erase(it->surface);
+    wl_surface_destroy(it->surface);
     impl_->windows.erase(it);
     return impl_->app->closeWindow(window);
 }

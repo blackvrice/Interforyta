@@ -374,8 +374,11 @@ public:
 
     core::Result<core::SystemThemeSnapshot> detectSystemTheme() const override {
         core::SystemThemeSnapshot snap{};
-        snap.host_os = core::HostOsKind::linux;
-        snap.dark_mode = isDarkThemeHeuristic();
+        const auto env = detectLinuxDesktopEnvironment();
+        snap.os = (env.desktop_env == LinuxDesktopEnvironment::gnome) ? core::HostOsKind::linux_gnome
+                : (env.desktop_env == LinuxDesktopEnvironment::kde)   ? core::HostOsKind::linux_kde
+                                                                      : core::HostOsKind::linux_other;
+        snap.prefer_dark = isDarkThemeHeuristic();
         const std::string gtk = toLowerAscii(getEnvStr("GTK_THEME"));
         snap.high_contrast = (gtk.find("highcontrast") != std::string::npos);
         snap.reduced_motion = false;

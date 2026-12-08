@@ -135,7 +135,7 @@ add_library(GraphicsUICore STATIC src/core/byte_buffer.cpp src/core/component_tr
   src/core/document.cpp src/core/document_ir.cpp src/core/docking.cpp src/core/resources.cpp src/core/ide_workspace.cpp src/core/workspace_index.cpp src/core/build_pipeline.cpp src/core/terminal_git.cpp src/core/debugger_dap.cpp src/core/profiler.cpp src/core/package_catalog.cpp src/core/designer_engine.cpp src/core/game_runtime.cpp
   src/core/complex_text.cpp src/core/native_file_dialog.cpp src/core/unified_dialog.cpp src/core/custom_dialog_host.cpp src/core/theme_engine.cpp src/core/control_templates.cpp src/core/official_themes.cpp src/core/theme_package.cpp src/core/theme_resource_loader.cpp src/core/resource_compiler.cpp src/core/ui_designer_gui.cpp src/core/render_policy.cpp src/core/theme_designer.cpp src/core/platform_integration.cpp src/core/gxml_advanced.cpp src/core/gxml_diagnostics.cpp src/core/data_binding.cpp src/core/specialized_controls.cpp src/core/specialized_ui_controls.cpp src/core/c_api.cpp src/core/ui_control_runtime.cpp src/core/extended_controls.cpp src/core/extended_layouts.cpp src/core/rich_text.cpp src/core/charts.cpp src/core/pdf_export.cpp src/core/webview_host.cpp)
 add_library(GraphicsUI::Core ALIAS GraphicsUICore)
-set_target_properties(GraphicsUICore PROPERTIES EXPORT_NAME Core CXX_EXTENSIONS OFF)
+set_target_properties(GraphicsUICore PROPERTIES EXPORT_NAME Core CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON)
 target_compile_features(GraphicsUICore PUBLIC cxx_std_23)
 if(WIN32)
   add_library(GraphicsUIWin32Services STATIC src/platform/win32_native_services.cpp src/platform/platform_services.cpp)

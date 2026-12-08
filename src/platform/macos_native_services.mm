@@ -134,8 +134,8 @@ public:
     core::Result<core::SystemThemeSnapshot> detectSystemTheme() const override {
         @autoreleasepool {
             core::SystemThemeSnapshot snap{};
-            snap.host_os = core::HostOsKind::macos;
-            snap.dark_mode = detectMacOsDarkMode();
+            snap.os = core::HostOsKind::macos;
+            snap.prefer_dark = detectMacOsDarkMode();
             snap.high_contrast = detectMacOsHighContrast();
             snap.reduced_motion = detectMacOsReducedMotion();
             NSScreen* main_screen = [NSScreen mainScreen];
@@ -148,7 +148,7 @@ public:
                 rc.green = static_cast<std::uint8_t>(std::clamp(accent.greenComponent * 255.0, 0.0, 255.0));
                 rc.blue = static_cast<std::uint8_t>(std::clamp(accent.blueComponent * 255.0, 0.0, 255.0));
                 rc.alpha = 255;
-                snap.accent_color = rc;
+                snap.system_accent = rc;
             }
             return snap;
         }
