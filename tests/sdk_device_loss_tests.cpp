@@ -176,8 +176,8 @@ std::uint64_t verifyOwnedMultiSurfaceRecovery(bool validation) {
 
     HiddenWindow winA(240, 160);
     HiddenWindow winB(300, 200);
-    const auto surfA = must(renderer->createSurface({winA.hwnd(), 240, 160}, 1.0));
-    const auto surfB = must(renderer->createSurface({winB.hwnd(), 300, 200}, 1.25));
+    const auto surfA = must(renderer->createSurface(sdk::Win32Surface{winA.hwnd(), 240, 160}, 1.0));
+    const auto surfB = must(renderer->createSurface(sdk::Win32Surface{winB.hwnd(), 300, 200}, 1.25));
 
     const auto vp_bytes = makeRgbaBytes(32, 32, Color{30, 170, 220, 255}, Color{220, 90, 40, 255});
     const sdk::TextureView vp_view{32, 32, sdk::Format::rgba8_unorm, 32 * 4, vp_bytes};

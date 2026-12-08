@@ -180,7 +180,7 @@ ResolutionBench measureResolution(
     res.draw_commands = dl.commands().size();
 
     HiddenPresentWindow win(width, height);
-    auto surf_res = renderer.createSurface({win.hwnd(), width, height}, 1.0);
+    auto surf_res = renderer.createSurface(sdk::Win32Surface{win.hwnd(), width, height}, 1.0);
     if (!surf_res) throw std::runtime_error("createSurface failed: " + surf_res.error().message);
     const auto surf = *surf_res;
 

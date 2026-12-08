@@ -196,7 +196,7 @@ int main(int argc, char** argv) {
         (void)renderer.registerFont(1, "Segoe UI");
 
         HiddenSoakWindow main_win(1280, 720, L"GraphicsUI P35-03 Native Soak Main");
-        auto main_surf_res = renderer.createSurface({main_win.hwnd(), 1280, 720}, 1.0);
+        auto main_surf_res = renderer.createSurface(sdk::Win32Surface{main_win.hwnd(), 1280, 720}, 1.0);
         require(main_surf_res.has_value(), "main createSurface failed");
         auto main_surf = *main_surf_res;
 
@@ -289,7 +289,7 @@ int main(int argc, char** argv) {
                 require(dock.undock(2, {100, 100, 480, 320}).has_value(), "dock undock failed");
                 {
                     HiddenSoakWindow aux_win(480, 320, L"GraphicsUI P35-03 Floating Aux");
-                    auto aux_surf_res = renderer.createSurface({aux_win.hwnd(), 480, 320}, current_dpi);
+                    auto aux_surf_res = renderer.createSurface(sdk::Win32Surface{aux_win.hwnd(), 480, 320}, current_dpi);
                     require(aux_surf_res.has_value(), "aux createSurface failed");
                     const auto aux_surf = *aux_surf_res;
                     auto aux_dl = host.buildDisplayListForViewport({480.0, 320.0}, 1);

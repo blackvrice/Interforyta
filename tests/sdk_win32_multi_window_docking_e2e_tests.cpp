@@ -166,7 +166,7 @@ void runE2ESuite(sdk::AdapterClass adapter_class, bool validation) {
 
     // 1) Main Win32 HWND + D3D12 Swapchain Surface (320x200 @ 1.0x DPI).
     HiddenDockWindow main_win(320, 200, L"GraphicsUI Main Dock Window");
-    const auto surf_main = must(renderer->createSurface({main_win.hwnd(), 320, 200}, 1.0), "createSurface main");
+    const auto surf_main = must(renderer->createSurface(sdk::Win32Surface{main_win.hwnd(), 320, 200}, 1.0), "createSurface main");
     const auto main_theme = getTheme(0);
     const auto dl_main_base = buildDockWindowScene(main_theme, *tpl, 320.0, 200.0, "Main", false, false);
     const auto img_main_base = must(renderer->finishFrame(must(
@@ -178,7 +178,7 @@ void runE2ESuite(sdk::AdapterClass adapter_class, bool validation) {
     require(dock->completeDragToFloating({80, 90, 240, 160}).has_value(), "completeDragToFloating 102 실패");
 
     auto float_win_1 = std::make_unique<HiddenDockWindow>(360, 240, L"GraphicsUI Floating Pane 102");
-    const auto surf_float_1 = must(renderer->createSurface({float_win_1->hwnd(), 360, 240}, 1.5), "createSurface float 1");
+    const auto surf_float_1 = must(renderer->createSurface(sdk::Win32Surface{float_win_1->hwnd(), 360, 240}, 1.5), "createSurface float 1");
     const auto float1_theme = getTheme(102);
     const auto dl_float_1 = buildDockWindowScene(float1_theme, *tpl, 240.0, 160.0, "Pane 102", false, false);
     const auto img_float_1 = must(renderer->finishFrame(must(
@@ -191,7 +191,7 @@ void runE2ESuite(sdk::AdapterClass adapter_class, bool validation) {
     require(dock->completeDragToFloating({420, 90, 160, 100}).has_value(), "completeDragToFloating 104 실패");
 
     auto float_win_2 = std::make_unique<HiddenDockWindow>(320, 200, L"GraphicsUI Floating Pane 104");
-    const auto surf_float_2 = must(renderer->createSurface({float_win_2->hwnd(), 320, 200}, 2.0), "createSurface float 2");
+    const auto surf_float_2 = must(renderer->createSurface(sdk::Win32Surface{float_win_2->hwnd(), 320, 200}, 2.0), "createSurface float 2");
     require(must(renderer->resourceStatistics(), "stats 3 wins").active_surfaces == 3, "3개 동시 Surface 수 불일치");
 
     const auto float2_theme = getTheme(104);

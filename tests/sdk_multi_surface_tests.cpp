@@ -131,20 +131,20 @@ void runMultiSurfaceSuite(sdk::AdapterClass adapter_class, bool validation) {
         auto empty_state = renderer.surfaceState(sdk::SurfaceHandle{});
         require(!empty_state && empty_state.error().code == sdk::ErrorCode::invalid_argument, "빈 SurfaceHandle 거부 실패");
 
-        auto bad_dpi = renderer.createSurface({winA.hwnd(), 240, 160}, 0.0);
+        auto bad_dpi = renderer.createSurface(sdk::Win32Surface{winA.hwnd(), 240, 160}, 0.0);
         require(!bad_dpi && bad_dpi.error().code == sdk::ErrorCode::invalid_argument, "0 DPI 거부 실패");
 
-        auto nan_dpi = renderer.createSurface({winA.hwnd(), 240, 160}, std::numeric_limits<double>::quiet_NaN());
+        auto nan_dpi = renderer.createSurface(sdk::Win32Surface{winA.hwnd(), 240, 160}, std::numeric_limits<double>::quiet_NaN());
         require(!nan_dpi && nan_dpi.error().code == sdk::ErrorCode::invalid_argument, "NaN DPI 거부 실패");
 
-        auto null_hwnd = renderer.createSurface({nullptr, 240, 160}, 1.0);
+        auto null_hwnd = renderer.createSurface(sdk::Win32Surface{nullptr, 240, 160}, 1.0);
         require(!null_hwnd && null_hwnd.error().code == sdk::ErrorCode::invalid_argument, "null HWND 거부 실패");
 
         // 다른 Renderer에서 만든 SurfaceHandle 거부 검증
         auto other_res = sdk::Renderer::create(options);
         require(other_res.has_value(), "보조 Renderer 생성 실패");
         HiddenWindow winOther(120, 80);
-        auto foreign_handle = (*other_res)->createSurface({winOther.hwnd(), 120, 80}, 1.0);
+        auto foreign_handle = (*other_res)->createSurface(sdk::Win32Surface{winOther.hwnd(), 120, 80}, 1.0);
         require(foreign_handle.has_value(), "보조 Renderer Surface 생성 실패");
 
         auto foreign_state = renderer.surfaceState(*foreign_handle);
@@ -153,14 +153,14 @@ void runMultiSurfaceSuite(sdk::AdapterClass adapter_class, bool validation) {
     }
 
     // 3. Surface A (1.0x DPI) & Surface B (1.5x DPI) 동시 생성 + 중복 HWND 거부
-    auto surfA_res = renderer.createSurface({winA.hwnd(), 240, 160}, 1.0);
+    auto surfA_res = renderer.createSurface(sdk::Win32Surface{winA.hwnd(), 240, 160}, 1.0);
     require(surfA_res.has_value(), "Surface A 생성 실패");
     const auto surfA = *surfA_res;
 
-    auto dupA = renderer.createSurface({winA.hwnd(), 240, 160}, 1.0);
+    auto dupA = renderer.createSurface(sdk::Win32Surface{winA.hwnd(), 240, 160}, 1.0);
     require(!dupA && dupA.error().code == sdk::ErrorCode::invalid_state, "중복 HWND 등록 거부 실패");
 
-    auto surfB_res = renderer.createSurface({winB.hwnd(), 360, 240}, 1.5);
+    auto surfB_res = renderer.createSurface(sdk::Win32Surface{winB.hwnd(), 360, 240}, 1.5);
     require(surfB_res.has_value(), "Surface B 생성 실패");
     const auto surfB = *surfB_res;
 
@@ -173,7 +173,7 @@ void runMultiSurfaceSuite(sdk::AdapterClass adapter_class, bool validation) {
 
     // 4. Zero-extent / Minimize 생성 -> 거부 -> 복원 -> 픽셀 일치 -> 재최소화 -> 파괴
     {
-        auto surfC_res = renderer.createSurface({winC.hwnd(), 0, 0}, 2.0);
+        auto surfC_res = renderer.createSurface(sdk::Win32Surface{winC.hwnd(), 0, 0}, 2.0);
         require(surfC_res.has_value(), "Zero-extent Surface C 생성 실패");
         const auto surfC = *surfC_res;
 
