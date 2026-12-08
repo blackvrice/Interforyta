@@ -99,6 +99,21 @@ std::vector<DrawCommand> renderDefaultControl(
     }
 
     // 3) 컨트롤 역할별 내부 요소 렌더링.
+    auto resolveTemplateTypography = [&](TypographyTokenRole default_role,
+                                         double& out_font_size,
+                                         TextStyle& out_style) {
+        const auto token = profile.typography.resolveToken(default_role);
+        out_font_size = ctx.font_size.value_or(token.font_size);
+        out_style = ctx.text_style.value_or(textStyleFromToken(
+            token, profile.typography.fallback_families));
+        if (out_style.font_family.empty()) {
+            out_style.font_family = profile.typography.ui_family;
+        }
+        if (out_style.fallback_families.empty()) {
+            out_style.fallback_families = profile.typography.fallback_families;
+        }
+    };
+
     if (ctx.kind == TemplateControlKind::progress_bar) {
         const double clamped = std::clamp(ctx.progress_ratio, 0.0, 1.0);
         draws.push_back(FillRect{
@@ -110,13 +125,23 @@ std::vector<DrawCommand> renderDefaultControl(
         const LayoutRect box_rect{r.x + 4.0, r.y + (r.height - box_s) * 0.5, box_s, box_s};
         draws.push_back(FillRect{box_rect, ctx.checked ? profile.colors.primary : profile.colors.surface_variant});
         if (ctx.checked) {
+            const auto cap_tok = profile.typography.resolveToken(TypographyTokenRole::caption);
+            TextStyle check_style = textStyleFromToken(
+                cap_tok, profile.typography.fallback_families);
+            check_style.alignment = TextAlignment::center;
+            check_style.vertical_alignment = VerticalAlignment::center;
             draws.push_back(DrawText{
-                box_rect, ctx.font, profile.typography.caption_size, lookupIcon(icons, "check"), profile.colors.on_primary});
+                box_rect, ctx.font, profile.typography.caption_size, lookupIcon(icons, "check"),
+                profile.colors.on_primary, std::move(check_style)});
         }
         if (!ctx.label.empty()) {
+            double label_size = profile.typography.body_size;
+            TextStyle label_style{};
+            resolveTemplateTypography(TypographyTokenRole::body_medium, label_size, label_style);
+            label_style.vertical_alignment = VerticalAlignment::center;
             draws.push_back(DrawText{
                 LayoutRect{box_rect.x + box_s + 8.0, r.y + 2.0, std::max(1.0, r.width - box_s - 16.0), r.height - 4.0},
-                ctx.font, profile.typography.body_size, ctx.label, vis.foreground});
+                ctx.font, label_size, ctx.label, vis.foreground, std::move(label_style)});
         }
     } else {
         std::string composed_text;
@@ -127,12 +152,25 @@ std::vector<DrawCommand> renderDefaultControl(
         }
         composed_text.append(ctx.label);
         if (!composed_text.empty()) {
+            TypographyTokenRole default_role = TypographyTokenRole::body_medium;
+            if (ctx.kind == TemplateControlKind::button ||
+                ctx.kind == TemplateControlKind::menu_item ||
+                ctx.kind == TemplateControlKind::tab_item) {
+                default_role = TypographyTokenRole::label_large;
+            } else if (ctx.kind == TemplateControlKind::card_panel ||
+                       ctx.kind == TemplateControlKind::dialog_surface) {
+                default_role = TypographyTokenRole::title_medium;
+            }
+            double text_size = profile.typography.body_size;
+            TextStyle text_style{};
+            resolveTemplateTypography(default_role, text_size, text_style);
             draws.push_back(DrawText{
                 LayoutRect{r.x + 8.0, r.y + 4.0, std::max(1.0, r.width - 16.0), std::max(1.0, r.height - 8.0)},
                 ctx.font,
-                profile.typography.body_size,
+                text_size,
                 std::move(composed_text),
                 vis.foreground,
+                std::move(text_style),
             });
         }
     }

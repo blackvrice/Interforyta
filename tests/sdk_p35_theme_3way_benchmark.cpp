@@ -245,7 +245,7 @@ int main(int argc, char** argv) {
         (void)renderer.registerFont(1, "Segoe UI");
 
         HiddenBenchWindow win(1920, 1080);
-        auto surf_res = renderer.createSurface({win.hwnd(), 1920, 1080}, 1.0);
+        auto surf_res = renderer.createSurface(sdk::Win32Surface{win.hwnd(), 1920, 1080}, 1.0);
         if (!surf_res) throw std::runtime_error("createSurface failed");
         const auto surf = *surf_res;
 

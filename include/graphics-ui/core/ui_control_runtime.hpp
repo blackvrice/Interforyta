@@ -192,6 +192,10 @@ struct UiElementSpec {
     bool checked{false};
     bool expanded{false};
     double progress{0.0};
+    // 선택적 타이포그래피 지정(미지정 시 테마 토큰 기본값 사용).
+    std::optional<TypographyTokenRole> typography_token;
+    std::optional<TextStyle> text_style;
+    std::optional<double> font_size;
 };
 
 // 공통 런타임 UI 파이프라인(ComponentTree/Property/Binding/Style/Theme/Template/Layout/Input/Render/A11y)이다.

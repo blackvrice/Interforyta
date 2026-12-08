@@ -218,6 +218,14 @@ struct GcssExtendedProperties {
     std::optional<std::string> font_family;
     std::optional<double> font_size;
     std::optional<std::uint16_t> font_weight;
+    std::optional<FontStyle> font_style;
+    std::optional<FontStretch> font_stretch;
+    std::optional<double> line_height;
+    std::optional<double> letter_spacing;
+    std::optional<bool> tabular_numbers;
+    std::optional<TextAlignment> text_align;
+    std::optional<TextDecoration> text_decoration;
+    std::optional<TypographyTokenRole> typography_token;
     // 시각(Border/Radius/Gradient/Shadow/Elevation/Transform).
     std::optional<RenderColor> border_color;
     std::optional<double> border_width;

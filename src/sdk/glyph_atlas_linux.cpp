@@ -278,11 +278,61 @@ Result<std::vector<GlyphQuad>> GlyphAtlas::layout(const core::DrawText& text, do
         if (double(text.utf8.size()) * std::max(1., double(size) / PANGO_SCALE) > max_text_coordinate)
             return std::unexpected(Error{ErrorCode::limit_exceeded, "Text run exceeds the Linux layout budget"});
         DescriptionPtr desc{pango_font_description_new(), &pango_font_description_free};
-        pango_font_description_set_family(desc.get(), found->second.c_str());
+        std::string family_chain = text.style.font_family.empty() ? found->second : text.style.font_family;
+        for (const auto& fb : text.style.fallback_families) {
+            if (!fb.empty()) {
+                family_chain += ",";
+                family_chain += fb;
+            }
+        }
+        if (family_chain != found->second) {
+            family_chain += ",";
+            family_chain += found->second;
+        }
+        pango_font_description_set_family(desc.get(), family_chain.c_str());
         pango_font_description_set_absolute_size(desc.get(), size);
+        const int clamped_weight = std::clamp<int>(text.style.weight == 0 ? 400 : text.style.weight, 100, 1000);
+        pango_font_description_set_weight(desc.get(), static_cast<PangoWeight>(clamped_weight));
+        const PangoStyle pstyle = (text.style.style == core::FontStyle::italic) ? PANGO_STYLE_ITALIC
+                                : (text.style.style == core::FontStyle::oblique) ? PANGO_STYLE_OBLIQUE
+                                                                                 : PANGO_STYLE_NORMAL;
+        pango_font_description_set_style(desc.get(), pstyle);
+        const PangoStretch pstretch = static_cast<PangoStretch>(
+            std::clamp<int>(static_cast<int>(text.style.stretch) - 1, 0, 8));
+        pango_font_description_set_stretch(desc.get(), pstretch);
+
         ObjectPtr<PangoLayout> layout{pango_layout_new(impl_->context.get())};
         pango_layout_set_font_description(layout.get(), desc.get());
-        pango_layout_set_width(layout.get(), -1); // The existing renderer clips; it does not wrap labels.
+        if (text.style.wrapping == core::TextWrapping::no_wrap) {
+            pango_layout_set_width(layout.get(), -1);
+        } else {
+            pango_layout_set_width(layout.get(), physicalUnits(text.bounds.width, dpi_scale));
+            pango_layout_set_wrap(layout.get(),
+                text.style.wrapping == core::TextWrapping::word_wrap ? PANGO_WRAP_WORD_CHAR : PANGO_WRAP_CHAR);
+        }
+        if (text.style.alignment == core::TextAlignment::center) {
+            pango_layout_set_alignment(layout.get(), PANGO_ALIGN_CENTER);
+        } else if (text.style.alignment == core::TextAlignment::right) {
+            pango_layout_set_alignment(layout.get(), PANGO_ALIGN_RIGHT);
+        } else if (text.style.alignment == core::TextAlignment::justify) {
+            pango_layout_set_justify(layout.get(), TRUE);
+        }
+        if (text.style.trimming == core::TextTrimming::character_ellipsis ||
+            text.style.trimming == core::TextTrimming::word_ellipsis) {
+            pango_layout_set_ellipsize(layout.get(), PANGO_ELLIPSIZE_END);
+        }
+        if (text.style.letter_spacing != 0.0 || text.style.tabular_numbers) {
+            PangoAttrList* attrs = pango_attr_list_new();
+            if (text.style.letter_spacing != 0.0) {
+                pango_attr_list_insert(attrs, pango_attr_letter_spacing_new(
+                    physicalUnits(text.style.letter_spacing, dpi_scale)));
+            }
+            if (text.style.tabular_numbers) {
+                pango_attr_list_insert(attrs, pango_attr_font_features_new("tnum=1"));
+            }
+            pango_layout_set_attributes(layout.get(), attrs);
+            pango_attr_list_unref(attrs);
+        }
         pango_layout_set_text(layout.get(), text.utf8.data(), static_cast<int>(text.utf8.size()));
         std::vector<GlyphQuad> result;
         struct Invocation { Impl& atlas; std::vector<GlyphQuad>& quads; core::RenderColor color; } invocation{*impl_, result, text.color};

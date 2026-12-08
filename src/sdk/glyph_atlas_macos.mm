@@ -25,7 +25,9 @@ constexpr std::uint32_t kAtlasHeight = 1024;
 constexpr std::uint32_t kGlyphPad = 1;
 
 struct GlyphCacheKey {
-    std::uintptr_t font_ptr{};
+    std::string postscript_name;
+    std::uint16_t weight{400};
+    std::uint8_t style{0};
     std::uint16_t glyph_id{};
     std::uint32_t scaled_px_x16{};
     bool operator==(const GlyphCacheKey&) const = default;
@@ -33,7 +35,9 @@ struct GlyphCacheKey {
 
 struct GlyphCacheKeyHash {
     std::size_t operator()(const GlyphCacheKey& k) const noexcept {
-        std::size_t h = std::hash<std::uintptr_t>{}(k.font_ptr);
+        std::size_t h = std::hash<std::string>{}(k.postscript_name);
+        h ^= std::hash<std::uint16_t>{}(k.weight) + 0x9e3779b9u + (h << 6) + (h >> 2);
+        h ^= std::hash<std::uint8_t>{}(k.style) + 0x9e3779b9u + (h << 6) + (h >> 2);
         h ^= std::hash<std::uint16_t>{}(k.glyph_id) + 0x9e3779b9u + (h << 6) + (h >> 2);
         h ^= std::hash<std::uint32_t>{}(k.scaled_px_x16) + 0x9e3779b9u + (h << 6) + (h >> 2);
         return h;
@@ -100,8 +104,15 @@ struct GlyphAtlas::Impl {
         return true;
     }
 
-    const CachedGlyph* rasterizeOrFetch(CTFontRef run_font, CGGlyph glyph, std::uint32_t scaled_px_x16) {
-        const GlyphCacheKey key{reinterpret_cast<std::uintptr_t>(run_font), glyph, scaled_px_x16};
+    const CachedGlyph* rasterizeOrFetch(CTFontRef run_font, CGGlyph glyph, std::uint32_t scaled_px_x16,
+                                        std::uint16_t weight, core::FontStyle style) {
+        CFStringRef ps_cf = CTFontCopyPostScriptName(run_font);
+        std::string ps_name;
+        if (ps_cf) {
+            NSString* ps_ns = CFBridgingRelease(ps_cf);
+            if (const char* u = [ps_ns UTF8String]) ps_name = u;
+        }
+        const GlyphCacheKey key{std::move(ps_name), weight, static_cast<std::uint8_t>(style), glyph, scaled_px_x16};
         if (const auto it = cache.find(key); it != cache.end()) {
             ++stats.cache_hits;
             return &it->second;
@@ -179,10 +190,31 @@ Result<std::vector<GlyphQuad>> GlyphAtlas::layout(const core::DrawText& text, do
     @autoreleasepool {
         const CGFloat px_size = static_cast<CGFloat>(text.em_size * dpi_scale);
         const std::uint32_t px_x16 = static_cast<std::uint32_t>(std::lround(px_size * 16.0));
-        NSString* family_ns = [[NSString alloc] initWithBytes:font_it->second.data()
-                                                       length:font_it->second.size()
+        const std::string& resolved_family = text.style.font_family.empty() ? font_it->second : text.style.font_family;
+        NSString* family_ns = [[NSString alloc] initWithBytes:resolved_family.data()
+                                                       length:resolved_family.size()
                                                      encoding:NSUTF8StringEncoding];
-        CTFontRef base_font = CTFontCreateWithName((__bridge CFStringRef)family_ns, px_size, nullptr);
+        // Weight(100~900) 및 Italic/Oblique 특성을 CoreText FontDescriptor에 반영한다.
+        const double ct_weight = std::clamp((static_cast<double>(text.style.weight) - 400.0) / 500.0, -0.8, 1.0);
+        CTFontSymbolicTraits sym_traits = 0;
+        if (text.style.weight >= 600) sym_traits |= kCTFontTraitBold;
+        if (text.style.style == core::FontStyle::italic || text.style.style == core::FontStyle::oblique) {
+            sym_traits |= kCTFontTraitItalic;
+        }
+        NSDictionary* traits_dict = @{
+            (NSString*)kCTFontWeightTrait: @(ct_weight),
+            (NSString*)kCTFontSymbolicTrait: @(sym_traits),
+        };
+        NSDictionary* desc_attrs = @{
+            (NSString*)kCTFontFamilyNameAttribute: family_ns,
+            (NSString*)kCTFontTraitsAttribute: traits_dict,
+        };
+        CTFontDescriptorRef fdesc = CTFontDescriptorCreateWithAttributes((__bridge CFDictionaryRef)desc_attrs);
+        CTFontRef base_font = fdesc ? CTFontCreateWithFontDescriptor(fdesc, px_size, nullptr) : nullptr;
+        if (fdesc) CFRelease(fdesc);
+        if (!base_font) {
+            base_font = CTFontCreateWithName((__bridge CFStringRef)family_ns, px_size, nullptr);
+        }
         if (!base_font) {
             base_font = CTFontCreateUIFontForLanguage(kCTFontUIFontSystem, px_size, nullptr);
         }
@@ -198,9 +230,12 @@ Result<std::vector<GlyphQuad>> GlyphAtlas::layout(const core::DrawText& text, do
             return std::unexpected(Error{ErrorCode::invalid_argument, "Invalid UTF-8 text"});
         }
 
-        NSDictionary* attrs = @{
+        NSMutableDictionary* attrs = [NSMutableDictionary dictionaryWithDictionary:@{
             (NSString*)kCTFontAttributeName: (__bridge id)base_font
-        };
+        }];
+        if (text.style.letter_spacing != 0.0) {
+            attrs[(NSString*)kCTKernAttributeName] = @(text.style.letter_spacing * dpi_scale);
+        }
         NSAttributedString* attr_str = [[NSAttributedString alloc] initWithString:text_ns attributes:attrs];
         CTLineRef line = CTLineCreateWithAttributedString((__bridge CFAttributedStringRef)attr_str);
 
@@ -231,7 +266,7 @@ Result<std::vector<GlyphQuad>> GlyphAtlas::layout(const core::DrawText& text, do
                 if (g == 0) {
                     ++impl_->stats.missing_glyphs;
                 }
-                const CachedGlyph* cg = impl_->rasterizeOrFetch(run_font, g, px_x16);
+                const CachedGlyph* cg = impl_->rasterizeOrFetch(run_font, g, px_x16, text.style.weight, text.style.style);
                 if (!cg) {
                     CFRelease(line);
                     CFRelease(base_font);

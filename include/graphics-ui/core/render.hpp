@@ -1,6 +1,7 @@
 #pragma once
 
 #include <graphics-ui/core/layout.hpp>
+#include <graphics-ui/core/typography.hpp>
 
 #include <string>
 #include <variant>
@@ -26,6 +27,7 @@ struct DrawText {
     double em_size{};
     std::string utf8;
     RenderColor color;
+    TextStyle style{}; // 선택적 확장 타이포그래피 스타일 (기본값은 기존 DrawText와 100% 하위 호환)
     bool operator==(const DrawText&) const = default;
 };
 

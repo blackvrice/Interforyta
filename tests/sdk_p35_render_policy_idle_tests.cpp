@@ -101,7 +101,7 @@ int main(int argc, char** argv) {
         (void)renderer.registerFont(1, "Segoe UI");
 
         HiddenPolicyWindow win(640, 360);
-        auto surf_res = renderer.createSurface({win.hwnd(), 640, 360}, 1.0);
+        auto surf_res = renderer.createSurface(sdk::Win32Surface{win.hwnd(), 640, 360}, 1.0);
         require(surf_res.has_value(), "createSurface failed");
         const auto surf = *surf_res;
         const auto bg = tm->activeTheme().colors.background;

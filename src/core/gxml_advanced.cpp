@@ -725,6 +725,49 @@ Result<void> parseGcss(std::string_view gcss,
                 const auto d = parseDouble(pv);
                 if (!d || *d < 100.0 || *d > 900.0) return std::unexpected(ErrorCode::invalid_argument);
                 decl_template.extended.font_weight = static_cast<std::uint16_t>(std::llround(*d));
+            } else if (pk == "font-style") {
+                if (pv == "normal") decl_template.extended.font_style = FontStyle::normal;
+                else if (pv == "italic") decl_template.extended.font_style = FontStyle::italic;
+                else if (pv == "oblique") decl_template.extended.font_style = FontStyle::oblique;
+                else return std::unexpected(ErrorCode::invalid_argument);
+            } else if (pk == "font-stretch") {
+                if (pv == "ultra-condensed") decl_template.extended.font_stretch = FontStretch::ultra_condensed;
+                else if (pv == "extra-condensed") decl_template.extended.font_stretch = FontStretch::extra_condensed;
+                else if (pv == "condensed") decl_template.extended.font_stretch = FontStretch::condensed;
+                else if (pv == "semi-condensed") decl_template.extended.font_stretch = FontStretch::semi_condensed;
+                else if (pv == "normal") decl_template.extended.font_stretch = FontStretch::normal;
+                else if (pv == "semi-expanded") decl_template.extended.font_stretch = FontStretch::semi_expanded;
+                else if (pv == "expanded") decl_template.extended.font_stretch = FontStretch::expanded;
+                else if (pv == "extra-expanded") decl_template.extended.font_stretch = FontStretch::extra_expanded;
+                else if (pv == "ultra-expanded") decl_template.extended.font_stretch = FontStretch::ultra_expanded;
+                else return std::unexpected(ErrorCode::invalid_argument);
+            } else if (pk == "line-height") {
+                const auto d = parseDouble(pv);
+                if (!d || *d <= 0.0) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.line_height = *d;
+            } else if (pk == "letter-spacing") {
+                const auto d = parseDouble(pv);
+                if (!d) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.letter_spacing = *d;
+            } else if (pk == "font-variant-numeric") {
+                if (pv == "tabular-nums") decl_template.extended.tabular_numbers = true;
+                else if (pv == "normal" || pv == "proportional-nums") decl_template.extended.tabular_numbers = false;
+                else return std::unexpected(ErrorCode::invalid_argument);
+            } else if (pk == "text-align") {
+                if (pv == "left" || pv == "start") decl_template.extended.text_align = TextAlignment::left;
+                else if (pv == "center") decl_template.extended.text_align = TextAlignment::center;
+                else if (pv == "right" || pv == "end") decl_template.extended.text_align = TextAlignment::right;
+                else if (pv == "justify") decl_template.extended.text_align = TextAlignment::justify;
+                else return std::unexpected(ErrorCode::invalid_argument);
+            } else if (pk == "text-decoration") {
+                if (pv == "none") decl_template.extended.text_decoration = TextDecoration::none;
+                else if (pv == "underline") decl_template.extended.text_decoration = TextDecoration::underline;
+                else if (pv == "line-through" || pv == "strikethrough") decl_template.extended.text_decoration = TextDecoration::strikethrough;
+                else return std::unexpected(ErrorCode::invalid_argument);
+            } else if (pk == "typography") {
+                const auto role = parseTypographyTokenRole(pv);
+                if (!role) return std::unexpected(ErrorCode::invalid_argument);
+                decl_template.extended.typography_token = *role;
             } else if (pk == "border-color") {
                 const auto c = parseHexColor(pv);
                 if (!c) return std::unexpected(ErrorCode::invalid_argument);
@@ -1172,6 +1215,21 @@ void writeExtendedProps(Writer& w, const GcssExtendedProperties& e) {
     const std::uint8_t has_fw = e.font_weight ? 1u : 0u;
     w.pod(has_fw);
     if (e.font_weight) w.pod(*e.font_weight);
+    auto writeOptU8 = [&](auto opt_enum) {
+        const std::uint8_t has = opt_enum ? 1u : 0u;
+        w.pod(has);
+        if (opt_enum) w.pod(static_cast<std::uint8_t>(*opt_enum));
+    };
+    writeOptU8(e.font_style);
+    writeOptU8(e.font_stretch);
+    writeOptDouble(w, e.line_height);
+    writeOptDouble(w, e.letter_spacing);
+    const std::uint8_t has_tn = e.tabular_numbers ? 1u : 0u;
+    w.pod(has_tn);
+    if (e.tabular_numbers) w.pod(static_cast<std::uint8_t>(*e.tabular_numbers ? 1u : 0u));
+    writeOptU8(e.text_align);
+    writeOptU8(e.text_decoration);
+    writeOptU8(e.typography_token);
     writeOptColor(w, e.border_color);
     writeOptDouble(w, e.border_width);
     writeOptDouble(w, e.border_radius);
@@ -1206,6 +1264,34 @@ bool readExtendedProps(Reader& r, GcssExtendedProperties& e) {
         e.font_weight = fw;
     } else {
         e.font_weight.reset();
+    }
+    auto readOptEnum = [&]<typename EnumT>(std::optional<EnumT>& out_opt) -> bool {
+        std::uint8_t has = 0;
+        if (!r.pod(has)) return false;
+        if (has) {
+            std::uint8_t raw = 0;
+            if (!r.pod(raw)) return false;
+            out_opt = static_cast<EnumT>(raw);
+        } else {
+            out_opt.reset();
+        }
+        return true;
+    };
+    if (!readOptEnum(e.font_style) || !readOptEnum(e.font_stretch) ||
+        !readOptDouble(r, e.line_height) || !readOptDouble(r, e.letter_spacing)) {
+        return false;
+    }
+    std::uint8_t has_tn = 0;
+    if (!r.pod(has_tn)) return false;
+    if (has_tn) {
+        std::uint8_t tn = 0;
+        if (!r.pod(tn)) return false;
+        e.tabular_numbers = (tn != 0);
+    } else {
+        e.tabular_numbers.reset();
+    }
+    if (!readOptEnum(e.text_align) || !readOptEnum(e.text_decoration) || !readOptEnum(e.typography_token)) {
+        return false;
     }
     return readOptColor(r, e.border_color) && readOptDouble(r, e.border_width) &&
            readOptDouble(r, e.border_radius) && readOptColor(r, e.gradient_start) &&
@@ -1789,9 +1875,17 @@ GcssResolvedStyle resolveGcssStyleInContext(
         if (e.padding) out.extended.padding = e.padding;
         if (e.gap) out.extended.gap = e.gap;
         if (e.flex_grow) out.extended.flex_grow = e.flex_grow;
-        if (e.font_family) out.extended.font_family = e.font_family;
+        if (e.font_family) { out.extended.font_family = e.font_family; out.has_explicit_visual = true; }
         if (e.font_size) { out.extended.font_size = e.font_size; out.has_explicit_visual = true; }
-        if (e.font_weight) out.extended.font_weight = e.font_weight;
+        if (e.font_weight) { out.extended.font_weight = e.font_weight; out.has_explicit_visual = true; }
+        if (e.font_style) { out.extended.font_style = e.font_style; out.has_explicit_visual = true; }
+        if (e.font_stretch) { out.extended.font_stretch = e.font_stretch; out.has_explicit_visual = true; }
+        if (e.line_height) { out.extended.line_height = e.line_height; out.has_explicit_visual = true; }
+        if (e.letter_spacing) { out.extended.letter_spacing = e.letter_spacing; out.has_explicit_visual = true; }
+        if (e.tabular_numbers) { out.extended.tabular_numbers = e.tabular_numbers; out.has_explicit_visual = true; }
+        if (e.text_align) { out.extended.text_align = e.text_align; out.has_explicit_visual = true; }
+        if (e.text_decoration) { out.extended.text_decoration = e.text_decoration; out.has_explicit_visual = true; }
+        if (e.typography_token) { out.extended.typography_token = e.typography_token; out.has_explicit_visual = true; }
         if (e.border_color) { out.extended.border_color = e.border_color; out.has_explicit_visual = true; }
         if (e.border_width) { out.extended.border_width = e.border_width; out.has_explicit_visual = true; }
         if (e.border_radius) out.extended.border_radius = e.border_radius;
@@ -2058,6 +2152,11 @@ Result<GcssResolvedStyle> GcssStyleEngine::resolveNode(
         out.extended.font_family = parent_style->extended.font_family;
         out.extended.font_size = parent_style->extended.font_size;
         out.extended.font_weight = parent_style->extended.font_weight;
+        out.extended.font_style = parent_style->extended.font_style;
+        out.extended.font_stretch = parent_style->extended.font_stretch;
+        out.extended.line_height = parent_style->extended.line_height;
+        out.extended.letter_spacing = parent_style->extended.letter_spacing;
+        out.extended.tabular_numbers = parent_style->extended.tabular_numbers;
         out.scoped_variables = parent_style->scoped_variables;
     }
     // :root 변수 + 런타임 오버라이드 병합.
@@ -2099,9 +2198,17 @@ Result<GcssResolvedStyle> GcssStyleEngine::resolveNode(
         if (e.height) out.extended.height = e.height;
         if (e.padding) out.extended.padding = e.padding;
         if (e.gap) out.extended.gap = e.gap;
-        if (e.font_family) out.extended.font_family = e.font_family;
-        if (e.font_size) out.extended.font_size = e.font_size;
-        if (e.font_weight) out.extended.font_weight = e.font_weight;
+        if (e.font_family) { out.extended.font_family = e.font_family; out.has_explicit_visual = true; }
+        if (e.font_size) { out.extended.font_size = e.font_size; out.has_explicit_visual = true; }
+        if (e.font_weight) { out.extended.font_weight = e.font_weight; out.has_explicit_visual = true; }
+        if (e.font_style) { out.extended.font_style = e.font_style; out.has_explicit_visual = true; }
+        if (e.font_stretch) { out.extended.font_stretch = e.font_stretch; out.has_explicit_visual = true; }
+        if (e.line_height) { out.extended.line_height = e.line_height; out.has_explicit_visual = true; }
+        if (e.letter_spacing) { out.extended.letter_spacing = e.letter_spacing; out.has_explicit_visual = true; }
+        if (e.tabular_numbers) { out.extended.tabular_numbers = e.tabular_numbers; out.has_explicit_visual = true; }
+        if (e.text_align) { out.extended.text_align = e.text_align; out.has_explicit_visual = true; }
+        if (e.text_decoration) { out.extended.text_decoration = e.text_decoration; out.has_explicit_visual = true; }
+        if (e.typography_token) { out.extended.typography_token = e.typography_token; out.has_explicit_visual = true; }
         if (e.border_color) out.extended.border_color = e.border_color;
         if (e.border_width) out.extended.border_width = e.border_width;
         if (e.border_radius) out.extended.border_radius = e.border_radius;

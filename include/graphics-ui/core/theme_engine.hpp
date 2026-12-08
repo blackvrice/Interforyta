@@ -106,7 +106,7 @@ struct ThemeColorPalette {
 
 // 타이포그래피 토큰이다.
 struct ThemeTypography {
-    std::string ui_family{"Segoe UI"};
+    std::string ui_family{"Segoe UI Variable"};
     std::string mono_family{"Cascadia Code"};
     double display_size{26.0};
     double heading_size{18.0};
@@ -114,7 +114,15 @@ struct ThemeTypography {
     double caption_size{12.0};
     std::uint16_t regular_weight{400};
     std::uint16_t bold_weight{600};
+    std::vector<std::string> fallback_families{"Inter", "Segoe UI", "Pretendard", "Malgun Gothic", "Noto Sans CJK KR"};
+    std::optional<TypographyScale> token_scale;
     bool operator==(const ThemeTypography&) const = default;
+
+    [[nodiscard]] TypographyTokenSpec resolveToken(TypographyTokenRole role) const {
+        if (token_scale.has_value()) return token_scale->token(role);
+        auto scale = defaultTypographyScale(ui_family, mono_family);
+        return scale.token(role);
+    }
 };
 
 // 간격 및 밀도 토큰이다.

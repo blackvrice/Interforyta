@@ -71,6 +71,9 @@ struct ControlTemplateRenderContext {
     bool checked{false};
     double progress_ratio{0.0}; // progress_bar일 때 0.0..1.0.
     FontId font{1};
+    // 선택적 타이포그래피 오버라이드(미지정 시 테마 토큰 기본값 사용).
+    std::optional<TextStyle> text_style;
+    std::optional<double> font_size;
 };
 
 // 커스텀 컨트롤 템플릿 렌더러 콜백 시그니처다.

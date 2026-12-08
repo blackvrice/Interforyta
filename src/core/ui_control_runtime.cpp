@@ -475,6 +475,36 @@ Result<void> UiControlHost::setProperty(std::string_view id, std::string_view pr
         if (const auto* d = std::get_if<double>(&value)) elem->spec.layout_style.preferred_width = *d;
     } else if (prop_name == "height") {
         if (const auto* d = std::get_if<double>(&value)) elem->spec.layout_style.preferred_height = *d;
+    } else if (prop_name == "typography") {
+        if (const auto* s = std::get_if<std::string>(&value)) {
+            if (const auto role = parseTypographyTokenRole(*s)) {
+                elem->spec.typography_token = *role;
+            }
+        }
+    } else if (prop_name == "font_family") {
+        if (const auto* s = std::get_if<std::string>(&value)) {
+            if (!elem->spec.text_style) elem->spec.text_style = TextStyle{};
+            elem->spec.text_style->font_family = *s;
+        }
+    } else if (prop_name == "font_size") {
+        if (const auto* d = std::get_if<double>(&value); d && *d > 0.0) {
+            elem->spec.font_size = *d;
+        }
+    } else if (prop_name == "font_weight") {
+        if (const auto* i = std::get_if<std::int64_t>(&value); i && *i >= 100 && *i <= 900) {
+            if (!elem->spec.text_style) elem->spec.text_style = TextStyle{};
+            elem->spec.text_style->weight = static_cast<std::uint16_t>(*i);
+        } else if (const auto* d = std::get_if<double>(&value); d && *d >= 100.0 && *d <= 900.0) {
+            if (!elem->spec.text_style) elem->spec.text_style = TextStyle{};
+            elem->spec.text_style->weight = static_cast<std::uint16_t>(std::llround(*d));
+        }
+    } else if (prop_name == "font_style") {
+        if (const auto* s = std::get_if<std::string>(&value)) {
+            if (!elem->spec.text_style) elem->spec.text_style = TextStyle{};
+            if (*s == "italic") elem->spec.text_style->style = FontStyle::italic;
+            else if (*s == "oblique") elem->spec.text_style->style = FontStyle::oblique;
+            else elem->spec.text_style->style = FontStyle::normal;
+        }
     }
     impl_->syncSemanticNode(*elem);
     return {};
@@ -574,14 +604,68 @@ Result<std::size_t> UiControlHost::mountGxmlPackage(
         // GCSS 확장 레이아웃 속성(width/height/min/max/margin/padding/gap/flex_grow) 실제 반영.
         applyGcssStyleToLayout(gcss_style, spec.layout_style);
 
+        // GXML 타이포그래피 속성 반영.
+        if (const auto it = node.attributes.find("typography"); it != node.attributes.end()) {
+            if (const auto role = parseTypographyTokenRole(it->second)) {
+                spec.typography_token = *role;
+            }
+        }
+        if (auto fs = parseAttrDouble(node.attributes, "font-size")) {
+            spec.font_size = *fs;
+        }
+        if (const auto it = node.attributes.find("font-family"); it != node.attributes.end() && !it->second.empty()) {
+            if (!spec.text_style) spec.text_style = TextStyle{};
+            spec.text_style->font_family = it->second;
+        }
+        if (auto fw = parseAttrDouble(node.attributes, "font-weight"); fw && *fw >= 100.0 && *fw <= 900.0) {
+            if (!spec.text_style) spec.text_style = TextStyle{};
+            spec.text_style->weight = static_cast<std::uint16_t>(std::llround(*fw));
+        }
+        if (const auto it = node.attributes.find("font-style"); it != node.attributes.end()) {
+            if (!spec.text_style) spec.text_style = TextStyle{};
+            if (it->second == "italic") spec.text_style->style = FontStyle::italic;
+            else if (it->second == "oblique") spec.text_style->style = FontStyle::oblique;
+            else spec.text_style->style = FontStyle::normal;
+        }
+
+        // 최종 타이포그래피 해석(테마 토큰 -> GCSS -> GXML 명시 속성 우선).
+        const TypographyTokenRole resolved_role = spec.typography_token.value_or(
+            gcss_style.extended.typography_token.value_or(
+                (spec.kind == TemplateControlKind::button ||
+                 spec.kind == TemplateControlKind::menu_item ||
+                 spec.kind == TemplateControlKind::tab_item)
+                    ? TypographyTokenRole::label_large
+                    : TypographyTokenRole::body_medium));
+        const TypographyTokenSpec tok = active_theme.typography.resolveToken(resolved_role);
+        TextStyle resolved_ts = textStyleFromToken(
+            tok, active_theme.typography.fallback_families);
+        double resolved_fs = tok.font_size;
+        if (gcss_style.extended.font_family) resolved_ts.font_family = *gcss_style.extended.font_family;
+        if (gcss_style.extended.font_size) resolved_fs = *gcss_style.extended.font_size;
+        if (gcss_style.extended.font_weight) resolved_ts.weight = *gcss_style.extended.font_weight;
+        if (gcss_style.extended.font_style) resolved_ts.style = *gcss_style.extended.font_style;
+        if (gcss_style.extended.font_stretch) resolved_ts.stretch = *gcss_style.extended.font_stretch;
+        if (gcss_style.extended.line_height) resolved_ts.line_height = *gcss_style.extended.line_height;
+        if (gcss_style.extended.letter_spacing) resolved_ts.letter_spacing = *gcss_style.extended.letter_spacing;
+        if (gcss_style.extended.tabular_numbers) resolved_ts.tabular_numbers = *gcss_style.extended.tabular_numbers;
+        if (gcss_style.extended.text_align) resolved_ts.alignment = *gcss_style.extended.text_align;
+        if (gcss_style.extended.text_decoration) resolved_ts.decoration = *gcss_style.extended.text_decoration;
+        if (spec.text_style) {
+            if (!spec.text_style->font_family.empty()) resolved_ts.font_family = spec.text_style->font_family;
+            if (spec.text_style->weight != font_weight::regular) resolved_ts.weight = spec.text_style->weight;
+            if (spec.text_style->style != FontStyle::normal) resolved_ts.style = spec.text_style->style;
+            if (spec.text_style->stretch != FontStretch::normal) resolved_ts.stretch = spec.text_style->stretch;
+        }
+        if (spec.font_size) resolved_fs = *spec.font_size;
+
         const std::string elem_id = spec.id;
         const std::string elem_text = spec.text;
         auto h = createElement(std::move(spec));
         if (!h) return std::unexpected(h.error());
 
-        // GCSS 시각 속성(Gradient/Shadow/Background/Border/FontSize/Color) 실제 DisplayList 렌더링 연결.
+        // GCSS 시각 속성(Gradient/Shadow/Background/Border/FontSize/Color/Typography) 실제 DisplayList 렌더링 연결.
         if (gcss_style.has_explicit_visual) {
-            setCustomDrawCallback(elem_id, [st = gcss_style, txt = elem_text](
+            setCustomDrawCallback(elem_id, [st = gcss_style, txt = elem_text, ts = resolved_ts, fs = resolved_fs](
                                                const UiCustomDrawContext& ctx, std::vector<DrawCommand>& out) {
                 const LayoutRect b = ctx.local_bounds;
                 if (b.width <= 0.0 || b.height <= 0.0) return;
@@ -605,10 +689,9 @@ Result<std::size_t> UiControlHost::mountGxmlPackage(
                     out.push_back(FillRect{LayoutRect{b.x + std::max(0.0, b.width - bw), b.y, bw, b.height}, *st.extended.border_color});
                 }
                 if (!txt.empty()) {
-                    const double fs = st.extended.font_size.value_or(13.0);
                     out.push_back(DrawText{
                         LayoutRect{b.x + 6.0, b.y + 4.0, std::max(1.0, b.width - 12.0), std::max(1.0, b.height - 8.0)},
-                        ctx.font, fs, txt, st.color,
+                        ctx.font, fs, txt, st.color, ts,
                     });
                 }
             });
@@ -803,9 +886,27 @@ Result<DisplayList> UiControlHost::buildDisplayListForViewport(LayoutSize viewpo
                     gcmds.push_back(FillRect{LayoutRect{std::max(0.0, local_bounds.width - bw), 0.0, bw, local_bounds.height}, bc});
                 }
                 if (!elem.spec.text.empty()) {
+                    const TypographyTokenRole role = elem.spec.typography_token.value_or(
+                        st->extended.typography_token.value_or(TypographyTokenRole::body_medium));
+                    const TypographyTokenSpec tok = active.typography.resolveToken(role);
+                    TextStyle ts = textStyleFromToken(
+                        tok, active.typography.fallback_families);
+                    double fs = tok.font_size;
+                    if (st->extended.font_family) ts.font_family = *st->extended.font_family;
+                    if (st->extended.font_size) fs = *st->extended.font_size;
+                    if (st->extended.font_weight) ts.weight = *st->extended.font_weight;
+                    if (st->extended.font_style) ts.style = *st->extended.font_style;
+                    if (st->extended.font_stretch) ts.stretch = *st->extended.font_stretch;
+                    if (st->extended.line_height) ts.line_height = *st->extended.line_height;
+                    if (st->extended.letter_spacing) ts.letter_spacing = *st->extended.letter_spacing;
+                    if (st->extended.tabular_numbers) ts.tabular_numbers = *st->extended.tabular_numbers;
+                    if (st->extended.text_align) ts.alignment = *st->extended.text_align;
+                    if (st->extended.text_decoration) ts.decoration = *st->extended.text_decoration;
+                    if (elem.spec.text_style) ts = *elem.spec.text_style;
+                    if (elem.spec.font_size) fs = *elem.spec.font_size;
                     gcmds.push_back(DrawText{
                         LayoutRect{6.0, 4.0, std::max(1.0, local_bounds.width - 12.0), std::max(1.0, local_bounds.height - 8.0)},
-                        font_id, st->extended.font_size.value_or(13.0), elem.spec.text, st->color});
+                        font_id, fs, elem.spec.text, st->color, std::move(ts)});
                 }
                 draw_storage.push_back(std::move(gcmds));
                 rnodes.push_back(RenderNode{elem.handle, true, draw_storage.back(), {}});
@@ -830,6 +931,15 @@ Result<DisplayList> UiControlHost::buildDisplayListForViewport(LayoutSize viewpo
         ctx.checked = elem.spec.checked || (ck == UiControlKind::expander && elem.spec.expanded);
         ctx.progress_ratio = elem.spec.progress;
         ctx.font = font_id;
+        if (elem.spec.typography_token) {
+            const auto tok = active.typography.resolveToken(*elem.spec.typography_token);
+            ctx.font_size = elem.spec.font_size.value_or(tok.font_size);
+            ctx.text_style = elem.spec.text_style.value_or(
+                textStyleFromToken(tok, active.typography.fallback_families));
+        } else {
+            ctx.font_size = elem.spec.font_size;
+            ctx.text_style = elem.spec.text_style;
+        }
         auto draws = impl_->templates->renderControl(
             active, ctx, "graphics.icons.default", ThemeDensity::comfortable, EffectQuality::high);
         if (!draws) return std::unexpected(draws.error());

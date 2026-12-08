@@ -5,8 +5,8 @@
   "namespace": "graphics_ui::core",
   "version": "1.0.0",
   "sdk_default_mode": "SNAPSHOT",
-  "header_count": 67,
-  "symbol_count": 661,
+  "header_count": 68,
+  "symbol_count": 681,
   "dependency_lock": {
     "keys": [
       "dear-imgui",
@@ -2314,6 +2314,7 @@
       "header": "graphics-ui/core/render.hpp",
       "includes": [
         "graphics-ui/core/layout.hpp",
+        "graphics-ui/core/typography.hpp",
         "string",
         "variant"
       ],
@@ -3375,6 +3376,103 @@
         {
           "kind": "class",
           "name": "ThemeResourceLoader"
+        }
+      ]
+    },
+    {
+      "header": "graphics-ui/core/typography.hpp",
+      "includes": [
+        "graphics-ui/core/core.hpp",
+        "array",
+        "cstddef",
+        "cstdint",
+        "memory",
+        "optional",
+        "span",
+        "string",
+        "string_view",
+        "vector"
+      ],
+      "symbols": [
+        {
+          "kind": "struct",
+          "name": "FontFaceDescriptor"
+        },
+        {
+          "kind": "struct",
+          "name": "FontFeatureSetting"
+        },
+        {
+          "kind": "class",
+          "name": "FontManager"
+        },
+        {
+          "kind": "struct",
+          "name": "FontManagerStatistics"
+        },
+        {
+          "kind": "enum_class",
+          "name": "FontResourceFormat"
+        },
+        {
+          "kind": "enum_class",
+          "name": "FontSmoothing"
+        },
+        {
+          "kind": "enum_class",
+          "name": "FontStretch"
+        },
+        {
+          "kind": "enum_class",
+          "name": "FontStyle"
+        },
+        {
+          "kind": "struct",
+          "name": "FontUnicodeRangeRule"
+        },
+        {
+          "kind": "struct",
+          "name": "FontVariationAxis"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TextAlignment"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TextDecoration"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TextDirectionMode"
+        },
+        {
+          "kind": "struct",
+          "name": "TextStyle"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TextTrimming"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TextWrapping"
+        },
+        {
+          "kind": "struct",
+          "name": "TypographyScale"
+        },
+        {
+          "kind": "enum_class",
+          "name": "TypographyTokenRole"
+        },
+        {
+          "kind": "struct",
+          "name": "TypographyTokenSpec"
+        },
+        {
+          "kind": "enum_class",
+          "name": "VerticalAlignment"
         }
       ]
     },
