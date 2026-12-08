@@ -1,0 +1,31 @@
+name: macOS Cross-Platform Build & Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'CMakeLists.txt'
+      - 'src/sdk/**'
+      - 'src/platform/macos_*'
+      - 'src/platform/appkit_*'
+      - 'src/platform/platform_services.cpp'
+      - 'include/graphics-ui/platform/**'
+      - 'include/graphics-ui/sdk/**'
+      - 'tests/macos_*'
+      - 'tests/appkit_*'
+      - 'tests/sdk_macos_*'
+      - 'tools/verify_macos_full.sh'
+
+jobs:
+  macos-build-and-verify:
+    runs-on: macos-14
+    steps:
+      - name: Checkout GraphicsUI
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: brew install cmake ninja
+
+      - name: Run macOS Full Verification Script
+        run: bash tools/verify_macos_full.sh

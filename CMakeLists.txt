@@ -16,13 +16,15 @@ if(GUI_BUILD_X11_HOST AND NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
   message(FATAL_ERROR "GUI_BUILD_X11_HOST requires Linux")
 endif()
 option(GUI_BUILD_LINUX_SERVICES "Build the optional Linux Native Platform Services (XDG/Portal/IME/AT-SPI)" OFF)
-if(GUI_BUILD_LINUX_SERVICES AND NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  message(FATAL_ERROR "GUI_BUILD_LINUX_SERVICES requires Linux")
+option(GUI_BUILD_WAYLAND_HOST "Build the optional Linux Wayland Application Host (libwayland-client)" OFF)
+if((GUI_BUILD_LINUX_SERVICES OR GUI_BUILD_WAYLAND_HOST) AND NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  message(FATAL_ERROR "GUI_BUILD_LINUX_SERVICES / GUI_BUILD_WAYLAND_HOST require Linux")
 endif()
 option(GUI_BUILD_MACOS_SERVICES "Build the optional macOS Native Platform Services (AppKit/CoreText/NSAccessibility)" OFF)
+option(GUI_BUILD_APPKIT_HOST "Build the optional macOS AppKit Application Host (NSWindow/NSTextInputClient/CAMetalLayer)" OFF)
 option(GUI_BUILD_MACOS_METAL_RENDERER "Build the optional macOS Metal Product Renderer (P11-06)" OFF)
-if((GUI_BUILD_MACOS_SERVICES OR GUI_BUILD_MACOS_METAL_RENDERER) AND NOT APPLE)
-  message(FATAL_ERROR "GUI_BUILD_MACOS_SERVICES / GUI_BUILD_MACOS_METAL_RENDERER require macOS (APPLE)")
+if((GUI_BUILD_MACOS_SERVICES OR GUI_BUILD_APPKIT_HOST OR GUI_BUILD_MACOS_METAL_RENDERER) AND NOT APPLE)
+  message(FATAL_ERROR "GUI_BUILD_MACOS_SERVICES / GUI_BUILD_APPKIT_HOST / GUI_BUILD_MACOS_METAL_RENDERER require macOS (APPLE)")
 endif()
 option(GUI_BUILD_IMGUI "Build pinned Dear ImGui competitor experiment" OFF)
 option(GUI_BUILD_RMLUI "Build pinned RmlUi competitor experiment" OFF)
@@ -136,7 +138,7 @@ add_library(GraphicsUI::Core ALIAS GraphicsUICore)
 set_target_properties(GraphicsUICore PROPERTIES EXPORT_NAME Core CXX_EXTENSIONS OFF)
 target_compile_features(GraphicsUICore PUBLIC cxx_std_23)
 if(WIN32)
-  add_library(GraphicsUIWin32Services STATIC src/platform/win32_native_services.cpp)
+  add_library(GraphicsUIWin32Services STATIC src/platform/win32_native_services.cpp src/platform/platform_services.cpp)
   add_library(GraphicsUI::Win32Services ALIAS GraphicsUIWin32Services)
   set_target_properties(GraphicsUIWin32Services PROPERTIES CXX_EXTENSIONS OFF)
   target_link_libraries(GraphicsUIWin32Services PUBLIC GraphicsUI::Core PRIVATE ole32 shell32 dwrite advapi32 user32 shlwapi imm32)
@@ -189,7 +191,7 @@ if(GUI_BUILD_NATIVE_TEXT_EXAMPLE)
   add_subdirectory(examples/native-text)
 endif()
 if(GUI_BUILD_LINUX_SERVICES)
-  add_library(GraphicsUILinuxServices STATIC src/platform/linux_native_services.cpp)
+  add_library(GraphicsUILinuxServices STATIC src/platform/linux_native_services.cpp src/platform/platform_services.cpp)
   add_library(GraphicsUI::LinuxServices ALIAS GraphicsUILinuxServices)
   target_link_libraries(GraphicsUILinuxServices PUBLIC GraphicsUI::Core)
   if(BUILD_TESTING)
@@ -198,20 +200,45 @@ if(GUI_BUILD_LINUX_SERVICES)
     add_test(NAME linux_native_services_contracts COMMAND gui_linux_native_services_tests)
   endif()
 endif()
-if(GUI_BUILD_MACOS_SERVICES OR GUI_BUILD_MACOS_METAL_RENDERER)
+if(GUI_BUILD_WAYLAND_HOST)
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(GUI_WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client)
+  add_library(GraphicsUIWaylandHost STATIC src/platform/wayland_host.cpp)
+  add_library(GraphicsUI::WaylandHost ALIAS GraphicsUIWaylandHost)
+  target_link_libraries(GraphicsUIWaylandHost PUBLIC GraphicsUI::Core PRIVATE PkgConfig::GUI_WAYLAND_CLIENT)
+  if(BUILD_TESTING)
+    add_executable(gui_wayland_host_tests tests/wayland_host_tests.cpp)
+    target_link_libraries(gui_wayland_host_tests PRIVATE GraphicsUI::WaylandHost)
+    add_test(NAME wayland_host_contracts COMMAND gui_wayland_host_tests)
+  endif()
+endif()
+if(GUI_BUILD_MACOS_SERVICES OR GUI_BUILD_APPKIT_HOST OR GUI_BUILD_MACOS_METAL_RENDERER)
   enable_language(OBJCXX)
 endif()
 if(GUI_BUILD_MACOS_SERVICES)
-  add_library(GraphicsUIMacOsServices STATIC src/platform/macos_native_services.mm)
+  add_library(GraphicsUIMacOsServices STATIC src/platform/macos_native_services.mm src/platform/platform_services.cpp)
   add_library(GraphicsUI::MacOsServices ALIAS GraphicsUIMacOsServices)
   target_link_libraries(GraphicsUIMacOsServices PUBLIC GraphicsUI::Core
     "-framework Foundation" "-framework AppKit" "-framework CoreText" "-framework UniformTypeIdentifiers" "-framework UserNotifications")
-  target_compile_options(GraphicsUIMacOsServices PRIVATE -fobjc-arc)
+  set_source_files_properties(src/platform/macos_native_services.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
   if(BUILD_TESTING)
     add_executable(gui_macos_native_services_tests tests/macos_native_services_tests.mm)
     target_link_libraries(gui_macos_native_services_tests PRIVATE GraphicsUI::MacOsServices)
     target_compile_options(gui_macos_native_services_tests PRIVATE -fobjc-arc)
     add_test(NAME macos_native_services_contracts COMMAND gui_macos_native_services_tests)
+  endif()
+endif()
+if(GUI_BUILD_APPKIT_HOST)
+  add_library(GraphicsUIAppKitHost STATIC src/platform/appkit_host.mm)
+  add_library(GraphicsUI::AppKitHost ALIAS GraphicsUIAppKitHost)
+  target_link_libraries(GraphicsUIAppKitHost PUBLIC GraphicsUI::Core
+    "-framework Foundation" "-framework AppKit" "-framework QuartzCore")
+  target_compile_options(GraphicsUIAppKitHost PRIVATE -fobjc-arc)
+  if(BUILD_TESTING)
+    add_executable(gui_appkit_host_tests tests/appkit_host_tests.mm)
+    target_link_libraries(gui_appkit_host_tests PRIVATE GraphicsUI::AppKitHost)
+    target_compile_options(gui_appkit_host_tests PRIVATE -fobjc-arc)
+    add_test(NAME appkit_host_contracts COMMAND gui_appkit_host_tests)
   endif()
 endif()
 # P35-07: 선택형 C ABI 동적 라이브러리(DLL/SO/DYLIB) 빌드 옵션.
@@ -1088,10 +1115,12 @@ if(GUI_BUILD_SDK_ADAPTER)
   endif()
 endif()
 if(TARGET GraphicsUICApiShared)
-  install(TARGETS GraphicsUICApiShared
+  install(TARGETS GraphicsUICApiShared EXPORT GraphicsUICAbiSharedTargets
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" COMPONENT CAbiShared
     LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT CAbiShared
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT CAbiShared)
+  install(EXPORT GraphicsUICAbiSharedTargets NAMESPACE GraphicsUI::
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUI" COMPONENT CAbiShared)
 endif()
 
 set(gui_core_config_dir "${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUI")
@@ -1158,22 +1187,28 @@ install(DIRECTORY examples/interactive-suite examples/c11-consumer examples/offi
 install(FILES README.md THIRD_PARTY_NOTICES.md docs/GXML_SPEC.md docs/GCSS_SPEC.md docs/PUBLIC_API_INVENTORY.json
   DESTINATION "${CMAKE_INSTALL_DATADIR}/GraphicsUI/docs" COMPONENT Docs)
 if(TARGET GraphicsUIWin32Services)
-  install(TARGETS GraphicsUIWin32Services
+  install(TARGETS GraphicsUIWin32Services EXPORT GraphicsUIPlatformWin32Targets
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT PlatformWin32)
-  install(FILES include/graphics-ui/platform/win32_native_services.hpp
+  install(FILES include/graphics-ui/platform/win32_native_services.hpp include/graphics-ui/platform/platform_services.hpp
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui/platform" COMPONENT PlatformWin32)
+  install(EXPORT GraphicsUIPlatformWin32Targets NAMESPACE GraphicsUI::
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUI" COMPONENT PlatformWin32)
 endif()
 if(TARGET GraphicsUILinuxServices)
-  install(TARGETS GraphicsUILinuxServices
+  install(TARGETS GraphicsUILinuxServices EXPORT GraphicsUIPlatformLinuxTargets
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT PlatformLinux)
-  install(FILES include/graphics-ui/platform/linux_native_services.hpp
+  install(FILES include/graphics-ui/platform/linux_native_services.hpp include/graphics-ui/platform/platform_services.hpp
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui/platform" COMPONENT PlatformLinux)
+  install(EXPORT GraphicsUIPlatformLinuxTargets NAMESPACE GraphicsUI::
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUI" COMPONENT PlatformLinux)
 endif()
 if(TARGET GraphicsUIMacOsServices)
-  install(TARGETS GraphicsUIMacOsServices
+  install(TARGETS GraphicsUIMacOsServices EXPORT GraphicsUIPlatformMacOSTargets
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT PlatformMacOS)
-  install(FILES include/graphics-ui/platform/macos_native_services.hpp
+  install(FILES include/graphics-ui/platform/macos_native_services.hpp include/graphics-ui/platform/platform_services.hpp
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui/platform" COMPONENT PlatformMacOS)
+  install(EXPORT GraphicsUIPlatformMacOSTargets NAMESPACE GraphicsUI::
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUI" COMPONENT PlatformMacOS)
 endif()
 if(TARGET GraphicsUISdkRenderer)
   install(TARGETS GraphicsUISdkRenderer
