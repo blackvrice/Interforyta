@@ -79,6 +79,7 @@ option(GUI_BUILD_DSL_SCOPE_STUDY "Build copy/shared evaluation scope experiments
 option(GUI_DSL_USE_SHARED_SCOPES "Use borrowed global data for default DSL evaluation" ON)
 include(cmake/SettingsExperiment.cmake)
 include(cmake/RuntimeComponents.cmake)
+include(cmake/GraphicsUIAppHelpers.cmake)
 add_library(GraphicsUIResearch INTERFACE)
 add_library(GraphicsUI::Research ALIAS GraphicsUIResearch)
 set_target_properties(GraphicsUIResearch PROPERTIES EXPORT_NAME Research)
@@ -896,18 +897,24 @@ if(GUI_BUILD_SDK_ADAPTER)
     if(GUI_BUILD_CORE_EXAMPLES)
       add_executable(gui_sdk_settings examples/sdk/settings.cpp examples/sdk/settings_accessibility.cpp)
       target_link_libraries(gui_sdk_settings PRIVATE GraphicsUI::SdkRenderer user32 gdi32 dwrite imm32 uiautomationcore ole32 oleaut32 psapi)
+      graphics_ui_configure_gui_executable(gui_sdk_settings)
       add_executable(gui_sdk_common_screens examples/sdk/common_screens.cpp)
       target_link_libraries(gui_sdk_common_screens PRIVATE GraphicsUIExampleScreens GraphicsUI::SdkRenderer)
       add_executable(gui_sdk_ide examples/ide/main.cpp)
       target_link_libraries(gui_sdk_ide PRIVATE GraphicsUI::SdkRenderer user32 gdi32 dwrite psapi)
+      graphics_ui_configure_gui_executable(gui_sdk_ide)
       add_executable(gui_sdk_designer examples/designer/main.cpp)
       target_link_libraries(gui_sdk_designer PRIVATE GraphicsUI::SdkRenderer user32 gdi32 dwrite psapi)
+      graphics_ui_configure_gui_executable(gui_sdk_designer)
       add_executable(gui_sdk_game_hud examples/game-hud/main.cpp)
       target_link_libraries(gui_sdk_game_hud PRIVATE GraphicsUI::SdkRenderer user32 gdi32 dwrite psapi)
+      graphics_ui_configure_gui_executable(gui_sdk_game_hud)
       add_executable(gui_sdk_controls_gallery examples/controls-gallery/main.cpp)
       target_link_libraries(gui_sdk_controls_gallery PRIVATE GraphicsUI::SdkRenderer user32 gdi32 dwrite)
+      graphics_ui_configure_gui_executable(gui_sdk_controls_gallery)
       add_executable(gui_sdk_code_editor examples/code-editor/main.cpp)
       target_link_libraries(gui_sdk_code_editor PRIVATE GraphicsUI::SdkRenderer user32 gdi32 dwrite)
+      graphics_ui_configure_gui_executable(gui_sdk_code_editor)
       add_executable(gui_sdk_theme_gallery examples/theme-gallery/main.cpp)
       target_link_libraries(gui_sdk_theme_gallery PRIVATE GraphicsUI::SdkRenderer)
       if(BUILD_TESTING)
@@ -1145,6 +1152,7 @@ configure_package_config_file(cmake/GraphicsUIConfig.cmake.in "${CMAKE_CURRENT_B
 write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/GraphicsUIConfigVersion.cmake"
   VERSION "${PROJECT_VERSION}" COMPATIBILITY ExactVersion)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/GraphicsUIConfig.cmake" "${CMAKE_CURRENT_BINARY_DIR}/GraphicsUIConfigVersion.cmake"
+  "${CMAKE_CURRENT_SOURCE_DIR}/cmake/GraphicsUIAppHelpers.cmake"
   DESTINATION "${gui_core_config_dir}" COMPONENT Core)
 install(FILES examples/headless/learning/CMakeLists.txt examples/headless/learning/counter.cpp
   examples/headless/learning/counter.txt examples/headless/learning/README.md
@@ -1196,7 +1204,7 @@ install(FILES README.md THIRD_PARTY_NOTICES.md docs/GXML_SPEC.md docs/GCSS_SPEC.
 if(TARGET GraphicsUIWin32Services)
   install(TARGETS GraphicsUIWin32Services EXPORT GraphicsUIPlatformWin32Targets
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT PlatformWin32)
-  install(FILES include/graphics-ui/platform/win32_native_services.hpp include/graphics-ui/platform/platform_services.hpp
+  install(FILES include/graphics-ui/platform/win32_native_services.hpp include/graphics-ui/platform/platform_services.hpp include/graphics-ui/platform/console_support.hpp
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/graphics-ui/platform" COMPONENT PlatformWin32)
   install(EXPORT GraphicsUIPlatformWin32Targets NAMESPACE GraphicsUI::
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/GraphicsUI" COMPONENT PlatformWin32)

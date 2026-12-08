@@ -52,10 +52,10 @@ Result<ChartLayout> buildChartLayout(const ChartSpec& spec, LayoutRect bounds) {
     out.bounds = bounds;
     out.draws.push_back(FillRect{bounds, spec.background_color});
 
-    const double title_h = spec.title.empty() ? 8.0 : (spec.em_size * 1.8);
+    const double title_h = spec.title.empty() ? 8.0 : (spec.em_size * 2.1);
     if (!spec.title.empty()) {
         out.draws.push_back(DrawText{
-            LayoutRect{bounds.x + 12.0, bounds.y + 6.0, bounds.width - 24.0, title_h},
+            LayoutRect{bounds.x + 12.0, bounds.y + 8.0, bounds.width - 24.0, title_h},
             spec.font,
             spec.em_size * 1.15,
             spec.title,
@@ -63,14 +63,15 @@ Result<ChartLayout> buildChartLayout(const ChartSpec& spec, LayoutRect bounds) {
         });
     }
 
-    const double pad_left = (spec.kind == ChartKind::pie) ? 16.0 : 48.0;
+    const double pad_left = (spec.kind == ChartKind::pie) ? 16.0 : 52.0;
     const double pad_right = 16.0;
-    const double pad_bottom = (spec.kind == ChartKind::pie) ? 16.0 : 28.0;
+    const double pad_top = spec.title.empty() ? 12.0 : (title_h + 14.0);
+    const double pad_bottom = (spec.kind == ChartKind::pie) ? 16.0 : 24.0;
     const LayoutRect plot{
         bounds.x + pad_left,
-        bounds.y + title_h + 6.0,
+        bounds.y + pad_top,
         std::max(10.0, bounds.width - pad_left - pad_right),
-        std::max(10.0, bounds.height - title_h - pad_bottom - 6.0),
+        std::max(10.0, bounds.height - pad_top - pad_bottom),
     };
     out.plot_bounds = plot;
 
@@ -139,12 +140,33 @@ Result<ChartLayout> buildChartLayout(const ChartSpec& spec, LayoutRect bounds) {
     const double slot_w = plot.width / static_cast<double>(max_points);
     const std::size_t series_count = spec.series.size();
 
+    auto drawLineSegment = [&](double x0, double y0, double x1, double y1, RenderColor color, double thickness) {
+        const double dx = x1 - x0;
+        const double dy = y1 - y0;
+        const double dist = std::hypot(dx, dy);
+        if (dist < 0.5) {
+            out.draws.push_back(FillRect{
+                LayoutRect{x0 - thickness * 0.5, y0 - thickness * 0.5, thickness, thickness}, color});
+            return;
+        }
+        const int steps = std::clamp(static_cast<int>(std::ceil(dist / 2.0)), 1, 96);
+        const double seg_len = std::max(thickness, dist / static_cast<double>(steps) + 0.8);
+        for (int k = 0; k <= steps; ++k) {
+            const double t = static_cast<double>(k) / static_cast<double>(steps);
+            const double px = x0 + dx * t;
+            const double py = y0 + dy * t;
+            const double w = (std::fabs(dx) >= std::fabs(dy)) ? seg_len : thickness;
+            const double h = (std::fabs(dy) > std::fabs(dx)) ? seg_len : thickness;
+            out.draws.push_back(FillRect{LayoutRect{px - w * 0.5, py - h * 0.5, w, h}, color});
+        }
+    };
+
     for (std::size_t si = 0; si < series_count; ++si) {
         const auto& s = spec.series[si];
-        for (std::size_t pi = 0; pi < s.points.size(); ++pi) {
-            const auto& pt = s.points[pi];
-            const double py = valueToY(pt.value);
-            if (spec.kind == ChartKind::bar) {
+        if (spec.kind == ChartKind::bar) {
+            for (std::size_t pi = 0; pi < s.points.size(); ++pi) {
+                const auto& pt = s.points[pi];
+                const double py = valueToY(pt.value);
                 const double group_pad = slot_w * 0.14;
                 const double bar_w = std::max(2.0, (slot_w - group_pad * 2.0) / static_cast<double>(series_count));
                 const double bx = plot.x + static_cast<double>(pi) * slot_w + group_pad + static_cast<double>(si) * bar_w;
@@ -154,20 +176,61 @@ Result<ChartLayout> buildChartLayout(const ChartSpec& spec, LayoutRect bounds) {
                 const LayoutRect rect{bx, top_y, bar_w - 1.0, h};
                 out.draws.push_back(FillRect{rect, s.color});
                 out.hit_entries.push_back(ChartHitEntry{si, pi, s.name, pt.label, pt.value, 0.0, rect});
-            } else {
-                const double cx = plot.x + (static_cast<double>(pi) + 0.5) * slot_w;
-                if (spec.kind == ChartKind::area) {
-                    const double zero_y = valueToY(0.0);
-                    const double top_y = std::min(py, zero_y);
-                    const double h = std::max(2.0, std::fabs(zero_y - py));
-                    RenderColor fill_c = s.color;
-                    fill_c.alpha = 90u;
-                    out.draws.push_back(FillRect{LayoutRect{cx - slot_w * 0.45, top_y, slot_w * 0.9, h}, fill_c});
-                }
-                const LayoutRect marker{cx - 4.0, py - 4.0, 8.0, 8.0};
-                out.draws.push_back(FillRect{marker, s.color});
-                out.hit_entries.push_back(ChartHitEntry{si, pi, s.name, pt.label, pt.value, 0.0, marker});
             }
+            continue;
+        }
+
+        // Line / Area 차트: 연속 보간 영역 채움 + 꺾은선 연결 + 데이터 포인트 마커.
+        const std::size_t n = s.points.size();
+        auto pointX = [&](std::size_t idx) noexcept {
+            if (n <= 1u) return plot.x + plot.width * 0.5;
+            return plot.x + (plot.width * static_cast<double>(idx)) / static_cast<double>(n - 1u);
+        };
+
+        const double zero_y = std::clamp(valueToY(0.0), plot.y, plot.y + plot.height);
+
+        // 1) Area 반투명 연속 채움 (인접 두 점 사이를 3px 컬럼 슬라이스로 선형 보간).
+        if (spec.kind == ChartKind::area && n >= 2u) {
+            RenderColor fill_c = s.color;
+            fill_c.alpha = 68u;
+            for (std::size_t pi = 0; pi + 1u < n; ++pi) {
+                const double x0 = pointX(pi);
+                const double y0 = valueToY(s.points[pi].value);
+                const double x1 = pointX(pi + 1u);
+                const double y1 = valueToY(s.points[pi + 1u].value);
+                const double span_x = std::max(1.0, x1 - x0);
+                const int cols = std::clamp(static_cast<int>(std::ceil(span_x / 3.0)), 1, 64);
+                const double col_w = span_x / static_cast<double>(cols);
+                for (int c = 0; c < cols; ++c) {
+                    const double t = (static_cast<double>(c) + 0.5) / static_cast<double>(cols);
+                    const double cy = y0 + (y1 - y0) * t;
+                    const double top_y = std::min(cy, zero_y);
+                    const double h = std::max(1.0, std::fabs(zero_y - cy));
+                    out.draws.push_back(FillRect{
+                        LayoutRect{x0 + static_cast<double>(c) * col_w, top_y, col_w + 0.6, h}, fill_c});
+                }
+            }
+        }
+
+        // 2) 연속 꺾은선 연결 (Line & Area 공통).
+        for (std::size_t pi = 0; pi + 1u < n; ++pi) {
+            const double x0 = pointX(pi);
+            const double y0 = valueToY(s.points[pi].value);
+            const double x1 = pointX(pi + 1u);
+            const double y1 = valueToY(s.points[pi + 1u].value);
+            drawLineSegment(x0, y0, x1, y1, s.color, 2.2);
+        }
+
+        // 3) 포인트 마커 및 호버 히트 영역.
+        for (std::size_t pi = 0; pi < n; ++pi) {
+            const auto& pt = s.points[pi];
+            const double cx = pointX(pi);
+            const double cy = valueToY(pt.value);
+            if (n <= 32u || pi == 0u || pi + 1u == n) {
+                out.draws.push_back(FillRect{LayoutRect{cx - 2.5, cy - 2.5, 5.0, 5.0}, s.color});
+            }
+            const LayoutRect hit_rect{cx - 6.0, cy - 6.0, 12.0, 12.0};
+            out.hit_entries.push_back(ChartHitEntry{si, pi, s.name, pt.label, pt.value, 0.0, hit_rect});
         }
     }
 

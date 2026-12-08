@@ -14,6 +14,72 @@ RenderColor adjustBrightness(RenderColor c, int delta) noexcept {
     return RenderColor{clampByte(c.red), clampByte(c.green), clampByte(c.blue), c.alpha};
 }
 
+// 스캔라인 기반 둥근 사각형 채움(DisplayList FillRect 호환).
+void pushRoundedFillRect(std::vector<DrawCommand>& draws, LayoutRect r, double radius, RenderColor color) {
+    if (r.width <= 0.0 || r.height <= 0.0) return;
+    const double rad = std::clamp(radius, 0.0, std::min(r.width, r.height) * 0.5);
+    if (rad < 1.0) {
+        draws.push_back(FillRect{r, color});
+        return;
+    }
+    const int ir = static_cast<int>(std::ceil(rad));
+    const double mid_h = r.height - static_cast<double>(ir) * 2.0;
+    if (mid_h > 0.0) {
+        draws.push_back(FillRect{LayoutRect{r.x, r.y + static_cast<double>(ir), r.width, mid_h}, color});
+    }
+    for (int i = 0; i < ir; ++i) {
+        const double dy = rad - (static_cast<double>(i) + 0.5);
+        const double dx = std::sqrt(std::max(0.0, rad * rad - dy * dy));
+        const double inset = std::max(0.0, rad - dx);
+        const double span = r.width - inset * 2.0;
+        if (span <= 0.0) continue;
+        // 상단 스트립
+        draws.push_back(FillRect{LayoutRect{r.x + inset, r.y + static_cast<double>(i), span, 1.0}, color});
+        // 하단 스트립
+        draws.push_back(FillRect{
+            LayoutRect{r.x + inset, r.y + r.height - static_cast<double>(i) - 1.0, span, 1.0}, color});
+    }
+}
+
+// 스캔라인 기반 둥근 사각형 테두리(DisplayList FillRect 호환).
+void pushRoundedBorder(std::vector<DrawCommand>& draws, LayoutRect r, double radius, double bw, RenderColor color) {
+    if (r.width <= 0.0 || r.height <= 0.0 || bw <= 0.0) return;
+    const double rad = std::clamp(radius, 0.0, std::min(r.width, r.height) * 0.5);
+    if (rad < 1.0) {
+        draws.push_back(FillRect{LayoutRect{r.x, r.y, r.width, bw}, color});
+        draws.push_back(FillRect{LayoutRect{r.x, r.y + r.height - bw, r.width, bw}, color});
+        draws.push_back(FillRect{LayoutRect{r.x, r.y, bw, r.height}, color});
+        draws.push_back(FillRect{LayoutRect{r.x + r.width - bw, r.y, bw, r.height}, color});
+        return;
+    }
+    const int ir = static_cast<int>(std::ceil(rad));
+    // 상/하 직선 변
+    const double straight_w = std::max(0.0, r.width - rad * 2.0);
+    if (straight_w > 0.0) {
+        draws.push_back(FillRect{LayoutRect{r.x + rad, r.y, straight_w, bw}, color});
+        draws.push_back(FillRect{LayoutRect{r.x + rad, r.y + r.height - bw, straight_w, bw}, color});
+    }
+    // 좌/우 직선 변
+    const double straight_h = std::max(0.0, r.height - static_cast<double>(ir) * 2.0);
+    if (straight_h > 0.0) {
+        draws.push_back(FillRect{LayoutRect{r.x, r.y + static_cast<double>(ir), bw, straight_h}, color});
+        draws.push_back(FillRect{LayoutRect{r.x + r.width - bw, r.y + static_cast<double>(ir), bw, straight_h}, color});
+    }
+    // 4개 모서리 호 스트립
+    for (int i = 0; i < ir; ++i) {
+        const double dy = rad - (static_cast<double>(i) + 0.5);
+        const double dx = std::sqrt(std::max(0.0, rad * rad - dy * dy));
+        const double inset = std::max(0.0, rad - dx);
+        const double seg_w = std::max(bw, 1.5);
+        const double top_y = r.y + static_cast<double>(i);
+        const double bot_y = r.y + r.height - static_cast<double>(i) - 1.0;
+        draws.push_back(FillRect{LayoutRect{r.x + inset, top_y, seg_w, 1.0}, color});
+        draws.push_back(FillRect{LayoutRect{r.x + r.width - inset - seg_w, top_y, seg_w, 1.0}, color});
+        draws.push_back(FillRect{LayoutRect{r.x + inset, bot_y, seg_w, 1.0}, color});
+        draws.push_back(FillRect{LayoutRect{r.x + r.width - inset - seg_w, bot_y, seg_w, 1.0}, color});
+    }
+}
+
 ThemeIconPack makeDefaultIconPack() {
     ThemeIconPack pack{};
     pack.id = "graphics.icons.default";
@@ -50,52 +116,69 @@ std::vector<DrawCommand> renderDefaultControl(
     const bool allow_effects = (quality != EffectQuality::disabled);
     const LayoutRect& r = ctx.bounds;
 
-    // 1) Elevated / Glossy / ClassicBevel / Translucent / Flat 스타일별 배경·입체 효과 분기.
+    const double effective_radius = (profile.shape.control_style == ControlShapeStyle::flat ||
+                                     profile.shape.control_style == ControlShapeStyle::classic_bevel)
+                                        ? 0.0
+                                        : vis.corner_radius;
+
+    // 1) Elevated / Glossy / ClassicBevel / Translucent / Rounded / Flat 스타일별 배경·입체 효과 분기.
     if (profile.shape.control_style == ControlShapeStyle::elevated && allow_effects &&
         profile.shape.elevation_shadow_radius > 0.0) {
         draws.push_back(DropShadow{
-            LayoutRect{r.x, r.y + 2.0, r.width, r.height},
+            LayoutRect{r.x + 1.0, r.y + 3.0, r.width, r.height},
             RenderColor{0, 0, 0, 96},
             profile.shape.elevation_shadow_radius,
         });
     }
 
     if (profile.shape.control_style == ControlShapeStyle::glossy && allow_effects) {
-        draws.push_back(LinearGradient{
-            r,
-            adjustBrightness(vis.background, +28),
-            adjustBrightness(vis.background, -18),
-            GradientAxis::vertical,
-        });
-        // 상단 광택 하이라이트 스트립.
+        pushRoundedFillRect(draws, r, effective_radius, vis.background);
+        const double inset_x = std::min(r.width * 0.25, std::max(2.0, effective_radius * 0.6));
+        const double gloss_h = std::max(1.0, r.height * 0.44);
+        // 상단 유리 광택 하이라이트 스트립.
         draws.push_back(FillRect{
-            LayoutRect{r.x + 1.0, r.y + 1.0, std::max(0.0, r.width - 2.0), std::max(1.0, r.height * 0.42)},
-            RenderColor{255, 255, 255, 42},
+            LayoutRect{r.x + inset_x, r.y + 1.0, std::max(0.0, r.width - inset_x * 2.0), gloss_h},
+            RenderColor{255, 255, 255, 72},
+        });
+        // 하단 미세 반사 스트립.
+        draws.push_back(FillRect{
+            LayoutRect{r.x + inset_x, r.y + r.height - 3.0, std::max(0.0, r.width - inset_x * 2.0), 2.0},
+            adjustBrightness(vis.background, -24),
         });
     } else if (profile.shape.control_style == ControlShapeStyle::translucent && allow_effects &&
                mat.kind != MaterialKind::solid) {
         RenderColor trans = vis.background;
-        trans.alpha = static_cast<std::uint8_t>(std::lround(std::clamp(mat.tint_opacity, 0.2, 1.0) * 255.0));
-        draws.push_back(FillRect{r, trans});
+        trans.alpha = static_cast<std::uint8_t>(std::lround(std::clamp(mat.tint_opacity, 0.35, 0.92) * 255.0));
+        pushRoundedFillRect(draws, r, effective_radius, trans);
+        // 상단 유리 림 하이라이트.
+        const double inset_x = std::min(r.width * 0.25, std::max(2.0, effective_radius * 0.7));
+        draws.push_back(FillRect{
+            LayoutRect{r.x + inset_x, r.y + 1.0, std::max(0.0, r.width - inset_x * 2.0), 1.0},
+            RenderColor{255, 255, 255, 58},
+        });
     } else {
-        draws.push_back(FillRect{r, vis.background});
+        pushRoundedFillRect(draws, r, effective_radius, vis.background);
     }
 
-    // 2) 테두리 표현: Classic Bevel은 상좌 밝음 / 하우 어두움 3D 입체 테두리.
+    // 2) 테두리 표현: Classic Bevel은 이중 3D 입체 테두리(눌림 시 반전), 나머지는 둥근/직각 테두리.
     if (profile.shape.control_style == ControlShapeStyle::classic_bevel) {
-        const RenderColor light_edge = adjustBrightness(vis.background, +55);
-        const RenderColor dark_edge = adjustBrightness(vis.background, -55);
-        const double bw = std::max(1.0, vis.border_width);
-        draws.push_back(FillRect{LayoutRect{r.x, r.y, r.width, bw}, light_edge});
-        draws.push_back(FillRect{LayoutRect{r.x, r.y, bw, r.height}, light_edge});
-        draws.push_back(FillRect{LayoutRect{r.x, r.y + r.height - bw, r.width, bw}, dark_edge});
-        draws.push_back(FillRect{LayoutRect{r.x + r.width - bw, r.y, bw, r.height}, dark_edge});
+        const bool sunken = (ctx.state == ThemeControlState::pressed || ctx.state == ThemeControlState::checked);
+        const RenderColor outer_tl = adjustBrightness(vis.background, sunken ? -70 : +65);
+        const RenderColor outer_br = adjustBrightness(vis.background, sunken ? +65 : -70);
+        const RenderColor inner_tl = adjustBrightness(vis.background, sunken ? -35 : +30);
+        const RenderColor inner_br = adjustBrightness(vis.background, sunken ? +30 : -35);
+        draws.push_back(FillRect{LayoutRect{r.x, r.y, r.width, 1.0}, outer_tl});
+        draws.push_back(FillRect{LayoutRect{r.x, r.y, 1.0, r.height}, outer_tl});
+        draws.push_back(FillRect{LayoutRect{r.x, r.y + r.height - 1.0, r.width, 1.0}, outer_br});
+        draws.push_back(FillRect{LayoutRect{r.x + r.width - 1.0, r.y, 1.0, r.height}, outer_br});
+        if (r.width > 4.0 && r.height > 4.0) {
+            draws.push_back(FillRect{LayoutRect{r.x + 1.0, r.y + 1.0, r.width - 2.0, 1.0}, inner_tl});
+            draws.push_back(FillRect{LayoutRect{r.x + 1.0, r.y + 1.0, 1.0, r.height - 2.0}, inner_tl});
+            draws.push_back(FillRect{LayoutRect{r.x + 1.0, r.y + r.height - 2.0, r.width - 2.0, 1.0}, inner_br});
+            draws.push_back(FillRect{LayoutRect{r.x + r.width - 2.0, r.y + 1.0, 1.0, r.height - 2.0}, inner_br});
+        }
     } else if (vis.border_width > 0.0) {
-        const double bw = vis.border_width;
-        draws.push_back(FillRect{LayoutRect{r.x, r.y, r.width, bw}, vis.border});
-        draws.push_back(FillRect{LayoutRect{r.x, r.y + r.height - bw, r.width, bw}, vis.border});
-        draws.push_back(FillRect{LayoutRect{r.x, r.y, bw, r.height}, vis.border});
-        draws.push_back(FillRect{LayoutRect{r.x + r.width - bw, r.y, bw, r.height}, vis.border});
+        pushRoundedBorder(draws, r, effective_radius, vis.border_width, vis.border);
     }
 
     // 3) 컨트롤 역할별 내부 요소 렌더링.

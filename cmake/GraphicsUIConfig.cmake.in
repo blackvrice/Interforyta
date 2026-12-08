@@ -1,5 +1,8 @@
 @PACKAGE_INIT@
 include("${CMAKE_CURRENT_LIST_DIR}/GraphicsUITargets.cmake")
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/GraphicsUIAppHelpers.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/GraphicsUIAppHelpers.cmake")
+endif()
 foreach(_gui_opt_targets IN ITEMS
   GraphicsUICAbiSharedTargets
   GraphicsUIPlatformWin32Targets
