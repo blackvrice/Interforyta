@@ -1,5 +1,6 @@
-// P33-03: macOS Native 플랫폼 통합 구현체 (AppKit / CoreText / NSAccessibility / NSOpenPanel / NSPasteboard).
-// 모든 AppKit/Foundation 호출은 @autoreleasepool로 감싸 메모리 수명을 안전하게 관리한다.
+// P33-03: macOS Native 플랫폼 통합 구현체 (AppKit / CoreText / NSAccessibility / NSOpenPanel / NSPasteboard / UserNotifications).
+// 모든 AppKit/Foundation 호출은 @autoreleasepool로 감싸 메모리 수명을 안전하게 관리하며,
+// Core ErrorCode 계약(evaluation_failed / invalid_argument)을 준수한다.
 
 #include <graphics-ui/platform/macos_native_services.hpp>
 
@@ -9,8 +10,10 @@
 #import <CoreText/CoreText.h>
 #import <Foundation/Foundation.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#import <UserNotifications/UserNotifications.h>
 
 #include <algorithm>
+#include <dispatch/dispatch.h>
 #include <filesystem>
 
 namespace graphics_ui::platform {
@@ -64,6 +67,12 @@ bool detectMacOsReducedMotion() {
     }
 }
 
+bool hasAppBundleIdentifier() {
+    @autoreleasepool {
+        return [[NSBundle mainBundle] bundleIdentifier] != nil;
+    }
+}
+
 class MacOsPlatformIntegrationBackendImpl final : public core::PlatformIntegrationBackend {
 public:
     core::PlatformCapabilities capabilities() const noexcept override {
@@ -71,7 +80,7 @@ public:
         caps.clipboard = true;
         caps.os_file_drag_drop = true;
         caps.system_tray = true; // NSStatusBar
-        caps.system_notification = true;
+        caps.system_notification = hasAppBundleIdentifier(); // 번들 앱(.app) 환경에서만 UserNotifications 허용
         caps.native_menu = true;
         caps.global_hotkey = false; // macOS 전역 핫키는 Accessibility 권한 명시 동의 필요
         caps.file_association = true;
@@ -95,25 +104,25 @@ public:
                 NSArray<NSString*>* dirs = NSSearchPathForDirectoriesInDomains(
                     NSApplicationSupportDirectory, NSUserDomainMask, YES);
                 if (dirs.count > 0) return fromNSString(dirs.firstObject);
-                return std::unexpected(core::ErrorCode::not_found);
+                return std::unexpected(core::ErrorCode::evaluation_failed);
             }
             case core::StandardPathKind::cache: {
                 NSArray<NSString*>* dirs = NSSearchPathForDirectoriesInDomains(
                     NSCachesDirectory, NSUserDomainMask, YES);
                 if (dirs.count > 0) return fromNSString(dirs.firstObject);
-                return std::unexpected(core::ErrorCode::not_found);
+                return std::unexpected(core::ErrorCode::evaluation_failed);
             }
             case core::StandardPathKind::documents: {
                 NSArray<NSString*>* dirs = NSSearchPathForDirectoriesInDomains(
                     NSDocumentDirectory, NSUserDomainMask, YES);
                 if (dirs.count > 0) return fromNSString(dirs.firstObject);
-                return std::unexpected(core::ErrorCode::not_found);
+                return std::unexpected(core::ErrorCode::evaluation_failed);
             }
             case core::StandardPathKind::downloads: {
                 NSArray<NSString*>* dirs = NSSearchPathForDirectoriesInDomains(
                     NSDownloadsDirectory, NSUserDomainMask, YES);
                 if (dirs.count > 0) return fromNSString(dirs.firstObject);
-                return std::unexpected(core::ErrorCode::not_found);
+                return std::unexpected(core::ErrorCode::evaluation_failed);
             }
             case core::StandardPathKind::temp:
                 return fromNSString(NSTemporaryDirectory());
@@ -157,7 +166,7 @@ public:
     core::Result<std::vector<std::string>> enumerateSystemFonts() const override {
         @autoreleasepool {
             CFArrayRef cf_families = CTFontManagerCopyAvailableFontFamilyNames();
-            if (!cf_families) return std::unexpected(core::ErrorCode::unsupported);
+            if (!cf_families) return std::unexpected(core::ErrorCode::evaluation_failed);
             NSArray<NSString*>* families = CFBridgingRelease(cf_families);
             std::vector<std::string> out;
             out.reserve(families.count);
@@ -176,7 +185,7 @@ public:
             NSURL* ns_url = [NSURL URLWithString:toNSString(url)];
             if (!ns_url) return std::unexpected(core::ErrorCode::invalid_argument);
             const BOOL ok = [[NSWorkspace sharedWorkspace] openURL:ns_url];
-            return ok ? core::Result<void>{} : std::unexpected(core::ErrorCode::unsupported);
+            return ok ? core::Result<void>{} : std::unexpected(core::ErrorCode::evaluation_failed);
         }
     }
 
@@ -185,7 +194,7 @@ public:
             NSURL* file_url = [NSURL fileURLWithPath:toNSString(path)];
             if (!file_url) return std::unexpected(core::ErrorCode::invalid_argument);
             const BOOL ok = [[NSWorkspace sharedWorkspace] openURL:file_url];
-            return ok ? core::Result<void>{} : std::unexpected(core::ErrorCode::unsupported);
+            return ok ? core::Result<void>{} : std::unexpected(core::ErrorCode::evaluation_failed);
         }
     }
 
@@ -198,22 +207,43 @@ public:
         }
     }
 
-    core::Result<void> showNotification(const core::SystemNotificationSpec&) override {
-        // UNUserNotificationCenter는 번들 식별자(.app) 환경에서만 허용되므로 CLI/테스트에서는 미지원으로 구분한다.
+    core::Result<void> showNotification(const core::SystemNotificationSpec& spec) override {
         @autoreleasepool {
-            if ([[NSBundle mainBundle] bundleIdentifier] == nil) {
-                return std::unexpected(core::ErrorCode::unsupported);
+            if (!hasAppBundleIdentifier()) {
+                return std::unexpected(core::ErrorCode::evaluation_failed);
+            }
+            // 실제 UNUserNotificationCenter로 알림 요청을 전송하고 완료 콜백 결과를 반환한다.
+            UNUserNotificationCenter* center = [UNUserNotificationCenter currentNotificationCenter];
+            UNMutableNotificationContent* content = [[UNMutableNotificationContent alloc] init];
+            content.title = toNSString(spec.title);
+            content.body = toNSString(spec.body);
+            if (!spec.silent) {
+                content.sound = [UNNotificationSound defaultSound];
+            }
+            NSString* req_id = [[NSUUID UUID] UUIDString];
+            UNNotificationRequest* req = [UNNotificationRequest requestWithIdentifier:req_id
+                                                                              content:content
+                                                                              trigger:nil];
+            dispatch_semaphore_t sem = dispatch_semaphore_create(0);
+            __block BOOL delivered = NO;
+            [center addNotificationRequest:req withCompletionHandler:^(NSError* _Nullable error) {
+                delivered = (error == nil);
+                dispatch_semaphore_signal(sem);
+            }];
+            const dispatch_time_t timeout = dispatch_time(DISPATCH_TIME_NOW, static_cast<int64_t>(3 * NSEC_PER_SEC));
+            if (dispatch_semaphore_wait(sem, timeout) != 0 || !delivered) {
+                return std::unexpected(core::ErrorCode::evaluation_failed);
             }
             return {};
         }
     }
 
     core::Result<void> registerGlobalHotkey(std::uint32_t, core::KeyChord) override {
-        return std::unexpected(core::ErrorCode::unsupported);
+        return std::unexpected(core::ErrorCode::evaluation_failed);
     }
 
     core::Result<void> unregisterGlobalHotkey(std::uint32_t) override {
-        return std::unexpected(core::ErrorCode::unsupported);
+        return std::unexpected(core::ErrorCode::evaluation_failed);
     }
 };
 
@@ -224,6 +254,9 @@ public:
         if (!valid.has_value()) return std::unexpected(valid.error());
 
         @autoreleasepool {
+            if (![NSThread isMainThread]) {
+                return std::unexpected(core::ErrorCode::wrong_thread);
+            }
             core::NativeFileDialogResult out{};
             if (spec.kind == core::FileDialogKind::save_file) {
                 NSSavePanel* panel = [NSSavePanel savePanel];
@@ -283,6 +316,9 @@ core::Result<MacOsFileDialogProbeReport> probeMacOsFileDialogConfiguration(
     if (!valid.has_value()) return std::unexpected(valid.error());
 
     @autoreleasepool {
+        if (![NSThread isMainThread]) {
+            return std::unexpected(core::ErrorCode::wrong_thread);
+        }
         MacOsFileDialogProbeReport rep{};
         rep.spec_valid = true;
         NSSavePanel* panel = (spec.kind == core::FileDialogKind::save_file)
@@ -327,7 +363,7 @@ core::Result<MacOsCoreTextEmojiAnalysis> analyzeMacOsCoreTextEmojiRun(
             false);
         CTFontRef font = CTFontCreateWithName(cf_font_name, static_cast<CGFloat>(point_size), nullptr);
         CFRelease(cf_font_name);
-        if (!font) return std::unexpected(core::ErrorCode::not_found);
+        if (!font) return std::unexpected(core::ErrorCode::evaluation_failed);
 
         NSDictionary* attrs = @{
             (NSString*)kCTFontAttributeName: (__bridge id)font
@@ -351,6 +387,9 @@ core::Result<MacOsCoreTextEmojiAnalysis> analyzeMacOsCoreTextEmojiRun(
 
 core::Result<MacOsNativeUiServicesProbeReport> probeMacOsNativeUiServices() {
     @autoreleasepool {
+        if (![NSThread isMainThread]) {
+            return std::unexpected(core::ErrorCode::wrong_thread);
+        }
         MacOsNativeUiServicesProbeReport rep{};
         [NSApplication sharedApplication];
 
@@ -369,7 +408,6 @@ core::Result<MacOsNativeUiServicesProbeReport> probeMacOsNativeUiServices() {
         rep.native_menu_created = (menu != nil);
         rep.native_menu_item_count = static_cast<std::uint32_t>(menu.numberOfItems);
 
-        // NSTextInputContext & NSAccessibility 지원 확인
         NSTextView* tv = [[NSTextView alloc] initWithFrame:frame];
         rep.text_input_context_supported = ([tv inputContext] != nil);
         rep.accessibility_role_mapped = ([tv.accessibilityRole isEqualToString:NSAccessibilityTextAreaRole] == YES);
@@ -394,7 +432,7 @@ core::Result<void> writeMacOsClipboardUtf8(std::string_view utf8_text) {
         NSPasteboard* pb = [NSPasteboard generalPasteboard];
         [pb clearContents];
         const BOOL ok = [pb setString:toNSString(utf8_text) forType:NSPasteboardTypeString];
-        return ok ? core::Result<void>{} : std::unexpected(core::ErrorCode::unsupported);
+        return ok ? core::Result<void>{} : std::unexpected(core::ErrorCode::evaluation_failed);
     }
 }
 

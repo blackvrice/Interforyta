@@ -1,5 +1,6 @@
 // P33-02: Linux Native 플랫폼 통합 구현체 (X11/Wayland/XDG Portal/IBus·Fcitx/AT-SPI/Fontconfig).
-// 외부 무거운 GUI 툴킷 의존 없이 표준 POSIX + XDG/D-Bus/CLI 런타임 프로브 및 fork/execvp로 동작한다.
+// 외부 무거운 GUI 툴킷 의존 없이 표준 POSIX + XDG/D-Bus/CLI 런타임 프로브 및 안전한 fork/execvp로 동작한다.
+// 셸 인젝션 방지(execvp 직접 호출), FD_CLOEXEC, SIGPIPE 무시, poll() 타임아웃 및 자식 프로세스 회수를 보장한다.
 
 #include <graphics-ui/platform/linux_native_services.hpp>
 
@@ -8,10 +9,14 @@
 #include <algorithm>
 #include <cctype>
 #include <cerrno>
+#include <chrono>
+#include <csignal>
 #include <cstdlib>
 #include <cstring>
+#include <fcntl.h>
 #include <filesystem>
 #include <fstream>
+#include <poll.h>
 #include <sstream>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -58,25 +63,46 @@ bool executableExistsInPath(std::string_view bin_name) {
 struct ProcessCapture {
     int exit_code{-1};
     std::string stdout_text;
+    bool timed_out{false};
 };
 
-// 셸을 거치지 않고 fork/execvp로 안전하게 외부 도구를 실행한다 (셸 인젝션 방지).
+bool createCloexecPipe(int fds[2]) {
+    if (::pipe(fds) != 0) return false;
+    for (int i = 0; i < 2; ++i) {
+        const int flags = ::fcntl(fds[i], F_GETFD);
+        if (flags >= 0) {
+            (void)::fcntl(fds[i], F_SETFD, flags | FD_CLOEXEC);
+        }
+    }
+    return true;
+}
+
+void setNonBlocking(int fd) {
+    const int flags = ::fcntl(fd, F_GETFL);
+    if (flags >= 0) {
+        (void)::fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+    }
+}
+
+// 셸을 거치지 않고 fork/execvp로 안전하게 외부 도구를 실행한다.
+// 타임아웃 초과 시 SIGKILL 후 waitpid로 좀비를 완전히 회수하고, SIGPIPE로 프로세스가 죽지 않도록 보호한다.
 core::Result<ProcessCapture> runProcessCapture(
     const std::vector<std::string>& args,
-    std::string_view stdin_payload = {}) {
+    std::string_view stdin_payload = {},
+    int timeout_ms = 5000) {
     if (args.empty()) {
         return std::unexpected(core::ErrorCode::invalid_argument);
     }
 
     int out_pipe[2]{-1, -1};
     int in_pipe[2]{-1, -1};
-    if (::pipe(out_pipe) != 0) {
-        return std::unexpected(core::ErrorCode::unsupported);
+    if (!createCloexecPipe(out_pipe)) {
+        return std::unexpected(core::ErrorCode::evaluation_failed);
     }
-    if (!stdin_payload.empty() && ::pipe(in_pipe) != 0) {
+    if (!stdin_payload.empty() && !createCloexecPipe(in_pipe)) {
         ::close(out_pipe[0]);
         ::close(out_pipe[1]);
-        return std::unexpected(core::ErrorCode::unsupported);
+        return std::unexpected(core::ErrorCode::evaluation_failed);
     }
 
     const pid_t pid = ::fork();
@@ -87,7 +113,7 @@ core::Result<ProcessCapture> runProcessCapture(
             ::close(in_pipe[0]);
             ::close(in_pipe[1]);
         }
-        return std::unexpected(core::ErrorCode::unsupported);
+        return std::unexpected(core::ErrorCode::evaluation_failed);
     }
 
     if (pid == 0) {
@@ -110,35 +136,128 @@ core::Result<ProcessCapture> runProcessCapture(
     }
 
     ::close(out_pipe[1]);
+    setNonBlocking(out_pipe[0]);
     if (!stdin_payload.empty()) {
         ::close(in_pipe[0]);
-        const char* ptr = stdin_payload.data();
-        std::size_t remain = stdin_payload.size();
-        while (remain > 0) {
-            const ssize_t written = ::write(in_pipe[1], ptr, remain);
-            if (written <= 0) break;
-            ptr += written;
-            remain -= static_cast<std::size_t>(written);
-        }
-        ::close(in_pipe[1]);
+        setNonBlocking(in_pipe[1]);
     }
 
+    // SIGPIPE 일시 무시(파이프 조기 종료 시 프로세스 크래시 방지).
+    struct sigaction ignore_act{};
+    struct sigaction prev_act{};
+    ignore_act.sa_handler = SIG_IGN;
+    (void)::sigaction(SIGPIPE, &ignore_act, &prev_act);
+
     ProcessCapture cap{};
-    char buf[4096];
-    for (;;) {
-        const ssize_t n = ::read(out_pipe[0], buf, sizeof(buf));
-        if (n <= 0) break;
-        cap.stdout_text.append(buf, static_cast<std::size_t>(n));
+    std::size_t write_offset = 0;
+    bool in_open = !stdin_payload.empty();
+    bool out_open = true;
+    constexpr std::size_t kMaxCaptureBytes = 4u * 1024u * 1024u;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
+
+    while (in_open || out_open) {
+        const auto now = std::chrono::steady_clock::now();
+        int remain_ms = 0;
+        if (timeout_ms > 0) {
+            if (now >= deadline) {
+                cap.timed_out = true;
+                break;
+            }
+            remain_ms = static_cast<int>(
+                std::chrono::duration_cast<std::chrono::milliseconds>(deadline - now).count());
+            if (remain_ms < 1) remain_ms = 1;
+        } else {
+            remain_ms = -1;
+        }
+
+        struct pollfd pfds[2]{};
+        nfds_t nfds = 0;
+        int out_idx = -1;
+        int in_idx = -1;
+        if (out_open) {
+            out_idx = static_cast<int>(nfds);
+            pfds[nfds].fd = out_pipe[0];
+            pfds[nfds].events = POLLIN;
+            ++nfds;
+        }
+        if (in_open) {
+            in_idx = static_cast<int>(nfds);
+            pfds[nfds].fd = in_pipe[1];
+            pfds[nfds].events = POLLOUT;
+            ++nfds;
+        }
+
+        const int pr = ::poll(pfds, nfds, remain_ms);
+        if (pr < 0) {
+            if (errno == EINTR) continue;
+            break;
+        }
+        if (pr == 0) {
+            cap.timed_out = true;
+            break;
+        }
+
+        if (out_idx >= 0 && (pfds[out_idx].revents & (POLLIN | POLLHUP | POLLERR))) {
+            char buf[4096];
+            for (;;) {
+                const ssize_t n = ::read(out_pipe[0], buf, sizeof(buf));
+                if (n > 0) {
+                    if (cap.stdout_text.size() < kMaxCaptureBytes) {
+                        const std::size_t take = std::min<std::size_t>(
+                            static_cast<std::size_t>(n), kMaxCaptureBytes - cap.stdout_text.size());
+                        cap.stdout_text.append(buf, take);
+                    }
+                } else if (n == 0) {
+                    out_open = false;
+                    break;
+                } else {
+                    if (errno == EAGAIN || errno == EWOULDBLOCK) break;
+                    out_open = false;
+                    break;
+                }
+            }
+        }
+
+        if (in_idx >= 0 && (pfds[in_idx].revents & (POLLOUT | POLLERR | POLLHUP))) {
+            while (write_offset < stdin_payload.size()) {
+                const ssize_t n = ::write(
+                    in_pipe[1],
+                    stdin_payload.data() + write_offset,
+                    stdin_payload.size() - write_offset);
+                if (n > 0) {
+                    write_offset += static_cast<std::size_t>(n);
+                } else if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+                    break;
+                } else {
+                    in_open = false;
+                    break;
+                }
+            }
+            if (write_offset >= stdin_payload.size()) {
+                in_open = false;
+            }
+            if (!in_open) {
+                ::close(in_pipe[1]);
+                in_pipe[1] = -1;
+            }
+        }
     }
-    ::close(out_pipe[0]);
+
+    (void)::sigaction(SIGPIPE, &prev_act, nullptr);
+
+    if (out_pipe[0] >= 0) ::close(out_pipe[0]);
+    if (in_pipe[1] >= 0) ::close(in_pipe[1]);
+
+    if (cap.timed_out) {
+        (void)::kill(pid, SIGKILL);
+    }
 
     int status = 0;
     while (::waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
-    if (WIFEXITED(status)) {
-        cap.exit_code = WEXITSTATUS(status);
-    } else {
-        cap.exit_code = -1;
+    if (cap.timed_out) {
+        return std::unexpected(core::ErrorCode::busy);
     }
+    cap.exit_code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
     return cap;
 }
 
@@ -169,11 +288,9 @@ std::string detectImFramework() {
 }
 
 bool isDarkThemeHeuristic() {
-    // 1. GTK_THEME 환경 변수 확인
     const std::string gtk_theme = toLowerAscii(getEnvStr("GTK_THEME"));
     if (gtk_theme.find("dark") != std::string::npos) return true;
 
-    // 2. XDG Desktop Portal color-scheme D-Bus 조회 (가용 시)
     if (!getEnvStr("DBUS_SESSION_BUS_ADDRESS").empty() && executableExistsInPath("gdbus")) {
         auto res = runProcessCapture({
             "gdbus", "call", "--session",
@@ -181,19 +298,13 @@ bool isDarkThemeHeuristic() {
             "--object-path", "/org/freedesktop/portal/desktop",
             "--method", "org.freedesktop.portal.Settings.Read",
             "org.freedesktop.appearance", "color-scheme"
-        });
+        }, {}, 2000);
         if (res.has_value() && res->exit_code == 0) {
-            // Portal 규격: uint32 1 == Prefer dark
-            if (res->stdout_text.find("uint32 1") != std::string::npos) {
-                return true;
-            }
-            if (res->stdout_text.find("uint32 2") != std::string::npos) {
-                return false;
-            }
+            if (res->stdout_text.find("uint32 1") != std::string::npos) return true;
+            if (res->stdout_text.find("uint32 2") != std::string::npos) return false;
         }
     }
 
-    // 3. ~/.config/gtk-3.0/settings.ini 폴백 확인
     const std::string home = getEnvStr("HOME");
     if (!home.empty()) {
         std::ifstream ifs(std::filesystem::path(home) / ".config" / "gtk-3.0" / "settings.ini");
@@ -220,7 +331,7 @@ public:
         caps.system_tray = env.dbus_session_available;
         caps.system_notification = env.notify_send_available || env.dbus_session_available;
         caps.native_menu = (env.display_server != LinuxDisplayServer::headless);
-        caps.global_hotkey = false; // Wayland 보안 정책상 전역 핫키는 Portal 명시 동의 경로 필요
+        caps.global_hotkey = false; // Wayland/XDG 보안 정책상 전역 핫키는 Portal 명시 동의 경로 필요
         caps.file_association = executableExistsInPath("xdg-mime");
         caps.uri_scheme = executableExistsInPath("xdg-mime");
         caps.open_url = env.xdg_open_available;
@@ -236,7 +347,7 @@ public:
     core::Result<std::string> standardPath(core::StandardPathKind kind) const override {
         const std::string home = getEnvStr("HOME");
         if (home.empty() && kind != core::StandardPathKind::temp) {
-            return std::unexpected(core::ErrorCode::not_found);
+            return std::unexpected(core::ErrorCode::evaluation_failed);
         }
         switch (kind) {
         case core::StandardPathKind::home:
@@ -281,7 +392,6 @@ public:
         std::string loc = getEnvStr("LC_ALL");
         if (loc.empty()) loc = getEnvStr("LANG");
         if (loc.empty()) return std::string("en-US");
-        // 예: "ko_KR.UTF-8" -> "ko-KR"
         const std::size_t dot = loc.find('.');
         if (dot != std::string::npos) loc.resize(dot);
         std::replace(loc.begin(), loc.end(), '_', '-');
@@ -290,11 +400,11 @@ public:
 
     core::Result<std::vector<std::string>> enumerateSystemFonts() const override {
         if (!executableExistsInPath("fc-list")) {
-            return std::unexpected(core::ErrorCode::unsupported);
+            return std::unexpected(core::ErrorCode::evaluation_failed);
         }
-        auto res = runProcessCapture({"fc-list", ":", "family"});
+        auto res = runProcessCapture({"fc-list", ":", "family"}, {}, 5000);
         if (!res.has_value() || res->exit_code != 0) {
-            return std::unexpected(core::ErrorCode::unsupported);
+            return std::unexpected(core::ErrorCode::evaluation_failed);
         }
         std::vector<std::string> families;
         std::istringstream iss(res->stdout_text);
@@ -315,11 +425,11 @@ public:
 
     core::Result<void> openUrl(std::string_view url) override {
         if (!executableExistsInPath("xdg-open")) {
-            return std::unexpected(core::ErrorCode::unsupported);
+            return std::unexpected(core::ErrorCode::evaluation_failed);
         }
-        auto res = runProcessCapture({"xdg-open", std::string(url)});
+        auto res = runProcessCapture({"xdg-open", std::string(url)}, {}, 5000);
         if (!res.has_value() || res->exit_code != 0) {
-            return std::unexpected(core::ErrorCode::unsupported);
+            return std::unexpected(core::ErrorCode::evaluation_failed);
         }
         return {};
     }
@@ -335,22 +445,29 @@ public:
     }
 
     core::Result<void> showNotification(const core::SystemNotificationSpec& spec) override {
-        if (!executableExistsInPath("notify-send")) {
-            return std::unexpected(core::ErrorCode::unsupported);
+        if (executableExistsInPath("notify-send")) {
+            auto res = runProcessCapture({"notify-send", spec.title, spec.body}, {}, 3000);
+            if (res.has_value() && res->exit_code == 0) return {};
         }
-        auto res = runProcessCapture({"notify-send", spec.title, spec.body});
-        if (!res.has_value() || res->exit_code != 0) {
-            return std::unexpected(core::ErrorCode::unsupported);
+        if (!getEnvStr("DBUS_SESSION_BUS_ADDRESS").empty() && executableExistsInPath("gdbus")) {
+            auto res = runProcessCapture({
+                "gdbus", "call", "--session",
+                "--dest", "org.freedesktop.Notifications",
+                "--object-path", "/org/freedesktop/Notifications",
+                "--method", "org.freedesktop.Notifications.Notify",
+                "GraphicsUI", "0", "", spec.title, spec.body, "[]", "{}", "5000"
+            }, {}, 3000);
+            if (res.has_value() && res->exit_code == 0) return {};
         }
-        return {};
+        return std::unexpected(core::ErrorCode::evaluation_failed);
     }
 
     core::Result<void> registerGlobalHotkey(std::uint32_t, core::KeyChord) override {
-        return std::unexpected(core::ErrorCode::unsupported);
+        return std::unexpected(core::ErrorCode::evaluation_failed);
     }
 
     core::Result<void> unregisterGlobalHotkey(std::uint32_t) override {
-        return std::unexpected(core::ErrorCode::unsupported);
+        return std::unexpected(core::ErrorCode::evaluation_failed);
     }
 };
 
@@ -360,39 +477,86 @@ public:
         const auto valid = core::validateFileDialogSpec(spec);
         if (!valid.has_value()) return std::unexpected(valid.error());
 
-        if (!executableExistsInPath("zenity")) {
-            return std::unexpected(core::ErrorCode::unsupported);
-        }
-
-        std::vector<std::string> args{"zenity", "--file-selection"};
-        if (!spec.title.empty()) {
-            args.push_back("--title=" + spec.title);
-        }
-        if (spec.kind == core::FileDialogKind::save_file) {
-            args.push_back("--save");
-            if (spec.confirm_overwrite) args.push_back("--confirm-overwrite");
-        } else if (spec.kind == core::FileDialogKind::select_folder) {
-            args.push_back("--directory");
-        } else if (spec.kind == core::FileDialogKind::open_multiple_files) {
-            args.push_back("--multiple");
-            args.push_back("--separator=\n");
-        }
-        for (const auto& f : spec.filters) {
-            std::string filter_arg = f.label + " |";
-            for (const auto& pat : f.patterns) {
-                filter_arg += " " + pat;
+        // 1. Zenity 경로 (GTK / GNOME / Portal 통합 지원)
+        if (executableExistsInPath("zenity")) {
+            std::vector<std::string> args{"zenity", "--file-selection"};
+            if (!spec.title.empty()) args.push_back("--title=" + spec.title);
+            if (!spec.initial_directory.empty()) {
+                std::string fname = spec.initial_directory;
+                if (!spec.default_file_name.empty()) {
+                    fname = (std::filesystem::path(fname) / spec.default_file_name).string();
+                }
+                args.push_back("--filename=" + fname);
             }
-            args.push_back("--file-filter=" + filter_arg);
+            if (spec.kind == core::FileDialogKind::save_file) {
+                args.push_back("--save");
+                if (spec.confirm_overwrite) args.push_back("--confirm-overwrite");
+            } else if (spec.kind == core::FileDialogKind::select_folder) {
+                args.push_back("--directory");
+            } else if (spec.kind == core::FileDialogKind::open_multiple_files) {
+                args.push_back("--multiple");
+                args.push_back("--separator=\n");
+            }
+            for (const auto& f : spec.filters) {
+                std::string filter_arg = f.label + " |";
+                for (const auto& pat : f.patterns) filter_arg += " " + pat;
+                args.push_back("--file-filter=" + filter_arg);
+            }
+
+            // 대화형 다이얼로그이므로 타임아웃 없이 사용자 입력 대기 (0 = 무제한).
+            auto res = runProcessCapture(args, {}, 0);
+            if (!res.has_value()) return std::unexpected(res.error());
+            return parseLinesResult(res->exit_code, res->stdout_text);
         }
 
-        auto res = runProcessCapture(args);
-        if (!res.has_value()) return std::unexpected(res.error());
+        // 2. KDialog 폴백 경로 (KDE Plasma)
+        if (executableExistsInPath("kdialog")) {
+            std::vector<std::string> args{"kdialog"};
+            if (!spec.title.empty()) {
+                args.push_back("--title");
+                args.push_back(spec.title);
+            }
+            if (spec.kind == core::FileDialogKind::save_file) {
+                args.push_back("--getsavefilename");
+            } else if (spec.kind == core::FileDialogKind::select_folder) {
+                args.push_back("--getexistingdirectory");
+            } else if (spec.kind == core::FileDialogKind::open_multiple_files) {
+                args.push_back("--getopenfilename");
+                args.push_back("--multiple");
+                args.push_back("--separate-output");
+            } else {
+                args.push_back("--getopenfilename");
+            }
+            args.push_back(spec.initial_directory.empty() ? "." : spec.initial_directory);
+            if (spec.kind != core::FileDialogKind::select_folder && !spec.filters.empty()) {
+                std::string kfilter;
+                for (std::size_t i = 0; i < spec.filters.size(); ++i) {
+                    if (i > 0) kfilter += "\n";
+                    kfilter += spec.filters[i].label + " (";
+                    for (std::size_t j = 0; j < spec.filters[i].patterns.size(); ++j) {
+                        if (j > 0) kfilter += " ";
+                        kfilter += spec.filters[i].patterns[j];
+                    }
+                    kfilter += ")";
+                }
+                args.push_back(kfilter);
+            }
+            auto res = runProcessCapture(args, {}, 0);
+            if (!res.has_value()) return std::unexpected(res.error());
+            return parseLinesResult(res->exit_code, res->stdout_text);
+        }
+
+        return std::unexpected(core::ErrorCode::evaluation_failed);
+    }
+
+private:
+    static core::NativeFileDialogResult parseLinesResult(int exit_code, const std::string& stdout_text) {
         core::NativeFileDialogResult out{};
-        if (res->exit_code != 0) {
+        if (exit_code != 0) {
             out.status = core::NativeFileDialogStatus::cancelled;
             return out;
         }
-        std::istringstream iss(res->stdout_text);
+        std::istringstream iss(stdout_text);
         std::string line;
         while (std::getline(iss, line)) {
             if (!line.empty() && line.back() == '\r') line.pop_back();
@@ -503,35 +667,35 @@ core::Result<LinuxNativeUiServicesProbeReport> probeLinuxNativeUiServices() {
 core::Result<std::string> readLinuxClipboardUtf8() {
     const auto env = detectLinuxDesktopEnvironment();
     if (env.display_server == LinuxDisplayServer::wayland && executableExistsInPath("wl-paste")) {
-        auto res = runProcessCapture({"wl-paste", "--no-newline"});
+        auto res = runProcessCapture({"wl-paste", "--no-newline"}, {}, 3000);
         if (res.has_value() && res->exit_code == 0) return res->stdout_text;
     }
     if (executableExistsInPath("xclip")) {
-        auto res = runProcessCapture({"xclip", "-o", "-selection", "clipboard"});
+        auto res = runProcessCapture({"xclip", "-o", "-selection", "clipboard"}, {}, 3000);
         if (res.has_value() && res->exit_code == 0) return res->stdout_text;
     }
     if (executableExistsInPath("xsel")) {
-        auto res = runProcessCapture({"xsel", "--clipboard", "--output"});
+        auto res = runProcessCapture({"xsel", "--clipboard", "--output"}, {}, 3000);
         if (res.has_value() && res->exit_code == 0) return res->stdout_text;
     }
-    return std::unexpected(core::ErrorCode::unsupported);
+    return std::unexpected(core::ErrorCode::evaluation_failed);
 }
 
 core::Result<void> writeLinuxClipboardUtf8(std::string_view utf8_text) {
     const auto env = detectLinuxDesktopEnvironment();
     if (env.display_server == LinuxDisplayServer::wayland && executableExistsInPath("wl-copy")) {
-        auto res = runProcessCapture({"wl-copy"}, utf8_text);
+        auto res = runProcessCapture({"wl-copy"}, utf8_text, 3000);
         if (res.has_value() && res->exit_code == 0) return {};
     }
     if (executableExistsInPath("xclip")) {
-        auto res = runProcessCapture({"xclip", "-i", "-selection", "clipboard"}, utf8_text);
+        auto res = runProcessCapture({"xclip", "-i", "-selection", "clipboard"}, utf8_text, 3000);
         if (res.has_value() && res->exit_code == 0) return {};
     }
     if (executableExistsInPath("xsel")) {
-        auto res = runProcessCapture({"xsel", "--clipboard", "--input"}, utf8_text);
+        auto res = runProcessCapture({"xsel", "--clipboard", "--input"}, utf8_text, 3000);
         if (res.has_value() && res->exit_code == 0) return {};
     }
-    return std::unexpected(core::ErrorCode::unsupported);
+    return std::unexpected(core::ErrorCode::evaluation_failed);
 }
 
 } // namespace graphics_ui::platform

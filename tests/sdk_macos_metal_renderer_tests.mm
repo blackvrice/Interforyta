@@ -1,16 +1,20 @@
-// P11-06: macOS Metal 제품 렌더러 검증 테스트다.
-// Offscreen RGBA8 픽셀 오라클, External Borrowed MTLDevice/MTLTexture 제로카피 합성,
-// 숨김 NSWindow + CAMetalLayer Present/Resize/Detach 누수 0을 검증한다.
+// P11-06: GraphicsUI::SdkRenderer (GraphicsSDK::Core Metal 백엔드) 통합 검증 테스트다.
+// 공통 DisplayList(FillRect, LinearGradient, DropShadow, DrawText, PushClip/PopClip),
+// Offscreen RGBA8 픽셀 오라클, 숨김 NSWindow + CAMetalLayer Native Surface Present/Resize/Destroy를 검증한다.
 
-#include <graphics-ui/sdk/metal_renderer.hpp>
+#include <graphics-ui/core/component_tree.hpp>
+#include <graphics-ui/core/layout.hpp>
+#include <graphics-ui/core/render.hpp>
+#include <graphics-ui/sdk/renderer.hpp>
 
 #import <AppKit/AppKit.h>
-#import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
 
+#include <array>
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
+#include <variant>
 
 namespace {
 
@@ -21,64 +25,80 @@ void require(bool cond, const char* msg) {
     if (!cond) throw std::runtime_error(msg);
 }
 
+core::DisplayList buildTestDisplayList() {
+    auto tree_res = core::ComponentTree::create();
+    require(tree_res.has_value(), "ComponentTree::create failed");
+    auto& tree = **tree_res;
+
+    auto root_res = tree.createRoot(core::ComponentKind::container);
+    require(root_res.has_value(), "createRoot failed");
+    const auto root = *root_res;
+
+    core::LayoutStyle root_style{};
+    root_style.preferred_width = 256.0;
+    root_style.preferred_height = 256.0;
+    const std::array<core::LayoutNode, 1> layout_nodes{core::LayoutNode{root, root_style}};
+    auto frame_res = core::measureLayout(tree, {256.0, 256.0}, layout_nodes);
+    require(frame_res.has_value(), "measureLayout failed");
+
+    const std::array<core::DrawCommand, 4> draws{
+        core::FillRect{{16.0, 16.0, 64.0, 64.0}, {240, 80, 40, 255}},
+        core::LinearGradient{{96.0, 16.0, 128.0, 64.0}, {32, 120, 240, 255}, {200, 40, 180, 255}, core::GradientAxis::horizontal},
+        core::DropShadow{{16.0, 104.0, 80.0, 40.0}, {0, 0, 0, 128}, 6.0},
+        core::DrawText{{16.0, 168.0, 200.0, 32.0}, 1, 18.0, "GraphicsUI Metal", {245, 248, 255, 255}},
+    };
+    const std::array<core::RenderNode, 1> render_nodes{
+        core::RenderNode{root, true, draws, {}}
+    };
+    auto dl_res = core::buildDisplayList(*frame_res, render_nodes);
+    require(dl_res.has_value(), "buildDisplayList failed");
+    return std::move(*dl_res);
+}
+
 } // namespace
 
 int main() {
     @autoreleasepool {
         try {
-            // 1. Owned MetalRenderer 생성 및 Offscreen 픽셀 오라클 검증
-            auto r_res = sdk::MetalRenderer::create();
-            require(r_res.has_value(), "MetalRenderer::create failed");
+            // 1. GraphicsUI::SdkRenderer (Backend::metal, GraphicsSDK::Core 통합 경로) 생성
+            sdk::Options opts{};
+            opts.backend = sdk::Backend::metal;
+            opts.adapter_class = sdk::AdapterClass::hardware;
+            opts.surface = sdk::SurfaceKind::presentation;
+            opts.validation = true;
+
+            auto r_res = sdk::Renderer::create(opts);
+            require(r_res.has_value(), "SdkRenderer::create(Backend::metal) failed");
             auto& renderer = **r_res;
+            require(renderer.selection().route == sdk::Route::metal, "Route must be Route::metal");
+            require(renderer.registerFont(1, "Helvetica").has_value(), "registerFont(Helvetica) failed");
 
-            core::DisplayList dl;
-            dl.push(core::FillRect{{16.0, 16.0, 64.0, 64.0}, {240, 80, 40, 255}});
+            const auto dl = buildTestDisplayList();
 
+            // 2. Offscreen RGBA8 렌더링 및 픽셀 오라클 검증
             const core::RenderColor clear_col{16, 24, 32, 255};
-            auto cap_res = renderer.renderOffscreen(dl, 128, 128, clear_col);
-            require(cap_res.has_value(), "renderOffscreen failed");
-            const auto& cap = *cap_res;
-            require(cap.rgba8_pixels.size() == 128u * 128u * 4u, "pixel buffer size mismatch");
+            sdk::OffscreenTarget target{256, 256, sdk::Format::rgba8_unorm, clear_col};
+            auto out_res = renderer.render(dl, target, {1.0, {}});
+            require(out_res.has_value(), "SdkRenderer::render(Offscreen) failed");
+            require(std::holds_alternative<sdk::OffscreenImage>(*out_res), "Expected OffscreenImage");
+            const auto& img = std::get<sdk::OffscreenImage>(*out_res);
+            require(img.pixels.size() == 256u * 256u, "Offscreen pixel count mismatch");
 
-            // (4,4)는 clear color, (32,32)는 FillRect 색과 일치해야 함
-            const std::size_t idx_bg = (4u * 128u + 4u) * 4u;
-            require(std::abs(int(cap.rgba8_pixels[idx_bg + 0]) - 16) <= 1 &&
-                    std::abs(int(cap.rgba8_pixels[idx_bg + 1]) - 24) <= 1 &&
-                    std::abs(int(cap.rgba8_pixels[idx_bg + 2]) - 32) <= 1,
-                    "Offscreen clear pixel mismatch");
+            const auto& px_bg = img.pixels[4u * 256u + 4u];
+            require(std::abs(int(px_bg.red) - 16) <= 1 &&
+                    std::abs(int(px_bg.green) - 24) <= 1 &&
+                    std::abs(int(px_bg.blue) - 32) <= 1,
+                    "Clear pixel mismatch");
 
-            const std::size_t idx_fg = (32u * 128u + 32u) * 4u;
-            require(std::abs(int(cap.rgba8_pixels[idx_fg + 0]) - 240) <= 1 &&
-                    std::abs(int(cap.rgba8_pixels[idx_fg + 1]) - 80) <= 1 &&
-                    std::abs(int(cap.rgba8_pixels[idx_fg + 2]) - 40) <= 1,
-                    "Offscreen FillRect pixel mismatch");
+            const auto& px_fg = img.pixels[32u * 256u + 32u];
+            require(std::abs(int(px_fg.red) - 240) <= 1 &&
+                    std::abs(int(px_fg.green) - 80) <= 1 &&
+                    std::abs(int(px_fg.blue) - 40) <= 1,
+                    "FillRect pixel mismatch");
 
-            // 2. External Borrowed MTLDevice + MTLTexture 제로카피 합성 검증
-            id<MTLDevice> host_dev = MTLCreateSystemDefaultDevice();
-            require(host_dev != nil, "host MTLDevice creation failed");
-            id<MTLCommandQueue> host_q = [host_dev newCommandQueue];
-            sdk::MetalRendererOptions ext_opts{};
-            ext_opts.borrowed_mtl_device = (__bridge void*)host_dev;
-            ext_opts.borrowed_mtl_command_queue = (__bridge void*)host_q;
-            auto ext_r_res = sdk::MetalRenderer::create(ext_opts);
-            require(ext_r_res.has_value() && ext_r_res.value()->diagnostics().using_borrowed_device,
-                    "External borrowed MetalRenderer::create failed");
-
-            MTLTextureDescriptor* tdesc = [MTLTextureDescriptor
-                texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
-                                             width:64
-                                            height:64
-                                         mipmapped:NO];
-            tdesc.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
-            tdesc.storageMode = MTLStorageModeShared;
-            id<MTLTexture> ext_tex = [host_dev newTextureWithDescriptor:tdesc];
-            auto fence_res = ext_r_res.value()->renderToExternalTexture(
-                (__bridge void*)ext_tex, dl, clear_col);
-            require(fence_res.has_value() && *fence_res == 1, "renderToExternalTexture failed");
-
-            // 3. 숨김 NSWindow + CAMetalLayer Native Surface Attach/Resize/Present/Detach 검증
+            // 3. 숨김 NSWindow + CAMetalLayer Native Surface Attach/Resize/Present/Destroy 검증
             [NSApplication sharedApplication];
-            NSWindow* win = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 320, 240)
+            NSWindow* win = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 256, 256)
                                                         styleMask:NSWindowStyleMaskTitled
                                                           backing:NSBackingStoreBuffered
                                                             defer:YES];
@@ -86,23 +106,19 @@ int main() {
             CAMetalLayer* layer = [CAMetalLayer layer];
             win.contentView.layer = layer;
 
-            auto surf_res = renderer.attachMetalLayerSurface((__bridge void*)layer, 320, 240, 2.0);
-            require(surf_res.has_value(), "attachMetalLayerSurface failed");
-            require(renderer.resizeMetalLayerSurface(*surf_res, 400, 300, 2.0).has_value(),
-                    "resizeMetalLayerSurface failed");
-            auto pres_res = renderer.presentMetalLayerSurface(*surf_res, dl, clear_col);
-            require(pres_res.has_value(), "presentMetalLayerSurface failed");
-            require(renderer.detachMetalLayerSurface(*surf_res).has_value(),
-                    "detachMetalLayerSurface failed");
-            require(renderer.diagnostics().live_surfaces == 0, "leaked Metal surfaces");
+            auto surf_res = renderer.createSurface(sdk::MetalLayerSurface{(__bridge void*)layer, 256, 256}, 2.0);
+            require(surf_res.has_value(), "createSurface(MetalLayerSurface) failed");
+            require(renderer.resizeSurface(*surf_res, 320, 240, 2.0).has_value(), "resizeSurface failed");
+            auto pres_res = renderer.presentSurface(*surf_res, dl, clear_col, {2.0, {}}, false);
+            require(pres_res.has_value(), "presentSurface failed");
+            require(renderer.destroySurface(*surf_res).has_value(), "destroySurface failed");
+            const auto rstats = renderer.resourceStatistics();
+            require(rstats.has_value() && rstats->active_surfaces == 0, "leaked Metal surfaces");
             [win close];
 
-            const auto diag = renderer.diagnostics();
             std::cout << "sdk_macos_metal_renderer_tests PASS"
-                      << " (device=" << diag.device_name
-                      << ", frames=" << diag.total_frames_submitted
-                      << ", gpu_ms=" << cap.gpu_time_ms
-                      << ", live_surfaces=" << diag.live_surfaces << ")\n";
+                      << " (route=metal, offscreen_draw_calls=" << img.statistics.draw_calls
+                      << ", active_surfaces=" << rstats->active_surfaces << ")\n";
             return 0;
         } catch (const std::exception& ex) {
             std::cerr << "sdk_macos_metal_renderer_tests FAIL: " << ex.what() << "\n";
