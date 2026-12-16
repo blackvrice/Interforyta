@@ -1,12 +1,22 @@
 #pragma once
 
+#if defined(GRAPHICSUI_USE_GRAPHORYTA)
+#include <graphoryta/graphoryta.hpp>
+#else
 #include <graphics/Graphics.hpp>
+#endif
 #include <graphics-ui/sdk/renderer.hpp>
 
 #include <optional>
 #include <thread>
 
 namespace graphics_ui::sdk {
+
+#if defined(GRAPHICSUI_USE_GRAPHORYTA)
+namespace gpu = ::graphoryta;
+#else
+namespace gpu = ::gfx;
+#endif
 
 // A synchronous, single-use submission request. Only the validated graphics
 // queue and renderer-owned closed list can be submitted. The request is valid
@@ -21,17 +31,17 @@ public:
     // Calling twice or on another thread is rejected before queue access.
     // Success is the real SDK fence. Errors expose the code/native code here;
     // the renderer's operation also reports the original diagnostic message.
-    [[nodiscard]] Result<gfx::Fence> submit() noexcept;
+    [[nodiscard]] Result<gpu::Fence> submit() noexcept;
 
 private:
     friend class Renderer;
-    HostSubmission(gfx::CommandQueue& queue, gfx::CommandList& commands, std::string_view operation) noexcept;
+    HostSubmission(gpu::CommandQueue& queue, gpu::CommandList& commands, std::string_view operation) noexcept;
 
-    gfx::CommandQueue& queue_;
-    gfx::CommandList& commands_;
+    gpu::CommandQueue& queue_;
+    gpu::CommandList& commands_;
     std::string_view operation_;
     const std::thread::id owner_;
-    std::optional<Result<gfx::Fence>> result_;
+    std::optional<Result<gpu::Fence>> result_;
 };
 
 // Called synchronously on the creating thread. The host may decline by not
@@ -42,22 +52,22 @@ using HostSubmitCallback = void (*)(void* user_data, HostSubmission& request) no
 struct ExternalDeviceContext {
     // The host supplies a strong reference to preserve the device while UI
     // resources/submissions exist. A host reference can outlive the renderer.
-    std::shared_ptr<gfx::Device> device;
-    gfx::CommandQueue* queue{}; // Must be exactly &device->queue().
+    std::shared_ptr<gpu::Device> device;
+    gpu::CommandQueue* queue{}; // Must be exactly &device->queue().
     SubmissionOwner submission_owner = SubmissionOwner::host;
     HostSubmitCallback submit{};
     std::shared_ptr<void> user_data;
 };
 
 struct ExternalRenderTarget {
-    gfx::TexturePtr texture;
+    gpu::TexturePtr texture;
     // A normal same-device RGBA8 render-target texture, not a swapchain buffer.
     // The UI initializes its entire contents; host uses the returned fence and state.
-    gfx::ResourceState final_state = gfx::ResourceState::ShaderRead;
+    gpu::ResourceState final_state = gpu::ResourceState::ShaderRead;
 };
 
 struct ExternalFrameReceipt {
-    gfx::Fence fence;
+    gpu::Fence fence;
     std::uint64_t tree_revision{};
     std::uint32_t width{}, height{};
     FrameStatistics statistics;

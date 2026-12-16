@@ -29,9 +29,19 @@ using core::RenderColor;
 using Clock = std::chrono::steady_clock;
 
 // The provider metadata and the headers actually consumed by this target must agree.
+#if defined(GRAPHICSUI_USE_GRAPHORYTA)
+static_assert(graphoryta::version == GRAPHICSUI_SDK_REQUIRED_VERSION, "Graphoryta header version does not match CMake provider version");
+#if !defined(GRAPHORYTA_VERSION_MAJOR) || !defined(GRAPHORYTA_VERSION_MINOR) || (GRAPHORYTA_VERSION_MAJOR == 0 && GRAPHORYTA_VERSION_MINOR < 3)
+#error "Interforyta/GraphicsUI Graphoryta mode requires Graphoryta >= 0.3.0"
+#endif
+#if !defined(GRAPHORYTA_ABI_VERSION) || GRAPHORYTA_ABI_VERSION < 3
+#error "Interforyta/GraphicsUI Graphoryta mode requires Graphoryta ABI >= 3"
+#endif
+#else
 static_assert(gfx::version == GRAPHICSUI_SDK_REQUIRED_VERSION, "GraphicsSDK header version is not supported by GraphicsUI");
 #if !defined(GFX_VERSION_MAJOR) || !defined(GFX_VERSION_MINOR) || (GFX_VERSION_MAJOR == 0 && GFX_VERSION_MINOR < 5)
 #error "GraphicsUI 0.1.0+ requires GraphicsSDK RHI milestone >= 0.5.0"
+#endif
 #endif
 
 double milliseconds(Clock::duration elapsed) noexcept {

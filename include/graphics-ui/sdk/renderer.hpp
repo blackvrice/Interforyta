@@ -9,9 +9,21 @@
 #include <span>
 #include <string_view>
 
+#if defined(GRAPHICSUI_USE_GRAPHORYTA)
+namespace graphoryta { struct Fence; class Texture; }
+#else
 namespace gfx { struct Fence; class Texture; }
+#endif
 
 namespace graphics_ui::sdk {
+
+#if defined(GRAPHICSUI_USE_GRAPHORYTA)
+using GpuFence = graphoryta::Fence;
+using GpuTexture = graphoryta::Texture;
+#else
+using GpuFence = gfx::Fence;
+using GpuTexture = gfx::Texture;
+#endif
 
 struct ExternalDeviceContext;
 struct ExternalRenderTarget;
@@ -349,7 +361,7 @@ public:
     [[nodiscard]] Result<ViewportImage> uploadViewport(TextureView source);
     // Register a same-device RGBA8 texture without uploading or copying it.
     // The handle becomes stale on unregister or renderer/device retirement.
-    [[nodiscard]] Result<core::ImageHandle> registerExternalImage(std::shared_ptr<gfx::Texture> texture);
+    [[nodiscard]] Result<core::ImageHandle> registerExternalImage(std::shared_ptr<GpuTexture> texture);
     [[nodiscard]] Result<void> unregisterExternalImage(core::ImageHandle image);
     // Replace the host-provided target using the display list. No readback or
     // presentation is performed; the real graphics queue fence is returned.
@@ -359,13 +371,13 @@ public:
     // Record into that buffer, return it to Present and return the SDK fence.
     // The renderer neither presents nor retains a borrowed backbuffer/command list.
     [[nodiscard]] Result<ExternalFrameReceipt> submitExternalSurfaceFrame(const core::DisplayList& list,
-        std::shared_ptr<gfx::Texture> acquired_backbuffer, core::RenderColor clear, DisplayListOptions options = {});
+        std::shared_ptr<GpuTexture> acquired_backbuffer, core::RenderColor clear, DisplayListOptions options = {});
     // Queue a GPU frame without waiting. The immutable list can be destroyed after this call.
     [[nodiscard]] Result<FrameTicket> submitFrame(const core::DisplayList& list, OffscreenTarget target,
                                                  DisplayListOptions options = {});
     // Non-consuming fence snapshot for a live pending frame. It is a token of
     // the renderer's actual graphics queue, not an independently owned fence.
-    [[nodiscard]] Result<gfx::Fence> frameFence(FrameTicket ticket) const;
+    [[nodiscard]] Result<GpuFence> frameFence(FrameTicket ticket) const;
     [[nodiscard]] Result<OffscreenImage> finishFrame(FrameTicket ticket, std::chrono::milliseconds timeout = std::chrono::seconds(30));
     [[nodiscard]] Result<void> discardFrame(FrameTicket ticket, std::chrono::milliseconds timeout = std::chrono::seconds(30));
     // The host keeps its window alive through detach or destruction of the renderer.
