@@ -2,10 +2,17 @@
 
 #include <string_view>
 
-#define GUI_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
-#define GUI_VERSION_MINOR @PROJECT_VERSION_MINOR@
-#define GUI_VERSION_PATCH @PROJECT_VERSION_PATCH@
-#define GUI_API_FREEZE_STAGE "@PROJECT_VERSION@-graphoryta-migration"
+#define INTERFORYTA_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define INTERFORYTA_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define INTERFORYTA_VERSION_PATCH @PROJECT_VERSION_PATCH@
+#define INTERFORYTA_ABI_VERSION 1
+#define INTERFORYTA_API_FREEZE_STAGE "@PROJECT_VERSION@-interforyta"
+
+// Legacy GraphicsUI version macros (preserved for v1.x source compatibility).
+#define GUI_VERSION_MAJOR INTERFORYTA_VERSION_MAJOR
+#define GUI_VERSION_MINOR INTERFORYTA_VERSION_MINOR
+#define GUI_VERSION_PATCH INTERFORYTA_VERSION_PATCH
+#define GUI_API_FREEZE_STAGE INTERFORYTA_API_FREEZE_STAGE
 
 namespace graphics_ui::core {
 
@@ -16,6 +23,9 @@ struct Version {
 };
 
 inline constexpr Version version{@PROJECT_VERSION_MAJOR@, @PROJECT_VERSION_MINOR@, @PROJECT_VERSION_PATCH@};
-inline constexpr std::string_view api_freeze_stage = GUI_API_FREEZE_STAGE;
+inline constexpr unsigned abi_version = INTERFORYTA_ABI_VERSION;
+inline constexpr std::string_view api_freeze_stage = INTERFORYTA_API_FREEZE_STAGE;
 
 } // namespace graphics_ui::core
+
+namespace interforyta = ::graphics_ui;

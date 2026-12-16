@@ -1,0 +1,33 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+include("${CMAKE_CURRENT_LIST_DIR}/InterforytaTargets.cmake")
+
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/GraphicsUIAppHelpers.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/GraphicsUIAppHelpers.cmake")
+endif()
+
+foreach(_interforyta_opt_targets IN ITEMS
+  InterforytaCAbiSharedTargets
+  InterforytaPlatformWin32Targets
+  InterforytaPlatformLinuxTargets
+  InterforytaPlatformMacOSTargets)
+  if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/${_interforyta_opt_targets}.cmake")
+    include("${CMAKE_CURRENT_LIST_DIR}/${_interforyta_opt_targets}.cmake")
+  endif()
+endforeach()
+
+set(Interforyta_Core_FOUND TRUE)
+set(INTERFORYTA_VERSION "@PROJECT_VERSION@")
+set(INTERFORYTA_ABI_VERSION 1)
+
+# Interforyta::Renderer (EXTERNAL or PACKAGE build) links the consumer's Graphoryta (or legacy GraphicsSDK).
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/InterforytaRendererTargets.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/InterforytaRendererDependencies.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/InterforytaRendererTargets.cmake")
+  set(Interforyta_Renderer_FOUND TRUE)
+  # Accept legacy component name SdkRenderer as alias for Renderer.
+  set(Interforyta_SdkRenderer_FOUND TRUE)
+endif()
+
+check_required_components(Interforyta)

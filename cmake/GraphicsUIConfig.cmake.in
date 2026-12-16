@@ -1,22 +1,57 @@
 @PACKAGE_INIT@
-include("${CMAKE_CURRENT_LIST_DIR}/GraphicsUITargets.cmake")
-if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/GraphicsUIAppHelpers.cmake")
-  include("${CMAKE_CURRENT_LIST_DIR}/GraphicsUIAppHelpers.cmake")
-endif()
-foreach(_gui_opt_targets IN ITEMS
-  GraphicsUICAbiSharedTargets
-  GraphicsUIPlatformWin32Targets
-  GraphicsUIPlatformLinuxTargets
-  GraphicsUIPlatformMacOSTargets)
-  if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/${_gui_opt_targets}.cmake")
-    include("${CMAKE_CURRENT_LIST_DIR}/${_gui_opt_targets}.cmake")
+
+# Legacy GraphicsUI compatibility package config.
+# Delegates to Interforyta so linking both Interforyta::* and GraphicsUI::*
+# never duplicates the underlying static library in the same process.
+include(CMakeFindDependencyMacro)
+
+set(_gui_forwarded_components)
+foreach(_comp IN LISTS GraphicsUI_FIND_COMPONENTS)
+  if(_comp STREQUAL "SdkRenderer")
+    list(APPEND _gui_forwarded_components Renderer)
+  else()
+    list(APPEND _gui_forwarded_components "${_comp}")
   endif()
 endforeach()
-# GraphicsUI::SdkRenderer (EXTERNAL build only) links the consumer's GraphicsSDK — find that exact package first.
-if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/GraphicsUISdkRendererTargets.cmake")
-  include(CMakeFindDependencyMacro)
-  include("${CMAKE_CURRENT_LIST_DIR}/GraphicsUISdkRendererDependencies.cmake")
-  include("${CMAKE_CURRENT_LIST_DIR}/GraphicsUISdkRendererTargets.cmake")
+
+if(_gui_forwarded_components)
+  find_dependency(Interforyta @PROJECT_VERSION@ EXACT CONFIG
+    COMPONENTS ${_gui_forwarded_components}
+    PATHS "${CMAKE_CURRENT_LIST_DIR}/../Interforyta"
+    NO_DEFAULT_PATH)
+else()
+  find_dependency(Interforyta @PROJECT_VERSION@ EXACT CONFIG
+    PATHS "${CMAKE_CURRENT_LIST_DIR}/../Interforyta"
+    NO_DEFAULT_PATH)
+endif()
+
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/../Interforyta/GraphicsUIAppHelpers.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/../Interforyta/GraphicsUIAppHelpers.cmake")
+endif()
+
+if(TARGET Interforyta::Core AND NOT TARGET GraphicsUI::Core)
+  add_library(GraphicsUI::Core INTERFACE IMPORTED)
+  set_target_properties(GraphicsUI::Core PROPERTIES INTERFACE_LINK_LIBRARIES "Interforyta::Core")
+  set(GraphicsUI_Core_FOUND TRUE)
+endif()
+
+if(TARGET Interforyta::Renderer AND NOT TARGET GraphicsUI::SdkRenderer)
+  add_library(GraphicsUI::SdkRenderer INTERFACE IMPORTED)
+  set_target_properties(GraphicsUI::SdkRenderer PROPERTIES INTERFACE_LINK_LIBRARIES "Interforyta::Renderer")
   set(GraphicsUI_SdkRenderer_FOUND TRUE)
 endif()
+
+foreach(_pair IN ITEMS
+  "Win32Services;Win32Services"
+  "LinuxServices;LinuxServices"
+  "MacOsServices;MacOsServices"
+  "CApiShared;CApiShared")
+  list(GET _pair 0 _src)
+  list(GET _pair 1 _dst)
+  if(TARGET Interforyta::${_src} AND NOT TARGET GraphicsUI::${_dst})
+    add_library(GraphicsUI::${_dst} INTERFACE IMPORTED)
+    set_target_properties(GraphicsUI::${_dst} PROPERTIES INTERFACE_LINK_LIBRARIES "Interforyta::${_src}")
+  endif()
+endforeach()
+
 check_required_components(GraphicsUI)

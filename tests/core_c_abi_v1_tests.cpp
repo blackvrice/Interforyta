@@ -103,8 +103,8 @@ void testStaticCAbiContracts() {
 
 #if defined(_WIN32)
 void testSharedDllExports() {
-    HMODULE dll = LoadLibraryW(L"GraphicsUICApiShared.dll");
-    expect(dll != nullptr, "dll: LoadLibraryW(GraphicsUICApiShared.dll) succeeds");
+    HMODULE dll = LoadLibraryW(L"InterforytaCApiShared.dll");
+    expect(dll != nullptr, "dll: LoadLibraryW(InterforytaCApiShared.dll) succeeds");
     if (!dll) return;
 
     using FnAbiVer = uint32_t(GUI_C_CALL*)(void);
