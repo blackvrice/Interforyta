@@ -79,4 +79,10 @@ struct ChartLayout {
 // 포인터 좌표에 해당하는 데이터 포인트를 반환한다.
 [[nodiscard]] std::optional<ChartHitEntry> hitTestChart(const ChartLayout& layout, LayoutPoint point) noexcept;
 
+// 대규모 시계열/실시간 차트 데이터를 화면 해상도(max_points)에 맞게 Min-Max 버킷 다운샘플링한다.
+// 각 버킷의 최소값·최대값 포인트를 시간 순으로 보존해 원본 극값 정확성을 유지한다.
+[[nodiscard]] std::vector<ChartPoint> downsampleChartPoints(
+    const std::vector<ChartPoint>& points,
+    std::size_t max_points);
+
 } // namespace graphics_ui::core

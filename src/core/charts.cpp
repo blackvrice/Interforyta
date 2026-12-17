@@ -248,4 +248,55 @@ std::optional<ChartHitEntry> hitTestChart(const ChartLayout& layout, LayoutPoint
     return std::nullopt;
 }
 
+std::vector<ChartPoint> downsampleChartPoints(
+    const std::vector<ChartPoint>& points,
+    std::size_t max_points) {
+    if (max_points == 0) {
+        return {};
+    }
+    if (points.size() <= max_points || max_points < 4) {
+        if (points.size() <= max_points) {
+            return points;
+        }
+        std::vector<ChartPoint> small;
+        small.reserve(max_points);
+        for (std::size_t i = 0; i < max_points; ++i) {
+            const std::size_t idx = (i * (points.size() - 1)) / std::max<std::size_t>(max_points - 1, 1);
+            small.push_back(points[idx]);
+        }
+        return small;
+    }
+
+    // Min-Max bucket downsampling: 각 버킷에서 최소·최대 포인트를 원래 시간 순으로 보존한다.
+    const std::size_t buckets = max_points / 2;
+    std::vector<ChartPoint> out;
+    out.reserve(buckets * 2);
+
+    const double bucket_width = static_cast<double>(points.size()) / static_cast<double>(buckets);
+    for (std::size_t b = 0; b < buckets; ++b) {
+        const std::size_t start = static_cast<std::size_t>(static_cast<double>(b) * bucket_width);
+        const std::size_t end = (b + 1 == buckets)
+            ? points.size()
+            : std::min(points.size(), static_cast<std::size_t>(static_cast<double>(b + 1) * bucket_width));
+        if (start >= end) continue;
+
+        std::size_t min_idx = start;
+        std::size_t max_idx = start;
+        for (std::size_t i = start + 1; i < end; ++i) {
+            if (points[i].value < points[min_idx].value) min_idx = i;
+            if (points[i].value > points[max_idx].value) max_idx = i;
+        }
+        if (min_idx == max_idx) {
+            out.push_back(points[min_idx]);
+        } else if (min_idx < max_idx) {
+            out.push_back(points[min_idx]);
+            out.push_back(points[max_idx]);
+        } else {
+            out.push_back(points[max_idx]);
+            out.push_back(points[min_idx]);
+        }
+    }
+    return out;
+}
+
 } // namespace graphics_ui::core
