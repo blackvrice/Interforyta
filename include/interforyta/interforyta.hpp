@@ -6,6 +6,7 @@
 #include <interforyta/core/version.hpp>
 #include <interforyta/core/frame_arena.hpp>
 #include <interforyta/core/dirty_flags.hpp>
+#include <interforyta/core/frame_pipeline.hpp>
 #include <interforyta/core/component_tree.hpp>
 #include <interforyta/core/state_store.hpp>
 #include <interforyta/core/layout.hpp>

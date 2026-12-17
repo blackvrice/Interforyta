@@ -50,11 +50,11 @@ namespace {
 
 using namespace graphics_ui::core;
 
-// 1) 정본 CMake 버전(1.1.0) 및 매크로 정적 검증
-static_assert(version.major == 1 && version.minor == 1 && version.patch == 0,
-              "Interforyta::Core version mismatch with CMake 1.1.0");
-static_assert(GUI_VERSION_MAJOR == 1 && GUI_VERSION_MINOR == 1 && GUI_VERSION_PATCH == 0,
-              "Interforyta::Core version macro mismatch with CMake 1.1.0");
+// 1) 정본 CMake 버전(1.2.0) 및 매크로 정적 검증
+static_assert(version.major == 1 && version.minor == 2 && version.patch == 0,
+              "Interforyta::Core version mismatch with CMake 1.2.0");
+static_assert(GUI_VERSION_MAJOR == 1 && GUI_VERSION_MINOR == 2 && GUI_VERSION_PATCH == 0,
+              "Interforyta::Core version macro mismatch with CMake 1.2.0");
 static_assert(!api_freeze_stage.empty(),
               "GraphicsUI::Core API freeze stage must not be empty");
 
