@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(Interforyta VERSION 1.3.0 LANGUAGES C CXX)
+project(Interforyta VERSION 1.4.0 LANGUAGES C CXX)
 include(CTest)
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
@@ -1177,6 +1177,12 @@ if(TARGET InterforytaCApiShared)
     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}" COMPONENT CAbiShared)
   install(EXPORT InterforytaCAbiSharedTargets NAMESPACE Interforyta::
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/Interforyta" COMPONENT CAbiShared)
+endif()
+
+if(BUILD_TESTING)
+  add_executable(interforyta_theme_accessibility_test tests/theme_accessibility_test.cpp)
+  target_link_libraries(interforyta_theme_accessibility_test PRIVATE Interforyta::Core)
+  add_test(NAME interforyta_theme_accessibility_v1_4 COMMAND interforyta_theme_accessibility_test)
 endif()
 
 set(interforyta_config_dir "${CMAKE_INSTALL_LIBDIR}/cmake/Interforyta")
