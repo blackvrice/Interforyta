@@ -5,8 +5,8 @@
 
 set(gui_legacy_sdk_required_version "0.0.1")
 set(gui_graphoryta_min_version "0.3.0")
-set(gui_graphoryta_recommended_version "0.3.1")
-set(gui_graphoryta_required_abi "3")
+set(gui_graphoryta_recommended_version "0.4.0")
+set(gui_graphoryta_required_abi "4")
 
 set(GUI_GPU_SDK_IS_GRAPHORYTA OFF)
 set(GUI_GPU_SDK_TARGET "GraphicsSDK::Core")
